@@ -246,10 +246,14 @@ export const titled = (file: string) => {
 };
 known.titled = titled;
 known.inWords = inWords;
-/** Whose text key `key` (`npc.nell.idle.0`) is: the thing, and the name of its field. */
+/** Whose text key `key` (`npc.nell.idle.0`) is: the thing, and the name of its field. One of no kind (`reason.lux`) is the
+ * only thing with that key, if one is. */
 export function whose(key: string) {
   const [kind = '', own = '', ...part] = key.split('.');
-  const thing = things().find((t) => t.ref.endsWith(`:${kind}/${own}`));
+  const all = things();
+  const same = all.filter((t) => t.ref.endsWith(`/${own}`));
+  const thing =
+    all.find((t) => t.ref.endsWith(`:${kind}/${own}`)) ?? (same.length === 1 ? same[0] : undefined);
   const said = part.join(' ').replaceAll('_', ' '); // the author's own key: no field's caption is meant by it
   return {
     thing,

@@ -119,10 +119,14 @@ export const short = (file: string, path: Step[]) =>
 /** Whether the `value` drawn at `path` of a held thing only stands in for one still to be given: the least `node` has. */
 export const standsIn = (at: At, path: Step[], node: Obj, value: unknown) =>
   short(at.file, path) && same(value, least(node, at.defs));
+/** What a field that is headed by what it does (order.ts `TALK`) needs. */
+const NEEDS: Record<string, string> = { accept: 'Quest', story_point: 'Story point' };
 /** Said over the thing held at `path`: what it needs before it is written. */
 export const begun = (at: At, path: Step[]) => {
   const h = of(at.file).find((x) => x.at.length === path.length && under(x.at, path));
-  const names = [...new Set(h?.lacks.map((l) => fieldName(at, l.path)))];
+  const names = [
+    ...new Set(h?.lacks.map((l) => NEEDS[String(l.path.at(-1))] ?? fieldName(at, l.path))),
+  ];
   return h && `Not in the game yet. It still needs: ${names.join(', ')}.`;
 };
 const within = (file: string, list: Step[]) =>

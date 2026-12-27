@@ -1,4 +1,4 @@
-// size: allow 561, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 584, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { opened: folds } = await import('./build/formwrite.ts');
-const { things } = await import('./build/things.ts');
+const { things, whose } = await import('./build/things.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -246,14 +246,17 @@ test('a bleed reads along its path', async () => {
 // out; or a service bought once that does not say so.
 test('a service says who gives it, what for, and what it does', async () => {
   const p = await page('services', WHOLE.services);
-  assert.match(bare(p.says()), /The player gets it from Old Bram, in the same room, for 3 coin\. It is an order\. The player hands over 2 of these: a key or pole\. It is kept in yard\. After 1 hour of game time, boat is ready to fetch\. After that this is yes: paid\. They cannot have it again until it is no\./); // prettier-ignore
+  assert.match(bare(p.says()), /The player gets it from Old Bram, in the same room, for 3 coin\. It is an order\. The player hands over 2 of these: a key or pole\. It is kept in yard\. After 1 hour of game time, boat is ready to fetch\. They can have it only once\. After that this is true: paid\. If that stops being true, they can have it again\./); // prettier-ignore
   const { escrow: _, ...right } = WHOLE.services.benefit;
   const sold = (await page('services', { ...WHOLE.services, benefit: right })).says();
-  assert.match(sold, /It is a right to use\. After that this is yes: paid\./);
+  assert.match(
+    sold,
+    /It is a right to use\. They can have it only once\. After that this is true: paid\./,
+  );
   const mends = { op: 'repair', fact: 'paid', amount: 2 };
   const mended = (await page('services', { ...WHOLE.services, benefit: mends })).says();
   assert.match(mended, /for 3 coin\. It will repair the wielded weapon by 2, kept as paid\./);
-  assert.doesNotMatch(mended, /again until|hands over/);
+  assert.doesNotMatch(mended, /only once|hands over/);
 });
 
 // Breaks: a free service `for 0 pennies`, or its price then out of reach; one that costs one `for 1 pennies`.
@@ -284,11 +287,11 @@ test('a topic and a service call a fact what it means, a topic a way to it', asy
     return p;
   };
   const topic = await read('topics');
-  assert.match(topic.says(), /The player knows it once this is yes: The heard one\./);
+  assert.match(topic.says(), /The player knows it once this is true: The heard one\./);
   await topic.press('The heard one');
   assert.deepEqual(went, [`facts:${ref('fact', 'heard')}`]);
   const service = await read('services');
-  assert.match(service.says(), /After that this is yes: The paid one\. They cannot/);
+  assert.match(service.says(), /After that this is true: The paid one\. If that/);
   runs({});
 });
 
@@ -307,6 +310,26 @@ test('a door says what it stands between, a lid what it is on', async () => {
   runs({ items: { [ref('item', 'key')]: { barrier: { key: 'my_barrier' } } } });
   assert.match(p.says(), /It is the lid of a key\. It starts locked/);
   runs({});
+});
+
+// Breaks: “no key” opens an empty band, or a door with no name yet is “called “~””.
+test('a door with no key and no name yet says so, and “no key” opens the key', async () => {
+  const p = await page('barriers', { name: { prose: '~' }, initial: 'locked', keywords: ['gate'] });
+  await reached(p); // every value opens its field
+  folds.clear();
+  await p.press('Edit what it is');
+  assert.match(p.says(), /It has no name yet\./);
+});
+
+// Breaks: a line under a key of no kind (`reason.lux`) told by that key, or by one of two things that share it.
+test('a text key of no kind is the one thing with that key', async () => {
+  const ride = ref('item', 'my_transport');
+  await page('topics', WHOLE.topics);
+  assert.equal(whose('reason.my_transport.away').words, 'the cart home › away');
+  Object.assign(HOMES, { [ride]: 'items/my_transport.json' });
+  await page('topics', WHOLE.topics);
+  delete HOMES[ride];
+  assert.equal(whose('reason.my_transport.away').thing, undefined);
 });
 
 // Breaks: a drink's effect left out, or joined to the wrong word.

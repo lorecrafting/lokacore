@@ -174,6 +174,23 @@ test('a new thing made for a field is one the field takes', () => {
   assert.equal(pooled(() => ({}), 'transports', ['currency'] as never, 'resource', ['coin']).only, true); // prettier-ignore
 });
 
+// Breaks: a shop offered HP, a new money or one its keeper has none of, which stops the world (commerce.ex `funded?`).
+test('a shop trades only in what its keeper has that does not refill', () => {
+  give({
+    canon: () => ({
+      npcs: refs('npc', { nell: { resource_starts: { coin: 0, mana: 5 } } }),
+      resources: refs('resource', { coin: { gain: 0 }, gem: { gain: 0 }, mana: { gain: 1 } }),
+    }),
+  } as never);
+  const path = ['shop', 'resource'] as never;
+  const keys = fitting(path, 'resource', ['coin', 'gem', 'mana'], [], {}, 'npcs/nell.json');
+  assert.deepEqual(keys, ['coin']);
+  assert.deepEqual(pooled(() => ({}), 'npcs', path, 'resource', keys), { kind: 'resource', keys, only: true }); // prettier-ignore
+  const pattern = { abstract: true }; // has nothing of its own yet
+  assert.deepEqual(fitting(path, 'resource', ['coin', 'gem'], [], pattern, 'npcs/wild.json'), ['coin', 'gem']); // prettier-ignore
+  assert.equal('only' in pooled(() => ({}), 'npcs', path, 'resource', keys, pattern), false);
+});
+
 // Breaks: a light in an area's file taking the page down as its refill is picked or made, or a person there given
 // things of nobody.
 test('a definition in an area’s file is read as its own', () => {

@@ -1,4 +1,4 @@
-// size: allow 306, one harness presses, answers and compiles for every adds_*.test.ts
+// size: allow 308, one harness presses, answers and compiles for every adds_*.test.ts
 // Presses every Add, every New and every Turn on of a page of a blank world, one at a time, answers what each asks
 // with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
 import assert from 'node:assert/strict';
@@ -129,6 +129,8 @@ const wrote = () => ((writes = [...writes, ...take()]), writes.some(([, status])
 const sign = (n: any) =>
   `${n.key ?? ''}|${n.props.onPress ? label(n) : n.props.accessibilityLabel}`;
 const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
+/** The first of an empty list: its line draws it whether or not the list waits for one. */
+const isAdd = (n: any) => !!n.props.onPress && /^Add /.test(label(n));
 /** What stands open below the note that says what is still needed, less what was there before and what was given. */
 function openBelow(all: any[], base: Set<string>, given: Set<string>, past = false) {
   const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
@@ -138,7 +140,7 @@ function openBelow(all: any[], base: Set<string>, given: Set<string>, past = fal
     if (isField(n)) filled = !!(n.props.value ?? n.props.defaultValue);
     else if (!n.props.onPress || shuts(n) || (filled && !past && !/^Add/.test(label(n))))
       return false;
-    if (given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
+    if (given.has(sign(n)) || (base.has(sign(n)) && !isNew(n) && !isAdd(n))) return false;
     return isField(n) ? !filled : !n.props.accessibilityState?.selected && !NOT.test(label(n));
   });
 }

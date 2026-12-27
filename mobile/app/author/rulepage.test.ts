@@ -298,7 +298,10 @@ test('each sentence says its own part', () => {
   assert.match(one({ yield: { items: ['log'] } }), /tagged axe\. It gives log\.$/);
   assert.match(one({ consume: craft.consume }), /It uses up 2 of eel or cod\.$/);
   assert.match(act({ target: { kind: 'spell', word: 'lux', aimed: { scopes: ['room_occupants', 'inventory'] } } }), /says “lux” at someone there or an item they carry\./); // prettier-ignore
-  assert.match(act({ command: 'use_service' }), /^What it does is the game’s own: use service\./);
+  assert.match(
+    act({ command: 'use_service' }),
+    /^What it does is the game’s own: getting a service\./,
+  );
   const test = (check: object) => /Its test is (.*?)\. */.exec(act({ target: at, check }))![1];
   assert.deepEqual(
     [

@@ -155,6 +155,9 @@ function told(path: Step[], keys: string[], facts: FactUsage[], doc: unknown, fi
       (want.holds?.(f.value_type, row, most) ?? true));
   return keys.filter((k) => !used(k) && fits(of(k)));
 }
+/** Whether `path` is what the shop of a person trades in; a pattern has nothing of its own yet, so any will do. */
+const trade = (path: Step[], doc: unknown) =>
+  path.join() === 'shop,resource' && (doc as Obj)?.abstract !== true;
 /** `keys` of `kind` that the field at `path` takes, in the file `doc`. */
 export function fitting(
   path: Step[],
@@ -171,6 +174,8 @@ export function fitting(
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(step, doc as Obj));
   if (kind === 'npc') keys = funded(path, keys, doc as Obj);
+  // a shopkeeper trades in what they have that does not refill (commerce.ex `funded?`)
+  if (trade(path, doc)) return keys.filter((k) => fared(holder(file)).includes(k));
   const paid = payee(path, doc as Obj);
   if (paid)
     return keys.filter((k) =>
@@ -240,10 +245,11 @@ export const pooled = (
   path: Step[],
   kind: string,
   keys: string[],
+  doc?: unknown,
 ) =>
   fed(of, path)
     ? { kind, keys: feeds(read), only: true }
-    : path.join() === 'currency' // a new pool is nobody's yet, so nobody can be paid in it
+    : path.join() === 'currency' || trade(path, doc) // a new pool is nobody's yet, so nobody can be paid in it
       ? { kind, keys, only: true }
       : { kind, keys: kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys };
 /** A liquid's fields greyed in a world with no such pool. */

@@ -222,7 +222,7 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     ? rootKeys(read)[kind]
     : choices(kind, reachable(known.nodes, known.story, at.file));
   if (!keys) return undefined; // its root file unread: typed, refusing nothing
-  return ref(read, at, p, v ?? '', pooled(read, at.kind, own, kind, keys));
+  return ref(read, at, p, v ?? '', pooled(read, at.kind, own, kind, keys, doc));
 };
 
 /** `keys` matching `text` by key or `name`, case ignored: the equal, then those starting with it, then

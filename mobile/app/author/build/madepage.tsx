@@ -230,8 +230,8 @@ export function saying(
   const picker = (path: Step[]) =>
     chosen(f, path) ??
     deep(f, path, 'open') ??
-    // a pattern needs no field, so one it has yet to give is asked for by name
-    (path[1] === undefined && known.first(file, path as string[], '', f.doc.abstract ? [String(path[0])] : [''])); // prettier-ignore
+    // one it has yet to have (a door's key, whatever a pattern leaves out) is asked for by name
+    (path[1] === undefined && known.first(file, path as string[], '', [String(path[0])]));
   const up = String(f.doc.extends ?? '');
   const above = up && patternOf(file, up);
   const leads: Go['leads'] = (text) =>
