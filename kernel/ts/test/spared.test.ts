@@ -38,7 +38,7 @@ function world(t: TestContext) {
     facts: id('fact', FACTS),
     resources: id('resource', { mana: {} }),
     attributes: id('attribute', { str: {} }),
-    quests: id('quest', { q: { when: reads('lit') }, s: { sets: ['both', 'lit'].map((k) => ({ op: 'fact.assign', fact: fact(k) })) } }), // prettier-ignore
+    quests: id('quest', { q: { when: reads('lit') }, s: { sets: ['both', 'lit'].map((k) => ({ op: 'fact.assign', fact: fact(k) })), when: { op: 'time_since', fact: fact('both') } } }), // prettier-ignore
     scripted_actions: id('action', {
       rest: { when: reads('tired', { subject: 'actor' }) },
       greet: { when: reads('warned', { npc: ref('npc', 'nell'), with: ref('npc', 'bram') }) },
@@ -76,7 +76,9 @@ test('a row is taken out only once nothing names it', (t) => {
 test('a use gone from the source since the last good compile keeps nothing', (t) => {
   const { source, why } = world(t);
   writeFileSync(join(source, 'uses.json'), '["lit_up"]');
+  writeFileSync(join(source, 'facts.json'), '{"facts": {"lit": {}}}'); // its own row is no use of it
   assert.equal(why('facts', { lit: ONE }, {}), undefined);
+  assert.equal(why('facts', { lit: ONE }, { lit: EACH }), undefined);
   assert.match(why('facts', { lit: ONE }, { spare: { of: 'lit' } }) ?? '', /^lit is still named/);
 });
 
@@ -84,8 +86,10 @@ test('a use gone from the source since the last good compile keeps nothing', (t)
 // turned as its readers can take, or back to how the world last ran, refused.
 for (const [key, was, now, left] of [
   ['lit', ONE, EACH, 'quests/q'], // read of no one's there; `quests/s` only sets it
-  ['both', ONE, EACH, undefined], // only set, which is of whoever acts
+  ['both', ONE, EACH, undefined], // only set, and timed: of whoever acts
   ['spare', ONE, PAIR, undefined], // of nobody's use
+  ['lit', EACH, EACH, undefined], // turned before, and another row written
+  ['worn', EACH, { ...EACH, npc_pair: false }, undefined], // said, not turned
   ['tired', EACH, ONE, 'scripted_actions/rest'], // read of a subject
   ['tired', EACH, PAIR, 'scripted_actions/rest'], // toward nobody
   ['warned', PAIR, EACH, 'scripted_actions/greet'], // toward somebody

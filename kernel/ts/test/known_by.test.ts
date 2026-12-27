@@ -66,6 +66,7 @@ test('words the author gave stay, and a name with no word to type leaves the key
     'items/item_3.json': { keywords: ['item_3'], name: NEW },
     'items/item_4.json': { keywords: ['item_4'], name: NEW },
     'items/item_5.json': { keywords: ['item_5'], name: { prose: 'a stone' } },
+    'items/item_6.json': { keywords: ['item_6'], name: NEW },
     'items/rope.json': { keywords: ['rope'], name: NEW },
   });
   await w.line('items/item_1.json', 'a sword');
@@ -74,6 +75,7 @@ test('words the author gave stay, and a name with no word to type leaves the key
   const longest = 'x'.repeat(64); // the most an Alias holds (defs.schema.json)
   await w.line('items/item_3.json', longest);
   await w.line('items/item_4.json', `${longest}x 57`);
+  await w.line('items/item_6.json', `${'x'.repeat(62)} 57`); // 65 joined
   await w.change('items/item_5.json', ['name'], { prose: 'a pebble' }); // named before this rule
   await w.line('items/rope.json', 'a coil');
   const words = (key: string) => w.read(`items/${key}.json`).keywords;
@@ -82,8 +84,8 @@ test('words the author gave stay, and a name with no word to type leaves the key
     ['lantern'],
     ['item_2'],
   ]);
-  const given = ['item_3', 'item_4', 'item_5', 'rope'].map(words);
-  assert.deepEqual(given, [[longest], ['57'], ['pebble'], ['coil']]);
+  const given = ['item_3', 'item_4', 'item_6', 'item_5', 'rope'].map(words);
+  assert.deepEqual(given, [[longest], ['57'], ['57'], ['pebble'], ['coil']]);
 });
 
 test('a line with no words to write beside it keeps the file as its author laid it out', async (t) => {
