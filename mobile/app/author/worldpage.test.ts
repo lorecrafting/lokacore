@@ -195,6 +195,8 @@ test('a transport says what it costs, and a free one that it is free', async () 
   assert.match(paid, /boards it at the cart in hall and goes to yard\. It costs 5 coin, paid to Old Bram\. It is free while a corpse of theirs with something in it lies in hall\. The way back is back\./); // prettier-ignore
   const free = (await page('transports', { ...WHOLE.transports, fare: 0 })).says();
   assert.match(free, /goes to yard\. It is free\. The way back/);
+  const one = (await page('transports', { ...WHOLE.transports, fare: 1 })).says(); // Breaks: `It costs 1 pennies`
+  assert.match(one, /goes to yard\. The fare is 1, in coin, paid to Old Bram\. It is free while/);
 });
 
 // Breaks: a hit point's loss, its times or its end told wrong, and a part of the bleed's path left out.
