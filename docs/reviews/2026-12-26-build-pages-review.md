@@ -76,3 +76,27 @@ New, both from the delta:
 Six planted faults over the delta, each red. Not checked: words with a person or in an area's one file, S4, N2 and N3 in a browser (tests and drawn pages only); `Not`, `and…` and `or…` pressed over a parameter and written to disk; Storybook was read from CI's log, not run, and neither least fix was run.
 
 **Verdict at `955ed780d3214ae0e4d2c18791df8b0cd1776d2c`: CHANGES REQUIRED**, for R1 and R2.
+
+## Re-check, fix round 2
+
+- Reviewed at `ee0904942523498f062e2232b58a2ea4330009ee` (delta from `955ed780d`, three commits). Only the delta.
+- CI at that commit: `ci`, `graph-diff` and `book-e2e` ([run](https://github.com/lorecrafting/lokacore/actions/runs/52043734768)) succeeded.
+
+| Finding | Disposition | Proof |
+| --- | --- | --- |
+| R1 | fixed | In a browser on a copy of `penalty_sampler`: with the ending's rule at the root, and in an area's folder, the words are a step after `quest.resolve` in that rule and no rule is made. In an area's one file they are a new rule and that file is untouched, as the clause asks. In all three the quest page reads the words and `Edit "done"` opens on them. Red with the old match back. |
+| R2 | fixed | The story asks for the button around the element at the point, on a value its pencil's box can reach; `book-e2e` is green. |
+| A condition that is a parameter | holds, but for R3 | In a browser, on disk: `Not`, `and…`, `or…` and `Remove` over a list the holder gives in an `all` and in an `any`, and `Not`, then `and…`, then `Remove` over a whole condition. Each write but `Remove` keeps the `{param}`, each compiled, and one Undo took each back. |
+| Ordinary conditions | unchanged | The four presses in a browser; and old and new `say.ts` give the same lines, joins, turns and removals for all 1490 nodes with an `op` in the sample worlds. |
+
+New, from the delta, a follow-up and no reason to hold the merge:
+
+- **R3 (should-fix, small)** `kernel/ts/play/say.ts:123`: at rest, a behaviour's page does not say a group whose list the holder fills.
+  `"when": {"op": "all", "items": {"param": "conds"}}` reads `Only if` and `Always.`, which is untrue; an `any` reads `One of these:.`. The [clause](../system/book-ui.md#author-mode-dev-only) this change adds wants `all of the given conds`, which only the open pencil shows.
+  The page at rest draws a copy in which `filled` (`mobile/app/author/build/madepage.tsx:61`) has made the parameter a string, and `askedList` looks for the parameter. The test in `rulepage.test.ts` reads the line only once its pencil is open.
+  Nothing is written wrong by it, and no world in the repo has such a group.
+  Least fix: `askedList` takes `v.items` where it is a string already. Tried and taken back: the page then reads `All of the given conds.` and `One of the given conds.`, and `say.test.ts` and `rulepage.test.ts` pass. It needs a test of the page at rest.
+
+Three planted faults over the delta (`takes`, `lacks`, `questshown`'s match), each red. Not checked: `or…` over a whole condition on disk; presses over a parameter inside a longer group; an abstract rule's own page; Storybook was read from CI's state, not run.
+
+**Verdict at `ee0904942523498f062e2232b58a2ea4330009ee`: APPROVE WITH NOTES**, for R3.
