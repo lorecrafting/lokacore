@@ -215,18 +215,18 @@ export const read = (h: Hooks, key: string, words: string): Promise<[number, any
       s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(words)}`),
     )
     .catch(down);
-async function edit(h: Hooks, key: string, i = 0) {
+async function edit(h: Hooks, key: string, i = 0, there = () => true) {
   if (h.unsee?.()) return; // the words Preview as shows are not the key's: a tap first shows them again
   const said = field?.note;
   await settled(); // the box this press left saves first
   if (busy || (field?.note && field.note !== said)) return; // its words were refused, and it now says why
   busy = true;
   const words = h.said.get(key) ?? '';
-  const lone = lineOf(key, words, i) === words; // else a page's line i: its own box (`walk`)
-  const its = lone ? key : `${key}\n${i}`;
+  const its = lineOf(key, words, i) === words ? key : `${key}\n${i}`; // a page's line i: its own box (`walk`)
   const tall = [...boxes].find(([, b]) => b.key === its)?.[0].getBoundingClientRect?.().height;
   const [status, at] = await read(h, key, lineOf(key, words, i));
   busy = false;
+  if (!there()) return; // cancelled, or the author gone on, while it was read
   const kept = status === 200 ? keptLine(its, at.words) : undefined;
   const f: Field = (field =
     status === 200
@@ -433,7 +433,7 @@ async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target:
   const [key, i = 0] = id.split('\n'); // a page's line (`walk`)
   const at = { id, file: f.at!.file, words: lineOf(key, h.said.get(key) ?? '', +i) };
   await typeAhead(e.target as HTMLElement, at, async (there) => {
-    if ((await save(h, f)) && !field && there()) await edit(h, key, +i);
+    if ((await save(h, f)) && !field && there()) await edit(h, key, +i, there);
     return field?.at && field.id;
   });
   draw(h); // lists what is kept, if it did not open

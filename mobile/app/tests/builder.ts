@@ -131,6 +131,9 @@ export async function book(width: number) {
 /** The page or tool that is open, else the place beside the Book's page. */
 export const sheet = (p: Page) =>
   p.locator('[role=dialog], body:not(:has([role=dialog])) [role=region]').last();
+/** The description's own box, not the one off sight that takes what is typed until it opens (ahead.ts). */
+export const described = (p: Page) =>
+  p.locator('textarea[aria-label=description]:not([style*="-100vw"])');
 export const undo = (p: Page) => p.getByRole('button', { name: /^Undo\b/ }); // the chip names its write: 'Undo Shop'
 /** Runs `write`, then waits for the Undo chip Build.tsx keeps to be its: the disk and the reply both
  * come before the gesture ends, and a press before then is not this write's (loka-hcnlh.113). */

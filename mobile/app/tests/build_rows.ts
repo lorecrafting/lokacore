@@ -1,13 +1,12 @@
-// size: allow 312, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
-// and the last look's cases (loka-mgcff.24): what the author types or writes, kept.
+// and the last look's walk of what is unwritten (loka-mgcff.24).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, cart, chipped, file, LONG, search, sheet, undo, until } from './builder.ts';
+import { book, cart, file, LONG, search, sheet, until } from './builder.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
 const press = (p: Page, name: string | RegExp) =>
@@ -144,113 +143,6 @@ test(
     await press(p, 'Combat and death');
     await needs.waitFor();
     assert.equal(readFileSync(join(cart, 'cartridge.json'), 'utf8'), bytes, 'nothing is written');
-    await p.close();
-  },
-);
-
-/** Slows the answer to a name's save, so there is time to type before its description opens; `told` in the server's place. */
-const slow = (p: Page, told?: { status: number; body: string }) =>
-  p.route('**/__author/edit', async (r) => {
-    await new Promise((done) => setTimeout(done, 300)); // mutate-skip: timing
-    await (told ? r.fulfill(told) : r.continue());
-  });
-const named = async (p: Page) => {
-  await p.getByRole('button', { name: 'A loaf, edit' }).click();
-  return p.getByRole('textbox', { name: 'short' });
-};
-const holds = (p: Page, words: string) =>
-  p.waitForFunction((w) => (document.activeElement as HTMLInputElement).value === w, words);
-
-// Breaks (the last look, 05; review of #986, S1): Tab from a thing's own name landing on the pencil under it; or what is
-// typed while the name saves, no box being there yet, lost: a second Tab ending it, a Backspace or an Enter unheard, or
-// what comes by no key of its own (a paste, a letter composed of two).
-test(
-  "Tab goes from a thing's name to its description, with what is typed after it",
-  LONG,
-  async () => {
-    const p = await book(1440);
-    const ime = await p.context().newCDPSession(p);
-    await p.getByRole('button', { name: 'loaf, open' }).click();
-    const short = await named(p);
-    await slow(p);
-    await chipped(p, async () => {
-      await short.fill('a bun');
-      await p.keyboard.press('Tab');
-      await p.keyboard.press('Tab');
-      await p.keyboard.type('Warm.,');
-      // The keyboard's key, not the Book's label.
-      // ast-grep-ignore: mobile-book-labels
-      await p.keyboard.press('Backspace');
-      await p.keyboard.press('Enter');
-      await p.keyboard.insertText('Pasted ');
-      await ime.send('Input.imeSetComposition', { text: '´', selectionStart: 1, selectionEnd: 1 });
-      await ime.send('Input.insertText', { text: 'é' });
-      assert.equal(await short.count(), 1, 'all of it before the name is saved');
-    });
-    const box = p.locator('textarea[aria-label=description]:not([style*="-100vw"])');
-    await box.waitFor();
-    await holds(p, 'A round brown loaf.Warm.\nPasted é');
-    await p.keyboard.type('!'); // the caret came with it
-    assert.equal(await box.inputValue(), 'A round brown loaf.Warm.\nPasted é!');
-    await p.keyboard.press('Escape');
-    await undo(p).click();
-    await p.getByRole('button', { name: 'A loaf, edit' }).waitFor();
-    await p.close();
-  },
-);
-
-// Breaks (review of #986, S1): what is typed after Tab dropped when no box opens for it: the name refused, the
-// description's line not found, or the author gone on to something else while the name saved.
-test(
-  'what is typed after Tab is kept for the description when that does not open',
-  LONG,
-  // size: allow 48, one table of the three ways it does not open
-  async () => {
-    const p = await book(1440);
-    const GONE = 'its line is not found';
-    const saved = { status: 200, body: '{"id":1}' };
-    const search = p.getByRole('textbox', { name: 'Search names, words and commands' });
-    const CASES: [why: string, told: typeof saved, then: () => Promise<unknown>][] = [
-      [
-        'the name is refused',
-        { status: 422, body: '"No."' },
-        async () => {
-          await p.getByText('No.', { exact: true }).waitFor();
-          await holds(p, 'a roll'); // back in the name
-          await p.keyboard.type('?');
-          await holds(p, 'a roll?');
-          await p.keyboard.press('Escape');
-        },
-      ],
-      [GONE, saved, () => p.waitForFunction(() => document.activeElement === document.body)],
-      [
-        'the author has gone on',
-        saved,
-        async () => {
-          const answered = p.waitForResponse('**/__author/edit');
-          await p.keyboard.press('Meta+k');
-          await answered;
-          assert.ok(await search.evaluate((e) => e === document.activeElement));
-          await p.keyboard.press('Escape');
-        },
-      ],
-    ];
-    await p.getByRole('button', { name: 'loaf, open' }).click();
-    for (const [why, told, then] of CASES) {
-      const short = await named(p);
-      await slow(p, told);
-      if (why === GONE) await p.route('**/__author/line*', (r) => r.fulfill({ status: 404 }));
-      await short.fill('a roll');
-      await p.keyboard.press('Tab');
-      await p.keyboard.type(' Warm.');
-      await then();
-      await p.unroute('**/__author/edit');
-      await p.unroute('**/__author/line*');
-      await p.getByRole('button', { name: /^A round brown loaf/ }).click();
-      await holds(p, 'A round brown loaf. Warm.').catch(() => assert.fail(why));
-      await p.keyboard.press('Escape');
-      await p.keyboard.press('Escape');
-    }
     await p.close();
   },
 );
