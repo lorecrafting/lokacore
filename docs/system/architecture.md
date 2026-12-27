@@ -203,7 +203,11 @@ No server uses them yet.
   outlives its turn of a `for (let …)` loop sees the last value. `.` in a pattern without the flag `u` takes a
   whole emoji, not half. A loop over `.entries()`, `.keys()` or `.values()`, and `.forEach`, do not reach what their
   body adds (a loop over the collection itself does). A whole number past 2^53 stays exact, and the value of `x++` on
-  a fraction may be off in its last digit. A WeakMap keeps its last 32 keys.
+  a fraction may be off in its last digit. A WeakMap keeps its last 32 keys,
+  and an array it gives back is another one than was put in. A match read by `const { index }`, `m['index']` or a
+  spread lacks its index and the last groups that took no part. A module constant nothing reads is never worked out.
+  An error class made from another error class is not an instance of that one. `a.length = n` does not lengthen, and
+  `Math.abs` or `Math.floor` of undefined is not NaN.
 
 ## E1 exact candidate proof policy
 
