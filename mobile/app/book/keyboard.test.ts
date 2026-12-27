@@ -189,7 +189,7 @@ test('the footer draws what Build puts round its map, and hands it its own walk'
   const drawn = () => [(Footer(props) as any).props.children].flat();
   authorSeam.ways = (map: any, walk) => (walk('south'), walk('north'), `round ${map.key}`);
   assert.ok(drawn().includes('round map'));
-  assert.deepEqual(did, ['south', 'The door to the north is locked.']);
+  assert.deepEqual(did, ['south', 'The way north is locked.']);
   authorSeam.ways = undefined;
   assert.ok(!drawn().includes('round map'));
 });
