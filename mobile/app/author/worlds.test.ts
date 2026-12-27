@@ -24,7 +24,7 @@ test('the row says this world, and tells two of one title apart by their folder'
   story(api, no, no, no);
   worldRows();
   await new Promise((r) => setTimeout(r));
-  const row = nodes(worldRows()).find((n) => n?.key === 'row worlds');
+  const row = nodes(worldRows()).find((n) => n?.key === 'row Worlds');
   assert.equal(
     words(row),
     'This is Cellar. Open Farm, Mill (mill) or Mill (mill_2), or start a blank world, a copy of this one or a copy of another.',

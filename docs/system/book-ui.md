@@ -1653,6 +1653,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     where it is, never a key. A press opens the thing's page, a fact its line on Facts, a line no thing owns its field among the texts, a beat Story;
     a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
     `Story`, `Facts`, `World settings`, `Map` and `Checks` are found too, each a `Page`; so are the parts of World settings, by name or by what they set, and each mechanic the world lacks (`Shops`, `Not turned on · World settings`): a press opens World settings at that card.
+    `Worlds` is one of them, found by `open` and `copy` too, as another world is opened, started or copied there. Each kind Project has a row for is found by that row's name (`Services`, `Project`; `kindlist.ts`):
+    a press opens Project with that row open. The row a press leads to comes into sight with the cursor on what it opened (`focus.ts` `arrives`).
     `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing is called “…”.` and New for a room, a person and an item.
   - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
     selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.

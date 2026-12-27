@@ -10,6 +10,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { load } from './generic.tsx';
 import { FINDS } from './hold.ts';
+import { kindList } from './kindlist.ts';
 import { known } from './known.ts';
 import { HAS } from './mechanic.tsx';
 import { note } from './note.tsx';
@@ -27,6 +28,7 @@ const WORDS = {
   none: (q: string) => `Nothing is called “${q}”.`,
   pages: { story: 'Story', facts: 'Facts', 'def:cartridge.json': 'World settings', map: 'Map', checks: 'Checks' }, // prettier-ignore
   page: 'Page',
+  every: 'Project', // where a kind's row is
   more: (n: number, total: number) => `Only the first ${n} of ${total} lines were looked at.`,
   failed: (why: string | number) => `The words could not be searched: ${why}`,
   beat: (n: number, title = '') => [`Beat ${n}`, title].filter(Boolean).join(': '),
@@ -121,6 +123,13 @@ function told(names: Set<string>): Item[] {
     .slice(0, 20) // mutate-skip: a list length
     .map(spoken);
 }
+/** Each kind the world has: its row on Project. */
+function kinds() {
+  const { first, rest } = kindList();
+  return [...first, ...rest].map(({ id, name, also }): Item => ({
+    ...{ kind: 'thing', label: name, key: also, detail: WORDS.every, id },
+  }));
+}
 /** The rows found, best first; `listed` leaves out a command with nothing to act on. */
 export function found(listed: (i: Item) => boolean): Item[] {
   const all = things();
@@ -148,6 +157,7 @@ export function found(listed: (i: Item) => boolean): Item[] {
   }));
   const ranked = rank(sought(), [
     ...pages,
+    ...kinds(),
     ...names,
     ...beats,
     ...off,

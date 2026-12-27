@@ -55,3 +55,19 @@ export const enterTray = (n: unknown) => {
   if (!globalThis.matchMedia?.('(pointer: coarse)').matches)
     tray.querySelector<HTMLElement>('input, textarea')?.focus();
 };
+let due = ''; // what a search found, not in sight yet
+/** The row called `key` is to be come to once it is drawn. */
+export const seeks = (key: string) => void (due = key);
+/** The ref of a row that `keys` name: come to when a search found it, in sight, what opened it focused. */
+export const arrives =
+  (...keys: string[]) =>
+  (n: unknown) => {
+    if (!n || !keys.includes(due)) return;
+    due = '';
+    const row = n as HTMLElement;
+    setTimeout(() => {
+      row.scrollIntoView?.({ block: 'center' });
+      const open = row.querySelector<HTMLElement>('[aria-expanded="true"]');
+      (open ?? row.querySelector<HTMLElement>('[role="button"]'))?.focus({ preventScroll: true });
+    }); // once the page it is on stands
+  };
