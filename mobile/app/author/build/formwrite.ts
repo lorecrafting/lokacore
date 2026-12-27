@@ -1,4 +1,4 @@
-// size: allow 320, a form's writes and what is typed, open and held on it share one state
+// size: allow 325, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -180,10 +180,13 @@ export function follow(file: string, moved: [Step[], Step[]][]) {
   focused &&= to(focused);
 }
 const drawn = new Map<string, string>();
+let discards = 0;
+/** Field `key`'s words discarded (checks.tsx): a new box, as the one drawn keeps what is typed in it. */
+export const discardField = (key: string) => (drafts.delete(key), discards++);
 /** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it). */
 export const still = (key: string, shown: string) => (
   focused === key || drawn.set(key, shown),
-  drawn.get(key) ?? shown
+  `${discards} ${drawn.get(key) ?? shown}`
 );
 /** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) =>

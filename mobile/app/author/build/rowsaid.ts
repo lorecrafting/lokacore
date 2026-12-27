@@ -8,7 +8,7 @@ import { choice } from './abilitycaptions.ts';
 import { list } from './abilitysaid.ts';
 import { nameOf, ownCaption } from './captions.ts';
 import { WORDS } from './form.tsx'; // a cycle: read at render time only
-import type { At, Obj, Step } from './formwrite.ts';
+import { holding, type At, type Obj, type Step } from './formwrite.ts';
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import { timed } from './lasting.tsx'; // a cycle, the same
 import { leftFields } from './linedraft.ts';
@@ -23,10 +23,11 @@ export const listed = (all: string[]) => (all.length ? list(all) : NONE);
 export const low = (s: string) => (/^[A-Z][a-z ]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
 const cut = (s: string) => (s.length > LONG ? `${s.slice(0, LONG).trimEnd()}…` : s);
 
-/** What a shut row says of a field in it whose typed words are not saved; `its` says whose they are. */
+/** What a shut row says of what is in it and not in the file: something started, words refused. `its` says whose it is. */
 export const leftSaid = (its: (file: string, path: Step[]) => boolean) => {
   const l = leftFields().find((l) => its(l.file, l.path));
-  return l ? ` Not saved: “${cut(l.typed)}”` : '';
+  const held = holding.some((h) => !h.lost && its(h.file, h.at));
+  return (held ? ' Not in the game yet.' : '') + (l ? ` Not saved: “${cut(l.typed)}”` : '');
 };
 export function valueSaid(at: At, path: Step[], node: Obj | undefined, value: unknown) {
   return cut(

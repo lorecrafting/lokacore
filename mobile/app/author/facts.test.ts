@@ -16,7 +16,7 @@ await import('./build/Build.tsx'); // every sheet
 const { checked } = await import('./build/checks.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { known } = await import('./build/known.ts');
-const { opened, aim, drafts } = await import('./build/formwrite.ts');
+const { opened, aim, drafts, still } = await import('./build/formwrite.ts');
 
 const settle = async () => {
   for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r));
@@ -344,6 +344,19 @@ test('Checks lists a field left with what it refused, and Discard drops it', asy
   assert.deepEqual(typed(), ['Nell: hit points not saved.', '-1']);
   pane().find((n) => n.props?.onPress && words(n) === 'Discard').props.onPress(); // prettier-ignore
   assert.deepEqual([typed(), drafts.size], [[], 1]);
+});
+
+// Breaks: a field drawn beside Checks still showing the words Discard dropped: its box keeps them until it is a new one.
+test('Discard gives a field drawn beside it a new box', async (t) => {
+  t.after(() => drafts.clear());
+  const box = () => still('npcs/npc_nell.json:["hp"]', '5');
+  drafts.set('npcs/npc_nell.json:["hp"]', '-1');
+  const was = box();
+  assert.equal(box(), was, 'the same box until then');
+  const pane = () => nodes(checked({ diagnostics: [] } as any, api, no, no));
+  (pane(), await settle());
+  pane().find((n) => n.props?.onPress && words(n) === 'Discard').props.onPress(); // prettier-ignore
+  assert.notEqual(box(), was);
 });
 
 // Breaks: two things of one name in Checks that read alike; the room said where nothing clashes, or where it

@@ -6,7 +6,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
-const { aimAt, drafts, opened } = await import('./build/formwrite.ts');
+const { aimAt, drafts, holding, opened } = await import('./build/formwrite.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { NAMES, partOf, show } = await import('./build/settings.tsx');
@@ -125,6 +125,24 @@ test('a shut part says what is typed in it and not saved', async (t) => {
     assert.match(says(), said);
   await s.press('Movement');
   assert.doesNotMatch(says(), /“m”/);
+});
+// Breaks: a part started and not written yet hidden by shutting the row it stands under, with nothing to say it waits.
+test('a shut part says that something started in it is not in the game yet', async (t) => {
+  t.after(() => holding.splice(0));
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART);
+  const says = () => s.drawn().map(words).join('|');
+  assert.doesNotMatch(says(), /Not in the game yet/);
+  const at = ['world', 'mount'];
+  holding.push({
+    file: 'cartridge.json',
+    at,
+    ops: [],
+    lacks: [{ path: at, need: 'pick' }],
+  } as never);
+  assert.match(says(), /Movement Not in the game yet\./);
+  assert.doesNotMatch(says(), /Combat and death Not/);
 });
 const open = (s: { drawn: () => any[] }) =>
   s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(called); // prettier-ignore

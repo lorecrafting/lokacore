@@ -17,7 +17,7 @@ import {
   type Refused,
 } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
-import { aim, aimAt, drafts, id, unaim, type At, type Step } from './formwrite.ts';
+import { aim, aimAt, discardField, id, unaim, type At, type Step } from './formwrite.ts';
 import { fileOf, heading } from './homes.tsx';
 import { onward, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
@@ -227,7 +227,7 @@ function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fi
     aimAt(l.file, l.path);
     known.open(`def:${l.file}`);
   });
-  const drop = () => (drafts.delete(l.key), known.redraw(), to.redraw());
+  const drop = () => (discardField(l.key), known.redraw(), to.redraw());
   return row(
     at,
     [led(to.name(l.ref, l.name), l.key, press), `: ${l.field} ${WORDS.unsaved}`],
