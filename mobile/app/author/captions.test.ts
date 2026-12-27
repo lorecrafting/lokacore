@@ -100,7 +100,7 @@ test('a kind is picked by a plain name', async () => {
 
 /** A word no author wrote: the engine's or the schema's own. `HP` and `MA` are the Book's. */
 const RAW =
-  /[_`{}[\]]|\(game seconds|\b([Cc]lock units?|escrow|entity|Key|integer|boolean|null|object|hp|mv|ma|str|dex|cha)\b/;
+  /[_`{}[\]]|\(game seconds|\b([Cc]lock units?|escrow|entity|Key|integer|boolean|null|object|hp|mv|ma|str|dex|cha|[Mm]odules?|[Cc]apabilit(y|ies)|[Cc]ustody)\b/;
 
 // Breaks: a caption that says the schema's word, its braces or the clock's unit (F42), under a field's name or an inner one in a sentence's box.
 test('no caption holds a raw word', () => {

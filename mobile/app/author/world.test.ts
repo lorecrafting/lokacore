@@ -32,6 +32,7 @@ const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
 const settle = () => new Promise((r) => setTimeout(r));
+const no = () => {};
 
 const caps = Object.fromEntries(
   (read('protocol/capability_registry.json') as { key: string; version: number }[]).map((c) => [
@@ -194,21 +195,22 @@ test('a resource New hp writes {}, focus the blank row; gold offers its typed fi
   );
 });
 
-// Breaks: the name of a mechanic the world leaves out finds nothing, by its key or its words; one it has is found as if
-// it did not; or a press on it does not open the turning on of it.
+// Breaks: the name of a mechanic the world leaves out, or what a part sets, finds nothing; one it has is found as if it
+// did not; or a press on it does not open it.
 test('search finds a mechanic not turned on, or a part of World settings, and opens it there', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyFiles = {}), seek(''), files.set('cartridge.json', cart)));
   const { patrol: _p, escort: _e, ...on } = cart.requires.capabilities;
   files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
-  const no = () => {};
   (story(api, no, no, no), await settle());
   await opened('def:cartridge.json'); // read
   const rows = (of: string) => (seek(of), found(() => true).map((i) => `${i.label} | ${i.detail}`));
   assert.ok(rows('patrols').includes('Patrols | Not turned on · World settings'));
   assert.ok(rows('escort').includes('Escorts | Not turned on · World settings'));
   assert.ok(!rows('quests').some((r) => r.includes('Not turned on')));
-  assert.ok(rows('levelling').includes('Levels | World settings'));
+  const parts = { levelling: 'Levels', riding: 'Movement', 'hit chance': 'Combat and death' };
+  for (const [of, part] of Object.entries(parts))
+    assert.ok(rows(of).includes(`${part} | World settings`), of);
   const open = async (of: string, label: string) => {
     show('The game');
     seek(of);
@@ -217,6 +219,7 @@ test('search finds a mechanic not turned on, or a part of World settings, and op
   };
   assert.ok((await open('patrols', 'Patrols')).includes('on patrol'));
   assert.ok(!(await open('levelling', 'Levels')).includes('on patrol'));
+  assert.ok((await open('balance', 'Balance')).includes('run'));
 });
 
 // break: Turn on writes elsewhere, or the cartridge is not read again, so shop stays greyed
@@ -254,7 +257,6 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   assert.equal(posts.at(-1)?.ops[0].value.resource, 'gold');
   assert.equal(posts.at(-1)?.ops[0].value.offers[0].item, 'basket');
   ((storyFiles = {}), (storyEdges = []));
-  const no = () => {};
   (files.set('resources.json', kept), story(api, no, no, no), await settle()); // reread for the next test
 });
 
@@ -267,7 +269,6 @@ test('World settings offer commerce, which npcs.shop needs, then patrol, in word
   const { commerce: _c, patrol: _p, tide: _t, ...on } = cart.requires.capabilities;
   files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
   storyFiles = { 't@1:npc/n': 'npcs/n.json' }; // patrol owns only quests.patrol (allowed.ts OWNERS); no quest here
-  const no = () => {};
   (story(api, no, no, no), await settle());
   const c = await settings();
   const keys = () =>
@@ -288,7 +289,6 @@ test('World settings offer commerce, which npcs.shop needs, then patrol, in word
 // or another code's row naming a capability puts it first
 test("World settings offer a bundled NPC's commerce and the patrol a new file's refusal names", async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
-  const no = () => {};
   t.after(() => {
     storyNodes = [{ ref: 'r1', kind: 'room' }];
     (hear({ text: {}, said: [] }), story(api, no, no, no)); // hear's story has no api here
@@ -359,7 +359,6 @@ test('a world file’s sheet writes cap 3, fare 5 and opens_when (a Mechanics ro
     'x@1/barrier/b': 'barriers/b.json',
     'x@1/npc/n': 'npcs/n.json',
   };
-  const no = () => {};
   story(api, no, no, no);
   await settle();
   sent();
@@ -731,7 +730,6 @@ test('a clock and the wait: said before Fights and New spawn, and refused beside
   assert.match(await about(opened('contents'), 'new populations'), /the player can no longer wait/);
   const waits = () => gate('actions', {}, 'rest')([{ path: ['command'], value: 'wait' }]);
   assert.equal(waits(), undefined);
-  const no = () => {};
   const world = async (doc: unknown) => {
     (files.set('cartridge.json', doc), story(api, no, no, no), await settle());
     (load('facts.json'), await settle()); // the first read of a new /story reads cartridge.json again

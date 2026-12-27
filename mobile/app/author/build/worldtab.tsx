@@ -79,15 +79,22 @@ const listed = (kind: string) => () =>
       </View>
     );
   });
+/** How many things of each mechanic, by its capability, the world keeps, turned on or not. */
+const kept = (read: Read) => ({
+  fact: many(read, 'facts.json', 'facts'),
+  resource: many(read, 'resources.json', 'resources'),
+  attribute: many(read, 'attributes.json', 'attributes'),
+  emote: own('emote').length,
+});
 /** What the game keeps, each a count that opens it; a file that is there and empty is still said. */
 export function keeps(read: Read) {
-  const facts = many(read, 'facts.json', 'facts');
+  const n = kept(read);
   const parts = [
-    [facts, 'fact', undefined],
-    [many(read, 'resources.json', 'resources'), 'pool', () => within('resources.json')],
-    [many(read, 'attributes.json', 'attributes'), 'attribute', () => within('attributes.json')],
+    [n.fact, 'fact', undefined],
+    [n.resource, 'pool', () => within('resources.json')],
+    [n.attribute, 'attribute', () => within('attributes.json')],
     [own('replenish').length, 'restock', listed('replenish')],
-    [own('emote').length, 'ambient line', listed('emote')],
+    [n.emote, 'ambient line', listed('emote')],
   ] as const;
   const file = { fact: 'facts.json', pool: 'resources.json', attribute: 'attributes.json' } as Record<string, string>; // prettier-ignore
   const there = parts.filter(([n, one]) => n || (file[one] && read(file[one])));
@@ -120,8 +127,8 @@ export const lacking = (doc: unknown) =>
       Object.hasOwn(INSTALLED.capabilities, c.key) &&
       !Object.hasOwn(capsOf(doc), c.key),
   );
-/** What the cartridge lacks, in words, and the turning on of each. */
-export function leaves(cart: { doc: unknown; was: string }) {
+/** What the cartridge lacks, in words, and the turning on of each; one it keeps things of is not said to be left out. */
+export function leaves(cart: { doc: unknown; was: string }, read: Read) {
   const lack = lacking(cart.doc);
   if (!lack.length) return null;
   const need = needed(capsOf(cart.doc));
@@ -134,17 +141,21 @@ export function leaves(cart: { doc: unknown; was: string }) {
         [{ path: ['requires', 'capabilities', c.key], value: c.version }],
       ]),
     );
-  return rowOf(
-    'leaves',
-    [`It leaves out ${list([...first, ...rest].map((c) => HAS[c.key]!))}. `, card(WORDS.on)],
-    {
-      [WORDS.on]: () => (
-        <View style={row}>
-          {[...first, ...rest].map((c) => act(HAS[c.key]!, on(c), undefined, `on ${c.key}`))}
-        </View>
-      ),
-    },
-  );
+  const n: Record<string, number> = kept(read);
+  const named = (has: boolean) =>
+    [...first, ...rest].filter((c) => !!n[c.key] === has).map((c) => HAS[c.key]!);
+  const [out, off] = [named(false), named(true)];
+  const said = [
+    ...(out.length ? [`leaves out ${list(out)}`] : []),
+    ...(off.length ? [`has not turned on the ${list(off)} it keeps`] : []),
+  ];
+  return rowOf('leaves', [`It ${said.join(', and ')}. `, card(WORDS.on)], {
+    [WORDS.on]: () => (
+      <View style={row}>
+        {[...first, ...rest].map((c) => act(HAS[c.key]!, on(c), undefined, `on ${c.key}`))}
+      </View>
+    ),
+  });
 }
 /** The files no page shows but by their fields: the words by key, and each area kept in one file. */
 export const files = (read: Read) => (

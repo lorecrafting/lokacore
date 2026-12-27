@@ -51,10 +51,6 @@ const PARTS: [name: string, own: string[], world: string[]][] = [
 /** Those with a row of their own words; the rest stand in one. */
 const APART = ['The game', 'Name', 'Files'];
 export const NAMES = PARTS.map(([name]) => name);
-/** The others as the search finds them, by name or by what they set (search.tsx). */
-export const SEEKABLE = PARTS.filter(([name]) => !APART.includes(name)).map(
-  ([label, own, world]) => ({ label, key: [...own, ...world].join(' ') }),
-);
 /** Opens part `name`: a field a Checks row still points at, which may have no box, no longer says which part shows. */
 export const show = (name: string) => (unaim(aim.key), turnTo(name));
 /** Opens part `name`'s card, and so all that no sentence says. */
@@ -65,6 +61,14 @@ export const partOf = (path: string[]) =>
   PARTS.find(([, own, world]) =>
     path[0] === 'world' ? world.includes(path[1]!) : own.includes(path[0]!),
   )?.[0] ?? NAMES[0]!;
+/** The others as the search finds them, by name or by what they set, in the words of their fields (search.tsx). */
+export const SEEKABLE = [
+  ...PARTS.filter(([name]) => !APART.includes(name)).map(([label, own, world]) => {
+    const said = Object.keys(SETTINGS).filter((k) => partOf(k.split('.')) === label);
+    return { label, key: [...own, ...world, ...said.map((k) => SETTINGS[k])].join(' ') };
+  }),
+  { label: BALANCE.tab, key: [BALANCE.pools, BALANCE.levels, BALANCE.fights].join(' ') },
+];
 
 type Fields = Extract<Shape, { as: 'object' }>;
 /** The writes `o` in `world`, which goes with its last field. */
@@ -194,21 +198,21 @@ export function settings(
     ...lines,
     foot(
       adds.length ? fold(addsKey(FILE), () => <View style={row}>{adds}</View>) : undefined,
-      fold(restKey(FILE), () => rows(doc, part, drop)),
+      fold(restKey(FILE), () => rows(doc, more(at, doc, hide), part, drop)),
     ),
   ];
 }
 const small = (words: string) => words[0]!.toLowerCase() + words.slice(1);
-/** The fields the first part has that something is written in, in words. */
-const more = (doc: Obj) =>
+/** The fields the first part has that something is written in, in words, those of `hide` left to their sentences. */
+const more = (at: At, doc: Obj, hide: string[]) =>
   [...Object.keys(doc).map((k) => [k]), ...Object.keys(doc.world ?? {}).map((k) => ['world', k])]
-    .filter((p) => p.join() !== 'world' && partOf(p) === NAMES[0])
+    .filter((p) => p.join() !== 'world' && partOf(p) === NAMES[0] && !hide.includes(id(at, p)))
     .map((p) => SETTINGS[p.join('.')])
     .filter((words) => words !== undefined)
     .map(small);
 /** Everything else, a sentence a row: the game, what it plays by, the worlds, and last the files. */
-function rows(doc: Obj, part: (name: string) => () => ReactNode, drop: ReactNode) {
-  const [cart, also] = [load(FILE), more(doc)];
+function rows(doc: Obj, also: string[], part: (name: string) => () => ReactNode, drop: ReactNode) {
+  const cart = load(FILE);
   const [first] = NAMES as [string];
   const set = (words: string) => ({ ...card(words, first), key: words }); // each its own value, the one card
   const parts = NAMES.filter((n) => !APART.includes(n)).map((n) => [n, part(n)] as const);
@@ -224,7 +228,7 @@ function rows(doc: Obj, part: (name: string) => () => ReactNode, drop: ReactNode
         },
       ),
     keeps(load),
-    cart && leaves(cart),
+    cart && leaves(cart, load),
     heading('The rest'),
     valuesRow('rest', {
       ...Object.fromEntries(parts),

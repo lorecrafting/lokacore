@@ -24,7 +24,7 @@ export const SETTINGS: Record<string, string> = {
   'speech.phrases': 'Words',
   alternates: 'Lines told in other words',
   requires: 'What it needs',
-  'requires.capabilities': 'Modules turned on',
+  'requires.capabilities': 'Mechanics turned on',
   'requires.client_features': 'App features needed',
   'requires.content_schema': 'Content format',
   'requires.rule_ir': 'Rule format',

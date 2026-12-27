@@ -16,6 +16,7 @@ const { sheets } = await import('./build/sheet.tsx');
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
+const CAPS: Node[] = read('protocol/capability_registry.json');
 const settle = () => new Promise((r) => setTimeout(r, 2));
 
 type Node = Record<string, any>;
@@ -88,6 +89,16 @@ test('each part shows its own fields, one part at a time', async () => {
   const rest = world.filter((k) => partOf(['world', k]) === 'The game');
   assert.deepEqual(rest.sort(), ['construction', 'identity'], 'a new one needs its part');
 });
+// Breaks (review of #983): `Also set` naming what a sentence above says, whose card has no field for it.
+test('the row of the rest names what its card has a field for, and nothing a sentence says', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const row = (s: { drawn: () => any[] }) => words(s.drawn().find((n) => n?.key === 'row more'));
+  const s = await page({ ...CART, entry: 'inn' });
+  assert.equal(row(s), "Also set: the player's name.");
+  const none = await page({ title: 'Mill', entry: 'inn' });
+  assert.ok(!none.drawn().some((n) => n?.key === 'row more'));
+});
 const open = (s: { drawn: () => any[] }) =>
   s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(words); // prettier-ignore
 
@@ -114,6 +125,33 @@ test('the pools and attributes there are open under the line that counts them', 
   await s.press('1 attribute');
   assert.ok(at('attributes.json:["attributes","str"]'));
   assert.ok(!at('resources.json:["resources","gold"]'), 'one card at a time');
+});
+
+// Breaks (review of #983): pools said to be kept in one row and left out in the next; or their turning on lost with the word.
+test('what the world keeps and has not turned on is said to be so, not left out', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const all = Object.fromEntries(CAPS.map((c) => [c.key, c.version]));
+  const [{ resource: _r, ...on }, { resource: _, patrol: _p, ...less }] = [all, all];
+  const file = { 'resources.json': { resources: { gold: { gain: 0, start: 0 } } } };
+  const said = async (capabilities: Node, more = file as Node) => {
+    const s = await page({ ...CART, requires: { capabilities } }, more);
+    (s.drawn(), await settle());
+    return [s, words(s.drawn().find((n) => n?.key === 'row leaves'))] as const;
+  };
+  assert.equal(
+    (await said(less, { 'resources.json': { resources: {} } }))[1],
+    'It leaves out pools and patrols. Turn one on',
+  );
+  assert.equal((await said(on))[1], 'It has not turned on the pools it keeps. Turn one on');
+  const [s, both] = await said(less);
+  assert.equal(
+    both,
+    'It leaves out patrols, and has not turned on the pools it keeps. Turn one on',
+  );
+  await s.press('Turn one on');
+  await s.press('pools');
+  assert.deepEqual(posts.splice(0).map((p) => p.path), [['requires', 'capabilities', 'resource']]); // prettier-ignore
 });
 
 // Breaks: an empty pools or attributes file with no row, so that its first is added nowhere.
