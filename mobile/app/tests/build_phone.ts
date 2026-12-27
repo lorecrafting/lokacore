@@ -311,8 +311,15 @@ test('a name written on their sheet is at the head of their page', LONG, async (
   await p.close();
 });
 
+/** The middle of the open tool's title. */
+const middle = async (p: Page) => {
+  const at = (await p.getByRole('dialog').getByRole('heading').first().boundingBox())!;
+  return Math.round(at.x + at.width / 2);
+};
+
 // Breaks (final review, taste 1 and L4): Build's own words set in the player's status sizes, 11 to 13 px, or a line of a
 // page starting 8 px off the others. A path's lines stand in by its rule and one margin.
+// Or, on a phone, Add's title at the left (loka-mgcff.26).
 for (const width of [390, 1440])
   test(
     `at ${width} no word of Build's is under 15 px, and a page's lines start on one edge`,
@@ -354,6 +361,7 @@ for (const width of [390, 1440])
         await seen(tab);
       }
       assert.deepEqual(wrong, []);
+      if (width === 390) assert.equal(await middle(p), 195);
       await p.close();
     },
   );

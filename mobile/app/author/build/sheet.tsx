@@ -180,7 +180,7 @@ function titling(id: string, title: string, beside: boolean) {
       style={{
         ...HEAD,
         ...(place && !plain && { minHeight: ROW }),
-        ...(isPage(id) && { justifyContent: 'center' }),
+        ...(!place && { justifyContent: 'center' }),
         ...(heads && { paddingBottom: 0 }), // its own title stands where another page's does
       }}
     >
@@ -192,7 +192,7 @@ function titling(id: string, title: string, beside: boolean) {
         style={
           plain
             ? UNSEEN
-            : isPage(id)
+            : !place
               ? TITLE
               : { ...buildType.paneTitle, color: ink('fg'), flexShrink: controls ? 0 : 1 }
         }
