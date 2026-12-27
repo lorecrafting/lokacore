@@ -40,3 +40,42 @@ Noted, not a finding: with `Undo` showing, a window under 366 px is narrower tha
 ## Verdict
 
 CHANGES REQUIRED: B1, S1, S2.
+
+## Re-check, fix round 1
+
+- Commit `f32b56efee3c856af7dc2999fef6125fc01269f3`, the delta from `f3625f765` only. CI there: `ci`, `book-e2e` and `graph-diff` succeeded.
+- `spared`, `misfits` and `spelt` are gone. `kernel/ts/play/trial.ts` compiles and loads a copy with the write in it, and refuses only when that copy stops and the source as it is does not.
+
+| Finding | Disposition | Proof |
+| --- | --- | --- |
+| B1 | Fixed | `hp` and `mv` in `resource_sampler`, `hp` in `fed_sampler` and `damage_sampler`, `hp` and `ma` in `toolbox_showcase` go, and each world compiles without them. `mv` in `fed_sampler` and `toolbox_showcase` is refused, as the compile by hand is. In a running Build, on a copy of `toolbox_showcase`: `Remove hP` went through and `Undo HP` put it back; `Remove mV` was refused, naming its users, and the file was unchanged. |
+| S1 | Fixed | With the reader already fitting, the turn is made, both ways; with the old reader it is refused, naming `reactions/fed.json`. |
+| S2 | Fixed | (a) and (b) both go through while the exit is broken. |
+| N1 | Fixed | `mv` in `damage_sampler` is refused, naming `cartridge.json`. |
+| N2 | Accepted by the PM | `Lamp, the` offers no word and keeps its key. |
+
+No false refusal was found, in these or in all 60 turns of a fact in `toolbox_showcase`.
+
+New in the delta:
+
+- **S3 (should-fix)** `kernel/ts/play/trial.ts:30` (`thingAt`): a refusal can send the author to a thing that is not in the way.
+  `section.endsWith(dir)` is true for section `reactions` and folder `actions`, and `actions/` is found first. So where an action and a rule share a key, a fault in the rule is laid on the action.
+  In Build, a copy of `toolbox_showcase`: Facts, the pencil of "When this plot was last watered, in logical seconds.", `One for each person or thing`, `Off`. It says "Still used by Water (1 of 2). Change that first." That is `actions/water_croft.json`, which does not name `watered_at`. The loader's path is `reaction/water_croft`, in `areas/homestead/reactions/water_croft.json`. The same in `farm_sampler`, with `water_furrow`.
+  `kernel/ts/test/spared.test.ts:84` holds the wrong file as the right answer, and the comment at `:82` says the loader names `scripted_actions[…/water_croft]`, which it does not. The PR body says of its surviving mutant here that no sample has such a pair; these two do.
+  Tried: `section.replace('scripted_', '') === dir` names the right file, and only that one case goes red. Its expected file, its comment and the PR body's sentence need to change with it.
+- **N3 (nit)** `mobile/app/author/build/roomedit.tsx:147` (`run`): a refusal is lost when any source file is saved outside the page just before or during its trial. The reload waits for the gesture, then wipes the sentence.
+  Seen twice on `Remove this fact`, with `resources.json` saved 0.2 s before the press and 0.6 s after it: the refusal stood for about 0.5 s and 0.1 s, then the page came back without it. Nothing is written, and a second press says it again. The wipe is older; a trial of 3 to 5 s makes it likelier.
+
+Tried against the trial, with no fault found:
+
+- Two risky writes to one file: 200 and 409. To two files: each its right answer. The same press four times at once: one 200, three 409. A plain write in between: both land. An Undo of that file, or a `/new`, in between: that lands, and the risky write is a 409.
+- A world that does not compile takes the write. No copy was left behind in any run.
+- No right to write in the temporary folder, or a full disk: 500, and nothing is written. Its words are the system's own.
+- The wait: about 1.6 s when taken, 3 s when refused, 5.6 s with another compile running. `Building…` shows from about 0.1 s to the answer. A second press, on the same button or another, sends nothing.
+- Planted faults, each caught by `spared.test.ts`: no compile of the source as it is; no look at whether it changed; `npc_pair` left out; a running `/new` not looked at.
+
+Not checked: Ctrl-C or a change of world during a trial (by reading, a copy would stay behind); an attribute taken out, and how a 500 looks, in the page; the full suites; the merge with #986. No gesture was found, by reading, that sends a risky write along with others.
+
+### Verdict of the re-check
+
+CHANGES REQUIRED, for S3 alone. It is small enough to go in with the commit that follows #986. N3 holds nothing up.
