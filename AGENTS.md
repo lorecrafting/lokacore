@@ -27,8 +27,9 @@ commit `997a7a8` (`docs/rewrite-v3/`, `r1-spike/`).
 - **One engine, in TypeScript** ([owner decision](docs/decisions/owner-decision-one-kernel-2026-12-25.md)): the
   portable semantic foundation (canonical encoding and hash, numbers, RNG, IdSource, delta
   algebra, invariant registry) and the story rules, held to the reviewed fixtures. Elixir keeps
-  the cartridge compiler, with its own canonical encoding and contract validation. A server that
-  runs stories needs the engine written again; an Elixir host adapter on a `portable_capability`
+  the cartridge compiler, with its own canonical encoding and contract validation. The online
+  server runs them [translated](docs/decisions/owner-decision-rules-in-elixir-2026-12-26.md): never
+  edit a rule in Elixir. A host adapter on a `portable_capability`
   needs a declared differential (`bin/contracts.exs`).
   [ADR-071](docs/archive/decisions/adr-071-072-proposal.md),
   [ADR-074](docs/archive/decisions/adr-074-ts-first-proposal.md).

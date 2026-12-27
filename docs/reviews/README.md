@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-mgcff.21, first part: a new world and a new room by the name typed, and a fight's next round, independent review (Build)](2026-12-26-new-world-room-and-round-review.md): **APPROVE WITH NOTES**
+- [loka-mgcff.21: new things known by their words, no empty window at a compile, saved words asked about, independent review (Build)](2026-12-26-build-small-two-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.19: World settings and every Everything else read as rows, independent review (Build)](2026-12-26-build-settings-rows-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.23: services, doors, topics and behaviours as pages, and what Checks says to mend, independent review (Build)](2026-12-26-build-pages-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.24: typed letters, Undo over a reload, a playtest one can walk, independent review (Build)](2026-12-26-build-last-look-review.md): **CHANGES REQUIRED**

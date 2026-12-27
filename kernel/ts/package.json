@@ -7,7 +7,7 @@
     "node": "24.21.0"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p test && tsc -p play",
+    "typecheck": "tsc && tsc -p test && tsc -p play && tsc -p elixir",
     "test": "node --test --test-reporter=${TEST_REPORTER:-spec} \"test/**/*.test.ts\"",
     "test:files": "sh ../../bin/test_files.sh",
     "test:nosim": "node --test --test-reporter=${TEST_REPORTER:-spec} ${TEST_SHARD:+--test-shard=$TEST_SHARD} $(find test -name '*.test.ts' ! -name sim.test.ts | sort)",

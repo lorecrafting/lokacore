@@ -48,7 +48,10 @@ m sh bin/merge_resolve_red_controls.sh
 for d in . kernel/ts mobile/app; do
   step "$d node_modules"; [ -d $d/node_modules ] || { echo "$d not checked: run (cd $d && mise exec -- npm ci)"; exit 1; }
 done
-(cd kernel/ts && m npm run typecheck && m npm test)
+record=$(mktemp -d) # as CI's kernel job: what the tests ask the rules, for the Elixir ones to answer
+(cd kernel/ts && m npm run typecheck && export LOKA_RECORD="$record" NODE_OPTIONS="--import $PWD/elixir/record.ts" && m npm test)
+m bin/rules_elixir.sh "$record"
+rm -rf "$record"
 (cd mobile/app && m npm test)
 m bin/kernel_red_controls.sh
 m node bin/check_ts_size.mjs

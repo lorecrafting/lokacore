@@ -43,6 +43,10 @@ their rules and red controls remain available for resumption.
   `npx tsc --noEmit` is not in CI; `bin/prepush.sh` runs it locally. Active TypeScript verification is
   `npm run typecheck && npm test` in `kernel/ts` and `npm test` in `mobile/app` (local-story
   authority and Book tests), in CI's `kernel` and `mobile` jobs, each split into three parallel shards (`TEST_SHARD=<i>/3`, Node's `--test-shard`; the typecheck, checkpoint replays and size gates run in `kernel-checks`, the Builder smoke in `builder`, Prettier in `lint`), and `bin/check_all.sh` (Node's built-in test runner).
+  Each `kernel` shard also records what its tests ask the rules and runs `bin/rules_elixir.sh` on it: the
+  kernel written as Elixir (`kernel/ts/elixir`) must give every recorded answer
+  ([architecture.md](system/architecture.md#rules-in-elixir)). `kernel/ts/test/elixir.test.ts` shows it fail on a planted
+  answer, on an empty recording and on JavaScript with no Elixir.
   `bin/check_all.sh` sets `TEST_REPORTER=dot` (the `npm test` scripts default to `spec`): one dot per
   passing test, failures printed in full.
 - Size: source files at most 300 lines, test files 500, each function clause (and `fn`/arrow)
