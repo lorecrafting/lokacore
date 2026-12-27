@@ -26,6 +26,9 @@ Object.assign(globalThis, {
   location: { reload: () => void reloads++ },
 });
 
+/** A button's name: in a sentence its words hold the stop after them too. */
+const named = (n: any) => n.props.accessibilityLabel ?? words(n);
+
 /** A builder api answering `routes` (GET by path, POST by path); `posts` as sent, `opens` as opened
  * (a child pushed) or jumped to (the top sheet replaced, `swap <id>`). */
 async function opened(routes: Record<string, (sent?: any) => [number, unknown]>) {
@@ -46,7 +49,7 @@ async function opened(routes: Record<string, (sent?: any) => [number, unknown]>)
   await settle();
   const press = async (rows: () => unknown[], label: string, ms = 0) => {
     nodes(rows())
-      .find((n) => n.props?.accessibilityRole === 'button' && words(n) === label)!
+      .find((n) => n.props?.accessibilityRole === 'button' && named(n) === label)!
       .props.onPress();
     await settle(ms);
   };
@@ -116,7 +119,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   const buttons = () =>
     nodes(worldRows())
       .filter((n) => n.props?.accessibilityRole === 'button')
-      .map(words);
+      .map(named);
   const start = ['a blank world', 'a copy of this one', 'a copy of another'];
   const shut = ['Mill', 'a sample', ...start, 'New world'];
   assert.deepEqual(buttons(), shut); // the world this is, not pressed; the sampler in its card, closed
