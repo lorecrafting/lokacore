@@ -5,8 +5,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { current, placed, refuse, sha256 } from './guard.ts';
 import { files } from './todo.ts';
-import { type Obj, step } from '../src/content/cartridge_refs.ts';
-import { scopeSites } from '../src/content/cartridge_scoped_facts.ts';
 
 const CAP = 100; // a one-letter search answers at once; `total` says how many there were
 type Ref = { key: string; kind: string; cartridge_id: string };
@@ -133,50 +131,6 @@ export function users(source: string, artifact: string, section: string, key: st
       r.by !== 'layout',
   );
   return [...refs, ...expanded];
-}
-
-const CLOCKED = /^(fact|time_)/; // the ops and events that name their subject themselves
-/** The users of fact `key` that would not take it kept as `spec` says: one for each thing, one for each pair.
- * The loader's own rule over the last good compile; a setting that names a fact outside an op reads it one way only. */
-function misfits(source: string, artifact: string, key: string, spec: Obj): Referrer[] {
-  if (!existsSync(artifact)) return [];
-  const c = JSON.parse(JSON.parse(readFileSync(artifact, 'utf8')).canonical);
-  const own = Object.keys(c.facts ?? {}).find((k) => k.endsWith(`/${key}`));
-  if (!own || !turned(c.facts[own], spec)) return []; // back to how the world last ran
-  const { per_subject, npc_pair, scopes } = spec;
-  c.facts[own] = { ...c.facts[own], per_subject, npc_pair, scopes };
-  const wrong = scopeSites(c).map((d) => d.path); // none before: it compiled
-  const outside = (_: string, v: Obj) =>
-    CLOCKED.test(v?.op ?? v?.event) ? { ...v, fact: undefined } : v;
-  return users(source, artifact, 'facts', key).filter(({ by }) => {
-    const [section, short] = by.split('/') as [string, string?];
-    const id = short && Object.keys(c[section]).find((k) => k.endsWith(`/${short}`));
-    const at = `.cartridge.${section}${id ? step(id) : ''}`;
-    const bare = JSON.parse(JSON.stringify(id ? c[section][id] : c[section], outside));
-    return wrong.some((w) => w.startsWith(at)) || named(bare, key).has('fact');
-  });
-}
-const turned = (a: Obj, b: Obj) =>
-  ['per_subject', 'npc_pair'].some((f) => (a?.[f] === true) !== (b?.[f] === true));
-/** Whether the source still spells `key` anywhere but its own row: what the last good compile read may be gone since. */
-const spelt = (source: string, section: string, key: string, now: Obj) =>
-  files(source)
-    .filter((rel) => rel !== `${section}.json`)
-    .map((rel) => readFileSync(join(source, rel), 'utf8'))
-    .concat(JSON.stringify({ ...now, [section]: { ...now[section], [key]: undefined } }))
-    .some((text) => new RegExp(`\\b${key}\\b`).test(text));
-/** Refuses a write to a file of rows (facts, pools, attributes) that takes out a row something still names, or
- * keeps a fact as something that reads or sets it cannot: the compile would refuse it, and the world stop. */
-export function spared(source: string, artifact: string, section: string, was: Obj, now: Obj) {
-  for (const [key, row] of Object.entries(Object(was[section])) as [string, Obj][]) {
-    const kept = Object(now[section])[key];
-    const left = !kept
-      ? users(source, artifact, section, key)
-      : section === 'facts' && turned(row, kept)
-        ? misfits(source, artifact, key, kept)
-        : [];
-    if (left.length && spelt(source, section, key, now)) refuse(400, `${key} ${still([], left)}`);
-  }
 }
 
 const read = (source: string, rel: string) => {

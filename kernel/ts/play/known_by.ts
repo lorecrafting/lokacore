@@ -6,12 +6,15 @@ import { placed } from './guard.ts';
 const ALIAS = /^[a-z0-9][a-z0-9_]{0,63}$/; // defs.schema.json `Alias`
 
 const said = (name: any) => (typeof name?.prose === 'string' ? name.prose.trim() : '');
+const ARTICLES = ['the', 'a', 'an'];
 const written = (name: any) => !['', '~'].includes(said(name));
-/** What a player may type for `name`: its last word and all of it joined by `_`, as the target rule reads them. One
- * an Alias cannot hold (`straße`, `keeper's_coat`) is left out whole: no player's typing would match a part of it. */
+/** What a player may type for `name`: its last word but an article, and all of it joined by `_`, as the
+ * target rule reads them. One an Alias cannot hold (`straße`, `keeper's_coat`) is left out whole: no player's
+ * typing would match a part of it. */
 function typed(name: any) {
   const words = normalize(said(name));
-  return [...new Set([words.at(-1) ?? '', words.join('_')])].filter((w) => ALIAS.test(w));
+  const last = words.filter((w) => !ARTICLES.includes(w)).at(-1);
+  return last ? [...new Set([last, words.join('_')])].filter((w) => ALIAS.test(w)) : [];
 }
 /** Its words are the starter's: only its key, and that key a counted one or its name new. */
 const keyOnly = (key: string, words: unknown, was: any, now: any) =>

@@ -119,6 +119,9 @@ test('a word no player can type is left out whole, never cut to a piece', async 
     ['a well-worn map', ['map']],
     ['an élan stone', ['stone']],
     ['at the A frame', ['frame', 'a_frame']],
+    ['Lamp, the', ['item_6']], // never `the`
+    ['lamp the', ['lamp', 'lamp_the']],
+    ['the A', ['item_8']],
   ] as const;
   const at = (i: number) => `items/item_${i}.json`;
   const files = NAMES.map((_, i) => [at(i), { keywords: [`item_${i}`], name: NEW }]);
