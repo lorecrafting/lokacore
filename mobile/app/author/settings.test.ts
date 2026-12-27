@@ -92,7 +92,7 @@ const open = (s: { drawn: () => any[] }) =>
   s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(words); // prettier-ignore
 
 // Breaks: a pool or an attribute reached on a page of its own only, a count that is not the file's, or a row for a file
-// the world has not, which opens empty.
+// the world has not, which opens empty; or the card naming its file.
 test('the pools and attributes there are open under the line that counts them', async () => {
   opened.clear();
   opened.add('cartridge.json rest');
@@ -110,6 +110,7 @@ test('the pools and attributes there are open under the line that counts them', 
   const at = (path: string) => s.drawn().some((n) => n?.key === path);
   await s.press('2 pools');
   assert.ok(at('resources.json:["resources","gold"]'));
+  assert.ok(!s.drawn().some((n) => /resources\.json/.test(words(n))), 'its file is not named');
   await s.press('1 attribute');
   assert.ok(at('attributes.json:["attributes","str"]'));
   assert.ok(!at('resources.json:["resources","gold"]'), 'one card at a time');

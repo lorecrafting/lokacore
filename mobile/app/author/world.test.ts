@@ -277,7 +277,7 @@ test('World settings offer commerce, which npcs.shop needs, then patrol, in word
       .map((x) => String(x.key));
   assert.deepEqual(keys(), ['on commerce', 'on patrol']);
   const row = c.shown().find((x) => x.key === 'row leaves');
-  assert.match(words(row), /^It leaves out shops and patrols\. Turn one on/);
+  assert.match(words(row), /^It leaves out shops and patrols\. Turn one on ?shops ?patrols$/);
   sent();
   await c.press('on patrol');
   assert.deepEqual(sent(), [['requires.capabilities.patrol', caps.patrol]]);
