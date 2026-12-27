@@ -20,7 +20,7 @@ Object.assign(globalThis, {
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
-const { opened } = await import('./build/formwrite.ts');
+const { cursor, opened } = await import('./build/formwrite.ts');
 const { conversations } = await import('./build/conversation.tsx');
 const { happens } = await import('./build/homes.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -253,9 +253,10 @@ test('its endings each say what brings them, and lead there', async () => {
   ]);
 });
 
-// Breaks: a new ending that says nothing in play and asks for no words (loka-mgcff.24), its rule with the typed words for a
-// key, on another quest's play or in a room its area may not name, an ending no key can be made of written, a press with no
-// name typed that says nothing, or a rule whose condition's module is off, which the compiler refuses.
+// Breaks: a new ending that says nothing in play and asks for no words, the cursor in them (loka-mgcff.24), its rule
+// with the typed words for a key, on another quest's play or in a room its area may not name, an ending no key can be
+// made of written, a press with no name typed that says nothing, or a rule whose condition's module is off, which the
+// compiler refuses.
 test('a typed ending makes the rule that brings it, in a room of its own area', async () => {
   const draw = await page();
   await press(draw(), 'Add ending');
@@ -279,6 +280,7 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
       { op: 'narrate', text: { prose: '~' } },
     ],
   });
+  assert.match(cursor()!, /"steps",1,"text"\]$/); // the cursor in the words' box
 });
 
 // Breaks: a new rule that ends the quest while its goal is not met, whose step the engine refuses with the player's move, or

@@ -197,13 +197,14 @@ function make(
   kind: 'reactions' | 'actions',
   area: string | null,
   write: (name: string) => Promise<unknown>,
+  words?: number,
 ) {
   const node = kind === 'actions' ? 'action' : 'reaction';
   // a rule of every room is in the game only as its copies, but its name is taken
   const taken = Object.values(known.story?.homes ?? {}).flatMap((h) => h.rule ?? []);
   const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
-  nameFirst(file);
+  nameFirst(file, words);
   void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
   return name;
 }
@@ -216,9 +217,9 @@ export const addRule = (area: string | null, on: object, zone?: string) =>
     `rule ${JSON.stringify(on)}`,
   );
 
-/** Makes a rule that waits for `on`, its other fields as `rest` has them; its key. */
-export const newRule = (area: string | null, on: object, rest: object) =>
-  make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest));
+/** Makes a rule that waits for `on`, its other fields as `rest` has them, its step `words` the one that shows some; its key. */
+export const newRule = (area: string | null, on: object, rest: object, words?: number) =>
+  make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest), words);
 
 /** Adds a rule about person or item `key`, to be changed there: of a person, their coming into `room`, their own. */
 export const ruleFor = (kind: 'npc' | 'item', key: string, area: string | null, room?: string) =>

@@ -162,9 +162,9 @@ export const focusing = (key: string, onBlur: () => void) => ({
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
-/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's, a rule's words. */
-export const nameFirst = (file: string) => {
-  focused = id({ file } as At, /\breactions\//.test(file) ? ['steps', 0, 'text'] : ['name']);
+/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's, a rule's words, shown by its step `at`. */
+export const nameFirst = (file: string, at = 0) => {
+  focused = id({ file } as At, /\breactions\//.test(file) ? ['steps', at, 'text'] : ['name']);
 };
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;

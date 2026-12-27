@@ -88,7 +88,7 @@ function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
   if (!room) return (tell(WORDS.noRoom), false);
   const on = { event: 'entity_entered_room', room, player: true };
   const steps = [{ ...step, quest }, ...(starts ? [] : [SHOW])]; // an ending with no words says nothing in play
-  const rule = newRule(area, on, { ...(when && { when }), steps });
+  const rule = newRule(area, on, { ...(when && { when }), steps }, steps.length - 1);
   return !!mine.push({ quest, starts, room, rule });
 }
 const KEY = /^[a-z][a-z0-9_]*$/; // an ending's key (the schema's)
