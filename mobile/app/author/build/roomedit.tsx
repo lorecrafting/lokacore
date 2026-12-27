@@ -83,9 +83,9 @@ export const io: Io = {
     return { ok, told };
   },
   source: async (file) => {
-    const [status, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
-    if (status === 200) return json;
-    throw status === 502 ? new TypeError(WORDS.down) : new Error(`${file}: not found`);
+    const [cause, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
+    if (cause === 200) return json;
+    throw cause === 502 ? new TypeError(WORDS.down) : new Error(`${file}: not found`, { cause });
   },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the

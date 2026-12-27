@@ -5,10 +5,18 @@ import { standing } from './build.ts';
 import { known } from './known.ts';
 import { openIn, shutOne } from './one.ts';
 
+const FACTS = 'facts.json';
 const born = new Map<string, string>(); // each one's file, by ref
-// ponytail: where Move to area put a file: its Undo takes back the move, not the thing. Not kept over the window's reload,
-// where that Undo closes the page; keep it with the chip's ids if that is ever missed.
-const moved = new Set<string>();
+// ponytail: each Move to area by its journal id, and each Undo of one: taken back, the thing is only elsewhere. Not kept
+// over the window's reload, where that Undo closes the page; keep it with the chip's ids if that is ever missed.
+const moves = new Map<number, { from: string; to: string }>();
+/** Write `id` put what is known to be in file `from` in `to`: no /story says so before it compiles. */
+function shift(id: number, from: string, to: string) {
+  moves.set(id, { from, to });
+  for (const by of [known.files, known.made])
+    for (const [k, file] of Object.entries(by)) if (file === from) by[k] = to;
+  for (const [ref, file] of born) if (file === from) born.set(ref, to);
+}
 const without = (ref: string) =>
   Object.fromEntries(Object.entries(known.files).filter(([r]) => r !== ref));
 
@@ -21,42 +29,55 @@ export function bear() {
     known.files = { ...known.files, [ref]: file };
   }
 }
-/** The file of the thing sheet `id` (`def:<file>`, `npc:<key>`) is of. */
+/** The fact page `id` was opened for as New made it, by its key (contents.tsx). One opened by its ref may be one the game
+ * made itself, in no file. */
+const factOf = (id: string) => /^facts:(\w+)$/.exec(id)?.[1];
+/** The file of the thing sheet `id` (`def:<file>`, `npc:<key>`, `facts:<key>`) is of. */
 const fileOf = (id: string) => {
+  if (factOf(id)) return FACTS;
   if (id.startsWith('def:')) return id.slice(4);
   const ref = Object.keys(known.files).find((r) => r.endsWith(`:${id.replace(':', '/')}`));
   return ref ? known.files[ref] : known.made[id];
 };
-/** Told of each write: /new's answer has its file. An undo may have taken one back: the thing's page closes, to the
- * page before it. */
-export function wrote(
-  route: string,
-  sent: unknown,
-  told: unknown,
-  source: (f: string) => Promise<unknown>,
-) {
+type Done = { id: number; file: string } | null; // null: answered, its words lost
+type Source = (f: string) => Promise<{ bytes: string }>;
+/** Told of each write: /new's answer has its file. An undo may have taken one back. */
+export function wrote(route: string, sent: unknown, told: unknown, source: Source) {
   const { kind, name } = sent as { kind: string; name: string };
   const file = route === 'new' && (told as { files?: string[] })?.files?.find((f) => f.endsWith(`/${name}.json`)); // prettier-ignore
   const world = known.nodes[0]?.ref.split(':')[0];
   if (file) known.made[`${nodeOf(kind)}:${name}`] = file;
   if (file && world && kind !== 'rooms') born.set(`${world}:${nodeOf(kind)}/${name}`, file);
-  if (file) moved.delete(file);
-  const to = route === 'move' && (told as { file?: string } | null)?.file;
-  if (to) moved.add(to);
-  if (route === 'undo') {
-    const gone = (at: string | undefined, then: () => void) =>
-      at && source(at).catch((e) => e instanceof TypeError || then()); // the server down: not known
-    for (const [ref, at] of born)
-      gone(at, () => {
-        born.delete(ref);
-        known.nodes = known.nodes.filter((n) => n.ref !== ref);
-        known.files = without(ref);
-        known.redraw();
-      });
-    for (const id of [openIn(known.here() ?? ''), ...known.sheets()]) {
-      const at = fileOf(id);
-      if (!moved.has(at!)) gone(at, () => (shutOne(id), known.close(id)));
-    }
-  }
+  const done = told as Done;
+  if (route === 'move' && done) shift(done.id, (sent as { file: string }).file, done.file);
+  if (route === 'undo') undone(sent as { id: number; ids?: number[] }, done, source);
   bear();
+}
+/** What an undo took back is no longer listed, and its page closes, to the page before it. */
+function undone({ id, ids = [id] }: { id: number; ids?: number[] }, done: Done, source: Source) {
+  const back = ids.flatMap((n) => moves.get(n) ?? []);
+  for (const { from, to } of back) if (done) shift(done.id, to, from);
+  const lacks = (bytes: string, fact?: string) =>
+    !!fact && !Object.hasOwn(Object(JSON.parse(bytes).facts), fact);
+  // only a clear "not there" is an end: the server down, or in trouble, does not say
+  const gone = (at: string | undefined, then: () => void, fact?: string) =>
+    at &&
+    source(at)
+      .then(
+        ({ bytes }) => lacks(bytes, fact),
+        (e: Error) => e.cause === 404,
+      )
+      .then(
+        (ended) => ended && then(),
+        () => {}, // facts.json half-written: it does not say either
+      );
+  for (const [ref, at] of born)
+    gone(at, () => {
+      born.delete(ref);
+      known.nodes = known.nodes.filter((n) => n.ref !== ref);
+      known.files = without(ref);
+      known.redraw();
+    });
+  for (const page of back.length ? [] : [openIn(known.here() ?? ''), ...known.sheets()])
+    gone(fileOf(page), () => (shutOne(page), known.close(page)), factOf(page));
 }

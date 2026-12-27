@@ -968,8 +968,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   page, which cannot tell whether the cut write landed, and keeps it for the reload's journal check
   (loka-hcnlh.164, .167). A press hides it at once and undoes exactly that write; success
   says nothing (the line's old words return) and brings back the button for the write before it, as far as 30 back
-  (loka-mgcff.14). An Undo, there or in `Recent changes`, that takes a thing's file back closes its page to the page
-  before it. In `Recent changes` a refused Undo says why under its own row. A refused or unsent undo shows, politely,
+  (loka-mgcff.14). An Undo, there or in `Recent changes`, that takes back what `New` made closes its page to the page
+  before it, a fact's too, whose `facts.json` may stand for the rest; an Undo of `Move to area` closes none, nor does one
+  whose answer does not say the thing is gone. In `Recent changes` a refused Undo says why under its own row. A refused or unsent undo shows, politely,
   `<name> changed since; not undone.` on the news line and `Open source` in Undo's place, until the next write. No redo.
 - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
   before `Project`; it opens the Add sheet, or closes it when that is the top sheet. With another room's page open its room
