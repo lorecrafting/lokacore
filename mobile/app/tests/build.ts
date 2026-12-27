@@ -260,7 +260,7 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     await press(/^From 14: /);
     const hour = sheet(p).getByRole('textbox', { name: 'hour 14' });
     await hour.fill('99').then(() => hour.blur());
-    await sheet(p).getByText('an hour is below 24').waitFor();
+    await p.getByRole('alert').getByText('an hour is below 24').waitFor(); // its page's top is out of sight
     assert.deepEqual(hours(), ['0', '13', '14']);
     const moved = p.waitForEvent('load', LONG); // a moved hour reloads the Book, as Add hour does
     await hour.fill('15');
