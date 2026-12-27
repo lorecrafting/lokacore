@@ -49,6 +49,16 @@ export function written(ref: string) {
   const home = known.story?.homes?.[rule];
   return { ref: rule, once: home?.rule ? `${home.from} ${home.rule}` : rule };
 }
+/** The steps of rule `ref` as compiled, its stretches after a wait too. */
+export const stepsOf = (ref: string) =>
+  Object.entries(canon().reactions ?? {}).flatMap(([r, d]) =>
+    written(r).ref === ref ? ((d.steps ?? []) as Obj[]) : [],
+  );
+/** Whether rule `ref` waits for an end of a quest: its `event`, `outcome`. */
+export const waitsFor = (ref: string, event: string, outcome: string) => {
+  const on = canon().reactions?.[ref]?.on as Obj | undefined;
+  return on?.event === event && on.outcome === outcome;
+};
 /** A line for each thing of `all` that acts on a quest. */
 export function wayRows(all: Way[]): Row[] {
   const seen = new Set<string>();

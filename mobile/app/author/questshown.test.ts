@@ -42,6 +42,7 @@ const show = (prose: string) => ({ op: 'narrate', text: { prose } });
 
 let files: Record<string, object>;
 let made: Record<string, any>; // the compiled rules
+let homes: Record<string, object>; // of a rule not in a file of its own
 let posts: any[];
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
   if (sent) return [200, { id: posts.push(sent), files: [rule(sent.name)] }];
@@ -61,7 +62,7 @@ const brings = (key: string, ...steps: object[]) => {
   };
 };
 beforeEach(() => {
-  [files, made, posts] = [{ 'areas/keep/quests/ring.json': QUEST }, {}, []];
+  [files, made, homes, posts] = [{ 'areas/keep/quests/ring.json': QUEST }, {}, {}, []];
   opened.clear();
   wire(api, none, none);
   give({
@@ -71,7 +72,7 @@ beforeEach(() => {
       reactions: made,
     }),
     here: () => 'hall',
-    game: { text: (k: string) => (k === 'like.text' ? 'It is yours.' : undefined), view: () => ({ view: { entities: [], journal: [] } }), world: () => ({ state: {} }) }, // prettier-ignore
+    game: { text: (k: string) => ({ 'like.text': 'It is yours.', 'late.text': 'It gleams.' })[k], view: () => ({ view: { entities: [], journal: [] } }), world: () => ({ state: {} }) }, // prettier-ignore
   } as never);
   Object.assign(known, {
     api,
@@ -86,9 +87,9 @@ const buttons = (el: unknown) => nodes(el).filter((n) => n.props?.accessibilityR
 const ADD = 'Words when it ends this way';
 /** Ending `end` with its pencil open, once every file is read. */
 const ended = async (end: string) => {
-  const rules = Object.keys(made).map((r) => [r, rule(r.split('/')[1]!)]);
+  const rules = Object.keys(made).flatMap((r) => (homes[r] || r.includes('_wait_') ? [] : [[r, rule(r.split('/')[1]!)]])); // prettier-ignore
   known.files = { [at('quest', 'ring')]: 'areas/keep/quests/ring.json', ...Object.fromEntries(rules) }; // prettier-ignore
-  known.story = { names: {}, homes: {}, graph: { nodes: [], edges: [] } } as never;
+  known.story = { names: {}, homes, graph: { nodes: [], edges: [] } } as never;
   const draw = () => sheets.quest.body('ring');
   const wait = async () => {
     for (let i = 0; i < 4; i++) (draw(), await new Promise((r) => setTimeout(r, 5)));
@@ -151,4 +152,54 @@ test('an ending has the words its rule has from the one it follows', async () =>
   const said = words((await ended('kept')).draw());
   assert.match(said, /As it ends, the player reads:It is yours\./);
   assert.ok(!said.includes(ADD));
+});
+// Breaks: a rule of every room of an area read as one for each: its words drawn once a room, and, showing none, the first put
+// in a new rule beside it.
+test('a rule of every room of an area is one rule of the ending', async () => {
+  const everywhere = (...steps: object[]) => {
+    files[rule('all')] = { on: { event: 'x' }, steps };
+    for (const room of ['hall', 'yard']) {
+      const copy = at('reaction', `all_${room}`);
+      made[copy] = { on: { event: 'x' }, steps: [{ ...KEEP, quest: ref('quest', 'ring') }] };
+      homes[copy] = { at: 'area:keep', from: rule('all'), room: at('room', room), rule: 'all' };
+    }
+  };
+  everywhere(KEEP, show('You keep it.'));
+  const { draw } = await ended('kept');
+  const boxes = nodes(draw()).flatMap((n) => n.props?.defaultValue ?? []);
+  assert.deepEqual(boxes, ['You keep it.'], 'once, not once a room');
+  everywhere(KEEP);
+  opened.clear();
+  wire(api, none, none);
+  await (await ended('kept')).press(ADD);
+  assert.deepEqual(posts.map((p) => [p.file, p.ops]), [[rule('all'), [{ path: ['steps'], value: [KEEP, SHOW] }]]]); // prettier-ignore
+});
+// Breaks: words kept in an area's one file or a behaviour, or after a wait there, not said on the quest's page, which offers
+// to write a second text; or said with no way to them.
+test('an ending has the words of a rule in no file of its own, read, with a way to it', async () => {
+  const steps = [
+    { ...KEEP, quest: ref('quest', 'ring') },
+    { op: 'narrate', text: 'like.text' },
+  ];
+  for (const home of [
+    { at: at('npc', 'hob'), from: 'areas/keep.json' },
+    { at: at('npc', 'hob'), from: 'behaviours/glad.json', rule: 'keep', by: 'glad' },
+  ]) {
+    made[at('reaction', 'keep_hob')] = { on: { event: 'x' }, steps };
+    made[at('reaction', 'keep_hob_wait_1')] = { on: { event: 'x' }, steps: [{ op: 'narrate', text: 'late.text' }] }; // prettier-ignore
+    homes = { [at('reaction', 'keep_hob')]: home };
+    opened.clear();
+    let went = '';
+    known.open = (to: string) => void (went = to);
+    const { draw } = await ended('kept');
+    const said = words(draw());
+    assert.match(
+      said,
+      /As it ends, the player reads:It is yours\.It gleams\.These words are in this rule: /,
+    );
+    assert.ok(!said.includes(ADD), home.from);
+    const ways = nodes(draw()).filter((n) => n.props?.accessibilityRole === 'link');
+    for (const w of ways) if (words(w).includes('keep hob')) w.props.onPress();
+    assert.equal(went, `def:${home.from}`);
+  }
 });

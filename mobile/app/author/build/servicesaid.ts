@@ -13,11 +13,12 @@ function traded(d: Obj, v: Value, named: Named, clock: Clock): Piece[][] {
   const at = (text: string, k: string) => v(text, 'benefit', 'escrow', k);
   const items = [...new Set(each(e.items).map((i) => bare(named('item', i))))]; // four lumps of ore are one name
   const out = e.output && at(named('item', e.output), 'output');
+  const wait = [at(length(e.ready_after), 'ready_after'), clock(e.ready_after)];
   return [
     ['The player hands over ', at(n(e.quantity), 'quantity'), ' of these: ', at(list(items, 'or'), 'items'), '. It is kept in ', at(named('room', e.custody), 'custody'), '.'], // prettier-ignore
-    ...(out
-      ? [e.ready_after === undefined ? ['They get ', out, ' at once.'] : ['After ', at(length(e.ready_after), 'ready_after'), `${clock(e.ready_after)}, `, out, ' is ready to fetch.']] // prettier-ignore
-      : []),
+    ...(e.ready_after === undefined
+      ? out ? [['They get ', out, ' at once.']] : []
+      : [out ? ['After ', ...wait, ', ', out, ' is ready to fetch.'] : ['The work is done after ', ...wait, '.']]), // prettier-ignore
   ];
 }
 /** Bought once: until the fact it sets is no again. */
