@@ -6,6 +6,7 @@ import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
 import { buttons, compiles, draw, files, label, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
+const { opened } = await import('./build/formwrite.ts');
 const ITEM = 'items/item_1.json';
 const RULE = 'reactions/late.json';
 const json = (file: string) => JSON.parse(files().get(file)!);
@@ -47,9 +48,13 @@ w.set('facts.json', JSON.stringify(facts));
 const when = { op: 'fact_compare', fact: 'count', equals: 3 };
 const steps = [{ op: 'fact.assign', fact: 'count', value: 5 }];
 w.set(RULE, JSON.stringify({ on: { event: 'entity_entered_room', room: 'start' }, after: 3600, when, steps })); // prettier-ignore
+const rows = () => {
+  for (const field of ['name', 'mass_grams']) opened.add(`${ITEM}:["${field}"]`);
+}; // each shut behind its row
 beforeEach(async () => {
   assert.equal(await open(w), '');
   page.at = `def:${ITEM}`;
+  rows();
 });
 
 // Each: its page and the presses to it, how its key starts, what the file has there, their value and mine, and mine as the file has it.
@@ -66,6 +71,7 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     const key = path.startsWith('[') ? `${file}:${path}` : path;
     const start = async () => {
       page.at = `def:${file}`;
+      rows();
       for (const name of via) await go(name);
       (await box(key)).props.onFocus();
       await theirs(file, change);

@@ -948,7 +948,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
   releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
   compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
-  and come back after the reload. The plain dev preview and a release draw no strip.
+  and come back after the reload. Until the new page has drawn itself, the window shows the page as it was, which takes no
+  press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
   document behind the Book is painted the Book's current paper, night included, so no light band
   shows at an edge or in an overscroll. The Build strip pads its top and sides by the safe-area

@@ -10,6 +10,7 @@ import { lineOf, openedBy, toPencil } from './focus.ts';
 import { DOWN } from './known.ts';
 import { leftFields } from './linedraft.ts';
 import { strip } from './source.ts';
+import { drawn, stay } from './stay.ts';
 import { shutTray, trayed } from './tray.ts';
 
 /** The strip says a stopped server (the preview answers 502 for it) until it answers again. */
@@ -106,7 +107,10 @@ export function start() {
     attributeFilter: ['style', 'class'], // the Book turning to night repaints, adding no node
   });
   reapply();
+  const unstay = stay();
+  drawn();
   return () => {
+    unstay();
     for (const [target, name, run] of on()) target.removeEventListener(name, run, true);
     observer?.disconnect();
     cancelAnimationFrame(frame); // a frame already asked for would repaint after the stop

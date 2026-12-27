@@ -202,3 +202,26 @@ export const look = (p: Page) =>
     );
     return { small, edges: first.map(({ left, words }) => `${left} ${words}`) };
   });
+
+type Seen = { seen: [number, number] };
+/** Counts a new page's frames before its Book is drawn: with nothing to see, and with the page as it was. */
+function blanks() {
+  const seen: Seen['seen'] = ((globalThis as unknown as Seen).seen = [0, 0]);
+  const frame = () => {
+    const root = document.querySelector('#root');
+    if (root && !root.childElementCount) seen[document.querySelector('#loka-stay') ? 1 : 0] += 1;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+/** `act` reloads the Book, and the page stands in sight as it was until the new one is drawn (author/build/stay.ts). */
+export async function stays(p: Page, act: () => Promise<void>) {
+  await p.addInitScript(blanks);
+  const compiled = p.waitForEvent('load', LONG);
+  await act();
+  await compiled;
+  await p.waitForFunction(() => document.querySelector('#root')?.childElementCount && !document.querySelector('#loka-stay')); // prettier-ignore
+  const [bare, kept] = await p.evaluate(() => (globalThis as unknown as Seen).seen);
+  assert.ok(kept > 5, `the page as it was, shown while the Book opened: ${kept} frames`);
+  assert.equal(bare, 0, 'no frame of an empty window');
+}

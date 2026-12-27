@@ -1,4 +1,4 @@
-// size: allow 432, its cases share one served world
+// size: allow 431, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -20,6 +20,7 @@ import {
   search,
   quiet,
   sheet,
+  stays,
   undo,
   until,
   wrote,
@@ -234,7 +235,7 @@ test('words saved at another address are asked about, not written over', LONG, a
 // Breaks: the warden's Combat or Schedule not on his own page, drawn from the showcase's own file
 // and schema; Simulate fights not saying it runs, or offered twice; Add hour not writing the
 // first free hour, or Undo not taking the last write back; the hour field drawn too narrow to type in
-// (loka-hcnlh.89), or an hour past the day written.
+// (loka-hcnlh.89), or an hour past the day written; the window standing empty while a compile's reload opens the Book.
 test("the warden's Combat and Schedule blocks run and write on the showcase", LONG, async () => {
   const p = await book(390);
   const rel = 'areas/low_wardle/npcs/warden.json';
@@ -254,10 +255,8 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     assert.equal(await run.count(), 0); // one run at a time
     await sheet(p).getByText('no world').waitFor();
     await press(/^Schedule: /);
-    const compiled = p.waitForEvent('load', LONG);
-    await press(/^Add hour$/);
+    await stays(p, () => press(/^Add hour$/)); // the reload keeps the part open (F19)
     await until(() => hours().length === 3, 'Add hour written');
-    await compiled; // the reload keeps the part open (F19)
     assert.deepEqual(hours(), ['0', '13', '14']);
     await press(/^From 14: /);
     const hour = sheet(p).getByRole('textbox', { name: 'hour 14' });

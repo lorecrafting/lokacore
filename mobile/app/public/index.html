@@ -38,5 +38,37 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
+    <!-- Author preview only: the page as it was, kept over the reload a compile brings (author/build/stay.ts, which
+         writes it and takes it away). Any other page finds none. Its shadow root keeps its words from the page's own. -->
+    <script>
+      (() => {
+        let kept;
+        try {
+          kept = JSON.parse(sessionStorage.getItem('loka-stay'));
+          sessionStorage.removeItem('loka-stay');
+        } catch {}
+        if (!kept || Date.now() - kept.at > 5000 || kept.url !== location.href) return;
+        const host = document.createElement('div');
+        host.id = 'loka-stay';
+        host.inert = true;
+        host.style.cssText = `${kept.vars};position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:var(--loka-bg, #ebe6d7)`;
+        const page = host.attachShadow({ mode: 'closed' });
+        // as XML: an HTML parser moves what React nests as it likes, such as a button in a button
+        const { documentElement } = new DOMParser().parseFromString(kept.html, 'text/xml');
+        if (documentElement.querySelector('parsererror')) return;
+        page.append(...documentElement.childNodes);
+        for (const [to, rules] of [
+          [page, kept.css],
+          [document.head, kept.fonts],
+        ])
+          to.prepend(Object.assign(document.createElement('style'), { textContent: rules }));
+        document.body.append(host);
+        for (const el of page.querySelectorAll('[data-stay]'))
+          [el.scrollTop, el.scrollLeft] = el.dataset.stay.split(' ');
+        const drop = () => (host.remove(), delete globalThis.loka_stay);
+        globalThis.loka_stay = { kept, drop };
+        setTimeout(drop, 8000); // a page that does not open is seen as it is
+      })();
+    </script>
   </body>
 </html>
