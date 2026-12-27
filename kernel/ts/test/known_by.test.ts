@@ -47,14 +47,14 @@ test("a new thing's name writes the words it is known by, in the one write its U
   });
   const before = w.bytes('items/item_1.json');
   const { id } = await w.line('items/item_1.json', 'The Miller’s Brass Key');
-  assert.deepEqual(w.read('items/item_1.json').keywords, ['key', 'millers_brass_key']);
+  assert.deepEqual(w.read('items/item_1.json').keywords, ['key']);
   await w.post('/undo', { id });
   assert.equal(w.bytes('items/item_1.json'), before);
   await w.change('areas/town/barriers/barrier_1.json', ['name'], { prose: 'a gate' });
   assert.deepEqual(w.read('areas/town/barriers/barrier_1.json').keywords, ['gate']);
-  await w.change('areas/town.json', ['items', 'item_2', 'name'], { prose: 'an élan stone' });
+  await w.change('areas/town.json', ['items', 'item_2', 'name'], { prose: 'an old stone' });
   const { items } = w.read('areas/town.json');
-  assert.deepEqual([items.item_2.keywords, items.item_3.keywords], [['stone', 'elan_stone'], ['item_3']]); // prettier-ignore
+  assert.deepEqual([items.item_2.keywords, items.item_3.keywords], [['stone', 'old_stone'], ['item_3']]); // prettier-ignore
 });
 
 test('words the author gave stay, and a name with no word to type leaves the key', async (t) => {
@@ -106,4 +106,24 @@ test("a transport detail's name writes its words, less any another detail of the
   await w.change('rooms/pier.json', title, { prose: 'the boat' });
   assert.deepEqual(w.read('rooms/quay.json').details.transport_1.aliases, ['old_boat']);
   assert.deepEqual(w.read('rooms/pier.json').details.transport_1.aliases, ['transport_1']);
+});
+
+test('a word no player can type is left out whole, never cut to a piece', async (t) => {
+  // Breaks: `Straße` known as `e` and `stra_e`; `keepers_coat`, which `take keeper's coat` does not match.
+  const NAMES = [
+    ['Straße', ['item_0']],
+    ['Łódź cap', ['cap']],
+    ['the keeper’s coat', ['coat']],
+    ['a well-worn map', ['map']],
+    ['an élan stone', ['stone']],
+    ['at the A frame', ['frame', 'a_frame']],
+  ] as const;
+  const at = (i: number) => `items/item_${i}.json`;
+  const files = NAMES.map((_, i) => [at(i), { keywords: [`item_${i}`], name: NEW }]);
+  const w = world(t, Object.fromEntries(files));
+  for (const [i, [name]] of NAMES.entries()) await w.line(at(i), name);
+  assert.deepEqual(
+    NAMES.map(([name], i) => [name, w.read(at(i)).keywords]),
+    NAMES,
+  );
 });
