@@ -60,3 +60,29 @@ Last step's `Not run: …`: read against `why.ts`, and held by `reading.test.ts`
 Not checked: a screen reader, a real phone, a real clipboard, dead key or input method; live Undo of New for action, spell, skill, emote, status, bleed, fact, topic, attribute, pool, text, spawn and behaviour (unit test only); `Not run` in a live game; a rule tried several times in one step whose conditions held at different times; mutants of `ahead.ts` (browser-only tests); whether R1 also stood at `3acf8a06d`.
 
 **Verdict: CHANGES REQUIRED**
+
+## Re-check: fix round 2, PR #986 at `4cf25b9dd7d31b54ffce99fac766b68dfdaa6967`
+
+Reviewed: the diff since `229f02471`. `ci`, `book-e2e` and `graph-diff` succeeded at that commit. Run on a copy of the showcase, at 1440 and 390.
+
+**Verdict: APPROVE WITH NOTES.** No typed word was lost in any case below; what is left is small.
+
+| Point | Now |
+|---|---|
+| R1 | Fixed: 12 of 12, at 60 and 30 ms a key. |
+| New item, new person | Fixed: every run whole, at 60 and 25 ms (1440) and 60 ms (390). |
+| A Hold that sticks | None after Tab, Escape, Close, Back, a refused save, no answer, a closed tab, a second browser, a box the page takes away, an untouched name box. A search is N3. |
+| After a reload while typing | A cutscene's page, a weight, World settings and a line of the Book: same words, same box, same caret, nothing doubled. |
+| The case that failed now and then | The cause is gone: with `secureTextEntry: null` react-native-web stores no caret at mount and puts none back. The test types a letter at that moment. |
+
+- **N3 (nit)** `mobile/app/author/build/hold.ts:32`: a letter typed in a search box takes the Hold (`isBox`, not `saves`), and Escape clears the words but leaves the cursor there (`palette.tsx:74`). Cmd+K, `loaf`, Escape: compiles wait and the strip says `Saving paused while you type` over an empty box, until a click elsewhere. Against [book-ui.md, author mode](../system/book-ui.md#author-mode-dev-only) (a search box saves nothing). `saves(e.target)` there keeps `hold.test.ts` green; not tried in the browser.
+- **N4 (nit)** `hold.ts:18`: a dev server stopped and started while a box is typed in does not know of the Hold, and the page does not ask again on the next letter. One compile then reloads under the typing. Seen once: words, box and caret came back and the Hold was retaken. Letters typed while the page is away (about a second) would be lost; none were typed then.
+- **N5 (nit)** Words typed in an open description, then Cmd+K straight from it: the box closes and nothing is saved. The words are kept as unsaved, Checks counts them, and they are back when the box is opened. The save path is not in this diff.
+
+Seen once and not again in 4 further runs: in World settings a second reload followed the first by 1.4 s and the caret came back at the end, not where it was; the words were whole.
+
+Tests tried: four mutants of `hold.ts` (taken on focus, no handing over, a search handed the Hold, a watch that never lets go) each failed `hold.test.ts`. No test types in a search box.
+
+Not checked: a real phone, Safari, a screen reader, an input method; a tab hidden for real (its blur was sent by script); the save on disk after the server's restart (the page showed the value and compiled); whether N5 is older, by running it.
+
+**Verdict: APPROVE WITH NOTES**
