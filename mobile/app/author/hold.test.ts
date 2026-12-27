@@ -157,7 +157,7 @@ test('leaving the page releases a Hold the field took, by beacon', async () => {
 // Breaks: the Hold let go as the cursor goes from one box to the next, so a waiting compile goes out before the first
 // letter there; the page reloading between a press going down and coming up, so the press that left a box does nothing; a box
 // taken off the page with no blur (Safari sends none) holding every later compile; a saved name's compile waiting for as
-// long as the search opened from it is.
+// long as the search opened from it is, or every compile once a search was typed in.
 test('a box lets go once the press that left it is over, or once it is off the page', async () => {
   const heard: Record<string, (e: object) => void> = {};
   const posts: boolean[] = [];
@@ -197,8 +197,12 @@ test('a box lets go once the press that left it is over, or once it is off the p
   assert.deepEqual(posts, [true, false, true, false], 'a box gone kept its Hold');
 
   heard.input({ target: box });
-  heard.blur({ relatedTarget: { tagName: 'INPUT', dataset: { finds: '' } } });
+  const search = { tagName: 'INPUT', dataset: { finds: '' } };
+  heard.blur({ relatedTarget: search });
   await pass(50);
   assert.deepEqual(posts.slice(4), [true, false], 'a search box kept the Hold');
+  heard.input({ target: search });
+  await pass(50);
+  assert.deepEqual(posts.slice(6), [], 'a search box typed in took the Hold');
   mock.timers.reset();
 });

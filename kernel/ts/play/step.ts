@@ -5,7 +5,7 @@
 
 /** The two views D1 compares: the Book's `state` before and after the step. */
 export type Views = {
-  facts?: readonly { row: string; key: string; value?: unknown; set?: boolean }[];
+  facts?: readonly { row: string; key: string; value?: unknown; set?: boolean; start?: unknown }[];
 };
 /** An event of the rule's type, and whether it was of the room, thing or state the rule names. */
 type Cause = { filters: Record<string, boolean> };
@@ -23,12 +23,15 @@ export type Report = {
  * its default reads as a change from that default, not from unset. */
 const held = (f: { value?: unknown; set?: boolean }) => f.value ?? null;
 
-/** Facts whose value changed, before → after. A row only the after view has is a new fact, not a change. */
+/** Facts whose value changed, before → after. A fact's row is a new one the first time it is set: it changed from its
+ * `start`, its declared default. A new row without one is a new fact, not a change. */
 export const changedFacts = (before: Views | undefined, after: Views | undefined) => {
-  const was = new Map((before?.facts ?? []).map((f) => [f.row, held(f)]));
+  if (!before) return [];
+  const had = new Map((before.facts ?? []).map((f) => [f.row, held(f)]));
   return (after?.facts ?? [])
-    .filter((f) => was.has(f.row) && JSON.stringify(held(f)) !== JSON.stringify(was.get(f.row)))
-    .map((f) => ({ key: f.key, from: was.get(f.row) ?? null, to: held(f) }));
+    .filter((f) => had.has(f.row) || f.start !== undefined)
+    .map((f) => ({ key: f.key, from: had.has(f.row) ? had.get(f.row) : f.start, to: held(f) }))
+    .filter((f) => JSON.stringify(f.from) !== JSON.stringify(f.to));
 };
 
 /** The report's reactions that matched a trigger; the explainer lists every rule, matched or not. One of another

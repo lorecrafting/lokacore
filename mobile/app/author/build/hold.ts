@@ -29,11 +29,11 @@ export const typing = () => {
   watch ??= setInterval(() => isBox(document.activeElement) || letGo(), 1000); // mutate-skip: timing
 };
 // from its first letter: the cursor alone holds nothing
-globalThis.document?.addEventListener?.('input', (e) => isBox(e.target) && typing(), true);
+globalThis.document?.addEventListener?.('input', (e) => saves(e.target) && typing(), true);
 /** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
  * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
 export const CARET = { secureTextEntry: null } as object;
-/** On a search box: it saves nothing, so a compile does not wait for it as the author goes there from another box. */
+/** On a search box: it saves nothing, so a compile does not wait for it. */
 export const FINDS = { dataSet: { finds: '' } } as object;
 const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
 // straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
