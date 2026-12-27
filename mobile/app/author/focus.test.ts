@@ -77,3 +77,31 @@ test('a key in the card of a row gives the focus back to the value that opened i
   assert.deepEqual(await press('Escape'), [], 'nothing open: the key goes on');
   Object.assign(globalThis, { document: was[0], HTMLElement: was[1] });
 });
+
+// Breaks (last look, 32): an open text box with the browser's ring round it again, as its look is not on the page; or that
+// look left on the page after the hooks stop, so over a game that Build is not on.
+test('the look of a box with the cursor is on the page while its hooks run', async () => {
+  const { start } = await import('./build/page.ts');
+  const was = globalThis.document;
+  const looks: { textContent?: string }[] = [];
+  const page = {
+    body: {},
+    head: { append: (e: object) => void looks.push(e) },
+    createElement: () => {
+      const e = { remove: () => void looks.splice(looks.indexOf(e), 1) };
+      return e;
+    },
+    documentElement: { style: { setProperty() {} } },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const node = { getComputedStyle: () => ({ backgroundColor: 'rgb(235, 230, 215)' }) };
+  Object.assign(globalThis, { document: page, cancelAnimationFrame() {}, ...node });
+  const stop = start();
+  assert.match(looks[0]?.textContent ?? '', /input:focus/);
+  stop();
+  assert.deepEqual(looks, []);
+  Object.assign(globalThis, { document: was });
+});

@@ -5,6 +5,7 @@
 // the author preview.
 import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose_rules.ts';
 import { boxes, building, opens, walkable } from './field.tsx';
+import { CURSOR } from './fieldstyle.ts';
 import { serves, world } from './formwrite.ts';
 import { lineOf, openedBy, toPencil } from './focus.ts';
 import { DOWN, worldIn } from './known.ts';
@@ -108,11 +109,15 @@ export function start() {
     ...{ childList: true, subtree: true, characterData: true },
     attributeFilter: ['style', 'class'], // the Book turning to night repaints, adding no node
   });
+  const cursor = document.createElement('style');
+  cursor.textContent = CURSOR;
+  document.head.append(cursor);
   reapply();
   const unstay = stay();
   drawn();
   return () => {
     unstay();
+    cursor.remove();
     for (const [target, name, run] of on()) target.removeEventListener(name, run, true);
     observer?.disconnect();
     cancelAnimationFrame(frame); // a frame already asked for would repaint after the stop

@@ -368,12 +368,11 @@ test('a cutscene is called by when it plays', async () => {
   // Breaks: a story point, which only the files name, told by its key where the game knows the answer that brings it there
   const dialogue = { cartridge_id: 'w', cartridge_version: '1', kind: 'dialogue', key: 'ask' };
   const story_points = { 'w@1:story_point/old_bell': { outcomes: { rung_twice: { choice: 'ring', dialogue } } } }; // prettier-ignore
-  give({ canon: () => ({ scenes: { [at]: { on } }, story_points }) } as never);
-  assert.equal(called()[0], when, 'an answer still to be written is not one they say');
-  Object.assign(known.files, { 'w@1:dialogue/ask': 'dialogues/ask.json' });
-  files.set('dialogues/ask.json', { choices: { ring: { label: { prose: 'Ring it again' } } } });
-  for (let i = 0; i < 4; i++) (called(), await settle()); // it is read
-  assert.equal(called()[0], 'When the player says “Ring it again”');
+  const dialogues = { 'w@1:dialogue/ask': { choices: { ring: { label: 'again' } } } };
+  const canon = () => ({ scenes: { [at]: { on } }, story_points, dialogues });
+  give({ canon, game: { text: () => 'Ring it again' } } as never);
+  const says = 'When the player says “Ring it again”'; // in the list too, before the answer's file is read
+  assert.deepEqual(called(), [says, says]);
   give({ canon: () => ({ scenes: { [at]: { on: {} } } }) } as never);
   known.story = { ...known.story! }; // a new compile's
   assert.deepEqual(called(), ['tale', 'tale'], 'no moment is set');

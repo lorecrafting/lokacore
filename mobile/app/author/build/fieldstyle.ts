@@ -19,6 +19,10 @@ export const RULED = {
   borderBottomWidth: size.rule, // mutate-skip: layout
   borderColor: ink('dim'), // mutate-skip: layout
 };
+/** The look of any text box with the cursor in it (page.ts puts it on the page): its one rule, 2 px in the accent, and no
+ * ring round it, as a browser rings a pressed box as it does one a key came to. The ring is clear, not gone: a reader's
+ * high contrast draws it. */
+export const CURSOR = `input:focus,textarea:focus{outline-color:transparent;border-bottom-color:${ink('action')}!important;box-shadow:0 ${size.rule}px ${ink('action')}}`; // mutate-skip: layout
 /** Build's in-place field on a Book line: the line's own height, so opening it reflows nothing. */
 export const FIELD = {
   width: '100%',

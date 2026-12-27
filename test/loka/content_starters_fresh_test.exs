@@ -247,8 +247,8 @@ defmodule Loka.ContentStartersFreshTest do
     assert message =~ "use another --from direction"
   end
 
-  # Breaks: the author's shared line refusing every later transport, or a stand-in overwriting it.
-  test "a second transport keeps the filled shared line", %{tmp_dir: tmp} do
+  # Breaks: the shared line refusing a later transport or overwritten by it; a new one free for a corpse.
+  test "a second transport keeps the filled shared line, and has no free ride", %{tmp_dir: tmp} do
     dir = cartridge(tmp)
     follow(dir, "transports", "ferry")
     edit(dir, "text.json", &Map.put(&1, "transport.unaffordable", "Mine."))
@@ -256,7 +256,7 @@ defmodule Loka.ContentStartersFreshTest do
     assert {:ok, _} = Starters.write(dir, "transports", "barge")
 
     assert read(dir, "text.json")["transport.unaffordable"] == "Mine."
-    assert File.exists?(Path.join(dir, "transports/barge.json"))
+    assert read(dir, "transports/barge.json")["recovery_rooms"] == []
   end
 
   # Break: a kind's later checks crash on a definition its bad name left invalid (bleeds did).

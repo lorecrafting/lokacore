@@ -15,6 +15,7 @@ import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
 import { find, held, known, named } from './known.ts';
+import { doorNamed } from './leads.ts';
 import { note } from './note.tsx';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
@@ -27,6 +28,7 @@ const WORDS = {
   empty: (dir: string) => `No exit ${dir}.`,
   noBack: 'One-way exit.',
   door: 'a door',
+  through: (door: string) => `through ${door}`,
   oneWay: 'one way',
   walk: 'Walk there',
   unseen: 'the player does not see this way',
@@ -59,13 +61,21 @@ const nameOf = (key: string) => {
   const r = find(key);
   return r ? named(r) : key;
 };
+/** The door in a way, as its card and the cross say it: by its name, else as a door; and its file. */
+function doorOf(barrier?: string) {
+  if (!barrier) return undefined;
+  const [ref, file] =
+    Object.entries(known.files).find(([k]) => k.endsWith(`:barrier/${barrier}`)) ?? [];
+  const name = ref && doorNamed(ref, '');
+  return { file, called: name || WORDS.door, mark: name ? WORDS.through(name) : WORDS.door };
+}
 
 /** One side of the cross: the room it leads to over what stands on the way, or the bare direction, dashed. */
 function side(r: MapRoom, dir: string, look: ViewStyle = {}) {
   const e = exitOf(r, dir);
   const id = `${r.key}:${dir}`;
   const on = opened() === id;
-  const mark = e?.barrier ? WORDS.door : !e || back(r, dir, find(e.to)) ? '' : WORDS.oneWay;
+  const mark = doorOf(e?.barrier)?.mark ?? (!e || back(r, dir, find(e.to)) ? '' : WORDS.oneWay);
   return (
     <Pressable
       key={dir}
@@ -100,19 +110,16 @@ const line = (words: string) => (
 );
 /** A way that stands: where it leads, and its acts. `walk`: the player's own move there (book/Footer.tsx). */
 function way(r: MapRoom, dir: string, to: string, walk?: Walk) {
-  const { barrier } = exitOf(r, dir)!;
+  const door = doorOf(exitOf(r, dir)!.barrier);
   const go = walk?.(dir);
   const there = find(to);
-  const file = Object.entries(known.files).find(([ref]) =>
-    ref.endsWith(`:barrier/${barrier}`),
-  )?.[1];
   return [
     line(
-      [WORDS.leads(dir, nameOf(to)), !back(r, dir, there) && WORDS.noBack]
+      [WORDS.leads(dir, nameOf(to), door?.mark), !back(r, dir, there) && WORDS.noBack]
         .filter(Boolean)
         .join(' '),
     ),
-    barrier ? (
+    door ? (
       <View key="passes" style={{ paddingHorizontal: space.md }}>
         {note(WORDS.passes)}
       </View>
@@ -120,9 +127,11 @@ function way(r: MapRoom, dir: string, to: string, walk?: Walk) {
     <View key="acts" style={row}>
       {walk ? (go ? act(WORDS.walk, go) : greyed(WORDS.walk, WORDS.unseen, 'walk')) : null}
       {act(WORDS.go, () => goTo(to))}
-      {barrier && file ? act(cap(WORDS.door), () => known.open(`def:${file}`)) : null}
+      {door?.file
+        ? act(cap(door.called), () => known.open(`def:${door.file}`), undefined, 'door')
+        : null}
       {/* a door shuts out another and One-way (mapedit.ts): Remove is left, the last */}
-      {exitActs(r, dir, known.rooms, known.nodes).slice(barrier ? -1 : 0)}
+      {exitActs(r, dir, known.rooms, known.nodes).slice(door ? -1 : 0)}
       {rare(WORDS.close, () => press(opened()))}
     </View>,
   ];

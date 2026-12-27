@@ -9,10 +9,14 @@ import type { Page, Route } from 'playwright';
 import { book, cart, chipped, described, file, LONG, search, sheet, undo } from './builder.ts';
 
 // Breaks (final review F19): Tab from a room's name landing on a pencil, so the words typed next go nowhere.
+// Or (last look, 32) the browser's ring round a name a press opened; or none round what Tab comes to.
 test("Tab goes from a room's name to its description", LONG, async () => {
   const p = await book(1440);
   await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().click();
   const name = p.getByRole('textbox', { name: /^(title|name)$/ });
+  const ring = () => p.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
+  await name.waitFor();
+  assert.equal(await ring(), 'rgba(0, 0, 0, 0)');
   await name.fill('');
   await name.press('Tab');
   await p.getByText('Nothing is written here now.').waitFor();
@@ -37,6 +41,8 @@ test("Tab goes from a room's name to its description", LONG, async () => {
   await name.fill('Crossroads Inn'); // as the other cases know it
   await name.press('Enter');
   await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().waitFor();
+  await p.keyboard.press('Tab');
+  assert.notEqual(await ring(), 'rgba(0, 0, 0, 0)', 'a key shows where it is');
   await p.close();
 });
 

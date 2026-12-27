@@ -46,7 +46,7 @@ defmodule Loka.Content.Starters.World do
       "recipient" => c["npcs"],
       "currency" => c["resources"],
       "fare" => 1,
-      "recovery_rooms" => [to],
+      "recovery_rooms" => [],
       "action" => key,
       "name" => p(),
       "narration" => p()

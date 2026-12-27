@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-mgcff.25: the last raw words, Checks' walk, and a row still named kept, independent review (Build)](2026-12-27-build-raw-words-and-spared-review.md): **APPROVE WITH NOTES**
+- [loka-mgcff.26: Add to it always there, true titles, named doors, one line under an open box, independent review (Build)](2026-12-27-build-left-pages-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.21, first part: a new world and a new room by the name typed, and a fight's next round, independent review (Build)](2026-12-26-new-world-room-and-round-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.21: new things known by their words, no empty window at a compile, saved words asked about, independent review (Build)](2026-12-26-build-small-two-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.19: World settings and every Everything else read as rows, independent review (Build)](2026-12-26-build-settings-rows-review.md): **APPROVE WITH NOTES**

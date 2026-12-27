@@ -30,6 +30,8 @@ Object.assign(globalThis, {
       return focused;
     },
     documentElement: { style: { setProperty: (k: string, v: string) => vars.set(k, v) } },
+    head: { append() {} },
+    createElement: () => ({ remove() {} }),
     addEventListener: (name: string, run: (e: object) => void) => listeners.set(name, run),
     removeEventListener: (name: string) => listeners.delete(name),
     querySelector: () => body,
@@ -448,8 +450,7 @@ test("with Build off, Ctrl-K and Cmd-. stay the browser's", () => {
   assert.equal(prevented, false);
 });
 
-// Breaks: stop() leaving a frame it already asked for, which then repaints after the stop, or
-// the stopped page's `here` count on the strip.
+// Breaks: stop() leaving a frame asked for, which repaints after it, or the page's `here` on the strip.
 test('a stop cancels the frame already asked for', async () => {
   line({ children: 'A low loft.' }).ref(box(0)); // a page that draws a key
   paper = 'rgb(16, 21, 30)'; // its own dark page, so it runs alone too (loka-hcnlh.149)
@@ -465,8 +466,7 @@ test('a stop cancels the frame already asked for', async () => {
   assert.equal(vars.get('--loka-fg'), color.dark.fg);
 });
 
-// Breaks: stop() leaving `frame` set, so after a restart no frame is ever asked for again and the
-// palette stops following the page.
+// Breaks: stop() leaving `frame` set, so no frame is asked for after a restart and the palette stays.
 test('after a stop and a new start, a repaint still sets the palette', async () => {
   const again = start();
   paper = 'rgb(235, 230, 215)'; // back to the day page

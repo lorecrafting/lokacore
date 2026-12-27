@@ -175,7 +175,8 @@ test('each line says what the item is, and how much', () => {
 });
 
 // Breaks (loka-mgcff.2): a value said that a press does not open at its own field, or two open at once; what the item's
-// parent gives it, or an item's plain page, offered to be changed; the rest standing open before it is asked for.
+// parent gives it, or an item's plain page, offered to be changed; the rest standing open before it is asked for, or
+// (loka-mgcff.26) no way to it till a pencil is pressed.
 test('an item reads as what it is; the pencil makes each value one to change, one at a time', async () => {
   made = ['w@1:skill/swords'];
   const attack = { chance: 60, damage_min: 1, damage_max: 2 };
@@ -183,9 +184,9 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   opened.clear();
   const said = 'It hits 60% of the time and does 1 to 2 damage. It uses the swords skill. The player fights with it. It weighs 600 g. It starts in hall.'; // prettier-ignore
   assert.ok(p.said().includes(said), p.said());
-  assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'the room is a way to its page');
+  const resting = ['✎', '✎', 'hall', '＋ Add to it', 'Everything else'];
+  assert.deepEqual(p.labels(), resting, 'the room is a way to its page');
   await p.press('✎', 1);
-  assert.deepEqual(p.labels().slice(-2), ['＋ Add to it', 'Everything else']);
   assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'fights with it', '600 g', 'hall']); // prettier-ignore
   await p.press('60');
   await p.type('75');
@@ -196,7 +197,7 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.deepEqual(writes.at(-1), [{ path: ['mass_grams'], value: 700 }]);
   await p.press('✎', 1);
   assert.equal(p.fields().length, 0);
-  assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'at rest again');
+  assert.deepEqual(p.labels(), resting, 'at rest again');
   source = structuredClone(NAMED);
   const child = await page({ extends: 'box', capacity: 5 }, { container: true, capacity: 3, mass_grams: 40 }); // prettier-ignore
   opened.clear();
@@ -291,6 +292,28 @@ test('a light says how long it burns, by its rate and the world’s own hour', a
   const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
   give({ canon: () => ({ items, calendar: { units_per_hour: 9000 } }), here: () => 'hall', game } as never); // prettier-ignore
   assert.ok(p.said().includes('It burns for 2 hours when full'), p.said());
+});
+
+// Breaks: a key that does not say what it opens, or the door's name no way to its page; one with no name read as its key;
+// or, with nothing else its own (a spawned one, its words its parent's), a pencil that opens nothing, or none for a value of its own.
+test('a key names the doors and the lid it is the key of, each a way there', async () => {
+  const key = { key_item: { key: 'pie', kind: 'item' } };
+  const [oak, gate, lid] = ['oak_door', 'barrier_1', 'chest_lid'].map((k) => `w@1:barrier/${k}`);
+  const barriers = { [oak!]: key, [gate!]: key, [lid!]: key, 'w@1:barrier/other': { key_item: { key: 'cake' } } }; // prettier-ignore
+  const items = { [PIE]: { spawn_template: true }, 'w@1:item/chest': { barrier: { key: 'chest_lid' } } }; // prettier-ignore
+  source = { extends: 'box' };
+  const p = await page();
+  const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
+  give({ canon: () => ({ barriers, items }), here: () => 'hall', game } as never);
+  Object.assign(known.files, { [oak!]: 'barriers/oak_door.json' });
+  known.story!.names![oak!] = 'the oak door';
+  assert.match(p.said(), /It is the key of the oak door, a door and a lid\./);
+  assert.ok(!p.labels().includes('✎'), p.labels().join());
+  let went = '';
+  known.open = (id) => void (went = id);
+  await p.press('the oak door');
+  assert.equal(went, 'def:barriers/oak_door.json');
+  assert.ok((await page({ mass_grams: 50, spawn_template: true })).labels().includes('✎')); // its own
 });
 
 // Breaks: Add to it offering what the item is already, or a field that goes only with another; a pick not written, or not
