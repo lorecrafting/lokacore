@@ -683,13 +683,18 @@ test('Undo goes on to the write before', async () => {
   sent.length = 0;
 });
 
-// Breaks (final review F23): a refusal following the author onto every page opened after it.
+// Breaks (final review F23): a refusal following the author onto every page opened after it, or a Delete's own that
+// comes once its page is left shown nowhere.
 test('a refusal is left behind with its page', async () => {
-  const { refused, tell } = await import('./build/roomedit.tsx');
+  const { dropIn, refusal, refused, tell } = await import('./build/roomedit.tsx');
   build.open('contents');
   tell('Still used by The Mill. Change that first.');
   await tick();
   assert.notEqual(refused(), '');
   build.open('checks');
   assert.equal(refused(), '');
+  void dropIn('mill', undefined, 'checks');
+  build.open('contents');
+  await tick();
+  assert.ok(refusal());
 });

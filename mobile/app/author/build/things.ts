@@ -232,8 +232,8 @@ const WORLD = 'World settings'; // cartridge.json, by its page's name
 /** What `f` (`npcs/bram.json:11`, or `npcs/bram` where the server knows no line) holds, by its name: a way to its page. */
 function wayTo(f: string): string | Value {
   const at = f.replace(/:\d+$/, '');
+  const world = /^(entry|world|cartridge\.json)$/.test(at); // before the files: a room may have the key `entry`
   const file = Object.values(known.files).find((v) => `/${v}`.endsWith(`/${at}.json`)) ?? at;
-  const world = /^(entry|world|cartridge\.json)$/.test(file);
   const t = world ? { name: WORLD, page: 'def:cartridge.json', ref: undefined } : thingIn(file);
   if (!t) return fileSaid(file);
   const go = () => visit(t.page, t.ref);

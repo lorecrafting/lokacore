@@ -47,12 +47,12 @@ import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import {
   compiled,
   io,
+  left,
   onSaved,
   onWrite,
   refused,
   run,
   running,
-  unsaid,
   working,
 } from './roomedit.tsx';
 import { checked, mends, missing, reheard, unrefuse } from './checks.tsx';
@@ -149,7 +149,6 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  if (!running()) unsaid(); // a refusal is of the page it was made on (final review F23)
   stopped = '';
   if (strip.note !== DOWN) strip.note = '';
   if (bare()) opens();
@@ -231,6 +230,7 @@ export function hear(message: Message & Said) {
   story(api, mapped, back, open); // a compile may have added, moved or renamed rooms
 }
 const set = (next: Builder) => {
+  if (next.sheets?.at(-1) !== builder.sheets?.at(-1)) left(); // a refusal is of the page it was made on (final review F23)
   builder = next;
   keep(localStorage, next);
 };

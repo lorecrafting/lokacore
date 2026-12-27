@@ -132,9 +132,13 @@ export const leaving = () =>
   busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
 export { refusal, refused, unsaid } from './refused.tsx';
 
-/** Shows refusal `why`, nothing sent; one arriving while a gesture writes is kept, not dropped. */
-export const tell = (why: string) =>
-  busy ? void (refuse(why), after()) : void run(async () => why);
+/** The author has gone to another sheet: the last refusal goes; one still to come is said at that sheet's top, not under
+ * a Delete out of sight. */
+export const left = () => (busy ? at('') : unsaid());
+
+/** Shows refusal `why`, nothing sent, in its `place` (refused.tsx); one arriving while a gesture writes is kept, not dropped. */
+export const tell = (why: string, place = '') =>
+  busy ? void (at(place), refuse(why), after()) : void run(async () => (at(place), why));
 
 /** Runs one gesture; a refusal (a thrown or returned reason) shows in the sheet. Resolves whether it
  * went through: false when refused, or never run (no api; another gesture writing, said only as

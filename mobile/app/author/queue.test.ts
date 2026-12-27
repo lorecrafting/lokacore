@@ -136,10 +136,11 @@ test('what was refused is forgotten once the same field is written', async () =>
   assert.equal(doc.name, 'Lamp again');
 });
 
-// Breaks (final review F22, B4): a refusal naming source files and lines; or its names leading nowhere.
+// Breaks (final review F22, B4): a refusal naming source files and lines; its names leading nowhere, or the world's own
+// start to a room with the key `entry`.
 test('a refusal says things by their names', async () => {
   const { known } = await import('./build/known.ts');
-  known.files = { 'w@1:item/lamp': 'items/lamp.json' };
+  known.files = { 'w@1:item/lamp': 'items/lamp.json', 'w@1:room/entry': 'rooms/entry.json' };
   known.nodes = [{ ref: 'w@1:item/lamp', kind: 'item' }] as never;
   known.story = { names: { 'w@1:item/lamp': 'lamp' } } as never;
   const still = 'start is still named by entry, items/lamp.json:14, items/lamp.json:20, world: change those first'; // prettier-ignore

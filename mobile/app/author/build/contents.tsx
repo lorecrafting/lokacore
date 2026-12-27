@@ -258,7 +258,7 @@ const browse = () => [
 ];
 // mutate-skip: layout and looks, all of it below
 const WAYS = { ...row, justifyContent: 'center', columnGap: 0 } as const;
-const HIT = { paddingVertical: space.lg, paddingHorizontal: space.sm } as const; // a touch target about each, the gap theirs
+const HIT = { paddingVertical: space.lg, paddingHorizontal: space.md } as const; // a touch target about each, the gap theirs
 const SET = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
 const OUT = { marginHorizontal: -space.md } as const; // a heading's own padding, within the row's
 const LAST = { marginHorizontal: space.md, marginBottom: space.md } as const;
