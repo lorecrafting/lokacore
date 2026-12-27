@@ -83,6 +83,7 @@ type Built = {
   quests?: Record<string, { exchange?: Obj; patrol?: Obj }>;
   npcs?: Record<string, { resource_starts?: Obj; attack?: unknown; room?: unknown }>;
   items?: Record<string, { location?: { npc?: unknown }; fuel?: Obj }>;
+  resources?: Record<string, { gain?: number; regen?: unknown }>;
 };
 /** The key of a thing named by its key, its whole reference, or a reference object (the build's own). */
 export const refKey = (of: unknown) =>
@@ -90,13 +91,13 @@ export const refKey = (of: unknown) =>
     ? of.slice(of.lastIndexOf('/') + 1)
     : (of as { key?: string } | undefined)?.key;
 const short = new WeakMap<object, Built>();
-/** The last build's people, items and quests, each by its key: the build itself has them by their whole reference. */
+/** The last build's people, items, quests and pools, each by its key: the build itself has them by their whole reference. */
 export function world(): Built {
   const c = given?.canon?.() as Built | undefined;
   if (!c) return {};
   const keyed = (all: object = {}) => Object.fromEntries(Object.entries(all).map(([k, v]) => [refKey(k)!, v])); // prettier-ignore
   if (!short.has(c))
-    short.set(c, { npcs: keyed(c.npcs), items: keyed(c.items), quests: keyed(c.quests) });
+    short.set(c, { npcs: keyed(c.npcs), items: keyed(c.items), quests: keyed(c.quests), resources: keyed(c.resources) }); // prettier-ignore
   return short.get(c)!;
 }
 type Clock = {
@@ -122,6 +123,9 @@ export const waitGoes = (c = clock()) =>
 export const patrols = () => Object.entries(world().quests ?? {}).filter(([, q]) => q.patrol);
 /** The pools person `npc` has: what a lesson may be paid in (skills.ex `funded?`). */
 export const pays = (npc: unknown) => Object.keys(world().npcs?.[refKey(npc) ?? '']?.resource_starts ?? {}); // prettier-ignore
+/** Those that do not refill: what a way to travel or a service may be (transports.ex `funded?`, services.ex `finite?`). */
+export const fared = (npc: unknown) =>
+  pays(npc).filter((k) => !world().resources?.[k]?.gain && !world().resources?.[k]?.regen);
 /** Detail `key` of `room` in the words the player has for it, no `the` before them: its title, else its link in the room's
  * description. */
 export function detailSaid({ room, key }: { room?: string; key?: string }) {

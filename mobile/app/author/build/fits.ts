@@ -8,7 +8,7 @@ import type { At, Obj, Step } from './formwrite.ts';
 import { held, known } from './known.ts';
 import { stem } from './refs.ts';
 import { fitsType, fresh, takes } from './factrow.ts';
-import { hasCommand, patrols, pays, refKey, world } from './given.ts';
+import { fared, hasCommand, patrols, pays, refKey, world } from './given.ts';
 
 /** The definition the field at `path` of `at`'s file is in, and where in it: an area's file holds many. */
 export const inside = ({ entry = 0, kind, file }: At, path: Step[], doc: unknown) =>
@@ -105,11 +105,14 @@ const payee = (path: Step[], doc?: Obj) =>
       ? refKey(doc?.recipient ?? doc?.provider)
       : undefined;
 const paidTo = (path: Step[]) => ['recipient', 'provider'].includes(path.join());
-/** Who `doc` may pay at `path`: those who have the pool it is paid in (transports.ex `funded?`, services.ex `declared_stock?`), which no rat has. */
+/** Who `doc` may pay at `path`: those who have the pool it is paid in (services.ex `declared_stock?`), which no rat has.
+ * A transport may move to one paid in another: turns.ts `fares` writes their pool with them. */
 const funded = (path: Step[], keys: string[], doc?: Obj) => {
   const pool = refKey(doc?.currency);
   if (!pool || !paidTo(path)) return keys;
-  return keys.filter((k) => !world().npcs?.[k] || pays(k).includes(pool)); // one not in the last build: the compiler says
+  const paid = (k: string) =>
+    path.join() === 'recipient' ? fared(k).length > 0 : fared(k).includes(pool);
+  return keys.filter((k) => !world().npcs?.[k] || paid(k)); // one not in the last build: the compiler says
 };
 /** The people who can be fought. */
 export const foes = () => Object.entries(world().npcs ?? {}).flatMap(([k, p]) => (p.attack ? [k] : [])); // prettier-ignore
@@ -168,7 +171,12 @@ export function fitting(
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(step, doc as Obj));
   if (kind === 'npc') keys = funded(path, keys, doc as Obj);
   const paid = payee(path, doc as Obj);
-  if (paid) return keys.filter((k) => (kind === 'npc' ? k === paid : pays(paid).includes(k)));
+  if (paid)
+    return keys.filter((k) =>
+      kind === 'npc'
+        ? k === paid
+        : (path.includes('lesson_payment') ? pays : fared)(paid).includes(k),
+    );
   if (kind === 'item' && refills(path)) {
     const { items = {} } = world();
     const { unit } = (doc as { fuel: Obj }).fuel; // one not in the last build: the compiler says
