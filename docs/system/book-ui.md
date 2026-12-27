@@ -1060,8 +1060,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   opening or jumping to one already in the stack pops back to it, closing the sheets above it (but a place's tab: *Page and pane*), so
   no sheet shows twice. Back goes to
   the parent, closing only the top one, and shows the parent scrolled where it was left
-  (a Flow walk first steps back along its trail, and Back names that step: *Flow walk*). With two sheets or more, or a walk with a trail, `Close`, at
-  the header's right, closes every sheet, back to the page; with one, Back already does. Closing the last, by either, returns focus to what opened the first, or beside the page,
+  (a Flow walk first steps back along its trail, and Back names that step: *Flow walk*). On every sheet, the first too (loka-mgcff.27), `Close`, at
+  the header's right, closes every sheet, back to the page. Closing the last, by either, returns focus to what opened the first, or beside the page,
   when that is no longer drawn, to the tab of the place left showing.
   The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
   Build closes every sheet. Beside the page, `Close` leaves the place that stands there. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions

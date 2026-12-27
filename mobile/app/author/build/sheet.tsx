@@ -149,8 +149,8 @@ type Framed = {
   foot?: ReactNode; // under the sheet, out of its scroll
 };
 const called = (id: string) => TABS[id] ?? titled(id);
-/** The one way back, and `Close` where it does not already lead to the page. */
-const way = (under: string, back: () => void, close?: () => void) => (
+/** The one way back, and `Close`, straight to the page. */
+const way = (under: string, back: () => void, close: () => void) => (
   <View style={{ ...HEAD, flexWrap: 'nowrap' }} /* mutate-skip: layout */>
     <View
       style={{
@@ -161,7 +161,7 @@ const way = (under: string, back: () => void, close?: () => void) => (
         accessibilityLabel: WORDS.back(under),
       } as object)}
     </View>
-    {close && tabbed(WORDS.shut, close)}
+    {tabbed(WORDS.shut, close)}
   </View>
 );
 /** What stands beside the page goes back nowhere: it shuts. */
@@ -205,8 +205,8 @@ function titling(id: string, title: string, beside: boolean) {
 }
 /** The frame of an open sheet (book-ui.md, Page and pane), under one way back, which names where it goes. On a wide window
  * a page of Build's stands in the Book's place, and a list or a tool beside it, with the Book still playable; on a phone
- * either covers it, modal, and rises into place (a cut under reduced motion). `Close` stands only where Back does not
- * already lead to the Book's page. */
+ * either covers it, modal, and rises into place (a cut under reduced motion). `Close` stands on each, always
+ * in one place (loka-mgcff.27). */
 export function Frame({ id, under: sheet, page, at, wide, scrolled, back, close, foot }: Framed) {
   const under = stepBack(id) ?? sheet; // a walk steps back along its trail first
   const title = titled(id);
@@ -222,9 +222,7 @@ export function Frame({ id, under: sheet, page, at, wide, scrolled, back, close,
         !wide && rise(),
       ]}
     >
-      {beside && !under
-        ? shutting(back)
-        : way(under ? called(under) : page, back, under ? close : undefined)}
+      {beside && !under ? shutting(back) : way(under ? called(under) : page, back, close)}
       {titling(id, title, beside)}
       <View style={{ flex: 1 }} /* mutate-skip: layout */>
         <Sheet
