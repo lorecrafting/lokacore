@@ -2,14 +2,7 @@
 // reports between two views, which reactions it lists, and how a failing rule reads.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  changedFacts,
-  changedQuests,
-  looked,
-  lookedLine,
-  pairViews,
-  type Report,
-} from '../play/step.ts';
+import { changedFacts, looked, lookedLine, pairViews, type Report } from '../play/step.ts';
 
 // Breaks: a declared fact whose value is set for the first time reads as "unchanged" because the
 // before view already carries its default row, so the step that set it says nothing.
@@ -51,25 +44,6 @@ test('an unset fact is not a change to its declared default', () => {
   assert.deepEqual(changedFacts(before, before), []);
 });
 
-// Breaks: quests are listed in full each step, or a resolved quest keeps the state it had.
-test('a quest that changed state is reported, one that did not is not', () => {
-  const before = {
-    quests: [
-      { quest: 'carry_letter', state: 'active' },
-      { quest: 'reach_town', state: 'active' },
-    ],
-  };
-  const after = {
-    quests: [
-      { quest: 'carry_letter', state: 'resolved' },
-      { quest: 'reach_town', state: 'active' },
-    ],
-  };
-  assert.deepEqual(changedQuests(before, after), [
-    { quest: 'carry_letter', from: 'active', to: 'resolved' },
-  ]);
-});
-
 const rule = (over: Partial<Report['reactions'][number]> = {}): Report['reactions'][number] => ({
   rule: 'door_opens',
   causes: [],
@@ -84,6 +58,7 @@ test('a reaction that matched no trigger is not listed', () => {
     ordinal: 3,
     command: 'look',
     outcome: 'accepted',
+    quests: [],
     reactions: [
       rule({ causes: [] }),
       rule({ rule: 'lamp_lights', causes: [{ event: 'looked' }], fired: 1 }),

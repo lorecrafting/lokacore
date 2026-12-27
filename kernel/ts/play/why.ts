@@ -4,7 +4,13 @@
 // leaves; on demand one scripted action's or dialogue's policy. A report for authors, not a check.
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import type { Command, DecisionResult, Policy, ReactionRule } from '../src/contracts.gen.ts';
+import type {
+  Command,
+  DecisionResult,
+  Policy,
+  QuestInstanceId,
+  ReactionRule,
+} from '../src/contracts.gen.ts';
 import { encode, type Json } from '../src/foundation/canonical.ts';
 import { INSTALLED, loadCartridge, type Cartridge, type World } from '../src/index.ts';
 import { primaryTarget } from '../src/commands/action_input.ts';
@@ -44,8 +50,8 @@ export function why(c: Cartridge, trace: Trace, ordinal: number, on: Asked = {})
   const r = prefix(cartridge, trace, ordinal);
   const command: Command = entry.data.command;
   const before = r.world;
-  const decide = (cart: Cartridge) => step(r, cart, entry, ordinal);
-  const d = decide(cartridge);
+  const decide = (cart: Cartridge) => step(r, cart, entry, ordinal).decision;
+  const { decision: d, after } = step(r, cartridge, entry, ordinal);
   const rules = cartridge.reactions ?? {};
   const probe = `coverage.m${Object.keys(rules).length}`; // no rule's, and never authored (marked)
   // The deliveries at which leaf `i` of `ref` held: `ref` replaced, under its own key, by that leaf.
@@ -60,6 +66,7 @@ export function why(c: Cartridge, trace: Trace, ordinal: number, on: Asked = {})
     ordinal,
     command: command.payload.type,
     outcome: d.kind === 'accepted' ? d.outcome : d.kind,
+    quests: moved(before, after),
     reactions: Object.entries(rules)
       .sort(([, a], [, b]) => cmp(a.key, b.key))
       .map(([ref, rule]) => ({
@@ -81,12 +88,23 @@ function entryAt({ entries }: Trace, ordinal: number) {
 
 // Step `ordinal` (`e`) decided on a copy of `r` (replay advances the Run it is given) with `cart`.
 function step(r: Run, cart: Cartridge, e: Trace['entries'][number], ordinal: number) {
-  const d = replayEntry({ ...r, world: { ...r.world, cartridge: cart } }, e).decision;
+  const run = { ...r, world: { ...r.world, cartridge: cart } };
+  const d = replayEntry(run, e).decision;
   // closing() (mechanics/death/lines.ts:28) cuts narration to 64 lines: a cut marker is unknown
   if (d.kind === 'accepted' && (d.narration?.length ?? 0) >= 64)
     throw new Error(`narration cap reached at ordinal ${ordinal}`);
-  return d;
+  return { decision: d, after: run.world };
 }
+
+// Every quest the step moved, one it began too, and the outcome of one it ended.
+const moved = ({ state: was }: World, { state }: World) =>
+  Object.entries(state.quests ?? {})
+    .filter(([id, q]) => q.state !== was.quests?.[id as QuestInstanceId]?.state)
+    .map(([, q]) => ({
+      quest: refString(q.quest),
+      state: q.state,
+      ...(q.outcome && { outcome: q.outcome }),
+    }));
 
 // The marked Run before step `ordinal`, once ordinals 1..ordinal-1 replay byte for byte.
 function prefix(cartridge: Cartridge, trace: Trace, ordinal: number) {

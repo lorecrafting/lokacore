@@ -92,6 +92,7 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
     ordinal: 2,
     command: 'light lamp',
     outcome: 'accepted',
+    quests: [],
     reactions: [
       { rule: 'glow', causes: [1], fired: 1 },
       { rule: 'hush', causes: [1], fired: 0 },
@@ -137,6 +138,7 @@ test('Step: a rule that looked opens its sheet; its verdict keeps its tone', asy
   answer = replies(true, {
     command: 'wait',
     outcome: 'accepted',
+    quests: [],
     reactions: [
       { rule: 'p@1:reaction/glow', causes: [1], fired: 1 }, // the explainer names rules by ref
       { rule: 'p@1:reaction/hush', causes: [1], fired: 0 },
@@ -149,6 +151,26 @@ test('Step: a rule that looked opens its sheet; its verdict keeps its tone', asy
   assert.equal(tone('no when leaf held'), ink('danger'));
 });
 
+// Break: a quest a rule began and ended in the step unsaid, or said by its key or its state alone.
+test('Step names the quest it moved and the ending it came to, and opens it', async (t) => {
+  const LATE = 'p@1:quest/late_errand';
+  Object.assign(known, { files: { [LATE]: 'quests/late_errand.json' } });
+  const [opens, open]: [string[], typeof known.open] = [[], known.open];
+  known.open = (id: string) => void opens.push(id);
+  t.after(() => Object.assign(known, { files: {}, open }));
+  build.updated((at(8, true), { kind: 'pulse' }) as never);
+  answer = replies(true, {
+    command: 'move',
+    outcome: 'accepted',
+    quests: [{ quest: LATE, state: 'failed', outcome: 'too_late' }],
+    reactions: [],
+  });
+  await pressed('Last step');
+  assert.match(text(), /\|Quests changed \(1\)\|late errand: failed, too late\|/);
+  await pressed('late errand: failed, too late');
+  assert.deepEqual(opens, ['quest:late_errand']);
+});
+
 // Break: a late /why reply for an older step overwriting the newer step's report (shown as nothing,
 // and never asked again).
 test('Step keeps the newer report when an older reply lands after it', async () => {
@@ -157,12 +179,26 @@ test('Step keeps the newer report when an older reply lands after it', async () 
     new Promise(
       (r) =>
         (late = () =>
-          r(replies(true, { ordinal: 6, command: 'n', outcome: 'accepted', reactions: [] })())),
+          r(
+            replies(true, {
+              ordinal: 6,
+              command: 'n',
+              outcome: 'accepted',
+              quests: [],
+              reactions: [],
+            })(),
+          )),
     );
   build.updated((at(6, true), { kind: 'pulse' }) as never);
   await pressed('Last step');
   build.updated((at(7, true), { kind: 'pulse' }) as never);
-  answer = replies(true, { ordinal: 7, command: 'look', outcome: 'accepted', reactions: [] });
+  answer = replies(true, {
+    ordinal: 7,
+    command: 'look',
+    outcome: 'accepted',
+    quests: [],
+    reactions: [],
+  });
   await pressed('Last step');
   late();
   await settle();
@@ -250,7 +286,7 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
   const [opens, open]: [string[], typeof known.open] = [[], known.open];
   known.open = (id: string) => void opens.push(id);
   t.after(() => (known.open = open));
-  await pressed('errand: objectives complete');
+  await pressed('errand: the goal is met'); // as its page says it
   nodes(drawn())
     .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
     .props.onChangeText('Door_o'); // as its key, too (review N3)

@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import {
   changedFacts,
-  changedQuests,
   looked,
   lookedLine,
   pairViews,
@@ -23,6 +22,7 @@ import { sheetOf } from './story.tsx';
 import { fieldOf } from './cheats.tsx';
 import { listed as folded, type Row } from './homes.tsx';
 import { oneName } from './refs.ts';
+import { spaced, stateWords } from './questwalk.tsx';
 
 // Placeholders: the owner writes the words.
 export const WORDS = {
@@ -135,13 +135,17 @@ function stateRows({ shown, facts }: State) {
 const questRows = (quests: State['shown']['quests']) =>
   sought(
     WORDS.quests,
-    quests.map((q) => {
-      const ref = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${q.quest}`))?.ref;
-      const name = ref ? oneName(ref, known.files, known.story, known.rooms) : q.quest;
-      const open = () => known.open(sheetOf(ref) ?? `flow:${ref}`);
-      return { key: `quest ${q.quest}`, words: `${name}: ${q.state.replaceAll('_', ' ')}`, open };
+    quests.map(({ quest, state }) => {
+      const at = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${quest}`));
+      return questRow({ quest: at?.ref ?? quest, state });
     }),
   );
+/** A quest by name with its state, and the name of the ending it came to. */
+const questRow = ({ quest, state, outcome }: Stepped['quests'][number]): Row => ({
+  key: `quest ${quest}`,
+  words: `${oneName(quest, known.files, known.story, known.rooms)}: ${stateWords(state)}${outcome ? `, ${spaced(outcome)}` : ''}`,
+  open: () => known.open(sheetOf(quest) ?? `flow:${quest}`),
+});
 const factRows = (facts: State['facts']) =>
   sought(
     WORDS.facts,
@@ -171,7 +175,7 @@ const atOf = (s: State) => `${s.hash}:${s.steps.length}`;
 export function stepped(g: Reader | undefined) {
   const s = g?.state();
   if (!s) return;
-  views = pairViews(views, atOf(s), { facts: s.facts, quests: s.shown.quests });
+  views = pairViews(views, atOf(s), { facts: s.facts });
 }
 function askStep(g: Reader, at: string) {
   if (asked === at) return;
@@ -212,7 +216,7 @@ function stepRows(g: Reader, state: State) {
   const told = report?.at === at ? report : undefined;
   const value = (v: unknown) => (v === null || v === undefined ? WORDS.unset : JSON.stringify(v));
   const facts = changedFacts(views.before, views.after);
-  const quests = changedQuests(views.before, views.after);
+  const quests = told?.told?.quests;
   const rules = looked(told?.told);
   return [
     head(WORDS.step(ordinal, told?.told)),
@@ -221,9 +225,9 @@ function stepRows(g: Reader, state: State) {
     head(WORDS.factsChanged(facts.length)),
     ...facts.map((f) => ({ text: `${f.key} ${value(f.from)} → ${value(f.to)}` })),
     ...(facts.length ? [] : [dim(WORDS.none)]),
-    head(WORDS.questsChanged(quests.length)),
-    ...quests.map((q) => ({ text: `${q.quest} ${q.from} → ${q.to}` })),
-    ...(quests.length ? [] : [dim(WORDS.none)]),
+    head(WORDS.questsChanged(quests?.length ?? 0)),
+    ...folded('step quests', (quests ?? []).map(questRow)),
+    ...(quests?.length ? [] : [dim(quests ? WORDS.none : WORDS.asking)]),
     head(WORDS.rulesLooked(rules.length)),
     ...rules.map(ruleRow),
     ...(rules.length ? [] : [dim(told?.told ? WORDS.noneMatched : WORDS.asking)]),

@@ -1789,7 +1789,7 @@ its rule against actions.
     on the refusal line, and an accepted one clears it (never repeating an older stop note).
   - **Game state**: the game as the view shows it now, each a heading over its lines: the room,
     people, held things, pools (`<key> <current>/<maximum> <band>`), statuses, the clock, a
-    pending choice's prompt over its options; then `Search quests and facts`, the quests (`<name>: <state>`) and the facts
+    pending choice's prompt over its options; then `Search quests and facts`, the quests (`<name>: <state>`, the state as the quest's page says it) and the facts
     (`<key in words>: <value>`, `unset` when it has none; what play set first, a value still at its default dim and marked so), each
     folded past five; a quest opens its file or Flow, a fact what sets and reads it. A
     heading with nothing under it shows `none`, never a bare heading.
@@ -1797,11 +1797,12 @@ its rule against actions.
     one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
     Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
     ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:
-    the facts it changed (`<key> <from> → <to>`), the quests it changed, and every rule whose
+    the facts it changed (`<key> <from> → <to>`), the quests it changed (`<name>: <state>`, and
+    of one that ended the ending's name: `The raider's bounty: failed, done`; a press opens its page), and every rule whose
     trigger matched: its ref, a button opening its sheet when the last story names its file, then its
     verdict, the verdict alone in the danger tone when the rule did not
     fire; with no sheet, one plain line of both, wholly in the danger tone when it did not fire. An empty list shows `none`; the
-    rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
+    quests and rules show `Loading…` until the answer comes, then `none` and `none matched`. It asks once per step; a
     step taken with the Project panel shut still pairs with the state before it. A refused ask says
     why in the danger tone.
 - **Flow walk** ([builder mode decision 9 as amended](../rnd/in-game-builder-mode-2026-11-19.md)).

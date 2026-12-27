@@ -59,6 +59,8 @@ export const lined = (key: string, ...of: ReactNode[]) => (
   </View>
 );
 export const spaced = (key: string) => key.replaceAll('_', ' ');
+/** A quest's state in the words its own page says. */
+export const stateWords = (state: string) => WORDS.states[state] ?? spaced(state);
 
 /** The state quest `ref` is in on the playtest, and its time left; none where no game runs. */
 function played(ref: string) {
@@ -72,7 +74,7 @@ const UNDER = { ...row, justifyContent: 'center', marginBottom: space.md } as co
 export function playLine(ref: string) {
   const at = ref && played(ref);
   if (!at) return null;
-  const state = at.state ? (WORDS.states[at.state] ?? spaced(at.state)) : WORDS.notStarted;
+  const state = at.state ? stateWords(at.state) : WORDS.notStarted;
   const left = at.left === undefined ? '' : `, ${timeLeft(at.left)}`;
   const offer = at.state ? undefined : pathOf(ref)?.offer;
   const [w, who] = [given!.game.world!(), offer && kindOf(offer) === 'npc' ? offer : undefined];
