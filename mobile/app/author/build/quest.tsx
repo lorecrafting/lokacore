@@ -19,7 +19,8 @@ import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways
 import { calendar, dayOf } from './play.tsx';
 import { nameOf as oneCalled } from './captions.ts';
 import { ordered } from './refs.ts';
-import { foot, refusal, tell } from './roomedit.tsx';
+import { foot, refusal, run, tell } from './roomedit.tsx';
+import { at } from './refused.tsx';
 import { unplaced } from './unplaced.tsx';
 import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
@@ -102,14 +103,15 @@ function newEnding(
   const [label, add] =
     op === 'quest.fail' ? [WORDS.failing, WORDS.addFailing] : [WORDS.ending, WORDS.addEnding];
   const box = `${op} ${quest}`;
+  const say = (why: string) => void run(async () => (at(box), why)); // beside the box: the sheet's top may be out of sight
   const make = () => {
     const outcome = (drafts.get(box) ?? '')
       .trim()
       .toLowerCase()
       .replace(/['’]/g, '')
       .replace(/[\s-]+/g, '_');
-    if (!outcome) return void tell(WORDS.unnamed(label, add));
-    if (!KEY.test(outcome)) return void tell(WORDS.badName);
+    if (!outcome) return say(WORDS.unnamed(label, add));
+    if (!KEY.test(outcome)) return say(WORDS.badName);
     if (ruleThat(quest, area, { op, outcome }, when)) drafts.delete(box);
   };
   return lined(
@@ -125,6 +127,7 @@ function newEnding(
       onSubmitEditing={make}
     />,
     act(add, make, undefined, `add ${box}`),
+    refusal(box),
   );
 }
 

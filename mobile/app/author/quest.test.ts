@@ -255,16 +255,15 @@ test('its endings each say what brings them, and lead there', async () => {
 
 // Breaks: a new ending that says nothing in play and asks for no words, the cursor in them (loka-mgcff.24), its rule
 // with the typed words for a key, on another quest's play or in a room its area may not name, an ending no key can be
-// made of written, a press with no name typed that says nothing, or a rule whose condition's module is off, which the
-// compiler refuses.
+// made of written, a press with no name typed that says nothing, or not beside its box, or a rule whose condition's module is off.
 test('a typed ending makes the rule that brings it, in a room of its own area', async () => {
   const draw = await page();
   await press(draw(), 'Add ending');
-  assert.match(words(draw()), /Type the name first, in New ending, then press Add ending\./);
+  assert.match(words(draw()), /Add ending.*Type the name first, in New ending, then press Add/s);
   type(draw(), 'New ending', ' 9 lives ');
   await press(draw(), 'Add ending');
   assert.equal(posts.length, 0);
-  assert.match(words(draw()), /Start the name with a letter/);
+  assert.match(words(draw()), /Add ending.*Start the name with a letter/s);
   type(draw(), 'New ending', " Ring's Sold ");
   await press(draw(), 'Add ending');
   assert.equal(posts[0]![1].area, 'keep');
