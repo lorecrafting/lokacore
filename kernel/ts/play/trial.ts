@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { INSTALLED, loadCartridge } from '../src/index.ts';
 import { compiler } from './compile_run.ts';
-import { type Bytes, refuse } from './guard.ts';
+import { type Bytes, placed, refuse } from './guard.ts';
+import { dirOf } from './index.ts';
 
 type Files = Map<string, Bytes>;
 const EACH = ['per_subject', 'npc_pair'];
@@ -26,10 +27,10 @@ function thingAt(path: string, source: Files) {
   const [, section, key] = /^\.cartridge\.(\w+)\["[^"]*\/(\w+)"\]/.exec(path) ?? [];
   if (!section || section === 'facts') return [];
   const own = (rel: string) => {
-    const [, dir, name] = /(\w+)\/(\w+)\.\w+$/.exec(rel) ?? [];
-    return name === key && section.endsWith(dir!); // `scripted_actions` lie in actions/
+    const at = placed(rel);
+    return at?.key === key && at.dir === dirOf(section);
   };
-  return [[...source.keys()].find(own) ?? `${section}/${key}`];
+  return [[...source.keys()].find(own) ?? `${dirOf(section)}/${key}`];
 }
 /** What the errors of a compile of `source` are in, none when it names none; undefined when the world runs. */
 async function faults(source: Files): Promise<string[] | undefined> {

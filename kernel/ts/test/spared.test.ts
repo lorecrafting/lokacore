@@ -79,9 +79,10 @@ for (const [name, file, op, key, at] of [
   ['scoped_facts_sampler', 'facts.json', gone('facts', 'fed'), 'fed', 'reactions/fed.json'],
   // the compiler takes this one and the loader does not
   ['scoped_facts_sampler', 'facts.json', { path: ['facts', 'times_met', 'npc_pair'], value: true }, 'times_met', 'dialogues/miller_talk.json'], // prettier-ignore
-  // the loader says only `npcs[…/warden]` and `scripted_actions[…/water_croft]`: where they lie is looked up
-  ['toolbox_showcase', 'facts.json', { path: ['facts', 'trust', 'per_subject'], delete: true }, 'trust', 'areas/low_wardle/npcs/warden.json'], // prettier-ignore
-  ['toolbox_showcase', 'facts.json', { path: ['facts', 'watered_at', 'per_subject'], delete: true }, 'watered_at', 'actions/water_croft.json'], // prettier-ignore
+  // the loader says only `reactions[…/water_croft]`, and an action has that key too
+  ['toolbox_showcase', 'facts.json', { path: ['facts', 'watered_at', 'per_subject'], delete: true }, 'watered_at', 'areas/homestead/reactions/water_croft.json'], // prettier-ignore
+  // the loader says `scripted_actions[…/oil]`, which lies in actions/
+  ['use_sampler', 'facts.json', { path: ['facts', 'oiled', 'npc_pair'], value: true }, 'oiled', 'actions/oil.json'], // prettier-ignore
   // refused at the fact itself, by the loader and by the compiler: nothing to change first
   ['facts_sampler', 'facts.json', { path: ['facts', 'fen.tracks_found', 'npc_pair'], value: true }, 'fen.tracks_found', undefined], // prettier-ignore
   ['scoped_facts_sampler', 'facts.json', { path: ['facts', 'times_met', 'per_subject'], value: false }, 'times_met', undefined], // prettier-ignore
