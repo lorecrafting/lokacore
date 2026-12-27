@@ -294,6 +294,24 @@ test('a light says how long it burns, by its rate and the world’s own hour', a
   assert.ok(p.said().includes('It burns for 2 hours when full'), p.said());
 });
 
+// Breaks: a key that does not say what it opens, or the door's name no way to its page; one with no name read as its key.
+test('a key names the doors and the lid it is the key of, each a way there', async () => {
+  const key = { key_item: { key: 'pie', kind: 'item' } };
+  const [oak, gate, lid] = ['oak_door', 'barrier_1', 'chest_lid'].map((k) => `w@1:barrier/${k}`);
+  const barriers = { [oak!]: key, [gate!]: key, [lid!]: key, 'w@1:barrier/other': { key_item: { key: 'cake' } } }; // prettier-ignore
+  const items = { 'w@1:item/chest': { barrier: { key: 'chest_lid' } } };
+  const p = await page();
+  const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
+  give({ canon: () => ({ barriers, items }), here: () => 'hall', game } as never);
+  Object.assign(known.files, { [oak!]: 'barriers/oak_door.json' });
+  known.story!.names![oak!] = 'the oak door';
+  assert.match(p.said(), /It is the key of the oak door, a door and a lid\./);
+  let went = '';
+  known.open = (id) => void (went = id);
+  await p.press('the oak door');
+  assert.equal(went, 'def:barriers/oak_door.json');
+});
+
 // Breaks: Add to it offering what the item is already, or a field that goes only with another; a pick not written, or not
 // opening its part.
 test('Add to it names what the item is not yet; a pick makes it so and opens there', async () => {

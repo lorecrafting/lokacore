@@ -21,7 +21,7 @@ import { addsKey, placeKey, restKey, thingPage, type On } from './itempage.tsx';
 import { opened } from './formwrite.ts';
 import { over, personKind, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
-import { oneName } from './refs.ts';
+import { oneName, sheetFor } from './refs.ts';
 import { lineRow } from './settingsrows.tsx';
 import { sheets, rare } from './sheet.tsx';
 import { overlaid } from './held.ts';
@@ -183,6 +183,12 @@ export type Own = {
   services: unknown;
   spawned: boolean;
 };
+/** What opens where a sentence's value leads, on a page of its own: a person's conversations, the door a key is of. */
+const elsewhere = (part: string, key: string) => {
+  const door = known.files[part];
+  if (part === 'Conversations') return () => talkingTo(key);
+  return door && (() => known.open(sheetFor(door, known.files)));
+};
 /** The page of a person or an item (itempage.tsx), with where it starts, what it may also be and its `lines` for the rest. */
 function whole(
   kind: Kind,
@@ -214,9 +220,9 @@ function whole(
       ? personKind(own, added)
       : itemKind(own, added, ruleFor(kind, key, areaOf(file)))),
     go: (part) => {
-      if (part === 'Conversations') return { open: false, press: () => talkingTo(key) }; // a page of its own
-      const open = opened.has(restKey(file)) && partOf(id) === part;
-      const press = () => (open ? setPart(id, '') : reach(id, part), known.redraw());
+      const away = elsewhere(part, key);
+      const open = !away && opened.has(restKey(file)) && partOf(id) === part;
+      const press = away || (() => (open ? setPart(id, '') : reach(id, part), known.redraw()));
       return { open, press };
     },
     rest: () => lines(rest),
