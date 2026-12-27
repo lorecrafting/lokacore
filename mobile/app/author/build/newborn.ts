@@ -41,7 +41,8 @@ export function wrote(
   if (file) known.made[`${nodeOf(kind)}:${name}`] = file;
   if (file && world && kind !== 'rooms') born.set(`${world}:${nodeOf(kind)}/${name}`, file);
   if (file) moved.delete(file);
-  if (route === 'move') moved.add((told as { file: string }).file);
+  const to = route === 'move' && (told as { file?: string } | null)?.file;
+  if (to) moved.add(to);
   if (route === 'undo') {
     const gone = (at: string | undefined, then: () => void) =>
       at && source(at).catch((e) => e instanceof TypeError || then()); // the server down: not known

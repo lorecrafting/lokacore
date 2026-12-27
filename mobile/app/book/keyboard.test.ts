@@ -171,7 +171,7 @@ test('web keyboard uses offered exits and keeps focused controls', (t) => {
 });
 
 // Breaks: the footer not handing its map to Build, so the exits round it never show (author/build/ways.tsx), or
-// keeping them once Build is gone; Build's Walk there passing a locked door, or refusing without the Book's words.
+// keeping them once Build is gone; Build's Walk there passing a locked door, or wordless; or a way not shown walked.
 test('the footer draws what Build puts round its map, and hands it its own walk', async () => {
   const { authorSeam } = await import('./Text.tsx');
   const did: string[] = [];
@@ -187,11 +187,11 @@ test('the footer draws what Build puts round its map, and hands it its own walk'
     learned: { seen: () => true, see() {} },
   } as any;
   const drawn = () => [(Footer(props) as any).props.children].flat();
-  authorSeam.ways = (map: any, walk) => (walk('south'), walk('north'), `round ${map.key}`);
-  assert.ok(drawn().includes('round map'));
+  authorSeam.ways = (map: any, walk) => (walk('south')!(), walk('north')!(), `round ${map.key}, up ${walk('up')}`); // prettier-ignore
+  assert.ok(drawn().includes('round map, up undefined'));
   assert.deepEqual(did, ['south', 'The way north is locked.']);
   authorSeam.ways = undefined;
-  assert.ok(!drawn().includes('round map'));
+  assert.ok(!drawn().some((n) => String(n).startsWith('round map')));
 });
 
 // Breaks: Book installs a World keyboard handler while a detail or save state owns input.
