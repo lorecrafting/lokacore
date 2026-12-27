@@ -63,12 +63,18 @@ test('words the author gave stay, and a name with no word to type leaves the key
     'items/item_1.json': { keywords: ['blade'], name: NEW },
     'items/lantern.json': { keywords: ['lantern'], name: { prose: 'a lantern' } },
     'items/item_2.json': { keywords: ['item_2'], name: NEW },
+    'items/item_3.json': { keywords: ['item_3'], name: NEW },
+    'items/item_4.json': { keywords: ['item_4'], name: NEW },
   });
   await w.line('items/item_1.json', 'a sword');
   await w.change('items/lantern.json', ['name'], { prose: 'a tin lamp' });
   await w.line('items/item_2.json', 'the …');
-  const words = ['item_1', 'lantern', 'item_2'].map((k) => w.read(`items/${k}.json`).keywords);
-  assert.deepEqual(words, [['blade'], ['lantern'], ['item_2']]);
+  const longest = 'x'.repeat(64); // the most an Alias holds (defs.schema.json)
+  await w.line('items/item_3.json', longest);
+  await w.line('items/item_4.json', `${longest}x 57`);
+  const all = ['item_1', 'lantern', 'item_2', 'item_3', 'item_4'];
+  const words = all.map((k) => w.read(`items/${k}.json`).keywords);
+  assert.deepEqual(words, [['blade'], ['lantern'], ['item_2'], [longest], ['57']]);
 });
 
 test("a transport detail's name writes its words, less any another detail of the room holds", async (t) => {
