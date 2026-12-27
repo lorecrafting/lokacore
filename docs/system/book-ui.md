@@ -1673,6 +1673,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   - **Trace, Consequences, Knowledge and Pacing** (`follow.tsx`) open as sheets of sentences by name: `Set by <name>`, `Nothing reads it.`, `If it fails, leads to <name>`,
     `Part 1`, `120 words`. A name leads to the thing's page.
   - **No story yet.** Until the world is first read the page says `Loading…`, as Facts and Project do; until a story arrives, or while the compile is refused, `No story yet.` (Facts: `No facts yet.`), never a blank page.
+    A world read with no parts, whatever quests it has, says that and what to add: `No parts yet. Add a part, …`; over an `outline.json` that cannot be read, only why.
     With a story but no parts it says so over `＋ Add a part`, which writes the first.
 - **Facts** (`facts.tsx`; loka-mgcff.10, loka-hcnlh.184.45). A page of its own, from Project: `What the game remembers.`, `Search facts` (by meaning, key words, and the names of what
   sets or reads one), then the facts `About the player` and `About the world`, a sentence each: what it means (its description, else its key in words), what it is before

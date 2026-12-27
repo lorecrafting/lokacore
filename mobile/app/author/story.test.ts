@@ -340,13 +340,15 @@ test("one part's or beat's tray is open at a time; its pencil shuts it", async (
   assert.equal(all('Rename').length, 0);
 });
 
-test('a world with no outline says so and offers no beat; Add a part asks /new for the outline starter', async () => {
-  // Breaks: a beat offered on a part that does not exist, or Add a part over no outline.json
+test('a world with no outline says what to add and offers no beat; Add a part asks /new for the outline starter', async () => {
+  // Breaks: a world with quests told it has no story, not that no part holds them; a beat offered on a part that
+  // does not exist; or Add a part over no outline.json
   // writing a /change to a file that is not there instead of creating it.
   const s = known.story;
   known.story = { ...story, outline: null } as never;
   try {
-    assert.deepEqual([lines().includes('No story yet.'), all('＋ Add a beat').length], [true, 0]);
+    assert.match(lines().join(' '), /No parts yet\. Add a part, .*link the quests/);
+    assert.equal(all('＋ Add a beat').length, 0);
     posts = [];
     await press('＋ Add a part');
     assert.deepEqual(posts, [['/new', { kind: 'outline', name: 'outline' }]]);
@@ -356,11 +358,12 @@ test('a world with no outline says so and offers no beat; Add a part asks /new f
 });
 
 test('an outline.json the last /story refused says why and offers no part', () => {
-  // Breaks: Add a part offered over the author's broken outline.json, writing on a file play cannot read.
+  // Breaks: Add a part offered, or told of, over the author's broken outline.json, writing on a file play cannot read.
   const s = known.story;
   known.story = { ...story, outline: { refused: 'outline.json: x' } } as never;
   try {
     assert.deepEqual([lines().includes('outline.json: x'), all('＋ Add a part').length], [true, 0]);
+    assert.doesNotMatch(lines().join(' '), /Add a part/);
   } finally {
     known.story = s;
   }
