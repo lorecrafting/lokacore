@@ -57,3 +57,41 @@ From the cited sections and the brief, written before the diff was read.
 - By hand, the other controls the author's script did not reach: all of `world.movement`, `Copy` of a carry term, `Words for how full it is`, `What they say when asked`, `What people there can notice`, a one-file area's.
 - A write the server refuses after its card is shut; facts, pools and attributes inside an area's one file, in the counts of `It keeps`.
 - A held part under a shut row, in the browser; the pages at 390 by keyboard; the full suites and the author's own runs.
+
+## Re-check at `e60571b4a2e47a982700e463a7f7c9208438ed39`
+
+The delta is the fix commits `16459524b`, `fddaca8a6`, `19534d344`, `507397d61`, `66d7b577a`, `249a132a8` and
+`e60571b4a`, and the merge of main with #982 (`0a38f1f17`), resolved with both sides' meaning kept. `ci`, `book-e2e` and
+`graph-diff` succeeded at this head.
+
+| Finding | Disposition |
+|---|---|
+| S1 | Fixed: `Also set: lines told in other words and building.` |
+| S2 | Fixed, by keyboard at 1440 and 390, on an item, a restock, World settings, and #982's door and service rows: Enter puts the cursor in the box, Enter and Escape give the focus back to the value. |
+| N1 | Fixed in all three worlds: `… and has not turned on the pools it keeps`. |
+| N2 | Fixed for a field of the thing's own file: the shut row and Checks both say what is not saved, also when the write is refused after the card is shut. One gap is R1. |
+| N3 | Fixed: `riding` and `Balance` each find their part of World settings. |
+| N4 | Fixed: a planted `Death module` fails `captions.test.ts`. |
+| The PM's two wording points | Fixed: every row has a value; `Fields` is `All settings`. |
+
+Asked for besides: a part held under a shut row is said there (`Not in the game yet.`) and is still there when the row is
+reopened. The `It keeps` counts of restocks and ambient lines stay the same when they move into an area's one file;
+facts, pools and attributes cannot stand in one (`lib/loka/content/areas.ex`). Topic and behaviour pages have no row of
+rest, as their sentences say everything.
+
+New, none holds the merge:
+
+- **R1 (nit)** `mobile/app/author/build/settings.tsx:207`: `left` looks at `cartridge.json` only, so words kept in
+  `text.json` are not said on the shut row. World settings, `Combat and death`, `Death`, `Words`, `As they wake`: type, press
+  Enter, have the write refused (a forced 409), shut the row. It says nothing. Nothing is lost and Checks lists
+  the words. `fieldrow.tsx` already handles `text.json`.
+- **R2 (nit)** `mobile/app/author/build/checksaid.ts:94`: Checks names those words `woke:  not saved.`, with no field, as the
+  key has none. `byThing` in the same file falls back to `words`.
+- **R3 (nit)** `mobile/app/author/build/linedraft.ts:47`: with `!cursor()?.startsWith(key)` removed, so that a box still being
+  typed in counts as not saved, the nine unit files run stay green. The other planted faults were caught, but for one: a
+  row left out of `lineOf` passes the unit tests run, and `tests/build_rows.ts` is what covers it (read, not run).
+
+Not checked: the browser suites under planted faults; a refusal of `text.json` by the real server, which took every text
+tried; the controls listed as not reached in the first round.
+
+Verdict at `e60571b4a2e47a982700e463a7f7c9208438ed39`: **APPROVE WITH NOTES**.

@@ -11,7 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-mgcff.21, first part: a new world and a new room by the name typed, and a fight's next round, independent review (Build)](2026-12-26-new-world-room-and-round-review.md): **APPROVE WITH NOTES**
-- [loka-mgcff.19: World settings and every Everything else read as rows, independent review (Build)](2026-12-26-build-settings-rows-review.md): **CHANGES REQUIRED**
+- [loka-mgcff.19: World settings and every Everything else read as rows, independent review (Build)](2026-12-26-build-settings-rows-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.23: services, doors, topics and behaviours as pages, and what Checks says to mend, independent review (Build)](2026-12-26-build-pages-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.15: whatever you add, the world still runs, independent review (Build)](2026-12-26-build-adds-review.md): **APPROVE**
 - [loka-yljkh: one engine, in TypeScript, independent review (engine, protocol)](2026-12-25-one-kernel-review.md): **APPROVE**
