@@ -245,10 +245,11 @@ test('a replay stopped without a refused step is still stopped', () => {
   stored.clear();
 });
 
-// Break: the tab's minutes reach the clock as ms, as hours, or unscaled by the cartridge's rate.
+// Break: the tab's minutes reach the clock as ms, as hours, or unscaled by the cartridge's rate; or the box a bare 60.
 test('Advance 90 minutes at rate 1 moves the dev clock 5,400,000 ms', () => {
   const { context } = panel();
-  typeIn('minutes', '90');
+  assert.ok(drawn().some((n) => words(n) === 'minutes to move on'));
+  typeIn('minutes to move on', '90');
   press('Advance');
   assert.equal(context.loka_dev_skew, 5_400_000);
 });
@@ -323,9 +324,9 @@ test('the tools gate their acts on what they need and send what was typed', asyn
   assert.equal(stored.has('loka.editor.start'), false);
   assert.equal(pin().props.accessibilityState.selected, false);
 
-  typeIn('minutes', '0');
+  typeIn('minutes to move on', '0');
   assert.ok(!labels().includes('Advance'), 'zero minutes');
-  typeIn('minutes', '1');
+  typeIn('minutes to move on', '1');
   assert.ok(labels().includes('Advance'), 'one minute');
   typeIn('level', '2');
   press('Set level');

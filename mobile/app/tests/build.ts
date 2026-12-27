@@ -74,7 +74,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
 test('typing into the minutes field replaces its value', LONG, async () => {
   const p = await book(390); // mutate-skip: the phone width
   await p.getByRole('button', { name: /^Playtest/ }).click();
-  const minutes = p.getByRole('textbox', { name: 'minutes' });
+  const minutes = p.getByRole('textbox', { name: 'minutes to move on' });
   assert.equal(await minutes.inputValue(), '60');
   await minutes.click();
   await p.waitForFunction(() => {

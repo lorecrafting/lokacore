@@ -30,7 +30,7 @@ export const WORDS = {
   now: (at: string, part = '') => `It is ${[at, part].filter(Boolean).join(', ')}.`,
   anHour: 'Advance an hour',
   until: (part: string) => `Until ${part}`,
-  minutes: 'minutes',
+  minutes: 'minutes to move on',
   advance: 'Advance',
   round: 'Next round',
   still: 'Time stands still here until you move it on.',
@@ -181,6 +181,12 @@ export function until({ at }: Pick<Cut, 'at'>, time: number, c?: Calendar) {
   const day = dayOf(c);
   return Math.ceil((((at - (time % day) + day - 1) % day) + 1) / MINUTE);
 }
+const nowRow = () =>
+  when() ? (
+    <View key="now" style={row}>
+      {said(WORDS.now(when(), clock()?.calendar_status?.solar?.replaceAll('_', ' ')))}
+    </View>
+  ) : null;
 /** Time, which only goes on: an hour, to each part of the day, or some minutes; and the last step taken back. */
 function timeRows(game: Game | undefined) {
   const at = game?.place();
@@ -190,11 +196,7 @@ function timeRows(game: Game | undefined) {
   const [c, time, minutes] = [calendar(), clock()?.time, Number(typed.minutes)];
   const go = (n: number) => () => tell(game!.advance(n));
   return [
-    when() ? (
-      <View key="now" style={row}>
-        {said(WORDS.now(when(), clock()?.calendar_status?.solar?.replaceAll('_', ' ')))}
-      </View>
-    ) : null,
+    nowRow(),
     <View key="still" style={row}>
       {ticks() ? (
         said(WORDS.still)
@@ -216,6 +218,7 @@ function timeRows(game: Game | undefined) {
     </View>,
     <View key="advance" style={row}>
       {field(WORDS.minutes, 'minutes', true)}
+      {said(WORDS.minutes)}
       {maybe(WORDS.advance, on && Number.isSafeInteger(minutes) && minutes > 0 && go(minutes))}
       {maybe(WORDS.undo, whole && game!.undoStep)}
       {maybe(WORDS.again, !!at?.steps.length && game!.again)}
