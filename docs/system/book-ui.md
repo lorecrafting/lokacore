@@ -1069,8 +1069,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   audit F4.9, F13.2.)
 - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line, which stays with the title while the page scrolls: the kind of thing its
   definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
-  file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
-  from the start. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
+  file and the `text.json` keys it names (as Checks counts); then `unreachable from the start` when the story finds it so, dim
+  as the rest: Checks says it as a thing worth a look. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
   path or `~` (ruling 9, loka-hcnlh.131). A title is the name alone: the page says the rest. A thing with no name of its own is titled as Project lists it: a spawn or a restock by what it
   places (`a goblin`), and its Delete says the same (loka-mgcff.11, .18). Anywhere else two things of one name are told apart by where they are, and by a
   number where they share that: `a goblin (Chief's Den)`, `a rat (2 of 5, Cellar)`; one a spawn brings is where it comes in, and a room is in its area. A key is never said. A rule's title, which its page draws as a line

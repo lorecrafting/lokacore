@@ -56,11 +56,10 @@ export function inspected(
           ONE.get(learnedBy(ref) ? 'spell' : kind) ?? kind.replaceAll('_', ' '),
           todo && WORDS.todo(todo),
           problems && WORDS.problems(problems),
+          off && WORDS.unreached, // on the same line: one coming late takes no room
         ]
           .filter(Boolean)
           .join(' · ')}
-        {/* on the same line: one coming late takes no room */}
-        {off ? <Text style={{ color: ink('warning') }}>{` · ${WORDS.unreached}`}</Text> : null}
       </Text>
     </>,
   );
