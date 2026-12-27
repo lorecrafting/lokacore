@@ -15,9 +15,9 @@ import { referrers } from './thing.tsx'; // a cycle: read at render time only
 const WORDS = {
   about: 'About this room',
   in: (area: string) => `Area: ${area}`,
-  fields: 'Fields',
+  fields: 'All settings',
 };
-// its words and exits are the page's own; the rest, as Fields has them
+// its words and exits are the page's own; the rest, as All settings has them
 const RARE = [
   'dark',
   'dark_description',

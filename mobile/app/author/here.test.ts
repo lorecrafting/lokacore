@@ -216,9 +216,9 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
   assert.deepEqual(open(under()), []);
   await press('1 conversation');
   assert.equal(opens.at(-1), 'talking:hen', 'a page of its own');
-  assert.ok(labels().includes('Fields'), 'Everything else is open');
+  assert.ok(labels().includes('All settings'), 'Everything else is open');
   await press('＋ Add to it');
-  assert.ok(!labels().includes('Fields'), 'one list at a time');
+  assert.ok(!labels().includes('All settings'), 'one list at a time');
   assert.ok(labels().includes('Conversation') && !labels().includes('Shop'), labels().join());
 });
 

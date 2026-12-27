@@ -12,7 +12,7 @@ Use the word other editors use, even a technical one; keep the bookish voice for
 - Take the standard word first: Undo, Edit, Rename, Delete, Restore, Filter, Preview, Simulate, Checkpoint, Spawn, Inventory.
 - A button is a verb or the name of what it opens. It is not a phrase that needs its context to be understood.
 - A quiet page (`quiet.tsx`, loka-mgcff) says what a thing is in short plain sentences, its numbers in them: *It hits 60% of the time and does 1 to 2
-  damage.* Units a person reads: hours, not game seconds. Where a value opens, and in the plain form (behind `Fields`, and the few kinds with no page of their own), numbers and switches are labelled rows
+  damage.* Units a person reads: hours, not game seconds. Where a value opens, and in the plain form (behind `All settings`, and the few kinds with no page of their own), numbers and switches are labelled rows
   (*HP*, *Hit chance*, *Duration*).
 - In the sentences of *When, Only if, Then* it is *the player*, not *you*, and a step is a command: *set*, *start*, *spawn*, *apply*.
 - Not the project's inside words: *cartridge* is the *world*, *the Book* is the *game* or the *page*, a run of play is the
@@ -126,7 +126,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   time`, `Until cured`), `Takes effect every`, `Pool it changes`, `Changes attributes`, `Actions it stops`, `Senses`, `Hides them`, `Messages`. The presses `Learn it in the playtest`, `Apply to player`. `New spell` takes `the word that casts it`. Never `outcomes`, `narration`,
   `policy`, `tick_every`, `modifies` or `perception` to the author. Rule: [Book UI, a spell's, a skill's and a status's page](../system/book-ui.md#author-mode-dev-only).
 - `itemcaptions.ts`, `item.tsx`, `parts.ts` (loka-hcnlh.184.11): an item's parts, `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`, `Container`, `Readable`,
-  `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
+  `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, each with what it holds after a colon (`Light: refills one`, `Other text: 4`, the texts counted; `none` where there is none), and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
   gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
   `applies` or `barrier` to the author. Rule: [Book UI, an item's parts](../system/book-ui.md#author-mode-dev-only).
 - `behind.tsx`, `here.tsx` (loka-mgcff.4): `Behind this page: 2 rules, 1 detail, 1 other description, 3 not shown now` (`nothing yet`); the pencils `Edit who is here`,
@@ -141,7 +141,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
   each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,
   `Drops`. `Attitude`: `Hostile if`, `Friendly if`, `Words as they attack`, `Attacks when they walk in`, `Words while hostile`, `Arrests instead of attacking`. `Shop`: `Currency`, `Sells and
-  buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools`, `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
+  buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools: HP and pennies`, `Attitude: wary` (neither hostile nor friendly), `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
   `daily_schedule` or `cases` to the author. Rule: [Book UI, a person's parts](../system/book-ui.md#author-mode-dev-only).
 - `quest.tsx`, `questpage.tsx`, `questsaid.ts` (loka-mgcff.6): a quest's page: `Begins`, `Goal met`, `Then it ends one of N ways`, `Nothing ends it yet.`; the pencils `Edit what it is`,
   `Edit how it begins`, `Edit the goal`, `Edit “<ending>”`; the sentences
@@ -160,14 +160,14 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Its rooms are …`, `Its people are …`, `Rules`, `It runs in every room of the area.` `Description` stands for `description`
   on a room's page. Rule: [Book UI, a room's own page](../system/book-ui.md#author-mode-dev-only).
 - `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
-  `Other names and looks: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see Fields.` stands for a part the parent
+  `Other names and looks: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see All settings.` stands for a part the parent
   writes. Rule: [Book UI, people and things in place](../system/book-ui.md#author-mode-dev-only).
 
 - `checks.tsx` (loka-hcnlh.178): `<name>: … not saved.` with its act `Discard`, then `discarded.`
   with `Restore`, on the Checks row of a line whose field closed with its typed words unsaved; `build.ts`
   `badge`: `N not saved`. Rule: [Book UI,
   The strip, Checks](../system/book-ui.md#author-mode-dev-only).
-- `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Fields` and `Mechanics`, the two
+- `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Settings` and `Mechanics`, the two
   headed groups of the root's one `Add…`. Rule:
   [Book UI, The plain form](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `item` (loka-hcnlh.158, audit F4.8): `` `Add ${one}` ``, was `Add item`; `<one>` is
@@ -236,7 +236,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   The field's accessibility label stays its schema name. Rule: [Book UI, the generic
   sheet](../system/book-ui.md#author-mode-dev-only).
 - A conversation (loka-hcnlh.184.6; `order.ts` `TALK`, `conversation.tsx`, `choices.tsx`), written as a script: `They say`,
-  `Answer N` (under `Fields`), `Reply`, `Goes to`, `On a failed test, goes to`, `A new line`, `Back to the answers`, `The end`,
+  `Answer N` (under `All settings`), `Reply`, `Goes to`, `On a failed test, goes to`, `A new line`, `Back to the answers`, `The end`,
   `Talking to <person>`, `Add conversation`, `Another conversation…`, `Show that line`, `Add answer`, `Remove answer`; `The first that fits is
   used.`, `after “…”`, `opens on the word “…”`, `always opens first`, `nothing opens it`, `unwritten line`. `Ending` is an
   answer's key in a quest's conversation. `talkpage.tsx`, `talksaid.ts` (loka-mgcff.5): the pencils `Edit what they say`, `Edit the answer`, `Edit the reply`, `Edit the reply to a failed test`, `Edit what it does`, `Edit when it opens`; `Show every answer`, `One answer at a time`, `If failed:`;
@@ -250,7 +250,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `It keeps N facts, N pools, N attributes, N restocks and N ambient lines, and its own words for N lines.`, `It leaves out <mechanics>. Turn one on`. Under `The rest`: `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement`, `Balance`. Under `Worlds`:
   `This is <title>. Open <title> or a sample, or start a blank world, a copy of this one or a copy of another.` Last: `For a programmer: key <key>, version <version>, format <format>, file cartridge.json. Change`. A mechanic is said by what a world has once it is on: `shops`, `fights`, `spawns`, `doors and gates`,
   `light and dark`, `telling like things apart`. Never `module`, `capability` or a module's key to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
-- `fieldrow.tsx`, `rowsaid.ts` (loka-mgcff.19): a row of any other `Everything else` is `<name>: <what it holds>`; `Remove <name>` stands last in its card. Rule: [Book UI, The quiet page](../system/book-ui.md#author-mode-dev-only).
+- `fieldrow.tsx`, `rowsaid.ts` (loka-mgcff.19): a row of any other `Everything else` is `<name>: <what it holds>`, never the name alone: the kind picked (`Kind of action: on a thing in a room`), else how many (`Other names: 1`), else the parts it has, `on` for one with none to have, and `none` where it is empty; `Remove <name>` stands last in its card. Rule: [Book UI, The quiet page](../system/book-ui.md#author-mode-dev-only).
 - `rules.tsx` `NAMED`, `order.ts` `INNER` (loka-mgcff.19): the kinds a value can be: `Fills the page`, `Plays as the game goes on`; `A status`, `A status, for a time of its own`; `As it is`, `With its own settings`; `Burns while lit`, `Refills another item`; `Empty`, `A liquid`, `A liquid of another world`; `Nothing`, `One thing here`;
   and the fields inside a cost or a condition: `At least`, `At least (% full)`, `They hand over`, `How many`, `Kept in`, `They get`, `Ready after`. A pool or an attribute is its short name, `HP`. Never `null`, `entity`, `custody` or `escrow` to the author. Rule: [Book UI, the generic sheet](../system/book-ui.md#the-plain-form).
 - `onward.tsx`, `checks.tsx` (loka-hcnlh.184.17): `Write all N, one after another`; the bar's `1 of 6`, `Next`, `Done`, `Stop`. A missing line is named by its field's name and its place in

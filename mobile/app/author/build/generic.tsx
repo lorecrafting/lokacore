@@ -110,7 +110,7 @@ function mechanics(kind: string, doc: Obj, defs: Defs, used: boolean): Mechanics
   const c = cart;
   // a rule on an event told of no room is of no zone (turns.ts `zoned`)
   const not = kind === 'reactions' && !roomy((doc.on as Obj)?.event, defs) ? 'zone' : undefined;
-  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract' && f !== not); // a Fields pick (audit F4.7)
+  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract' && f !== not); // a Settings pick (audit F4.7)
   // an action is offered only its own definition's fields (action.ts `menuOf`; a command action its own)
   const def = Object.hasOwn(doc, 'command') ? 'source.ActionDefinition' : undefined;
   const own = kind === 'actions' ? menuOf(menu, defs as never, def) : menu;

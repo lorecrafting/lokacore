@@ -1,21 +1,53 @@
 // What a field of Everything else holds, in one line: the value of its row (docs/design/build-quiet.html, `.rows`). A thing
-// is said by its name, a text by its words, a list by what is in it; undefined for one no short line says.
-import { pickKind, plain } from '../../../../kernel/ts/play/card.ts';
+// is said by its name, a text by its words, a list by what is in it, or by how many where no short words say one; a choice by
+// the kind picked, and what holds fields by which it has. No row is a bare name.
+import { branchOf, pickKind, plain } from '../../../../kernel/ts/play/card.ts';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { choice } from './abilitycaptions.ts';
 import { list } from './abilitysaid.ts';
 import { nameOf, ownCaption } from './captions.ts';
+import { WORDS } from './form.tsx'; // a cycle: read at render time only
 import type { At, Obj, Step } from './formwrite.ts';
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import { timed } from './lasting.tsx'; // a cycle, the same
+import { branchNames } from './rules.tsx'; // a cycle, the same
 import { headed } from './sentence.tsx'; // a cycle, the same
 
 const LONG = 60; // a row's value, before it is cut
+export const NONE = 'none';
+/** `all` in a row, or that there is none. */
+export const listed = (all: string[]) => (all.length ? list(all) : NONE);
+/** `s` within a line: its capital goes, a short name (HP) keeps its own. */
+export const low = (s: string) => (/^[A-Z][a-z ]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
 const cut = (s: string) => (s.length > LONG ? `${s.slice(0, LONG).trimEnd()}…` : s);
 
 export function valueSaid(at: At, path: Step[], node: Obj | undefined, value: unknown) {
-  const said = whole(at, path, node, value);
-  return said && cut(said.replace(/\s+/g, ' '));
+  return cut(
+    (whole(at, path, node, value) || kindSaid(at, path, node, value)).replace(/\s+/g, ' '),
+  );
+}
+/** What `whole` has no words for: how many, which kind of it was picked, or which parts it has. */
+function kindSaid(at: At, path: Step[], node: Obj | undefined, value: unknown): string {
+  if (Array.isArray(value)) return value.length ? String(value.length) : NONE;
+  if (!plain(value)) return NONE;
+  const [s, seen] = shapeOf(node, value, at.defs, at.seen);
+  if (s.as === 'union') {
+    const picked = low(branchNames(at, path, s.branches)[branchOf(s.branches, value)] ?? '…');
+    const at_ = typeof value.in === 'string' && value[value.in]; // where an item is: which room, person or item
+    return at_ ? `${picked}, ${nameOf(String(value.in), at_)}` : picked;
+  }
+  const props: Obj = s.as === 'object' ? s.props : {};
+  const extra: Obj | undefined = s.as === 'object' ? s.each : undefined;
+  const parts = Object.keys(value).map((k) => {
+    const [inner] = shapeOf(
+      (props[k] as Obj | undefined) ?? extra,
+      value[k],
+      at.defs,
+      seen ?? at.seen,
+    );
+    return low(headed(at, [...path, k], inner, value[k]).name);
+  });
+  return parts.length || extra ? listed(parts) : WORDS.on.toLowerCase();
 }
 function whole(at: At, path: Step[], node: Obj | undefined, value: unknown): string | undefined {
   if (value === undefined || value === '') return undefined;

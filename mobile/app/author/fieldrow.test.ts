@@ -31,6 +31,27 @@ test('a field is a row with its value in words; its box and its Remove are in th
   assert.equal(says()[1], 'Every: 1 hour 30 minutes');
 });
 
+// Breaks: a row that is a name alone, so nothing says what stands there or that there is none (loka-mgcff.19).
+test('a row no words say still says which kind, how many, or none', () => {
+  const target = { kind: 'detail', room: 'hall', detail: 'door' };
+  const effects = [{ when: {}, steps: [] }];
+  const says = (kind: string, def: string, doc: Obj) =>
+    drawn(kind, def, doc).map((r) => words(r[0]));
+  assert.deepEqual(says('actions', 'ScriptedAction', { target }), [
+    'Kind of action: on a thing in a room',
+  ]);
+  assert.deepEqual(says('items', 'ItemDefinition', { tags: [], name_variants: effects }), [
+    'Tags: none',
+    'Other names: 1',
+  ]);
+  for (const def of Object.keys(defs).filter((k) => /^source\./.test(k) && defs[k].properties))
+    for (const k of Object.keys(defs[def].properties))
+      for (const v of [[], {}]) {
+        const said = words(drawn(def, def.slice(7), { [k]: v })[0]![0]);
+        assert.ok(!/: *$/.test(said), `${def} ${k} ${JSON.stringify(v)}: ${said}`);
+      }
+});
+
 // Breaks: a file with a value of the wrong kind (a person can write one by hand) crashing the page that would mend it.
 test('a value of the wrong kind still has a row to mend it from', () => {
   const doc = { items: 5, from: 'x', count: {}, every: 'soon' };

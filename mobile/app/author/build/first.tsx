@@ -1,4 +1,4 @@
-// Some of a file's fields, drawn on its own page as its Fields sheet draws them (generic.tsx): a room's, person's or
+// Some of a file's fields, drawn on its own page as its All settings sheet draws them (generic.tsx): a room's, person's or
 // item's first ones, one of its parts, and one field at any depth (a quest's journal entry).
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
@@ -32,7 +32,7 @@ export function formOf(file: string, spot = ''): Form | null | undefined {
 }
 
 /** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
- * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
+ * All settings sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
  * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`); `open`: the part, drawn unfolded. A text key shows its words, written in text.json. */

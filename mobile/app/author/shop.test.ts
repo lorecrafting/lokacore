@@ -125,7 +125,7 @@ test('an offer is headed by its item; its list adds by Add offer', async () => {
   );
 });
 
-// Breaks (F11.2, loka-hcnlh.132, .184.36): Fields Remove writing with no Undo chip, a chip not naming the field
+// Breaks (F11.2, loka-hcnlh.132, .184.36): All settings Remove writing with no Undo chip, a chip not naming the field
 // removed as the sheet labels it, or its Undo not putting back that write's journal id.
 test('Remove gives one Undo named by the field; it puts back that write', async () => {
   const kept = new Map<string, string>();

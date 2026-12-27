@@ -120,9 +120,9 @@ const captions = (file: string) =>
     .filter((n) => n.type === 'Text' || n.type?.displayName === 'Text' || n.props?.style?.color)
     .map(words);
 
-// Breaks (audit F4.4): the Fields sheet listing a person's fields in its file's order, its name and
+// Breaks (audit F4.4): the All settings sheet listing a person's fields in its file's order, its name and
 // description under its mechanics; or its top-level `name` captioned by the schema's word.
-test("a person's Fields sheet lists name, description, words, place, then mechanics; name reads Name", async () => {
+test("a person's All settings sheet lists name, description, words, place, then mechanics; name reads Name", async () => {
   def('npcs/wren.json')();
   await settle();
   assert.deepEqual(fields(def('npcs/wren.json'), 'npcs/wren.json'), [
@@ -159,10 +159,10 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
 });
 
 // Breaks (audit F4.1): a room's page and a person's page opening on a summary or its parts, their name and description
-// only behind Fields; a room with no name or words yet not offered them to write; one extending another
+// only behind All settings; a room with no name or words yet not offered them to write; one extending another
 // drawn with a pencil and no words; or a person extending another
 // shown an empty description it inherits; or a name's long words cut at the edge of a one-line box.
-test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
+test('the Room and Person sheets show Name and Description first, written as the All settings sheet writes them', async () => {
   for (let i = 0; i < 2; i++) {
     // the first draw reads the sheet's file, the second its fields' file and schema
     sheets.room.body('hut');
@@ -271,7 +271,7 @@ test('a text key shows its words, written where they stand; new words bring a ne
   assert.notEqual(box('Name').key, was.key);
 });
 
-// Breaks: words refused for a name lost, or Fields showing the key they stand under as if it were the name; the box
+// Breaks: words refused for a name lost, or All settings showing the key they stand under as if it were the name; the box
 // being typed in replaced when the words come back changed; or the page's copy of it taking the cursor too.
 test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
   const name = (tree: unknown) =>
@@ -288,7 +288,7 @@ test("a text key's words keep their own draft; the box with the cursor stays, an
   assert.equal(page().props.defaultValue, 'Hobb', 'kept for another try');
   open('npcs/hob.json', 'name');
   await settle();
-  // Fields shows the words too, never their key, and the same draft of them (loka-hcnlh.184.44)
+  // All settings shows the words too, never their key, and the same draft of them (loka-hcnlh.184.44)
   assert.equal(input('npcs/hob.json', 'Name').props.defaultValue, 'Hobb');
   page().props.onFocus();
   const was = page().key;

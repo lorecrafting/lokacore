@@ -37,7 +37,7 @@ const WORDS = {
   does: 'Edit what it does',
   every: 'Show every answer',
   one: 'One answer at a time',
-  fields: 'Fields',
+  fields: 'All settings',
 };
 type Line = { ref: string; file: string; f: Form };
 const played = (file: string, k: string) => `play ${file} ${k}`;

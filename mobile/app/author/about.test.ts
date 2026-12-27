@@ -122,9 +122,9 @@ test('a list item shows its description', async () => {
   assert.ok(nodes(item).some((x) => words(x) === defs.AmbientSet.description));
 });
 
-// Break: a root Add… Fields or Mechanics option loses the sheet's sides (space.md) and runs to the edge (each
+// Break: a root Add… Settings or Mechanics option loses the sheet's sides (space.md) and runs to the edge (each
 // file has its own menus: the first test left lute's open).
-test('root Add… Fields and Mechanics options sit inside the sheet sides', async () => {
+test('root Add… Settings and Mechanics options sit inside the sheet sides', async () => {
   const s = await opened('items/fig.json', { name: 'x' });
   await s.press('add items/fig.json:["+"]');
   const inset = (b: { key: string }) =>
@@ -137,25 +137,25 @@ const keys = (s: { shown: () => any[] }) => s.shown().map((x) => String(x.key));
 const shut = (s: { shown: () => any[] }, file: string) =>
   at(s, `add ${file}:["+"]`).props.accessibilityState.expanded === false;
 
-// Breaks (audit F4.7): Add… losing a group or its heading, Mechanics drawn before Fields, a mechanic
-// listed under Fields, or a nested Add… (no mechanics there) headed as if it had groups.
-test('the root Add… draws Fields then Mechanics, each headed; a nested Add… has none', async () => {
+// Breaks (audit F4.7): Add… losing a group or its heading, Mechanics drawn before Settings, a mechanic
+// listed under Settings, or a nested Add… (no mechanics there) headed as if it had groups.
+test('the root Add… draws Settings then Mechanics, each headed; a nested Add… has none', async () => {
   const s = await opened('items/oak.json', { name: 'x', edible: { label: 'l', narration: 'n' } });
   await s.press('add items/oak.json:["+"]');
   const menu = 'items/oak.json:["+"]';
   const k = keys(s);
-  const order = ['Fields ', 'add extends ', 'Mechanics ', 'mechanic container '].map((x) =>
+  const order = ['Settings ', 'add extends ', 'Mechanics ', 'mechanic container '].map((x) =>
     k.indexOf(`${x}${menu}`),
   );
   assert.ok(
     order.every((i, j) => i > (order[j - 1] ?? -1)),
     `${order} in ${k}`,
   );
-  for (const title of ['Fields', 'Mechanics']) {
+  for (const title of ['Settings', 'Mechanics']) {
     const h = s.shown().find((x) => x.key === `${title} ${menu}` && x.props.accessibilityRole);
     assert.deepEqual([h?.props.accessibilityRole, words(h)], ['header', title]); // inside side()'s inset
   }
-  assert.ok(!k.some((x) => x.startsWith('add container ')), 'a mechanic under Fields');
+  assert.ok(!k.some((x) => x.startsWith('add container ')), 'a mechanic under Settings');
   await s.press('fold items/oak.json:["edible"]');
   await s.press('add items/oak.json:["edible","+"]');
   const nested = keys(s).filter((x) => x.endsWith('items/oak.json:["edible","+"]'));
@@ -163,12 +163,12 @@ test('the root Add… draws Fields then Mechanics, each headed; a nested Add… 
     nested.some((x) => x.startsWith('add resource ')),
     nested.join(),
   );
-  assert.ok(!nested.some((x) => /^(Fields|Mechanics) /.test(x)), nested.join());
+  assert.ok(!nested.some((x) => /^(Settings|Mechanics) /.test(x)), nested.join());
 });
 
 // Breaks: `abstract` listed as a mechanic (audit F4.7: it headed that list) or not offered at all; an
 // abstract definition (a template) offered Mechanics.
-test('abstract is a Fields pick; an abstract definition offers no Mechanics', async () => {
+test('abstract is a Settings pick; an abstract definition offers no Mechanics', async () => {
   const s = await opened('items/elm.json', { name: 'x' });
   await s.press('add items/elm.json:["+"]');
   assert.ok(at(s, 'add abstract ') && !at(s, 'mechanic abstract '), keys(s).join());
@@ -198,7 +198,7 @@ test('an abstract definition draws its fields, none required, and Add… offers 
 
 // Breaks: a pick leaving Add… open (audit F4.7), or the one list writing a field or a mechanic other
 // than before: one /change of the schema's value (both `const: true`) at the field's own path.
-test('a Fields pick and a Mechanics pick each write their field and close Add…', async () => {
+test('a Settings pick and a Mechanics pick each write their field and close Add…', async () => {
   for (const [file, key, f] of [
     ['items/yew.json', 'add abstract ', 'abstract'],
     ['items/box.json', 'mechanic container ', 'container'],

@@ -33,9 +33,9 @@ const WORDS = {
   edit: (key: string) => `Edit ${key}`,
   spawned: 'by its spawns',
   nowhere: 'none',
-  inherited: 'Written in another file: see Fields.',
+  inherited: 'Written in another file: see All settings.',
   unput: 'Remove placement',
-  fields: 'Fields',
+  fields: 'All settings',
 };
 type Dir = 'npcs' | 'items';
 type Doc = Record<string, unknown>;

@@ -1,4 +1,4 @@
-// An object's Add… (split from form.tsx, size; audit F4.7): its absent fields under Fields, then at
+// An object's Add… (split from form.tsx, size; audit F4.7): its absent fields under Settings, then at
 // the root the fields its cartridge's capabilities gate (allowed.ts) under Mechanics, the refused
 // ones greyed with why. Each option shows its schema description; a pick closes the list.
 import type { ReactElement } from 'react';
@@ -189,7 +189,7 @@ export function addOne(
   return rows(at, path, only, () => false, id(at, ['+', ...path, k])).flat();
 }
 
-/** An object's Add…: it opens or closes one list, Fields then Mechanics, each headed at the root. */
+/** An object's Add…: it opens or closes one list, Settings then Mechanics, each headed at the root. */
 export function adds(at: At, path: Step[], s: Props, shown: (k: string) => boolean) {
   const menu = id(at, [...path, '+']);
   const [fields, mechanics] = rows(at, path, s, shown, menu);

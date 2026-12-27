@@ -1,7 +1,9 @@
 // The parts a person or item has, read from the compiled game (docs/system/book-ui.md, A person's
 // parts): one summary line each, in place on the page and on its own page.
 
-import { weighs } from './itemsaid.ts';
+import { nameOf, ownCaption } from './captions.ts';
+import { pool, weighs } from './itemsaid.ts';
+import { listed, low, NONE } from './rowsaid.ts'; // a cycle: read at call time only
 
 export type Part = { id: string; line: string; fields: string[] };
 type Def = Record<string, unknown>;
@@ -11,8 +13,8 @@ const count = (what: string, n: number, one: string, many = `${one}s`) =>
   `${what}: ${n} ${n === 1 ? one : many}`;
 const size = (v: unknown) => (v && typeof v === 'object' ? Object.keys(v).length : 0);
 
-// Per kind, each part's id, the fields it is made of, and its line where that says more than the id
-type Row = [id: string, fields: string[], line?: (d: Def) => string];
+// Per kind, each part's id, the fields it is made of, and its line where that says more than which of them it has
+type Row = [id: string, fields: string[], line?: (d: Def) => string | undefined];
 const VARIANTS: Row = [
   'Other names and looks',
   ['name_variants', 'description_variants'],
@@ -33,21 +35,28 @@ function fight(d: Def) {
 function temper(d: Def) {
   const t = d.disposition as Def;
   const can = ['hostile', 'friendly'].filter((k) => t[k]);
-  return can.length ? `Attitude: can be ${can.join(' or ')}` : 'Attitude';
+  return `Attitude: ${can.length ? `can be ${can.join(' or ')}` : 'wary'}`;
 }
 /** Where it is worn, or how it is held. */
 const HELD: Record<string, string> = { wield: 'held to fight', off_hand: 'other hand', light: 'held for light' }; // prettier-ignore
 const worn = (d: Def) => {
   const slot = String(d.slot ?? '');
-  return `Equipment${slot && `: ${HELD[slot] ?? slot}`}`;
+  return slot ? `Equipment: ${HELD[slot] ?? slot}` : undefined;
 };
 const holds = (d: Def) =>
-  d.capacity === undefined ? 'Container' : count('Container', d.capacity as number, 'item at most', 'items at most'); // prettier-ignore
+  d.capacity === undefined ? undefined : count('Container', d.capacity as number, 'item at most', 'items at most'); // prettier-ignore
 const OTHER = ['name_variants', 'description_variants', 'room_line_variants'];
 const [TEXT, PLAIN] = ['Other text', 'Weight and tags'];
-const others = (d: Def) => {
-  const n = OTHER.reduce((sum, k) => sum + size(d[k]), 0);
-  return n ? `: ${n} variant${n === 1 ? '' : 's'}` : '';
+const LINES = ['room_line', 'words', 'keywords']; // each is one text
+const texts = (d: Def) =>
+  LINES.filter((k) => d[k] !== undefined).length + OTHER.reduce((sum, k) => sum + size(d[k]), 0);
+const pools = (d: Def) =>
+  Object.keys((d.resource_starts ?? {}) as Def).map((k) => pool(nameOf('resource', k)));
+/** Which of `fields` it has; of one alone, what that holds. */
+const has = (d: Def, fields: string[]) => {
+  const one = fields.length === 1 ? fields[0]! : undefined;
+  const held = one === undefined ? fields.filter((k) => d[k] !== undefined) : Object.keys((d[one] ?? {}) as Def); // prettier-ignore
+  return held.map((k) => low(ownCaption('items', one === undefined ? [k] : [one, k]) ?? k));
 };
 const weight = (d: Def) => {
   const [grams, tags] = [d.mass_grams, size(d.tags)];
@@ -55,7 +64,7 @@ const weight = (d: Def) => {
     grams !== undefined && weighs(grams),
     tags && `${tags} tag${tags === 1 ? '' : 's'}`,
   ].filter(Boolean);
-  return said.length ? `: ${said.join(', ')}` : '';
+  return said.join(', ') || NONE;
 };
 const PARTS: Record<'npc' | 'item', Row[]> = {
   npc: [
@@ -73,7 +82,7 @@ const PARTS: Record<'npc' | 'item', Row[]> = {
     ['Services', ['services'], (d) => `Services: ${size(d.services)}`],
     ['Combat', ['hp', 'attack', 'resistances', 'immune', 'drops'], fight],
     ['Attitude', ['disposition'], temper],
-    ['Coin and pools', ['resource_starts']],
+    ['Coin and pools', ['resource_starts'], (d) => `Coin and pools: ${listed(pools(d))}`],
     VARIANTS,
   ],
   item: [
@@ -87,16 +96,20 @@ const PARTS: Record<'npc' | 'item', Row[]> = {
     [
       'Light',
       ['fuel'],
-      (d) => ((d.fuel as Def).kind === 'supply' ? 'Light: refills one' : 'Light'),
+      (d) => ((d.fuel as Def).kind === 'supply' ? 'Light: refills one' : undefined),
     ],
-    ['Holds liquid', ['vessel']],
+    [
+      'Holds liquid',
+      ['vessel'],
+      (d) => `Holds liquid: ${(d.vessel as Def).capacity ?? '…'} at most`,
+    ],
     ['Container', ['container', 'capacity', 'barrier'], holds],
     ['Readable', ['readable']],
     ['Bandage', ['bandage']],
     ['Taking and giving', ['locks', 'give_allowed']],
     ['Sounds and smells', ['ambient', 'cues']],
-    [TEXT, ['room_line', 'words', 'keywords', ...OTHER], (d) => TEXT + others(d)],
-    [PLAIN, ['mass_grams', 'tags', 'immune', 'behaviours'], (d) => PLAIN + weight(d)],
+    [TEXT, [...LINES, ...OTHER], (d) => `${TEXT}: ${texts(d) || NONE}`],
+    [PLAIN, ['mass_grams', 'tags', 'immune', 'behaviours'], (d) => `${PLAIN}: ${weight(d)}`],
   ],
 };
 const HAS: Record<string, string[]> = { Combat: ['attack', 'hp'] }; // drops or a temper alone are no fight
@@ -121,5 +134,9 @@ export function partsOf(kind: 'npc' | 'item', d: Def): Part[] {
         ? true
         : (HAS[id] ?? fields).some((f) => d[f] !== undefined),
     )
-    .map(([id, fields, line]) => ({ id, fields, line: line?.(d) ?? id }));
+    .map(([id, fields, line]) => ({
+      id,
+      fields,
+      line: line?.(d) ?? `${id}: ${listed(has(d, fields))}`,
+    }));
 }

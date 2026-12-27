@@ -149,7 +149,7 @@ test('a rule that follows a pattern says the pattern’s, with no pencil at it',
   assert.ok(p.says().includes('It follows the pattern shows.'));
   assert.deepEqual(p.pencils(), ['Edit how often']);
   await p.press('Everything else');
-  assert.ok(p.button('What the pattern asks for'));
+  assert.ok(p.button('What the pattern asks for: n'), p.says().join(' | '));
   assert.ok(!p.all().some((x) => x.key === `${p.file}:["when"]`), 'its lines are above');
 });
 
@@ -325,7 +325,7 @@ test('each sentence says its own part', () => {
   assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every minute (game).'); // prettier-ignore
 });
 
-// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Fields or Mechanics
+// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Settings or Mechanics
 test("an action's Add… offers no field of the other action definition", async () => {
   for (const [doc, other] of [
     [{ outcomes: { success: {} } }, 'command'],

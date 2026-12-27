@@ -283,7 +283,7 @@ test('a refusal pressed while a save is out is kept and shown', async () => {
   assert.deepEqual([posts.length, refused()], [1, 'a dialogue keeps one choice at least']);
 });
 
-// Breaks: a root Add… (Fields or Mechanics) offering a field whose write the gate refuses (a name on a
+// Breaks: a root Add… (Settings or Mechanics) offering a field whose write the gate refuses (a name on a
 // dialogue that teaches a hidden skill).
 test('the root Add… offers no field the gate would refuse', async () => {
   const doc = { choices: { a: { label: 'x.a', narration: 'x.n', steps: [{ skill: 'h' }] } } };

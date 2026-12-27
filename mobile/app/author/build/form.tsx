@@ -56,7 +56,7 @@ export const WORDS = {
   key: 'Key',
   on: 'On',
   off: 'Off',
-  fields: 'Fields', // Add…'s groups (audit F4.7)
+  fields: 'Settings', // Add…'s groups (audit F4.7)
   mechanics: 'Mechanics',
   turnOn: '. Turn on',
   first: 'needs another field first',

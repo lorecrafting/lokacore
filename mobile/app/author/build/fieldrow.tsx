@@ -35,8 +35,8 @@ export function fieldRow(
   return (
     <View key={key} style={ROW}>
       <Text style={PROSE}>
-        {said ? `${name}: ` : ''}
-        {link(said ?? name, `fold ${key}`, () => toggle(key), open)}
+        {`${name}: `}
+        {link(said, `fold ${key}`, () => toggle(key), open, `${name}: ${said}`)}
       </Text>
       {open ? picker(card()) : null}
     </View>

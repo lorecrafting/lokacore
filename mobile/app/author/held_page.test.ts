@@ -165,7 +165,7 @@ test('what is held in a file deleted meanwhile is said when another file has its
   assert.match(await seen(), /so it was not written: Button to eat it EAT\./);
 });
 
-// Breaks: words with no place left are said on a thing's Fields page only, and not on its own.
+// Breaks: words with no place left are said on a thing's All settings page only, and not on its own.
 test('words with no place left are said on the own page of what they were in', async () => {
   await io.post('new', { kind: 'quests', name: 'q' });
   assert.equal(await compiles(), '');

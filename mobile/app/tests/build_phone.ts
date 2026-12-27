@@ -13,7 +13,7 @@ const rest = async (p: Page) => {
   await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
 };
 const openFieldNamed = async (p: Page, name: string) => {
-  await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).getByRole('button', { name: 'All settings' }).click();
   await sheet(p).getByRole('button', { name, exact: true }).click();
   await sheet(p).locator('input, textarea').first().waitFor();
 };
@@ -107,7 +107,7 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.setViewportSize({ width: 390, height: 480 }); // more than 150 px of it under the foot
   await search(p, 'crossroads_inn');
   await rest(p);
-  await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).getByRole('button', { name: 'All settings' }).click();
   await sheet(p).getByRole('button', { name: 'Back to Crossroads Inn' }).waitFor(); // not the page it opened from
   await p.waitForFunction(top);
   await p.evaluate(`(${top})().scrollTop = 150`);
@@ -204,8 +204,8 @@ test(
   },
 );
 
-// Breaks (audit F13.3): a control of a room's own page or its Fields under 44 px on a phone (the fields were 20).
-test("at 390 every control of a room's page and its Fields is a touch target", LONG, async () => {
+// Breaks (audit F13.3): a control of a room's own page or its All settings under 44 px on a phone (the fields were 20).
+test("at 390 every control of a room's page and All settings is a touch target", LONG, async () => {
   const p = await book(390);
   await search(p, 'crossroads_inn');
   await rest(p);

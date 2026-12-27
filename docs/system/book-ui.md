@@ -1035,7 +1035,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (but a `＋`'s new room, whose `name` field takes it: *The map*), over a body that scrolls from its
   start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
   last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
-  from another as its child goes on top of it: Fields over a room's, person's or item's own page, a
+  from another as its child goes on top of it: All settings over a room's, person's or item's own page, a
   dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Project,
   the Map or Checks over that sheet. A jump to another definition (a `Referred to by` row) replaces
   the top sheet instead. Opening a fifth replaces the top one;
@@ -1144,13 +1144,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
   line says, then the file and Delete. A Checks refusal opens the line it is at.
   A field opened on a page of sentences shows its name and its box, never the schema's paragraph about it, which only the plain form draws.
-  Each field there is a row, `<name>: <what it holds>`, the thing by its name, the words as the player reads them, a length in days, hours or minutes (`rowsaid.ts`, `fieldrow.tsx`; loka-mgcff.19); one that no short line says is its name alone. A press on the value opens its field under the row, with `Remove <name>` last in that card and nowhere else.
+  Each field there is a row, `<name>: <what it holds>`, the thing by its name, the words as the player reads them, a length in days, hours or minutes (`rowsaid.ts`, `fieldrow.tsx`; loka-mgcff.19). What no short words say is said by the kind picked (`Kind of action: on a thing in a room`), by how many, or by the parts it has; an empty one says `none`. No row is a name alone. A press on the value opens its field under the row, with `Remove <name>` last in that card and nowhere else.
   What reads as sentences already (conditions, steps), what is still held, and the few that are the whole of their page (`FLAT`, `abilitycaptions.ts`: a conversation's answers) stand open. The plain form keeps its blocks.
 - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
   2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does). The time an action takes is not waited for: `It takes 1 hour of game time, which passes at once.`
 - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
   `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
-  writing. No page shows the key, `Fields` neither. Things that share a key share its words. A schema note that says no more than its
+  writing. No page shows the key, `All settings` neither. Things that share a key share its words. A schema note that says no more than its
   field (`The words for its name.`; under `Name`, `The words for its short description.`) is not drawn.
 - **A pattern's page** (`patterns.tsx`; loka-mgcff.9). A rule, action, skill, status, spawn, transport, building, liquid or bleed that is a pattern reads as its kind's page does, under a line that says it is one and
   `Made from it`, a line each. A sentence whose values it leaves to what is made from it is not said, and a value it asks for reads `the given <name>`. `Is a pattern` makes one of any of these from
@@ -1292,7 +1292,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   room an area's one file holds; loka-vssri); its ways out, as the cross; who and what starts there, each name a way to its page; what happens here; then
   `＋ Add to it` (`Person`, `Item`, `Add rule`, `Add action`, made there) and `Everything else`, as every page ends; the room the player is in has the latter as `About this room`. It holds: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
   `Move to area`, a pick by name (`No area` is the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
-  like); `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <name>`.
+  like); `All settings`, its `def:` sheet; and the foot, `Referred to by` and `Delete <name>`.
   In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
 - **What happens here** (`homes.tsx`). Every rule, action, spawns,
   restock and transport has one home, the server's answer (`homes` in `/story`, by *Where each thing lives*), and is listed there only. Under
@@ -1364,7 +1364,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   names (`Words in the room`, written in place: a line written there is that thing's own from then on), and of several, each one's name to press. A thing stands open under the
   sentence that names it, or over `Behind this page` when the page does not name it (just made, or hidden now); a sentence that names one thing opens it at once; a second press or `Close` shuts it. A Checks row of a room line opens the sentence it stands under. One thing is open on the page at a time, a side of the ways out counted, and it stays
   open over the reload its own edit brings. It opens as its own page (*A person's or item's own page*); its name and `Close` stand only where no sentence names it. A thing an area's one file
-  holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
+  holds has no fields here: its name, and `All settings`, which opens that file. While its words are read again it keeps the room it had.
   What a press opens there, or on a person's or item's sheet, is scrolled into view, just far enough to show its end and never so far that what was pressed
   leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); a reload scrolls nothing.
 - **Add.** Behind the page, `Add a person or item`: `Person`, `Item` and one button per template (abstract
@@ -1386,15 +1386,15 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it; their conversations open a page of their own. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
   `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude` (the first two greyed for someone who leads a patrol), each opening its part, none but the shop's for one that extends another; then `Add rule`.
 - **A person's parts** (`person.tsx`, `captions.ts`). Every field of theirs that a part holds is named in plain words, on
-  their page, their Fields sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
+  their page, their All settings sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
   immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
-  `Attitude: can be hostile or friendly` is a part of its own. A hostile person with an attack is given `Words as they attack`, unwritten, in the
+  `Attitude: can be hostile or friendly` (`wary` where neither) is a part of its own; `Coin and pools` names the pools. A hostile person with an attack is given `Words as they attack`, unwritten, in the
   same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
   what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
   part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
 - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
   then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
-  `＋ Add to it` and `Everything else` (a line for each of its parts, `Fields`, Delete). A pencil in the margin, always there and faint, stands beside the words and
+  `＋ Add to it` and `Everything else` (a line for each of its parts, `All settings`, Delete). A pencil in the margin, always there and faint, stands beside the words and
   beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
   pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
   but for where it starts: a press there gives it a place of its own.
@@ -1402,7 +1402,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   A write there reloads the game back to that page, once; `Leave`, a start over or a jump opens on the room.
 - **An item's parts** (`item.tsx`, `parts.ts`, `captions.ts`). Every field an item can have is in one part, named in plain words. A
   line stands for each thing the item is, with what counts most: `Equipment: held to fight`, `Weapon: 1 to 3 damage`, `Container: 1 item at most`. The last two,
-  `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's page. `＋ Add to it` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
+  `Other text: 4` (its line in the room, the words typed for it, other names: how many are written) and `Weight and tags: 300 g, 2 tags`, are on every item's page, `none` where there is none. A part with nothing to count says which of its fields it has (`Food: statuses it gives`). `＋ Add to it` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
   a module that is off, `Turn on`). A pick writes something that compiles and is fit to play, and opens that part. A new weapon hits a little harder than the player's
   own blow and at least 75% of the time; it and a bandage need the skill most others in the world do, else (a weapon) one an ancestry is born with, else the first; with none, `make a skill first`. A
   food restores 10 `mv` where standing restores it, else gives a status that does no harm, else cures one that does (harm: marked bad; or, unmarked, it frightens, stops the player acting or sensing, or lowers a pool, an attribute or a resistance). A person's new attack hits half the time for 1 to 2. A part with nothing to start from opens for the author to choose, and writes nothing until they do. The lines read the
@@ -1423,7 +1423,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
   it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
   One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last under `Everything else`:
-  `Fields` (its `def:` sheet) and the Delete foot.
+  `All settings` (its `def:` sheet) and the Delete foot.
 
 ### Conversations
 
@@ -1446,8 +1446,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   asks at play is revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`, which says why it
   refuses a line's last answer or its riddle's.
 - **Under the answers**, `Add answer`, then when the conversation opens (`It opens when the player talks to them, whenever they like.`, `It opens on the word “ale”, only if …`), the quest it settles and that it is a
-  riddle, with a pencil; a line only an answer opens says its condition alone. `Everything else` has its name, how it opens and `Fields` (its `def:` sheet, with the foot, which draws every
-  field of the line and its answers as a form). One held in an area's file has `Fields` alone, which opens that file.
+  riddle, with a pencil; a line only an answer opens says its condition alone. `Everything else` has its name, how it opens and `All settings` (its `def:` sheet, with the foot, which draws every
+  field of the line and its answers as a form). One held in an area's file has `All settings` alone, which opens that file.
 - **Words** are in the Book's face, in a box as tall as they are. Leaving it saves. Enter starts a new line and a blank
   line parts two paragraphs, kept as typed (owner, 2026-12-22, paraphrased: yes, paragraph breaks), but none at the ends and
   never more than one blank line. An answer's own words are one line: Enter saves them, and a pasted break is a space.
@@ -1492,7 +1492,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 ### Quests, cutscenes, rules and the rest
 
 - **A quest's own page** (`quest.tsx`, `questpage.tsx`, `questsaid.ts`, `questwalk.tsx`, `questjournal.tsx`; loka-mgcff.6). Every list, link and
-  `New quests` opens it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
+  `New quests` opens it; its plain form is under `All settings`, and one kept in its area's one file has only that. At its head, one line says how
   it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`; then a sentence for
   whether it can be taken again, and what the journal calls it while its pencil is open or there is nothing else to say. Then a path, read downwards, as a player lives it: `Begins`, `Goal met`, and each ending and failure
   under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
@@ -1507,7 +1507,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   engine refuses one whose goal is not met, with the player's move), when the player enters the page's room (else one of the quest's area; one where no such rule waits yet, while one can be spared: the last is kept for the rule that starts it, or ends it, while it has none),
   and opens it to be changed. A rule that starts it and one that ends or fails it never begin on the same room: the engine
   refuses the move that would do both. With no other room, it says to add one; a patrol, an expedition and a swap end themselves, so have no such Add.
-  `Everything else`: the words every ending has, those for one that fails or is given up, words for an ending nothing brings, the rules that answer it, `Fields` and Delete.
+  `Everything else`: the words every ending has, those for one that fails or is given up, words for an ending nothing brings, the rules that answer it, `All settings` and Delete.
   A quest not in the game yet says so, and that what starts and ends it shows once it is. Whoever offers a
   quest has it under `Quests offered`, a room under `Rules and actions here`, and a conversation that starts or ends one
   has `Quest: <name>` on its open line.
@@ -1840,7 +1840,7 @@ Every condition, every event a rule waits for and every list of steps is drawn a
 
 ### The plain form
 
-`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a barrier, a service, a topic, a behaviour and an area kept in one file. A restock, an emote, a pool and an attribute are cards in World settings, and `Text` stands in its `For a programmer` row. Every write runs and refuses
+`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `All settings` on a page of its own, and is all there is for a barrier, a service, a topic, a behaviour and an area kept in one file. A restock, an emote, a pool and an attribute are cards in World settings, and `Text` stands in its `For a programmer` row. Every write runs and refuses
 as edits on a room's page do; it is sent with the file as the
 sheet read it, so a file changed since is refused, never overwritten.
 
@@ -1866,7 +1866,7 @@ sheet read it, so a file changed since is refused, never overwritten.
   file's order. Then `Add…` while the schema has fields
   the file lacks (loka-hcnlh.157, audit F4.7); it opens or closes one list of their names, a field
   the schema requires named `<name> (required)`. At the root the list has two groups, each under
-  its heading and drawn only when it has a name: `Fields`, then `Mechanics`; a nested
+  its heading and drawn only when it has a name: `Settings`, then `Mechanics`; a nested
   `Add…` lists its fields with no heading. A pick, of either group, closes the list. A name whose first write would be refused before it is sent is greyed and
   disabled, with why (for example a capability `cartridge.json` lacks:
   `needs X in cartridge.json`); turning a capability on is Mechanics', root fields only. A
@@ -1895,14 +1895,14 @@ sheet read it, so a file changed since is refused, never overwritten.
   causes; a refused one does not (audit F4.5). Focusing a number field selects its whole value,
   so typing replaces it, unless it holds a draft brought back by a reload (audit F4.6).
 - **Mechanics** (root fields only, `Add…`'s second group). The fields that are
-  mechanics are never under Fields; they are under Mechanics, except `abstract` (a template's
-  mark, a Fields pick). An abstract definition (a template, which the compile never
+  mechanics are never under Settings; they are under Mechanics, except `abstract` (a template's
+  mark, a Settings pick). An abstract definition (a template, which the compile never
   validates: cartridge.md `abstract`) of a kind with one shape (an npc, item, room and so on) draws
   the fields it has by its kind's schema, none required, and offers every field of its kind as a
-  Fields pick, with no Mechanics group, as its children inherit its fields; Add…'s gate still
+  Settings pick, with no Mechanics group, as its children inherit its fields; Add…'s gate still
   applies to each pick (loka-hcnlh.168). An abstract scene, its kind a union of shapes (modal or
   presentation), still draws the bare sheet: its fields unschemaed and no Add…. First the absent mechanics this cartridge allows for the
-  kind, a pick written as a Fields pick; then the absent ones it refuses, greyed, each with why:
+  kind, a pick written as a Settings pick; then the absent ones it refuses, greyed, each with why:
   `needs X in cartridge.json` (several joined by ` + `) or `needs another field first`. A greyed
   row whose only lack is capabilities in the registry is pressable: it writes them on in
   `cartridge.json` (`requires.capabilities`, each at its registry version) and then the field,
@@ -1988,7 +1988,7 @@ sheet read it, so a file changed since is refused, never overwritten.
 
 ### What Build reaches
 
-- **Every field of every kind** is reached: on its page, or behind `Fields`. `captions.test.ts` and `ability.test.ts` hold that each has a plain name; `worldpage.test.ts`, `item.test.ts` and `settings.test.ts` that those pages draw or offer all of theirs.
+- **Every field of every kind** is reached: on its page, or behind `All settings`. `captions.test.ts` and `ability.test.ts` hold that each has a plain name; `worldpage.test.ts`, `item.test.ts` and `settings.test.ts` that those pages draw or offer all of theirs.
 - **Not reached** in Build: named conditions (`conditions/<key>.json`), and `extends` and `with` on a thing that exists already (loka-hcnlh.184.40). Conversations of one person, and
   rules on one event, are tried in the order of their file names: a page shows that order, and only a new name changes it. The content reports of
   [cartridge](cartridge.md) that are not named here (`roam`, `coverage`, the money ledger and the like) are run from the command line.

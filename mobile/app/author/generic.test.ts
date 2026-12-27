@@ -175,7 +175,7 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
   if (op === 'create') {
     button(s, WORDS.add)?.props.onPress();
     await settle();
-    // the Add… Fields or Mechanics entry for f, not a union branch titled f (an objective's `patrol`)
+    // the Add… Settings or Mechanics entry for f, not a union branch titled f (an objective's `patrol`)
     const offer = () =>
       s
         .shown()
@@ -545,7 +545,7 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
   assert.ok(!i.shown().some((x) => String(x.key).includes('"slot"')));
 });
 
-// Breaks: Add…'s Fields listing a mechanic field too; a Mechanics group drawn with no mechanic to add, or
+// Breaks: Add…'s Settings listing a mechanic field too; a Mechanics group drawn with no mechanic to add, or
 // from a stale or missing cartridge's menu.
 test('Add… lists a mechanic only under Mechanics; no mechanic to add, or an unread cartridge.json, draws no Mechanics', async () => {
   const has = (s: { shown: () => any[] }, re: RegExp) =>
