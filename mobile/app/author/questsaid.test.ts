@@ -103,8 +103,8 @@ test('its goal, whichever kind it is', () => {
 // Breaks: a rule named by its author read as if it were a moment, or time running out at a fixed hour with no field to change it.
 test('what brings an end, and what it is', () => {
   const way = (kind: string, words: string) => ({ kind, words, key: words });
-  const all = [way('dialogue', '“Yes” to Hob'), way('action', 'sell'), way('scene', 'Dream'), way('reaction', 'When it rains'), way('reaction', 'Rain')]; // prettier-ignore
-  assert.equal(read(waysSaid(all)), 'The player says “Yes” to Hob. The player does sell. The cutscene Dream plays. When it rains. The rule Rain runs.'); // prettier-ignore
+  const all = [way('dialogue', '“Yes” to Hob'), way('action', 'sell'), way('scene', 'Dream'), way('reaction', 'When it rains'), way('reaction', 'Every hour'), way('reaction', 'Rain')]; // prettier-ignore
+  assert.equal(read(waysSaid(all)), 'The player says “Yes” to Hob. The player does sell. The cutscene Dream plays. When it rains. Every hour. The rule Rain runs.'); // prettier-ignore
   const dur = (n: number) => `${n}s`;
   assert.equal(
     read([lateSaid({ after: 90 }, v, dur)]),

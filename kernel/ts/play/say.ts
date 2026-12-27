@@ -59,6 +59,7 @@ export function worded(
     return `${value.quantity} ${items.map((i) => worded('', 'item', i, names)).join(' or ')}`;
   }
   const key = String((plain(value) ? value.key : value) ?? '…');
+  if (field === 'custom') return `“${key.replaceAll('_', ' ')}”`; // the author's own name for it
   const free = WORD.includes(field) || (field === 'kind' && tag === 'damage');
   return (free ? undefined : names(pickKind([field]), key)) ?? key.replaceAll('_', ' ');
 }
@@ -105,6 +106,9 @@ export function say(v: Obj | string, names: Names, not = false): Piece[] {
 }
 /** Pieces as one string: a pick's name, a list's line. */
 export const told = (pieces: Piece[]) => pieces.map((p) => p.text).join('');
+/** Event `on` as the name of the rule that waits for it: `When the bell changes`; an hour is no `when`. */
+export const ruleSaid = (on: Obj, names: Names) =>
+  on.event === 'clock_hour' ? 'Every hour' : `When ${told(say(on, names))}`;
 
 /** One line of a condition: a leaf's sentence or a group's head. `path` is what `Remove` takes away (the `not`
  * around it too), `at` the leaf or group itself. */

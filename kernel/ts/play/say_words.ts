@@ -96,7 +96,7 @@ export const WHEN: Record<string, Pattern> = {
   scene_ended: '{scene|any scene} ends',
   story_point_reached: '{story_point|any story point} is reached with {outcome|any outcome}',
   fact_changed: '{fact} changes',
-  custom_event: 'the custom event {custom|of any name} happens',
+  custom_event: '{custom|any custom event} happens',
   action_completed: `the player does {action|anything}${SEEN}`,
   check_passed: `the player passes {check|any check}${SEEN}`,
   check_failed: `the player fails {check|any check}${SEEN}`,

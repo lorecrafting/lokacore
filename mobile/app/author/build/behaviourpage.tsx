@@ -22,8 +22,10 @@ import {
 import { HEADED } from './order.ts';
 import { FEW, row } from './patterns.tsx';
 import * as quiet from './quiet.tsx';
+import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { names } from './sentencepick.tsx';
 import { roomy } from './turns.ts';
-import { holdsThen, oftenSaid, ruleTitle, WORDS as RULE } from './rulepage.tsx';
+import { holdsThen, oftenSaid, WORDS as RULE } from './rulepage.tsx';
 
 const WORDS = {
   rules: 'Edit its rules',
@@ -50,7 +52,7 @@ function drawnRule(m: Made, key: string, others: boolean) {
   const v = valued(m);
   const often = oftenSaid(rule.whole, (text, ...path) => v(text, 'reactions', key, ...path));
   const missing = !rule.whole.on || standsIn(rule.f.at, ['reactions', key, 'on'], rule.f.props.on!, rule.whole.on); // prettier-ignore
-  const on = plainly([missing ? RULE.none : ruleTitle(rule).replace(/^When /, '')]);
+  const on = plainly([missing ? '…' : told(say(rule.whole.on as Obj, names))]);
   const when = {
     ...{ key: 'on', head: HEADED.on! },
     children: part(rule, 'on', RULE.when + after, on, missing),

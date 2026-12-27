@@ -4,12 +4,17 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { ownCaption } from './captions.ts';
 import { formOf, type Form } from './first.tsx';
+import { given } from './given.ts';
 import { id as idOf, opened, type At, type Obj } from './formwrite.ts';
 import { addsKey, ITEM } from './itempage.tsx'; // a cycle: read at render time only
-import { itemSaid, type Named } from './itemsaid.ts';
+import { itemSaid, type Named, type Piece } from './itemsaid.ts';
+import { known } from './known.ts';
+import { doorNamed } from './leads.ts';
 import type { Own } from './thing.tsx';
 import { itemPart, STARTS, type Part } from './parts.ts';
 import { add } from './person.tsx'; // a cycle: read at render time only
+import { joined } from './personsaid.ts';
+import { keyOf } from './refs.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { greyed } from './sheet.tsx';
@@ -67,11 +72,27 @@ function itemAdds(file: string, opens: (part: string) => void) {
     )),
   ];
 }
+/** The doors and lids item `key` locks and unlocks, each a way to its page: written there, so said, never changed here. */
+function keySaid(key: string): { said: Piece[] }[] {
+  const c = given?.canon() as Record<string, Record<string, Obj>> | undefined;
+  const all = (of: string) => Object.entries(c?.[of] ?? {});
+  const lids = all('items').map(([, i]) => (i.barrier as Obj | undefined)?.key);
+  const locks = all('barriers').filter(([, b]) => (b.key_item as Obj | undefined)?.key === key);
+  const doors = locks.map(([ref]): Piece[] => {
+    const text = doorNamed(ref, lids.includes(keyOf(ref)) ? 'a lid' : 'a door');
+    return [known.files[ref] ? { go: ref, text } : text];
+  });
+  return doors.length ? [{ said: ['It is the key of ', ...joined(doors), '.'] }] : [];
+}
 /** What is an item's alone on its page (thing.tsx `whole`): its sentences, and what it may be; its parent says what one that
  * extends another is. */
-export const itemKind = ({ file, d }: Own, opens: (part: string) => void, rule: ReactNode) => ({
+export const itemKind = (
+  { key, file, d }: Own,
+  opens: (part: string) => void,
+  rule: ReactNode,
+) => ({
   as: ITEM,
-  say: (named: Named, hour: number) => itemSaid(d, named, hour),
+  say: (named: Named, hour: number) => [...keySaid(key), ...itemSaid(d, named, hour)],
   adds: () => [
     d.extends === undefined && itemAdds(file, opens),
     <View key="rule" style={row}>

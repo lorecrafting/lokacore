@@ -1069,8 +1069,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   audit F4.9, F13.2.)
 - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line, which stays with the title while the page scrolls: the kind of thing its
   definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
-  file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
-  from the start. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
+  file and the `text.json` keys it names (as Checks counts); then `unreachable from the start` when the story finds it so, dim
+  as the rest: Checks says it as a thing worth a look. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
   path or `~` (ruling 9, loka-hcnlh.131). A title is the name alone: the page says the rest. A thing with no name of its own is titled as Project lists it: a spawn or a restock by what it
   places (`a goblin`), and its Delete says the same (loka-mgcff.11, .18). Anywhere else two things of one name are told apart by where they are, and by a
   number where they share that: `a goblin (Chief's Den)`, `a rat (2 of 5, Cellar)`; one a spawn brings is where it comes in, and a room is in its area. A key is never said. A rule's title, which its page draws as a line
@@ -1098,7 +1098,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Add`, the news and Undo stand at the left, the tabs at the right end, where nothing that comes or goes moves them. A tab pressed keeps the focus.
   - **On a phone** (below `WIDE`) the page is alone, and a place, a tool or a page of Build's covers it whole, modal, under the strip. It
     slides up, and its title takes the focus without scrolling the window; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
-    place, closes it.
+    place, closes it. A tool's title is drawn as a page's.
   - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
     pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, the Map's `Level 1`).
   - **Height.** Every control is a touch target, but a name in a sentence, as tall as its line; beside the page, where a mouse points (`pointer: fine`), a row is a line
@@ -1136,6 +1136,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     shuts the innermost: a picker, then its tray (loka-nj75c).
     A row of `Everything else` or of World settings, which has no pencil, does the same with its value: pressed by a key it puts the cursor in its card, and Enter
     and Escape in the card's box give the focus back to the value, Escape shutting the card (loka-mgcff.19).
+  - **Where the cursor is** (`CURSOR` in `fieldstyle.ts`; loka-mgcff.26). A text box with the cursor has one thicker rule under it in the accent and no frame, pressed or
+    reached by a key. Every other control has the frame when the keyboard reaches it, and none after a press.
   - **Things by name.** A box that names a thing shows its name and takes its name or its key; typed, a name comes before the key of another; its picks are names, each with where it is only where two share one.
     Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
   - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
@@ -1300,16 +1302,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
 - **The ways out** (`ways.tsx`). In Build the
   footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
-  side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
+  side the name of the room the exit leads to (two lines at most) over its door by name (`through the oak door`), `a door` for one unnamed, or `one way`, or the bare
   direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
-  and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
+  and it stays open over the reload its own edit brings. A way says where it leads, through which door, and whether there is a
   way back, and with a door on it, dim, `Go there passes the door, locked or not.` Then `Walk there`, on the Book's page only (the
   player's own move, the footer's: a shut door opens with its key or refuses in the Book's own words, on the page; greyed, `the player does not see this way`, while a way is hidden from them), `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
   that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
   since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
-  are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
-  (its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
+  are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, its name (`The oak door`, or `A door`;
+  its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
   greyed, with where that side leads. The field has the cursor as the side opens (not on a phone, whose keyboard would cover the cross), and Enter in it does what is offered
   where that is one thing (loka-mgcff.24); Escape shuts the side, as `Close` does, and leaves the focus on it. It names a room as well as finding one, so typing in it holds compiles. While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
@@ -1325,8 +1327,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
 - **What happens here** (`homes.tsx`). Every rule, action, spawns,
   restock and transport has one home, the server's answer (`homes` in `/story`, by *Where each thing lives*), and is listed there only. Under
-  `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`; two
-  with the same *when* add what each does first); the rules every room of the area runs, dim, `… · in every room of <area>`;
+  `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`, `Every hour`; two
+  with the same *when* add what each does first), as its own page's title is, and a cutscene with no name by when it plays, a story
+  point by the answer that brings it there (`When the player says “Burn it”`); the rules every room of the area runs, dim, `… · in every room of <area>`;
   then `Action:`, `Spawns:`, `Restock:`, `Transport:` and `Detail:` lines. More than five fold under `All N`. A line opens
   the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
   rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
@@ -1422,7 +1425,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (at no price `for goods` where goods are handed over, else `free`; `<name>: the price is 1, in pennies`), opening its fields. An open
   part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
 - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
-  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.` `It has the behaviour hums.`, its pattern's too) and where it starts. While it is being edited two folds follow, shut until pressed:
+  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.` `It has the behaviour hums.`, its pattern's too) and where it starts. A key says first what it is the key of, each a way to its page: `It is the key of the oak door and a lid.` (`a door` or `a lid`: one with no name.) Two folds stand at its foot, as on every page of Build, shut until pressed:
   `＋ Add to it` and `Everything else` (a line for each of its parts, `All settings`, Delete). A pencil in the margin, always there and faint, stands beside the words and
   beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
   pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,

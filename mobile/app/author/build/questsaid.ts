@@ -23,7 +23,7 @@ export const waysSaid = (ways: Way[]): Piece[][] =>
     }
     if (kind === 'action') return ['The player does ', it, '.'];
     if (kind === 'scene') return ['The cutscene ', it, ' plays.'];
-    return /^When /.test(words) ? [it, '.'] : ['The rule ', it, ' runs.'];
+    return /^(When|Every) /.test(words) ? [it, '.'] : ['The rule ', it, ' runs.'];
   });
 
 /** What it is called: its page's title says it, so this is only for changing it. */

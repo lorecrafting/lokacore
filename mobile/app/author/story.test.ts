@@ -279,17 +279,13 @@ test("a person's Edit opens her own page and File her file; a conversation has i
 });
 
 // Break: a sheet's head losing its kind, saying a count of none, counting another node's unwritten or diagnostics, marking a
-// reached node unreached, or a World file (no ref) showing one; each sheet kind draws it.
+// reached node unreached or that in another colour than the rest, or a World file (no ref) showing one; each sheet kind
+// draws it.
 test("each node sheet's head names its kind, what is unwritten or refused, and unreached", (t) => {
   const head = (kind: string, arg: string) =>
     nodes(build.sheets[kind].body(arg))
       .filter((e) => e.type === 'Text')
-      .map((e) =>
-        [e.props.children]
-          .flat()
-          .map((c) => c?.props?.children ?? c ?? '')
-          .join(''),
-      )
+      .map((e) => e.props.children)
       .slice(0, 1);
   assert.deepEqual(head('def', 'dialogues/farewell.json'), [
     'conversation · 2 unwritten · unreachable from the start',

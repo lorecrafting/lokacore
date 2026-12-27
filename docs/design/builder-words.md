@@ -113,7 +113,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
   `An empty line starts a new page.`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
   or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own page](../system/book-ui.md#author-mode-dev-only).
-- `rulepage.tsx`, `madepage.tsx` (loka-mgcff.8): the pencils `Edit when it happens`, `Edit only if`, `Edit what it does`, `Edit how often`; `As in its pattern.`; `It happens only once.`, `It does not happen
+- `rulepage.tsx`, `madepage.tsx` (loka-mgcff.8, .26): the title `When <event>`, or `Every hour`; an event of the author's own is its name with spaces, `When “theft seen” happens`, or `any custom event` (`ruleSaid`, `kernel/ts/play/say.ts`); the pencils `Edit when it happens`, `Edit only if`, `Edit what it does`, `Edit how often`; `As in its pattern.`; `It happens only once.`, `It does not happen
   again for <time>.`, `It happens <time> later.`, `It is for every room of <area>.`, `It is quiet: it tells the player nothing.`, `It follows the pattern <name>.`; `What the pattern asks for`; `<time> of
   game time, about <time> of real time`. Rule: [Book UI, a rule's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitypage.tsx`, `abilitysaid.ts` (loka-mgcff.8): `Edit what it is`, `Edit the words when it is done`, `Edit the words when it cannot be done`, `Edit the words when the test fails`, `Edit what it asks`;
@@ -143,7 +143,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `itempage.tsx` `PERSON`, `personsaid.ts` (loka-mgcff.3): the pencil `Edit who they are`; the sentences, `They start in <room>.`, `They are not placed anywhere yet.`, `They come by a spawn.`,
   `They have <N conversations>, <N things to sell> and <N services>.`, `They have the behaviour <name>.` (`behaviours <name> and <name>`), a service's `<name>, for <n> <money>` (`for goods`, `free`), `Their day: <room> from <hour>`, `If <condition>, they are called “<name>”.`, `They have <N> hit points and can fight: …`,
   `and cannot be attacked`, `They have no hit points, so nobody can fight them.`, `They are hostile when <…>`, `one of <N> things is true`, `a longer condition holds`, `friendly when <…>`, `They are wary of the player.`, `They attack when they walk in.`, `They arrest the player and take them to <room>.` Rule: [Book UI, a person reads as who they are](../system/book-ui.md#author-mode-dev-only).
-- `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `It hits …`,
+- `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `It is the key of …` (`a door`, `a lid`), `It hits …`,
   `Eating it …`, `It burns for <time> when full, and starts full.`, `It refills a light.`, `It stops <bleed> …`, `It holds …`, `It weighs …`, `It has the behaviour <name>.`, `It uses the <skill> skill.`, `The player fights with it.` (`holds it for light`, `wears it on the <part>`), `It starts in <room>`, `<Person> has it at the start.`, `It is not placed anywhere yet`.
   Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).
 - `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
@@ -213,7 +213,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
 - `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`;
   nothing shows at none waiting.
-- `worlds.tsx`, `ways.tsx` (loka-mgcff.21): `New world`, `the new world’s name`, `Type the new world’s name first.`; `New room “<name>”`, `That is this room.`
+- `worlds.tsx`, `ways.tsx` (loka-mgcff.21): `New world`, `the new world’s name`, `Type the new world’s name first.`; `New room “<name>”`, `That is this room.`, `through <door>` or `a door`
 - `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · H:00 on day N`; `Advance an hour`, `Until <part>`, `Advance`, `Next round`, `Time stands still here until you move it on.`, `No clock`, `This world has no clock, so time does not pass by itself and a fight stands still. Set how time passes in World settings.`,
   `Undo step`; the sections `Checkpoints` (`Play from <name>`, `Set as start`), `Edit state` (`Go to room`, `Set a fact`, `Give the player an
   item`, `Apply a status`, `Set level`), `Game state`, `Last step`. `Balance` and `Worlds` are under World
