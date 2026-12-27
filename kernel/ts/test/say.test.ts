@@ -276,3 +276,22 @@ test('what is asked for in the place of a whole part is said by its name', () =>
   const more = { op: 'all', items: [given('cond'), item('x')] };
   assert.deepEqual(joined(given('cond'), 'all', item('x')), more);
 });
+// Breaks: a group whose list is asked for read as no condition at all (`Always.`), and a line joined to it written in its
+// place or its list's, so what each holder gives is lost.
+test('a group whose list is asked for is one line, kept by every change', () => {
+  const of = (op: string) => ({ op, items: { param: 'conds' } });
+  assert.deepEqual(shows(of('all')), ['0  all of the given conds']);
+  assert.deepEqual(shows({ op: 'not', item: of('any') }), ['0  not one of the given conds']);
+  for (const [group, op] of [
+    ['all', 'all'],
+    ['all', 'any'],
+    ['any', 'any'],
+  ] as const) {
+    // prettier-ignore
+    const both = { op, items: [of(group), item('x')] };
+    assert.deepEqual(joined(of(group), op, item('x')), both);
+    assert.deepEqual(joinedAt(of(group), op), ['items', 1]);
+    assert.deepEqual(without(both, ['items', 1]), of(group));
+  }
+  assert.deepEqual(turned(of('all'), []), { op: 'not', item: of('all') });
+});

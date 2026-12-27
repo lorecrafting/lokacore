@@ -452,13 +452,13 @@ test('a part of a rule that each holder gives is said by its name, and no press 
     assert.ok(p.says().includes(w), `${w}: ${all}`);
   assert.doesNotMatch(all, /Always|undefined|…/i);
   posts.length = 0;
-  const names = () => p.all().filter((x) => x.props?.accessibilityRole === 'button').map((x) => x.props.accessibilityLabel ?? words(x)); // prettier-ignore
+  const names = (p: Awaited<ReturnType<typeof page>>) => p.all().filter((x) => x.props?.accessibilityRole === 'button').map((x) => x.props.accessibilityLabel ?? words(x)); // prettier-ignore
   /** What pencil `at`, then the words it opens on, offer that was not there. */
-  const offered = async (at: string, given: string) => {
-    const before = names();
-    await p.press(at);
-    if (p.button(given)) await p.press(given);
-    return names().filter((x) => !before.includes(x) && x !== given);
+  const offered = async (at: string, given: string, on = p) => {
+    const before = names(on);
+    await on.press(at);
+    if (on.button(given)) await on.press(given);
+    return names(on).filter((x) => !before.includes(x) && x !== given);
   };
   assert.deepEqual(await offered('Edit when it happens', 'the given ev'), []);
   assert.deepEqual(await offered('Edit what it does', 'the given do'), []);
@@ -469,6 +469,18 @@ test('a part of a rule that each holder gives is said by its name, and no press 
     'or…',
   ]);
   assert.deepEqual(posts, []);
+
+  // Also breaks: a list a holder gives read as no condition, or offered another verb, which writes over it; what is
+  // written over a part a holder gives held for ever, as the schema of a rule knows no such part.
+  for (const [when, said] of [
+    [{ op: 'all', items: given('cond') }, 'all of the given cond'],
+    [given('cond'), 'the given cond'],
+  ] as const) {
+    const it = await rule({ on: { event: 'clock_hour' }, when, steps: [{ op: 'narrate', text: 'bolt' }] }); // prettier-ignore
+    assert.deepEqual(await offered('Edit only if', said, it), ['Not', 'Remove', 'and…', 'or…']);
+    await it.press('Not');
+    assert.deepEqual(posts.splice(0).map((o: any) => o.value), [{ op: 'not', item: when }]); // prettier-ignore
+  }
 
   const one = await rule({
     on: { event: 'clock_hour' },

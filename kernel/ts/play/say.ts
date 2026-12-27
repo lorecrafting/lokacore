@@ -118,6 +118,13 @@ export type Line = {
   group?: 'all' | 'any';
 };
 const part = (v: unknown): v is Obj => plain(v) || typeof v === 'string';
+/** A group whose whole list is asked for (`asked`), as words: one line, as nothing in it is this file's to change. */
+export const askedList = (v: Obj) => {
+  const given = v.op === 'all' || v.op === 'any' ? asked(v.items) : undefined;
+  return given && `${v.op === 'all' ? 'all' : 'one'} of ${given}`;
+};
+/** Whether a line joined by `op` goes in group `v`'s own list. */
+const takes = (v: Obj, op: 'all' | 'any') => v.op === op && !askedList(v);
 const items = (v: Obj) => (Array.isArray(v.items) ? v.items : []) as Obj[];
 /** A condition's lines, a group's head before its own; a plain `all` at the root has no head. */
 export function lines(root: unknown, names: Names): Line[] {
@@ -126,6 +133,8 @@ export function lines(root: unknown, names: Names): Line[] {
     while (v.op === 'not' && part(v.item)) [v, at, not] = [v.item, [...at, 'item'], !not];
     const line = { path, at, depth, not, ...(joint && { joint }) };
     if (v.op !== 'all' && v.op !== 'any') return [{ ...line, pieces: say(v, names, not) }];
+    const list = askedList(v);
+    if (list) return [{ ...line, pieces: say(list, names, not) }];
     const bare = !path.length && v.op === 'all' && !not;
     const kids = items(v).flatMap((k, i) =>
       walk(
@@ -163,15 +172,16 @@ export function without(root: Obj, path: Step[]): Obj {
 export function joined(root: unknown, op: 'all' | 'any', leaf: Obj, path: Step[] = []): Obj {
   if (!plain(root) || !lines(root, () => undefined).length) return leaf;
   const node = at(root, path);
-  const next =
-    node.op === op ? { ...node, items: [...items(node), leaf] } : { op, items: [node, leaf] };
+  const next = takes(node, op)
+    ? { ...node, items: [...items(node), leaf] }
+    : { op, items: [node, leaf] };
   return replaced(root, path, next);
 }
 /** Where `joined` puts the line it adds. */
 export function joinedAt(root: unknown, op: 'all' | 'any', path: Step[] = []): Step[] {
   if (!plain(root) || !lines(root, () => undefined).length) return [];
   const node = at(root, path);
-  return [...path, 'items', node.op === op ? items(node).length : 1];
+  return [...path, 'items', takes(node, op) ? items(node).length : 1];
 }
 /** `root` with the line at `path` turned round: its `not` taken off, or put on. */
 export function turned(root: Obj, path: Step[]): Obj {

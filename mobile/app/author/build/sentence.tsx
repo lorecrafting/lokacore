@@ -7,6 +7,7 @@ import { branchOf, plain } from '../../../../kernel/ts/play/card.ts';
 import { moved, resolve, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import {
   asked,
+  askedList,
   OPEN,
   say,
   tagOf,
@@ -155,7 +156,8 @@ export function leaf(l: Leaf, pieces: Piece[]) {
   const written = (OPEN[tagOf(l.v)] ?? []).map((f) => (
     <View key={`open ${f}`}>{field(l.at, [...l.path, f], props[f], l.v[f])}</View>
   ));
-  if (asked(l.v)) return [said, opened.has(key()) && acts(key(), l.acts)] as const; // no other verb: it is another's to give
+  if (asked(l.v) || askedList(l.v))
+    return [said, opened.has(key()) && acts(key(), l.acts)] as const; // no other verb: it is another's to give
   const open = Object.keys(props).find((f) => opened.has(key(f)));
   if (!open && !opened.has(key())) return [said, written] as const;
   return [
