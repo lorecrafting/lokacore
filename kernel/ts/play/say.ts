@@ -120,8 +120,9 @@ export type Line = {
 const part = (v: unknown): v is Obj => plain(v) || typeof v === 'string';
 /** A group whose whole list is asked for (`asked`), as words: one line, as nothing in it is this file's to change. */
 export const askedList = (v: Obj) => {
-  const given = v.op === 'all' || v.op === 'any' ? asked(v.items) : undefined;
-  return given && `${v.op === 'all' ? 'all' : 'one'} of ${given}`;
+  const group = v.op === 'all' || v.op === 'any';
+  const given = group && (typeof v.items === 'string' ? v.items : asked(v.items)); // words: said already
+  return given ? `${v.op === 'all' ? 'all' : 'one'} of ${given}` : undefined;
 };
 /** Whether a line joined by `op` goes in group `v`'s own list. */
 const takes = (v: Obj, op: 'all' | 'any') => v.op === op && !askedList(v);
