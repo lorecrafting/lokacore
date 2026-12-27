@@ -55,7 +55,8 @@ One word per concept in every builder file:
 - **Cancel**: drops a pending act or prompt (Move…, Join…, the `Also deletes` confirm, a phone
   field); never "Keep" as a button.
 - **Go there**: puts the player in a room the context already names (a Story row, the map selection), the playtest kept.
-  **Walk there**: the player's own move by a way out, so its door can refuse.
+  **Walk there**: the player's own move by a way out, so its door can refuse
+  (greyed, `the player does not see this way`, by one hidden from them).
   **Start again**: the playtest from its beginning.
   **Go to `<room>`**: the button names the room (Flow, Search).
 - **Edit**: opens the definition's own sheet. **File**: its file's generic sheet. **Open source**: opens

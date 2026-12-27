@@ -234,6 +234,7 @@ function stepRows(g: Reader, state: State) {
   }));
   const quests = told?.told?.quests;
   const rules = looked(told?.told);
+  const waits = told?.error ? [] : [dim(WORDS.asking)]; // refused, its words are above
   return [
     head(WORDS.step(ordinal, told?.told)),
     ...(told?.error ? [danger(told.error)] : []),
@@ -243,10 +244,10 @@ function stepRows(g: Reader, state: State) {
     ...(facts.length ? [] : [dim(WORDS.none)]),
     head(WORDS.questsChanged(quests?.length ?? 0)),
     ...folded('step quests', (quests ?? []).map(questRow)),
-    ...(quests?.length ? [] : [dim(quests ? WORDS.none : WORDS.asking)]),
+    ...(quests?.length ? [] : quests ? [dim(WORDS.none)] : waits),
     head(WORDS.rulesLooked(rules.length)),
     ...rules.map(ruleRow),
-    ...(rules.length ? [] : [dim(told?.told ? WORDS.noneMatched : WORDS.asking)]),
+    ...(rules.length ? [] : told?.told ? [dim(WORDS.noneMatched)] : waits),
   ];
 }
 

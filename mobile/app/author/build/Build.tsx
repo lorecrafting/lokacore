@@ -3,6 +3,7 @@
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import type { Walk } from '../../book/Text.tsx';
 import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
@@ -179,8 +180,7 @@ function back(id?: string) {
   if (bare()) refocus(foot); // else the title of the sheet left on top takes it
 }
 const around = {
-  ways: (map: ReactNode, walk: (dir: string) => void) =>
-    builder.on ? ways(map, placed?.here(), walk) : undefined,
+  ways: (map: ReactNode, walk: Walk) => (builder.on ? ways(map, placed?.here(), walk) : undefined),
   beside: (ids: string[]) => (builder.on ? beside(ids) : undefined),
   under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
   thing: (id: string) => (builder.on ? onItsPage(id) : undefined),

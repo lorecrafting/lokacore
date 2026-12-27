@@ -4,6 +4,7 @@
 // exits.tsx's and roomedit.tsx's.
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
+import type { Walk } from '../../book/Text.tsx';
 import { grows, STEP, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { BACK, freeKey, keyOf, untaken } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, size, space, type } from '../../book/tokens.ts';
@@ -28,6 +29,7 @@ const WORDS = {
   door: 'a door',
   oneWay: 'one way',
   walk: 'Walk there',
+  unseen: 'the player does not see this way',
   go: 'Go there',
   passes: 'Go there passes a locked door.',
   grow: 'New room',
@@ -90,8 +92,9 @@ const line = (words: string) => (
   </Text>
 );
 /** A way that stands: where it leads, and its acts. `walk`: the player's own move there (book/Footer.tsx). */
-function way(r: MapRoom, dir: string, to: string, walk?: (dir: string) => void) {
+function way(r: MapRoom, dir: string, to: string, walk?: Walk) {
   const { barrier } = exitOf(r, dir)!;
+  const go = walk?.(dir);
   const there = find(to);
   const file = Object.entries(known.files).find(([ref]) =>
     ref.endsWith(`:barrier/${barrier}`),
@@ -108,7 +111,7 @@ function way(r: MapRoom, dir: string, to: string, walk?: (dir: string) => void) 
       </View>
     ) : null,
     <View key="acts" style={row}>
-      {walk ? act(WORDS.walk, () => walk(dir)) : null}
+      {walk ? (go ? act(WORDS.walk, go) : greyed(WORDS.walk, WORDS.unseen, 'walk')) : null}
       {act(WORDS.go, () => goTo(to))}
       {barrier && file ? act(cap(WORDS.door), () => known.open(`def:${file}`)) : null}
       {/* a door shuts out another and One-way (mapedit.ts): Remove is left, the last */}
@@ -205,7 +208,7 @@ const MIDDLE = { ...ROW, zIndex: 1 } as const; // the zoomed map covers the name
 const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle whatever the names' lengths
 /** The cross of room `here`'s ways out, around the footer's `map` on its page, around nothing on the room's own.
  * `walk`: on the Book's page. */
-export function ways(map: ReactNode, here?: string, walk?: (dir: string) => void) {
+export function ways(map: ReactNode, here?: string, walk?: Walk) {
   const r = find(here);
   if (!r) return undefined;
   const dir = openIn(r.key) in BACK ? openIn(r.key) : ''; // else a person's, an item's or Add's (here.tsx)

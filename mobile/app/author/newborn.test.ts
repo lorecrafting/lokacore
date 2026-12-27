@@ -1,10 +1,12 @@
 // A thing made while the world does not compile: no /story lists it, and it still has its page and its place.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { blank, buttons, draw, known, label, open, page, press, settle, take, undo, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { blank, buttons, compiles, draw, files, known, label, open, page, press, reload, settle, take, undo, words } from '../tests/blankworld.ts'; // prettier-ignore
 const { things } = await import('../author/build/things.ts');
 const { io, onSaved } = await import('../author/build/roomedit.tsx');
 
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const listed = () => things().some((t) => t.ref.endsWith(':item/item_1'));
 const pressed = async (name: string) =>
   press(buttons(await draw('contents')).find((n) => label(n) === name)!);
@@ -43,4 +45,21 @@ test('Undo of a new thing is offered, and closes its page to the page before', a
   await undo(io, [...chips.at(-1)![0]]);
   await settle();
   assert.deepEqual(shut, [rule]);
+});
+
+// Breaks: Undo of Move to area taken for the thing's end, its file being gone from where it went: its page closes.
+test('Undo of Move to area leaves the page of what it moves', async () => {
+  await io.post('new', { kind: 'areas', name: 'cove' });
+  await io.post('new', { kind: 'items', name: 'cup' });
+  const at = [...files().keys()].find((f) => f.endsWith('/cup.json'))!;
+  await io.post('move', { file: at, was: sha256(files().get(at)!), area: 'cove' });
+  const [, status, moved] = take().at(-1)!;
+  assert.deepEqual([status, moved.file], [200, 'areas/cove/items/cup.json']);
+  assert.equal(await compiles(), '');
+  await reload();
+  const shut: string[] = [];
+  Object.assign(known, { sheets: () => ['item:cup'], close: (id: string) => shut.push(id) });
+  await io.post('undo', { id: moved.id });
+  await settle();
+  assert.deepEqual([shut, files().has(at)], [[], true]);
 });

@@ -117,6 +117,7 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   answer = replies(false, 'replay failed');
   await pressed('Last step');
   assert.match(text(), /Step 4\|replay failed\|Facts changed \(0\)/);
+  assert.doesNotMatch(text(), /Loading/, 'refused, it waits for nothing');
   build.updated((at(5, true), { kind: 'pulse' }) as never);
   answer = refused;
   await pressed('Last step');

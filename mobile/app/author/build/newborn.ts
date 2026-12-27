@@ -6,6 +6,9 @@ import { known } from './known.ts';
 import { openIn, shutOne } from './one.ts';
 
 const born = new Map<string, string>(); // each one's file, by ref
+// ponytail: where Move to area put a file: its Undo takes back the move, not the thing. Not kept over the window's reload,
+// where that Undo closes the page; keep it with the chip's ids if that is ever missed.
+const moved = new Set<string>();
 const without = (ref: string) =>
   Object.fromEntries(Object.entries(known.files).filter(([r]) => r !== ref));
 
@@ -37,6 +40,8 @@ export function wrote(
   const world = known.nodes[0]?.ref.split(':')[0];
   if (file) known.made[`${nodeOf(kind)}:${name}`] = file;
   if (file && world && kind !== 'rooms') born.set(`${world}:${nodeOf(kind)}/${name}`, file);
+  if (file) moved.delete(file);
+  if (route === 'move') moved.add((told as { file: string }).file);
   if (route === 'undo') {
     const gone = (at: string | undefined, then: () => void) =>
       at && source(at).catch((e) => e instanceof TypeError || then()); // the server down: not known
@@ -47,8 +52,10 @@ export function wrote(
         known.files = without(ref);
         known.redraw();
       });
-    for (const id of [openIn(known.here() ?? ''), ...known.sheets()])
-      gone(fileOf(id), () => (shutOne(id), known.close(id)));
+    for (const id of [openIn(known.here() ?? ''), ...known.sheets()]) {
+      const at = fileOf(id);
+      if (!moved.has(at!)) gone(at, () => (shutOne(id), known.close(id)));
+    }
   }
   bear();
 }

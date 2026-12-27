@@ -207,9 +207,11 @@ test('a name no room has makes a room called that', async () => {
 });
 
 // Breaks: no way to walk from a way's card, so a playtest has only the jump past its door; Walk there offered on a room's
-// own page, where the player is not; or a door's jump not saying what it passes.
+// own page, where the player is not, or live on a way hidden from them, where it does nothing; or a door's jump not saying what it passes.
 test('a way walks as the player does, first, where the footer hands its walk', async () => {
-  const card = () => nodes(ways('the map', 'hall', (dir) => void gone.push(dir)));
+  const card = () =>
+    nodes(ways('the map', 'hall', (dir) => (shown ? () => void gone.push(dir) : undefined)));
+  let shown = true;
   const gone: string[] = [];
   const acts = (all: any[]) =>
     all.filter((n) => /^(Walk|Go) there$/.test(n.props?.accessibilityLabel ?? words(n)));
@@ -218,6 +220,9 @@ test('a way walks as the player does, first, where the footer hands its walk', a
   assert.equal(words(walk), 'Walk there');
   walk.props.onPress();
   assert.deepEqual(gone, ['north']);
+  shown = false;
+  assert.ok(!acts(card()).some((n) => words(n) === 'Walk there' && n.props.onPress));
+  assert.ok(card().some((n) => words(n) === 'the player does not see this way'));
   const says = (all: any[]) => all.some((n) => words(n) === 'Go there passes a locked door.');
   assert.ok(says(card()));
   assert.ok(!named('Walk there') && named('Go there'), 'without a walk');

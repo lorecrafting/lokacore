@@ -432,11 +432,11 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
 async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target: unknown }) {
   const key = boxes.get(walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4)!)?.key; // prettier-ignore
   if (!/\.(title|name|short)(_\w+)?$/.test(f.key) || !key?.startsWith(f.key.replace(/\w+$/, ''))) return; // prettier-ignore
-  e.preventDefault();
-  const shut = (typeAhead(e.target, key), await save(h, f));
-  const on = document.activeElement; // the author may have gone on while it saved: what they type is not these words
-  if (shut && !field && [null, document.body, e.target].includes(on)) await edit(h, key);
-  if (field?.key !== key || !field.at) typeOut(); // no box opened
+  await typeAhead(e, key, async () => {
+    const [shut, on] = [await save(h, f), document.activeElement]; // on: the author may have gone on while it saved
+    if (shut && !field && [null, document.body, e.target].includes(on)) await edit(h, key);
+    return field?.key === key && !!field.at;
+  });
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */

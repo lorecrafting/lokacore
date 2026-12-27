@@ -148,7 +148,7 @@ test(
 );
 
 // Breaks (the last look, 05): Tab from a thing's own name landing on the pencil under it; what is typed while the name
-// saves, no box being there yet, lost.
+// saves, no box being there yet, lost, a Backspace among it unheard, or lost when the name is refused.
 test(
   "Tab goes from a thing's name to its description, with what is typed after it",
   LONG,
@@ -159,13 +159,32 @@ test(
     await chipped(p, async () => {
       await p.getByRole('textbox', { name: 'short' }).fill('a bun');
       await p.keyboard.press('Tab');
-      await p.keyboard.type('Warm. ');
+      await p.keyboard.type('Warm.,');
+      // The keyboard's key, not the Book's label.
+      // ast-grep-ignore: mobile-book-labels
+      await p.keyboard.press('Backspace');
+      await p.keyboard.type(' ');
       await p.waitForFunction(() =>
         (document.activeElement as HTMLInputElement).value?.includes('Warm. '),
       );
     });
     assert.equal(await p.evaluate(() => document.activeElement!.ariaLabel), 'description');
     await p.keyboard.press('Escape');
+    // refused, no box opens: the letters go where the author still is, and the page takes keys again
+    await p.route('**/__author/edit', async (r) => {
+      await new Promise((done) => setTimeout(done, 300));
+      await r.fulfill({ status: 422, body: '"No."' });
+    });
+    await p.getByRole('button', { name: 'A bun, edit' }).click();
+    const short = p.getByRole('textbox', { name: 'short' });
+    await short.fill('a roll');
+    await p.keyboard.press('Tab');
+    await p.keyboard.type('!');
+    await p.waitForFunction(() => (document.activeElement as HTMLInputElement).value === 'a roll!');
+    await p.keyboard.type('?');
+    assert.equal(await short.inputValue(), 'a roll!?');
+    await p.keyboard.press('Escape');
+    await p.unroute('**/__author/edit');
     await undo(p).click();
     await p.getByRole('button', { name: 'A loaf, edit' }).waitFor();
     await p.close();
