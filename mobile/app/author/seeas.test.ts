@@ -248,9 +248,10 @@ test('behind the page each hidden thing has one line, with its reason', () => {
 const under = () => {
   const open = page().filter((n) => String(n.key ?? '').startsWith('open:why'));
   return open.flatMap((o) =>
-    nodes(o).flatMap((n) =>
-      n.type === 'Text' && typeof n.props.children === 'string' ? [n.props.children] : [],
-    ),
+    nodes(o).flatMap((n) => {
+      const words = [n.props?.children].flat(); // a refusal's come in pieces
+      return n.type === 'Text' && words.every((w) => typeof w === 'string') ? [words.join('')] : [];
+    }),
   );
 };
 const pressOn = (label: string | RegExp) => {

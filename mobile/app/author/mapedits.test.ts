@@ -267,7 +267,8 @@ test('Join… then a tap on the room itself writes nothing, says why and stays a
   assert.ok(
     sheet().some(
       (e) =>
-        e.props?.accessibilityRole === 'alert' && e.props.children === 'Tap another room to join',
+        e.props?.accessibilityRole === 'alert' &&
+        e.props.children.join('') === 'Tap another room to join',
     ),
   );
   const words = sheet().find((e) => e.props?.children === bar());
