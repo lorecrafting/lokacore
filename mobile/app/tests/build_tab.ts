@@ -251,9 +251,21 @@ test('a compile waits for no untouched box, and Escape lets it go', LONG, async 
 });
 
 // Breaks (the same): words typed and not saved out of sight after a reload, or the caret before them, so the next letter
-// lands in front; or the box they are back in holding no compile.
+// lands in front; or the box they are back in holding no compile; or a letter typed the moment the box is drawn left
+// behind the caret, so the next lands before it (react-native-web's own effect).
 test('a reload puts the author back at the letter being typed', LONG, async () => {
   const p = await book(1440);
+  await p.addInitScript(() => {
+    const first = (e: Event) => {
+      if (!(e.target as HTMLElement).matches('input, textarea')) return;
+      document.removeEventListener('focusin', first);
+      queueMicrotask(() => {
+        e.target!.dispatchEvent(new KeyboardEvent('keydown', { key: 'X', bubbles: true }));
+        document.execCommand('insertText', false, 'X');
+      });
+    };
+    document.addEventListener('focusin', first);
+  });
   await loaf(p);
   const typeIn = async (words: string) => {
     await p.keyboard.press('ControlOrMeta+a');
@@ -261,9 +273,9 @@ test('a reload puts the author back at the letter being typed', LONG, async () =
     for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowLeft');
     await p.reload();
     const back = words.slice(0, -4);
-    await holds(p, words);
-    await p.keyboard.type('X');
     await holds(p, `${back}X${words.slice(-4)}`);
+    await p.keyboard.type('Y');
+    await holds(p, `${back}XY${words.slice(-4)}`);
   };
   await typeIn('A dark loaf.'); // the Book's line
   await p.keyboard.press('Escape');
@@ -272,7 +284,7 @@ test('a reload puts the author back at the letter being typed', LONG, async () =
   await p.getByRole('textbox', { name: 'Weight (grams)' }).focus();
   await typeIn('123456'); // a page's box
   await p.reload();
-  await holds(p, '12X3456');
+  await holds(p, '12XYX3456');
   heavier();
   await paused(p).waitFor();
   await p.close();

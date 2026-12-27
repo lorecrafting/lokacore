@@ -1,4 +1,4 @@
-// size: allow 351, a form's writes and what is typed, open and held on it share one state
+// size: allow 352, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -12,6 +12,7 @@ import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
+import { CARET } from './hold.ts';
 import { ed, run } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
@@ -156,6 +157,7 @@ export const wrote = (key: string) => {
 };
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({
+  ...CARET,
   autoFocus: focused === key,
   dataSet: { box: key }, // onward.tsx finds it by it
   onFocus: () => void (focused = key),

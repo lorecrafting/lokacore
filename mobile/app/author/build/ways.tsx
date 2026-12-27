@@ -14,6 +14,7 @@ import { RULED } from './fieldstyle.ts';
 import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
+import { FINDS } from './hold.ts';
 import { find, held, known, named } from './known.ts';
 import { note } from './note.tsx';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
@@ -183,6 +184,7 @@ function free(r: MapRoom, dir: string) {
         placeholder={WORDS.find}
         placeholderTextColor={ink('dim')}
         accessibilityLabel={WORDS.find}
+        {...FINDS}
         onChangeText={(v) => ((typed = v), known.redraw())}
         onSubmitEditing={() => offers.length === 1 && offers[0]!()} // Enter does what the only press would
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout

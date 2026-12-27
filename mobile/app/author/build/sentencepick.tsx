@@ -36,6 +36,7 @@ import { night } from './factrow.ts';
 import { about, factValue, named, stays, withFact } from './factvalue.tsx';
 import { pool, stat } from './itemsaid.ts';
 import { nameOf, oneName } from './refs.ts';
+import { FINDS } from './hold.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -173,6 +174,7 @@ export function verbs(l: Leaf) {
     <View key={`verbs ${key}`} style={{ paddingLeft: space.md }}>
       <TextInput
         accessibilityLabel={WORDS.search}
+        {...FINDS}
         placeholder={WORDS.search}
         placeholderTextColor={ink('dim')}
         style={INPUT}

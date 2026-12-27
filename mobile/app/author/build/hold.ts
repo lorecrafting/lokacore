@@ -25,13 +25,19 @@ const letGo = () => (clearInterval(watch), (watch = undefined), hold.commit());
 /** The box with the cursor has words typed in it, not yet saved. */
 export const typing = () => {
   hold.focus();
-  // Safari sends no focusout from a box taken off the page
+  // Safari sends no blur from a box taken off the page
   watch ??= setInterval(() => isBox(document.activeElement) || letGo(), 1000); // mutate-skip: timing
 };
 // from its first letter: the cursor alone holds nothing
 globalThis.document?.addEventListener?.('input', (e) => isBox(e.target) && typing(), true);
-// straight on to another box, that one has the Hold
-globalThis.document?.addEventListener?.('focusout', (e) => isBox(e.relatedTarget) || letGo(), true);
+/** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
+ * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
+export const CARET = { secureTextEntry: null } as object;
+/** On a search box: it saves nothing, so a compile does not wait for it as the author goes there from another box. */
+export const FINDS = { dataSet: { finds: '' } } as object;
+const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
+// straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
+globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */
 export function question(ask: (answer: (yes: boolean) => void) => void) {
   hold.write(false);

@@ -947,8 +947,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
   typed in it until it is left or gone: saved, Esc, its sheet closed, the page left. The cursor alone holds nothing, so a new
-  thing's own compile does not wait for its empty name; going straight to another box hands the Hold to that one, with no gap; a
-  press that leaves a box is over before the reload comes; and only a Hold it took is released (`build/hold.ts`; loka-mgcff.24).
+  thing's own compile does not wait for its empty name; going straight to another box hands the Hold to that one, with no gap
+  (a search box saves nothing and is handed none); a press that leaves a box is over before the reload comes; and only a Hold it
+  took is released (`build/hold.ts`; loka-mgcff.24).
   With nothing held, a compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
   and come back after the reload. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
   unsaved words and the caret where it was (`build/back.ts`). Until the new page has drawn itself, the window shows the page as it was, which takes no

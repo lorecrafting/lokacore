@@ -14,6 +14,7 @@ import { RULED } from './fieldstyle.ts';
 import { deep, formOf } from './first.tsx';
 import { aimAt, drop, opened, toggle, type Step } from './formwrite.ts';
 import { heading } from './homes.tsx';
+import { FINDS } from './hold.ts';
 import { known } from './known.ts';
 import { note } from './note.tsx';
 import { asRead } from './order.ts';
@@ -167,6 +168,7 @@ const search = () => (
   <View key="search" style={{ ...row, paddingBottom: space.lg }}>
     <TextInput
       accessibilityLabel={WORDS.find}
+      {...FINDS}
       placeholder={WORDS.find}
       placeholderTextColor={ink('dim')}
       value={sought}
