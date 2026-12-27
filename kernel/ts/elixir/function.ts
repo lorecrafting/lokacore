@@ -2,9 +2,11 @@
 import ts from 'typescript';
 import { bare, isFunction, type FunctionNode } from './program.ts';
 import { expression, owned } from './expression.ts';
+import { fresh } from './fresh.ts';
 import { block, type Exits } from './statement.ts';
 import { text, type Writer } from './writer.ts';
 import { literalKeys } from './order.ts';
+import { plain } from './types.ts';
 
 const RETURNS: Exits = { returned: (value) => value, done: ':undefined' };
 
@@ -73,8 +75,8 @@ export function declaration(w: Writer, d: ts.VariableDeclaration): string[] {
   }
   if (w.written(d.name)) return bind(w, d.name, owned(w, f));
   const code = expression(w, f);
-  const literal = ts.isObjectLiteralExpression(f) || ts.isArrayLiteralExpression(f);
-  return bind(w, d.name, literal ? `Value.once(${code})` : code);
+  const made = !plain(w.checker, f) && fresh(w.program, f);
+  return bind(w, d.name, made ? `Value.once(${code})` : code);
 }
 
 /** What a pattern takes apart: in `const [ops, events] = [[], []]`, an array written to is a cell. */

@@ -125,7 +125,7 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
       true,
       false,
       2,
-      [true, true, true],
+      [true, true, true, true],
       [3, 'q', 2, 'q', 'object', 'string'],
     ],
   ],

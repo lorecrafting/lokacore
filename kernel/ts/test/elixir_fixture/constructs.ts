@@ -182,6 +182,8 @@ export function identities() {
   const [a, b]: Row[] = JSON.parse('[{"id":"q"},{"id":"q"}]');
   const none: Row = { id: 'none' };
   const kept = { none, list: [none] };
+  const make = (id: string): Row => ({ id });
+  const made = make('m');
   const rows = [a, b, a];
   const uniq = <T>(xs: readonly T[]) => [...new Set(xs)].length;
   const place = <T>(xs: readonly T[], x: T) => [xs.indexOf(x), xs.includes(x)];
@@ -209,7 +211,12 @@ export function identities() {
     ],
     ...[[...by.values()], by.get(a), by.get({ id: 'q' }) === undefined, by.delete(b), by.size],
     ...[seen.has(a), seen.has(b), seen.has('q'), seen.delete(b), seen.size],
-    [kept.none === none, kept.list.includes(none), kept.list[0] === kept.none],
+    [
+      kept.none === none,
+      kept.list.includes(none),
+      kept.list[0] === kept.none,
+      [made].includes(made),
+    ],
     told,
   ];
 }
