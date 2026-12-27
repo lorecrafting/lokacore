@@ -114,14 +114,6 @@ test('a sentence reads in names and words', () => {
   assert.equal(text({ op: 'fact.assign', fact: 'debt', value: -1 }), 'set debt to -1');
   assert.equal(text({ op: 'sky', lunar: 'full' }), 'it is full moon');
   assert.equal(
-    text({
-      op: 'quest_state',
-      quest: { cartridge_id: 'c', key: 'x' },
-      state: 'objectives_complete',
-    }),
-    'Old Bram is objectives complete',
-  );
-  assert.equal(
     text({ op: 'damage', amount: 3, kind: 'x' }),
     'deal 3 x damage to the target',
     'a damage kind is no liquid’s name',
@@ -130,6 +122,20 @@ test('a sentence reads in names and words', () => {
     text({ op: 'resource_compare', resource: 'hp', at_least_percent: 50 }),
     'the player has 50% of full hp or more',
   );
+});
+
+// Breaks: a quest's state read by its key ("is active"), or an escort's by a quest's word.
+test('a quest’s state reads in the words of its page', () => {
+  const quest = { cartridge_id: 'c', key: 'x' };
+  const both = (state: string, op = 'quest_state') =>
+    [false, true].map((not) => text({ op, quest, state }, not));
+  assert.deepEqual(both('active'), ['Old Bram is running', 'Old Bram is not running']);
+  assert.deepEqual(both('abandoned'), ['Old Bram is given up', 'Old Bram is not given up']);
+  assert.deepEqual(both('objectives_complete'), [
+    'in Old Bram, the goal is met',
+    'in Old Bram, it is not so that the goal is met',
+  ]);
+  assert.equal(both('active', 'escort_state')[0], 'the escort in Old Bram is active');
 });
 
 // Breaks: a tag read as if it were the thing's name ("something rug is on the floor here").

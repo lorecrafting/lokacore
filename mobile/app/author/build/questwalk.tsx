@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { refString, type DefinitionRef, type Policy } from '../../../../kernel/ts/play/now.ts';
 import type { Ending } from '../../../../kernel/ts/play/questpath.ts';
-import { lines, told } from '../../../../kernel/ts/play/say.ts';
+import { lines, told, worded } from '../../../../kernel/ts/play/say.ts';
 import { timeLeft } from '../../book/model.ts';
 import { dur } from '../../book/words.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
@@ -30,13 +30,6 @@ const WORDS = {
   here: (part: string) => `${part} · the playtest is here`,
   play: (state: string) => `In the playtest: ${state}.`,
   notStarted: 'not started',
-  states: {
-    active: 'running',
-    objectives_complete: 'the goal is met',
-    resolved: 'ended',
-    failed: 'failed',
-    abandoned: 'given up',
-  } as Record<string, string>,
   where: (who: string, at: string) => `${who} is ${at}.`,
   done: 'once the goal is met',
   late: 'time runs out',
@@ -72,7 +65,7 @@ const UNDER = { ...row, justifyContent: 'center', marginBottom: space.md } as co
 export function playLine(ref: string) {
   const at = ref && played(ref);
   if (!at) return null;
-  const state = at.state ? (WORDS.states[at.state] ?? spaced(at.state)) : WORDS.notStarted;
+  const state = at.state ? worded('quest_state', 'state', at.state, names) : WORDS.notStarted;
   const left = at.left === undefined ? '' : `, ${timeLeft(at.left)}`;
   const offer = at.state ? undefined : pathOf(ref)?.offer;
   const [w, who] = [given!.game.world!(), offer && kindOf(offer) === 'npc' ? offer : undefined];

@@ -42,7 +42,7 @@ export function worded(
   names: Names,
   v: Obj = {},
 ): string {
-  const said = SAID[field]?.[String(value)];
+  const said = (SAID[`${tag}.${field}`] ?? SAID[field])?.[String(value)];
   if (said) return said;
   if (field === 'co_present') return has(v, 'tag') ? 'everything here' : 'everyone here';
   if (typeof value === 'boolean') return value ? 'yes' : 'no';
