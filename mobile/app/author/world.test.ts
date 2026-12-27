@@ -373,7 +373,7 @@ test('a world file’s sheet writes cap 3, fare 5 and opens_when (a Mechanics ro
   await type('populations/p.json', 'cap', '1', '3');
   await type('transports/t.json', 'fare', '0', '5');
   const b = await opened('def:barriers/b.json');
-  await b.press('add barriers/b.json:["+"]');
+  await b.press('add'); // the page's Add to it
   await b.press('mechanic opens_when ');
   assert.deepEqual(sent(), [
     ['cap', 3], // PopulationPlan.cap: an integer, not the words '3'

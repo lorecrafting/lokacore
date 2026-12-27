@@ -19,7 +19,7 @@ function wrote(file: string, kind: string, doc: Obj, ops: Ops, text: Obj = {}) {
           ]),
         ),
     );
-  return { own: to(file), text: to('text.json') };
+  return { own: to(file), text: to('text.json'), cart: to('cartridge.json') };
 }
 
 // Breaks: words typed for a setting whose text key already stands thrown away, or a fresh `~` written over words there.
@@ -45,6 +45,21 @@ test("a definition in an area's file gets what one in its own file gets", () => 
   assert.equal(status['statuses.it.resource'], 'gone');
   const rule = area('reactions', { zone: 'z', on: {} }, ['on'], { event: 'time_passed' });
   assert.equal(rule['reactions.it.zone'], 'gone');
+  const doc = { reactions: { it: { zone: 'z', on: {} } } };
+  const op = { path: ['reactions', 'it', 'on'], value: { event: 'time_passed' } };
+  const { own } = wrote('behaviours/x.json', 'behaviours', doc, [op]);
+  assert.equal(own['reactions.it.zone'], 'gone', "a behaviour's rule too");
+});
+
+// Breaks: a behaviour's rule given how often it runs, or a new one that says it, in a world without the modules that needs:
+// the compiler refuses the world.
+test("a behaviour's rule turns on what it needs, as a rule of its own file does", () => {
+  const rule = { on: { event: 'time_passed' }, steps: [] };
+  const on = (path: string[], value: unknown) =>
+    Object.keys(wrote('behaviours/x.json', 'behaviours', { reactions: { it: rule } }, [{ path, value }]).cart); // prettier-ignore
+  const both = ['requires.capabilities.policy', 'requires.capabilities.fact'];
+  assert.deepEqual(on(['reactions', 'it', 'cooldown'], 60), both);
+  assert.deepEqual(on(['reactions', 'new'], { ...rule, cooldown: 60 }), both);
 });
 
 // Breaks: an answer hidden until the next talk that comes to give something left with both `sitting` and `once`, which

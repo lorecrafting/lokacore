@@ -43,6 +43,8 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
       ? [200, { bytes: JSON.stringify(others[file]), sha256: 'S', kind: file.split(/[./]/)[0] }]
       : [404, null];
 }
+/** A button's name: a value's holds no stop, which stands in its box. */
+const called = (n: any) => n.props.accessibilityLabel ?? words(n);
 /** The settings of `doc`, its sheet's buttons and blocks by key. */
 async function page(doc: Node, more: Node = {}) {
   [cart, others] = [doc, more];
@@ -56,7 +58,7 @@ async function page(doc: Node, more: Node = {}) {
   const has = (path: string[]) =>
     drawn().some((n) => n?.key === `cartridge.json:${JSON.stringify(path)}`);
   const press = async (said: string) => {
-    const at = drawn().find((n) => n?.props?.onPress && words(n) === said);
+    const at = drawn().find((n) => n?.props?.onPress && called(n) === said);
     assert.ok(at, said);
     at.props.onPress();
     await settle();
@@ -100,7 +102,7 @@ test('the row of the rest names what its card has a field for, and nothing a sen
   assert.ok(!none.drawn().some((n) => n?.key === 'row more'));
 });
 const open = (s: { drawn: () => any[] }) =>
-  s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(words); // prettier-ignore
+  s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(called); // prettier-ignore
 
 // Breaks: a pool or an attribute reached on a page of its own only, a count that is not the file's, or a row for a file
 // the world has not, which opens empty; or the card naming its file.

@@ -55,7 +55,7 @@ async function opened(file: string, doc: unknown) {
   const press = async (key: string) => {
     const b = shown().find((x) => x.props?.onPress && String(x.key).startsWith(key));
     assert.ok(b, `no button ${key}`);
-    b.props.onPress();
+    b.props.onPress({ stopPropagation() {} });
     await settle();
   };
   return { shown, press };
@@ -283,7 +283,11 @@ test('a condition picked at the root of a rule turns on the module it needs, in 
   ),
     await settle());
   const s = await opened('barriers/gate.json', { opens_when: { op: 'all', of: [] } });
-  await s.press('fold barriers/gate.json:["opens_when"]');
+  await s.press('Edit what it is');
+  const value = s
+    .shown()
+    .find((x) => x.props?.onPress && /opens_when"\] talk$/.test(String(x.key)));
+  await s.press(String(value.key)); // the condition's box
   await s.press('say '); // Add condition: its picker
   posts.length = 0;
   await s.press('branch light_off');

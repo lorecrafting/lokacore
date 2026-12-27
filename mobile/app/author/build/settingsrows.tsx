@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { CARD_ROW } from './focus.ts';
-import { opened } from './formwrite.ts';
+import { aim, opened, unaim } from './formwrite.ts';
 import { known } from './known.ts';
 import { picker, sentence, value, type Value } from './quiet.tsx';
 import { PROSE } from './sentence.tsx'; // a cycle: read at render time only
@@ -14,13 +14,10 @@ const KEY = 'settings '; // in the sheet's open set, so a reload keeps it
 export const isOpen = (name: string) => opened.has(KEY + name);
 export const shut = () => opened.forEach((k) => k.startsWith(KEY) && opened.delete(k));
 export const openCard = (name: string) => (shut(), void opened.add(KEY + name));
-let left = () => {};
-/** What leaving a card also does (settings.tsx: a field a Checks row points at lets go of it). */
-export const onTurn = (run: () => void) => void (left = run);
-/** The value `text`, a press on which opens card `name`, or shuts it. */
+/** The value `text`, a press on which opens card `name`, or shuts it: a field a Checks row points at lets go of it. */
 export function card(text: string, name = text): Value {
   const open = isOpen(name);
-  const press = () => (left(), open ? shut() : openCard(name), known.redraw());
+  const press = () => (unaim(aim.key), open ? shut() : openCard(name), known.redraw());
   return { text, key: name, open, press };
 }
 type Cards = Record<string, () => ReactNode>;

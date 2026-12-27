@@ -21,15 +21,7 @@ import { foot } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { SETTINGS } from './settingscaptions.ts';
-import {
-  card,
-  isOpen,
-  onTurn,
-  openCard,
-  programmerRow,
-  rowOf,
-  valuesRow,
-} from './settingsrows.tsx';
+import { card, isOpen, openCard, programmerRow, rowOf, valuesRow } from './settingsrows.tsx';
 import { SECTIONS } from './settingssaid.ts';
 import { act, greyed } from './sheet.tsx';
 import { naming } from './world.tsx';
@@ -55,14 +47,13 @@ export const NAMES = PARTS.map(([name]) => name);
 export const show = (name: string) => (unaim(aim.key), turnTo(name));
 /** Opens part `name`'s card, and so all that no sentence says. */
 const turnTo = (name: string) => (openCard(name), void opened.add(restKey(FILE)));
-onTurn(() => unaim(aim.key));
 /** The part the field at `path` is in. */
 export const partOf = (path: string[]) =>
   PARTS.find(([, own, world]) =>
     path[0] === 'world' ? world.includes(path[1]!) : own.includes(path[0]!),
   )?.[0] ?? NAMES[0]!;
 /** The others as the search finds them, by name or by what they set, in the words of their fields (search.tsx). */
-export const SEEKABLE = [
+export const seekable = () => [
   ...PARTS.filter(([name]) => !APART.includes(name)).map(([label, own, world]) => {
     const said = Object.keys(SETTINGS).filter((k) => partOf(k.split('.')) === label);
     return { label, key: [...own, ...world, ...said.map((k) => SETTINGS[k])].join(' ') };

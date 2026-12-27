@@ -108,10 +108,10 @@ async function page(more: object = {}, compiled: object = more) {
   const draw = () => sheets.item!.body('pie');
   for (let i = 0; i < 4; i++) (draw(), await settle());
   const buttons = () => nodes(draw()).filter((n) => /button|link/.test(n.props?.accessibilityRole));
-  // what a part's row reads as: its whole line, though its value alone is pressed
+  // what a part's row reads as: its whole line, though its value alone is pressed; a value's box holds the stop after it
   const called = (n: any): string => {
     const [line, value] = [n.props.accessibilityLabel, words(n)];
-    return line?.endsWith(`: ${value}`) ? line : value;
+    return line && (line.endsWith(`: ${value}`) || value.includes(line)) ? line : value;
   };
   return {
     labels: () => buttons().map(called),

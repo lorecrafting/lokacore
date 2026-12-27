@@ -27,6 +27,7 @@ import {
 } from './story_counts.ts';
 import { areasOf, triggers } from './scene_trigger.ts';
 import { homes } from './home.ts';
+import { mend } from './mend.ts';
 
 type Dev = { canonical: string; sha256: string };
 type Diagnostic = { rel?: string | null }; // null: the compiler's row with no file (a text key's)
@@ -143,16 +144,14 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
   if (!loaded.ok) throw new Error(`the kernel refuses the artifact: ${JSON.stringify(loaded)}`);
   const c = loaded.cartridge as unknown as Obj;
   c.text = { ...(c.text as Obj), ...text };
-  const graph = contentGraph(c);
-  const report = reachReport(c);
+  const [graph, report] = [contentGraph(c), reachReport(c)];
   const { refs, defs } = shortRefs(c, graph.nodes);
   // a condition is substituted away at compile, so its node and reader edges come from the source;
   // a bundle's members have no file of their own, so `refs` gains their `${section}/${key}` keys
   const { nodes, edges } = conditionGraph(source, cartridgeOf(c), refs, bundled(source));
   graph.nodes.push(...nodes);
   graph.edges.push(...links(c), ...edges);
-  const todos = todoByNode(source, refs, defs);
-  const byNode: Record<string, Diagnostic[]> = {};
+  const [todos, byNode] = [todoByNode(source, refs, defs), {} as Record<string, Diagnostic[]>];
   for (const d of diagnostics) add(byNode, nodeOf(d.rel, refs), d);
   const unreached = new Set(Object.values(report.unreachable).flat());
   const [sources, inBundle] = [ownFiles(source, refs), bundledRefs(source, refs)];
@@ -162,7 +161,9 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     graph,
     files: sources,
     bundled: inBundle,
+    behaviours: files(source).filter((f) => /(^|\/)behaviours\/[^/]+\.json$/.test(f)),
     report,
+    mend: mend(c, graph, report), // what Checks says of the reports
     facts: factUsage(c), // F1's table (storyfacts.ts); `range` is the compiler's
     todo: todos,
     diagnostics: byNode,

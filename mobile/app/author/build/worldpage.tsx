@@ -39,7 +39,7 @@ const WORDS = {
 };
 
 /** `said` without the sentences a pattern, or what its pattern still gives, leaves with nothing to say. */
-function sayable(m: Made, said: Piece[][]) {
+export function sayable(m: Made, said: Piece[][]) {
   if (!m.unread) return said;
   const missing = (p: Piece) =>
     typeof p !== 'string' && 'path' in p && valueAt(m.whole, p.path) === undefined;

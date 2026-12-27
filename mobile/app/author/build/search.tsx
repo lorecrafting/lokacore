@@ -14,7 +14,7 @@ import { HAS } from './mechanic.tsx';
 import { note } from './note.tsx';
 import { sheetFor } from './refs.ts';
 import { inRow, row } from './roomedit.tsx';
-import { FILE, SEEKABLE } from './settings.tsx';
+import { FILE, seekable } from './settings.tsx';
 import { act } from './sheet.tsx';
 import { fileSaid, kindOf, thingIn, things, whose } from './things.ts';
 import { lacking, WORDS as TURN } from './worldtab.tsx';
@@ -140,7 +140,7 @@ export function found(listed: (i: Item) => boolean): Item[] {
   const off = (cart ? lacking(cart.doc) : []).map(({ key }): Item => ({
     ...{ kind: 'thing', label: cap(HAS[key]!), key, detail: WORDS.off, id: PART + TURN.on },
   }));
-  const set = SEEKABLE.map(({ label, key }): Item => ({
+  const set = seekable().map(({ label, key }): Item => ({
     ...{ kind: 'thing', label, key, detail: WORDS.pages[`def:${FILE}`], id: PART + label },
   }));
   const ranked = rank(sought(), [

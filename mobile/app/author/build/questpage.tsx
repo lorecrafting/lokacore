@@ -23,6 +23,7 @@ import {
   lateSaid,
   type Value,
 } from './questsaid.ts';
+import { shownWords } from './questshown.tsx';
 import { spaced } from './questwalk.tsx';
 import { kindOf, pathOf, wayRows } from './questways.ts';
 import { known } from './known.ts';
@@ -123,22 +124,26 @@ const endWords =
     const read = blank(now) ? quiet.sentence([WORDS.unwritten], false) : quiet.words(now);
     return { body: open && mine ? box : !over && read, own: mine };
   };
-/** Ending or failure `e`: its words, and what brings it. */
-function ending(
-  q: Quest,
-  { outcome, by, own }: Ending,
-  every: 'resolved' | 'failed',
-  over = false,
-): quiet.Stop {
+/** Ending or failure `e`: the journal's words, what the player reads as it ends, and what brings it. */
+function ending(q: Quest, e: Ending, every: 'resolved' | 'failed', over = false): quiet.Stop {
+  const { outcome, by, own } = e;
   const rows = wayRows(by);
   const name = spaced(outcome);
   const itself =
     every === 'failed' ? lateSaid(q.whole.deadline as Obj, value(q), dur, rate()) : [WORDS.done];
   const say = { pieces: endSaid(ways(rows), own && itself), rows };
+  const after = pathOf(q.ref)?.after ?? [];
+  const read = (open: boolean) => ({
+    body: [
+      endWords(q, outcome, every, over)(open)?.body,
+      shownWords(q, e, `quest_${every}`, after, open),
+    ],
+    own: true,
+  });
   return {
     key: `end ${outcome}`,
     head: name[0]!.toUpperCase() + name.slice(1),
-    children: both(q, `end ${outcome}`, WORDS.end(name), say, endWords(q, outcome, every, over)),
+    children: both(q, `end ${outcome}`, WORDS.end(name), say, read),
   };
 }
 /** How it begins, and its goal. */
