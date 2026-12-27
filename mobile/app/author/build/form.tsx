@@ -45,7 +45,7 @@ import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
 import { note, refusal } from './note.tsx';
-import { numbered } from './numbers.ts';
+import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
 import { asks, conflicts, turn } from './theirs.tsx';
 
@@ -306,14 +306,14 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
   const one = oneLined(at.kind, String(path.at(-1)), shown);
   const said = (t = drafts.get(key)?.trim()) =>
-    number && t && t !== shown ? numbered(node, at.defs, path, t) : undefined;
+    t && t !== shown && !words ? (number ? numbered : worded)(node, at.defs, path, t) : undefined;
   const write = () => {
     const t = drafts.get(key);
     const n = said();
     if (n?.no || conflicts(box, key, shown)) return known.redraw(); // kept, and said below
-    const v = number ? n?.v : t && typedIn(words && t !== shown ? saidWords(t, one) : t);
+    const v = words ? t && typedIn(t !== shown ? saidWords(t, one) : t) : n?.v;
     drafts.delete(key);
-    if (number) known.redraw(); // what it said of the last try goes
+    if (!words) known.redraw(); // what it said of the last try goes
     if (v !== undefined && v !== '' && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
         (ok) => (ok ? (mine(box, shown, String(v)), wrote(id(at, path))) : keep(key, t!)), // not written: leaving the field again writes it
