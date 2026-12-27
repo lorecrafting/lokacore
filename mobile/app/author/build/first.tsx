@@ -1,8 +1,8 @@
-// Some of a file's fields, drawn on its own page as its Fields sheet draws them (generic.tsx): a room's, person's or
+// Some of a file's fields, drawn on its own page as its All settings sheet draws them (generic.tsx): a room's, person's or
 // item's first ones, one of its parts, and one field at any depth (a quest's journal entry).
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
-import { definitionOf } from '../../../../kernel/ts/play/card.ts';
+import { branchOf, definitionOf } from '../../../../kernel/ts/play/card.ts';
 import { shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { block, field, LABEL } from './form.tsx';
 import { id, type At, type Obj, type Step } from './formwrite.ts';
@@ -32,7 +32,7 @@ export function formOf(file: string, spot = ''): Form | null | undefined {
 }
 
 /** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
- * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
+ * All settings sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
  * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`); `open`: the part, drawn unfolded. A text key shows its words, written in text.json. */
@@ -76,7 +76,9 @@ export function deep(
   let value: unknown = doc;
   let need = false;
   for (const k of path) {
-    const s: Shape = shapeOf(node, value, at.defs, [])[0];
+    let s: Shape = shapeOf(node, value, at.defs, [])[0];
+    if (s.as === 'union')
+      [s] = shapeOf(s.branches[branchOf(s.branches, value)], value, at.defs, []);
     if (s.as !== 'object' || !Object.hasOwn(Object(value), k)) return null;
     need = s.required.includes(String(k));
     [node, value] = [s.props[k] ?? s.each, (value as Obj)[k]];

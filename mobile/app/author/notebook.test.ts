@@ -26,6 +26,9 @@ Object.assign(globalThis, {
   location: { reload: () => void reloads++ },
 });
 
+/** A button's name: in a sentence its words hold the stop after them too. */
+const named = (n: any) => n.props.accessibilityLabel ?? words(n);
+
 /** A builder api answering `routes` (GET by path, POST by path); `posts` as sent, `opens` as opened
  * (a child pushed) or jumped to (the top sheet replaced, `swap <id>`). */
 async function opened(routes: Record<string, (sent?: any) => [number, unknown]>) {
@@ -46,7 +49,7 @@ async function opened(routes: Record<string, (sent?: any) => [number, unknown]>)
   await settle();
   const press = async (rows: () => unknown[], label: string, ms = 0) => {
     nodes(rows())
-      .find((n) => n.props?.accessibilityRole === 'button' && words(n) === label)!
+      .find((n) => n.props?.accessibilityRole === 'button' && named(n) === label)!
       .props.onPress();
     await settle(ms);
   };
@@ -84,8 +87,7 @@ test('a put-back of a changed file shows `<name> changed since; not undone.`', a
 // Breaks: a world press posting the current world's key or none, or the Book reloading before
 // /world names the picked world, or keeping the world left's place, or a refused GET never asked again,
 // or the keys cleared before the POST, or a switch polling with no line or swallowing a press, or a
-// sampler among the real worlds or their copies, or the Samples fold open unasked or not toggling
-// on a press (worlds.test.ts: open).
+// sampler among the real worlds, or a card open unasked or not shutting on a press.
 test('switching worlds posts the picked key, then reloads once /world names it', async () => {
   let current = 'farm';
   let gets = 0;
@@ -114,25 +116,19 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   await settle();
   worldRows();
   await settle();
-  const marked = nodes(worldRows()).filter((n) => n.props?.accessibilityState?.selected);
-  assert.deepEqual(marked.map(words), ['Farm']);
   const buttons = () =>
     nodes(worldRows())
       .filter((n) => n.props?.accessibilityRole === 'button')
-      .map(words);
-  const copies = ['New world', 'New copy of Farm', 'New copy of Mill'];
-  assert.deepEqual(buttons(), ['Farm', 'Mill', 'Samples', ...copies]); // the sampler under the fold, closed
-  await s.press(worldRows, 'Samples');
-  assert.deepEqual(buttons(), [
-    'Farm',
-    'Mill',
-    'Samples',
-    'Cellar',
-    ...copies,
-    'New copy of Cellar',
-  ]);
-  await s.press(worldRows, 'Samples');
-  assert.deepEqual(buttons(), ['Farm', 'Mill', 'Samples', ...copies]);
+      .map(named);
+  const start = ['a blank world', 'a copy of this one', 'a copy of another'];
+  const shut = ['Mill', 'a sample', ...start, 'New world'];
+  assert.deepEqual(buttons(), shut); // the world this is, not pressed; the sampler in its card, closed
+  await s.press(worldRows, 'a sample');
+  assert.deepEqual(buttons(), [...shut.slice(0, -1), 'Cellar', 'New world']);
+  await s.press(worldRows, 'a copy of another'); // one card at a time
+  assert.deepEqual(buttons(), [...shut.slice(0, -1), 'Mill', 'Cellar', 'New world']);
+  await s.press(worldRows, 'a copy of another');
+  assert.deepEqual(buttons(), shut);
   // Breaks: a new world asking for a folder's name, or taking one that stands (F38); one with no name sent, or silent.
   await s.press(worldRows, 'New world');
   assert.ok(nodes(worldRows()).map(words).includes('Type the new world’s name first.'));

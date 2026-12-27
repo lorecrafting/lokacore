@@ -39,7 +39,7 @@ const WORDS = {
 };
 
 /** `said` without the sentences a pattern, or what its pattern still gives, leaves with nothing to say. */
-function sayable(m: Made, said: Piece[][]) {
+export function sayable(m: Made, said: Piece[][]) {
   if (!m.unread) return said;
   const missing = (p: Piece) =>
     typeof p !== 'string' && 'path' in p && valueAt(m.whole, p.path) === undefined;
@@ -60,7 +60,17 @@ export function spawnPage(m: Made, drop: ReactNode): ReactNode[] {
     ...rest(m, 'populations', said, { is: is.split(' ') }, drop),
   ];
 }
-export function transportPage(m: Made, drop: ReactNode): ReactNode[] {
+/** What a free transport has no use for, so its page leaves out: how it is paid, unless a mistake there is to mend. */
+const PAID = ['currency', 'recipient', 'recovery_rooms'];
+function fares(m: Made): Made {
+  const out = m.whole.fare === 0 ? PAID.filter((k) => !aimed(m, [k])) : [];
+  const { at, props } = m.f;
+  const hide = [...(at.hide ?? []), ...out.map((k) => id(at, [k]))]; // what the file holds of them
+  const left = Object.fromEntries(Object.entries(props).filter(([k]) => !out.includes(k))); // and Add's
+  return { ...m, f: { ...m.f, at: { ...at, hide }, props: left } };
+}
+export function transportPage(all: Made, drop: ReactNode): ReactNode[] {
+  const m = fares(all);
   const { named } = naming(m);
   const said = sayable(m, transportSaid(m.whole, valued(m), named));
   const also = sayable(m, [boardedSaid(m.whole, valued(m), named)]);

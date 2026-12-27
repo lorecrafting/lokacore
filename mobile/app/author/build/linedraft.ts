@@ -5,7 +5,7 @@
 // up on its neighbour, with that question, and a page's one line's words stay in Checks alone once it has several;
 // find a page's line by its words if authors meet it.
 import { saving } from '../prose_rules.ts';
-import { lines } from './formwrite.ts';
+import { cursor, drafts, lines, type Step } from './formwrite.ts';
 
 /** What Discard took, for Restore: until the line's next edit or a reload. */
 const dropped = new Map<string, string>();
@@ -38,3 +38,12 @@ export const left = (open?: string) =>
       const [over, typed]: string[] = JSON.parse(kept);
       return { id, over, typed, dropped: dropped.has(id) };
     });
+/** What is typed in a field and not saved, refused there or by its write: not the one with the cursor, nor what names a new
+ * entry (`+…`), which its own Add waits for. */
+export const leftFields = () =>
+  [...drafts].flatMap(([key, typed]) => {
+    const [, file = '', at = '[]'] = /^(\S+\.json):(\[.*\])$/s.exec(key) ?? [];
+    const path = JSON.parse(at) as Step[];
+    const its = path.length && !String(path.at(-1)).startsWith('+') && !cursor()?.startsWith(key);
+    return its ? [{ key, file, path, typed }] : [];
+  });

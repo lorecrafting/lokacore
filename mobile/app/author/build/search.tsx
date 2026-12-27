@@ -8,12 +8,16 @@ import { space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { load } from './generic.tsx';
 import { known } from './known.ts';
+import { HAS } from './mechanic.tsx';
 import { note } from './note.tsx';
 import { sheetFor } from './refs.ts';
 import { inRow, row } from './roomedit.tsx';
+import { FILE, seekable } from './settings.tsx';
 import { act } from './sheet.tsx';
 import { fileSaid, kindOf, thingIn, things, whose } from './things.ts';
+import { lacking, WORDS as TURN } from './worldtab.tsx';
 
 const WORDS = {
   find: 'Search names, words and commands',
@@ -25,7 +29,10 @@ const WORDS = {
   failed: (why: string | number) => `The words could not be searched: ${why}`,
   beat: (n: number, title = '') => [`Beat ${n}`, title].filter(Boolean).join(': '),
   detail: 'Beat',
+  off: 'Not turned on · World settings',
 };
+/** Before the part of World settings a found row opens (palette.tsx). */
+export const PART = 'set:';
 let q = '';
 let at = 0; // the row Enter opens
 type Said = { of: string; lines: Line[]; read: number; total: number; failed?: string };
@@ -129,7 +136,21 @@ export function found(listed: (i: Item) => boolean): Item[] {
     detail: WORDS.page,
     id,
   }));
-  const ranked = rank(sought(), [...pages, ...names, ...beats, ...COMMANDS.filter(listed)]);
+  const cart = load(FILE);
+  const off = (cart ? lacking(cart.doc) : []).map(({ key }): Item => ({
+    ...{ kind: 'thing', label: cap(HAS[key]!), key, detail: WORDS.off, id: PART + TURN.on },
+  }));
+  const set = seekable().map(({ label, key }): Item => ({
+    ...{ kind: 'thing', label, key, detail: WORDS.pages[`def:${FILE}`], id: PART + label },
+  }));
+  const ranked = rank(sought(), [
+    ...pages,
+    ...names,
+    ...beats,
+    ...off,
+    ...set,
+    ...COMMANDS.filter(listed),
+  ]);
   const words = said.of === sought() ? told(new Set(all.map((t) => t.name.toLowerCase()))) : [];
   const command = (i: Item) => i.kind === 'command';
   // a fact is called by what it means: found by its name, its words are that name again

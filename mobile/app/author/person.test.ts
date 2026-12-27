@@ -1,5 +1,6 @@
 // A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx): their fields in plain
 // words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
+// size: allow 536, a person's page and its sentences share one mocked world
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
@@ -91,7 +92,7 @@ beforeEach(() => {
   });
   canon = {
     ...{ manifest: {}, lock: {}, npcs: { [HOB]: compiled } }, // no clock, and no wait
-    services: { [at('service', 'mend')]: service('Mending', 3) },
+    services: { [at('service', 'mend')]: service('Mending', 3), [at('service', 'sweep')]: service('Sweeping', 1) }, // prettier-ignore
     populations: { [at('population', 'hobs')]: { home: ref('room', 'loft') } },
     replenish: { [at('replenish', 'shelf')]: { items: [ref('item', 'pie')] } },
   };
@@ -336,12 +337,13 @@ test('a field is named alike wherever it is drawn', () => {
   assert.equal(ownCaption('items', ['shop']), undefined);
 });
 
-// Breaks: a service by its key, without its price, or opening nothing; someone a spawn brings given a schedule to add, or
+// Breaks: a service by its key, without its price, at `1 pennies`, or opening nothing; someone a spawn brings given a schedule to add, or
 // no attitude, or no way to that spawn.
 test('a service and a spawn each lead to their own', async () => {
-  compiled.services = [ref('service', 'mend')];
-  source.services = ['mend'];
+  compiled.services = [ref('service', 'mend'), ref('service', 'sweep')];
+  source.services = ['mend', 'sweep'];
   await page('Services');
+  assert.ok(labels().includes('Sweeping: the price is 1, in pennies'), labels().join());
   await press('Mending, for 3 pennies');
   source = { ...NAMED, spawn_template: true };
   compiled.spawn_template = true;
@@ -353,6 +355,19 @@ test('a service and a spawn each lead to their own', async () => {
   assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
   await page();
   assert.ok(labels().includes('Attitude') && !labels().includes('Schedule'), labels().join());
+});
+
+// Breaks: a person's behaviours not said, or no way from one to its rules.
+test('a person says their behaviours, each a way to its page', async () => {
+  source = { ...source, behaviours: ['walks_out', { behaviour: 'greets', with: { line: 'hi' } }] };
+  await page();
+  known.story!.behaviours = ['behaviours/walks_out.json', 'areas/a/behaviours/greets.json', 'areas/b/behaviours/greets.json']; // prettier-ignore
+  assert.match(words(drawn()), /They have the behaviours walks out and greets\./);
+  const link = (name: string) =>
+    nodes(drawn()).find((n) => n.props?.accessibilityRole === 'link' && words(n) === name);
+  assert.ok(!link('greets'), 'two areas each have one: which it is, no one can say');
+  link('walks out').props.onPress({ stopPropagation() {} });
+  assert.deepEqual(opens, ['def:behaviours/walks_out.json']);
 });
 
 const NONE = { conversations: 0, services: 0, spawned: false };
@@ -372,6 +387,26 @@ test('a value within a list opens the list', async () => {
   assert.ok(
     inputs().some((n) => n.props.defaultValue === 'Hob, asleep'),
     words(drawn()),
+  );
+});
+
+// Breaks: another name told without when they go by it, which only a press on it then says.
+test('another name says when they go by it, and each value opens its own box', async () => {
+  const when = { op: 'has_item', item: 'pie' };
+  const d = {
+    name_variants: [
+      { when, description: 'x.asleep' },
+      { when, description: 'x.awake' },
+    ],
+  };
+  const said = personSaid(d, namer, NONE).flatMap((s) => s.said);
+  assert.match(
+    told(d),
+    /If [^“]*pie[^“]*, they are called “x\.asleep”\. If .*, they are called “x\.awake”\./,
+  );
+  assert.deepEqual(
+    said.flatMap((p) => (typeof p === 'string' || 'go' in p ? [] : [p.path.join('.')])),
+    ['name_variants.0.when', 'name_variants.0', 'name_variants.1.when', 'name_variants.1'],
   );
 });
 

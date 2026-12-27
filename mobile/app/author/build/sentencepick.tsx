@@ -34,7 +34,7 @@ import {
 } from './formwrite.ts';
 import { night } from './factrow.ts';
 import { about, factValue, named, stays, withFact } from './factvalue.tsx';
-import { pool } from './itemsaid.ts';
+import { pool, stat } from './itemsaid.ts';
 import { nameOf, oneName } from './refs.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
@@ -76,8 +76,8 @@ export const WORDS = {
 /** A definition's written name, with its key when another has the same; undefined for one with none. */
 export function names(kind: string, key: string) {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
-  if (kind === 'resource')
-    return pool((ref ? nameOf(ref, known.story, known.rooms) : key).replaceAll('_', ' '));
+  const short = { resource: pool, attribute: stat }[kind];
+  if (short) return short((ref ? nameOf(ref, known.story, known.rooms) : key).replaceAll('_', ' '));
   return ref && nameOf(ref, known.story, known.rooms) !== key
     ? oneName(ref, known.files, known.story, known.rooms)
     : undefined;

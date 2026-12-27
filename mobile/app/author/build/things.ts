@@ -7,7 +7,7 @@ import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
 import { given, learnedBy, said } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
-import { pool } from './itemsaid.ts';
+import { pool, stat } from './itemsaid.ts';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { fileName, nameOf, PLACED, placeOf, refOf, sheetFor, stem } from './refs.ts';
@@ -38,9 +38,13 @@ const named = (ref: string) => {
   const name = nameOf(ref, known.story, known.rooms);
   return name === keyOf(ref) ? name.replaceAll('_', ' ') : name;
 };
-/** The first clause of what fact `ref` means: what it is called. */
-const meant = (ref: string) => {
-  const words = known.story?.facts?.find((f) => f.ref === ref)?.meaning;
+/** The first clause of what a fact means: what it is called. `fact`: its ref, or its key. The Facts page leaves out
+ * those the engine writes (a service's own), so the build is read for them. */
+export const meant = (fact: string) => {
+  const built = (given?.canon?.() as { facts?: Record<string, { meaning?: string }> })?.facts ?? {};
+  const words =
+    known.story?.facts?.find((f) => f.ref === fact || f.key === fact)?.meaning ??
+    Object.entries(built).find(([ref]) => ref === fact || keyOf(ref) === fact)?.[1].meaning;
   return words && !unwritten(words) ? words.split(/ \(|[;.]/)[0]!.trim() : undefined; // else its key as words
 };
 /** Conversation `ref` by who it is with; one of several with them, by its first words too (before it has any,
@@ -105,6 +109,7 @@ const called = (ref: string, node: string) =>
   (['population', 'replenish'].includes(node) && brings(ref)) ||
   (node === 'scene' && whenPlays(ref)) ||
   (node === 'resource' && pool(named(ref))) ||
+  (node === 'attribute' && stat(named(ref))) ||
   (node === 'fact' && meant(ref)) ||
   (node === 'dialogue' && talk(ref, placed)) ||
   named(ref);
@@ -123,9 +128,7 @@ function noNode(): Thing[] {
       name: areaName(key),
     },
   }));
-  // no node holds a behaviour: the ones whose rules a thing runs are known by the file those are written in
-  const from = Object.values(known.story?.homes ?? {}).flatMap((h) => h.from ?? []);
-  const behaviours = [...new Set(from.filter((f) => f.includes('behaviours/')))].map((file) => ({
+  const behaviours = (known.story?.behaviours ?? []).map((file) => ({
     ...{
       ref: file,
       key: stem(file),

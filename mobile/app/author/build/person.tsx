@@ -37,7 +37,11 @@ const WORDS = {
   spawned: 'They come by a spawn, so they have no schedule.',
   spawns: (room: string) => `Spawns in ${room}`,
   service: (name: string, price: number, coin: string) =>
-    price ? `${name}, for ${price} ${coin}` : `${name}, for goods`,
+    price === 1
+      ? `${name}: the price is 1, in ${coin}` // the money is named for many of it
+      : price
+        ? `${name}, for ${price} ${coin}`
+        : `${name}, for goods`,
 };
 type Opens = (part: string) => void;
 const DIM = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md };
@@ -173,7 +177,7 @@ export function spawns(ref: string) {
 
 const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
 /** Shop for person `key` (audit F8.1): their own page at its Shop part, made first when they have none (mapedit.ts `shop`:
- * the coin and ware they lack too, one Undo). One that extends another opens its Fields at Add…, as the shop may be its
+ * the coin and ware they lack too, one Undo). One that extends another opens its All settings at Add…, as the shop may be its
  * parent's; so does one in an area bundle, whose fields sit under its key. */
 export function shop(key: string) {
   const file = fileAt('npc', key);

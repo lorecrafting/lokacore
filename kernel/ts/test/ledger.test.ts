@@ -78,6 +78,7 @@ const fixture = {
   }),
   items: defs('item', {
     apple: { edible: { resource: R('resource', 'mv'), amount: 5 } },
+    brew: { edible: { status: R('status', 'drunk') } },
   }),
   populations: defs('population', {
     hounds: {
@@ -109,7 +110,8 @@ const fixture = {
 
 // Breaks: supply without the player start; a role key as the NPC; the lesson as a faucet; the
 // stock read by the currency key; unclassified listing classified paths or nothing; the bundle
-// item dropped; the seam counting `careful` as its items; rows left in artifact order (no item key).
+// item dropped; the seam counting `careful` as its items; rows left in artifact order (no item key); a food that
+// gives a status alone read as one that restores something (it threw).
 test('ledger lists the currencies, money and item sites, populations and seams', () => {
   const pennies = S('resource', 'pennies');
   assert.deepEqual(ledger(fixture), {
@@ -210,6 +212,7 @@ test('ledger lists the currencies, money and item sites, populations and seams',
       ],
       sinks: [
         { site: 'edible', ref: S('item', 'apple'), resource: S('resource', 'mv'), amount: 5 },
+        { site: 'edible', ref: S('item', 'brew') },
         {
           site: 'hand_over',
           ref: S('dialogue', 'debt'),

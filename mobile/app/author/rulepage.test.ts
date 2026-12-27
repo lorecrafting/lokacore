@@ -11,6 +11,7 @@ const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
+const { sentence } = await import('./build/quiet.tsx');
 const { aim, opened: folds } = await import('./build/formwrite.ts');
 const { actionSaid, eachSaid, lastsSaid, skillSaid, statusSaid } =
   await import('./build/abilitysaid.ts');
@@ -149,7 +150,7 @@ test('a rule that follows a pattern says the pattern’s, with no pencil at it',
   assert.ok(p.says().includes('It follows the pattern shows.'));
   assert.deepEqual(p.pencils(), ['Edit how often']);
   await p.press('Everything else');
-  assert.ok(p.button('What the pattern asks for'));
+  assert.ok(p.button('What the pattern asks for: n'), p.says().join(' | '));
   assert.ok(!p.all().some((x) => x.key === `${p.file}:["when"]`), 'its lines are above');
 });
 
@@ -325,7 +326,7 @@ test('each sentence says its own part', () => {
   assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every minute (game).'); // prettier-ignore
 });
 
-// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Fields or Mechanics
+// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Settings or Mechanics
 test("an action's Add… offers no field of the other action definition", async () => {
   for (const [doc, other] of [
     [{ outcomes: { success: {} } }, 'command'],
@@ -437,4 +438,63 @@ test('a length of time is typed and shown in words, with what it is in real time
   assert.ok(wait.all().some((x) => x.props?.onChangeText && x.props.defaultValue === '5 minutes'));
   const none = await open({ requires: CART.requires });
   assert.ok(!none.says().some((w) => /real time/.test(w)));
+});
+
+// Breaks: a whole When, Only if, Then or one line of them that each holder gives read as `Always.`, `undefined` or nothing, or a
+// press there that writes over it unasked.
+test('a part of a rule that each holder gives is said by its name, and no press writes over it', async () => {
+  const given = (param: string) => ({ param });
+  const rule = (r: object) =>
+    page('behaviours', { params: ['ev', 'cond', 'do'], reactions: { r } });
+  const p = await rule({ on: given('ev'), when: given('cond'), steps: given('do') });
+  const all = p.says().join(' | ');
+  for (const w of ['The given ev.', 'The given cond.', 'The given do.'])
+    assert.ok(p.says().includes(w), `${w}: ${all}`);
+  assert.doesNotMatch(all, /Always|undefined|…/i);
+  posts.length = 0;
+  const names = (p: Awaited<ReturnType<typeof page>>) => p.all().filter((x) => x.props?.accessibilityRole === 'button').map((x) => x.props.accessibilityLabel ?? words(x)); // prettier-ignore
+  /** What pencil `at`, then the words it opens on, offer that was not there. */
+  const offered = async (at: string, given: string, on = p) => {
+    const before = names(on);
+    await on.press(at);
+    if (on.button(given)) await on.press(given);
+    return names(on).filter((x) => !before.includes(x) && x !== given);
+  };
+  assert.deepEqual(await offered('Edit when it happens', 'the given ev'), []);
+  assert.deepEqual(await offered('Edit what it does', 'the given do'), []);
+  assert.deepEqual(await offered('Edit only if', 'the given cond'), [
+    'Not',
+    'Remove',
+    'and…',
+    'or…',
+  ]);
+  assert.deepEqual(posts, []);
+
+  // Also breaks: a list a holder gives read as no condition, or offered another verb, which writes over it; what is
+  // written over a part a holder gives held for ever, as the schema of a rule knows no such part.
+  for (const [when, said] of [
+    [{ op: 'all', items: given('cond') }, 'all of the given cond'],
+    [given('cond'), 'the given cond'],
+  ] as const) {
+    const it = await rule({ on: { event: 'clock_hour' }, when, steps: [{ op: 'narrate', text: 'bolt' }] }); // prettier-ignore
+    assert.deepEqual(await offered('Edit only if', said, it), ['Not', 'Remove', 'and…', 'or…']);
+    await it.press('Not');
+    assert.deepEqual(posts.splice(0).map((o: any) => o.value), [{ op: 'not', item: when }]); // prettier-ignore
+  }
+
+  const one = await rule({
+    on: { event: 'clock_hour' },
+    when: { op: 'any', items: [{ op: 'has_item', item: 'key' }, given('cond')] },
+    steps: [{ op: 'narrate', text: 'bolt' }, given('do')],
+  });
+  const said = one.says();
+  for (const w of ['or the given cond.', 'The given do.']) assert.ok(said.includes(w), `${w}: ${said.join(' | ')}`); // prettier-ignore
+});
+
+// Breaks: the stop after a value that takes the whole line on a phone left alone at the far right, outside the value's box.
+test('a stop after a value that is being changed stands in its box', () => {
+  const value = { text: 'a long fact', key: 'v', open: false, press: none };
+  const box = nodes(sentence(['It needs “', value, '”.'], true)).find((x) => x.props?.onPress);
+  assert.equal(words(box), '“a long fact”.');
+  assert.equal(box.props.accessibilityLabel, 'a long fact');
 });

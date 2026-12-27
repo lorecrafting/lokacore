@@ -435,7 +435,12 @@ test('what its parent wrote is read here, not changed or offered again', async (
   let draw = await page('adds');
   const adds = () => labels(draw()).filter((l) => /Journal|Offer|Time limit|Hint|Other/.test(l));
   const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is)/.test(l));
-  assert.deepEqual([adds(), pencils()], [[], []]);
+  const ends = ['given', 'kept', 'sold', 'late'].map((e) => `Edit “${e}”`);
+  assert.deepEqual([adds(), pencils()], [[], ends]);
+  await press(draw(), 'Edit “late”');
+  assert.ok(!labels(draw()).includes('Write words for this one only'), 'a rule’s words alone');
+  assert.ok(!nodes(draw()).some((n) => /Mine|Look/.test(n.props?.defaultValue ?? '')));
+  await press(draw(), 'Edit “late”');
   assert.ok(!labels(draw()).includes('Edit how it begins'), 'nothing in it is its own');
   for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old ring\./])
     assert.match(words(draw()), its); // prettier-ignore
@@ -506,7 +511,7 @@ test('a quest not in the game yet shows its fields', async () => {
   known.made = { ring: FILE };
   const draw = await page();
   assert.match(words(draw()), /Not in the game yet: see Checks/);
-  assert.ok(labels(draw()).includes('Fields'));
+  assert.ok(labels(draw()).includes('All settings'));
   assert.match(
     words(draw()),
     /What ends it shows once the game has it\..*Late.*Time runs out 2h of game time after/,
@@ -579,7 +584,7 @@ test('it reads as the player lives it', async () => {
   assert.deepEqual(found, found.toSorted((a, b) => a - b), said); // prettier-ignore
   assert.doesNotMatch(
     said,
-    /Fields|New ending|Once it is given up/,
+    /All settings|New ending|Once it is given up/,
     'its rare parts wait at its foot',
   );
 });

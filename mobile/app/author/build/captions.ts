@@ -1,6 +1,6 @@
 // size: allow 310, one table of captions per kind and the one lookup over them
 // The captions of a quest's, a person's, an item's and a spawn's fields, in plain words (docs/design/builder-words.md), and every
-// other kind's by its own file: their pages, their Fields sheets and every Add name a field alike.
+// other kind's by its own file: their pages, their All settings sheets and every Add name a field alike.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';

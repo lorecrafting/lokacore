@@ -33,7 +33,7 @@ const { BUILD, closed, laid, opened, restored, swapped, uncovered } =
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
-  all.find((n) => n.type === 'Pressable' && label(n) === name).props.onPress();
+  all.find((n) => n.type === 'Pressable' && words(n) === name).props.onPress();
 
 // Breaks: a route sending no /open or two (a relay kept beside the Book's own post, or the
 // Book line's own press also firing), Alt-click outside the Book or on touch, a refusal unsaid
@@ -45,19 +45,20 @@ test('the foot and Alt-click each send one /open; a refusal shows until the next
   (globalThis as any)[state] = () => [note, (n: string) => (note = n)];
   try {
     const foot = () => nodes(Foot({ file: 'rooms/hall.yaml' }));
-    const path = foot().find((n) => n.type === 'Text' && n.props.children === 'rooms/hall.yaml');
+    const said = 'For a programmer: rooms/hall.yaml';
+    const path = foot().find((n) => n.type === 'Text' && words(n) === said);
     assert.equal(path.props.style.fontFamily, type.small.fontFamily, 'the body face, not caps');
-    press(foot(), 'rooms/hall.yaml');
+    press(foot(), said);
     await settle();
     assert.deepEqual(sent.splice(0), [['/__author/open', { file: 'rooms/hall.yaml' }]]);
     assert.equal(note, '');
     answer = [409, 'no editor set'];
-    press(foot(), 'rooms/hall.yaml');
+    press(foot(), said);
     await settle();
-    const said = () => foot().find((n) => n.props?.['aria-live']).props.children;
-    assert.equal(said(), 'Not opened: no editor set');
-    press(foot(), 'rooms/hall.yaml');
-    assert.equal(said(), '', 'the next press clears the refusal');
+    const why = () => foot().find((n) => n.props?.['aria-live']).props.children;
+    assert.equal(why(), 'Not opened: no editor set');
+    press(foot(), said);
+    assert.equal(why(), '', 'the next press clears the refusal');
   } finally {
     (globalThis as any)[state] = was;
   }

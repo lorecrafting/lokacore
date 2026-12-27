@@ -4,9 +4,10 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { pickKind, plain } from '../../../../kernel/ts/play/card.ts';
-import { lines, say } from '../../../../kernel/ts/play/say.ts';
+import { asked, lines, say } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
 import { nameOf, ownCaption } from './captions.ts';
+import { each } from './abilitysaid.ts';
 import { deep, formOf, type Form } from './first.tsx';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
@@ -26,6 +27,7 @@ import { short } from './held.ts';
 import { names } from './sentencepick.tsx';
 import { keyOf, sentence } from './saidline.tsx';
 import { WORDS as SAID } from './sentence.tsx';
+import { meant } from './things.ts'; // a cycle: read at render time only
 import { openTray } from './tray.ts';
 import { wholeOf } from './whole.ts';
 
@@ -38,6 +40,7 @@ export type Made = {
   ref?: string;
   unread: boolean; // the game holds none yet, nor what its parent gives it
   names?: ReturnType<typeof leading>; // `naming`'s
+  under?: Step[]; // where in its file `f` and `whole` are: a behaviour's rule (behaviourpage.tsx)
 };
 /** `file`, compiled in `section` as `ref`; undefined while it is read, null for one whose fields are not its own. */
 export function madeOf(file: string, section: string, ref?: string): Made | null | undefined {
@@ -54,11 +57,8 @@ export function madeOf(file: string, section: string, ref?: string): Made | null
   };
 }
 const GIVEN = 'the given ';
-/** Pattern `d`, what it asks for said where it goes. */
-const filled = (d: Obj): Obj =>
-  JSON.parse(JSON.stringify(d), (_, x) =>
-    typeof x?.param === 'string' ? GIVEN + x.param.replaceAll('_', ' ') : x,
-  );
+/** Pattern or behaviour `d`, what it asks for said where it goes; a behaviour's `holder` is whoever has it (cartridge.md). */
+export const filled = (d: Obj): Obj => JSON.parse(JSON.stringify(d), (_, x) => asked(x) ?? x);
 /** Words `v` as the player reads them; what a pattern asks for, as `filled` says it. */
 export const told: typeof read = (at, v) =>
   typeof v === 'string' && v.startsWith(GIVEN) ? v : read(at, v);
@@ -72,8 +72,8 @@ export const valueAt = (o: unknown, path: Step[]) =>
   path.reduce<unknown>((v, k) => Object(v)[k], o);
 const has = (o: Obj, k: string) => Object.hasOwn(o, k);
 /** Whether a Checks refusal points at `path` of its file, or under it. */
-export const aimed = ({ f }: Made, path: Step[]) =>
-  aim.due && aim.key.startsWith(id(f.at, path).slice(0, -1));
+export const aimed = ({ f, under = [] }: Made, path: Step[]) =>
+  aim.due && aim.key.startsWith(id(f.at, [...under, ...path]).slice(0, -1));
 
 /** Field `k` as it reads, `read`; its pencil pressed, or while it `must` be written, its own fields, under it where it
  * `stays`. What its parent gives is read only. */
@@ -86,15 +86,16 @@ export function part(
   stays = false,
 ) {
   const { f, file, whole } = m;
-  const key = keyOf(file, [k]);
+  const path = [...(m.under ?? []), k];
+  const key = keyOf(file, path);
   const own = has(f.doc, k) || whole[k] === undefined;
   if (own && (must || aimed(m, [k]))) opened.add(key);
   const open = own && opened.has(key);
   const turn = own ? () => openTray(open ? undefined : key) : undefined;
-  const box = id(f.at, [k]);
+  const box = id(f.at, path);
   const fields = () => (
     <View key={box} {...aiming(box, INSET)}>
-      {field(f.at, [k], f.props[k], f.doc[k])}
+      {field(f.at, path, f.props[k], f.doc[k])}
     </View>
   );
   return quiet.line(label, open, turn, [(!open || stays) && read, open && quiet.picker(fields())]);
@@ -109,7 +110,7 @@ function piece(v: Obj, p: ReturnType<typeof say>[number], i: number): string | q
 }
 const capital = (t: string) => t.slice(0, 1).toUpperCase() + t.slice(1);
 /** `said` as one sentence of Build's. */
-const plainly = (said: (string | quiet.Value)[], end = '.') => {
+export const plainly = (said: (string | quiet.Value)[], end = '.') => {
   const [first, ...rest] = said;
   return quiet.sentence([typeof first === 'string' ? capital(first) : (first ?? ''), ...rest, end], false); // prettier-ignore
 };
@@ -154,14 +155,14 @@ const stepSaid = (s: Obj) => [
 ];
 /** Steps `v` in the order they run: words the player reads as they read them, any other in a sentence. */
 export const runs = (m: Made, v: unknown): ReactNode =>
-  (Array.isArray(v) ? (v as Obj[]) : []).map((s, i) => (
+  each(v).map((s, i) => (
     <View key={i} style={{ marginTop: i ? space.sm : 0 }} /* mutate-skip: layout */>
       {s.op === 'narrate' ? quiet.words(told(m.f.at, s.text) ?? '…') : plainly(stepSaid(s))}
     </View>
   ));
 /** Steps `v` within a sentence. */
 export const inShort = (v: unknown) =>
-  (Array.isArray(v) ? (v as Obj[]) : [])
+  each(v)
     .map((s) =>
       stepSaid(s)
         .map((p) => (typeof p === 'string' ? p : p.text))
@@ -170,9 +171,8 @@ export const inShort = (v: unknown) =>
     .join(', then ');
 /** Whether steps `v` have words still to be written, or there are none. */
 export const unsaid = (m: Made, v: unknown) =>
-  !Array.isArray(v) ||
-  !v.length ||
-  (v as Obj[]).some((s) => s.op === 'narrate' && [undefined, '~'].includes(told(m.f.at, s.text)));
+  !each(v).length ||
+  each(v).some((s) => s.op === 'narrate' && [undefined, '~'].includes(told(m.f.at, s.text)));
 
 /** What a sentence calls a definition, a text or a condition, and the page it leads to; one for all of `m`, so that each
  * name said leads on, whichever part of the page said it. */
@@ -182,7 +182,7 @@ export const naming = (m: Made) =>
       ? (told(m.f.at, v) ?? '…')
       : kind === 'condition'
         ? inWords(v)
-        : nameOf(kind, v),
+        : (kind === 'fact' && meant(String(v))) || nameOf(kind, v),
   ));
 export type Value = (text: string, ...path: Step[]) => Piece;
 /** A value the file itself writes is a press; its parent's is read. */
@@ -241,6 +241,10 @@ export type Lines = { places: Record<string, string>; said: Step[][] };
 /** The paths of the values in `pieces`. */
 export const pathsOf = (pieces: Piece[][]) =>
   pieces.flat().flatMap((p) => (typeof p !== 'string' && 'path' in p ? [p.path] : []));
+const fold = (k: string, body: () => ReactNode) => ({ open: opened.has(k), turn: () => toggle(k), body }); // prettier-ignore
+/** The fields of `f`, each a row. */
+const restOf = ({ at, props, need, doc }: Made['f']) =>
+  field({ ...at, rows: true }, [], { type: 'object', properties: props, required: need.filter((k) => k in props) }, doc); // prettier-ignore
 /** The end of the page: what it may also have, and the rest. `drop`: its file and Delete; `first`: what comes before the Add. */
 export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?: ReactNode) {
   const { f, file } = m;
@@ -264,9 +268,6 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
     .filter((k) => !here(k) && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
     .sort((a, b) => shut(a) - shut(b))
     .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)));
-  const fold = (k: string, body: () => ReactNode) => ({
-    ...{ open: opened.has(k), turn: () => toggle(k), body },
-  });
   const add = chips.length ? fold(adds, () => <View style={CHIPS}>{chips}</View>) : undefined;
   const hide = [
     ...Object.keys({ ...f.props, ...places })
@@ -275,11 +276,7 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
     ...said.filter((p) => p.length > 1 || !owed(String(p[0]))),
   ];
   const at = { ...f.at, hide: [...(f.at.hide ?? []), ...hide.map((p) => id(f.at, p))] };
-  const need = f.need.filter((k) => k in kept);
-  const more = () => [
-    field(at, [], { type: 'object', properties: kept, required: need }, f.doc),
-    drop,
-  ];
+  const more = () => [restOf({ ...f, at, props: kept }), drop];
   return quiet.foot(add, fold(rest, more), first);
 }
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout

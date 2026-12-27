@@ -68,13 +68,13 @@ export const words = (said: ReactNode) => (
 );
 /** A word in a sentence that is pressed: a thing's name, dotted, which opens it; or a value, ruled, which opens its picker. */
 const pressed = (
-  text: string,
+  text: ReactNode,
   key: string,
   run: () => void,
   style: object,
   expanded?: boolean,
   role: 'button' | 'link' = 'button', // a button is drawn as a box, which no line breaks within
-  label = text,
+  label = text as string,
 ) => (
   <Text
     key={key}
@@ -95,8 +95,8 @@ const pressed = (
 const led = (text: string, key: string, run: () => void, style: object, turns?: Value['turns']) =>
   pressed(text, key, run, style, turns?.open, 'link', turns?.label);
 /** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
-export const value = (text: string, key: string, run: () => void, open: boolean) =>
-  pressed(text, key, run, open ? OPEN : RULED, open);
+export const value = (text: string, key: string, run: () => void, open?: boolean, label = text) =>
+  pressed(text, key, run, open ? OPEN : RULED, open, 'button', label);
 export const name = (text: string, run: () => void, key = text) =>
   led(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
 /** What the player may say or do, as a press: it plays what follows. */
@@ -134,9 +134,9 @@ export const sentence = (pieces: (string | Value)[], editing: boolean) => (
       const start = typeof before === 'string' && START.exec(before)?.[0];
       const stop = typeof after === 'string' && STOP.exec(after)?.[0];
       const value = editing
-        ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
+        ? pressed([start, <Text key="v" style={p.open ? OPEN : RULED}>{p.text}</Text>, stop], `${i} ${p.key}`, p.press, BOX, p.open, 'button', p.text) // prettier-ignore
         : led(p.text, `${i} ${p.key}`, p.leads!, LED, p.turns);
-      if (!start && !stop) return value;
+      if (editing || (!start && !stop)) return value; // a value being edited is a box: they stand in it
       return (
         <Text key={i} style={JOINED}>
           {start}
@@ -228,10 +228,10 @@ const DIM = { ...type.body, color: ink('dim') } as const;
 // a touch target tall, its words where a line's stand
 const AIR = (size.touch - type.body.lineHeight) / 2;
 const TALL = { ...DIM, paddingVertical: AIR, marginVertical: -AIR } as const;
+const BOX = { position: 'relative', zIndex: 2 } as object; // over the pencil's touch box, which reaches past the start of its line
 const RULED = {
+  ...BOX,
   whiteSpace: 'normal', // within JOINED
-  position: 'relative', // over the pencil's touch box, which reaches past the start of its line
-  zIndex: 2,
   color: ink('fg'),
   textDecorationLine: type.named.textDecorationLine,
   textDecorationColor: ink('action'),

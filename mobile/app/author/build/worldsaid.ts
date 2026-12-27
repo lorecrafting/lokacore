@@ -77,9 +77,11 @@ export function transportSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const costs = d.fare !== 0; // a free one asks for no coin, whoever it names
   return [
     ['The player boards it at the ', v(named('detail', { room: d.room, key: d.detail }), 'detail'), ' in ', v(named('room', d.room), 'room'), ' and goes to ', v(named('room', d.destination), 'destination'), '.'], // prettier-ignore
-    costs
-      ? ['It costs ', v(n(d.fare), 'fare'), ' ', v(pool(named('resource', d.currency)), 'currency'), ', paid to ', v(named('npc', d.recipient), 'recipient'), '.'] // prettier-ignore
-      : ['It is ', v('free', 'fare'), '.'],
+    d.fare === 1 // money is named for many of it (pennies), which one is not
+      ? ['The fare is ', v('1', 'fare'), ', in ', v(pool(named('resource', d.currency)), 'currency'), ', paid to ', v(named('npc', d.recipient), 'recipient'), '.'] // prettier-ignore
+      : costs
+        ? ['It costs ', v(n(d.fare), 'fare'), ' ', v(pool(named('resource', d.currency)), 'currency'), ', paid to ', v(named('npc', d.recipient), 'recipient'), '.'] // prettier-ignore
+        : ['It is ', v('free', 'fare'), '.'],
     ...(costs && rooms.length
       ? [['It is free while a corpse of theirs with something in it lies in ', v(list(rooms, 'or'), 'recovery_rooms'), '.']] // prettier-ignore
       : []),

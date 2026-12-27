@@ -58,10 +58,10 @@ const ask = (file: string) =>
 export const referredBy = (file: string) =>
   listOf(file)?.map(referrer) ?? [act(WORDS.referredBy, () => ask(file), false, 'referred by')];
 /** What is made from the pattern in `file`, by its section and key, and its file; asked as its page is drawn; undefined until told. */
-export function madeFrom(file: string) {
+export function madeFrom(file: string, as = 'extends') {
   const all = listOf(file);
   if (!all && !asked.has(file)) (asked.add(file), ask(file));
   return all?.flatMap(({ kind, by, at }) =>
-    kind === 'extends' && at ? [{ by, file: at.slice(0, at.lastIndexOf(':')) }] : [],
+    kind === as && at ? [{ by, file: at.slice(0, at.lastIndexOf(':')) }] : [],
   );
 }

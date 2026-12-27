@@ -10,7 +10,8 @@ import { aimAt } from './formwrite.ts';
 import { chosen } from './map.tsx';
 import { held, known } from './known.ts';
 import { addTo } from './roomedit.tsx';
-import { focusSearch, inSearch, seek, sought } from './search.tsx';
+import { focusSearch, inSearch, PART, seek, sought } from './search.tsx';
+import { FILE, show } from './settings.tsx';
 import { parts } from './sheet.tsx';
 import { openFromStrip } from './source.ts';
 import { goTo } from './story.tsx';
@@ -53,6 +54,7 @@ export const RUN: Record<string, () => unknown> = {
 export function pick(i: Item) {
   if (i.kind === 'command') return RUN[i.id]?.();
   if (i.kind === 'beat') return known.open('story');
+  if (i.id.startsWith(PART)) return (show(i.id.slice(PART.length)), visit(`def:${FILE}`));
   if (i.kind === 'words' && i.key) aimAt('text.json', [i.key]); // no thing's: its line among the texts
   return visit(i.id, i.ref);
 }

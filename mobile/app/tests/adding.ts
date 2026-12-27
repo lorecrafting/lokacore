@@ -17,7 +17,8 @@ export type Tried = {
   nothing: string[]; // pressed and answered, and still nothing written
   later: string[]; // greyed, with why
 };
-const FOLD = /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Exits|Edit .*)$/;
+const FOLD =
+  /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Turn one on|Exits|Edit .*)$/;
 const ADD = /^(＋|Add |New |No exit north|\W*Turn on)/;
 // New world writes nothing in this world, but opens another: the one `blank` starts from
 const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy|New world$)/;
@@ -29,6 +30,8 @@ const TYPED: [RegExp, string][] = [
 const typed = (field: string) => TYPED.find(([is]) => is.test(field))?.[1] ?? '1';
 const pressed = async (at?: string) => buttons(await draw(at));
 const isField = (n: any) => !!n?.props?.onChangeText;
+/** One that stands open: a press would shut it, and its name may change with the value it says. */
+const shuts = (n: any) => !!n.props.accessibilityState?.expanded;
 
 /** Opens the folds `path` names, and `want` in the last; a fold still open is not shut. */
 async function unfold(at: string, path: string[], want?: string) {
@@ -71,7 +74,7 @@ async function options(s: State, grey: (name: string) => void): Promise<Option[]
       const name = label(n);
       if (before.has(name)) continue;
       if (FOLD.test(name)) folds.push([...path, name]);
-      else if ((/Add/.test(last ?? '') || ADD.test(name)) && !NOT.test(name))
+      else if ((/Add|Turn one on/.test(last ?? '') || ADD.test(name)) && !NOT.test(name))
         if (!found.some((o) => o.name === name)) found.push({ name, path });
     }
   }
@@ -105,7 +108,9 @@ async function choose(at: string, name: string) {
       continue;
     }
     if (page.at !== at || wrote() || refused() || holding.length) return;
-    const fresh = buttons(now).filter((n) => !before.has(label(n)) && !NOT.test(label(n)));
+    const fresh = buttons(now).filter(
+      (n) => !before.has(label(n)) && !NOT.test(label(n)) && !shuts(n),
+    );
     next = fresh.find((n) => /^New /.test(label(n))) ?? fresh[0];
     const field = now.find((n) => isField(n) && !fields.has(label(n)));
     if (!next && field) return type(field, typed(label(field)));
@@ -123,7 +128,8 @@ function openBelow(all: any[], base: Set<string>, given: Set<string>, past = fal
   return all.slice(Math.max(from, 0)).filter((n) => {
     if (!n?.props || /\.json$/.test(n.key)) return false;
     if (isField(n)) filled = !!(n.props.value ?? n.props.defaultValue);
-    else if (!n.props.onPress || (filled && !past && !/^Add/.test(label(n)))) return false;
+    else if (!n.props.onPress || shuts(n) || (filled && !past && !/^Add/.test(label(n))))
+      return false;
     if (given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
     return isField(n) ? !filled : !n.props.accessibilityState?.selected && !NOT.test(label(n));
   });

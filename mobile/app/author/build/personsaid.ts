@@ -27,15 +27,11 @@ const SAY: Record<string, Say> = {
     ];
     return ['Their day: ', ...joined(hours.map(stop)), '.'];
   },
-  name_variants: ({ name_variants: all }, v, named) => [
-    'At times they are called ',
-    ...joined(
-      all.map((n: Obj, i: number) => [
-        ...['“', v(named('text', n.description), 'name_variants', i), '”'],
-      ]),
-    ),
-    '.',
-  ],
+  name_variants: ({ name_variants: all }, v, named) =>
+    all.flatMap((n: Obj, i: number) => [
+      ...[i ? ' If ' : 'If ', v(named('condition', n.when), 'name_variants', i, 'when')],
+      ...[', they are called “', v(named('text', n.description), 'name_variants', i), '”.'],
+    ]),
   hp: ({ hp, attack: a, unattackable }, v) => {
     const never = [v('cannot be attacked', 'unattackable'), '.'];
     if (!hp)
@@ -79,6 +75,11 @@ const SAY: Record<string, Say> = {
         : []),
     ];
   },
+  behaviours: ({ behaviours: all }, v, named) => [
+    `They have the behaviour${all.length === 1 ? '' : 's'} `,
+    ...joined(all.map((b: any, i: number) => [v(named('behaviour', b?.behaviour ?? b), 'behaviours', i)])), // prettier-ignore
+    '.',
+  ],
 };
 
 /** What other files hold of them: how many conversations and services, and whether a spawn brings them. */

@@ -1,4 +1,4 @@
-// A quest's own page (questpage.tsx): what an Add on it makes, and what its foot holds. Its plain form stays under Fields.
+// A quest's own page (questpage.tsx): what an Add on it makes, and what its foot holds. Its plain form stays under All settings.
 import type { ReactNode } from 'react';
 import { TextInput } from 'react-native';
 import type { Ending } from '../../../../kernel/ts/play/questpath.ts';
@@ -24,7 +24,7 @@ import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { byKey, wholeOf } from './whole.ts';
 
-const WORDS = {
+export const WORDS = {
   after: 'What follows',
   offer: 'Offer',
   startRule: 'Rule that starts it',
@@ -42,7 +42,7 @@ const WORDS = {
   badName: 'Start the name with a letter, and use only letters, numbers and spaces.',
   noOfferer: 'To offer it, add a person first.',
   notYet: 'Not in the game yet: see Checks.',
-  fields: 'Fields',
+  fields: 'All settings',
 };
 const refAt = (key: string) => known.nodes.find((n) => n.ref.endsWith(`:quest/${key}`))?.ref ?? '';
 /** Quest `key`'s file: the game's, else, not in it yet, the one it was just made in. */

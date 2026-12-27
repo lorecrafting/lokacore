@@ -14,8 +14,8 @@ const WORDS = {
   made: 'Made from it',
 };
 
-const FEW = 3; // so that what it is stands on the first screen
-const row = ({ by, file }: { by: string; file: string }): Row => {
+export const FEW = 3; // so that what it is stands on the first screen
+export const row = ({ by, file }: { by: string; file: string }): Row => {
   const ref = Object.keys(known.files).find(
     (r) => known.files[r] === file && r.endsWith(`/${stem(by)}`), // an area's one file holds many
   );

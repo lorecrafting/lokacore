@@ -2,17 +2,28 @@
 // refused), what is worth a look, then what is still to write (GET /todo), each thing by its name.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
+import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink, type Check } from './build.ts';
-import { byThing, keyOf, refused, tellApart, type Missing, type Refused } from './checksaid.ts';
+import {
+  byThing,
+  fieldOf,
+  keyOf,
+  refused,
+  tellApart,
+  type Missing,
+  type Refused,
+} from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
-import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
-import { heading } from './homes.tsx';
+import { aim, aimAt, discardField, id, unaim, type At, type Step } from './formwrite.ts';
+import { fileOf, heading } from './homes.tsx';
 import { onward, type Todo } from './onward.tsx';
-import { needed } from './given.ts';
-import { discard, putBack } from './linedraft.ts';
+import { needed, said as wordsOf } from './given.ts';
+import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
+import { asName, plain } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
 import { PROSE } from './sentence.tsx';
@@ -31,6 +42,16 @@ const WORDS = {
   discard: 'Discard',
   putBack: 'Restore',
   world: 'The world',
+  mend: {
+    rooms: ['The player cannot reach ', '.'],
+    dear: ['The player can never hold enough to pay for ', '.'],
+    ungiven: ['Some things cost ', ', and nothing gives the player any.'],
+    loss: ['The player makes money by selling ', '.'],
+    unsaid: ['Nothing says ', '.'],
+  } satisfies Record<keyof Mend, string[]>,
+  from: (who: string) => ` from ${who}`,
+  backTo: (who: string) => ` back to ${who}`,
+  unwrittenLine: 'an unwritten line',
   all: (n: number) =>
     n === 2 ? 'Write both, one after another' : `Write all ${n}, one after another`,
 };
@@ -52,15 +73,16 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const ofKeys = [...open.map((l) => l.id.split('\n')[0]!), ...untaken.map((u) => u.key)].map(
     keyOf,
   );
-  const to = { api, close, redraw, name: tellApart([...why, ...ofKeys, ...left]) };
+  const fields = leftFields().map((l) => ({ ...l, ...fieldOf(l.file, l.path) }));
+  const to = { api, close, redraw, name: tellApart([...why, ...ofKeys, ...fields, ...left]) };
   const said = why.map((r, i) => ({ ...r, i, row: refusalRow(r, rows[i]!, i, to) }));
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
-  const typed = open.map((l) => typedRow(l, to));
+  const typed = [...open.map((l) => typedRow(l, to)), ...fields.map((l) => leftRow(l, to))];
   const odd = untaken.map(({ key }) => keyRow(key, to));
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
   const all = [
     ...under(WORDS.fix, [...typed, ...together(wrong), ...odd]),
-    ...under(WORDS.look, together(look)),
+    ...under(WORDS.look, [...together(look), ...mendRows()]),
     ...under(
       WORDS.write,
       left.map((m) => missingRow(m, to)),
@@ -112,6 +134,46 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
   };
   return row(key, [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`]);
 }
+/** What the reports find to mend (kernel/ts/play/mend.ts), a sentence each; a name in it is the way to its line. */
+function mendRows() {
+  const all = known.story?.mend;
+  if (!all) return [];
+  const line =
+    (whose: (who: string) => string) =>
+    ({ at, path, of }: MendLine) => {
+      const name = led(plain(of ?? at), `${at} ${path.join('.')}`, () => openAt(at, path));
+      return of ? [name, whose(plain(at))] : [name];
+    };
+  const text = (key: string) => {
+    const open = () => (aimAt('text.json', [key]), known.open('def:text.json'));
+    return [led(opening(wordsOf(key)), key, open)];
+  };
+  const found: Record<keyof Mend, (string | quiet.Value)[][]> = {
+    rooms: all.rooms.map((ref) => [asName(ref)]),
+    dear: all.dear.map(line(WORDS.from)),
+    ungiven: all.ungiven.map((ref) => [asName(ref)]),
+    loss: all.loss.map(line(WORDS.backTo)),
+    unsaid: all.unsaid.map(text),
+  };
+  return (Object.keys(found) as (keyof Mend)[]).flatMap((k) => {
+    const [n, [before, after]] = [found[k].length, WORDS.mend[k]];
+    const named = found[k].flatMap((p, i) => (i ? [i < n - 1 ? ', ' : ' or ', ...p] : p));
+    return n ? row(`mend ${k}`, [before!, ...named, after!]) : [];
+  });
+}
+/** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
+function openAt(ref: string, path: Step[]) {
+  const file = fileOf(ref);
+  const [node, key = ''] = ref.split(':').at(-1)!.split('/');
+  const dir = KINDS.find((k) => k.node === node)?.dir;
+  aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
+  known.open(`def:${file}`);
+}
+/** The first words of a line, by which its author knows it. */
+function opening(words: string) {
+  if (unwritten(words)) return WORDS.unwrittenLine;
+  return `“${words.length > 40 ? `${words.slice(0, words.lastIndexOf(' ', 40))}…` : words}”`;
+}
 /** A line the compile did not take. */
 function keyRow(key: string, to: Act) {
   const id = `odd ${key}`;
@@ -143,12 +205,33 @@ function typedRow({ id, typed, dropped }: ReturnType<typeof unsaved>[number], to
   return row(
     `typed ${id}`,
     [led(to.name(ref, name), id, press), `: ${line.filter(Boolean).join(' ')}`],
-    <View key="words" style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <View style={{ flex: 1 }}>{quiet.words(unwritten(typed) ? WORDS.unwritten : typed)}</View>
-      {dropped
+    typedWords(
+      typed,
+      dropped
         ? act(WORDS.putBack, swap, undefined, 'discard')
-        : rare(WORDS.discard, swap, 'discard')}
-    </View>,
+        : rare(WORDS.discard, swap, 'discard'),
+    ),
+  );
+}
+const typedWords = (typed: string, press: ReactNode) => (
+  <View key="words" style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ flex: 1 }}>{quiet.words(unwritten(typed) ? WORDS.unwritten : typed)}</View>
+    {press}
+  </View>
+);
+/** A field left with what was typed in it refused, which its row may hide; Discard leaves what the file holds. */
+function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fieldOf>, to: Act) {
+  const at = `typed ${l.key}`;
+  const press = pressed(at, to, () => {
+    to.close();
+    aimAt(l.file, l.path);
+    known.open(`def:${l.file}`);
+  });
+  const drop = () => (discardField(l.key), known.redraw(), to.redraw());
+  return row(
+    at,
+    [led(to.name(l.ref, l.name), l.key, press), `: ${l.field} ${WORDS.unsaved}`],
+    typedWords(l.typed, rare(WORDS.discard, drop, 'discard')),
   );
 }
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */

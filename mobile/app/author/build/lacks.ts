@@ -2,6 +2,7 @@
 // lacks nothing (held.ts), and says beside a typed number why it does not take it (form.tsx). The compiler
 // (lib/loka) stays the judge of what a definition means: this reads the shape alone.
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
+import { asked } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
 
 type Obj = Record<string, unknown>;
@@ -58,7 +59,8 @@ export function lacks(
   defs: Defs,
   path: Step[] = [],
 ): Lack[] {
-  if (node === undefined || node === true) return [];
+  // what a behaviour asks its holders for is whole: the compile puts a value there, and judges it (params.ex)
+  if (node === undefined || node === true || asked(v)) return [];
   if (node === false) return [{ path, need: 'unknown' }];
   const n = node as Record<string, any>;
   const at = (s: Obj | boolean | undefined, x = v, p = path) => lacks(s, x, defs, p);

@@ -306,7 +306,7 @@ test("Advanced, folded, holds a scene's control picks and a presentation-only sc
   await s.press(`fold ${s.file}:["+advanced"]`);
   assert.ok(s.keys().includes(on), 'the raw on under Advanced');
   const picks = s.shown().filter((x) => String(x.key).startsWith('branch '));
-  assert.deepEqual(picks.map(words), ['modal', 'presentation_only']);
+  assert.deepEqual(picks.map(words), ['Fills the page', 'Plays as the game goes on']);
 });
 
 // Break: a Checks row aimed at the scene's control, or a presentation-only scene's raw `on`, outlines
@@ -388,7 +388,7 @@ test('a cutscene on an action keeps all that its moment has', async () => {
   assert.match(s.said(), /It plays once, when the player does climb rope\./);
   s.all();
   await s.press(`fold ${s.file}:["+advanced"]`);
-  const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'presentation_only')!; // prettier-ignore
+  const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'Plays as the game goes on')!; // prettier-ignore
   await s.press(String(kind.key));
   const wrote = holding.splice(0).flatMap((h) => h.ops); // a dream needs a name and an end first
   assert.deepEqual(wrote.find((o) => o.path.join() === 'on')?.value, on);

@@ -34,6 +34,15 @@ export type Outline = {
 /** `at`: the ref of the thing it lives with, `area:<a>`, or '' (the Project panel). `from`: the file it is written in
  * when that is not its own (a behaviour's rule, a rule for every room of an area); `room`: the room such a copy is for. */
 export type Home = { at: string; from?: string; room?: string; rule?: string; by?: string }; // home.ts `original`
+/** A line to mend (mend.ts): in definition `at`, at `path`; `of`: what it is about, when that is not `at`. */
+export type MendLine = { at: string; path: (string | number)[]; of?: string };
+export type Mend = {
+  rooms: string[]; // no way leads there, and nothing works from there out of sight
+  dear: MendLine[]; // a price over the most anybody can hold
+  ungiven: string[]; // a money the player starts without, that things cost and nothing gives
+  loss: MendLine[]; // a thing a shop buys back for more than it asks
+  unsaid: string[]; // text keys nothing names
+};
 export type Story = {
   homes?: Record<string, Home>; // where each rule, action… lives (home.ts)
   hash: string;
@@ -43,12 +52,14 @@ export type Story = {
     behind_lock: { rooms: string[] };
     orphan_facts: { unused: string[]; write_only: string[]; read_only: string[] };
   };
+  mend?: Mend; // what the reports find to mend (mend.ts)
   outline: Outline | { refused: string } | null;
   facts: FactUsage[]; // every declared fact and how it is used (fact_usage.ts)
   todo: Record<string, Todo[]>;
   diagnostics: Record<string, { code?: string; path?: string }[]>;
   files: Record<string, string>;
   bundled: Record<string, string>; // a bundle member's ref => its areas/<a>.json
+  behaviours?: string[]; // each behaviour's file: no node of the graph holds one
   map: MapRoom[];
   words: Record<string, number>; // written words by node (Pacing)
   names: Record<string, string>; // written name by node, none for `~`

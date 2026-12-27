@@ -6,7 +6,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
-const { aimAt, opened } = await import('./build/formwrite.ts');
+const { aimAt, drafts, holding, opened } = await import('./build/formwrite.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { NAMES, partOf, show } = await import('./build/settings.tsx');
@@ -16,16 +16,21 @@ const { sheets } = await import('./build/sheet.tsx');
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
+const CAPS: Node[] = read('protocol/capability_registry.json');
 const settle = () => new Promise((r) => setTimeout(r, 2));
 
 type Node = Record<string, any>;
 let cart: Node;
 let others: Node = {}; // the other root files there are
 const posts: Node[] = [];
+const kept = { nodes: [] as Node[], files: {} as Record<string, string>, bundled: {} }; // what has a file of its own, or its area's
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(...sent.ops), [200, { id: posts.length }]);
   if (path === '/story')
-    return [200, { map: [], graph: { nodes: [], edges: [] }, files: {}, bundled: {} }];
+    return [
+      200,
+      { ...kept, map: [], graph: { nodes: kept.nodes, edges: [] }, files: { ...kept.files } },
+    ];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
     const stub = read(`schemas/source/${dir}.schema.json`);
@@ -35,9 +40,11 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   return file === 'cartridge.json'
     ? [200, { bytes: JSON.stringify(cart), sha256: JSON.stringify(cart), kind: 'cartridge' }]
     : others[file]
-      ? [200, { bytes: JSON.stringify(others[file]), sha256: 'S', kind: file.split('.')[0] }]
+      ? [200, { bytes: JSON.stringify(others[file]), sha256: 'S', kind: file.split(/[./]/)[0] }]
       : [404, null];
 }
+/** A button's name: a value's holds no stop, which stands in its box. */
+const called = (n: any) => n.props.accessibilityLabel ?? words(n);
 /** The settings of `doc`, its sheet's buttons and blocks by key. */
 async function page(doc: Node, more: Node = {}) {
   [cart, others] = [doc, more];
@@ -51,7 +58,7 @@ async function page(doc: Node, more: Node = {}) {
   const has = (path: string[]) =>
     drawn().some((n) => n?.key === `cartridge.json:${JSON.stringify(path)}`);
   const press = async (said: string) => {
-    const at = drawn().find((n) => n?.props?.onPress && words(n) === said);
+    const at = drawn().find((n) => n?.props?.onPress && called(n) === said);
     assert.ok(at, said);
     at.props.onPress();
     await settle();
@@ -64,46 +71,203 @@ const CART = {
   world: { mount: { riding: 'rides' }, identity: { name: 'k' } },
 };
 
-// Breaks: a part drawn with another's fields or without its own, two open at once, a field named in none of them lost,
-// or one of `world` shown twice as `World`.
+// Breaks: a part drawn with another's fields or without its own, two open at once, one open unasked, a field named in
+// none of them lost, or one of `world` shown twice as `World`.
 test('each part shows its own fields, one part at a time', async () => {
-  show('Levels');
-  const s = await page(CART);
-  const all = [['title'], ['requires'], ['world'], ['world', 'mount'], ['world', 'identity']];
-  const seen = async (name: string) => (await s.press(name), all.filter(s.has));
-  assert.deepEqual(await seen('Movement'), [['world', 'mount']]);
-  assert.deepEqual(await seen('The game'), [['title'], ['requires'], ['world', 'identity']]);
-  const at = s.drawn().filter((n) => n?.props?.accessibilityState?.selected);
-  assert.deepEqual(at.map(words), ['The game']);
   opened.clear();
   opened.add('cartridge.json rest');
-  assert.ok(s.has(['title']), 'the first, until one is picked');
+  const s = await page(CART);
+  const all = [['title'], ['requires'], ['world'], ['world', 'mount'], ['world', 'identity']];
+  assert.deepEqual(all.filter(s.has), [], 'rows alone, until one is pressed');
+  const seen = async (said: string) => (await s.press(said), all.filter(s.has));
+  assert.deepEqual(await seen('Movement'), [['world', 'mount']]);
+  assert.deepEqual(await seen('Mill'), [['title']]);
+  assert.deepEqual(await seen('Change'), [['requires']]);
+  assert.deepEqual(await seen("the player's name"), [['world', 'identity']]);
+  assert.deepEqual(open(s), ["the player's name"]);
+  assert.deepEqual(await seen("the player's name"), [], 'a second press shuts it');
   assert.equal(partOf(['a_new_field']), 'The game');
   const world = Object.keys(defs['source.cartridge'].properties.world.properties ?? defs.WorldSettings.properties); // prettier-ignore
   const rest = world.filter((k) => partOf(['world', k]) === 'The game');
   assert.deepEqual(rest.sort(), ['construction', 'identity'], 'a new one needs its part');
 });
+// Breaks (review of #983): `Also set` naming what a sentence above says, whose card has no field for it.
+test('the row of the rest names what its card has a field for, and nothing a sentence says', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const row = (s: { drawn: () => any[] }) => words(s.drawn().find((n) => n?.key === 'row more'));
+  const s = await page({ ...CART, entry: 'inn' });
+  assert.equal(row(s), "Also set: the player's name.");
+  const none = await page({ title: 'Mill', entry: 'inn' });
+  assert.ok(!none.drawn().some((n) => n?.key === 'row more'));
+});
+// Breaks: words refused in a part, or its rows, out of sight once it is shut (review of #983, N2).
+test('a shut part says what is typed in it and not saved', async (t) => {
+  t.after(() => drafts.clear());
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART);
+  const says = () => s.drawn().map(words).join('|');
+  assert.doesNotMatch(says(), /Not saved/);
+  for (const [path, typed] of [
+    ['["title"]', 't'],
+    ['["world","identity","name"]', 'i'],
+    ['["world","mount","riding"]', 'm'],
+    ['["requires","engine"]', 'f'],
+  ] as const)
+    drafts.set(`cartridge.json:${path}`, typed);
+  for (const said of [
+    /It is called Mill\. Not saved: “t”/,
+    /Also set: the player's name\. Not saved: “i”/,
+    /Movement Not saved: “m”/,
+    /file cartridge\.json\. Not saved: “f”/,
+  ])
+    assert.match(says(), said);
+  await s.press('Movement');
+  assert.doesNotMatch(says(), /“m”/);
+});
+// Breaks: a part started and not written yet hidden by shutting the row it stands under, with nothing to say it waits.
+test('a shut part says that something started in it is not in the game yet', async (t) => {
+  t.after(() => holding.splice(0));
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART);
+  const says = () => s.drawn().map(words).join('|');
+  assert.doesNotMatch(says(), /Not in the game yet/);
+  const at = ['world', 'mount'];
+  holding.push({
+    file: 'cartridge.json',
+    at,
+    ops: [],
+    lacks: [{ path: at, need: 'pick' }],
+  } as never);
+  assert.match(says(), /Movement Not in the game yet\./);
+  assert.doesNotMatch(says(), /Combat and death Not/);
+});
+const open = (s: { drawn: () => any[] }) =>
+  s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(called); // prettier-ignore
 
-// Breaks: Stats without its way to the pools and attributes, or one to a file the world has not, which opens empty.
-test('Stats leads to the pools and attributes there are', async () => {
-  show('Stats');
-  const links = async (more: Node) => {
-    const s = await page(CART, more);
+// Breaks: a pool or an attribute reached on a page of its own only, a count that is not the file's, or a row for a file
+// the world has not, which opens empty; or the card naming its file.
+test('the pools and attributes there are open under the line that counts them', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const row = (s: { drawn: () => any[] }) => words(s.drawn().find((n) => n?.key === 'row keeps'));
+  const none = await page(CART);
+  assert.ok(!none.drawn().some((n) => n?.key === 'row keeps'));
+  const pool = { gain: 0, start: 0 };
+  const s = await page(CART, {
+    'resources.json': { resources: { gold: pool, luck: pool } },
+    'attributes.json': { attributes: { str: { start: 10 } } },
+    'text.json': { a: 'one' },
+  });
+  (s.drawn(), await settle());
+  assert.equal(row(s), 'It keeps 2 pools, 1 attribute and its own words for 1 line.');
+  const at = (path: string) => s.drawn().some((n) => n?.key === path);
+  await s.press('2 pools');
+  assert.ok(at('resources.json:["resources","gold"]'));
+  assert.ok(!s.drawn().some((n) => /resources\.json/.test(words(n))), 'its file is not named');
+  await s.press('1 attribute');
+  assert.ok(at('attributes.json:["attributes","str"]'));
+  assert.ok(!at('resources.json:["resources","gold"]'), 'one card at a time');
+});
+
+// Breaks (review of #983): pools said to be kept in one row and left out in the next; or their turning on lost with the word.
+test('what the world keeps and has not turned on is said to be so, not left out', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const all = Object.fromEntries(CAPS.map((c) => [c.key, c.version]));
+  const [{ resource: _r, ...on }, { resource: _, patrol: _p, ...less }] = [all, all];
+  const file = { 'resources.json': { resources: { gold: { gain: 0, start: 0 } } } };
+  const said = async (capabilities: Node, more = file as Node) => {
+    const s = await page({ ...CART, requires: { capabilities } }, more);
     (s.drawn(), await settle());
-    return ['Pools', 'Attributes'].filter((l) => s.drawn().some((n) => n?.props?.onPress && words(n) === l)); // prettier-ignore
+    return [s, words(s.drawn().find((n) => n?.key === 'row leaves'))] as const;
   };
-  assert.deepEqual(await links({}), []);
-  assert.deepEqual(await links({ 'resources.json': { resources: {} } }), ['Pools']);
+  assert.equal(
+    (await said(less, { 'resources.json': { resources: {} } }))[1],
+    'It leaves out pools and patrols. Turn one on',
+  );
+  assert.equal((await said(on))[1], 'It has not turned on the pools it keeps. Turn one on');
+  const [s, both] = await said(less);
+  assert.equal(
+    both,
+    'It leaves out patrols, and has not turned on the pools it keeps. Turn one on',
+  );
+  await s.press('Turn one on');
+  await s.press('pools');
+  assert.deepEqual(posts.splice(0).map((p) => p.path), [['requires', 'capabilities', 'resource']]); // prettier-ignore
+});
+
+// Breaks: an empty pools or attributes file with no row, so that its first is added nowhere.
+test('a file that is there and empty is still a way in', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART, { 'resources.json': { resources: {} } });
+  (s.drawn(), await settle());
+  assert.match(words(s.drawn().find((n) => n?.key === 'row keeps')), /It keeps no pools/);
+  await s.press('no pools');
+  assert.ok(s.drawn().some((n) => String(n?.key).startsWith('resources.json:')));
+});
+
+// Breaks: what an area's one file holds counted nowhere, or opened as a file that is not there.
+test("a restock in an area's one file is counted and leads to that file", async (t) => {
+  const [open, opens] = [known.open, [] as string[]];
+  t.after(() => (Object.assign(kept, { nodes: [], bundled: {} }), (known.open = open)));
+  kept.nodes = [{ ref: 't@1:replenish/coins', kind: 'replenish' }];
+  kept.bundled = { 't@1:replenish/coins': 'areas/village.json' };
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART);
+  known.open = (to) => void opens.push(to);
+  await s.press('1 restock');
+  s.drawn()
+    .find((n) => n?.props?.onPress && n.key === 'kept t@1:replenish/coins')
+    .props.onPress();
+  assert.deepEqual(opens, ['def:areas/village.json']);
+});
+
+// Breaks: a restock or an ambient line reached on a page of its own only, or all of them open at once.
+test('each restock and ambient line opens under its own words, in World settings', async (t) => {
+  t.after(() => Object.assign(kept, { nodes: [], files: {} }));
+  const two = ['coins', 'bread'].map((k) => [`t@1:replenish/${k}`, `replenish/${k}.json`]);
+  const all = [...two, ['t@1:emote/crow', 'emotes/crow.json']];
+  kept.nodes = all.map(([ref]) => ({ ref, kind: ref!.split(/[:/]/)[1] }));
+  kept.files = Object.fromEntries(all);
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const files = Object.fromEntries(two.map(([, f]) => [f, { every: 60 }]));
+  const s = await page(CART, { ...files, 'emotes/crow.json': { lines: ['~'], every: [1, 2] } });
+  const rows = () => s.drawn().flatMap((n) => (/^kept /.test(n?.key) && !n.props.onPress ? [n.key] : [])); // prettier-ignore
+  const shown = (file: string) => s.drawn().some((n) => String(n?.key).startsWith(`${file}:`));
+  await s.press('2 restocks');
+  assert.deepEqual(rows(), two.map(([ref]) => `kept ${ref}`)); // prettier-ignore
+  assert.deepEqual(two.map(([, f]) => shown(f!)), [false, false]); // prettier-ignore
+  const first = s.drawn().find((n) => n?.props?.onPress && n.key === `kept ${two[0]![0]}`);
+  (first.props.onPress(), s.drawn(), await settle(), s.drawn(), await settle());
+  assert.deepEqual(two.map(([, f]) => shown(f!)), [true, false]); // prettier-ignore
+  await s.press('1 ambient line');
+  assert.deepEqual(rows(), ['kept t@1:emote/crow']);
+});
+
+// Breaks: a file's name, a key or a version said anywhere but in the last row.
+test('only the last row names a file, a key and a version', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page({ ...CART, id: 'mill_key', version: '0.0.7', api_version: 'loka/v3' });
+  const lines = s.drawn().filter((n) => /^row /.test(n?.key));
+  const raw = lines.filter((n) => /mill_key|0\.0\.7|\.json|loka\/v3/.test(words(n)));
+  assert.deepEqual(raw.map((n) => n.key), ['row programmer']); // prettier-ignore
+  assert.equal(lines.at(-1).key, 'row programmer');
 });
 
 // Breaks: a Checks row's field the file has not, so drawn in no box, holding its part against every press of another.
 test('a part can be left for another while a missing field is pointed at', async () => {
   const s = await page(CART);
   aimAt('cartridge.json', ['world', 'death']);
-  const tab = () => s.drawn().find((n) => n?.props?.accessibilityState?.selected);
-  assert.equal(words(tab()), 'Combat and death');
+  assert.deepEqual(open(s), ['Combat and death']);
   await s.press('Movement');
-  assert.equal(words(tab()), 'Movement');
+  assert.deepEqual(open(s), ['Movement']);
 });
 
 // Breaks: a Checks row's field in a part that stays shut, or behind the shut Everything else.
@@ -199,6 +363,7 @@ test('the first setting makes `world`, the last takes it away', async () => {
     [CART.world, ['world', 'mount']],
     [{ mount: CART.world.mount }, ['world']],
   ] as const) {
+    opened.add('cartridge.json:["world","mount"]'); // its Remove is in it
     s = await page({ ...CART, world });
     s.drawn().find((n) => n?.key === remove).props.onPress(); // prettier-ignore
     await settle();
@@ -265,7 +430,7 @@ test('Everything else draws no box with nothing to do, and leads straight to Fac
   const death = { shrine: 'hall', restore: { hp: 5, mv: 5 } };
   opened.clear();
   opened.add('cartridge.json rest').add('cartridge.json:["world","death"]');
-  const facts = { 'facts.json': { facts: {} } };
+  const facts = { 'facts.json': { facts: { met: {} } } };
   let s = await page({ ...CART, time_policy, world: { death } }, facts);
   show('Time and weather');
   assert.deepEqual([s.has(['time_policy']), s.has(['time_policy', 'profile'])], [true, false]);
@@ -274,7 +439,7 @@ test('Everything else draws no box with nothing to do, and leads straight to Fac
   const { open } = known;
   const opens: string[] = [];
   known.open = (id) => void opens.push(id);
-  await s.press('Facts');
+  await s.press('1 fact');
   known.open = open;
   assert.deepEqual(opens, ['facts']);
   s = await page({ ...CART, world: { death: { shrine: 'hall', restore: { hp: 5 } } } });

@@ -11,6 +11,7 @@ import { field } from './form.tsx';
 import { id, set, type At, type Obj, type Step } from './formwrite.ts';
 import { reveal } from './reveal.ts';
 import { known } from './known.ts';
+import { STEP } from './itemcaptions.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
@@ -47,6 +48,26 @@ export const WORDS = {
   // an hour of a schedule, and a case of one, by its branch's title or the definition it names
   hour: { 'room key': 'Goes to', walk: 'Walks to', cases: 'It depends' } as Record<string, string>,
   case: ['A room', 'A room, with more'],
+};
+const typed = { Key: 'A word', integer: 'A number', boolean: 'Yes or no' };
+/** What a schema's own branch names say, by the field picked for (`''`, the whole definition). */
+const NAMED: Record<string, Record<string, string>> = {
+  '': { modal: 'Fills the page', presentation_only: 'Plays as the game goes on' },
+  applies: { Key: 'A status', status: 'A status, for a time of its own' },
+  behaviours: { Key: 'As it is', behaviour: 'With its own settings' },
+  fuel: { source: 'Burns while lit', supply: 'Refills another item' },
+  kind: { null: 'Empty', Key: 'A liquid', object: 'A liquid of another world' },
+  steps: STEP,
+  target: { none: 'Nothing', entity: 'One thing here' },
+  equals: typed,
+  value: typed,
+};
+/** The branches' names as the author reads them. */
+export const branchNames = (at: At, path: Step[], branches: Obj[]) => {
+  const field = path.slice(at.entry ?? 0).filter((s) => typeof s === 'string');
+  return titles(branches, at.defs as never).map(
+    (n, j) => tagName(at, path, branches[j]) ?? NAMED[field.at(-1) ?? '']?.[n] ?? n,
+  );
 };
 /** The branch's name where its tag has one in words: an item's location, a quest's goal and its offer's target. */
 export function tagName(at: At, path: Step[], b: Obj) {
@@ -88,9 +109,7 @@ export function fixed(at: At, path: Step[], branch: Obj | undefined) {
 /** A union's branch picker: the branches offered and the one picked. */
 export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   const i = branchOf(branches, value);
-  const names = titles(branches, at.defs as never).map(
-    (n, j) => tagName(at, path, branches[j]) ?? n,
-  );
+  const names = branchNames(at, path, branches);
   // a reference's first key from the story graph (the first room, npc…), never the item itself (an item in
   // itself): the file's name, or in an area bundle its entry's key (`items.<key>`)
   const area = /^areas\/[^/]+\.json$/.test(at.file);

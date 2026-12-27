@@ -207,8 +207,8 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
   await press('Edit who they are');
   const open = (tree: unknown) =>
     buttons(tree)
-      .filter((n) => n.props.accessibilityState?.expanded && /^[A-Z]\w+: /.test(words(n)))
-      .map(words);
+      .filter((n) => n.props.accessibilityState?.expanded)
+      .flatMap((n) => n.props.accessibilityLabel?.match(/^[A-Z]\w+: .*/) ?? []);
   await press('2 things to sell');
   const part = ['Shop: 2 items'];
   assert.deepEqual([open(under()), open(sheets.npc.body('hen'))], [part, part]);
@@ -216,9 +216,9 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
   assert.deepEqual(open(under()), []);
   await press('1 conversation');
   assert.equal(opens.at(-1), 'talking:hen', 'a page of its own');
-  assert.ok(labels().includes('Fields'), 'Everything else is open');
+  assert.ok(labels().includes('All settings'), 'Everything else is open');
   await press('＋ Add to it');
-  assert.ok(!labels().includes('Fields'), 'one list at a time');
+  assert.ok(!labels().includes('All settings'), 'one list at a time');
   assert.ok(labels().includes('Conversation') && !labels().includes('Shop'), labels().join());
 });
 
@@ -412,14 +412,16 @@ test('a room only her parent gives is where she starts, not hers to remove', asy
   assert.ok(named(body(), 'Remove placement'), 'her own is');
 });
 
-// Breaks: a person an area's one file holds opening an empty block, or an empty page of her own.
+// Breaks: a person an area's one file holds opening an empty block, or an empty page of her own; or that file, which no
+// page reads but by its fields, offered as a page of hers.
+const BUNDLE = 'For a programmer: areas/yard.json';
 test("an area bundle's person leads to the file that holds her", () => {
   known.files = {};
   known.story = { ...known.story, bundled: { [HEN]: 'areas/yard.json' } } as never;
   pencil('e1');
-  assert.deepEqual(labels(), ['Fields', 'Close', 'Add a person or item']);
+  assert.deepEqual(labels(), [BUNDLE, 'Close', 'Add a person or item']);
   assert.ok(nodes(under()).some((n) => words(n) === 'Old Hen'));
-  for (const tree of [under(), sheets.npc.body('hen')]) named(tree, 'Fields')!.props.onPress();
+  for (const tree of [under(), sheets.npc.body('hen')]) named(tree, BUNDLE)!.props.onPress();
   assert.deepEqual(opens, ['def:areas/yard.json', 'def:areas/yard.json']);
 });
 
@@ -470,15 +472,15 @@ test('a conversation opens the file that holds it', async () => {
   assert.equal(sheets.talking.title('hen'), 'Talking to Old Hen');
   talk();
   await settle();
-  named(talk(), 'Fields')!.props.onPress(); // her one conversation stands open
+  named(talk(), BUNDLE)!.props.onPress(); // her one conversation stands open
   assert.equal(opens.at(-1), 'def:areas/yard.json');
   assert.ok(!named(talk(), 'Close'), 'nothing else to go to');
   // Breaks: her conversation shut for good, or by another person's shut one
   stand('-s@1:dialogue/hello');
   named(talk(), 'unwritten line')!.props.onPress();
-  assert.ok(named(talk(), 'Fields'));
+  assert.ok(named(talk(), BUNDLE));
   stand('-s@1:dialogue/of_another');
-  assert.ok(named(talk(), 'Fields'));
+  assert.ok(named(talk(), BUNDLE));
 });
 
 // Breaks: a press on a pencil or in its block taken as one on the page, or a press on the page as one of them.

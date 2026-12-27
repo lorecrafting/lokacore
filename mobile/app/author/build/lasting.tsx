@@ -37,6 +37,7 @@ const units = (): Units => [
   ['minute', 60],
   ['second', 1],
 ];
+export const timed = (n: number) => spelled(n, units());
 /** The box of the length `value` at `path`; undefined for any other field. Written when it is left; what is no length stays in it,
  * and it says how. */
 // size: allow 48, one field: its draft, what it says of it, its write and its box read one another
@@ -45,13 +46,13 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
   if (!lasts || s.as !== 'scalar' || s.type === 'string') return undefined;
   const key = id(at, path);
   const box = `${key}${at.spot ?? ''}`;
-  const shown = typeof value === 'number' ? spelled(value, units()) : '';
+  const shown = typeof value === 'number' ? timed(value) : '';
   const draft = drafts.get(key);
   const none = (t?: string) => t === undefined || (value === undefined && !t.trim()); // an optional one may be left empty
   const why = (t?: string) => {
     if (none(t)) return undefined;
     const n = seconds(t!, units());
-    return Number.isNaN(n) ? WORDS.how : notTaken(node, at.defs, n, (x) => spelled(x, units()));
+    return Number.isNaN(n) ? WORDS.how : notTaken(node, at.defs, n, timed);
   };
   const write = (): unknown => {
     const t = drafts.get(key);

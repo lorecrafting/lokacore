@@ -32,7 +32,7 @@ export const rate = () =>
     ?.rate;
 
 /** A press called `label` that adds `value` to the journal at `what`, with the map it stands in where there is none; `first`
- * before it. None where it has one, or its parent has: Fields can still write one over that. */
+ * before it. None where it has one, or its parent has: All settings can still write one over that. */
 function adder(f: Form, label: string, what: string[], value: unknown, first?: () => void) {
   if (inherits(f, ['journal', ...what]) || deep(f, ['journal', ...what])) return null;
   const [map, last] = [['journal', ...what.slice(0, -1)], what.at(-1)!];

@@ -31,7 +31,7 @@ const BRANCHES = {
 const tag = (b: Branch) => (b.properties.op ?? b.properties.event).const as string;
 const name = (_kind: string, key: string) => (key === 'x' ? 'Old Bram' : undefined);
 const text = (v: Obj, not = false) => told(say(v, name, not));
-const shows = (root: Obj) =>
+const shows = (root: Obj | string) =>
   lines(root, name).map((l) => [l.depth, l.joint ?? '', l.group ?? told(l.pieces!)].join(' '));
 const item = (key: string) => ({ op: 'has_item', item: key });
 
@@ -227,6 +227,15 @@ test('numbers, times and amounts read as an author says them', () => {
       'a right to use, kept as deed, paid with 2 plank or Old Bram',
     ],
     [{ op: 'event.emit', event: 'bell_rung' }, 'trigger bell rung'],
+    // Breaks: `put 5 into the vault of the vault`, for a vault called what it is
+    [
+      { op: 'deposit', amount: 5, vault: 'the_vault', account: 'savings' },
+      'hand 5 to the vault, kept as savings',
+    ],
+    [
+      { op: 'withdraw', amount: 5, vault: 'the_vault', account: 'savings' },
+      'take 5 back from the vault, kept as savings',
+    ],
   ];
   for (const [v, words] of reads) assert.equal(text(v), words);
   assert.equal(lines({ op: 'not' }, name).length, 1, 'a not with nothing in it is still drawn');
@@ -248,4 +257,41 @@ test('writing one of a set takes the others away', () => {
     const b = [...BRANCHES.if, ...BRANCHES.then, ...BRANCHES.when].find((x) => tag(x) === t)!;
     for (const f of sets.flat()) assert.ok(f in b.properties, `${t}.${f}`);
   }
+});
+
+// Breaks: what a pattern or a behaviour asks for as a whole condition or step read as `undefined` or as no condition at all, or
+// a join that writes over it.
+test('what is asked for in the place of a whole part is said by its name', () => {
+  const given = (param: string) => ({ param });
+  assert.equal(text(given('the_deed')), 'the given the deed');
+  assert.equal(told(say(given('holder'), name)), 'the holder');
+  assert.deepEqual(shows(given('cond')), ['0  the given cond']);
+  assert.deepEqual(shows('the given cond'), ['0  the given cond'], 'said already');
+  assert.deepEqual(shows({ op: 'not', item: given('cond') }), ['0  not the given cond']);
+  assert.deepEqual(shows({ op: 'any', items: [item('x'), given('cond')] }), [
+    '0  any',
+    '1  the player has Old Bram',
+    '1 or the given cond',
+  ]);
+  const more = { op: 'all', items: [given('cond'), item('x')] };
+  assert.deepEqual(joined(given('cond'), 'all', item('x')), more);
+});
+// Breaks: a group whose list is asked for read as no condition at all (`Always.`), and a line joined to it written in its
+// place or its list's, so what each holder gives is lost.
+test('a group whose list is asked for is one line, kept by every change', () => {
+  const of = (op: string) => ({ op, items: { param: 'conds' } });
+  assert.deepEqual(shows(of('all')), ['0  all of the given conds']);
+  assert.deepEqual(shows({ op: 'not', item: of('any') }), ['0  not one of the given conds']);
+  for (const [group, op] of [
+    ['all', 'all'],
+    ['all', 'any'],
+    ['any', 'any'],
+  ] as const) {
+    // prettier-ignore
+    const both = { op, items: [of(group), item('x')] };
+    assert.deepEqual(joined(of(group), op, item('x')), both);
+    assert.deepEqual(joinedAt(of(group), op), ['items', 1]);
+    assert.deepEqual(without(both, ['items', 1]), of(group));
+  }
+  assert.deepEqual(turned(of('all'), []), { op: 'not', item: of('all') });
 });
