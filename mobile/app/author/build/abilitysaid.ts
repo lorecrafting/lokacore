@@ -1,5 +1,6 @@
 // What a spell, an action, a skill or a status is, in sentences (abilitypage.tsx), as itemsaid.ts says an item. A value in
 // one is a path into its file, so a press opens its field there; what no sentence says stays under Everything else.
+import { unwritten } from '../prose_rules.ts';
 import { span } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
 import { bare } from './refs.ts';
@@ -21,11 +22,18 @@ const SCOPE: Record<string, string> = {
   room_contents: 'an item there',
   inventory: 'an item they carry',
 };
+/** The commands that belong to a thing of their own (fits.ts `ASKED`), in Build's words for it. */
+const OWN: Record<string, string> = {
+  use_transport: 'riding a way to travel',
+  use_service: 'getting a service',
+  harvest: 'gathering what is there',
+  expedition: 'a step of an expedition',
+};
 /** What is done to what. */
 function done(d: Obj, v: Value, named: Named): Piece[] {
   const t = (d.target ?? {}) as Obj;
   if (d.command !== undefined)
-    return ['What it does is the game’s own: ', v(words(d.command), 'command')];
+    return ['What it does is the game’s own: ', v(OWN[d.command] ?? words(d.command), 'command')];
   if (t.kind === 'spell')
     return [
       ...['The player says “', v(String(t.word ?? '…'), 'target', 'word'), '”'],
@@ -98,11 +106,10 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
 }
 
 /** What it is called: its page's title says it, so this is only for changing it. */
-export const calledSaid = (d: Obj, v: Value, named: Named): Piece[] => [
-  'It is called “',
-  v(named('text', d.name), 'name'),
-  '”.',
-];
+export const calledSaid = (d: Obj, v: Value, named: Named): Piece[] => {
+  const name = named('text', d.name);
+  return unwritten(name) ? ['It has ', v('no name yet', 'name'), '.'] : ['It is called “', v(name, 'name'), '”.']; // prettier-ignore
+};
 
 export function skillSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const levels = some(d.growth).length + 1;

@@ -6,6 +6,7 @@ guard(
   'peopled',
   ['contents'],
   {
+    'contents: New spell > actions: Pattern': 'no other pattern of its sort is there',
     'contents: New spawn > populations: Pattern':
       'a second spawn finds its exit taken, says so and writes nothing',
     'contents: New spawn > populations: Picks things up':

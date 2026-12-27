@@ -1,3 +1,4 @@
+// size: allow 316, the Project page with the New of every kind, whose foot and rows share one state
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, what was opened last, and every kind of thing the
 // world has with its count, one open at a time to its names. At the foot, always in sight, New for every kind and what was
@@ -18,10 +19,12 @@ import { commandListed, laidOut, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows, saidInRow } from './recent.tsx';
 import { inRow, io, noted, refusal, row, run, tell } from './roomedit.tsx';
+import { keyOf } from './saidline.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
 import { newWorld } from './worlds.tsx';
 import { asName, lately, things, visit, type Thing } from './things.ts';
+import { openTray } from './tray.ts';
 
 const WORDS = {
   contents: 'Project',
@@ -41,7 +44,13 @@ const WORDS = {
   first: (k: Kind) =>
     `Type ${k.dir === 'spell' ? WORDS.typed(k) : `the ${WORDS.typed(k)}`} first, then press New ${k.one}.`,
 };
-const names = new Map<string, string>(); // a NAMED kind's key, as typed
+const names = new Map<string, string>(); // a NAMED kind's key, as typed: its field stands from the press that asks for it
+let wanted = ''; // whose field takes the cursor when it is next drawn
+/** What the starter guessed of a thing just made: its picker stands open on the page, the stop and the field. */
+const GUESSED: Record<string, string[]> = {
+  transports: ['is', '', 'destination'],
+  quests: ['goal', '', 'objective'],
+};
 const [ADD, RECENT] = ['project add', 'project recent']; // the foot's two folds, kept over a reload
 /** New for every kind, in the Project panel. */
 export const adding = () => {
@@ -56,6 +65,8 @@ export const made = (kind: string) =>
   NAMED.includes(kind) && !names.get(kind)?.trim() ? asked(kind) : making(kind);
 /** Asks for the name `kind` needs first: the Project panel at its field, saying so (New pressed, or picked by its words). */
 function asked(kind: string) {
+  for (const [k, typed] of names) if (!typed.trim()) names.delete(k); // asked for before, and left
+  names.set((wanted = kind), '');
   adding();
   tell(WORDS.first(KINDS.find((k) => k.dir === kind)!));
 }
@@ -75,26 +86,32 @@ const making = (kind: string) =>
     const key = await create({ ...noted, post }, kind, known.nodes, held, names.get(kind), room);
     names.delete(kind);
     if (key) opened.delete(ADD); // made: the page is its contents again
-    // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
+    // its own file (a transport's, not its action's of the same key; a cutscene's scenes/<key>.json), else the one it changed
     const own =
-      files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
-    if (key && own) nameFirst(own);
+      files.find((f) => f.endsWith(`${kind}/${key}.json`)) ??
+      files.find((f) => f.endsWith(`/${key}.json`)) ??
+      files.find((f) => f !== 'cartridge.json');
+    if (key && own && kind === 'quests') known.made[key] = own;
+    if (key && own && !GUESSED[kind]) nameFirst(own); // else the guess takes the author, not the name
     if (key && ['npcs', 'items', 'quests'].includes(kind))
       known.open((known.born = `${nodeOf(kind)}:${key}`));
     else if (key && own) known.open(kind === 'facts' ? `facts:${key}` : `def:${own}`);
+    if (key && own && GUESSED[kind]) openTray(keyOf(own, GUESSED[kind]));
   });
 
-/** New for `kind`; one whose key is the author's takes it in a field first. */
+/** New for `kind`; one whose key is the author's takes it in a field once pressed. */
 const maker = (k: Kind) => [
-  NAMED.includes(k.dir) ? (
+  names.has(k.dir) ? (
     <TextInput
       key={`name ${k.dir}`}
+      ref={(e) => void (e && wanted === k.dir && ((wanted = ''), e.focus()))}
       accessibilityLabel={WORDS.typed(k)}
       placeholder={WORDS.typed(k)}
       placeholderTextColor={ink('dim')}
       autoCapitalize="none"
       defaultValue={names.get(k.dir)}
       onChangeText={(v) => void names.set(k.dir, v)}
+      onSubmitEditing={() => void made(k.dir)}
       style={{ ...inRow, width: (k.dir === 'spell' ? 5 : 3) * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />
   ) : null,

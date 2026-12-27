@@ -175,6 +175,21 @@ test('a line opens where it is, and nowhere else', async () => {
   assert.deepEqual(lit, [false, true]);
 });
 
+// Breaks: a quest's name opening on its bare fields, not its own page; or a line that page may have no box for, on it.
+test('a quest’s name opens on its own page, a line with no box there on its fields', async () => {
+  const w = await loaded();
+  known.files = { 'w@1:quest/watch': 'quests/watch.json' };
+  const placeholders = ['name', 'journal.active', 'journal.objectives_met', 'journal.resolved'];
+  w.onward([{ file: 'quests/watch.json', words: 0, placeholders }]);
+  assert.equal(bar(w).said[0], '1 of 4');
+  await bar(w).press('Next');
+  await bar(w).press('Next');
+  await bar(w).press('Next');
+  const own = 'quest:watch instead';
+  assert.deepEqual(opens, ['quest:watch', own, own, 'def:quests/watch.json instead']);
+  known.files = {};
+});
+
 // Breaks: a walk of one world standing in the next one opened in the same tab, over files it has not.
 test('a walk is of its own world', async () => {
   const w = await loaded();

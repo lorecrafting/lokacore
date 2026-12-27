@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { refString, type DefinitionRef, type Policy } from '../../../../kernel/ts/play/now.ts';
 import type { Ending } from '../../../../kernel/ts/play/questpath.ts';
-import { lines, told } from '../../../../kernel/ts/play/say.ts';
+import { lines, told, worded } from '../../../../kernel/ts/play/say.ts';
 import { timeLeft } from '../../book/model.ts';
 import { dur } from '../../book/words.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
@@ -30,13 +30,6 @@ const WORDS = {
   here: (part: string) => `${part} · the playtest is here`,
   play: (state: string) => `In the playtest: ${state}.`,
   notStarted: 'not started',
-  states: {
-    active: 'running',
-    objectives_complete: 'the goal is met',
-    resolved: 'ended',
-    failed: 'failed',
-    abandoned: 'given up',
-  } as Record<string, string>,
   where: (who: string, at: string) => `${who} is ${at}.`,
   done: 'once the goal is met',
   late: 'time runs out',
@@ -60,7 +53,7 @@ export const lined = (key: string, ...of: ReactNode[]) => (
 );
 export const spaced = (key: string) => key.replaceAll('_', ' ');
 /** A quest's state in the words its own page says. */
-export const stateWords = (state: string) => WORDS.states[state] ?? spaced(state);
+export const stateWords = (state: string) => worded('quest_state', 'state', state, names);
 
 /** The state quest `ref` is in on the playtest, and its time left; none where no game runs. */
 function played(ref: string) {

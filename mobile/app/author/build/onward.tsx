@@ -8,6 +8,7 @@ import { unwrittenBox } from './cutpages.tsx';
 import { aim, aimAt, drafts, id, unaim, world, type At, type Step } from './formwrite.ts';
 import { known } from './known.ts';
 import { INSET } from './pane.tsx';
+import { sheetFor } from './refs.ts';
 import { leaving, refused } from './roomedit.tsx';
 import { act, main, stack } from './sheet.tsx';
 
@@ -40,6 +41,12 @@ export const pathOf = (file: string, at: string): Step[] =>
     : at.split('.').map((s, i, all) => (/^\d+$/.test(s) && all[i - 1] !== 'daily_schedule' ? +s : s)); // prettier-ignore
 /** The sheet the lines of `file` are written on: a cutscene's pages are on its scene's. */
 export const sheetOf = (file: string) => `def:${file.replace(/\.cut$/, '.json')}`;
+/** The sheet line `at` of `file` is written on: a quest's own page where that has its box, else its fields. */
+const lineSheet = ({ file, at }: Line) =>
+  /\bquests\/\w+\.json$/.test(file) && ON_QUEST.includes(at)
+    ? sheetFor(file, known.files)
+    : sheetOf(file);
+const ON_QUEST = ['name', 'journal.active', 'journal.objectives_met'];
 const inJson = (file: string) => file.endsWith('.json');
 
 /** Goes through the lines of `todos` from line `at` of `file`, or the first. */
@@ -54,7 +61,7 @@ function open(next: Walk, show: (sheet: string) => void) {
   if (inJson(file)) {
     aimAt(file, pathOf(file, at));
   }
-  show(sheetOf(file));
+  show(lineSheet(next.lines[next.i]!));
   setTimeout(land); // once the sheet is drawn over a page that may have the same box
 }
 /** How many of the lines of its file line `i` has from itself on: a page split above moves none of those. */
@@ -124,7 +131,7 @@ function useKeyboard() {
 /** Whether sheet `sheet` is the open line's. */
 export function walking(sheet: string) {
   const w = walk();
-  return !!w && sheetOf(w.lines[w.i]!.file) === sheet;
+  return !!w && lineSheet(w.lines[w.i]!) === sheet;
 }
 /** The bar at the foot of the open line's sheet, above a phone's keyboard. */
 export function Onward({ todos }: { todos?: Todo[] }) {

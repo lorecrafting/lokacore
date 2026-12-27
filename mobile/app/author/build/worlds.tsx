@@ -88,7 +88,7 @@ const pick = (sent: () => Parameters<typeof go>[0]) => () =>
 
 let wanted = ''; // where the cursor goes to the new world's name when it is next drawn
 /** Asks for the new world's name (New world found by its words, or pressed with none). */
-export const askWorld = (on = 'project') => ((wanted = on), known.redraw());
+export const askWorld = (on = 'project') => ((wanted = on), (names[on] ??= ''), known.redraw());
 /** A new world called as typed, in a folder of a like name: blank, or a copy of world `from`. */
 const make = (on: string, from?: string) => () => {
   const title = names[on]?.trim();
@@ -97,21 +97,23 @@ const make = (on: string, from?: string) => () => {
   const folder = untaken(keyOf(title, 'world'), folders);
   pick(() => ({ name: folder, new: true, title, ...(from && { from }) }))();
 };
-/** The new world's name, and its New: here, and at the end of Project's `＋ Add something`. */
+/** The new world's name, and its New: here, and at the end of Project's `＋ Add something`, where the name is asked once New is pressed. */
 export const newWorld = (on = 'project') => {
   if (!asked) ask(); // the folders taken
   return [
-    <TextInput
-      key="world name"
-      ref={(e) => void (e && wanted === on && ((wanted = ''), e.focus()))}
-      accessibilityLabel={WORDS.name}
-      placeholder={WORDS.name}
-      placeholderTextColor={ink('dim')}
-      defaultValue={names[on]}
-      onChangeText={(v) => void (names[on] = v)}
-      onSubmitEditing={make(on)}
-      style={{ ...inRow, flex: 1, minWidth: 4 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
-    />,
+    (on !== 'project' || names[on] !== undefined) && (
+      <TextInput
+        key="world name"
+        ref={(e) => void (e && wanted === on && ((wanted = ''), e.focus()))}
+        accessibilityLabel={WORDS.name}
+        placeholder={WORDS.name}
+        placeholderTextColor={ink('dim')}
+        defaultValue={names[on]}
+        onChangeText={(v) => void (names[on] = v)}
+        onSubmitEditing={make(on)}
+        style={{ ...inRow, flex: 1, minWidth: 4 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
+      />
+    ),
     act(WORDS.blank, make(on), undefined, 'new world'),
   ];
 };

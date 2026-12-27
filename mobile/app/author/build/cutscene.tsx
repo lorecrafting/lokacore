@@ -210,7 +210,9 @@ function writing(at: At, props: Props, doc: Obj, all: Page[], own: boolean, drea
 }
 
 const wordsAt = (at: At, v: unknown) =>
-  typeof v === 'string' ? (at.words?.(v)?.words ?? '') : ((v as Obj)?.prose as string);
+  typeof v === 'string'
+    ? (at.words?.(v)?.words ?? '')
+    : (((v as Obj)?.prose as string | undefined) ?? '~');
 const asked = (at: At, step: Told) => ({
   prompt: wordsAt(at, step.prompt),
   answers: ((step.choices ?? []) as Obj[]).map((c) => ({

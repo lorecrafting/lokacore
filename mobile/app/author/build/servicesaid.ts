@@ -21,7 +21,7 @@ function traded(d: Obj, v: Value, named: Named, clock: Clock): Piece[][] {
       : [out ? ['After ', ...wait, ', ', out, ' is ready to fetch.'] : ['The work is done after ', ...wait, '.']]), // prettier-ignore
   ];
 }
-/** Bought once: until the fact it sets is no again. */
+/** Bought once: until the fact it sets is no longer true. */
 const once = (b: Obj) => b.fact !== undefined && (b.op === 'entitlement' || b.op === 'build');
 /** What it does for them, but what `traded` and the sentence for `once` say. */
 function done(b: Obj, v: Value, short: Short): Piece[] {
@@ -50,7 +50,7 @@ export function serviceSaid(d: Obj, v: Value, named: Named, short: Short, clock:
     done(b, v, short),
     ...traded(d, v, named, clock),
     ...(once(b)
-      ? [['After that this is yes: ', v(named('fact', b.fact), 'benefit', 'fact'), '. They cannot have it again until it is no.']] // prettier-ignore
+      ? [['They can have it only once. After that this is true: ', v(named('fact', b.fact), 'benefit', 'fact'), '. If that stops being true, they can have it again.']] // prettier-ignore
       : []),
   ];
 }
@@ -73,5 +73,5 @@ export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
 }
 
 export const topicSaid = (d: Obj, v: Value, named: Named): Piece[][] => [
-  ['The player knows it once this is yes: ', v(named('fact', d.fact), 'fact'), '.'],
+  ['The player knows it once this is true: ', v(named('fact', d.fact), 'fact'), '.'],
 ];

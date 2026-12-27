@@ -1,4 +1,4 @@
-// size: allow 352, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 364, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -18,9 +18,11 @@ import { type Bytes, current, DIRS, guarded, named, placed, refuse, Refused } fr
 import { newRefused, ROOTS, SCHEMAS, rootFile, sha256, stale, there } from './guard.ts';
 import { apply, type Op } from './edit_model.ts';
 import { gate, others, still, users } from './find.ts';
+import { KINDS } from './kinds.ts';
 import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
+import { risked, tried } from './trial.ts';
 import { loka, opened, worlds } from './worlds.ts';
 
 type By = 'editor' | 'outside';
@@ -84,7 +86,8 @@ function fresh(path: string, was: unknown) {
   return sha256(bytes) === was ? bytes : stale(bytes);
 }
 
-function change(t: Tree, { file, was, ops }: Sent) {
+async function change(t: Tree, sent: Sent): Promise<Answer> {
+  const { file, was, ops } = sent;
   const first = file === 'text.json' && was === null; // a new world has no words of its own until its first
   const path = guarded(t.root, file, first ? 'create' : 'read');
   if (!file.endsWith('.json')) refuse(400, 'a scene file changes by /edit, a line at a time');
@@ -101,8 +104,15 @@ function change(t: Tree, { file, was, ops }: Sent) {
   } catch (e) {
     refuse(400, (e as Error).message); // apply throws only its Refused, which names the reason
   }
+  const rows = file.slice(0, -5);
+  const key = ROWS.includes(rows) && risked(rows, JSON.parse(before!), doc);
   const fields = [...new Set((ops as Op[]).map((op) => op.path[0]))].join(' '); // Recent names what changed (loka-hcnlh.131)
   const after = knownBy(file, before, json(doc), json);
+  if (key) {
+    const settled = await tried(t.snapshot, file, after, key);
+    if (t.busy) refuse(409, 'a /new is running'); // begun meanwhile: its Undo would hold this write
+    if (!settled) return change(t, sent);
+  }
   return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after }]);
 }
 
@@ -216,9 +226,11 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
       ...(up ? ['--extends', up] : []),
       t.root,
     ]);
+    const kindOf = (dir: string) => KINDS.find((k) => k.dir === dir);
     const plain = refused // mix's CLI line in the builder's words
       ?.replace(/^\*\* \(Mix\) mix loka\.new: /, '')
-      .replace(/bin\/loka new (\w+) \S+/, 'use New $1');
+      .replace(/^no (\w+)/, (_, dir) => `no ${kindOf(dir)?.many ?? dir}`)
+      .replace(/bin\/loka new (\w+) \S+/, (_, dir) => `use New ${kindOf(dir)?.one ?? dir}`);
     if (plain !== undefined) refuse(400, plain);
     const changes = diff(before, t.snapshot());
     return [

@@ -19,6 +19,8 @@ const sky = (v: Obj) =>
         : '{weather}';
 const pool = (v: Obj) =>
   has(v, 'at_least_percent') ? '{at_least_percent} of full {resource}' : '{at_least} {resource}';
+/** Of a quest's states the one that is no word for the quest itself: `the goal is met`. */
+const goalMet = (v: Obj) => v.state === 'objectives_complete';
 
 /** Each condition, as it reads and turned round by a `not`. */
 export const IF: Record<string, [Pattern, Pattern]> = {
@@ -43,7 +45,10 @@ export const IF: Record<string, [Pattern, Pattern]> = {
     'the player has been in {room} fewer than {at_least}',
   ],
   light_off: ['the player holds no lit light', 'the player holds a lit light'],
-  quest_state: ['{quest} is {state}', '{quest} is not {state}'],
+  quest_state: [
+    (v) => (goalMet(v) ? 'in {quest}, {state}' : '{quest} is {state}'),
+    (v) => (goalMet(v) ? 'in {quest}, it is not so that {state}' : '{quest} is not {state}'),
+  ],
   quest_ready: ['the goal of {quest} is met', 'the goal of {quest} is not met'],
   fact_compare: [`{fact}${WHOSE} is {equals}`, `{fact}${WHOSE} is not {equals}`],
   fact_at_least: [`{fact}${WHOSE} is {at_least} or more`, `{fact}${WHOSE} is below {at_least}`],
@@ -171,8 +176,15 @@ export const ONE_OF: Record<string, string[][]> = {
   'status.apply': [['npc'], ['item'], ['room'], ['co_present', 'tag']],
 };
 const ONE = 'the one it is about';
-/** A closed vocabulary's words, by field. */
+/** A closed vocabulary's words, by field; by `<branch>.<field>` where another branch's field has other words. */
 export const SAID: Record<string, Record<string, string>> = {
+  'quest_state.state': {
+    active: 'running',
+    objectives_complete: 'the goal is met',
+    resolved: 'ended',
+    failed: 'failed',
+    abandoned: 'given up',
+  },
   subject: { target: 'the target', self: 'the player', subject: ONE, room: 'this room' },
   sense: { sound: 'hear', smell: 'smell', heat: 'feel the heat of' },
   loudness: { whisper: 'in a whisper', say: 'in a normal voice', shout: 'in a shout' },

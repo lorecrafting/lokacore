@@ -1,4 +1,4 @@
-// size: allow 372, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 374, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -38,6 +38,7 @@ import {
 import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { KEYED, NAMED, nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { offers, ordered } from './refs.ts';
+import { CARET } from './hold.ts';
 import { known } from './known.ts';
 import { row, tell } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -222,7 +223,7 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     ? rootKeys(read)[kind]
     : choices(kind, reachable(known.nodes, known.story, at.file));
   if (!keys) return undefined; // its root file unread: typed, refusing nothing
-  return ref(read, at, p, v ?? '', pooled(read, at.kind, own, kind, keys));
+  return ref(read, at, p, v ?? '', pooled(read, at.kind, own, kind, keys, doc));
 };
 
 /** `keys` matching `text` by key or `name`, case ignored: the equal, then those starting with it, then
@@ -355,6 +356,7 @@ function input(
       value={text ?? (value && name ? name(value) : value)}
       style={INPUT}
       autoFocus={kept.autoFocus} // the field with the cursor when the web page reloaded
+      {...CARET}
       {...({ dataSet: kept.dataSet } as object)} // so Escape and Checks find it
       onBlur={kept.onBlur}
       onFocus={(e) => {

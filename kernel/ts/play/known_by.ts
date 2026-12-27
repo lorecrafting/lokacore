@@ -1,17 +1,20 @@
 // The words the player types for a new thing (loka-mgcff.21): a starter knows it by its file key
 // (`item_1`), so its first name writes them. Pure; write.ts asks at a name's write, before its journal.
 import { isDeepStrictEqual } from 'node:util';
+import { normalize } from '../src/commands/target.ts';
 import { placed } from './guard.ts';
+const ALIAS = /^[a-z0-9][a-z0-9_]{0,63}$/; // defs.schema.json `Alias`
 
 const said = (name: any) => (typeof name?.prose === 'string' ? name.prose.trim() : '');
+const ARTICLES = ['the', 'a', 'an'];
 const written = (name: any) => !['', '~'].includes(said(name));
-/** What a player may type for `name`: its last word and all of it, as the target rule reads them
- * (commands/target.ts `normalize`): lower case, joined by `_`, no `at` or article before. */
+/** What a player may type for `name`: its last word but an article, and all of it joined by `_`, as the
+ * target rule reads them. One an Alias cannot hold (`straße`, `keeper's_coat`) is left out whole: no player's
+ * typing would match a part of it. */
 function typed(name: any) {
-  const plain = said(name).normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase(); // prettier-ignore
-  const words = plain.split(/[^a-z0-9]+/).filter(Boolean);
-  while (['at', 'the', 'a', 'an'].includes(words[0])) words.shift();
-  return [...new Set([words.at(-1) ?? '', words.join('_')])].filter((w) => w && w.length <= 64);
+  const words = normalize(said(name));
+  const last = words.filter((w) => !ARTICLES.includes(w)).at(-1);
+  return last ? [...new Set([last, words.join('_')])].filter((w) => ALIAS.test(w)) : [];
 }
 /** Its words are the starter's: only its key, and that key a counted one or its name new. */
 const keyOnly = (key: string, words: unknown, was: any, now: any) =>

@@ -2,6 +2,7 @@
 // refuses the rest, so each row names a thing of the right kind the field must not offer.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { settable } from './build/factrow.ts';
 import { fitted, fitting, inside, pooled } from './build/fits.ts';
 import { give, patrols } from './build/given.ts';
 import { known } from './build/known.ts';
@@ -174,6 +175,23 @@ test('a new thing made for a field is one the field takes', () => {
   assert.equal(pooled(() => ({}), 'transports', ['currency'] as never, 'resource', ['coin']).only, true); // prettier-ignore
 });
 
+// Breaks: a shop offered HP, a new money or one its keeper has none of, which stops the world (commerce.ex `funded?`).
+test('a shop trades only in what its keeper has that does not refill', () => {
+  give({
+    canon: () => ({
+      npcs: refs('npc', { nell: { resource_starts: { coin: 0, mana: 5 } } }),
+      resources: refs('resource', { coin: { gain: 0 }, gem: { gain: 0 }, mana: { gain: 1 } }),
+    }),
+  } as never);
+  const path = ['shop', 'resource'] as never;
+  const keys = fitting(path, 'resource', ['coin', 'gem', 'mana'], [], {}, 'npcs/nell.json');
+  assert.deepEqual(keys, ['coin']);
+  assert.deepEqual(pooled(() => ({}), 'npcs', path, 'resource', keys), { kind: 'resource', keys, only: true }); // prettier-ignore
+  const pattern = { abstract: true }; // has nothing of its own yet
+  assert.deepEqual(fitting(path, 'resource', ['coin', 'gem'], [], pattern, 'npcs/wild.json'), ['coin', 'gem']); // prettier-ignore
+  assert.equal('only' in pooled(() => ({}), 'npcs', path, 'resource', keys, pattern), false);
+});
+
 // Breaks: a light in an area's file taking the page down as its refill is picked or made, or a person there given
 // things of nobody.
 test('a definition in an area’s file is read as its own', () => {
@@ -187,4 +205,40 @@ test('a definition in an area’s file is read as its own', () => {
   });
   const own = { file: 'items/lamp.json' } as never;
   assert.deepEqual(inside(own, ['fuel'], oil), { path: ['fuel'], doc: oil, file: 'items/lamp.json' }); // prettier-ignore
+});
+
+// Breaks: a step offered a fact only the engine sets, which stops the world (position.ex RESERVED_FACT); or none of the
+// author's: one whose meaning ends as the engine's do, or any while `/story` is still to come.
+test('a step sets no fact of the engine’s, and a condition may still ask it', () => {
+  const bool = { type: 'bool', default: false };
+  give({
+    canon: () => ({
+      facts: refs('fact', {
+        position: { value_type: { type: 'enum' } },
+        met: {},
+        woke_done: { meaning: 'Whether this reaction has already fired once (once).' },
+        hand_done: { meaning: 'Rung the bell (once).' },
+        taken: {},
+        slept: {},
+        seen: {},
+      }),
+      world: { theft: { stolen: at('taken') } },
+      scenes: refs('scene', {
+        nap: {
+          control: 'presentation_only',
+          on: { rest: { credit: at('slept') } },
+          on_end: { assign: [{ fact: at('seen'), value: true }] },
+        },
+        cut: { control: 'exclusive', on_end: { assign: [{ fact: at('met'), value: true }] } },
+      }),
+    }),
+  } as never);
+  // `/story` lists every fact but the engine's (reach.ts factUsage); `new` was made since the last build
+  const facts = ['met', 'woke_done', 'hand_done', 'taken', 'slept', 'seen'].map((k) => fact(k, { value_type: bool })); // prettier-ignore
+  const keys = ['position', ...facts.map((f: { key: string }) => f.key), 'new'];
+  const offered = (op: string) => fitting(['steps', 0, 'fact'], 'fact', keys, facts, { steps: [{ op }] }); // prettier-ignore
+  assert.deepEqual(offered('fact.assign'), ['met', 'hand_done', 'new']);
+  assert.deepEqual(offered('fact_compare'), keys);
+  assert.deepEqual(settable('fact.assign', ['met', 'woke_done', 'taken']), ['met']);
+  give(undefined as never);
 });

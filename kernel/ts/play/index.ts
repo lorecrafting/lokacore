@@ -40,7 +40,7 @@ const PLACE: Record<string, string> = {
 };
 
 // A scripted action's file is `actions/<key>.json`; the compiler routes it to `scripted_actions`.
-const dirOf = (section: string) => (section === 'scripted_actions' ? 'actions' : section);
+export const dirOf = (section: string) => (section === 'scripted_actions' ? 'actions' : section);
 /** A name as the index writes it: `<area>/<key>` for an area's, `<dir>/<key>` for the root's. */
 const where = (p: Place) => `${p.area ?? p.dir}/${p.key}`;
 /** A room named from elsewhere: `<area>/<key>`, or its bare key for the root, whose `(root)` label

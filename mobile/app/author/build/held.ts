@@ -119,10 +119,14 @@ export const short = (file: string, path: Step[]) =>
 /** Whether the `value` drawn at `path` of a held thing only stands in for one still to be given: the least `node` has. */
 export const standsIn = (at: At, path: Step[], node: Obj, value: unknown) =>
   short(at.file, path) && same(value, least(node, at.defs));
+/** What a field that is headed by what it does (order.ts `TALK`) needs. */
+const NEEDS: Record<string, string> = { accept: 'Quest', story_point: 'Story point' };
 /** Said over the thing held at `path`: what it needs before it is written. */
 export const begun = (at: At, path: Step[]) => {
   const h = of(at.file).find((x) => x.at.length === path.length && under(x.at, path));
-  const names = [...new Set(h?.lacks.map((l) => fieldName(at, l.path)))];
+  const names = [
+    ...new Set(h?.lacks.map((l) => NEEDS[String(l.path.at(-1))] ?? fieldName(at, l.path))),
+  ];
   return h && `Not in the game yet. It still needs: ${names.join(', ')}.`;
 };
 const within = (file: string, list: Step[]) =>
@@ -214,7 +218,8 @@ export function whole(
   const o = [rooted(overlaid(file, { doc }).doc, asked[0]!), ...asked.slice(1)] as Ops;
   const path = o[0]!.path as Step[];
   const gone = 'delete' in o[0]!;
-  const near = all.filter((h) => under(path, top(h)) || under(h.at, path));
+  const isIn = (h: Held) => h.ops.some((x) => under(path, x.path as Step[])); // one switch makes several parts
+  const near = all.filter((h) => isIn(h) || under(h.at, path));
   const [list, no] = [path.slice(0, -1), kept(file, doc, path, gone)];
   if (no) throw new Error(no);
   /** `o` with what is held in `some`, on `doc`: a part `o` stands over gives way to it. */

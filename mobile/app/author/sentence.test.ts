@@ -1,4 +1,4 @@
-// size: allow 575, one page's harness: rules, conditions and steps are read by one sentence
+// size: allow 585, one page's harness: rules, conditions and steps are read by one sentence
 // The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
 // and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
 // mutate-covers: author/build/sentence.tsx
@@ -15,7 +15,7 @@ const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { WORDS } = await import('./build/sentence.tsx');
 const PICK = (await import('./build/sentencepick.tsx')).WORDS;
-const FACT = (await import('./build/factvalue.tsx')).WORDS;
+const { WORDS: FACT, withFact } = await import('./build/factvalue.tsx');
 const { opened: openPickers, holding } = await import('./build/formwrite.ts');
 const { give } = await import('./build/given.ts');
 const { asRule } = await import('./build/order.ts');
@@ -488,6 +488,17 @@ test('a new condition starts on a fact it takes, and a time on hours that open',
       await s.press('the player has');
       assert.deepEqual((await s.tap(`branch ${op}`))[0]?.value, { op, ...starts });
     }
+  });
+});
+
+// Breaks: a new step starting on a fact only the engine sets, which stops the world.
+test('a new step starts on none of the engine’s facts, and a condition may', async () => {
+  await withFacts(async () => {
+    give({ canon: () => ({ facts: { 'w@1:fact/position': {}, 'w@1:fact/met': {} } }) } as never);
+    const start = (op: string, keys: string[]) => withFact({ op }, keys, ['steps', 0]).fact;
+    assert.equal(start('fact.assign', ['position', 'met']), 'met');
+    assert.equal(start('fact.assign', ['position']), undefined);
+    assert.equal(start('fact_compare', ['position', 'met']), 'position');
   });
 });
 

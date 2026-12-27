@@ -13,7 +13,7 @@ import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
 import { INPUT } from './form.tsx'; // a cycle: read at render time only
-import { drafts, id, opened, type At, type Obj } from './formwrite.ts';
+import { drafts, focusing, id, opened, type At, type Obj } from './formwrite.ts';
 import { given, patrols, refKey, said } from './given.ts';
 import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
@@ -109,10 +109,11 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
   const buttons = () => (
     <View key="adds" style={row}>
       {act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`)}
-      {!parts.some((p) => p.id === 'Shop') &&
-        act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
       {partAdds(file, opens)}
       {ruleFor('npc', key, areaOf(file), d.room as string | undefined)}
+      {/* last: the one word narrower than its 44 px box, which would leave a wide gap before the next */}
+      {!parts.some((p) => p.id === 'Shop') &&
+        act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
     </View>
   );
   const adds = () => [buttons(), !d.shop && opened.has(coinKey(key)) && coinRow(key)];
@@ -209,6 +210,7 @@ export function shop(key: string) {
       return void (opened.delete(box), drafts.delete(box));
     ownPage(`npc:${key}`, ''); // its Adds, where the name is asked for
     opened.add(box);
+    focusing(box, () => {}).onFocus(); // the cursor in it once it is drawn
     return WORDS.moneyFirst;
   });
 }
@@ -217,6 +219,7 @@ const coinKey = (key: string) => `money ${key}`;
 const coinRow = (key: string) => (
   <TextInput
     key={coinKey(key)}
+    {...focusing(coinKey(key), () => {})}
     accessibilityLabel={WORDS.money}
     placeholder={WORDS.money}
     placeholderTextColor={ink('dim')}

@@ -73,6 +73,13 @@ test('a step not written yet keeps the places of the others, which take their ow
   assert.equal(await compiles(), '');
 });
 
+// Breaks: an answer's new `Starts a quest` “still needs: Starts a quest”.
+test('what an answer’s new part needs is said by what it is, not by what it does', async () => {
+  await go(`more ${CHAT}:["choices","a","+"]`);
+  await go('Starts a quest');
+  assert.match(await seen(), /It still needs: Quest\./);
+});
+
 // Breaks (B2): a step whose kind is changed to one that needs more is written as one more at the end, the first left.
 test('a step changed to another kind is written in its own place', async () => {
   await go(`say ${CHAT}:${STEPS},0] `);

@@ -47,14 +47,14 @@ test("a new thing's name writes the words it is known by, in the one write its U
   });
   const before = w.bytes('items/item_1.json');
   const { id } = await w.line('items/item_1.json', 'The Miller’s Brass Key');
-  assert.deepEqual(w.read('items/item_1.json').keywords, ['key', 'millers_brass_key']);
+  assert.deepEqual(w.read('items/item_1.json').keywords, ['key']);
   await w.post('/undo', { id });
   assert.equal(w.bytes('items/item_1.json'), before);
   await w.change('areas/town/barriers/barrier_1.json', ['name'], { prose: 'a gate' });
   assert.deepEqual(w.read('areas/town/barriers/barrier_1.json').keywords, ['gate']);
-  await w.change('areas/town.json', ['items', 'item_2', 'name'], { prose: 'an élan stone' });
+  await w.change('areas/town.json', ['items', 'item_2', 'name'], { prose: 'an old stone' });
   const { items } = w.read('areas/town.json');
-  assert.deepEqual([items.item_2.keywords, items.item_3.keywords], [['stone', 'elan_stone'], ['item_3']]); // prettier-ignore
+  assert.deepEqual([items.item_2.keywords, items.item_3.keywords], [['stone', 'old_stone'], ['item_3']]); // prettier-ignore
 });
 
 test('words the author gave stay, and a name with no word to type leaves the key', async (t) => {
@@ -66,6 +66,7 @@ test('words the author gave stay, and a name with no word to type leaves the key
     'items/item_3.json': { keywords: ['item_3'], name: NEW },
     'items/item_4.json': { keywords: ['item_4'], name: NEW },
     'items/item_5.json': { keywords: ['item_5'], name: { prose: 'a stone' } },
+    'items/item_6.json': { keywords: ['item_6'], name: NEW },
     'items/rope.json': { keywords: ['rope'], name: NEW },
   });
   await w.line('items/item_1.json', 'a sword');
@@ -74,6 +75,7 @@ test('words the author gave stay, and a name with no word to type leaves the key
   const longest = 'x'.repeat(64); // the most an Alias holds (defs.schema.json)
   await w.line('items/item_3.json', longest);
   await w.line('items/item_4.json', `${longest}x 57`);
+  await w.line('items/item_6.json', `${'x'.repeat(62)} 57`); // 65 joined
   await w.change('items/item_5.json', ['name'], { prose: 'a pebble' }); // named before this rule
   await w.line('items/rope.json', 'a coil');
   const words = (key: string) => w.read(`items/${key}.json`).keywords;
@@ -82,8 +84,8 @@ test('words the author gave stay, and a name with no word to type leaves the key
     ['lantern'],
     ['item_2'],
   ]);
-  const given = ['item_3', 'item_4', 'item_5', 'rope'].map(words);
-  assert.deepEqual(given, [[longest], ['57'], ['pebble'], ['coil']]);
+  const given = ['item_3', 'item_4', 'item_6', 'item_5', 'rope'].map(words);
+  assert.deepEqual(given, [[longest], ['57'], ['57'], ['pebble'], ['coil']]);
 });
 
 test('a line with no words to write beside it keeps the file as its author laid it out', async (t) => {
@@ -106,4 +108,27 @@ test("a transport detail's name writes its words, less any another detail of the
   await w.change('rooms/pier.json', title, { prose: 'the boat' });
   assert.deepEqual(w.read('rooms/quay.json').details.transport_1.aliases, ['old_boat']);
   assert.deepEqual(w.read('rooms/pier.json').details.transport_1.aliases, ['transport_1']);
+});
+
+test('a word no player can type is left out whole, never cut to a piece', async (t) => {
+  // Breaks: `Straße` known as `e` and `stra_e`; `keepers_coat`, which `take keeper's coat` does not match.
+  const NAMES = [
+    ['Straße', ['item_0']],
+    ['Łódź cap', ['cap']],
+    ['the keeper’s coat', ['coat']],
+    ['a well-worn map', ['map']],
+    ['an élan stone', ['stone']],
+    ['at the A frame', ['frame', 'a_frame']],
+    ['Lamp, the', ['item_6']], // never `the`
+    ['lamp the', ['lamp', 'lamp_the']],
+    ['the A', ['item_8']],
+  ] as const;
+  const at = (i: number) => `items/item_${i}.json`;
+  const files = NAMES.map((_, i) => [at(i), { keywords: [`item_${i}`], name: NEW }]);
+  const w = world(t, Object.fromEntries(files));
+  for (const [i, [name]] of NAMES.entries()) await w.line(at(i), name);
+  assert.deepEqual(
+    NAMES.map(([name], i) => [name, w.read(at(i)).keywords]),
+    NAMES,
+  );
 });

@@ -4,12 +4,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { changedFacts, looked, pairViews, type Report } from '../play/step.ts';
 
-// Breaks: a declared fact whose value is set for the first time reads as "unchanged" because the
-// before view already carries its default row, so the step that set it says nothing.
+// Breaks: a declared fact whose value is set for the first time reads as "unchanged", its row being a new one then,
+// so the step that set it says nothing; or every fact set by then listed on a page just loaded.
 test('a fact set for the first time is a change from its default', () => {
   const before = { facts: [{ row: 'r1', key: 'door_open', value: false, set: false }] };
-  const after = { facts: [{ row: 'r1', key: 'door_open', value: true, set: true }] };
+  const after = {
+    facts: [{ row: '{r1}', key: 'door_open', value: true, set: true, start: false }],
+  };
   assert.deepEqual(changedFacts(before, after), [{ key: 'door_open', from: false, to: true }]);
+  assert.deepEqual(changedFacts(undefined, after), [], 'no step before it to change from');
 });
 
 // Breaks: every fact in the after view is reported, so a step lists the whole book of facts.

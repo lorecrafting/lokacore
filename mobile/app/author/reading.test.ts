@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { readRows } = await import('./build/reading.tsx');
+const { factRows } = await import('./shown.ts');
 const { numberRows } = await import('./build/numbers.tsx');
 const build = await import('./build/Build.tsx'); // its updates reach Last step
 const { ink } = await import('./build/build.ts');
@@ -123,6 +124,30 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   answer = refused;
   await pressed('Last step');
   assert.match(text(), /Step 5\|watcher down/);
+});
+
+// Breaks: `Facts changed (0)` on the step that sets a fact for the first time, or first sets it of a second person: its
+// row is a new one, not its default's.
+test('Last step says the first time a fact is set, from its default', async () => {
+  const dial = { fact: { cartridge_id: 'c', cartridge_version: '1', kind: 'fact', key: 'dial' } };
+  const of = (subject_id?: string) => JSON.stringify({ ...dial, subject_id });
+  const declared = { 'c@1:fact/dial': { key: 'dial', value_type: { default: 0 } } };
+  let steps = 20;
+  const said = async (held: object) => {
+    const facts = factRows(held as never, declared);
+    build.updated((state = { ...at(steps++, true), facts }) as never);
+    await pressed('Last step');
+    return /Facts changed.*(?=\|Quests changed)/.exec(text())![0];
+  };
+  await said({});
+  assert.equal(await said({ [of()]: 1 }), 'Facts changed (1)|dial: 0 → 1');
+  await said({});
+  assert.equal(await said({ [of()]: 0 }), 'Facts changed (0)|none');
+  await said({ [of('ann')]: 1 });
+  assert.equal(
+    await said({ [of('ann')]: 1, [of('bob')]: 2 }),
+    'Facts changed (1)|dial (bob): 0 → 2',
+  );
 });
 
 /** Last step's answer over `reactions`, at a step of its own, the story naming each `p@1:reaction/<key>`. */

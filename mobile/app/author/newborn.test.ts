@@ -123,8 +123,10 @@ test('Undo of New closes the page it opened, whatever kind it made', async () =>
     // the pools' page is their whole file's: it goes with the first of them
     assert.equal(await open(kind.dir === 'resources' ? world : peopled), '');
     await pressed('＋ Add something');
-    if (NAMED.includes(kind.dir))
+    if (NAMED.includes(kind.dir)) {
+      await pressed(`New ${kind.one}`); // its field comes with the first press
       (await draw('contents')).find((n) => n.key === `name ${kind.dir}`).props.onChangeText('zork');
+    }
     const button = buttons(await draw('contents')).find((n) => label(n) === `New ${kind.one}`);
     if (!button) {
       unmade.push(kind.dir);

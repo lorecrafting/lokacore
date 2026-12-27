@@ -73,18 +73,20 @@ export const shortName = (id: string) => id.slice(id.indexOf('/') + 1);
 
 /** Every held fact row by its short key (a per-subject one also names its subject), each declared fact
  * never held at its declared default, then held rows nothing declares. Held rows are keyed by JSON
- * `{fact: Ref, scope, subject_id?, with_id?}`; `id` is the full fact id, `row` keeps them apart. */
+ * `{fact: Ref, scope, subject_id?, with_id?}`; `id` is the full fact id, `row` keeps them apart; `start`: a declared
+ * one's default, which it was at until its row was made (kernel/ts/play/step.ts `changedFacts`). */
 export function factRows(held: Readonly<Record<string, unknown>>, declared: Canon['facts'] = {}) {
   const rows = Object.entries(held).map(([row, value]) => {
     const k = JSON.parse(row) as { fact: Ref; subject_id?: string; with_id?: string };
     const id = refString(k.fact);
     const of = [k.subject_id, k.with_id].filter(Boolean).join(', ');
-    return { row, id, key: of ? `${k.fact.key} (${of})` : k.fact.key, value, set: true };
+    const start = declared[id]?.value_type.default;
+    return { row, id, key: of ? `${k.fact.key} (${of})` : k.fact.key, value, set: true, start };
   });
   const order = Object.keys(declared);
   const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
   for (const [id, f] of Object.entries(declared))
     if (!rows.some((r) => r.id === id))
-      rows.push({ row: id, id, key: f.key, value: f.value_type.default, set: false });
+      rows.push({ row: id, id, key: f.key, value: f.value_type.default, set: false, start: undefined }); // prettier-ignore
   return rows.sort((a, b) => rank(a.id) - rank(b.id));
 }

@@ -138,6 +138,8 @@ const FIRST: Record<string, object | object[]> = {
   // prettier-ignore
   quests: [{ objective: { evidence: 'expedition' } }, { objective: { evidence: 'patrol' } }, { exchange: {} }],
 };
+const SHAPED: Record<string, string[]> = { version: ['1.4.0', '1.4.1'], room_line: ['[7]', '[8]'] }; // a room line links itself (generic.tsx gate)
+for (const f of ['id', 'keyword', 'sound', 'action', 'detail']) SHAPED[f] = ['a', 'b']; // `7` does not fit them (numbers.ts)
 const button = (s: { shown: () => any[] }, w: string) =>
   s.shown().find((x) => x.props?.accessibilityRole === 'button' && words(x) === w);
 /** What the gestures since the last call wrote, with what Build holds until its thing is whole (held.ts). */
@@ -229,7 +231,7 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
     ));
   const typed = inside().find((x) => x.props?.onBlur);
   const now = typed?.props.value ?? typed?.props.defaultValue;
-  const t = now === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
+  const t = (SHAPED[String(path[0])] ?? ['7', '8']).find((x) => x !== now)!; // a change (same words write nothing)
   if (await press(hit((x) => x.props.accessibilityState?.selected === false))) return; // a pick before typed words (a world file's currency)
   if (typed) return (typed.props.onChangeText(t), typed.props.onBlur(), await settle());
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');

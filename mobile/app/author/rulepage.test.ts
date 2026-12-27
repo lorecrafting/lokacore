@@ -1,3 +1,4 @@
+// size: allow 570, every page and box here is drawn from this file's one stubbed builder api
 // A rule's, a spell's, an action's, a skill's and a status's own page (loka-mgcff.8; author/build/rulepage.tsx, abilitypage.tsx,
 // madepage.tsx): each reads as it plays, a pencil opens the one part it stands at, and nothing is said twice.
 import assert from 'node:assert/strict';
@@ -297,7 +298,10 @@ test('each sentence says its own part', () => {
   assert.match(one({ yield: { items: ['log'] } }), /tagged axe\. It gives log\.$/);
   assert.match(one({ consume: craft.consume }), /It uses up 2 of eel or cod\.$/);
   assert.match(act({ target: { kind: 'spell', word: 'lux', aimed: { scopes: ['room_occupants', 'inventory'] } } }), /says “lux” at someone there or an item they carry\./); // prettier-ignore
-  assert.match(act({ command: 'use_service' }), /^What it does is the game’s own: use service\./);
+  assert.match(
+    act({ command: 'use_service' }),
+    /^What it does is the game’s own: getting a service\./,
+  );
   const test = (check: object) => /Its test is (.*?)\. */.exec(act({ target: at, check }))![1];
   assert.deepEqual(
     [
@@ -375,6 +379,70 @@ test('a number field says why it does not take what was typed, and writes nothin
   known.redraw = () => void redrawn++;
   assert.deepEqual(await typed('fare', fare, '5'), [[], [], '5'], 'its own again: nothing to say');
   assert.ok(redrawn, 'and the line about -3 goes');
+});
+
+// Breaks (loka-mgcff.25): a word its field cannot hold sent for the server to refuse, with nothing said under its box; one it
+// can hold refused; a fact started at a word or a number it may never
+// hold, or refused one by what its last build held.
+test('a word its field cannot hold is said under its box, and not sent', async () => {
+  const { field } = await import('./build/form.tsx');
+  const { rootDoc } = await import('./build/generic.tsx');
+  const { file } = await page('reactions', LEVER);
+  const typed = async (
+    path: string[],
+    node: unknown,
+    t: string,
+    was: unknown = 'was',
+    of = file,
+  ) => {
+    // prettier-ignore
+    const at = { file: of, kind: 'reactions', defs, seen: [] } as never;
+    const drawn = () => nodes(field(at, path, node as never, was));
+    const box = () => drawn().find((x) => x.props?.onChangeText)!.props;
+    (box().onChangeText(t), box().onBlur(), await settle());
+    const said = drawn().filter((x) => x.type === 'Text').map(words); // prettier-ignore
+    return [posts.splice(0).map((o: any) => o.value), said, box().defaultValue === t];
+  };
+  posts.length = 0;
+  const { weather } = defs.Policy.anyOf.find((x: any) => x.properties?.weather).properties;
+  const release = { $ref: '#/$defs/ReleaseVersion' };
+  const kernel = { $ref: '#/$defs/KernelApiVersion' };
+  const keyword = { $ref: '#/$defs/SpokenKeyword' };
+  const key = 'Type lowercase letters, digits and _, with a letter first.';
+  for (const [name, node, bad, why, good] of [
+    ['weather', weather, 'Heavy rain', key, 'heavy_rain'],
+    ['keyword', keyword, 'old mill', 'Type one word of up to 32 lowercase letters.', 'mill'],
+    ['version', release, '1.4', 'Type three numbers with dots, such as 1.4.0.', '1.4.1'],
+    ['at_least', kernel, '1', 'Type two numbers with a dot, such as 1.2.', '1.3'],
+  ] as const) {
+    assert.deepEqual(await typed([name], node, bad), [[], [why], true]);
+    assert.deepEqual(await typed([name], node, good), [[good], [], false]);
+  }
+  const turned = { value_type: { type: 'int', maximum: 99, default: 0 } }; // since the last build
+  files.set('facts.json', { facts: { coins: turned } });
+  for (const _ of [1, 2]) (rootDoc('facts.json'), await settle());
+  const was = known.story;
+  const fact = (k: string, value_type: object) => ({ key: k, ref: k, value_type });
+  const built = () =>
+    // again after each write, which reads the story anew
+    (known.story = {
+      ...was,
+      facts: [
+        fact('mood', { type: 'enum', values: ['calm', 'angry'], default: 'calm' }),
+        fact('coins', { type: 'int', minimum: 0, maximum: 9, default: 0 }),
+      ],
+    } as never);
+  built();
+  const start = (k: string) => ['facts', k, 'value_type', 'default'];
+  const word = { $ref: '#/$defs/Key' };
+  const no = 'This fact does not take that.';
+  assert.deepEqual(await typed(start('mood'), word, 'happy', 'calm'), [[], [no], true]);
+  const whole = { type: 'integer' };
+  assert.deepEqual(await typed(start('coins'), whole, '12', 0), [[], ['It is 9 or less.'], true]);
+  assert.deepEqual(await typed(start('mood'), word, 'angry', 'calm'), [['angry'], [], false]);
+  built();
+  assert.deepEqual(await typed(start('coins'), whole, '12', 0, 'facts.json'), [[12], [], false]);
+  known.story = was;
 });
 
 // Breaks (loka-jh7pl): a length of time shown or written as a bare count of seconds; one that is no length written, or thrown

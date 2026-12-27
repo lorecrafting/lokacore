@@ -79,6 +79,7 @@ test('a blank world is made and opened from Build', LONG, async () => {
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Project').click();
   await sheet(p).getByRole('button', { name: '＋ Add something' }).click();
+  await sheet(p).getByRole('button', { name: 'New world' }).click(); // it asks
   await p.getByRole('textbox', { name: 'the new world’s name' }).fill('Yard!');
   await wrote(
     () => sheet(p).getByRole('button', { name: 'New world' }).click(),
