@@ -37,3 +37,26 @@ Eight narrow mutants over `newborn.ts`, `focus.ts`, `ways.tsx`, `Footer.tsx` and
 Not checked: a real dead key or input method (composition was sent by the browser's debugger); walking in a fight, at rest or in a cutscene; a hidden, one-way or merely shut way; a new ending's gap as read in play; two quests in one step and a repeatable one (read only); Undo of a new transport, conversation, quest, behaviour, service, spell, status and the kinds of World settings; the last 57 planted lines.
 
 **Verdict: CHANGES REQUIRED**
+
+## Re-check: fix round 1, PR #986 at `229f0247174d489c44ebf432815fa8c863c63161`
+
+Reviewed: the diff since `3acf8a06d`, without what came in from `main`. `ci` and `book-e2e` succeeded at that commit.
+
+**Verdict: CHANGES REQUIRED**, for S1 alone: one way to lose typed letters is left (R1).
+
+| Finding | Now |
+|---|---|
+| S1 | The cases of round 1 are fixed: 60 and more letters land once and in order with the save held to 0, 1.5 and 4 s; with a refused name, `/line` at 404, or the server gone, they are kept as the description's draft. Open: R1. |
+| S2, N1 | Fixed. Seen live for 14 kinds; `newborn.test.ts` takes every kind New makes, and a thing moved and moved back. |
+| S3, N2 | Fixed: only a 404, or a fact's key missing, closes a page. Tests cover a 500 and a stopped server. |
+| Q1 | Decided and done; `book-ui.md` says the same. |
+
+- **R1 (should-fix)** `mobile/app/author/build/ahead.ts:22-36`, with `field.tsx` (`close`, `onBlur`): the name's blur releases the Hold and the box off sight takes none, so a compile that waited behind the name goes out and the page reloads under the typing. Seen 3 of 3 with no save delayed: open the loaf, `Edit what it is`, set the weight to 250, press the name, type `a loaf of rye`, Tab, type ` Warm from the oven, and dark, with a hard crust.` The page reloads about 0.3 s after Tab. After it no field is open, nothing is said, the description on disk is unchanged and its draft has 1 of the 48 letters. The same with a structural edit made on disk while the name is open. Against `ahead.ts`'s own comment (a reload in between "loses nothing") and [book-ui.md, author mode](../system/book-ui.md#author-mode-dev-only) ("tabbing to the next field keeps it"). Words-only changes waiting do not reload the page and lose nothing.
+
+Older than this diff, not counted: a sheet's form fields take no Hold (`formwrite.ts`, `focusing`; the same at `244342acb`). New item, name `Rye store`, Tab, then a sentence at 60 ms a key: the page reloads about 1.7 s later, letters typed meanwhile are lost and later ones land in front (`th rye sacks along the wall.iA dusty store, dark an`). 2 of 2, item and person.
+
+Last step's `Not run: …`: read against `why.ts`, and held by `reading.test.ts`. Six narrow mutants over `newborn.ts` and `reading.tsx` each failed a test.
+
+Not checked: a screen reader, a real phone, a real clipboard, dead key or input method; live Undo of New for action, spell, skill, emote, status, bleed, fact, topic, attribute, pool, text, spawn and behaviour (unit test only); `Not run` in a live game; a rule tried several times in one step whose conditions held at different times; mutants of `ahead.ts` (browser-only tests); whether R1 also stood at `3acf8a06d`.
+
+**Verdict: CHANGES REQUIRED**
