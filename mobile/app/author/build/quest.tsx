@@ -13,6 +13,7 @@ import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
 import { inherits, journalAdds, rareWords, rate } from './questjournal.tsx';
 import { addsKey, openAt, questFoot, questStops } from './questpage.tsx';
+import { SHOW } from './questshown.tsx';
 import { line, lined, playLine, walkthrough } from './questwalk.tsx';
 import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
 import { calendar, dayOf } from './play.tsx';
@@ -86,7 +87,8 @@ function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
   const room = (free.find((r) => r.key === known.here()) ?? free[0])?.key;
   if (!room) return (tell(WORDS.noRoom), false);
   const on = { event: 'entity_entered_room', room, player: true };
-  const rule = newRule(area, on, { ...(when && { when }), steps: [{ ...step, quest }] });
+  const steps = [{ ...step, quest }, ...(starts ? [] : [SHOW])]; // an ending with no words says nothing in play
+  const rule = newRule(area, on, { ...(when && { when }), steps });
   return !!mine.push({ quest, starts, room, rule });
 }
 const KEY = /^[a-z][a-z0-9_]*$/; // an ending's key (the schema's)

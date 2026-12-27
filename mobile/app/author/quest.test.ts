@@ -253,9 +253,9 @@ test('its endings each say what brings them, and lead there', async () => {
   ]);
 });
 
-// Breaks: a new ending's rule with the typed words for a key, on another quest's play or in a room its area may not name,
-// an ending no key can be made of written, a press with no name typed that says nothing, or a rule whose condition's module
-// is off, which the compiler refuses.
+// Breaks: a new ending that says nothing in play and asks for no words (loka-mgcff.24), its rule with the typed words for a
+// key, on another quest's play or in a room its area may not name, an ending no key can be made of written, a press with no
+// name typed that says nothing, or a rule whose condition's module is off, which the compiler refuses.
 test('a typed ending makes the rule that brings it, in a room of its own area', async () => {
   const draw = await page();
   await press(draw(), 'Add ending');
@@ -274,7 +274,10 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   assert.deepEqual(own, {
     on: { event: 'entity_entered_room', room: 'hall', player: true },
     when: ready,
-    steps: [{ op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' }],
+    steps: [
+      { op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' },
+      { op: 'narrate', text: { prose: '~' } },
+    ],
   });
 });
 
