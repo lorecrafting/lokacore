@@ -26,7 +26,7 @@ import {
 } from './fieldstyle.ts';
 import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left, leftFields } from './linedraft.ts';
-import { afterPress, settled } from './press.ts';
+import { afterPress, settled, typeAhead, typeOut } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { DOWN } from './known.ts';
 import { strip } from './source.ts';
@@ -401,7 +401,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       editable={!busy}
       placeholder={`Unwritten: ${name}`}
       accessibilityLabel={name}
-      onFocus={h.focus}
+      onFocus={() => (h.focus(), typeOut(f.key))}
       onChangeText={(d) => (
         keepLine(f.id!, at.words, asSaved(f.key, at.file, d, at.words)),
         void (f.draft = d),
@@ -411,8 +411,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);
-        if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key))
-          void onto(h, f, e);
+        if (k.key === 'Tab' && !k.shiftKey) void onto(h, f, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, breaks ? { ...GROWS, minHeight: f.tall } : { height: f.tall }]}
@@ -429,14 +428,15 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
     )),
   ];
 }
-/** Tab from a room's name goes on to the words under it, as in any form, once it is saved; one refused or left empty keeps the field. */
+/** Tab from a thing's name goes on to its words under it, as in any form, once it is saved; one refused or left empty keeps the field. */
 async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target: unknown }) {
   const key = boxes.get(walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4)!)?.key; // prettier-ignore
-  if (!key?.endsWith('.description')) return;
+  if (!/\.(title|name|short)(_\w+)?$/.test(f.key) || !key?.startsWith(f.key.replace(/\w+$/, ''))) return; // prettier-ignore
   e.preventDefault();
-  const shut = await save(h, f);
+  const shut = (typeAhead(e.target, key), await save(h, f));
   const on = document.activeElement; // the author may have gone on while it saved: what they type is not these words
-  if (shut && !field && [null, document.body, e.target].includes(on)) void edit(h, key);
+  if (shut && !field && [null, document.body, e.target].includes(on)) await edit(h, key);
+  if (field?.key !== key || !field.at) typeOut(); // no box opened
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */

@@ -1,11 +1,12 @@
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
-// (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved.
+// (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
+// and the last look's cases (loka-mgcff.24): what the author types or writes, kept.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, search, sheet, until } from './builder.ts';
+import { book, cart, chipped, file, LONG, search, sheet, undo, until } from './builder.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
 const press = (p: Page, name: string | RegExp) =>
@@ -142,6 +143,31 @@ test(
     await press(p, 'Combat and death');
     await needs.waitFor();
     assert.equal(readFileSync(join(cart, 'cartridge.json'), 'utf8'), bytes, 'nothing is written');
+    await p.close();
+  },
+);
+
+// Breaks (the last look, 05): Tab from a thing's own name landing on the pencil under it; what is typed while the name
+// saves, no box being there yet, lost.
+test(
+  "Tab goes from a thing's name to its description, with what is typed after it",
+  LONG,
+  async () => {
+    const p = await book(1440);
+    await p.getByRole('button', { name: 'loaf, open' }).click();
+    await p.getByRole('button', { name: 'A loaf, edit' }).click();
+    await chipped(p, async () => {
+      await p.getByRole('textbox', { name: 'short' }).fill('a bun');
+      await p.keyboard.press('Tab');
+      await p.keyboard.type('Warm. ');
+      await p.waitForFunction(() =>
+        (document.activeElement as HTMLInputElement).value?.includes('Warm. '),
+      );
+    });
+    assert.equal(await p.evaluate(() => document.activeElement!.ariaLabel), 'description');
+    await p.keyboard.press('Escape');
+    await undo(p).click();
+    await p.getByRole('button', { name: 'A loaf, edit' }).waitFor();
     await p.close();
   },
 );

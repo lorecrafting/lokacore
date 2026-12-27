@@ -27,3 +27,25 @@ for (const type of ['mouseup', 'dragend', 'contextmenu', 'blur'])
     },
     true,
   );
+// The letters typed after Tab, while the box left saves and the next one opens: no box is there to take them.
+let typed = '';
+let left: unknown;
+let next: string | undefined;
+const type = (e: KeyboardEvent) => {
+  if (e.key.length > 1 || e.metaKey || e.ctrlKey || ![document.body, left].includes(e.target))
+    return;
+  e.preventDefault();
+  e.stopImmediatePropagation(); // nor are they the page's own keys
+  typed += e.key;
+};
+/** Keeps them from now on for the line `key`, `box` being left. */
+export function typeAhead(box: unknown, key: string) {
+  [typed, left, next] = ['', box, key];
+  globalThis.addEventListener?.('keydown', type, true);
+}
+/** Keeps no more, and types them in the box in focus if it is that line's. */
+export function typeOut(key?: string) {
+  globalThis.removeEventListener?.('keydown', type, true);
+  if (typed && key === next) document.execCommand('insertText', false, typed);
+  typed = '';
+}
