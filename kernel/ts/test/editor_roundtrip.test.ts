@@ -55,6 +55,8 @@ const leaves = (v: unknown, path: Step[] = []): [Step[], unknown][] =>
   v !== null && typeof v === 'object'
     ? Object.entries(v).flatMap(([k, x]) => leaves(x, [...path, Array.isArray(v) ? Number(k) : k]))
     : [[path, v]];
+// whose a fact is, tried on a copy first and refused as `playerx` (trial.ts, spared.test.ts): no leaf to draw
+const WHOSE = ['scopes', 'per_subject', 'npc_pair'];
 const edited = (v: unknown) =>
   typeof v === 'number' ? v + 1 : typeof v === 'boolean' ? !v : typeof v === 'string' ? `${v}x` : 0;
 const SAMPLE = 60;
@@ -74,7 +76,7 @@ test('a one-leaf edit writes that leaf only, and its undo gives the file back by
       any,
     ];
     const doc = JSON.parse(s.bytes);
-    const all = leaves(doc);
+    const all = leaves(doc).filter(([p]) => rel !== 'facts.json' || !WHOSE.includes(`${p[2]}`));
     if (!all.length) {
       tables++; // an empty table: no leaf to edit
       continue;

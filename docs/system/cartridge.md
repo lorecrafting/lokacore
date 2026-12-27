@@ -1071,7 +1071,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
   first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline); it and `/edit`, writing a thing's first name, write the words a player
-  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). A change that takes out a fact, an attribute or a pool, or turns a fact to or from one for each thing or pair, is
+  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). A change that takes out a fact, an attribute or a pool, or turns whose a fact is (`scopes`, `per_subject`, `npc_pair`), is
   first compiled and loaded on a copy in the system's temporary folder ([`trial.ts`](../../kernel/ts/play/trial.ts)). When that copy is refused and the world as it stands is not, the change is
   refused 400 with the files the refusal names, as `/delete` is (`Something still needs it.` when it names none), and writes nothing. A world that does not compile now takes the change;
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
