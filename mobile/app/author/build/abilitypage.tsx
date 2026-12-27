@@ -97,10 +97,11 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
   const from = about.from.map((s) => sourceSaid(s, all));
   const go = Object.assign({}, ...from.map((s) => s.go));
   const v = valued(m);
+  const boxed = !!nameless(m); // its box stands over all: said here, and pressed there alone
   const also =
     whole.name === undefined && (m.unread || !('name' in m.f.props))
       ? (own.also ?? [])
-      : [calledSaid(whole, v, named), ...(own.also ?? [])];
+      : [calledSaid(whole, boxed ? (text) => text : v, named), ...(own.also ?? [])];
   const pieces = [...is, ...followsSaid(whole, v), ...from.map((s) => s.pieces)];
   const words = own.words ?? [];
   const places = {
@@ -111,7 +112,7 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
   const written = [...words.map((k) => [k]), ...(own.said ?? [])].filter(
     (p) => valueAt(m.f.doc, p) !== undefined,
   );
-  const said = [...pathsOf([...pieces, ...also]), ...written];
+  const said = [...pathsOf([...pieces, ...also]), ...written, ...(boxed ? [['name']] : [])];
   return [
     saying(m, 'is', WORDS.is, pieces, { go, leads, also }).line,
     about.none && (

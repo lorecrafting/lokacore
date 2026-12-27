@@ -1020,6 +1020,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A row whose line this page draws as a field closes every open sheet (on a phone one left open would cover the line; beside the page the pane covers
   nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal that names
   no field opens its file in the owner's editor.
+  A quest's name, and its journal's words as it begins and once its goal is met, open so on the quest's own page; its other
+  lines, which that page may have no box for, on its fields.
   A line opened so, or by `Write both, one after another` (`Write all N, …` past two) at the foot, has a bar at the pane's foot, over a
   phone's keyboard: `1 of 6`, `Next` (`Done` on the last) and `Stop` (loka-hcnlh.184.17). `Next` saves the words typed and opens
   the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. After the last it goes back to Checks. The bar

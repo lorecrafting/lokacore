@@ -1,4 +1,4 @@
-// size: allow 584, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 597, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
-const { opened: folds } = await import('./build/formwrite.ts');
+const { aimAt, opened: folds } = await import('./build/formwrite.ts');
 const { things, whose } = await import('./build/things.ts');
 
 const root = new URL('../../../', import.meta.url);
@@ -319,6 +319,19 @@ test('a door with no key and no name yet says so, and “no key” opens the key
   folds.clear();
   await p.press('Edit what it is');
   assert.match(p.says(), /It has no name yet\./);
+});
+
+// Breaks: opened at its missing name, as Checks opens it, a door asks for the name a second time or opens all its fields.
+test('a door opened at its missing name asks for it once', async () => {
+  const [file, named] = ['barriers/unnamed.json', 'barriers/unnamed.json:["name"]'];
+  aimAt(file, ['name']);
+  const p = await page(
+    'barriers',
+    { name: { prose: '~' }, initial: 'locked', keywords: ['gate'] },
+    file,
+  );
+  assert.equal(p.all().filter((x) => x.key === named).length, 1);
+  assert.equal(folds.has(`${file} rest`), false);
 });
 
 // Breaks: a line under a key of no kind (`reason.lux`) told by that key, or by one of two things that share it.
