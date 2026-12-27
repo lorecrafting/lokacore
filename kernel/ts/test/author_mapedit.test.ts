@@ -166,7 +166,7 @@ test('new room from here makes a ~ room linked both ways and placed beside it', 
   assert.equal(await ed.grow(start, 'up', 'loft', 'The Loft'), 'rooms/loft.json');
   assert.deepEqual(json('rooms/loft.json').name, { prose: 'The Loft' });
   assert.equal(ed.newest('rooms/loft.json'), ed.newest('rooms/start.json'));
-  await assert.rejects(ed.grow(start, 'south', 'cellar2'), /start already has an exit south/);
+  await assert.rejects(ed.grow(start, 'south', 'cellar2'), /start already has an exit south$/);
   // Breaks: the server's own refusal text replaced by the stale-file message
   await assert.rejects(ed.grow(start, 'west', 'Cellar'), /kind, name, area/);
 });

@@ -1,4 +1,4 @@
-// size: allow 378, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 377, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -262,12 +262,11 @@ async function naming(s: Run, io: Io, ...[kind, nodes, templates, then, named]: 
 const moveNew = (s: Run, io: Io, r: MapRoom, nodes: Naming[1], areas: string[]) =>
   naming(s, io, 'areas', nodes, areas, async (key) => void (await move(s, r, key)));
 
-/** Undoes journal `ids` in one request, all or none, and empties them; Build's chip after a reload has only these. */
+/** Undoes journal `ids` in one request, all or none; Build's chip after a reload has only these. */
 export async function undo(io: Io, ids: number[]) {
   if (!ids.length) return;
-  const r = await io.post('undo', ids.length > 1 ? { ids: [...ids] } : { id: ids[0] });
+  const r = await io.post('undo', ids.length > 1 ? { ids } : { id: ids[0] });
   if (!r.ok) no(`undo stopped: ${said(r.told)}`);
-  ids.length = 0;
 }
 
 type Done = { ids: number[]; files: Set<string> };

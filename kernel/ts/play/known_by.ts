@@ -47,7 +47,8 @@ export function knownBy(
   json: (doc: any) => string,
 ) {
   const at = placed(rel);
-  if (!rel.endsWith('.json') || !before || !(at || rel.startsWith('areas/'))) return after;
+  // mutate-skip: no other file holds a definition, and only text.json has no bytes before
+  if (!before || !(at || rel.startsWith('areas/'))) return after;
   try {
     const [was, now] = [JSON.parse(before), JSON.parse(after)];
     const wrote = at

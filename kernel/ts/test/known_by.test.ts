@@ -9,12 +9,12 @@ import { writer } from '../play/write.ts';
 
 const NEW = { prose: '~' };
 /** The write routes over `files`, with the two ways a name is written: the Book's line and a form. */
-function world(t: TestContext, files: Record<string, object>) {
+function world(t: TestContext, files: Record<string, object>, indent = 2) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'loka-known-')));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const [rel, doc] of Object.entries(files)) {
     mkdirSync(dirname(join(root, rel)), { recursive: true });
-    writeFileSync(join(root, rel), `${JSON.stringify(doc, null, 2)}\n`);
+    writeFileSync(join(root, rel), `${JSON.stringify(doc, null, indent)}\n`);
   }
   const routes = writer(root, () => {});
   const bytes = (rel: string) => readFileSync(join(root, rel), 'utf8');
@@ -65,6 +65,8 @@ test('words the author gave stay, and a name with no word to type leaves the key
     'items/item_2.json': { keywords: ['item_2'], name: NEW },
     'items/item_3.json': { keywords: ['item_3'], name: NEW },
     'items/item_4.json': { keywords: ['item_4'], name: NEW },
+    'items/item_5.json': { keywords: ['item_5'], name: { prose: 'a stone' } },
+    'items/rope.json': { keywords: ['rope'], name: NEW },
   });
   await w.line('items/item_1.json', 'a sword');
   await w.change('items/lantern.json', ['name'], { prose: 'a tin lamp' });
@@ -72,9 +74,24 @@ test('words the author gave stay, and a name with no word to type leaves the key
   const longest = 'x'.repeat(64); // the most an Alias holds (defs.schema.json)
   await w.line('items/item_3.json', longest);
   await w.line('items/item_4.json', `${longest}x 57`);
-  const all = ['item_1', 'lantern', 'item_2', 'item_3', 'item_4'];
-  const words = all.map((k) => w.read(`items/${k}.json`).keywords);
-  assert.deepEqual(words, [['blade'], ['lantern'], ['item_2'], [longest], ['57']]);
+  await w.change('items/item_5.json', ['name'], { prose: 'a pebble' }); // named before this rule
+  await w.line('items/rope.json', 'a coil');
+  const words = (key: string) => w.read(`items/${key}.json`).keywords;
+  assert.deepEqual(['item_1', 'lantern', 'item_2'].map(words), [
+    ['blade'],
+    ['lantern'],
+    ['item_2'],
+  ]);
+  const given = ['item_3', 'item_4', 'item_5', 'rope'].map(words);
+  assert.deepEqual(given, [[longest], ['57'], ['pebble'], ['coil']]);
+});
+
+test('a line with no words to write beside it keeps the file as its author laid it out', async (t) => {
+  // Breaks: one changed word rewrites a whole file's layout, which the author then reads in git.
+  const w = world(t, { 'items/blade.json': { keywords: ['steel'], name: NEW } }, 4);
+  const before = w.bytes('items/blade.json');
+  await w.line('items/blade.json', 'a sword');
+  assert.equal(w.bytes('items/blade.json'), before.replace('~', 'a sword'));
 });
 
 test("a transport detail's name writes its words, less any another detail of the room holds", async (t) => {

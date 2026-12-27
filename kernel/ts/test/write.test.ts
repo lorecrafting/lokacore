@@ -400,13 +400,13 @@ test('a gesture of several writes is taken back in one request, all or none', as
     (await ask(route, { file, was: sha256(read(file)), ops: [{ path: ['name'], value }] })).body.id;
   const ids = [await write('/change', 'one'), await write('/change', 'two')]; // one file, twice
   ids.push(await write('/delete'));
+  const undo = async (sent: unknown) => (await ask('/undo', { ids: sent })).status;
   writeFileSync(join(src, 'layout.json'), '[1]\n');
-  assert.equal((await ask('/undo', { ids })).status, 409);
+  assert.equal(await undo(ids), 409);
   rmSync(join(src, 'layout.json'));
-  assert.equal((await ask('/undo', { ids: [...ids, 99] })).status, 404);
+  assert.deepEqual([await undo([...ids, 99]), await undo([]), await undo(7)], [404, 400, 400]);
   assert.equal(existsSync(join(src, file)), false, 'none of them');
-  assert.equal((await ask('/undo', { ids })).status, 200);
-  assert.equal(read(file), ROOM);
+  assert.deepEqual([await undo(ids), read(file)], [200, ROOM]);
 });
 
 test('an outside change is journaled once as outside; an editor write is not journaled again', async (t) => {
