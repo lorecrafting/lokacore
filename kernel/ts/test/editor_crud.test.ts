@@ -23,6 +23,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { added, allowed, definitionOf } from '../play/card.ts';
 import { compiled } from '../play/compiled.ts';
 import { placed, REPO, SCHEMAS } from '../play/guard.ts';
+import { KINDS } from '../play/kinds.ts';
 import { writer } from '../play/write.ts';
 
 const play = (f: string) => JSON.parse(readFileSync(join(REPO, 'kernel/ts/play', f), 'utf8'));
@@ -116,7 +117,8 @@ async function make(k: string, asked: string[] = []): Promise<string | undefined
     }
     return compiles(`${k} create`) ? undefined : reds.pop();
   }
-  const want = /no ([a-z_]+) yet/.exec(String(r.told))?.[1];
+  const many = /no ([a-z ]+) yet/.exec(String(r.told))?.[1]; // in the author's word: `no people yet`
+  const want = KINDS.find((x) => x.many === many)?.dir;
   if (!want || asked.includes(want)) return `${k} create: ${String(r.told).slice(0, 200)}`;
   needs.set(k, want);
   return (await make(want, [...asked, k])) ?? make(k, [...asked, want]);
