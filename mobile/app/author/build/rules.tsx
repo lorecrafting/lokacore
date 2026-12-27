@@ -8,7 +8,7 @@ import { offered } from '../../../../kernel/ts/play/rules.ts';
 import { titles } from '../../../../kernel/ts/play/ui_schema.ts';
 import { pickable, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { field } from './form.tsx';
-import { id, set, type At, type Obj, type Step } from './formwrite.ts';
+import { id, ops, send, set, type At, type Obj, type Step } from './formwrite.ts';
 import { reveal } from './reveal.ts';
 import { known } from './known.ts';
 import { STEP } from './itemcaptions.ts';
@@ -90,9 +90,12 @@ export function tagName(at: At, path: Step[], b: Obj) {
 }
 /** A branch switch's write; a required field it could not seed (no npc yet) is drawn open, not behind Add…. */
 function switched(at: At, path: Step[], branch: Obj, v: unknown) {
-  const req = (resolve(branch, at.defs, [])?.[0].required ?? []) as string[];
+  const { required: req = [], properties: has = {} } = (resolve(branch, at.defs, [])?.[0] ?? {}) as { required?: string[]; properties?: Obj }; // prettier-ignore
   for (const f of req) if (!Object.hasOwn(Object(v), f)) reveal(id(at, [...path, f]), true);
-  set(at, path, v);
+  if (path.length) return void set(at, path, v);
+  // a whole definition is written field by field: one the branch does not have goes
+  const [old, all] = [Object.keys(v as Obj).filter((f) => !Object.hasOwn(has, f)), ops(path, v)];
+  void send(at, [...all.filter((o) => !old.includes(o.path[0] as string)), ...old.map((f) => ({ path: [f], delete: true as const }))]); // prettier-ignore
 }
 
 /** The fields `branch` fixes (required, one value: an `op`, a step's `type`), with those `at` hides: the

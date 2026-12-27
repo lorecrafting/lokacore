@@ -461,3 +461,39 @@ test('a dream offers no bed whose entitlement its on_end remembers', async () =>
     );
   }
 });
+
+// Breaks: a question's answer with no words yet took the whole page down.
+test('a question with no words yet is drawn, not an error', async () => {
+  const choices = [{ id: 'a' }, { id: 'b', label: 'scene.x.one' }];
+  const steps = [...modal.steps.slice(0, 3), { type: 'choice', prompt: 'scene.x.one', choices }];
+  const s = await opened({ ...modal, steps });
+  assert.match(s.said(), /Question.*Answers/); // open to be written
+});
+
+// Breaks: a kind picked by its `control` keeping the old kind's, so it is never whole; and what is
+// picked in it next sent alone, to a file that does not have its place yet.
+test('a cutscene made a dream takes the quest it ends', async () => {
+  const s = await opened(modal);
+  await s.label('Everything else');
+  await s.press(`fold ${s.file}:["+advanced"]`);
+  const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'Plays as the game goes on')!; // prettier-ignore
+  await s.press(String(kind.key));
+  const ref = 'w@1:quest/cellar';
+  known.nodes = [{ ref, kind: 'quest', key: 'cellar' }] as never;
+  const quest = s.shown().find((x) => x.props?.onPress && /cellar/i.test(words(x)))!;
+  assert.deepEqual(await s.press(String(quest.key)), [], 'nothing sent before it is whole');
+  const wrote = Object.assign({}, ...holding.splice(0).flatMap((h) => h.ops).map((o) => ({ [o.path.join('.')]: o.value }))); // prettier-ignore
+  assert.equal(wrote.control, 'presentation_only');
+  assert.ok(JSON.stringify(wrote).includes('cellar'), JSON.stringify(wrote));
+});
+
+// Breaks: a dream made a cutscene keeping its name, which a cutscene does not take: refused.
+test('a dream made to fill the page leaves its name behind', async () => {
+  const s = await opened({ ...modal, control: 'presentation_only', name: { prose: 'Fall' } });
+  await s.label('Everything else');
+  await s.press(`fold ${s.file}:["+advanced"]`);
+  const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'Fills the page')!; // prettier-ignore
+  const sent = await s.press(String(kind.key));
+  assert.deepEqual(sent.find((o) => o.path[0] === 'name'), { path: ['name'], delete: true }); // prettier-ignore
+  assert.equal(sent.find((o) => o.path[0] === 'control')?.value, 'modal');
+});

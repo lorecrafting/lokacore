@@ -155,7 +155,9 @@ export function picked(
   const v = start(branches, i, old, defs) ?? least(b, defs);
   if (!plain(v)) return v;
   const props = (b.properties ?? {}) as Record<string, Obj>;
-  const req = ((b.required ?? []) as string[]).filter((f) => !Object.hasOwn(v, f));
+  // what an old value has where the branch takes one value (a cutscene's `control`) is the other branch's
+  const has = (f: string) => Object.hasOwn(v, f) && !Object.hasOwn(props[f] ?? {}, 'const');
+  const req = ((b.required ?? []) as string[]).filter((f) => !has(f));
   const seeded = req.map((f) => [f, least(props[f], defs) ?? key?.(f)]);
   return { ...v, ...Object.fromEntries(seeded.filter(([, s]) => s !== undefined)) };
 }

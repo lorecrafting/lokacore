@@ -214,7 +214,8 @@ export function whole(
   const o = [rooted(overlaid(file, { doc }).doc, asked[0]!), ...asked.slice(1)] as Ops;
   const path = o[0]!.path as Step[];
   const gone = 'delete' in o[0]!;
-  const near = all.filter((h) => under(path, top(h)) || under(h.at, path));
+  const isIn = (h: Held) => h.ops.some((x) => under(path, x.path as Step[])); // one switch makes several parts
+  const near = all.filter((h) => isIn(h) || under(h.at, path));
   const [list, no] = [path.slice(0, -1), kept(file, doc, path, gone)];
   if (no) throw new Error(no);
   /** `o` with what is held in `some`, on `doc`: a part `o` stands over gives way to it. */
