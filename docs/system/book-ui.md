@@ -1300,16 +1300,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
 - **The ways out** (`ways.tsx`). In Build the
   footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
-  side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
+  side the name of the room the exit leads to (two lines at most) over its door by name (`through the oak door`), `a door` for one unnamed, or `one way`, or the bare
   direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
-  and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
+  and it stays open over the reload its own edit brings. A way says where it leads, through which door, and whether there is a
   way back, and with a door on it, dim, `Go there passes the door, locked or not.` Then `Walk there`, on the Book's page only (the
   player's own move, the footer's: a shut door opens with its key or refuses in the Book's own words, on the page; greyed, `the player does not see this way`, while a way is hidden from them), `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
   that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
   since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
-  are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
-  (its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
+  are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, its name (`The oak door`, or `A door`;
+  its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
   greyed, with where that side leads. The field has the cursor as the side opens (not on a phone, whose keyboard would cover the cross), and Enter in it does what is offered
   where that is one thing (loka-mgcff.24); Escape shuts the side, as `Close` does, and leaves the focus on it. It names a room as well as finding one, so typing in it holds compiles. While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name

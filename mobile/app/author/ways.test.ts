@@ -59,6 +59,7 @@ beforeEach(() => {
     redraw() {},
     api,
     nodes: [],
+    story: undefined,
     files: { 's:barrier/gate': 'barriers/gate.json' },
   });
   known.rooms = [
@@ -97,6 +98,15 @@ test('each side says where it leads, or that nothing is there', () => {
   const loft = nodes(ways('the map', 'loft'));
   assert.ok(loft.some((n) => n.props?.accessibilityLabel === 'South leads to The Hall.'));
   assert.ok(loft.some((n) => words(n) === 'South leads to The Hall.'));
+});
+
+// Breaks: a door with a name called `a door` on the cross, on its card, or on the press to its page
+test('a way names its door', async () => {
+  known.story = { names: { 's:barrier/gate': 'the oak door' } } as never;
+  await press('North leads to The Loft, through the oak door.');
+  assert.ok(drawn().some((n) => words(n) === 'The Loftthrough the oak door'));
+  assert.ok(drawn().some((n) => words(n) === 'North leads to The Loft, through the oak door.'));
+  assert.ok(named('The oak door'));
 });
 
 // Breaks: Go there starting in another room than the exit's; a side opening another's acts, a second press not closing it, the open side lost to the reload a
