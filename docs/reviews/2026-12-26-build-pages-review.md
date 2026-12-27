@@ -1,0 +1,49 @@
+# loka-mgcff.23: services, doors, topics and behaviours as pages, and what Checks says to mend, independent review (Build)
+
+- PR #982, branch `builder/final-13-pages`, reviewed at `acb7451c6668e8e0de276412462e1c6d6df0b9a4`, base `8ebc076e4`.
+- Governing: [book-ui.md, author mode](../system/book-ui.md#author-mode-dev-only) (a service's, a door's or lid's and a topic's own page; a behaviour's own page; a quest's own page; Checks; what a press writes); [behaviour parameters](../system/cartridge.md); [builder words](../design/builder-words.md).
+- CI at that commit: `ci`, `book-e2e` and `graph-diff` succeeded.
+
+**Verdict: CHANGES REQUIRED**, for S1 to S4. No blocker: nothing seen loses or overwrites a file.
+
+## Must be true
+
+1. Each sentence on the four pages is what the compiler and the engine do with that file. Holds on the services, barriers, topics and behaviours of the sample worlds, but for S3; **does not hold** for a rule whose part is a parameter: S4.
+2. What a page leaves out is still said somewhere on it. **Does not hold**: S3.
+3. No press writes what the compiler refuses, and one Undo takes back a gesture. Holds for behaviours: a new rule wrote nothing until it was whole, and one Undo restored the file byte for byte. For a quest's ending see Q1.
+4. A quest's words go to the ending they are pressed under, are shown once, and overwrite none. The first and the last hold; **shown once does not**: S1; and words kept elsewhere are neither shown nor pointed to: S2.
+5. Checks says only true faults, each leading to its line. Holds over 105 sample worlds; the slowest took under 15 ms.
+6. Each page is reached from its thing, Project, search and Checks, and Back returns. Holds.
+
+## Findings
+
+- **S1 (should-fix)** `mobile/app/author/build/questshown.tsx:23` (`rulesOf`): words that a zone rule shows are drawn once per room of the zone.
+  The rules are told apart by `written(w.ref).ref`, which is a zone rule's copy, so one file counts as many.
+  A zone rule over two rooms that resolves a quest and narrates `text` gives `As it ends, the player reads:` and then `text` twice, both under one React key.
+  `wayRows` in `questways.ts` already tells such a rule once, by `written(w.ref).once`.
+  With no words, the copies also count as several rules, so the press writes a new rule and not the step the clause promises.
+- **S2 (should-fix)** `mobile/app/author/build/questshown.tsx:29`, `:45`, `:63`: words that stand in an area's one file or in a behaviour are not shown, the page does not say where they are, and it offers to write a second set.
+  Put a rule in `areas/keep.json` that resolves quest `ring` as `kept` and narrates; open the quest and the pencil of that ending: no words, and `Words when it ends this way`.
+  Pressed, it makes a second rule on `quest_resolved ring kept` with a narrate step, so the player reads two texts.
+  The PR's known limits say such words "are read there, not changed", and the `ponytail:` note says they are "on its page alone"; nothing on the quest's page tells the author so.
+  Least fix: where a way has no file of its own that can be read, say that its words are on its page, a way there, and offer no press.
+- **S3 (should-fix, small)** `mobile/app/author/build/servicesaid.ts:18` (`traded`): a service with `ready_after` and no `output` never says its wait.
+  The page of `cartridges/build_sampler/services/raise_hut.json` (`ready_after` 7200) does not say that the hut takes two hours, nor is it under `Everything else`.
+  The clause asks for "at once or after a time", and the file's own header says a field left out is under `Everything else`.
+- **S4 (should-fix, small; no world in the repository does this yet)** `mobile/app/author/build/madepage.tsx:60` (`filled`) with `rulepage.tsx:61` (`holdsThen`): a whole part given by a parameter reads as something untrue.
+  In a behaviour's rule, `"when": {"param": "cond"}` reads `Only if` and `Always.`; inside an `any` it reads `or undefined`; `"on": {"param": "ev"}` heads the rule `Undefined.`; `"steps": {"param": "do"}` reads as no steps.
+  cartridge.md allows each, and the clause wants `the given <name>`.
+- **N1 (nit)** Service page at 390: a long fact's name wraps as a block and pushes its full stop alone to the far right (`After that this is yes:`). At 1440 it is right.
+- **N2 (nit)** `mobile/app/author/build/behaviourpage.tsx`, `Edit its rules`: `Add…` with an empty Key does nothing and says nothing.
+- **N3 (nit)** The same, a new rule not yet whole reads `Anyone enters any room.` beside `It still needs: When.`.
+- **Q1 (question, not this change's code)** `kernel/ts/play/mapedit.ts:261` (`undo`), `mobile/app/author/build/Build.tsx:253` (`putBack`): a new rule is two writes, and its Undo posts one `/undo` for each.
+  Once in seven tries, on `The Reeve's letter`, `Undo` of `Words when it ends this way` took back the second only: `reactions/rule_1.json` stayed as a rule on entering the present room, with a `~` narrate, and no Undo was offered. `Recent changes` could still take it back.
+  Perhaps the compile after the first undo reloads the page before the second is sent. Not explained; worth an issue of its own.
+
+## Evidence
+
+- Eight planted faults, each red in its own test file: two in `mend.ts`, three in `questshown.tsx`, one each in `servicesaid.ts`, `servicepage.tsx` and `turns.ts`.
+- 105 sample worlds compiled and their `Worth a look` lines read: all true.
+- S1, S2 and S4 were seen by drawing the page over small worlds made for it; S3 on the sample itself.
+- In a browser at 390 and 1440, on a copy of `toolbox_showcase` with a behaviour added: Checks to a service's price and back; a service from the smith; a door from its way; a lid from its item; a topic and a behaviour from Project; three quests; behaviour rules added, removed and undone.
+- Not checked: an unnamed room beside a door; a one-sided door in a browser; a press over a parameter that stands for a whole part.
