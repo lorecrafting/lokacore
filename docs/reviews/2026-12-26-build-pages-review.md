@@ -47,3 +47,32 @@
 - S1, S2 and S4 were seen by drawing the page over small worlds made for it; S3 on the sample itself.
 - In a browser at 390 and 1440, on a copy of `toolbox_showcase` with a behaviour added: Checks to a service's price and back; a service from the smith; a door from its way; a lid from its item; a topic and a behaviour from Project; three quests; behaviour rules added, removed and undone.
 - Not checked: an unnamed room beside a door; a one-sided door in a browser; a press over a parameter that stands for a whole part.
+
+## Re-check, fix round 1
+
+- Reviewed at `955ed780d3214ae0e4d2c18791df8b0cd1776d2c` (delta from `acb7451c6`, five commits). Only the delta; Q1 is on another branch.
+- CI at that commit: `ci` and `graph-diff` succeeded, **`book-e2e` failed** ([run](https://github.com/lorecrafting/lokacore/actions/runs/52038449437)): 1 story failed, 272 passed. See R2.
+
+| Finding | Disposition | Proof |
+| --- | --- | --- |
+| S1 | fixed | Told apart by `once`; its test goes red when the rules are keyed by `ref` again. |
+| S2 | fixed, but for R1 | Words in an area's one file, with a person and in a behaviour (also one two people have) are read, with a way to their rule and no press. Red with `whereKept` dropped. |
+| S3 | fixed | `Raise a hut` in a browser: `The work is done after 2 hours of game time, about 2 minutes of real time.`, with `2 hours` a value to press. |
+| S4 | fixed | A parameter as the whole `when`, `on` or `steps`, in `not`, `all` and `any`, and as one step, is said by its name; no pencil posts anything unasked. Red with the guard off. |
+| N1 | fixed | Pictures at 390 and 1440: the full stop follows the long name. Its side effect is R2. |
+| N2, N3 | fixed | Their test passes, and goes red with `standsIn` off. |
+
+New, both from the delta:
+
+- **R1 (should-fix)** `mobile/app/author/build/questshown.tsx:35`: a rule in a file of its own at the world's root is taken for one that has none.
+  `file.includes('/reactions/')` misses `reactions/<x>.json`, the common place in the sample worlds; `areas/<a>/reactions/<x>.json` is matched. It worked at `acb7451c6`.
+  On a copy of `penalty_sampler`: Project, `Quests`, `Find the den`, `Edit "done"`, `Words when it ends this way` writes a new `reactions/rule_1.json`, not a step after `quest.resolve` in `reactions/den_found.json`, the single rule that ends it, as [the quest page's clause](../system/book-ui.md#author-mode-dev-only) asks.
+  Type `You found it.` there and go back: the quest reads those words with `These words are in this rule: …`, and `Edit "done"` opens to nothing, so they cannot be changed where they were just added.
+  Least fix: `/(^|\/)reactions\//.test(file)`, and a test with a rule at the root.
+- **R2 (blocker: a red check)** `mobile/app/stories/QuietParts.stories.tsx:55`: the story expects the element under the point to be the value's button; since N1's change (`quiet.tsx:137`) it is the text inside that button.
+  The page is right, as a press on that text reaches the button; the assertion is out of date.
+  Least fix: assert that the button `contains` the element at that point, which still fails if a pencil's touch box covers it.
+
+Six planted faults over the delta, each red. Not checked: words with a person or in an area's one file, S4, N2 and N3 in a browser (tests and drawn pages only); `Not`, `and…` and `or…` pressed over a parameter and written to disk; Storybook was read from CI's log, not run, and neither least fix was run.
+
+**Verdict at `955ed780d3214ae0e4d2c18791df8b0cd1776d2c`: CHANGES REQUIRED**, for R1 and R2.
