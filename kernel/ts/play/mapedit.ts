@@ -257,13 +257,12 @@ async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming)
 const moveNew = (s: Run, io: Io, r: MapRoom, nodes: Naming[1], areas: string[]) =>
   naming(s, io, 'areas', nodes, areas, async (key) => void (await move(s, r, key)));
 
-/** Undoes journal `ids`, newest first (popping each); Build's chip after a reload has only these. */
+/** Undoes journal `ids` in one request, all or none, and empties them; Build's chip after a reload has only these. */
 export async function undo(io: Io, ids: number[]) {
-  while (ids.length) {
-    const r = await io.post('undo', { id: ids.at(-1) });
-    if (!r.ok) no(`undo stopped: ${said(r.told)}`);
-    ids.pop();
-  }
+  if (!ids.length) return;
+  const r = await io.post('undo', ids.length > 1 ? { ids: [...ids] } : { id: ids[0] });
+  if (!r.ok) no(`undo stopped: ${said(r.told)}`);
+  ids.length = 0;
 }
 
 type Done = { ids: number[]; files: Set<string> };

@@ -1,4 +1,4 @@
-// size: allow 732, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 750, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -389,6 +389,24 @@ test('undo puts the files back, refuses one changed since, and knows no other id
   assert.equal((await ask('/undo', { id: gone.body.id })).status, 200);
   assert.deepEqual([read('rooms/a.json'), read('layout.json')], [ROOM, layout]);
   assert.equal((await ask('/undo', { id: 99 })).status, 404);
+});
+
+test('a gesture of several writes is taken back in one request, all or none', async (t) => {
+  // Breaks (review of #982, Q1): one of a new rule's two writes left, as the first undo's compile reloaded the page before
+  // the second was sent; or the newest taken back though an older one cannot be.
+  const { ask, read, src } = await tree(t);
+  const file = 'rooms/a.json';
+  const write = async (route: string, value = '') =>
+    (await ask(route, { file, was: sha256(read(file)), ops: [{ path: ['name'], value }] })).body.id;
+  const ids = [await write('/change', 'one'), await write('/change', 'two')]; // one file, twice
+  ids.push(await write('/delete'));
+  writeFileSync(join(src, 'layout.json'), '[1]\n');
+  assert.equal((await ask('/undo', { ids })).status, 409);
+  rmSync(join(src, 'layout.json'));
+  assert.equal((await ask('/undo', { ids: [...ids, 99] })).status, 404);
+  assert.equal(existsSync(join(src, file)), false, 'none of them');
+  assert.equal((await ask('/undo', { ids })).status, 200);
+  assert.equal(read(file), ROOM);
 });
 
 test('an outside change is journaled once as outside; an editor write is not journaled again', async (t) => {

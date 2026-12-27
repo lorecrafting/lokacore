@@ -117,13 +117,10 @@ async function undo() {
   return last;
 }
 
-test('after the reload a gesture brings, loft stays selected and Undo puts back its writes, newest first', async () => {
+test('after the reload a gesture brings, loft stays selected and Undo puts back its writes in one request', async () => {
   assert.equal(bar(), 'loft — selected');
   await undo(); // the editor's journal is empty: the kept ids go
-  assert.deepEqual(posts, [
-    ['/undo', { id: 4 }],
-    ['/undo', { id: 3 }],
-  ]);
+  assert.deepEqual(posts, [['/undo', { ids: [3, 4] }]]);
 });
 
 test('＋ east on the selected room makes room_1 there in its area and selects it; Undo puts it back', async () => {
@@ -188,10 +185,7 @@ test('Join… then a tap on a room writes the exit toward it and the way back; o
     ],
   ]);
   const last = await undo();
-  assert.deepEqual(posts, [
-    ['/undo', { id: last }],
-    ['/undo', { id: last - 1 }],
-  ]);
+  assert.deepEqual(posts, [['/undo', { ids: [last - 1, last] }]]);
 });
 
 test('Move… then a tap on an empty cell writes its layout row; a tap on a taken cell writes nothing', async () => {
