@@ -188,3 +188,37 @@ test('a definition in an area’s file is read as its own', () => {
   const own = { file: 'items/lamp.json' } as never;
   assert.deepEqual(inside(own, ['fuel'], oil), { path: ['fuel'], doc: oil, file: 'items/lamp.json' }); // prettier-ignore
 });
+
+// Breaks: a step offered a fact only the engine sets, which stops the world (position.ex RESERVED_FACT).
+test('a step sets no fact of the engine’s, and a condition may still ask it', () => {
+  const bool = { type: 'bool', default: false };
+  give({
+    canon: () => ({
+      facts: refs('fact', {
+        position: { value_type: { type: 'enum' } },
+        met: {},
+        woke_done: { meaning: 'Whether this reaction has already fired once (once).' },
+        hand_done: { meaning: 'The hand is done.' },
+        taken: {},
+        slept: {},
+        seen: {},
+      }),
+      world: { theft: { stolen: at('taken') } },
+      scenes: refs('scene', {
+        nap: {
+          control: 'presentation_only',
+          on: { rest: { credit: at('slept') } },
+          on_end: { assign: [{ fact: at('seen'), value: true }] },
+        },
+        cut: { control: 'exclusive', on_end: { assign: [{ fact: at('met'), value: true }] } },
+      }),
+    }),
+  } as never);
+  // `/story` lists every fact but the engine's (reach.ts factUsage); `new` was made since the last build
+  const facts = ['met', 'woke_done', 'hand_done', 'taken', 'slept', 'seen'].map((k) => fact(k, { value_type: bool })); // prettier-ignore
+  const keys = ['position', ...facts.map((f: { key: string }) => f.key), 'new'];
+  const offered = (op: string) => fitting(['steps', 0, 'fact'], 'fact', keys, facts, { steps: [{ op }] }); // prettier-ignore
+  assert.deepEqual(offered('fact.assign'), ['met', 'hand_done', 'new']);
+  assert.deepEqual(offered('fact_compare'), keys);
+  give(undefined as never);
+});

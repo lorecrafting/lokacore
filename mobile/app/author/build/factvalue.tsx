@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { TextInput } from 'react-native';
 import { tagOf } from '../../../../kernel/ts/play/say.ts';
 import { ink } from './build.ts';
-import { ABOUT, fresh, keeps, refusedValue, suited, takes } from './factrow.ts';
+import { ABOUT, fresh, keeps, refusedValue, settable, suited, takes } from './factrow.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, focusing, id, keep, mine, set, still, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
@@ -20,7 +20,8 @@ const factOf = (key: unknown) => known.story?.facts?.find((f) => f.key === key);
 export function withFact(v: Obj, keys: string[], path: Step[]): Obj {
   const daily = path.includes('daily_schedule');
   const fits = (k: string) => !factOf(k) || takes(tagOf(v), factOf(k)!, daily);
-  const fact = [v.fact as string | undefined, ...keys].find((k) => k && fits(k));
+  const had = v.fact === undefined ? [] : [v.fact as string];
+  const fact = settable(tagOf(v), [...had, ...keys], known.story?.facts).find(fits);
   const { fact: _, ...rest } = v;
   return fact === undefined ? rest : suited({ ...rest, fact }, factOf(fact));
 }

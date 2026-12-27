@@ -7,7 +7,7 @@ import { choices, POOLS } from '../../../../kernel/ts/play/world_card.ts';
 import type { At, Obj, Step } from './formwrite.ts';
 import { held, known } from './known.ts';
 import { stem } from './refs.ts';
-import { fitsType, fresh, takes } from './factrow.ts';
+import { fitsType, fresh, settable, takes } from './factrow.ts';
 import { fared, hasCommand, patrols, pays, refKey, world } from './given.ts';
 
 /** The definition the field at `path` of `at`'s file is in, and where in it: an area's file holds many. */
@@ -137,7 +137,8 @@ function told(path: Step[], keys: string[], facts: FactUsage[], doc: unknown, fi
   const op = want ? undefined : opOf(path, doc);
   if (op) {
     const f = (k: string) => facts.find((o) => o.key === k);
-    return keys.filter((k) => !f(k) || takes(op, f(k)!, path.includes('daily_schedule')));
+    const daily = path.includes('daily_schedule');
+    return settable(op, keys, facts).filter((k) => !f(k) || takes(op, f(k)!, daily));
   }
   if (!want) return keys;
   const row = path.slice(0, -1).reduce<Obj>(step, doc as Obj);

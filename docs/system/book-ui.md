@@ -1140,7 +1140,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **One press.** A press that leaves a box and lands on something else does both: the box saves and shuts once the press has come up, so nothing
   moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on. A press that opens a page or
   a list, or turns Build off, shuts the box as it does so: its words are sent first, and refused ones wait in Checks as not saved (loka-99hwt).
-- **What a press writes** (loka-mgcff.15). No press in Build writes what the compiler refuses.
+- **What a press writes** (loka-mgcff.15). No press in Build writes what the compiler refuses. A step that sets a fact offers, and starts on, none that only the engine sets (`position`, a skill, a rule's once).
   - **Whole at once.** An Add that can stand writes everything it needs in one gesture, one Undo: its field, the modules it needs on (`turns.ts`), the pools, the words or the settings beside it.
     Where the turn-on changes what the game plays by (fights), the press waits, dim, with `needs fights in this game. Turn on`.
   - **It asks first.** An Add that needs something only the author can say is drawn on its page at once and held (`held.ts`): `Not in the game yet. It still needs: <names>.` stands over its

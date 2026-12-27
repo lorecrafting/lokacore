@@ -2,7 +2,7 @@
 // compiler refuses a number's test on a yes-or-no fact, and one kept for each person with nobody named.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import type { Obj } from './formwrite.ts';
-import { given } from './given.ts';
+import { given, refKey } from './given.ts';
 import { SAYS } from './numbers.ts';
 
 const NUMBER = ['fact_at_least', 'fact.adjust', 'repair', 'time_since', 'fact.stamp'];
@@ -16,6 +16,29 @@ export const ABOUT = ['npc', 'item', 'subject', 'with'];
 const people = () => {
   const all = (given?.canon?.() as { npcs?: Record<string, Obj> } | undefined)?.npcs ?? {};
   return Object.keys(all).filter((k) => !all[k]!.spawn_template);
+};
+const SETS = ['fact.assign', 'fact.adjust', 'fact.stamp'];
+type Dream = { rest?: Obj; assign?: Obj[] };
+type Kept = {
+  facts?: Record<string, { meaning?: string }>;
+  scenes?: Record<string, { control?: string; on?: Dream; on_end?: Dream }>;
+  world?: { theft?: Obj };
+};
+/** The facts of the last build that only the engine sets (position.ex RESERVED_FACT): those `/story` leaves out of its
+ * `facts` (reach.ts `factUsage`), a theft's, a dream's, and those a rule's `once` and `cooldown` become (reaction_once.ex). */
+function engines(facts: FactUsage[]) {
+  const { facts: all = {}, scenes = {}, world } = (given?.canon?.() ?? {}) as Kept;
+  const dreams = Object.values(scenes).filter((s) => s.control === 'presentation_only');
+  const sets = dreams.flatMap((s) => [s.on?.rest?.credit, ...(s.on_end?.assign ?? []).map((a) => a.fact)]); // prettier-ignore
+  return [
+    ...Object.keys(all).filter((ref) => /\((once|cooldown)\)\.$/.test(all[ref]!.meaning ?? '') || !facts.some((f) => f.key === refKey(ref))), // prettier-ignore
+    ...[world?.theft?.stolen, ...sets].filter(Boolean),
+  ].map(refKey);
+}
+/** Those of `keys` that `op` may name: a step sets none of the engine's own. */
+export const settable = (op: string, keys: string[], facts: FactUsage[] = []) => {
+  const own = SETS.includes(op) ? engines(facts) : [];
+  return keys.filter((k) => !own.includes(k));
 };
 /** Whether condition, event or step `op` takes fact `f`; `daily`: in a day's plan, which no one player has. */
 export function takes(op: string, f: FactUsage, daily = false) {
