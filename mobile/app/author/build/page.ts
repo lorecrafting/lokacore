@@ -6,7 +6,7 @@
 import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose_rules.ts';
 import { boxes, building, opens, walkable } from './field.tsx';
 import { serves, world } from './formwrite.ts';
-import { toPencil } from './focus.ts';
+import { lineOf, openedBy, toPencil } from './focus.ts';
 import { DOWN } from './known.ts';
 import { strip } from './source.ts';
 import { shutTray, trayed } from './tray.ts';
@@ -50,16 +50,22 @@ function reapply() {
     ((strip.drawn = keys), strip.redraw());
 }
 /** Enter in a one-line box, and Escape anywhere in an open tray, leave it as a press outside does: its words are written, and the
- * focus is its line's pencil's. Escape shuts the innermost: a picker in the tray, then the tray. */
-function leaves(e: KeyboardEvent) {
+ * focus is its line's pencil's. Escape shuts the innermost: a picker in the tray, then the tray. A row's card is a tray,
+ * and the value that opened it the pencil. */
+export function leaves(e: KeyboardEvent) {
   const at = e.target as HTMLElement;
-  if (!['Enter', 'Escape'].includes(e.key) || !at?.closest?.('[data-testid="loka-line"]')) return;
+  const line = ['Enter', 'Escape'].includes(e.key) && lineOf(at);
+  if (!line) return;
   if (e.key === 'Enter') return typing(at) && toPencil(at);
-  if (!trayed() || (typing(at) && !at.dataset.box)) return; // a line's own box, on the Book's page (field.tsx)
+  const value = openedBy(line);
+  if (!(trayed() || value) || (typing(at) && !at.dataset.box)) return; // a line's own box, on the Book's page (field.tsx)
   e.stopPropagation();
   if (typing(at)) at.blur();
   toPencil(at);
-  shutTray();
+  // a picker that stands open in the card goes before it
+  if (value && !(trayed() && line.querySelectorAll('[aria-expanded="true"]').length > 1))
+    value.click();
+  else shutTray();
 }
 function onKey(e: KeyboardEvent) {
   leaves(e);

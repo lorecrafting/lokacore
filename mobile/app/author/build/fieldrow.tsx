@@ -10,7 +10,7 @@ import { short } from './held.ts';
 import { picker, value as link } from './quiet.tsx';
 import { valueSaid } from './rowsaid.ts';
 import { headed, PROSE } from './sentence.tsx'; // a cycle, the same
-import { ROW } from './settingsrows.tsx';
+import { AS_ROW } from './settingsrows.tsx';
 
 type Drawn = (...a: [...Parameters<Block>, (() => ReactNode)?]) => ReactNode; // form.tsx `block`'s shape
 /** `block`, or a field's own of the same shape, shut behind its row. What reads as sentences already, and what is still to
@@ -33,7 +33,7 @@ export function fieldRow(
       field(inside, path, node, value),
     );
   return (
-    <View key={key} style={ROW}>
+    <View key={key} {...AS_ROW}>
       <Text style={PROSE}>
         {`${name}: `}
         {link(said, `fold ${key}`, () => toggle(key), open, `${name}: ${said}`)}

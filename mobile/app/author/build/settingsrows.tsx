@@ -1,9 +1,10 @@
 // The rows of World settings' Everything else (docs/design/build-quiet.html, `.rows`): one sentence a row, and under it
 // the card of its pressed value, one card open at a time.
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { CARD_ROW } from './focus.ts';
 import { opened } from './formwrite.ts';
 import { known } from './known.ts';
 import { picker, sentence, value, type Value } from './quiet.tsx';
@@ -25,18 +26,19 @@ export function card(text: string, name = text): Value {
 type Cards = Record<string, () => ReactNode>;
 const under = (cards: Cards) => {
   const name = Object.keys(cards).find(isOpen);
-  return name && picker(cards[name]!());
+  // each card its own, so that one opened in another's place takes the cursor too
+  return name && <Fragment key={name}>{picker(cards[name]!())}</Fragment>;
 };
 /** One sentence, its values in ink, and the card of the pressed one. */
 export const rowOf = (key: string, pieces: (string | Value)[], cards: Cards = {}) => (
-  <View key={`row ${key}`} style={ROW}>
+  <View key={`row ${key}`} {...AS_ROW}>
     {sentence(pieces, true)}
     {under(cards)}
   </View>
 );
 /** One row of values with no sentence round them. */
 export const valuesRow = (key: string, cards: Cards) => (
-  <View key={`row ${key}`} style={ROW}>
+  <View key={`row ${key}`} {...AS_ROW}>
     <View style={VALUES}>
       {Object.keys(cards)
         .map((n) => card(n))
@@ -59,7 +61,7 @@ export const lineRow = (
 ) => {
   const at = line.indexOf(': ') + 1;
   return (
-    <View key={key} style={ROW}>
+    <View key={key} {...AS_ROW}>
       <Text style={PROSE}>
         {at ? `${line.slice(0, at)} ` : ''}
         {value(line.slice(at).trim(), key, run, open, line)}
@@ -72,7 +74,7 @@ export const lineRow = (
 export const programmerRow = (said: string, change: string, cards: Cards) => {
   const v = card(change, Object.keys(cards)[0]);
   return (
-    <View key="row programmer" style={ROW}>
+    <View key="row programmer" {...AS_ROW}>
       <Text style={SMALL}>
         {said} {value(v.text, v.key, v.press, v.open)}
       </Text>
@@ -81,7 +83,7 @@ export const programmerRow = (said: string, change: string, cards: Cards) => {
   );
 };
 // mutate-skip: layout, all of it below
-export const ROW = {
+const ROW = {
   minHeight: size.touch,
   justifyContent: 'center',
   marginHorizontal: space.md,
@@ -89,5 +91,6 @@ export const ROW = {
   borderTopWidth: size.rule,
   borderColor: ink('line'),
 } as const;
+export const AS_ROW = { testID: CARD_ROW, style: ROW } as const; // the focus goes to and from its card (focus.ts)
 const VALUES = { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg } as const;
 const SMALL = { ...buildType.note, color: ink('dim') } as const;

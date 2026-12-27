@@ -1116,6 +1116,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A value within a list opens the list, at its own row. The words of a rule's `When`, `Only if` and `Then` look the same while they are changed.
   - **Keys.** Enter in a one-line box and Escape in an open tray save what is typed, as a press outside does, and leave the focus on the line's pencil. Escape
     shuts the innermost: a picker, then its tray (loka-nj75c).
+    A row of `Everything else` or of World settings, which has no pencil, does the same with its value: pressed by a key it puts the cursor in its card, and Enter
+    and Escape in the card's box give the focus back to the value, Escape shutting the card (loka-mgcff.19).
   - **Things by name.** A box that names a thing shows its name and takes its name or its key; typed, a name comes before the key of another; its picks are names, each with where it is only where two share one.
     Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
   - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
