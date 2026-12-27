@@ -356,7 +356,7 @@ test('rows are low only under a mouse, beside the page', async () => {
   const { size } = await import('../book/tokens.ts');
   const [was, media] = [globalThis.document, globalThis.matchMedia];
   let row = '';
-  const style = { setProperty: (k: string, v: string) => void (k === '--loka-row' && (row = v)) };
+  const style = { setProperty: (_: string, v: string) => void (row = v) };
   const set = (fine: boolean) =>
     Object.assign(globalThis, {
       document: { documentElement: { style } },

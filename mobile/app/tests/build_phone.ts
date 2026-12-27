@@ -318,12 +318,9 @@ const middle = async (p: Page) => {
 };
 
 // Breaks (final review, taste 1 and L4): Build's own words set in the player's status sizes, 11 to 13 px, or a line of a
-// page starting 8 px off the others. A path's lines stand in by its rule and one margin; on a phone they stood in too, off
-// every other page's, and Add's title stood at the left (loka-mgcff.26).
-for (const [width, edge] of [
-  [390, /^24 /], // mutate-skip: a window's width
-  [1440, /^(24|49) /], // mutate-skip: a window's width
-] as const)
+// page starting 8 px off the others. A path's lines stand in by its rule and one margin.
+// Or, on a phone, Add's title at the left (loka-mgcff.26).
+for (const width of [390, 1440])
   test(
     `at ${width} no word of Build's is under 15 px, and a page's lines start on one edge`,
     LONG,
@@ -333,7 +330,7 @@ for (const [width, edge] of [
       const seen = async (where: string) => {
         const { small, edges } = await look(p);
         wrong.push(...small.map((w) => `${where}: small: ${w}`));
-        wrong.push(...edges.filter((e) => !edge.test(e)).map((e) => `${where}: at ${e}`));
+        wrong.push(...edges.filter((e) => !/^(24|49) /.test(e)).map((e) => `${where}: at ${e}`));
       };
       const things = [
         ['oilskin', /Item/],

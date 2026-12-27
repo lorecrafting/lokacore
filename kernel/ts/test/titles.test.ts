@@ -25,7 +25,7 @@ const RULES: Record<string, [string, On?, string?]> = {
   choice_opened: ['When the player is given a choice'],
   choice_resolved: ['When the player picks any answer', { choice: 'yes' }, 'When the player picks yes'], // prettier-ignore
   story_point_reached: ['When any story point is reached with any outcome', { story_point: 'fate', outcome: 'burn' }, 'When fate is reached with burn'], // prettier-ignore
-  custom_event: ['When the custom event of any name happens', { custom: 'gong' }, 'When the custom event gong happens'], // prettier-ignore
+  custom_event: ['When any custom event happens', { custom: 'theft_seen' }, 'When “theft seen” happens'], // prettier-ignore
   action_completed: ['When the player does anything', { action: 'dig', ...w }, 'When the player does dig and may sees it'], // prettier-ignore
   check_passed: ['When the player passes any check', { check: 'pick', ...w }, 'When the player passes pick and may sees it'], // prettier-ignore
   check_failed: ['When the player fails any check', { check: 'pick', ...w }, 'When the player fails pick and may sees it'], // prettier-ignore

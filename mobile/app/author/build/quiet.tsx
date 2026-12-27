@@ -9,7 +9,6 @@ import { BESIDE } from './fieldstyle.ts';
 import { enterTray } from './focus.ts';
 import { pen } from './room.tsx';
 import { act } from './act.tsx';
-import { onRule, PATHED } from './pane.tsx';
 import { begun, once } from './begun.ts';
 
 const WORDS = { add: '＋ Add to it', rest: 'Everything else' };
@@ -257,7 +256,8 @@ const REPLY = { paddingLeft: space.page, ...setIn(space.page) } as const;
 const PATH = {
   borderLeftWidth: size.rule,
   borderColor: ink('line'),
-  ...PATHED,
+  paddingLeft: space.page,
+  ...setIn(space.page + size.rule),
   rowGap: space.md, // its lines have their own under them
   marginBottom: space.lg,
 } as const;
@@ -280,7 +280,7 @@ const FULL = { backgroundColor: ink('action'), borderColor: ink('action') } as c
 const STOP_AT = {
   ...MARK,
   position: 'absolute',
-  left: onRule(space.sm),
+  left: -space.page - (space.sm + size.rule) / 2,
   top: (buildType.heading.lineHeight - space.sm) / 2,
   backgroundColor: ink('bg'),
 } as const;

@@ -59,6 +59,7 @@ export function worded(
     return `${value.quantity} ${items.map((i) => worded('', 'item', i, names)).join(' or ')}`;
   }
   const key = String((plain(value) ? value.key : value) ?? '…');
+  if (field === 'custom') return `“${key.replaceAll('_', ' ')}”`; // the author's own name for it
   const free = WORD.includes(field) || (field === 'kind' && tag === 'damage');
   return (free ? undefined : names(pickKind([field]), key)) ?? key.replaceAll('_', ' ');
 }
