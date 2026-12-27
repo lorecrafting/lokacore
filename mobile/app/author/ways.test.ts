@@ -205,19 +205,42 @@ test('a name no room has makes a room called that', async () => {
   assert.deepEqual(opens, ['room:the_quay_3']);
 });
 
+// Breaks: no way to walk from a way's card, so a playtest has only the jump past its door; Walk there offered on a room's
+// own page, where the player is not; or a door's jump not saying what it passes.
+test('a way walks as the player does, first, where the footer hands its walk', async () => {
+  const card = () => nodes(ways('the map', 'hall', (dir) => void gone.push(dir)));
+  const gone: string[] = [];
+  const acts = (all: any[]) =>
+    all.filter((n) => /^(Walk|Go) there$/.test(n.props?.accessibilityLabel ?? words(n)));
+  await press('North leads to The Loft, a door.');
+  const [walk] = acts(card()).filter((n) => n.props.onPress);
+  assert.equal(words(walk), 'Walk there');
+  walk.props.onPress();
+  assert.deepEqual(gone, ['north']);
+  const says = (all: any[]) => all.some((n) => words(n) === 'Go there passes a locked door.');
+  assert.ok(says(card()));
+  assert.ok(!named('Walk there') && named('Go there'), 'without a walk');
+  await press('East leads to The Yard, one way.');
+  assert.ok(named('Go there') && !says(card()));
+});
+
 // Breaks: the cross drawn with Build off, or in play, where no builder is installed; or the names
 // round the map drawn over it as it zooms.
 test('the footer is the small map alone unless Build is on', async () => {
   const { aroundMap } = await import('../book/Text.tsx');
   const build = await import('./build/Build.tsx');
-  assert.equal(aroundMap('the map'), undefined, 'in play');
+  assert.equal(
+    aroundMap('the map', () => {}),
+    undefined,
+    'in play',
+  );
   build.place({ place: () => ({ steps: [] }), here: () => 'hall' } as never);
   const rooms = known.rooms;
   const at = (on: boolean) => {
     kept.set(BUILD, JSON.stringify({ on }));
     build.install({ seen: new Map(), said: new Map(), redraw() {}, api, world: 's' } as never);
     known.rooms = rooms;
-    return aroundMap('the map');
+    return aroundMap('the map', () => {});
   };
   assert.equal(at(false), undefined);
   assert.ok(nodes(at(true)).length);

@@ -1,4 +1,4 @@
-// size: allow 683, the Book keyboard, tooltip and status-icon cases share one set of React and native shims
+// size: allow 695, the Book keyboard, tooltip and status-icon cases share one set of React and native shims
 import { reactShim } from './__tests__/react-shim.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -171,13 +171,25 @@ test('web keyboard uses offered exits and keeps focused controls', (t) => {
 });
 
 // Breaks: the footer not handing its map to Build, so the exits round it never show (author/build/ways.tsx), or
-// keeping them once Build is gone.
-test('the footer draws what Build puts round its map', async () => {
+// keeping them once Build is gone; Build's Walk there passing a locked door, or refusing without the Book's words.
+test('the footer draws what Build puts round its map, and hands it its own walk', async () => {
   const { authorSeam } = await import('./Text.tsx');
-  const props = { exits: [], text: String, learned: { seen: () => true, see() {} } } as any;
+  const did: string[] = [];
+  const props = {
+    exits: [
+      { direction: 'south', available: true },
+      { direction: 'north', available: false, reason: { code: 'locked' } },
+    ],
+    text: String,
+    door: () => [],
+    go: (d: string) => did.push(d),
+    refused: (line: any) => did.push(line.text),
+    learned: { seen: () => true, see() {} },
+  } as any;
   const drawn = () => [(Footer(props) as any).props.children].flat();
-  authorSeam.ways = (map: any) => `round ${map.key}`;
+  authorSeam.ways = (map: any, walk) => (walk('south'), walk('north'), `round ${map.key}`);
   assert.ok(drawn().includes('round map'));
+  assert.deepEqual(did, ['south', 'The door to the north is locked.']);
   authorSeam.ways = undefined;
   assert.ok(!drawn().includes('round map'));
 });

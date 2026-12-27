@@ -14,6 +14,7 @@ import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
 import { find, held, known, named } from './known.ts';
+import { note } from './note.tsx';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
 import { goTo } from './story.tsx';
@@ -26,7 +27,9 @@ const WORDS = {
   noBack: 'One-way exit.',
   door: 'a door',
   oneWay: 'one way',
+  walk: 'Walk there',
   go: 'Go there',
+  passes: 'Go there passes a locked door.',
   grow: 'New room',
   find: 'or a room by name',
   called: (name: string) => `New room “${name}”`,
@@ -86,8 +89,8 @@ const line = (words: string) => (
     {words}
   </Text>
 );
-/** A way that stands: where it leads, and its acts. */
-function way(r: MapRoom, dir: string, to: string) {
+/** A way that stands: where it leads, and its acts. `walk`: the player's own move there (book/Footer.tsx). */
+function way(r: MapRoom, dir: string, to: string, walk?: (dir: string) => void) {
   const { barrier } = exitOf(r, dir)!;
   const there = find(to);
   const file = Object.entries(known.files).find(([ref]) =>
@@ -99,7 +102,13 @@ function way(r: MapRoom, dir: string, to: string) {
         .filter(Boolean)
         .join(' '),
     ),
+    barrier ? (
+      <View key="passes" style={{ paddingHorizontal: space.md }}>
+        {note(WORDS.passes)}
+      </View>
+    ) : null,
     <View key="acts" style={row}>
+      {walk ? act(WORDS.walk, () => walk(dir)) : null}
       {act(WORDS.go, () => goTo(to))}
       {barrier && file ? act(cap(WORDS.door), () => known.open(`def:${file}`)) : null}
       {/* a door shuts out another and One-way (mapedit.ts): Remove is left, the last */}
@@ -194,8 +203,9 @@ const OPEN = {
 const ROW = { flexDirection: 'row', alignItems: 'center', columnGap: space.md } as const;
 const MIDDLE = { ...ROW, zIndex: 1 } as const; // the zoomed map covers the names above and below it
 const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle whatever the names' lengths
-/** The cross of room `here`'s ways out, around the footer's `map` on its page, around nothing on the room's own. */
-export function ways(map: ReactNode, here?: string) {
+/** The cross of room `here`'s ways out, around the footer's `map` on its page, around nothing on the room's own.
+ * `walk`: on the Book's page. */
+export function ways(map: ReactNode, here?: string, walk?: (dir: string) => void) {
   const r = find(here);
   if (!r) return undefined;
   const dir = openIn(r.key) in BACK ? openIn(r.key) : ''; // else a person's, an item's or Add's (here.tsx)
@@ -216,7 +226,7 @@ export function ways(map: ReactNode, here?: string) {
       {dir ? (
         <View key={dir} ref={enterTray} style={OPEN}>
           {refusal()}
-          {to ? way(r, dir, to) : free(r, dir)}
+          {to ? way(r, dir, to, walk) : free(r, dir)}
         </View>
       ) : null}
     </View>

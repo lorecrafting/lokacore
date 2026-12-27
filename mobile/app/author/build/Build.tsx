@@ -1,4 +1,4 @@
-// size: allow 372, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 373, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { useState, type ReactNode } from 'react';
@@ -179,7 +179,8 @@ function back(id?: string) {
   if (bare()) refocus(foot); // else the title of the sheet left on top takes it
 }
 const around = {
-  ways: (map: ReactNode) => (builder.on ? ways(map, placed?.here()) : undefined),
+  ways: (map: ReactNode, walk: (dir: string) => void) =>
+    builder.on ? ways(map, placed?.here(), walk) : undefined,
   beside: (ids: string[]) => (builder.on ? beside(ids) : undefined),
   under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
   thing: (id: string) => (builder.on ? onItsPage(id) : undefined),

@@ -104,10 +104,11 @@ export function Footer(p: Props) {
       {saidLabel(said, sideOf(lit))}
     </View>
   );
+  const plain = walker(learn, () => {}); // Build names a way where the map's note would stand: the page's line says it
   return (
     <View>
       {tip && <Tip dismiss={learn} />}
-      {aroundMap(map) ?? flanked(map, c)}
+      {aroundMap(map, (d) => plain(d, p)) ?? flanked(map, c)}
     </View>
   );
 }
