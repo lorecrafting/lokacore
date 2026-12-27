@@ -223,7 +223,8 @@ test('a way walks as the player does, first, where the footer hands its walk', a
   shown = false;
   assert.ok(!acts(card()).some((n) => words(n) === 'Walk there' && n.props.onPress));
   assert.ok(card().some((n) => words(n) === 'the player does not see this way'));
-  const says = (all: any[]) => all.some((n) => words(n) === 'Go there passes a locked door.');
+  const says = (all: any[]) =>
+    all.some((n) => words(n) === 'Go there passes the door, locked or not.');
   assert.ok(says(card()));
   assert.ok(!named('Walk there') && named('Go there'), 'without a walk');
   await press('East leads to The Yard, one way.');

@@ -1211,8 +1211,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   prose editor), in its place, nothing reflowing, captioned `Enter saves · Esc cancels` (`Click away to save` where Enter starts a new line); on a coarse pointer (touch) two acts a
   touch target tall, Save and Cancel, stand in that caption's place, and Return still saves a line of one line (owner
   2026-11-25, paraphrased). The field keeps the line's drawn height; the one caption or acts row
-  under it is the only thing that moves the content below. Tab from the name of a room, an item or a person writes it and opens the description under it, with what is typed while the
-  name is saved (loka-mgcff.16, loka-mgcff.24). It holds the source words unbound (slots
+  under it is the only thing that moves the content below. Tab from the name of a room, an item or a person writes it and opens the description under it, with what is typed or pasted while the
+  name is saved; if the description does not open, that is kept as its draft, listed as not saved, and the cursor goes back to a name that is refused (loka-mgcff.16, loka-mgcff.24). It holds the source words unbound (slots
   and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
   its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
   a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows
@@ -1295,7 +1295,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
   direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
   and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
-  way back, and with a door on it, dim, `Go there passes a locked door.` Then `Walk there`, on the Book's page only (the
+  way back, and with a door on it, dim, `Go there passes the door, locked or not.` Then `Walk there`, on the Book's page only (the
   player's own move, the footer's: a shut door opens with its key or refuses in the Book's own words, on the page; greyed, `the player does not see this way`, while a way is hidden from them), `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
   that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,

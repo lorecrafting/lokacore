@@ -31,7 +31,7 @@ const WORDS = {
   walk: 'Walk there',
   unseen: 'the player does not see this way',
   go: 'Go there',
-  passes: 'Go there passes a locked door.',
+  passes: 'Go there passes the door, locked or not.',
   grow: 'New room',
   find: 'or a room by name',
   called: (name: string) => `New room “${name}”`,

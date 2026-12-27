@@ -164,7 +164,7 @@ test('a line opens where it is, and nowhere else', async () => {
   w.onward([{ file: 'npcs/hen.json', words: 0, placeholders: ['daily_schedule.8.0.goal'] }]);
   assert.equal(aim.key, 'npcs/hen.json:["daily_schedule","8",0,"goal"]');
   assert.ok(opened.has('npcs/hen.json:["daily_schedule","8","#"]'));
-  boxes = [{ box: 'npcs/hen.json:["name"]' }];
+  boxes = [{ box: 'npcs/duck.json:["name"]' }]; // no earlier walk looks for it
   w.onward([{ file: 'dialogues/nell.scene', words: 0, placeholders: ['line 3'] }]);
   await drawn();
   assert.equal(cursor, undefined);
