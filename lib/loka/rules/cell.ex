@@ -96,7 +96,7 @@ defmodule Loka.Rules.Cell do
   defp plain({kind, entries, next}, _) when kind in [:map, :set],
     do: {kind, plain(entries, nil), next}
 
-  defp plain({value, at}, _) when is_integer(at), do: {settle(value, nil), at}
+  defp plain({turn, k, v}, _) when is_integer(turn), do: {turn, settle(k, nil), settle(v, nil)}
 
   defp plain(value, _) when is_function(value) do
     {:env, env} = :erlang.fun_info(value, :env)

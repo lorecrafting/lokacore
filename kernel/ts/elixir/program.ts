@@ -135,3 +135,15 @@ export function globalOf(p: Program, e: ts.Expression): string | undefined {
   const s = symbolOf(p, e);
   return !s?.declarations?.length || fromLibrary(s) ? e.text : undefined;
 }
+
+/** The function a call names: a kernel one, or a local one its name always holds. */
+export function functionOf(p: Program, callee: ts.Expression): FunctionNode | undefined {
+  const top = topOf(p, callee);
+  if (top) return top.kind === 'function' ? top.node : undefined;
+  const d = ts.isIdentifier(callee) ? symbolOf(p, callee)?.valueDeclaration : undefined;
+  if (d && ts.isFunctionDeclaration(d)) return d;
+  if (!d || !ts.isVariableDeclaration(d) || !(d.parent.flags & ts.NodeFlags.Const))
+    return undefined;
+  const f = d.initializer && bare(d.initializer);
+  return f && isFunction(f) ? f : undefined;
+}

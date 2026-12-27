@@ -1,7 +1,8 @@
 defmodule Loka.Rules.Coll do
   @moduledoc """
-  JavaScript's Map, Set and WeakMap. A Map or Set is `{:map | :set, entries, next}` in a cell; each
-  entry carries the turn it was added, because both list what they hold in that order.
+  JavaScript's Map, Set and WeakMap. A Map or Set is `{:map | :set, entries, next}` in a cell. An entry
+  is `{turn, key, value}`, since both list what they hold in the order it was added; it is found by its
+  key, or by its turn when the key is an object, which only `Value.same?/2` knows.
   """
   alias Loka.Rules.{Cell, Value}
 
@@ -54,11 +55,11 @@ defmodule Loka.Rules.Coll do
 
   @doc "`items/1` added after turn `at`, each with its turn."
   @spec since(t(), integer()) :: [{non_neg_integer(), term()}]
-  def since({:set, entries, _}, at),
-    do: Enum.sort(for {item, turn} <- entries, turn > at, do: {turn, item})
-
-  def since({:map, entries, _}, at),
-    do: Enum.sort_by(for({k, {v, turn}} <- entries, turn > at, do: {turn, [k, v]}), &elem(&1, 0))
+  def since({kind, entries, _}, at) do
+    for({_, {turn, _, _} = entry} <- entries, turn > at, do: entry)
+    |> Enum.sort_by(&elem(&1, 0))
+    |> Enum.map(fn {turn, k, v} -> {turn, if(kind == :map, do: [k, v], else: k)} end)
+  end
 
   @spec size(t()) :: non_neg_integer()
   def size(collection), do: collection |> Cell.open() |> elem(1) |> map_size()
@@ -76,25 +77,31 @@ defmodule Loka.Rules.Coll do
 
   @spec has?(t() | {:weak, term()}, term()) :: boolean()
   def has?({:weak, _} = weak, key), do: get(weak, key) != :undefined
-  def has?(collection, key), do: collection |> Cell.open() |> elem(1) |> is_map_key(key)
+
+  def has?(collection, key) do
+    {_, entries, _} = Cell.open(collection)
+    is_map_key(entries, place(entries, key))
+  end
+
+  # Where `entries` keeps `key`, or would keep it; an object it does not hold has no place yet.
+  defp place(entries, key) do
+    if Value.object?(key),
+      do: Enum.find_value(entries, :none, fn {at, {_, k, _}} -> Value.same?(k, key) && at end),
+      else: key
+  end
 
   @spec add(Cell.t(), term()) :: Cell.t()
-  def add(cell, item) do
-    {:set, entries, next} = Cell.read(cell)
-
-    if not is_map_key(entries, item),
-      do: Cell.write(cell, {:set, Map.put(entries, item, next), next + 1})
-
-    cell
-  end
+  def add(cell, item), do: if(has?(cell, item), do: cell, else: put(cell, item, item))
 
   @spec get(t() | {:weak, term()}, term()) :: term()
   def get({:weak, _} = weak, key), do: recall(Process.get(weak, []), key)
 
   def get(map, key) do
-    case Cell.open(map) do
-      {:map, %{^key => {value, _}}, _} -> value
-      {:map, _, _} -> :undefined
+    {:map, entries, _} = Cell.open(map)
+
+    case entries[place(entries, key)] do
+      {_, _, value} -> value
+      nil -> :undefined
     end
   end
 
@@ -106,12 +113,19 @@ defmodule Loka.Rules.Coll do
     weak
   end
 
-  def set(cell, key, value) do
-    {:map, entries, next} = Cell.read(cell)
+  def set(cell, key, value), do: put(cell, key, value)
 
-    case entries do
-      %{^key => {_, turn}} -> Cell.write(cell, {:map, %{entries | key => {value, turn}}, next})
-      _ -> Cell.write(cell, {:map, Map.put(entries, key, {value, next}), next + 1})
+  defp put(cell, key, value) do
+    {kind, entries, next} = Cell.read(cell)
+
+    case place(entries, key) do
+      at when is_map_key(entries, at) ->
+        entries = Map.update!(entries, at, fn {turn, key, _} -> {turn, key, value} end)
+        Cell.write(cell, {kind, entries, next})
+
+      at ->
+        at = if at == :none, do: {:object, next}, else: at
+        Cell.write(cell, {kind, Map.put(entries, at, {next, key, value}), next + 1})
     end
 
     cell
@@ -120,8 +134,9 @@ defmodule Loka.Rules.Coll do
   @spec delete(Cell.t(), term()) :: boolean()
   def delete(cell, key) do
     {kind, entries, next} = Cell.read(cell)
-    Cell.write(cell, {kind, Map.delete(entries, key), next})
-    is_map_key(entries, key)
+    at = place(entries, key)
+    Cell.write(cell, {kind, Map.delete(entries, at), next})
+    is_map_key(entries, at)
   end
 
   @spec each(t(), function()) :: :undefined

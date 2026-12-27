@@ -2,7 +2,7 @@
 import ts from 'typescript';
 import { bare, functionName, globalOf, isFunction, topOf } from './program.ts';
 import { isAssignment, isStep } from './mutation.ts';
-import { always, isReference, shapeOf } from './types.ts';
+import { always, shapeOf } from './types.ts';
 import { assignment, step } from './assignment.ts';
 import { binary, condition } from './operator.ts';
 import { call } from './call.ts';
@@ -109,12 +109,7 @@ export function list(w: Writer, elements: readonly ts.Expression[]): string {
   for (const e of elements) {
     if (ts.isSpreadElement(e)) {
       close();
-      const from = bare(e.expression);
-      // `...new Set(rows)`: each row once.
-      const once = ts.isNewExpression(from) && findsObjects(w, from) && from.arguments?.[0];
-      parts.push(
-        once ? `Arr.distinct(${expression(w, once)})` : `Arr.items(${expression(w, from)})`,
-      );
+      parts.push(`Arr.items(${expression(w, e.expression)})`);
     } else run.push(ts.isOmittedExpression(e) ? ':undefined' : expression(w, e));
   }
   close();
@@ -174,21 +169,12 @@ function template(w: Writer, e: ts.TemplateExpression): string {
   return `(${parts.filter((p) => p !== '""').join(' <> ')})`;
 }
 
-/** Whether `e` makes a Map or a Set whose keys are objects, which it would find by identity. */
-function findsObjects(w: Writer, e: ts.NewExpression): boolean {
-  if (!['Map', 'Set'].includes(globalOf(w.program, e.expression) ?? '')) return false;
-  const [kept] = w.checker.getTypeArguments(w.checker.getTypeAtLocation(e) as ts.TypeReference);
-  return !!kept && isReference(w.checker, kept);
-}
-
 function construct(w: Writer, e: ts.NewExpression): string {
   const args = e.arguments ?? ts.factory.createNodeArray<ts.Expression>();
   const first = args.length ? expression(w, args[0]) : '[]';
   const top = topOf(w.program, e.expression);
   if (top?.kind === 'class') return `Value.error(${text(top.name)}, ${list(w, args)})`;
-  const global = globalOf(w.program, e.expression);
-  if (findsObjects(w, e)) return w.problem(e, `no Elixir for a ${global} that finds objects`);
-  switch (global) {
+  switch (globalOf(w.program, e.expression)) {
     case 'Map':
       return `Coll.map(${first})`;
     case 'Set':

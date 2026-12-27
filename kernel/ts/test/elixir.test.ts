@@ -82,22 +82,40 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     [4, 0, 5, 3],
     2,
   ],
-  sharing: [{ n: 6, seen: ['a', 'b'] }, true, 1, { x: ['1', '2'] }, false],
+  sharing: [{ n: 6, seen: ['a', 'b'] }, true, 1, { x: ['1', '2'] }, false, 2],
   arrays: [
     ...[[5, 70, 8, 9], [1, 2, 5, 10], [1, 10, 2, 5], [1, 10], 2, 0],
     ...[[8, 9], [70], 9, 2, false, [5, 70, 8, 9, 1, 2]],
-    ...[1, true, '5-70-8-9', 113, [1, 2, 3], [70, 1, 8, 2, 9, 3], [8, 9], [true, false], 9],
+    ...[
+      1,
+      true,
+      '5-70-8-9',
+      113,
+      [1, 2, 3],
+      [[true, false], [['k']], [true, false]],
+      [70, 1, 8, 2, 9, 3],
+      [8, 9],
+      [true, false],
+      9,
+    ],
   ],
   grouped: [
     [
       ['a', [1, 3]],
       ['b', [2]],
     ],
-    ...[[1, 3], [2], { a: 1, b: 2 }, [2, 1, 0], []],
+    ...[[0, 1, 9], [1, 3], [2], { a: 1, b: 2 }, [2, 1, 0], []],
   ],
-  identities: [1, true, false, false, -1, 2, 0],
+  identities: [
+    ...[1, true, false, false, false, -1, 2, 0, 2, 1, [1, true], [-1, true], false],
+    ...[true, false, true, false, 2, [3, 2], 3, true, true, 1, true, false, true, false, 2],
+  ],
   missing: [
-    ...[['yes', 'no', 'no'], 'undefined', 'or', true, 1, 'NaN', 'NaN', false, 'NaN', 'NaN'],
+    ...[0, ['yes', 'no', 'no'], 'undefined', 'or', true, 1, 'NaN', 'NaN', false, 'NaN', 'NaN'],
+  ],
+  assigning: [
+    ...[7, 14, 14, 14, [7, 1, 9, 1], { zero: 8, one: 9, list: [3, 4] }],
+    ...[[5, 6], [7, 8], 'a1', 7, 8],
   ],
   empties: [
     ...['no', -1, 'null', true, true, 'or', null, false, 'undefined', 'undefined', 'null'],
@@ -105,18 +123,33 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
   ],
   numbers: [
     ...[3.5, 3, -1, -4, 2, 4, 'inf', 3, -1, 15, 4, -2147483648, 15, 7],
-    ...[false, false, 12, false],
-    ...['0', '1.5', '12', '31', '1000', '0.5', '5', 'NaN', 'NaN', '-2'],
+    ...[false, false, true, false],
+    ...['0', '1.5', '12', '31', '1000', '0.5', '5', 'NaN', 'NaN', '-2', '-Infinity'],
     ...[true, 'x', '1', false, true, true, -1, 9, -2],
     ...['ff', '0.5', '3x', false, 3, 1, 9],
   ],
   texts: [
     ...[5, 'ñ', 'z', 'A', 4, false, true, '007', ['a', 'b', 'c'], 'x-b-x', 'x', 'ab', 'AB'],
-    ...[true, true, false, true, 'v', '{n} $!', 'none', 'ας', ['a', 'b', 'c'], 'x', false],
+    ...[
+      true,
+      true,
+      false,
+      true,
+      'v',
+      '{n} $!',
+      'none',
+      'ας',
+      ['a', 'b', 'c'],
+      'x',
+      false,
+      ['a', 'b'],
+      true,
+      true,
+    ],
     ...[false, true, false, 'quote " slash \\u0041 hash #{x} line \n'],
   ],
-  errors: [['ok', 0], 'one', 'two'],
-  functions: [120, 3, 5, 6, 'b', 'y', 'dflt', 2, 1, 6],
+  errors: [['ok', 0], 'one', 'two', [false, 'lost']],
+  functions: [1, 10, 6, 'undefined', 120, 3, 5, 6, 'b', 'y', 'dflt', 2, 1, 6],
 };
 
 test('each kind of JavaScript answers the same in Elixir', () => {
@@ -162,7 +195,9 @@ test('JavaScript that has no Elixir is named, and nothing passes', () => {
     'refused.ts:5 no Elixir for finally',
     'refused.ts:11 no Elixir for this global: Date.now()',
     'refused.ts:12 no Elixir for string.normalize',
-    'refused.ts:13 no Elixir for a Set that finds objects',
+    'refused.ts:13 no Elixir for PrefixUnaryExpression',
+    'refused.ts:14 no Elixir for this assignment',
+    'refused.ts:15 no Elixir for this class',
   ])
     assert.ok(out.includes(line), `${line}\nnot in\n${out}`);
 });

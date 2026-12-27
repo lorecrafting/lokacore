@@ -27,11 +27,6 @@ defmodule Loka.Rules.Num do
   @spec multiply(number(), number()) :: number()
   def multiply(a, b), do: whole(a * b)
 
-  @doc "`a === b` of two numbers."
-  @spec equal?(term(), term()) :: boolean()
-  def equal?(:nan, _), do: false
-  def equal?(a, b), do: a == b
-
   @doc "`-n`."
   @spec negate(t()) :: t()
   def negate(:infinity), do: :neg_infinity
@@ -43,11 +38,6 @@ defmodule Loka.Rules.Num do
   @spec divide(number(), number()) :: number()
   def divide(a, b) when is_integer(a) and is_integer(b) and rem(a, b) == 0, do: div(a, b)
   def divide(a, b), do: whole(a / b)
-
-  @doc "`Math.floor(a / b)`."
-  @spec floor_divide(t(), number()) :: t()
-  def floor_divide(a, b) when is_integer(a) and is_integer(b), do: Integer.floor_div(a, b)
-  def floor_divide(a, b), do: Kernel.floor(a / b)
 
   @doc "`a % b`, with the sign of `a`."
   @spec remainder(integer(), integer()) :: integer()

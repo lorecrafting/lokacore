@@ -1,7 +1,7 @@
 // Which names the kernel changes in place. Elixir values never change, so a name that is assigned
 // again, or an array or object that is written to, lives in a cell (lib/loka/rules/cell.ex).
 import ts from 'typescript';
-import { bare, fromLibrary, symbolOf, topOf, type FunctionNode, type Program } from './program.ts';
+import { bare, fromLibrary, functionOf, symbolOf, type Program } from './program.ts';
 import { shapeOf } from './types.ts';
 
 export type Mutation = {
@@ -86,20 +86,9 @@ class Finder {
       if (REORDERS.has(name)) this.writes(callee.expression);
       if (callee.getText() === 'Object.assign') this.writes(n.arguments[0]);
     }
-    const top = topOf(this.program, callee);
-    const node = top?.kind === 'function' ? top.node : this.local(callee);
-    node?.parameters.forEach((p, i) => {
+    functionOf(this.program, callee)?.parameters.forEach((p, i) => {
       if (n.arguments[i] && this.parameterWritten(p)) this.writes(n.arguments[i]);
     });
-  }
-
-  /** The function a local name was declared as. */
-  local(e: ts.Expression): FunctionNode | undefined {
-    const d = ts.isIdentifier(e) && symbolOf(this.program, e)?.valueDeclaration;
-    if (!d) return undefined;
-    if (ts.isFunctionDeclaration(d)) return d;
-    const f = ts.isVariableDeclaration(d) && d.initializer && bare(d.initializer);
-    return f && (ts.isArrowFunction(f) || ts.isFunctionExpression(f)) ? f : undefined;
   }
 
   parameterWritten(p: ts.ParameterDeclaration): boolean {

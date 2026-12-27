@@ -134,13 +134,16 @@ defmodule Loka.RulesTest do
     assert Text.test?(Text.regex("^[\\u4e00-\\u9fff]$", "u"), "道")
     assert_raise FunctionClauseError, fn -> Text.regex("a", "i") end
     assert_raise FunctionClauseError, fn -> Text.regex("[\\S]", "") end
+    for p <- ["[]a]", "[^]", "\\v"], do: assert_raise(RuntimeError, fn -> Text.regex(p, "") end)
+    assert_raise RuntimeError, fn -> Text.split("a😀", "") end
   end
 
   test "text the translator would cut or fill differently raises" do
     refused = ~r/no Elixir/
     assert_raise RuntimeError, refused, fn -> Text.split("a1b", Text.regex("(\\d)", "")) end
     assert_raise RuntimeError, refused, fn -> Text.split("ab", Text.regex("x*", "")) end
-    assert Text.split("a1b", Text.regex("(?:\\d)", "")) == ["a", "b"]
+    assert_raise RuntimeError, refused, fn -> Text.split("ab c", Text.regex("\\b", "")) end
+    assert_raise RuntimeError, refused, fn -> Text.number("0b11") end
     assert_raise RuntimeError, refused, fn -> Text.replace_all("abc", "b", "$'") end
   end
 

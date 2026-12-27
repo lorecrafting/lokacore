@@ -74,19 +74,11 @@ export function shapeOf(c: ts.TypeChecker, e: ts.Expression): Shape {
   return all.length === 1 ? all[0] : 'unknown';
 }
 
-const REFERENCES: ReadonlySet<Shape> = new Set<Shape>([
-  'array',
-  'map',
-  'set',
-  'object',
-  'function',
-]);
+const PLAIN: ReadonlySet<Shape> = new Set<Shape>(['string', 'number', 'boolean', 'nullish']);
 
-/** Whether a value of type `t` is an array, object or function, which `===` knows by identity. */
-export function isReference(c: ts.TypeChecker, t: ts.Type): boolean {
-  const all = [...shapes(c, t)].filter((s) => s !== 'nullish');
-  return all.length > 0 && all.every((s) => REFERENCES.has(s));
-}
+/** Whether `e` is text, a number, a boolean, null or undefined, so it cannot be written to. */
+export const plain = (c: ts.TypeChecker, e: ts.Expression): boolean =>
+  [...shapes(c, c.getTypeAtLocation(e))].every((s) => PLAIN.has(s));
 
 /** Whether every value of `e` has shape `s` (never null or undefined). */
 export function always(c: ts.TypeChecker, e: ts.Expression, s: Shape): boolean {

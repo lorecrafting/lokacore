@@ -10,4 +10,6 @@ export function tidy(f: () => void) {
 }
 export const dated = () => Date.now();
 export const localized = (s: string) => s.normalize();
-export const found = (rows: { id: string }[]) => new Set(rows).size;
+export const flipped = (n: number) => ~n;
+export const powered = (n: number) => (n **= 2);
+export const parsed = () => new Date();

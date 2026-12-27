@@ -56,13 +56,21 @@ defmodule Loka.Rules.Value do
   def loosely_equal?(a, b) when a in [nil, :undefined], do: b in [nil, :undefined]
   def loosely_equal?(_, b) when b in [nil, :undefined], do: false
 
+  @doc "Whether JavaScript knows `v` by which one it is, and not by what is in it."
+  @spec object?(term()) :: boolean()
+  def object?(v), do: is_map(v) or is_list(v) or is_tuple(v) or is_function(v)
+
   @doc """
-  `a === b` for two arrays, objects or functions: the same one, not one with equal contents. A map
-  or list copied into another heap is another one here, though not in JavaScript.
+  `a === b`. Two arrays, objects or functions are the same when they are one, not when their contents
+  are equal. A map or list copied into another heap is another one here, though not in JavaScript.
   """
   @spec same?(term(), term()) :: boolean()
+  def same?(:nan, _), do: false
   def same?({:cell, a}, {:cell, b}), do: a == b
-  def same?(a, b), do: :erts_debug.same(Cell.open(a), Cell.open(b))
+
+  def same?(a, b) do
+    if object?(a), do: :erts_debug.same(Cell.open(a), Cell.open(b)), else: a == b
+  end
 
   # Text compares by code point, JavaScript by UTF-16 unit: they differ only between a character
   # past U+FFFF and one in U+E000..U+FFFF, and the kernel's keys and ids are ASCII.

@@ -2,8 +2,15 @@
 // something else holds stays plain, so a write to it raises instead of changing a copy.
 import ts from 'typescript';
 import { REORDERS } from './mutation.ts';
-import { bare, globalOf, isFunction, topOf, type FunctionNode, type Program } from './program.ts';
-import { shapeOf, shapes, type Shape } from './types.ts';
+import {
+  bare,
+  functionOf,
+  globalOf,
+  isFunction,
+  type FunctionNode,
+  type Program,
+} from './program.ts';
+import { plain, shapeOf } from './types.ts';
 
 const MAKERS: ReadonlySet<string> = new Set([
   ...['Array.from', 'JSON.parse'],
@@ -13,19 +20,16 @@ const ARRAY_MAKERS: ReadonlySet<string> = new Set([
   ...['concat', 'filter', 'flat', 'flatMap', 'map', 'slice', 'splice'],
 ]);
 
-const PLAIN: ReadonlySet<Shape> = new Set<Shape>(['string', 'number', 'boolean', 'nullish']);
-
 /** Whether `e` is an array or object it just made, or a value that cannot be written to at all. */
 export function fresh(p: Program, e: ts.Expression): boolean {
   e = bare(e);
-  if ([...shapes(p.checker, p.checker.getTypeAtLocation(e))].every((s) => PLAIN.has(s)))
-    return true;
+  if (plain(p.checker, e)) return true;
   if (ts.isArrayLiteralExpression(e) || ts.isObjectLiteralExpression(e)) return true;
   if (ts.isConditionalExpression(e)) return fresh(p, e.whenTrue) && fresh(p, e.whenFalse);
   if (!ts.isCallExpression(e)) return false;
   const callee = bare(e.expression);
-  const top = topOf(p, callee);
-  if (top) return top.kind === 'function' && returns(p, top.node);
+  const called = functionOf(p, callee);
+  if (called) return returns(p, called);
   if (!ts.isPropertyAccessExpression(callee)) return false;
   const owner = globalOf(p, bare(callee.expression));
   const name = callee.name.text;

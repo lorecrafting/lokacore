@@ -1,8 +1,8 @@
 // Binary operators and conditions.
 import ts from 'typescript';
-import { bare, fromLibrary, globalOf } from './program.ts';
+import { bare, fromLibrary } from './program.ts';
 import { expression } from './expression.ts';
-import { always, isReference, shapes } from './types.ts';
+import { always, plain, shapes } from './types.ts';
 import type { Writer } from './writer.ts';
 
 const K = ts.SyntaxKind;
@@ -46,15 +46,8 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
   if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) return shortCircuit(w, e, left);
   if (op === K.EqualsEqualsEqualsToken || op === K.ExclamationEqualsEqualsToken) {
     const not = op === K.ExclamationEqualsEqualsToken;
-    if ([e.left, e.right].every((x) => isReference(c, c.getTypeAtLocation(x))))
+    if (!direct(w, e.left) && !direct(w, e.right))
       return `${not ? 'not ' : ''}Value.same?(${left}, ${right()})`;
-    // Two NaNs are not equal, and a number written out is not NaN.
-    if (
-      [e.left, e.right].every(
-        (x) => shapes(c, c.getTypeAtLocation(x)).has('number') && !ts.isNumericLiteral(bare(x)),
-      )
-    )
-      return `${not ? 'not ' : ''}Num.equal?(${left}, ${right()})`;
     return `(${left} ${not ? '!=' : '=='} ${right()})`;
   }
   if (op === K.ExclamationEqualsToken) return `not Value.loosely_equal?(${left}, ${right()})`;
@@ -68,6 +61,11 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
   if (Object.hasOwn(CALLS, op)) return `${CALLS[op]}(${left}, ${right()})`;
   return w.problem(e, `no Elixir for ${K[op]}`);
 }
+
+/** Whether Elixir's `==` answers `===` for `e`: not for an object, nor for a number, which may be NaN. */
+const direct = (w: Writer, e: ts.Expression) =>
+  ts.isNumericLiteral(bare(e)) ||
+  (plain(w.checker, e) && !shapes(w.checker, w.checker.getTypeAtLocation(e)).has('number'));
 
 /** `a && b` and `a || b` as values: the left one when it decides. */
 function shortCircuit(w: Writer, e: ts.BinaryExpression, left: string): string {
@@ -108,19 +106,8 @@ function decided(w: Writer, e: ts.Expression): boolean {
   if (ts.isBinaryExpression(e)) return COMPARES.has(e.operatorToken.kind);
   if (!ts.isCallExpression(e) || !always(w.checker, e, 'boolean')) return false;
   const callee = bare(e.expression);
-  return (
-    ts.isPropertyAccessExpression(callee) && fromLibrary(w.checker.getSymbolAtLocation(callee.name))
-  );
+  if (!ts.isPropertyAccessExpression(callee) || callee.name.text === 'reduce') return false;
+  return fromLibrary(w.checker.getSymbolAtLocation(callee.name));
 }
 
 const paren = (code: string) => (/^[(\w.?]+\([^()]*\)$/.test(code) ? code : `(${code})`);
-
-/** `Math.floor(a / b)` divides whole numbers exactly. */
-export function floorOfDivision(w: Writer, e: ts.CallExpression): string | undefined {
-  const at = bare(e.expression);
-  if (!ts.isPropertyAccessExpression(at) || at.name.text !== 'floor') return undefined;
-  if (globalOf(w.program, at.expression) !== 'Math') return undefined;
-  const d = bare(e.arguments[0]);
-  if (!ts.isBinaryExpression(d) || d.operatorToken.kind !== K.SlashToken) return undefined;
-  return `Num.floor_divide(${expression(w, d.left)}, ${expression(w, d.right)})`;
-}

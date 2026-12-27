@@ -110,7 +110,12 @@ export function sharing() {
   (rows.x ??= []).push('2');
   const copy = { ...tally, n: 0 };
   copy.n++;
-  return [tally, same === tally, copy.n, rows, copy === tally];
+  const fill = (list: string[], word: string) => {
+    list.push(word);
+    return list.length;
+  };
+  const filled = fill(Object.keys(rows), 'y');
+  return [tally, same === tally, copy.n, rows, copy === tally, filled];
 }
 function count(t: Tally, word: string) {
   t.n++;
@@ -132,6 +137,7 @@ export function arrays() {
     ...[a.findIndex((x) => x === 70), a.find((x) => x > 99) === undefined, a.join('-')],
     a.reduce((n, x, i) => n + x * i, 0),
     [[1], [2, 3]].flat(),
+    [[1, 1.5].map(Number.isInteger), [{ k: 1 }].map(Object.keys), [[1], 1].map(Array.isArray)],
     a.flatMap((x, i) => (i ? [x, i] : [])),
     a.filter((_, i) => i > 1),
     [a.every((x) => x > 4), a.some((x) => x > 70)],
@@ -153,7 +159,13 @@ export function grouped() {
   const [odd, even]: [number[], number[]] = [[], []];
   for (const n of [1, 2, 3]) (n % 2 ? odd : even).push(n);
   const made = Object.assign({ a: 1 }, { b: 2 });
-  return [[...by], odd, even, made, listed(3).sort((a, b) => b - a), listed(0)];
+  const upTo = (n: number) => {
+    if (n < 0) return null;
+    return [0, 1, 2].filter((x) => x < n);
+  };
+  const some = upTo(2) ? upTo(2)! : [];
+  some.push(9);
+  return [[...by], some, odd, even, made, listed(3).sort((a, b) => b - a), listed(0)];
 }
 function listed(n: number): number[] {
   if (!n) return [];
@@ -164,9 +176,29 @@ function listed(n: number): number[] {
 export function identities() {
   const [a, b]: Row[] = [{ id: 'q' }, { id: 'q' }];
   const rows = [a, b, a];
+  const uniq = <T>(xs: readonly T[]) => [...new Set(xs)].length;
+  const place = <T>(xs: readonly T[], x: T) => [xs.indexOf(x), xs.includes(x)];
+  const equal = <T>(x: T, y: T) => x === y;
+  const mixed: (string | Row)[] = ['q', a, b];
+  const by = new Map<Row, number>([
+    [a, 1],
+    [b, 2],
+    [a, 3],
+  ]);
+  const seen = new Set<unknown>([a, 'q']);
   return [
-    ...[rows.indexOf(b), rows.includes(b), rows.includes({ id: 'q' }), a === b],
+    ...[rows.indexOf(b), rows.includes(b), rows.includes({ id: 'q' }), a === b, a !== a],
     ...[rows.indexOf({ id: 'q' }), [...new Set(rows)].length, ['q'].indexOf('q')],
+    ...[uniq(rows), uniq(['q', 'q']), place(rows, b), place([1, NaN], NaN), equal(a, b)],
+    ...[
+      equal(a, a),
+      equal(NaN, NaN),
+      equal('q', 'q'),
+      mixed.includes({ id: 'q' }),
+      mixed.indexOf(b),
+    ],
+    ...[[...by.values()], by.get(a), by.get({ id: 'q' }) === undefined, by.delete(b), by.size],
+    ...[seen.has(a), seen.has(b), seen.has('q'), seen.delete(b), seen.size],
   ];
 }
 
@@ -174,12 +206,35 @@ export function identities() {
 export function missing() {
   const flags: { [k: string]: boolean } = { on: true, off: false };
   const counts: { [k: string]: number } = { one: 1 };
+  const last = ['on', 'gone'].reduce((_, k) => flags[k], false) ? 1 : 0;
   const said = ['on', 'off', 'gone'].map((k) => (flags[k] ? 'yes' : 'no'));
   return [
-    ...[said, String(flags.gone && 1), flags.gone || 'or', !flags.gone, flags.on && 1],
+    ...[last, said, String(flags.gone && 1), flags.gone || 'or', !flags.gone, flags.on && 1],
     ...[String(counts.gone + 1), String(-counts.gone), counts.gone > 0],
     ...[String(Math.min(counts.gone, 3)), String(Math.max(1, NaN))],
   ];
+}
+
+/** Every form of assignment, as a value and as a statement; an array put in a name or a property. */
+export function assigning() {
+  let n = 10;
+  const less = (n -= 3);
+  const times = (n *= 2);
+  const before = n++;
+  const after = --n;
+  const o: { list?: number[]; zero: number; one: number } = { zero: 0, one: 1 };
+  const got = [(o.zero ||= 7), (o.one ||= 8), (o.one &&= 9), (o.list ??= [1]).length];
+  o.list!.push(2);
+  o.list = [3];
+  o.list.push(4);
+  let list = [5];
+  list.push(6);
+  const old = list;
+  list = [7];
+  list.push(8);
+  let word = 'a';
+  word += 1;
+  return [less, times, before, after, got, o, old, list, word, o.zero++, o.zero];
 }
 
 export function empties() {
@@ -198,8 +253,13 @@ export function numbers() {
   return [
     ...[7 / 2, 6 / 2, -7 % 3, Math.floor(-7 / 2), Math.ceil(1.2), Math.max(1, 4, 2), Math.min()],
     ...[Math.abs(-3), Math.sign(-9), 0xff & 0x0f, 5 ^ 1, 1 << 31, -1 >>> 28, 6 | 1],
-    ...[Number.isSafeInteger(9007199254740992), Number.isInteger(1.5), Number('12'), +'x' > 0],
-    ...['', '1.5', ' 12 ', '0x1F', '1e3', '.5', '5.', '.', '1x', '-2.0'].map((t) =>
+    ...[
+      Number.isSafeInteger(9007199254740992),
+      Number.isInteger(1.5),
+      Number('12') < Number.MAX_SAFE_INTEGER,
+      +'x' > 0,
+    ],
+    ...['', '1.5', ' 12 ', '0x1F', '1e3', '.5', '5.', '.', '1x', '-2.0', '-Infinity'].map((t) =>
       String(Number(t)),
     ),
     ...[[1, 2].includes(0.5 * 2), new Map([[1, 'x']]).get(0.5 + 0.5), String(1.5 - 0.5)],
@@ -220,6 +280,7 @@ export function texts() {
     ...[/^\d+$/.test('12\n'), /^[a-z_]+$/.test('a_b'), 'k:v'.match(/^(\w):(\w)$/)?.[2]],
     ...['{n}!'.replaceAll('{n}', '$& $$'), 'b'.match(/(a)?(b)/)![1] ?? 'none', 'ΑΣ'.toLowerCase()],
     ...['a\u00a0b \u3000c'.split(/\s+/), '\ufeff x\u00a0'.trim(), /^.$/.test('\u2028')],
+    ...['ab'.split(''), /[[x]/.test('['), new RegExp('^a', 'u').test('ab')],
     ...[/^\S+$/.test('a\u2003b'), /[\s,]/.test('\u00a0'), /a\.b/.test('axb')],
     'quote " slash \\u0041 hash #{x} line \n',
   ];
@@ -244,7 +305,14 @@ export function errors() {
       throw e;
     }
   };
-  return [0, 1, 2].map(risky);
+  const plain = () => {
+    try {
+      throw new Error('lost');
+    } catch (e) {
+      return [e instanceof Refused, (e as Error).message];
+    }
+  };
+  return [...[0, 1, 2].map(risky), plain()];
 }
 
 export function functions() {
@@ -254,7 +322,11 @@ export function functions() {
   const { id, tags: [, second = 'none'] = [], next: { id: deep } = { id: 'dflt' } } = ROWS[0];
   let [a, b] = [1, 2];
   [a, b] = [b, a];
+  let shift = (n: number, by = 0) => n + by;
+  const first = shift(1);
+  shift = (n, by = 5) => n * by;
   return [
+    ...[first, shift(2), shift(2, 3), String(void 0)],
     fact(5),
     STEPS[name](5),
     STEPS.down(...args),

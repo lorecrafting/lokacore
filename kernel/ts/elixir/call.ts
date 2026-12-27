@@ -6,15 +6,14 @@ import {
   bare,
   fromLibrary,
   functionName,
+  functionOf,
   globalOf,
-  isFunction,
   topOf,
   type FunctionNode,
   type Top,
 } from './program.ts';
 import { chain, expression, list, optional, owned } from './expression.ts';
-import { floorOfDivision } from './operator.ts';
-import { isReference, shapeOf, type Shape } from './types.ts';
+import { shapeOf, type Shape } from './types.ts';
 import type { Writer } from './writer.ts';
 
 type Method = readonly [fun: string, fixed?: number];
@@ -65,12 +64,6 @@ const STRING: { readonly [name: string]: Method } = {
   trim: ['Text.trim'],
 };
 
-/** The array methods that look for a value, for one that is known by identity. */
-const FOR_THE_SAME: { readonly [name: string]: Method } = {
-  includes: ['Arr.holds?'],
-  indexOf: ['Arr.place'],
-};
-
 const collection = (names: readonly string[]): { [name: string]: Method } =>
   Object.fromEntries(names.map((n): [string, Method] => [n, [`Coll.${n === 'has' ? 'has?' : n}`]]));
 
@@ -119,8 +112,6 @@ export function call(w: Writer, e: ts.CallExpression, then: (code: string) => st
   const callee = bare(e.expression);
   const top = topOf(w.program, callee);
   if (top?.kind === 'function') return then(direct(w, e, top));
-  const floor = floorOfDivision(w, e);
-  if (floor) return then(floor);
   const global = globalName(w, callee);
   if (global) {
     if (global === 'Object.assign') {
@@ -143,7 +134,7 @@ export function call(w: Writer, e: ts.CallExpression, then: (code: string) => st
     return then(`Arr.method(${parts.map((x) => expression(w, x)).join(', ')})`);
   }
   if (ts.isIdentifier(callee)) {
-    const node = localFunction(w, callee);
+    const node = functionOf(w.program, callee);
     if (node && !node.parameters.some((p) => p.dotDotDotToken) && !spreads(e.arguments))
       return then(`${expression(w, callee)}.(${padded(w, e, node).join(', ')})`);
   }
@@ -160,9 +151,7 @@ function method(
   then: (code: string) => string,
 ): string | undefined {
   const shape = shapeOf(w.checker, at.expression);
-  const looked = e.arguments[0] && w.checker.getTypeAtLocation(e.arguments[0]);
-  const same = shape === 'array' && !!looked && isReference(w.checker, looked);
-  const methods = { ...METHODS[shape], ...(same && FOR_THE_SAME) };
+  const methods = METHODS[shape] ?? {};
   const name = at.name.text;
   if (Object.hasOwn(methods, name)) {
     // `ops.filter(f).pop()` changes an array no one else has.
@@ -222,13 +211,4 @@ function padded(w: Writer, e: ts.CallExpression, f: FunctionNode): string[] {
     );
   while (args.length < f.parameters.length) args.push(':undefined');
   return args;
-}
-
-/** The function a local name always holds, so its arity is known. */
-function localFunction(w: Writer, id: ts.Identifier) {
-  const d = w.symbol(id)?.valueDeclaration;
-  if (!d || w.mutation.assigned.has(w.symbol(id))) return undefined;
-  if (ts.isFunctionDeclaration(d)) return d;
-  const f = ts.isVariableDeclaration(d) && d.initializer && bare(d.initializer);
-  return f && isFunction(f) ? f : undefined;
 }

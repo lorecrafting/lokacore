@@ -68,12 +68,16 @@ defmodule Loka.Rules.Text do
   def trim(s), do: Regex.replace(regex("^\\s+|\\s+$", ""), s, "")
 
   @spec split(String.t(), String.t() | Regex.t()) :: [String.t()]
-  def split(s, ""), do: String.codepoints(s)
+  def split(s, "") do
+    parts = String.codepoints(s)
+    if length(parts) == size(s), do: parts, else: raise("no Elixir for half a character")
+  end
+
   def split(s, separator) when is_binary(separator), do: String.split(s, separator)
 
-  # JavaScript also lists what a group matched, and cuts nothing where the pattern matches nothing.
+  # JavaScript also lists what a group matched, and cuts otherwise where a pattern matches nothing.
   def split(s, regex) do
-    if Regex.source(regex) =~ ~r/(?<!\\)\((?!\?)/ or Regex.match?(regex, ""),
+    if Regex.source(regex) =~ ~r/\(|\\[bB]/ or Regex.match?(regex, ""),
       do: raise("no Elixir to split by this pattern")
 
     String.split(s, regex)
@@ -93,6 +97,9 @@ defmodule Loka.Rules.Text do
       text =~ ~r/\A[+-]?\d+\z/ -> String.to_integer(text)
       text =~ ~r/\A0x[0-9a-f]+\z/i -> text |> binary_slice(2..-1//1) |> String.to_integer(16)
       parts = Regex.run(~r/\A([+-]?)(\d*)\.?(\d*)(e[+-]?\d+)?\z/i, text) -> decimal(parts)
+      text in ["Infinity", "+Infinity"] -> :infinity
+      text == "-Infinity" -> :neg_infinity
+      text =~ ~r/\A0[bo]/i -> raise("no Elixir for the number #{text}")
       true -> :nan
     end
   end
@@ -119,6 +126,8 @@ defmodule Loka.Rules.Text do
   """
   @spec regex(String.t(), String.t()) :: Regex.t()
   def regex(source, flags) when flags in ["", "u"] do
+    # An empty `[]`, and `\v`, mean something else to Elixir.
+    if source =~ ~r/\[\^?\]|\\v/, do: raise("no Elixir for the pattern #{source}")
     key = {__MODULE__, source}
 
     with nil <- :persistent_term.get(key, nil) do
@@ -136,6 +145,7 @@ defmodule Loka.Rules.Text do
   defp pattern("\\S" <> s, :out), do: "[^#{@spaces}]" <> pattern(s, :out)
   defp pattern("." <> s, :out), do: "[^#{@line_ends}]" <> pattern(s, :out)
   defp pattern("[" <> s, :out), do: "[" <> pattern(s, :in)
+  defp pattern("[" <> s, :in), do: "\\[" <> pattern(s, :in)
   defp pattern("]" <> s, :in), do: "]" <> pattern(s, :out)
 
   defp pattern(<<?\\, c::utf8, s::binary>>, at) when c != ?S,
@@ -146,7 +156,10 @@ defmodule Loka.Rules.Text do
   @spec test?(Regex.t(), term()) :: boolean()
   def test?(regex, v), do: Regex.match?(regex, Value.str(v))
 
-  @doc "`s.match(regex)`: the match and its groups, undefined for one that took no part, or null."
+  @doc """
+  `s.match(regex)`: the match and its groups, undefined for one that took no part, or null. The list
+  ends at the last group that did.
+  """
   @spec match(String.t(), Regex.t()) :: [String.t() | :undefined] | nil
   def match(s, regex) do
     found = Regex.run(regex, s, return: :index)

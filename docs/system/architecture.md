@@ -198,7 +198,8 @@ No server uses them yet.
   a test is compared with nothing to add. Locally: `TESTS="test/doors.test.ts" bin/rules_elixir.sh`.
 - **Limits.** Text sorts by code point where JavaScript sorts by UTF-16 unit; `===` between two objects needs
   both in one process, and a copy with nothing changed (`{...o} === o`) counts as the same one; a function
-  that outlives its turn of a `for (let …)` loop sees the last value.
+  that outlives its turn of a `for (let …)` loop sees the last value; `.` in a pattern takes a whole emoji, where
+  JavaScript without the flag `u` takes half.
 
 ## E1 exact candidate proof policy
 

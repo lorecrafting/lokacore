@@ -169,30 +169,13 @@ defmodule Loka.Rules.Arr do
 
   # ---- the rest ----
 
-  @doc "`a.includes(x)` of a string, number or boolean."
+  @doc "`a.includes(x)`, which finds NaN where `a.indexOf(x)` does not."
   @spec member?(t(), term()) :: boolean()
-  def member?(a, x), do: x in list(a)
+  def member?(a, :nan), do: :nan in list(a)
+  def member?(a, x), do: index_of(a, x) >= 0
 
   @spec index_of(t(), term()) :: integer()
-  def index_of(_, :nan), do: -1
-  def index_of(a, x), do: Enum.find_index(list(a), &(&1 == x)) || -1
-
-  @doc "`a.includes(x)` of an array, object or function."
-  @spec holds?(t(), term()) :: boolean()
-  def holds?(a, x), do: Enum.any?(list(a), &Value.same?(&1, x))
-
-  @doc "`a.indexOf(x)` of an array, object or function."
-  @spec place(t(), term()) :: integer()
-  def place(a, x), do: Enum.find_index(list(a), &Value.same?(&1, x)) || -1
-
-  @doc "`[...new Set(a)]` of arrays, objects or functions: each one once."
-  @spec distinct(t()) :: [term()]
-  def distinct(a) do
-    a
-    |> items()
-    |> Enum.reduce([], &if(holds?(&2, &1), do: &2, else: [&1 | &2]))
-    |> Enum.reverse()
-  end
+  def index_of(a, x), do: Enum.find_index(list(a), &Value.same?(&1, x)) || -1
 
   @spec concat(t(), [term()]) :: [term()]
   def concat(a, more), do: list(a) ++ flat(more)
