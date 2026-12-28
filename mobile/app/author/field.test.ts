@@ -341,8 +341,8 @@ test('a write offers Undo until the next; Undo puts the old words back or says w
 });
 
 // Breaks: the badge or its sheet shown outside Build, a row going nowhere or to the wrong line (a key on
-// this page not opening its field, one elsewhere or with no field not opening its source, a refusal not
-// opening its file), a file-less refusal posing as a link, the sheet left covering the field it opened,
+// this page not opening its field, one elsewhere or with no field not opening its source, a refusal
+// opening the code editor), a file-less refusal posing as a link, the sheet left covering the field it opened,
 // or an empty sheet drawn blank and transparent over the Book (it eats every tap).
 test('Checks: the badge opens the list, each row goes to its line', async () => {
   build.hear({
@@ -384,17 +384,14 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
   answers = [
     [200, null],
     [200, null],
-    [200, null],
   ];
   row('todo cellar').props.onPress();
-  row('refused 0').props.onPress();
   row('odd room.loft.name').props.onPress();
   await tick();
   assert.deepEqual(
     sent.filter(([path]) => path === '/__author/open').map(([, b]) => b),
     [
       { key: 'room.cellar.description', words: '' },
-      { file: 'world/loft.md' },
       { key: 'room.loft.name', words: '' },
     ],
   );
@@ -404,7 +401,8 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     'a row elsewhere closed the sheet, or a row with nowhere to go can be pressed',
   );
   seen.delete('Loft');
-  button('Checks 4').props.onPress();
+  row('refused 0').props.onPress();
+  assert.equal(rows().length, 0, "a refusal's name did not leave Checks for its page");
   button('✎').props.onPress(); // Build off
   assert.equal(button(BADGE), undefined, 'the badge shows outside Build');
   button('Build').props.onPress();
