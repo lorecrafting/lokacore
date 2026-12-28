@@ -293,9 +293,12 @@ function useWideNow() {
   roomy(wideNow);
   return builder.on && wideNow;
 }
+/** A write or its compile is on its way, or the compile waits only for the author to pause. */
+const coming = () => working() || !!(heard.held && heard.pending && hold.pausing());
 /** The news line: there while Build is on, else only with something to say. */
 function newsLine(style?: object) {
-  const status = heard.held && heard.pending && !running() ? WORDS.held : busy(working());
+  const typed = heard.held && heard.pending && !running() && !hold.pausing();
+  const status = typed ? WORDS.held : busy(coming());
   const told = [
     builder.on && playing(top() === 'play', () => flip('play')),
     builder.on && lastGood(heard),
@@ -347,7 +350,7 @@ export function Strip({ children }: { children: ReactNode }) {
         <View key="page" style={wide ? { width: COLUMN } : { flex: 1 }}>
           <View
             {...({ inert: !!over, dataSet: { spot: 'book' } } as object)} // under it, no press, key or screen reader reaches the Book
-            style={page(working())} /* the Book keeps its place as sheets open */
+            style={page(coming())} /* the Book keeps its place as sheets open */
             testID="loka-book" /* page.ts reads the page's palette under it */
           >
             {children}
