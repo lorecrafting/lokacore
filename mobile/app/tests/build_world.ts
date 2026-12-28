@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 445, the gate's cases share one page, run in order and share its helpers
+// size: allow 446, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -33,6 +33,7 @@ async function onMap(room: string) {
 }
 /** Closes every open sheet, back to the page. */
 async function shut() {
+  await p.getByRole('switch', { name: 'Build' }).waitFor(); // a reloaded Book still drawing has nothing open yet
   // of a page or a pane, not of what stands open in the Book under it
   const close = p
     .locator('[role=dialog], [role=region]')
