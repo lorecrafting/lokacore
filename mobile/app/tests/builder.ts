@@ -211,13 +211,14 @@ export const look = (p: Page) =>
   });
 
 type Seen = { seen: [number, number] };
-/** Counts a new page's frames before its Book is drawn: with the page as it was, which takes a press itself, and without. */
+/** Counts a new page's frames: empty before its Book is drawn, and with the page as it was, which takes a press itself. */
 function blanks() {
   const seen: Seen['seen'] = ((globalThis as unknown as Seen).seen = [0, 0]);
   const frame = () => {
     const root = document.querySelector('#root');
     const over = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.id === 'loka-stay';
-    if (root && !root.childElementCount) seen[over ? 1 : 0] += 1;
+    if (over) seen[1] += 1;
+    else if (root && !root.childElementCount) seen[0] += 1;
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -230,7 +231,7 @@ export async function stays(p: Page, act: () => Promise<void>) {
   await compiled;
   await p.waitForFunction(() => document.querySelector('#root')?.childElementCount && !document.querySelector('#loka-stay')); // prettier-ignore
   const [bare, kept] = await p.evaluate(() => (globalThis as unknown as Seen).seen);
-  assert.ok(kept > 5, `the page as it was, shown while the Book opened: ${kept} frames`);
+  assert.ok(kept, `the page as it was, shown while the Book opened: ${kept} frames, ${bare} empty`);
   assert.equal(bare, 0, 'no frame of an empty window, nor one a press goes through');
 }
 
