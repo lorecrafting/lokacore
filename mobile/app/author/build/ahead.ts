@@ -69,7 +69,8 @@ export function typeOut(id: string) {
 
 const [ENTER, TAB] = ['\u2028', '\u2029']; // as pressed in the box below; a pasted line break is none
 const words = (typed: string) => typed.replace(/[\u2028\u2029]/g, ' ').trim();
-let unmade: { by: string; typed: string } | undefined; // typed for what was then refused: for the next press of the same
+type Unmade = { by: string; typed: string } | undefined;
+let unmade: Unmade; // typed for what was then refused: for the next press of the same
 let keeps = () => {};
 const hides = () => keeps();
 const boxes = () =>
@@ -83,21 +84,25 @@ function newCursor() {
 }
 /** Takes what is typed from a press that opens a page with a box to write in, till that box, `to`, is drawn and nothing is
  * `busy`. The answer is told whether the page was made. The Hold is taken at once, as the reload would come between. */
-// size: allow 54, one closure over the box off sight: its keys, its end and where its words go
+// size: allow 59, one closure over the box off sight: its keys, its end and where its words go
 export function typeNew(busy: () => boolean, to = newCursor()) {
   const left = document.activeElement as HTMLElement | null;
-  const by = left?.ariaLabel ?? left?.textContent ?? '';
+  const label = left?.ariaLabel ?? left?.textContent;
+  const by = JSON.stringify([known.sheets(), label, (left as HTMLInputElement | null)?.value]);
   const box = offSight(AHEAD, 'Words for the new page');
   box.value = unmade?.by === by ? unmade.typed : '';
   unmade = undefined;
   hiding.add(hides);
   let made: boolean | undefined;
-  keeps = () => {
-    const [key, typed] = [to(), words(box.value)];
-    keeps = () => {};
-    if (!typed) return;
+  let early: Unmade; // the author left before the answer
+  const keep = (typed: string) => {
+    const key = to();
     if (key && made !== false) (drafts.set(key, (drafts.get(key) ?? '') + typed), known.redraw());
-    else unmade = { by, typed };
+    else early = unmade = { by, typed };
+  };
+  keeps = () => {
+    keeps = () => {};
+    if (words(box.value)) keep(words(box.value));
   };
   // before the first letter these are the press again, not words
   box.onbeforeinput = (e) => {
@@ -133,6 +138,7 @@ export function typeNew(busy: () => boolean, to = newCursor()) {
   };
   return (ok: boolean) => {
     made = ok;
+    if (ok && early && early === unmade) ((unmade = undefined), keep(early.typed));
     if (ok || !catching()) return ok && land();
     box.blur();
     left?.focus();

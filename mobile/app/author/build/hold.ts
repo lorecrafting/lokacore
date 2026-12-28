@@ -12,7 +12,7 @@ const ask = (on: boolean) => {
   return (asked = asked.then(send).catch(() => {}));
 };
 let sought = 0; // when a search was last gone to or typed in
-const seeking = () => finds(document.activeElement) && Date.now() - sought < 1000; // mutate-skip: a pause in typing
+const seeking = () => finds(globalThis.document?.activeElement) && Date.now() - sought < 1000; // mutate-skip: a pause in typing
 /** Lets go once the press that left the box is over, and what is typed in a search gone on to: the reload would take the
  * page from under it. */
 const soon = (release: () => void, ms = 0) =>

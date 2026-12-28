@@ -292,7 +292,7 @@ export function autoHold(
     /** One gesture's writes, from before the first to after the last. */
     write(on: boolean) {
       writing = on;
-      if (!on) drop();
+      if (!on) later(drop);
       else if (!held && !mine) take();
     },
     /** The palette's Hold: takes a free Hold, keeps a field's past its commit, never drops another page's. */

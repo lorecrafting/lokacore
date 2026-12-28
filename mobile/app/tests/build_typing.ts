@@ -53,7 +53,7 @@ const make = async (p: Page, thing: string) => {
   await p.keyboard.press('Meta+k');
   const box = p.getByRole('textbox', { name: 'Search names, words and commands' });
   await box.fill(thing);
-  await p.getByTestId('loka-found').getByRole('button', { name: thing }).waitFor();
+  await p.getByTestId('loka-found').getByRole('button', { name: thing }).first().waitFor();
   await box.press('Enter');
 };
 const NEW: [thing: string, press: (p: Page) => Promise<unknown>, box: string][] = [
@@ -62,6 +62,7 @@ const NEW: [thing: string, press: (p: Page) => Promise<unknown>, box: string][] 
   ['rule', (p) => add(p, /^Rule/), 'text'],
   ['cutscene', (p) => add(p, /^Cutscene/), 'Page 1'],
   ['quest', (p) => make(p, 'New quest'), 'Name'],
+  ['room, from the Project page', (p) => make(p, 'New room'), 'Name'],
   [
     'conversation',
     async (p) => {
@@ -118,6 +119,11 @@ for (const width of [1280, 390])
       await checks.first().click();
       await p.getByRole('button', { name: /^Write all / }).click();
       await holds(p, 'Name', '', 'the first line');
+      // a slow save: Tab finds the name still being written
+      await p.route(
+        '**/__author/change',
+        async (r) => (await p.waitForTimeout(1500), r.continue()),
+      );
       const type = (words: string) => p.keyboard.type(words, { delay: 60 });
       await type('a tin whistle');
       await p.keyboard.press('Enter');
@@ -215,17 +221,49 @@ test('what is typed for an item that is refused is there on the second press', L
   await p.close();
 });
 
-// Breaks (loka-mgcff.29): the compile a new page kept back coming as the author types in Search, its reload emptying that.
+// Breaks (loka-mgcff.29): the words typed before Escape not on the page that then comes; or those of a refused quest given to
+// the person made after it.
+test('words left before their page comes are on it, and on no other', LONG, async () => {
+  const p = await book(1280);
+  let answer = () => {};
+  const left = new Promise<void>((done) => (answer = done));
+  const route = '**/__author/new';
+  await p.route(route, async (r) => (await left, await r.continue()));
+  await enterItem(p);
+  await p.keyboard.type('a tin');
+  await p.keyboard.press('Escape');
+  answer();
+  const name = p.getByRole('textbox', { name: 'Name', exact: true }).last();
+  await name.waitFor();
+  assert.equal(await name.inputValue(), 'a tin');
+
+  await p.unroute(route);
+  await p.route(route, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+  await make(p, 'New quest');
+  await p.keyboard.type('Old debts');
+  await p.getByRole('alert').filter({ visible: true }).waitFor();
+  await p.unroute(route);
+  await make(p, 'New person');
+  await holds(p, 'Name', '', "the person's name");
+  await p.close();
+});
+
+// Breaks (loka-mgcff.29): the compile a new page kept back coming as the author types in Search, its reload emptying that, or
+// leaving it with names alone.
 test('what is searched for straight from a new page is kept over its reload', LONG, async () => {
   const p = await book(1280);
   await enterItem(p);
   await holds(p, 'Name', '', 'the new page');
   const loaded = p.waitForEvent('load');
+  const asked: string[] = []; // since the reload
+  p.on('framenavigated', () => void (asked.length = 0));
+  p.on('request', (r) => void (r.url().includes('/find?q=') && asked.push(r.url())));
   await p.keyboard.press('ControlOrMeta+k');
   await p.keyboard.type('farm kit', { delay: 60 });
   await loaded;
   const box = p.getByRole('textbox', { name: 'Search names, words and commands' });
   await p.waitForFunction(() => document.activeElement?.ariaLabel?.startsWith('Search names'));
+  await until(() => asked.length > 0, 'the words searched again');
   await p.keyboard.type('chen');
   assert.equal(await box.inputValue(), 'farm kitchen');
   await p.close();

@@ -53,6 +53,14 @@ test('the next field keeps the Hold; a field re-takes it when another page lets 
   hold.focus();
   hold.heard(false); // let go there
   assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
+
+  // Breaks: a write that ends letting go at once, the reload taking the search the author went on to.
+  hold.commit();
+  hold.write(true);
+  hold.write(false);
+  assert.deepEqual(posts, [true, false, true], 'a write lets go as late as a field');
+  queued.splice(0).forEach((f) => f());
+  assert.deepEqual(posts, [true, false, true, false]);
 });
 
 // Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;

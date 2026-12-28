@@ -1032,7 +1032,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   lines, which that page may have no box for, on its fields.
   A line opened so, or by `Write both, one after another` (`Write all N, …` past two) at the foot, has a bar at the pane's foot, over a
   phone's keyboard: `1 of 6`, `Next` (`Done` on the last) and `Stop` (loka-hcnlh.184.17). `Next` saves the words typed and opens
-  the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. Enter in a box of one line, and Tab in any, do as `Next`, and what is typed at once goes into the next line's box. After the last it goes back to Checks. The line's box
+  the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. On all but the last line, Enter in a box of one line, and Tab in any, do as `Next`, and what is typed at once goes into the next line's box. After the last it goes back to Checks. The line's box
   always has the cursor, on the sheet even where the page beside it draws the same line, with any tray left open by the line before shut (loka-mgcff.24). The bar
   outlives a reload, and stands only under the open line's own sheet. With nothing under any heading: `Nothing to check.`
 - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip

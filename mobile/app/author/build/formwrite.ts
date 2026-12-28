@@ -1,4 +1,4 @@
-// size: allow 354, a form's writes and what is typed, open and held on it share one state
+// size: allow 356, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -165,9 +165,11 @@ export const focusing = (key: string, onBlur: () => void) => ({
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
 /** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's or field `at`, a rule's words, shown by its step `at`. */
-export const nameFirst = (file: string, at: number | string = 0) => {
-  const rule = /\breactions\//.test(file) && ['steps', at, 'text'];
-  focused = id({ file } as At, rule || [at || 'name']);
+export const nameFirst = (file: string, at: number | string | Step[] = 0) => {
+  const rule = /\breactions\//.test(file);
+  const path = typeof at === 'object' ? at : rule ? ['steps', at, 'text'] : [at || 'name'];
+  focused = id({ file } as At, path);
+  opened.add(focused); // its row, where the page shows it as words to press
 };
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;

@@ -57,7 +57,7 @@ let box: TextInput | null = null;
 let due = !!q;
 const take = (el: TextInput | null) => {
   box = el;
-  if (el && due) focusSearch();
+  if (el && due) (focusSearch(), askSoon());
 };
 /** Whether `el` is the field. */
 export const inSearch = (el: unknown) => !!el && el === box;
@@ -70,9 +70,12 @@ export function focusSearch() {
 export function seek(text: string) {
   [q, at] = [text, 0];
   unsaid();
+  askSoon();
+  known.redraw();
+}
+function askSoon() {
   clearTimeout(typing);
   if (sought()) typing = setTimeout(() => void ask(sought()), 150); // mutate-skip: a pause, no boundary to test
-  known.redraw();
 }
 async function ask(of: string) {
   under = known.story;

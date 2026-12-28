@@ -1,4 +1,4 @@
-// size: allow 337, one gesture runs at a time, so what tells of it shares its state
+// size: allow 342, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -128,9 +128,11 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 export const onSaved = (chip: (ids: number[], what: string) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
-/** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
-export const leaving = () =>
-  busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
+/** The writes of the fields left just now, if any run or wait: settled, and their words kept if they were refused. */
+export const leaving = () => (busy && field ? allWritten() : undefined);
+async function allWritten() {
+  while (busy && field) (await ran, await new Promise((r) => setTimeout(r))); // the next takes over at once
+}
 export { refusal, refused, unsaid } from './refused.tsx';
 
 /** The author has gone to another sheet: the last refusal goes, but not one come as they pressed. */
@@ -185,16 +187,19 @@ export async function run(
   return ran.then(() => wrote);
 }
 
+let makes = false;
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
  * page's first box. */
 export async function runNew(go: () => Promise<unknown>, busyNote = '', what = pressing) {
+  if (makes) return (busyNote && tell(busyNote), false); // a double-tap
+  makes = true;
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {
     if ('createElement' in (globalThis.document ?? {})) made ??= typeNew(running);
   };
   const last = leaving();
   if (last) (take(), await last);
-  const ok = await run(() => (take(), go()), busyNote, what);
+  const ok = await run(() => (take(), go()), busyNote, what).finally(() => (makes = false));
   made?.(ok);
   return ok;
 }
