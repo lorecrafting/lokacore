@@ -139,7 +139,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
   box.focus({ preventScroll: true });
   typing();
   const land = (tries = 160) => {
-    if (!catching()) return;
+    if (document.activeElement !== box) return; // left, or another press since has its own
     const on = busy() || composing ? undefined : boxes().find((b) => b.dataset.box === to());
     if (on) return over(box.value, on);
     if (tries) setTimeout(() => land(tries - 1), 50);
@@ -150,7 +150,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
     if (ok && early && early === unmade) ((unmade = undefined), keep(early.typed));
     if (ok) return land();
     const back = () => {
-      if (!catching()) return;
+      if (document.activeElement !== box) return;
       if (!paused()) return void setTimeout(back, 50); // still typing: a Space on what was pressed would press it again
       box.blur();
       left?.focus();

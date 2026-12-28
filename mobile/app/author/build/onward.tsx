@@ -134,21 +134,23 @@ function walksOn(w: Walk, from: HTMLTextAreaElement) {
   void next(heard).then(() => went(moved()));
   return true;
 }
-/** From box `from`, whose first words these are, to the page's next line without words, its row opened, once
+/** From box `from`, whose first words these are, to the page's next line without saved words, its row opened, once
  * these are saved and drawn: written sooner, the next would be over the file as it was. None, nowhere. */
 function goesOn(from: HTMLTextAreaElement) {
   const later = (e: Element) => from.compareDocumentPosition(e) & 4 && !e.closest('[inert]');
   const page = scroller(from) ?? document;
   const all = [...page.querySelectorAll<HTMLElement>('[data-first], [data-unwritten]')];
-  const to = all.find((e) => later(e) && !(e as HTMLTextAreaElement).value);
+  const unsaved = (e: HTMLElement) => drafts.has(e.dataset.box ?? '');
+  const to = all.find((e) => later(e) && (!(e as HTMLTextAreaElement).value || unsaved(e)));
   if (!to) return from.blur();
   const file = from.dataset.box!.split(':[')[0];
   const went = typeNew(
     () => running() || stale(file),
     () => to.dataset.box ?? to.querySelector<HTMLElement>('[data-box]')?.dataset.box,
-  );
+  ); // the cursor goes back to words that are refused
+  const saving = leaving();
   to.querySelector<HTMLElement>('[role="button"], button')?.click();
-  went(true);
+  void Promise.resolve(saving).then(() => went(!saving || !refused()));
 }
 /** Tab in a box, or Enter in one of one line, goes on to the next line to write, where its words are the first it has. */
 function on(e: KeyboardEvent) {

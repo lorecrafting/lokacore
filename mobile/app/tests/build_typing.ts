@@ -1,4 +1,4 @@
-// size: allow 434, one table of new pages, and one world booted for all that is typed into it
+// size: allow 450, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -355,12 +355,12 @@ test('an é half typed as a page opens, and an Enter just before', LONG, async (
 });
 
 // Breaks (loka-mgcff.29): the words typed for an item the server refuses, before or after its answer, lost; a Space
-// among them pressing for it again; or the cursor nowhere, so a second try is a hunt.
-test('what is typed for an item that is refused is there on the second press', LONG, async () => {
+// among them pressing for it again; or the cursor nowhere, so a second try is a hunt, or taken from a second try made at once.
+// Its first name refused, and the cursor in the next box, not back in it.
+test('what is typed for an item that is refused is there on the next press', LONG, async () => {
   const p = await book(1280);
   const [was, refused] = [world(), '**/__author/new'];
-  let answer = () => {};
-  const typed = new Promise<void>((done) => (answer = done));
+  const { promise: typed, resolve: answer } = Promise.withResolvers<void>();
   await p.route(refused, async (r) => {
     await typed;
     await r.fulfill({ status: 400, json: { error: 'refused here' } });
@@ -375,10 +375,26 @@ test('what is typed for an item that is refused is there on the second press', L
   assert.equal(world(), was, 'nothing made');
   await p.waitForTimeout(1500); // a pause: the cursor is back on the row
   assert.equal(asked, 1, 'asked for once');
-  await p.unroute(refused);
+  const said = p.waitForResponse(refused);
   await p.keyboard.press('Enter');
+  await said;
+  await p.unroute(refused);
+  await p.route(refused, async (r) => (await p.waitForTimeout(2500), await r.continue()));
+  const row = p.getByRole('button', { name: /^Item (in|here)/ }).last();
+  await row.evaluate((e: HTMLElement) => (e.focus(), e.click())); // before the pause that gives the cursor back
   await p.keyboard.type(' whistles', { delay: 60 });
-  await holds(p, 'Name', 'a tin box of old whistles', 'the second press');
+  await p.waitForTimeout(1200);
+  await p.keyboard.type(' and bells', { delay: 60 });
+  await holds(p, 'Name', 'a tin box of old whistles and bells', 'the next press');
+
+  const change = '**/__author/change';
+  await p.route(change, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+  await p.keyboard.press('Tab');
+  await p.keyboard.type('Dented.', { delay: 60 });
+  await holds(p, 'Name', 'a tin box of old whistles and bells', 'the refused name');
+  await p.unroute(change);
+  await p.keyboard.press('Tab');
+  await holds(p, 'Description', 'Dented.', 'the words after it');
   await p.close();
 });
 
