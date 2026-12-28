@@ -140,6 +140,45 @@ test('a file changed outside is still refused', async () => {
   assert.deepEqual([doc.name, doc.fuel], ['Lantern', 3]);
 });
 
+// Breaks: a button pressed while the field just left still saves dropped without a word, or of two such only the first
+// done and the second not said; a double-tap is one press.
+test('a button waits behind the field just left, and a second one is told', async () => {
+  let release = no;
+  slow = new Promise((r) => (release = r));
+  const n = written.length;
+  const page = at();
+  const all = [
+    set(page, ['smell'], 'Oil', BUSY),
+    set(page, ['fuel'], 6),
+    set(page, ['fuel'], 6),
+    set(page, ['light'], 2),
+  ];
+  await settle();
+  release();
+  assert.deepEqual(await Promise.all(all), [true, true, false, false]);
+  assert.deepEqual([written.slice(n), refused()], [['smell', 'fuel'], BUSY]);
+});
+
+// Breaks: that button sent though the field before it was refused, or dropped with nothing said of it. The words of a field
+// left after the refused one are still saved.
+test('a button is not done after a field that was refused, and says so', async () => {
+  let release = no;
+  slow = new Promise((r) => (release = r));
+  refuses = 409;
+  const n = written.length;
+  const page = at();
+  const all = [
+    set(page, ['smell'], 'Tin', BUSY),
+    set(page, ['weight'], 7, BUSY),
+    set(page, ['fuel'], 8),
+  ];
+  await settle();
+  release();
+  assert.deepEqual(await Promise.all(all), [false, true, false]);
+  assert.deepEqual(written.slice(n), ['weight']);
+  assert.match(refused(), /^\S.+ What was pressed after it was not done\. Press it again\.$/);
+});
+
 // Breaks: a field pressed while an act (not a field) writes let through, as the act may have moved what it is in.
 test('a field left while an act writes is refused, and says so', async () => {
   let release = no;

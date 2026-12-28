@@ -284,7 +284,7 @@ export const fieldName = (at: Pick<At, 'entry' | 'kind'>, path: Step[]) => {
  * Its Undo chip names the field written. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const what = at.undo ?? (o[0] && fieldName(at, o[0].path));
-  return run(async () => (await sent(at, o)) ?? then(), busy, what, !!busy);
+  return run(async () => (await sent(at, o)) ?? then(), busy, what);
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
 export const sent = async (at: At, o: Ops): Promise<string | undefined> => {

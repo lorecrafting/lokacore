@@ -230,7 +230,7 @@ const grown = async (r: map.MapRoom, dir: string) => {
   born = selected = key;
   openNamed(key, file, known.open);
 };
-const grow = (r: map.MapRoom, dir: string) => void runNew(() => grown(r, dir), '', WORDS.grow(dir));
+const grow = (r: map.MapRoom, dir: string) => void runNew(() => grown(r, dir), WORDS.grow(dir));
 /** ＋ on each free side of the selection (else the current room) on this level, in the empty cell. */
 function plusses(s: Seen) {
   const r = chosen() ?? rooms().find((r) => r.key === hooks.here());

@@ -1,4 +1,4 @@
-// size: allow 344, one gesture runs at a time, so what tells of it shares its state
+// size: allow 350, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -52,7 +52,7 @@ let api: Hooks['api'] | undefined;
 let after = () => {}; // reads the map again and redraws (room.tsx `story`)
 let close = (_id: string) => {}; // closes a sheet by id (Build.tsx `back`)
 let busy = false; // one gesture at a time: a press while one runs does nothing
-let ran: Promise<void> = Promise.resolve(); // the gesture running now
+let ran = Promise.resolve(false); // the gesture running now: whether it wrote
 let field = false; // it writes a typed field as the author leaves it
 let waiting = 0; // typed fields left while it writes: each is written after it
 let waited: string | undefined; // the gesture starting now is one of those, pressed in this spot
@@ -152,7 +152,6 @@ export async function run(
   go: () => Promise<unknown>,
   busyNote = '',
   what = pressing,
-  queues = false, // a typed field's: it waits for another still writing, not refused (final review F18)
 ): Promise<boolean> {
   if (asking) {
     const { answer } = asking; // another press answers a pending Delete question Cancel, then goes on
@@ -161,7 +160,7 @@ export async function run(
     await ran;
   }
   if (!api) return false;
-  if (busy && field && queues) return next(go, busyNote, what);
+  if (busy && field) return next(go, busyNote, what); // not refused (final review F18)
   if (busy) return (busyNote && tell(busyNote), false);
   if (waited === undefined) left();
   at('', waited);
@@ -185,35 +184,42 @@ export async function run(
       hold.write(waiting > 0);
       after();
     }
+    return wrote;
   })();
-  return ran.then(() => wrote);
+  return ran;
 }
 
 let makes: string | undefined; // the press whose page is being made
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
  * page's first box. */
-export async function runNew(go: () => Promise<unknown>, busyNote = '', what = pressing) {
-  if (makes !== undefined) return ((busyNote || what !== makes) && tell(BUSY), false); // said, but for a double-tap
+export async function runNew(go: () => Promise<unknown>, what = pressing) {
+  if (makes !== undefined || (busy && !field)) return (what !== makes && tell(BUSY), false); // said, but for a double-tap
   makes = what;
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {
     if ('createElement' in (globalThis.document ?? {})) made ??= typeNew(running);
   };
-  const last = leaving();
-  if (last) (take(), await last);
-  const ok = await run(() => (take(), go()), busyNote, what).finally(() => (makes = undefined));
+  if (busy && field) take();
+  const ok = await run(() => (take(), go()), '', what).finally(() => (makes = undefined));
   made?.(ok);
   return ok;
 }
 
-/** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */
+const undone = async () => 'What was pressed after it was not done. Press it again.';
+let turn = ''; // the button that waited last and ran
+/** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. A button is
+ * not made over words that were refused, nor while another that waited is: it says so. A field always goes on. */
 async function next(go: () => Promise<unknown>, busyNote: string, what: string) {
-  const from = pressedIn();
+  const [from, press] = [waited ?? pressedIn(), `${what} ${pressing}`];
+  waited = undefined;
   waiting++;
-  await ran;
+  const wrote = await ran;
   waiting--;
+  if (!wrote && !busyNote) go = undone;
+  if (busy && !field && !busyNote) return (press !== turn && tell(BUSY), false); // said, but for a double-tap
   waited = from;
-  return run(go, busyNote, what, true);
+  if (!busyNote) turn = press;
+  return run(go, busyNote, what);
 }
 export { inRow };
 // mutate-skip: layout; the acts in a row stand apart and line up with the sheet's text

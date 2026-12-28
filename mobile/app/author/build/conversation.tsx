@@ -13,7 +13,7 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
-import { BUSY, focusing, id, opened, type At } from './formwrite.ts';
+import { focusing, id, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
@@ -105,7 +105,7 @@ export async function making(beside: string, name: string, write: () => Promise<
     await write().catch((e) => ((kept = lost(e)), Promise.reject(e))); // its file is no refusal to show (`run`)
     coming = { ref, file, who: n ? refOfNpc(n) : beside };
   };
-  const made = await runNew(guarded, BUSY);
+  const made = await runNew(guarded);
   if (made || kept) return made;
   focus.onBlur();
   stand(was);
