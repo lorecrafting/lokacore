@@ -1,4 +1,4 @@
-// npm run test:build, fifth file: what is typed straight after a press that opens a page with a box to write in
+// npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

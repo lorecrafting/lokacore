@@ -42,7 +42,7 @@ their rules and red controls remain available for resumption.
   still runs Prettier and `ast-grep scan --error` on staged `mobile/` files. The mobile app's
   `npx tsc --noEmit` is not in CI; `bin/prepush.sh` runs it locally. Active TypeScript verification is
   `npm run typecheck && npm test` in `kernel/ts` and `npm test` in `mobile/app` (local-story
-  authority and Book tests), in CI's `kernel` and `mobile` jobs, each split into three parallel shards (`TEST_SHARD=<i>/3`, Node's `--test-shard`; the typecheck, checkpoint replays and size gates run in `kernel-checks`, the Builder smoke in `builder`, Prettier in `lint`), and `bin/check_all.sh` (Node's built-in test runner).
+  authority and Book tests), in CI's `kernel` and `mobile` jobs, each split into three parallel shards (`TEST_SHARD=<i>/3`, Node's `--test-shard`; the typecheck, checkpoint replays and size gates run in `kernel-checks`, the Builder smoke in `builder`, in two parts, Prettier in `lint`), and `bin/check_all.sh` (Node's built-in test runner).
   Each `kernel` shard also records what its tests ask the rules and runs `bin/rules_elixir.sh` on it: the
   kernel written as Elixir (`kernel/ts/elixir`) must give every recorded answer
   ([architecture.md](system/architecture.md#rules-in-elixir)). `kernel/ts/test/elixir.test.ts` shows it fail on a planted
