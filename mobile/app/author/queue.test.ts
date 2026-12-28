@@ -9,7 +9,7 @@ await import('./build/things.ts');
 const { BUSY, drafts, id, keep, set } = await import('./build/formwrite.ts');
 const { anew, latest, moved } = await import('./build/latest.ts');
 const { load } = await import('./build/generic.tsx');
-const { ed, io, refused, run } = await import('./build/roomedit.tsx');
+const { ed, io, refused, run, runNew } = await import('./build/roomedit.tsx');
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
 let doc: Record<string, unknown> = { name: '~', description: '~' };
@@ -197,6 +197,21 @@ test('a field left while an act writes is refused, and says so', async () => {
   release();
   await settle();
   assert.equal(refused(), BUSY);
+});
+
+// Breaks (review of #991, S4): a second thing asked for while the first is being made dropped with no word; or the second press
+// of a double-tap told off.
+test('a second thing asked for while one is made is told so', async () => {
+  let release = no;
+  const making = new Promise<void>((r) => (release = r));
+  const first = runNew(() => making, 'Item here');
+  await settle();
+  assert.equal(await runNew(async () => {}, 'Item here'), false);
+  assert.equal(refused(), '', 'a double-tap');
+  assert.equal(await runNew(async () => {}, 'Person here'), false);
+  assert.equal(refused(), BUSY);
+  release();
+  assert.equal(await first, true);
 });
 
 // Breaks (final review B1): the choice that stands pressed again writing the file, with an Undo chip, a compile and a reload.

@@ -1,4 +1,4 @@
-// size: allow 322, one table of new pages, and one world booted for all that is typed into it
+// size: allow 425, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, quiet, search, undo, until, unwrite } from './builder.ts'; // prettier-ignore
+import { book, cart, file, LONG, quiet, search, sheet, undo, until, unwrite } from './builder.ts'; // prettier-ignore
 
 const read = (f: string) => {
   try {
@@ -153,6 +153,62 @@ for (const [w, width] of [1280, 390].entries())
     await p.close();
   });
 
+/** The quest on the page has a time limit. */
+const limited = (was: string) =>
+  readdirSync(join(cart, 'quests')).some(
+    (f) => !was.includes(f) && JSON.parse(read(`quests/${f}`) ?? '{}').deadline,
+  );
+const slowed = (p: Page, url: string | RegExp, ms: number) =>
+  p.route(url, async (r) => {
+    await new Promise((d) => setTimeout(d, ms));
+    await r.continue();
+  });
+/** A hand still at work until the compile comes and its news is on the page. */
+const working = async (p: Page, compiled: () => boolean) => {
+  for (let i = 0; i < 300 && !compiled(); i++)
+    (await p.keyboard.press('Shift'), await p.waitForTimeout(200));
+  assert.ok(compiled(), 'the compile came');
+  // the compile's news puts this line in above the button
+  const news = sheet(p).getByText('unreachable from the start').first();
+  for (let i = 0; i < 10 && (i < 3 || !(await news.isVisible())); i++)
+    (await p.keyboard.press('Shift'), await p.waitForTimeout(200));
+};
+// Breaks (loka-mgcff.29; review of #991, B2): the second of two presses made close together lost: the compile's reload
+// comes between them, or the page still writes over the file as it was before the name, or the name is still being saved.
+for (const width of [1280, 390])
+  test(`the second of two presses is not lost, at ${width}`, LONG, async () => {
+    const p = await book(width);
+    let compiled = false;
+    p.on('websocket', (ws) =>
+      // Metro sends a short one for each change; the one with the new game in it is long
+      ws.on('framereceived', (f) => void (compiled ||= f.payload.length > 1e5)),
+    );
+    await p.reload(); // its sockets are heard from here on
+    for (const slow of [true, false]) {
+      await p.getByRole('button', { name: 'Add', exact: true }).first().waitFor();
+      const was = readdirSync(join(cart, 'quests')).join();
+      await make(p, 'New quest');
+      await p.keyboard.type('An old debt');
+      await holds(p, 'Name', 'An old debt', 'the new quest');
+      // the page the reload brings is a while in coming, and takes no press till then
+      await (slow ? slowed(p, '**/__author/change', 1500) : slowed(p, /\.bundle/, 6000));
+      compiled = false;
+      const press = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
+      await press('＋ Add to it').click(); // leaves the name, which is saved, and so compiled
+      let at = await press('Time limit').boundingBox();
+      if (!slow) await working(p, () => compiled);
+      at = await press('Time limit').boundingBox({ timeout: 1000 }).catch(() => at); // prettier-ignore
+      const loaded = p.waitForEvent('load');
+      await p.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2); // a hand waits for no page
+      const when = slow ? 'as the name saves' : 'as the compile comes';
+      await until(() => limited(was), `the time limit, ${when}`);
+      await loaded; // and the page plays it, once the hand rests
+      await quiet();
+      await p.unrouteAll();
+    }
+    await p.close();
+  });
+
 const [COT, OIL] = ['areas/homestead/items/cot_2.json', 'areas/magic/liquids/oil.json'];
 // Breaks (loka-mgcff.29, B and C): Enter or Tab in a line of Checks' walk that stays on "1 of 3", or goes to a button of
 // the page, a space pressing it; and the next line's words lost.
@@ -182,15 +238,48 @@ for (const width of [1280, 390])
       await holds(p, 'Name', 'lamp oil', 'the third line');
       await p.getByText('3 of 3', { exact: true }).waitFor();
       await p.keyboard.press('Enter');
+      await type(' Slow to burn.'); // there is no fourth: it goes nowhere
       const { name, description } = file(COT);
       assert.deepEqual([name, description], [{ prose: 'a tin whistle' }, { prose: 'Cold, and dented.' }]); // prettier-ignore
       await until(() => file(OIL).name.prose === 'lamp oil', 'the last line saved');
+      await quiet();
+      assert.ok(!world().includes('Slow to burn') && file(OIL).name.prose === 'lamp oil', 'after the last line'); // prettier-ignore
     } finally {
       await p.close();
       await quiet();
       back();
     }
   });
+
+// Breaks (loka-mgcff.29; review of #991, N2): a line of the walk that is refused joined by the words meant for the next, or those
+// lost.
+test('a refused line of the walk keeps to its own words', LONG, async () => {
+  const back = unwrite([[COT, ['name'], ['description']]]);
+  const p = await book(1280);
+  const named = () => file(COT).name.prose;
+  try {
+    const change = '**/__author/change';
+    await p.route(change, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+    await p
+      .getByRole('button', { name: /^Checks( \d+)?$/ })
+      .first()
+      .click();
+    await p.getByRole('button', { name: /^Write both/ }).click();
+    await holds(p, 'Name', '', 'the first line');
+    await p.keyboard.type('a tin');
+    await p.keyboard.press('Enter');
+    await p.keyboard.type('Cold and dented.', { delay: 60 });
+    await holds(p, 'Name', 'a tin', 'the refused name');
+    await p.unroute(change);
+    await p.keyboard.press('Enter');
+    await holds(p, 'Description', 'Cold and dented.', 'the next line');
+    assert.equal(named(), 'a tin');
+  } finally {
+    await p.close();
+    await quiet();
+    back();
+  }
+});
 
 /** The Item row of the page's Add, pressed by Enter. */
 const enterItem = async (p: Page) => {
@@ -201,8 +290,8 @@ const enterItem = async (p: Page) => {
   while (!(await row.evaluate((e) => e === document.activeElement)));
   await p.keyboard.press('Enter');
 };
-// Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the name
-// to the description; a pasted or a composed letter lost.
+// Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the first name
+// to the description, or going there from one only changed; a pasted or a composed letter lost.
 test('a second Enter, a paste, é and Enter from the name, as a page opens', LONG, async () => {
   const p = await book(1280);
   await enterItem(p);
@@ -217,6 +306,11 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
   await holds(p, 'Description', 'Dented tin.', 'Enter from the name');
   const name = p.getByRole('textbox', { name: 'Name', exact: true }).last();
   assert.equal(await name.inputValue(), 'old café');
+  await name.focus(); // it has a name now: Enter only saves it
+  await p.keyboard.type('s');
+  await p.keyboard.press('Enter');
+  await until(() => world().includes('old cafés'), 'the changed name');
+  assert.equal(await p.evaluate(() => !document.activeElement?.matches('input, textarea')), true, 'left'); // prettier-ignore
   await p.close();
 });
 
@@ -251,7 +345,8 @@ test('an é half typed as a page opens, and an Enter just before', LONG, async (
   await p.close();
 });
 
-// Breaks (loka-mgcff.29): the words typed for an item the server refuses, lost; or the cursor nowhere, so a second try is a hunt.
+// Breaks (loka-mgcff.29): the words typed for an item the server refuses, before or after its answer, lost; a Space
+// among them pressing for it again; or the cursor nowhere, so a second try is a hunt.
 test('what is typed for an item that is refused is there on the second press', LONG, async () => {
   const p = await book(1280);
   const [was, refused] = [world(), '**/__author/new'];
@@ -261,20 +356,25 @@ test('what is typed for an item that is refused is there on the second press', L
     await typed;
     await r.fulfill({ status: 400, json: { error: 'refused here' } });
   });
+  let asked = 0;
+  p.on('request', (q) => void (asked += +q.url().endsWith('/__author/new')));
   await enterItem(p);
   await p.keyboard.type('a tin', { delay: 5 });
   answer();
+  await p.keyboard.type(' box of old', { delay: 90 }); // the refusal comes, and a Space would press the row again
   await p.getByRole('alert').filter({ visible: true }).waitFor();
   assert.equal(world(), was, 'nothing made');
+  await p.waitForTimeout(1500); // a pause: the cursor is back on the row
+  assert.equal(asked, 1, 'asked for once');
   await p.unroute(refused);
   await p.keyboard.press('Enter');
-  await p.keyboard.type(' whistle', { delay: 60 });
-  await holds(p, 'Name', 'a tin whistle', 'the second press');
+  await p.keyboard.type(' whistles', { delay: 60 });
+  await holds(p, 'Name', 'a tin box of old whistles', 'the second press');
   await p.close();
 });
 
-// Breaks (loka-mgcff.29): the words typed before Escape not on the page that then comes; or those of a refused quest given to
-// the person made after it.
+// Breaks (loka-mgcff.29): the words typed before Escape not on the page that then comes, or the cursor before them; or
+// those of a refused quest given to the person made after it.
 test('words left before their page comes are on it, and on no other', LONG, async () => {
   const p = await book(1280);
   let answer = () => {};
@@ -288,6 +388,9 @@ test('words left before their page comes are on it, and on no other', LONG, asyn
   const name = p.getByRole('textbox', { name: 'Name', exact: true }).last();
   await name.waitFor();
   assert.equal(await name.inputValue(), 'a tin');
+  await name.focus(); // by no press, which would put the caret where it lands
+  await p.keyboard.type(' whistle');
+  assert.equal(await name.inputValue(), 'a tin whistle', 'the cursor after them');
 
   await p.unroute(route);
   await p.route(route, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
