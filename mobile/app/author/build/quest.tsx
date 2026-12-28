@@ -65,7 +65,7 @@ const mine: { quest: string; starts: boolean; room: string; rule: string }[] = [
 /** A new rule with `step` for `quest`, once `when` holds. It waits for the player to enter a room, which the author may
  * change: one of the quest's own area where it has one, where no rule like it waits yet if one can be spared, so two endings
  * are told apart; none where it would start and end the quest in one move, which the engine refuses with the move. */
-function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
+function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj, then = () => {}) {
   const starts = step.op === 'quest.activate';
   const p = pathOf(refAt(quest));
   const ends = [...(p?.endings ?? []), ...(p?.failures ?? [])].flatMap((e) => e.by);
@@ -85,11 +85,13 @@ function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
   const last = own.length === 1 && !taken.length && !other;
   const free = own.length && !(last && shared.length) ? own : shared;
   const room = (free.find((r) => r.key === known.here()) ?? free[0])?.key;
-  if (!room) return (tell(WORDS.noRoom), false);
+  if (!room) return tell(WORDS.noRoom);
   const on = { event: 'entity_entered_room', room, player: true };
   const steps = [{ ...step, quest }, ...(starts ? [] : [SHOW])]; // an ending with no words says nothing in play
-  const rule = newRule(area, on, { ...(when && { when }), steps }, steps.length - 1);
-  return !!mine.push({ quest, starts, room, rule });
+  const { name, made } = newRule(area, on, { ...(when && { when }), steps }, steps.length - 1);
+  const one = { quest, starts, room, rule: name };
+  mine.push(one);
+  void made.then((ok) => (ok ? then() : mine.splice(mine.indexOf(one), 1)));
 }
 const KEY = /^[a-z][a-z0-9_]*$/; // an ending's key (the schema's)
 /** A typed ending, and the rule made that brings it. */
@@ -111,7 +113,7 @@ function newEnding(
       .replace(/[\s-]+/g, '_');
     if (!outcome) return say(WORDS.unnamed(label, add));
     if (!KEY.test(outcome)) return say(WORDS.badName);
-    if (ruleThat(quest, area, { op, outcome }, when)) drafts.delete(box);
+    ruleThat(quest, area, { op, outcome }, when, () => void drafts.delete(box)); // refused, the words stay
   };
   return lined(
     box,
