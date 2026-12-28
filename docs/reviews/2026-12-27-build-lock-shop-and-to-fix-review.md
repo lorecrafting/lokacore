@@ -50,3 +50,33 @@ Run on copies of sample worlds, by the server's routes and in headless Chrome.
 The field-by-field To fix walk at 390 (whole things only); the code editor's own opening; a pattern's shop by a mutant; mutants in Elixir; the browser suite with faults planted; Safari, Firefox, a phone. That a page of another origin could start compiles through `GET /side` was reasoned, not shown; it cannot read the answer.
 
 Verdict: **CHANGES REQUIRED** (F1 to F5).
+
+## Re-check at 5fc311a83885654c4b51a26af538b79d1cc7eb5d
+
+Read: `git diff 43494f124 5fc311a83` and the direct callers. Run on copies of sample worlds stopped by something else, by the server's routes and in headless Chrome. CI: `ci`, `book-e2e` and `graph-diff` succeeded.
+
+**Dispositions, each step repeated.**
+
+- **F1 fixed.** Each of the three stopped worlds: Lock is refused with the true reason and nothing is written; Door is no longer refused for a spawn that is gone. Once mended, Lock works. Mutant (`side` answering `{room}` while stopped): 2 tests red.
+- **F2, F3 fixed** for `Price by how many are left`: the list starts with the offer's own item and price, and offers what an offer does. Mutant on `leading`'s size rule: red.
+- **F4 fixed.** The refusal under the box agrees with the line and is true.
+- **F5 fixed.** The message's own advice followed to the end, without Undo: the ledger is offered, saved, and the world runs again.
+- **N2** nearly: `Where it starts` is under `Everything else`, then `All settings`, one press deeper than `mobile/app/author/build/world.tsx:64` says. **N3** gone. **N4** fixed: the mutant is red now.
+
+**The moment between.** Just broken or just mended, compile not back: Lock and Door judge by a compile of the files as they are. The shop's list can be the old one for about 0.6 s after a break and 2 s after a mend; nothing wrong could be written in it.
+
+**No server answers.** The sentence is true, with the right folder. Typed words are kept (a line, and a shop's price); `Try again` works once the server is back, and the note goes. Where it is shown: R1.
+
+**Findings.**
+
+- **R1 (should-fix, a regression of this round)** `mobile/app/author/build/page.ts:33-35`: the first refusal with no server is not beside the press. Stop all of `bin/author.sh`, press Lock, Door or Undo, or change a shop's price: the same sentence stands twice in the top strip, one above the other, and nothing beside the button; it stays so. The next press shows it beside. `heardFrom(SILENT)` redraws the strip before the refusal is set, and `refused.tsx` `settle` measures once, before the button's own line is drawn. With that one line taken out the first press is right. With only the author API stopped (502) it is right too.
+- **R2 (should-fix, tests)** two rules of this round have no test; each fault leaves the files that import it green.
+  1. `mobile/app/author/build/fits.ts:152`: `!stopped()` taken out of `lacking` (`fits`, `shop`, `worldpage` run). In a stopped world the line under an offer's Item then speaks by the old compile, which is F5's root.
+  2. `mobile/app/author/build/form.tsx:262`: `Copy` allowed again in `stock.items` (`shop` run). A copied item stops the world.
+- **R3 (should-fix, the PR text)** "each stops the world, and Checks then says why" is not true of two of those it lists. A door on a spawn's way: "guards: and walk to: this is not valid here.", the door never named, though the text also says Checks names it. `stolen` beside `Price by how many are left`: "Buys only stolen ones: this is not valid here." True of `stolen` turned off and of an item moved away. The words are older than the PR, so correcting the text is enough here.
+
+**Follow-ups.** Checks' words for the two cases of R3. N2's path. `Remove buy` with equal prices does nothing and says nothing. An Undo pressed with no server takes its chip away for good (`mobile/app/author/build/Build.tsx:242-257`, older than this round); the server's journal is in memory, so a restart would lose that undo anyway.
+
+**Not checked.** A phone that loses its network (only a stopped server); 390 px in this round; Safari and Firefox; the browser suite with faults planted.
+
+Verdict: **CHANGES REQUIRED** (R1, R2, R3; all small).
