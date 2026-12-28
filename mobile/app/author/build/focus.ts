@@ -20,8 +20,9 @@ export const opens = () => void (opener = ahead() ? pressed : active());
 /** After the last closes: back to it; that gone (drawn anew, a reload), to the tab of `place`, showing beside the page. */
 export const refocus = (place = '') => {
   const [was, tab] = [opener, tabs[place]];
-  // once the page is uncovered, as what is inert takes none, and what goes with the sheet is gone
-  setTimeout(() => (was && was.isConnected !== false ? was : tab)?.focus?.());
+  // once the page is uncovered, as what is inert takes none, and what goes with the sheet is gone; not from the box that still
+  // takes the words for a page that was refused, which goes back by itself
+  setTimeout(() => ahead() || (was && was.isConnected !== false ? was : tab)?.focus?.());
 };
 export const CARD_ROW = 'loka-card-row'; // a row whose pressed value opens its card (settingsrows.tsx)
 /** The line, or the row, `n` stands in: the nearest. */
