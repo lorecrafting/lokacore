@@ -172,7 +172,7 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
 });
 
 // Breaks (loka-mgcff.29): the box off sight handed over with an é half typed, which is lost; an item
-// asked for while the last one's name saves not made; or Enter as the last press before the page comes leaving the cursor
+// asked for while the last one's name and description save not made; or Enter as the last press before the page comes leaving the cursor
 // nowhere.
 test('an é half typed as a page opens, and an Enter just before', LONG, async () => {
   const p = await book(1280);
@@ -187,10 +187,13 @@ test('an é half typed as a page opens, and an Enter just before', LONG, async (
   await p.keyboard.type('s', { delay: 60 });
   await holds(p, 'Name', 'old cafés', 'the name');
 
-  // the name is still being saved as the next is asked for
+  // the name is still being saved, and the description waits for that, as the next is asked for
   let answer = () => {};
   const typed = new Promise<void>((done) => (answer = done));
-  await p.route('**/__author/new', async (r) => (await typed, await r.continue()));
+  await p.route('**/__author/change', async (r) => (await typed, await r.continue()));
+  await p.keyboard.press('Tab');
+  await p.keyboard.type('Dented.');
+  await holds(p, 'Description', 'Dented.', 'Tab from the name');
   await enterItem(p);
   await p.keyboard.type('a tin');
   await p.keyboard.press('Enter');
@@ -229,7 +232,7 @@ test('words left before their page comes are on it, and on no other', LONG, asyn
   const left = new Promise<void>((done) => (answer = done));
   const route = '**/__author/new';
   await p.route(route, async (r) => (await left, await r.continue()));
-  await enterItem(p);
+  await make(p, 'New quest');
   await p.keyboard.type('a tin');
   await p.keyboard.press('Escape');
   answer();
