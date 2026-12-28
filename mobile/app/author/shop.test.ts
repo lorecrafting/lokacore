@@ -170,15 +170,19 @@ test('an offer says how to sell what the seller does not start with', async () =
   const [s, o, i] = ['["shop"]', '["shop","offers"]', '["shop","offers",0]'];
   const by = (npc: string) => ({ location: npc ? { npc: { key: npc } } : {} });
   /** The line said on `seller`'s offer of a basket they hold, the pike `other`'s. */
-  const said = async (seller: string, other: string, more = {}) => {
+  const said = async (seller: string, other: string, more = {}, ...also: object[]) => {
     const items = { 't@1:item/basket': by(seller), 't@1:item/pike': by(other) };
     give({ canon: () => ({ items }) } as never);
-    const doc = { shop: { ...shop, offers: [{ item: 'basket', buy: 1, sell: 1, ...more }] } };
+    const doc = {
+      shop: { ...shop, offers: [{ item: 'basket', buy: 1, sell: 1, ...more }, ...also] },
+    };
     await pressed(doc, [s, o, i].map((p) => `fold @:${p}`), `npcs/${seller}.json`); // prettier-ignore
     const all = nodes(sheets.def.body(`npcs/${seller}.json`)).map((x) => words(x));
     return [WORDS.sold, WORDS.fence].filter((w) => all.includes(w));
   };
   assert.deepEqual(await said('ann', 'k'), [WORDS.sold]);
   assert.deepEqual(await said('bea', 'bea'), []);
+  // the pike is left out as another offer sells it, not for who holds it
+  assert.deepEqual(await said('dot', 'dot', {}, { item: 'pike', buy: 1, sell: 1 }), []);
   assert.deepEqual(await said('cat', '', { stolen: true }), [WORDS.fence]);
 });

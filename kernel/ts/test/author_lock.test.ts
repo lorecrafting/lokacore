@@ -1,7 +1,7 @@
 // What a door or a lock asks before it is made (kernel/ts/play/trial.ts `side`; docs/system/book-ui.md "Author mode"),
 // through the real routes and compiler, on copies of sample worlds. The key's side of a door: author_mapedit.test.ts.
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -27,17 +27,17 @@ async function opened(t: TestContext, world: string) {
     source: async (file) => (await http(`/source?file=${file}`)).told,
     side: async (from, dir) => (await http(`/side?room=${from}&dir=${dir}`)).told,
   };
-  return { src, io, ed: editor(io) };
-}
-
-test('a lock where no side is reached keeps its key; in a world that does not run it is refused, nothing changed', async (t) => {
-  // Breaks: a lock refused in a part of the world not joined on yet; one made on a guess when no compile can tell its side.
-  const { src, io, ed } = await opened(t, 'scars_sampler');
   const put = (key: string, exits: object) =>
     writeFileSync(
       join(src, `rooms/${key}.json`),
       JSON.stringify({ name: { prose: '~' }, description: { prose: '~' }, exits }),
     );
+  return { src, io, put, ed: editor(io) };
+}
+
+test('a lock where no side is reached keeps its key; in a world that does not run it is refused, nothing changed', async (t) => {
+  // Breaks: a lock refused in a part of the world not joined on yet; one made on a guess when no compile can tell its side.
+  const { src, io, put, ed } = await opened(t, 'scars_sampler');
   put('loft', { east: { to: 'attic' } });
   put('attic', { west: { to: 'loft' } });
   assert.deepEqual(await io.side('attic', 'west'), { room: 'attic' });
@@ -62,3 +62,15 @@ for (const [world, from, way, to, why] of TAKEN)
     );
     assert.equal(existsSync(join(src, 'barriers/gate.json')), false);
   });
+
+test('an exit that goes while its side is asked takes no door, and does not come back', async (t) => {
+  // Breaks: the exits read before the compile's wait, so one cut in it comes back with a door and no room it leads to.
+  const { src, io, put } = await opened(t, 'scars_sampler');
+  const file = join(src, 'rooms/a.json');
+  put('a', { east: { to: 'b' } });
+  put('b', { west: { to: 'a' } });
+  const ed = editor({ ...io, side: async () => (put('a', {}), { room: 'a' }) });
+  const pair = [room('a'), room('b')];
+  await assert.rejects(ed.barrier(pair[0]!, 'east', pair, 'gate', false), /no exit east/);
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).exits, {});
+});

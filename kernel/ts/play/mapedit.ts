@@ -145,6 +145,7 @@ async function barrier(
   key: string,
   locked: boolean,
 ) {
+  const near = await io.side(a.key, dir); // a compile's wait, so before the exits are read: they may change in it
   const face = await faceOf(s, a, dir);
   if (face.barrier) no(`${a.key}'s exit ${dir} already has ${face.barrier}`);
   const b = roomOf(rooms, toKey(face)!);
@@ -153,8 +154,7 @@ async function barrier(
   // the compiler takes no door on a hidden way (BARRIER_MISMATCH)
   if (face.hidden_until || reverse?.hidden_until)
     no('a hidden way takes no door or lock: empty its Hidden until first');
-  // first, so a refusal changes nothing: a lock no reachable key opens stops the world (BARRIER_UNREACHABLE_KEY)
-  const near = await io.side(a.key, dir);
+  // a lock no reachable key opens stops the world (BARRIER_UNREACHABLE_KEY); before any write, so a refusal changes nothing
   if (near.used) no(`${near.used} uses this way, so it takes no door or lock`);
   if (locked && !near.room) no(NO_SIDE);
   // in the rooms' shared area folder, else at the root (border rule); a bundled pair's at the root too

@@ -1,3 +1,4 @@
+// size: allow 306, one rule for each field that names a thing, read together
 // What a field that names a thing takes, beyond its kind, and what New writes there so the thing fits
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
@@ -132,19 +133,25 @@ function carried(keys: string[], file: string) {
   return keys.filter((k) => !items[k] || refKey(items[k].location?.npc) === holder(file));
 }
 type Offer = { item?: unknown; stolen?: boolean; stock?: { items?: unknown[] } };
+const offersOf = (doc: any): Offer[] => doc.shop?.offers ?? [];
 /** Whether the field at `path` names what a shop sells; a pattern has nothing of its own yet, so any will do. */
-export const sold = (path: Step[], doc: unknown) =>
+const sold = (path: Step[], doc: unknown) =>
   /^shop,offers,\d+,item$/.test(path.join()) && (doc as Obj)?.abstract !== true;
-/** The items of `keys` a shop can sell at `path`: what its keeper starts with, or for stolen goods what anyone does
- * (commerce.ex `stocked?`), and nothing the shop sells already. */
+/** The items of `keys` a shop has to sell at `path`: what its keeper starts with, or for stolen goods what anyone does
+ * (commerce.ex `stocked?`). */
 function stocked(path: Step[], keys: string[], doc: unknown, file: string) {
-  const offers = (doc as { shop?: { offers?: Offer[] } }).shop?.offers ?? [];
-  const mine = offers[path[2] as number];
-  const others = offers.filter((o) => o !== mine).map((o) => o.item);
-  const taken = [...others, ...offers.flatMap((o) => o.stock?.items ?? [])].map(refKey);
-  const left = keys.filter((k) => k === refKey(mine?.item) || !taken.includes(k));
-  if (!mine?.stolen) return carried(left, file);
-  return left.filter((k) => !world().items?.[k] || world().items![k]!.location?.npc);
+  if (!offersOf(doc)[path[2] as number]?.stolen) return carried(keys, file);
+  return keys.filter((k) => !world().items?.[k] || world().items![k]!.location?.npc);
+}
+/** Whether some of `keys` are left out at `path` as the shop has them not to sell. */
+export const lacking = (path: Step[], keys: string[], doc: unknown, file: string) =>
+  sold(path, doc) && stocked(path, keys, doc, file).length < keys.length;
+/** The items of `keys` that no other offer of the shop sells, nor any by how many are left. */
+function unsold(path: Step[], keys: string[], doc: unknown) {
+  const [offers, own] = [offersOf(doc), path[2] as number];
+  const taken = offers.flatMap((o, i) => [i !== own && o.item, ...(o.stock?.items ?? [])]);
+  const [mine, others] = [refKey(offers[own]?.item), taken.map(refKey)];
+  return keys.filter((k) => k === mine || !others.includes(k));
 }
 /** The facts of `keys` that the field at `path` takes. */
 function told(path: Step[], keys: string[], facts: FactUsage[], doc: unknown, file: string) {
@@ -204,7 +211,7 @@ export function fitting(
     return keys.filter((k) => !items[k] || (items[k].fuel?.kind === 'supply' && items[k].fuel.unit === unit)); // prettier-ignore
   }
   if (kind === 'item' && path.includes('drops')) return carried(keys, file);
-  if (sold(path, doc)) return stocked(path, keys, doc, file);
+  if (sold(path, doc)) return unsold(path, stocked(path, keys, doc, file), doc);
   return kind === 'fact' ? told(path, keys, facts, doc, file) : keys;
 }
 /** The fields a new thing of `kind` is given for the field at `path` to take it. */

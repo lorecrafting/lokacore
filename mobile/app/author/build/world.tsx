@@ -25,10 +25,10 @@ import {
   fitting,
   inside,
   killing,
+  lacking,
   patterns,
   pooled,
   runs,
-  sold,
   sort,
 } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
@@ -152,7 +152,7 @@ const ref = (
     (k, b) => set(at, p, k, b),
   );
   const { path, doc } = inside(at, p, read(at.file));
-  if (!sold(path, doc) || keys.length === got.keys.length) return drawn;
+  if (!lacking(path, got.keys, doc, at.file)) return drawn;
   return [...drawn, note((doc as any).shop.offers[path[2]!]?.stolen ? WORDS.fence : WORDS.sold)];
 };
 
