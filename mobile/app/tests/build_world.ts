@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 445, the gate's cases share one page, run in order and share its helpers
+// size: allow 446, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -39,11 +39,12 @@ async function shut() {
     .getByRole('button', { name: /^Back to |^Close$/ });
   for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
 }
-/** Closes a page just made: its compile waited for that. */
+/** Closes a page just made: its compile waited for that, and its reload is over once the watcher is quiet. */
 async function leave() {
   const loaded = p.waitForEvent('load');
   await shut();
   await loaded;
+  await quiet();
 }
 /** The Project panel, `fold` in it open (a kind of thing with its count, or the foot's), `entry` pressed. */
 async function project(entry: string, fold: string | RegExp = '＋ Add something') {
