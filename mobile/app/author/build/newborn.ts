@@ -2,6 +2,7 @@
 // or its file is taken back.
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { standing } from './build.ts';
+import { hold } from './hold.ts';
 import { known } from './known.ts';
 import { openIn, shutOne } from './one.ts';
 
@@ -20,9 +21,9 @@ function shift(id: number, from: string, to: string) {
 const without = (ref: string) =>
   Object.fromEntries(Object.entries(known.files).filter(([r]) => r !== ref));
 
-/** Lists them with what the last /story listed; a world that compiles lists its own. */
+/** Lists them with what the last /story listed; a world that compiles lists its own, but not under a Hold. */
 export function bear() {
-  if (!standing({ diagnostics: known.said })) return born.clear();
+  if (!standing({ diagnostics: known.said }) && !hold.on()) return born.clear();
   for (const [ref, file] of born) {
     if (known.files[ref]) continue;
     known.nodes = [...known.nodes, { kind: ref.split(/[:/]/)[1]!, ref }];

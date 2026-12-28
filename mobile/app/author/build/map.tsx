@@ -13,7 +13,7 @@ import { boxed, glyph, mapKey, named, titled } from './mapcontrols.tsx';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, ROW } from './build.ts';
 import { known } from './known.ts';
-import { ed, openNamed, refusal, run } from './roomedit.tsx';
+import { ed, openNamed, refusal, run, runNew } from './roomedit.tsx';
 import { moveTo } from './areapick.tsx';
 import { act, sheets } from './sheet.tsx';
 
@@ -228,9 +228,9 @@ const grown = async (r: map.MapRoom, dir: string) => {
   const key = freeKey('room', 'room', known.nodes, []);
   const file = await ed.grow(r, dir, key);
   born = selected = key;
-  openNamed(file, known.open);
+  openNamed(key, file, known.open);
 };
-const grow = (r: map.MapRoom, dir: string) => void run(() => grown(r, dir), '', WORDS.grow(dir));
+const grow = (r: map.MapRoom, dir: string) => void runNew(() => grown(r, dir), '', WORDS.grow(dir));
 /** ＋ on each free side of the selection (else the current room) on this level, in the empty cell. */
 function plusses(s: Seen) {
   const r = chosen() ?? rooms().find((r) => r.key === hooks.here());

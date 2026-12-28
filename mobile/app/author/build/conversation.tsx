@@ -17,7 +17,7 @@ import { BUSY, focusing, id, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
-import { lost, refusal, row, run } from './roomedit.tsx';
+import { lost, refusal, row, run, runNew } from './roomedit.tsx';
 import { talk } from './person.tsx'; // a cycle: read at render time only
 import { act, sheets } from './sheet.tsx';
 import { linePage, play } from './talkpage.tsx'; // a cycle: read at render time only
@@ -62,11 +62,13 @@ export const lineName = (ref: string) => lineWords(ref) ?? WORDS.unwritten;
 export const answerWords = (ref: string, answer: string) =>
   wordsOf(source(ref)?.choices?.[answer]?.label) || WORDS.answer;
 
+const refOfNpc = (n: Dialogues[string]['npc']) =>
+  `${n.cartridge_id}@${n.cartridge_version}:${n.kind}/${n.key}`;
 /** The lines of the conversations dialogue `ref` is in, itself among them. */
 export function beside(ref: string): Line[] {
   const n = compiled()[ref]?.npc;
   if (!n) return [];
-  const all = scripts(compiled(), `${n.cartridge_id}@${n.cartridge_version}:${n.kind}/${n.key}`);
+  const all = scripts(compiled(), refOfNpc(n));
   const lines = all.filter((s) => s.some((l) => l.ref === ref)).flat();
   return lines.filter((l, i) => lines.findIndex((x) => x.ref === l.ref) === i);
 }
@@ -84,19 +86,26 @@ export function stand(ref: string) {
   for (const k of [...opened]) if (k.startsWith(OPEN)) opened.delete(k);
   opened.add(OPEN + ref);
 }
+// the line made last: under its Hold no compile has it yet
+let coming: { ref: string; file: string; who: string } | undefined;
 /** Runs `write`, which makes line `name` in the world of `beside`: it stands open, its words asked for, from before (its
  * compile's reload may come first); not made, what stood open does again. A call the reload cut has made it. */
 export async function making(beside: string, name: string, write: () => Promise<unknown>) {
+  const [ref, file] = [
+    `${beside.slice(0, beside.indexOf(':'))}:dialogue/${name}`,
+    `dialogues/${name}.json`,
+  ];
+  const n = compiled()[beside]?.npc;
   const was = [...opened].find((k) => k.startsWith(OPEN))?.slice(OPEN.length) ?? '';
   let kept = false;
-  stand(`${beside.slice(0, beside.indexOf(':'))}:dialogue/${name}`);
-  const first = id({ file: `dialogues/${name}.json` } as At, ['prompt']);
-  const focus = focusing(first, () => {});
-  focus.onFocus();
+  stand(ref);
+  const focus = focusing(id({ file } as At, ['prompt']), () => {});
   const guarded = async () => {
+    focus.onFocus();
     await write().catch((e) => ((kept = lost(e)), Promise.reject(e))); // its file is no refusal to show (`run`)
+    coming = { ref, file, who: n ? refOfNpc(n) : beside };
   };
-  const made = await run(guarded, BUSY);
+  const made = await runNew(guarded, BUSY);
   if (made || kept) return made;
   focus.onBlur();
   stand(was);
@@ -134,7 +143,9 @@ export const spot = (file: string, answer: string) => `line ${file} ${answer}`;
 /** The conversations of person `who` (a ref). */
 export function conversations(who: string): ReactNode {
   const all = scripts(compiled(), who);
-  const now = standing(all);
+  const late =
+    coming?.who === who && !(coming.ref in compiled()) && opened.has(OPEN + coming.ref) && coming;
+  const now = late ? late.ref : standing(all);
   const at = all.findIndex((s) => s.some((l) => l.ref === now)); // a line two lead to: under the first
   return (
     <View
@@ -147,6 +158,7 @@ export function conversations(who: string): ReactNode {
       {all.map((s, i) =>
         (i === at ? s : s.slice(0, 1)).map((l) => drawn(l, l.ref === now, all.flat().length < 2)),
       )}
+      {late ? <View key={late.ref}>{linePage(late.ref, late.file, true)}</View> : null}
     </View>
   );
 }

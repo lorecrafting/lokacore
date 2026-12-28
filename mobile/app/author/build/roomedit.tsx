@@ -1,4 +1,4 @@
-// size: allow 329, one gesture runs at a time, so what tells of it shares its state
+// size: allow 333, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -13,6 +13,7 @@ import {
 } from '../../../../kernel/ts/play/mapedit.ts';
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { space } from '../../book/tokens.ts';
+import { typeNew } from './ahead.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './undos.ts';
 import type { Hooks } from './field.tsx';
@@ -184,6 +185,16 @@ export async function run(
   return ran.then(() => wrote);
 }
 
+/** Runs one that opens a new page: what is typed from the press on is for that page's first box. */
+export function runNew(go: () => Promise<unknown>, busyNote = '', what = pressing) {
+  let made: ReturnType<typeof typeNew> | undefined;
+  const start = () => {
+    if ('createElement' in (globalThis.document ?? {})) made = typeNew(running);
+    return go();
+  };
+  return run(start, busyNote, what).then((ok) => (made?.(ok), ok));
+}
+
 /** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */
 async function next(go: () => Promise<unknown>, busyNote: string, what: string) {
   const from = pressedIn();
@@ -203,9 +214,9 @@ export const row = {
   paddingHorizontal: space.md,
 } as const;
 
-/** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
-export const openNamed = (file = '', open: (id: string) => void) =>
-  void (file && (nameFirst(file), open(`def:${file}`)));
+/** New room `key`'s page, opened on top with the cursor in its name, or field `at`. */
+export const openNamed = (key: string, file = '', open: (id: string) => void, at?: string) =>
+  void (file && (nameFirst(file, at), open((known.born = `room:${key}`))));
 
 /** `＋` on each side with no exit and no room on the cell: a new room that way, in this room's area, opened on its name. */
 export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: string) => void) => (
@@ -217,9 +228,10 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: st
       act(
         WORDS.grow(dir),
         () =>
-          void run(async () =>
-            openNamed(await ed.grow(r, dir, freeKey('room', 'room', nodes, [])), open),
-          ),
+          void runNew(async () => {
+            const key = freeKey('room', 'room', nodes, []);
+            openNamed(key, await ed.grow(r, dir, key), open);
+          }),
       ),
     )}
   </View>
@@ -234,7 +246,7 @@ export const addTo = (
   open: (id: string) => void,
   up?: string,
 ) =>
-  run(async () => {
+  runNew(async () => {
     const taken = held.filter((t) => t.dir === dir).map((t) => t.key);
     const n = nodeOf(dir);
     const key = up ? childKey(dir, up, nodes, taken) : freeKey(n, n, nodes, taken);

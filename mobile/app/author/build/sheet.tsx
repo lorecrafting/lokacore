@@ -3,6 +3,7 @@
 import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { buildType, motion, size, space } from '../../book/tokens.ts';
+import { ahead } from './focus.ts';
 import { ink, isPage, PLACES, ROW, TOOLS, type Builder, sheets } from './build.ts';
 import { act, greyed, main, pressing, rare, tabbed, unless } from './act.tsx';
 import { openSource } from './source.ts';
@@ -167,8 +168,10 @@ const way = (under: string, back: () => void, close: () => void) => (
 );
 /** What stands beside the page goes back nowhere: it shuts. */
 const shutting = (back: () => void) => <View style={HEAD}>{tabbed(WORDS.shut, back)}</View>;
-/** A new title takes the focus, and scrolls nothing: it rises from under the window, which would follow it. */
-const arrive = (title: unknown) => (title as HTMLElement | null)?.focus?.({ preventScroll: true });
+/** A new title takes the focus, unless its first box is to; and scrolls nothing: it rises from under the window, which would follow it. */
+const arrive = (title: unknown) => {
+  if (!ahead()) (title as HTMLElement | null)?.focus?.({ preventScroll: true });
+};
 /** The title, with its sheet's controls beside it; a place's that says no more than its tab is only heard. */
 function titling(id: string, title: string, beside: boolean) {
   const place = PLACES.includes(id);

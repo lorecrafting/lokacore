@@ -18,6 +18,8 @@ const WORDS = {
 
 const under = (file: string) => `${file} page `;
 const keyed = (file: string, i: number, words: string) => `${under(file)}${i} ${words}`;
+/** The key of the first page of `file`, just made. */
+export const pageOne = (file: string) => keyed(file, 0, '~');
 /** The place and words in key `k`; none for another file's or field's. */
 function placed(file: string, k: string | undefined) {
   const m = k?.startsWith(under(file)) && /^(\d+) ([^]*)$/.exec(k.slice(under(file).length));

@@ -1,4 +1,4 @@
-// size: allow 311, the strip's and Checks' words and the Hold, pure, for one test file
+// size: allow 313, the strip's and Checks' words and the Hold, pure, for one test file
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 import type { ReactNode } from 'react';
@@ -256,7 +256,7 @@ export function count(
 /** Ruling 7: a box holds compiles from its first typed letter until it is left (hold.ts calls `focus` and `commit`), through
  * the server's Hold (POST /__author/hold). It releases only a Hold it took: another page's stays. A
  * commit releases on `later`, so one typed in by then keeps the Hold. */
-// size: allow 53, one closure over the Hold's state: who took it and who still needs it
+// size: allow 54, one closure over the Hold's state: who took it and who still needs it
 export function autoHold(
   post: (on: boolean) => unknown,
   beacon: () => void,
@@ -302,6 +302,8 @@ export function autoHold(
       else if (!pinned) drop();
     },
     pinned: () => pinned,
+    /** No compile comes: asked for, or as the stream last said. */
+    on: () => held || mine,
     /** pagehide: a request in flight or queued is cut off, so the release goes as a beacon: a Hold no page
      * releases parks every later compile */
     leave() {

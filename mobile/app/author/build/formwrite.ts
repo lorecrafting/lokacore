@@ -1,4 +1,4 @@
-// size: allow 352, a form's writes and what is typed, open and held on it share one state
+// size: allow 354, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -12,6 +12,7 @@ import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
+import { ahead } from './focus.ts';
 import { CARET } from './hold.ts';
 import { ed, run } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
@@ -158,14 +159,15 @@ export const wrote = (key: string) => {
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({
   ...CARET,
-  autoFocus: focused === key,
+  autoFocus: focused === key && !ahead(), // that one goes over once nothing is written (ahead.ts)
   dataSet: { box: key }, // onward.tsx finds it by it
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
-/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's, a rule's words, shown by its step `at`. */
-export const nameFirst = (file: string, at = 0) => {
-  focused = id({ file } as At, /\breactions\//.test(file) ? ['steps', at, 'text'] : ['name']);
+/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's or field `at`, a rule's words, shown by its step `at`. */
+export const nameFirst = (file: string, at: number | string = 0) => {
+  const rule = /\breactions\//.test(file) && ['steps', at, 'text'];
+  focused = id({ file } as At, rule || [at || 'name']);
 };
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;

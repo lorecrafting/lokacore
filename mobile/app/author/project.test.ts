@@ -201,9 +201,9 @@ test('New asks for a name in a field of its own, and only then', async () => {
 });
 
 // Breaks: what the starter guessed of a new transport or quest left to be found, or a kind it guesses nothing of opening a box;
-// a new transport opening its action's page, which has the same key and comes first; the cursor sent to the name of one whose
-// guess stands open, or not to a person's.
-test('a new transport opens at where it goes, a new quest at its goal', async () => {
+// a new transport opening its action's page, which has the same key and comes first; the cursor not sent to a quest's or a
+// person's name, or to that of a transport, which its place names.
+test('a new transport opens at where it goes, a new quest at its name, its goal open', async () => {
   const p = await panel(world(), {
     ...NEW,
     '/new': (sent) => [200, { id: 1, files: [`actions/${sent.name}.json`, `${sent.kind}/${sent.name}.json`] }], // prettier-ignore
@@ -219,7 +219,8 @@ test('a new transport opens at where it goes, a new quest at its goal', async ()
   assert.deepEqual(await made('transport'), [
     keyOf('transports/transport.json', ['is', '', 'destination']),
   ]);
-  assert.deepEqual(await made('quest'), [keyOf('quests/quest.json', ['goal', '', 'objective'])]);
+  const goal = keyOf('quests/quest.json', ['goal', '', 'objective']);
+  assert.deepEqual(await made('quest'), [goal, 'its name']);
   assert.deepEqual(await made('person'), ['its name']);
 });
 

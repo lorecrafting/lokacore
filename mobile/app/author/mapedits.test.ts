@@ -138,12 +138,8 @@ test('＋ east on the selected room makes room_1 there in its area and selects i
   assert.equal(bar(), 'room_1 — selected', 'the new room, before /story has it');
   assert.equal(named(sheet(), 'Area…'), undefined, 'not yet a file Area… can move');
   assert.equal(kept.get('loka-build-map'), 'room_1', 'kept for the reload');
-  // Breaks: ＋ leaving the new room unnamed and its form shut (F3.4)
-  assert.equal(
-    JSON.parse(kept.get(BUILD)!).sheets.at(-1),
-    'def:rooms/room_1.json',
-    'its form opens',
-  );
+  // Breaks: ＋ leaving the new room unnamed and its page shut (F3.4)
+  assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'room:room_1', 'its page opens');
   const name = formwrite.focusing(
     formwrite.id({ file: 'rooms/room_1.json' } as never, ['name']),
     () => {},
