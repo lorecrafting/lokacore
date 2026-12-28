@@ -9,6 +9,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -228,4 +229,19 @@ export async function stays(p: Page, act: () => Promise<void>) {
   const [bare, kept] = await p.evaluate(() => (globalThis as unknown as Seen).seen);
   assert.ok(kept > 5, `the page as it was, shown while the Book opened: ${kept} frames`);
   assert.equal(bare, 0, 'no frame of an empty window, nor one a press goes through');
+}
+
+export type Lines = [rel: string, ...paths: (string | number)[][]][];
+/** Makes each of `lines` unwritten in the throwaway cartridge; the way back. */
+export function unwrite(lines: Lines) {
+  const was = lines.map(([rel]) => readFileSync(join(cart, rel), 'utf8'));
+  for (const [rel, ...paths] of lines) {
+    const all = file(rel);
+    for (const path of paths) {
+      const holder = path.slice(0, -1).reduce((o, k) => o[k], all);
+      holder[path.at(-1)!] = rel === 'text.json' ? '~' : { prose: '~' };
+    }
+    writeFileSync(join(cart, rel), JSON.stringify(all));
+  }
+  return () => lines.forEach(([rel], i) => writeFileSync(join(cart, rel), was[i]!));
 }

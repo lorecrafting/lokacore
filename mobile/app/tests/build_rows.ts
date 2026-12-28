@@ -7,7 +7,18 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, search, sheet, stays, until } from './builder.ts';
+import {
+  book,
+  cart,
+  file,
+  LONG,
+  search,
+  sheet,
+  stays,
+  until,
+  unwrite,
+  type Lines,
+} from './builder.ts';
 import { LABEL } from '../book/labels.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
@@ -149,21 +160,6 @@ test(
   },
 );
 
-type Lines = [rel: string, ...paths: (string | number)[][]][];
-/** Makes each of `lines` unwritten in the throwaway cartridge; the way back. */
-function unwrite(lines: Lines) {
-  const was = lines.map(([rel]) => readFileSync(join(cart, rel), 'utf8'));
-  for (const [rel, ...paths] of lines) {
-    const all = file(rel);
-    for (const path of paths) {
-      const holder = path.slice(0, -1).reduce((o, k) => o[k], all);
-      holder[path.at(-1)!] = rel === 'text.json' ? '~' : { prose: '~' };
-    }
-    writeFileSync(join(cart, rel), JSON.stringify(all));
-  }
-  return () => lines.forEach(([rel], i) => writeFileSync(join(cart, rel), was[i]!));
-}
-
 // Breaks (the last look, 14): a line framed as the one to write while the next letters go elsewhere, on any kind of page
 // the walk opens: a sheet over the same page, a second line of one sheet, a pattern's words; or a new rule's.
 test('each line Checks walks to, and a new rule, has the cursor', LONG, async () => {
@@ -196,7 +192,6 @@ test('each line Checks walks to, and a new rule, has the cursor', LONG, async ()
       }
     await p.getByRole('button', { name: 'Add', exact: true }).click();
     await p.getByRole('button', { name: 'Rule', exact: true }).click();
-    await p.waitForEvent('load', LONG);
     await on('["steps",0,"text"]');
   } finally {
     back();
@@ -258,6 +253,9 @@ const kept = async (p: Page) => {
   await ending(p);
   await p.getByPlaceholder('Ending', { exact: false }).first().fill('kept');
   await go(p, 'Add ending');
+  await p.getByRole('alert').filter({ visible: true }).waitFor();
+  const name = p.getByPlaceholder('Ending', { exact: false }).first();
+  assert.equal(await name.inputValue(), 'kept'); // it stays, to be pressed again (loka-mgcff.29)
 };
 const UNNAMED = /^Type the .*name first/;
 const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => Promise<void>][] = [
@@ -302,7 +300,6 @@ const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => 
     /^refused here$/,
     async (p) => {
       await kept(p);
-      await p.getByRole('alert').filter({ visible: true }).waitFor();
       await p.getByRole('button', { name: 'Edit the goal' }).hover();
       await p.mouse.wheel(0, 400);
       await p.waitForTimeout(300); // mutate-skip: timing, the place read to is kept

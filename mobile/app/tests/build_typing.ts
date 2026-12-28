@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { book, cart, LONG, search, undo, until } from './builder.ts'; // prettier-ignore
+import { book, cart, file, LONG, quiet, search, undo, until, unwrite } from './builder.ts'; // prettier-ignore
 
 const read = (f: string) => {
   try {
@@ -100,5 +100,39 @@ for (const width of [1280, 390])
       await undo(p).click();
       await until(() => world() === was, `Undo of the ${thing}`);
       await p.close();
+    }
+  });
+
+const [COT, OIL] = ['areas/homestead/items/cot_2.json', 'areas/magic/liquids/oil.json'];
+// Breaks (loka-mgcff.29, B and C): Enter or Tab in a line of Checks' walk that stays on "1 of 3", or goes to a button of
+// the page, a space pressing it; and the next line's words lost.
+for (const width of [1280, 390])
+  test(`Checks' walk goes on by Enter and by Tab, at ${width}`, LONG, async () => {
+    const back = unwrite([
+      [COT, ['name'], ['description']],
+      [OIL, ['name']],
+    ]);
+    const p = await book(width);
+    try {
+      const checks = p.getByRole('button', { name: /^Checks( \d+)?$/ });
+      await checks.first().click();
+      await p.getByRole('button', { name: /^Write all / }).click();
+      await holds(p, 'Name', '', 'the first line');
+      const type = (words: string) => p.keyboard.type(words, { delay: 60 });
+      await type('a tin whistle');
+      await p.keyboard.press('Enter');
+      await type('Cold, and dented.');
+      await p.keyboard.press('Tab');
+      await type('lamp oil');
+      await holds(p, 'Name', 'lamp oil', 'the third line');
+      await p.getByText('3 of 3', { exact: true }).waitFor();
+      await p.keyboard.press('Enter');
+      const { name, description } = file(COT);
+      assert.deepEqual([name, description], [{ prose: 'a tin whistle' }, { prose: 'Cold, and dented.' }]); // prettier-ignore
+      await until(() => file(OIL).name.prose === 'lamp oil', 'the last line saved');
+    } finally {
+      await p.close();
+      await quiet();
+      back();
     }
   });

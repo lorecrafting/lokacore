@@ -3,13 +3,17 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { buildType, size, space } from '../../book/tokens.ts';
+import { typeNew } from './ahead.ts';
 import { ink } from './build.ts';
 import { unwrittenBox } from './cutpages.tsx';
+import { entered } from './fieldstyle.ts';
+import { ahead } from './focus.ts';
 import { aim, aimAt, drafts, id, unaim, world, type At, type Step } from './formwrite.ts';
+import { isBox } from './hold.ts';
 import { known } from './known.ts';
 import { INSET } from './pane.tsx';
 import { sheetFor } from './refs.ts';
-import { leaving, refused } from './roomedit.tsx';
+import { leaving, refused, running } from './roomedit.tsx';
 import { act, main, stack } from './sheet.tsx';
 
 const WORDS = {
@@ -82,30 +86,44 @@ export function land(tries = 80) {
   const el = [...document.querySelectorAll<HTMLElement>('[data-box]')].find(
     (e) => e.dataset.box === key && !e.closest('[inert]'),
   );
-  if (!el) return void (tries && setTimeout(() => land(tries - 1), WAIT));
+  if (!el || ahead()) return void (tries && setTimeout(() => land(tries - 1), WAIT));
   keep({ ...w, due: false });
-  el.focus({ preventScroll: true });
+  if (!isBox(document.activeElement)) el.focus({ preventScroll: true }); // else what was typed ahead is there
   el.scrollIntoView?.({ block: 'center' });
 }
 
-/** The next line still missing after the open one, by `todos` as last heard; back to Checks after the last. The words the
- * press just left are saved first; not written, now or before, the line stays open, the cursor back in its box. */
-async function next(todos?: Todo[]) {
-  const [from, last] = [walk(), leaving()];
-  if (last) await last;
-  const w = walk();
-  if (!w || w.i !== from?.i || w.lines !== from.lines) return; // a second quick press goes no further
-  if ((last && refused()) || drafts.has(boxOf(w) ?? '')) return (keep({ ...w, due: true }), land());
+/** The place of the next line still missing after `w`'s open one, by `todos` as last heard; -1 after the last. */
+function after(w: Walk, todos?: Todo[]) {
   const now = new Map(todos?.map((t) => [t.file, t.placeholders]));
   const missing = (l: Line, i: number) =>
     !todos || // not heard yet, as after a reload: no line is known to be written
     (inJson(l.file)
       ? !!now.get(l.file)?.includes(l.at)
       : (now.get(l.file)?.length ?? 0) >= left(w, i));
-  const i = w.lines.findIndex((l, j) => j > w.i && missing(l, j));
+  return w.lines.findIndex((l, j) => j > w.i && missing(l, j));
+}
+/** The next line, or back to Checks after the last. The words the press just left are saved first; not written, now or
+ * before, the line stays open, the cursor back in its box. */
+async function next(todos?: Todo[]) {
+  const [from, last] = [walk(), leaving()];
+  if (last) await last;
+  const w = walk();
+  if (!w || w.i !== from?.i || w.lines !== from.lines) return; // a second quick press goes no further
+  if ((last && refused()) || drafts.has(boxOf(w) ?? '')) return (keep({ ...w, due: true }), land());
+  const i = after(w, todos);
   if (i >= 0) return open({ ...w, i, due: true }, stack.swap); // in the place of the last, so Back is Checks
   stop();
   stack.swap('checks');
+}
+/** Enter or Tab in the open line's box goes on to the next line, with what is typed on the way. */
+function on(todos?: Todo[]) {
+  const w = walk();
+  const box = document.activeElement as HTMLElement | null;
+  if (!w || !box?.dataset?.box || box.dataset.box !== boxOf(w) || after(w, todos) < 0) return false;
+  const moved = () => !!walk() && walk()!.i !== w.i;
+  const went = typeNew(running, () => (moved() ? boxOf(walk()!) : undefined)); // it takes the cursor: the words are being saved
+  void next(todos).then(() => went(moved()));
+  return true;
 }
 function stop() {
   keep(null);
@@ -136,6 +154,16 @@ export function walking(sheet: string) {
 /** The bar at the foot of the open line's sheet, above a phone's keyboard. */
 export function Onward({ todos }: { todos?: Todo[] }) {
   const covered = useKeyboard();
+  useEffect(() => {
+    const tab = (e: KeyboardEvent) =>
+      e.key === 'Tab' && !e.shiftKey && on(todos) && e.preventDefault();
+    entered.on = () => void on(todos);
+    globalThis.document?.addEventListener?.('keydown', tab, true); // react-native-web lets none past a box
+    return () => {
+      entered.on = () => {};
+      globalThis.document?.removeEventListener?.('keydown', tab, true);
+    };
+  });
   const w = walk();
   if (!w) return null;
   const last = w.i === w.lines.length - 1;
