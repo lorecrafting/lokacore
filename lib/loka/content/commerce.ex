@@ -36,7 +36,7 @@ defmodule Loka.Content.Commerce do
     items =
       for o <- s["offers"],
           not stocked?(o, npc, m, defs),
-          do: diag("UNRESOLVED_REFERENCE", path, missing(o["item"], m, defs))
+          do: diag("UNRESOLVED_REFERENCE", path, unsold(o, npc, m, defs))
 
     duplicate ++ funds ++ items ++ discount(m, defs, npc, s, path)
   end
@@ -111,13 +111,23 @@ defmodule Loka.Content.Commerce do
 
   defp funded?(_, _), do: false
 
-  # A misspelt offer item names its key (loka-hcnlh.126); another NPC's item keeps the shop's words.
-  defp missing(item, m, defs) do
-    r = ref(item, "item", m)
+  # What the row says: a misspelt item's key (loka-hcnlh.126), else who does not start with it (loka-mgcff.30).
+  defp unsold(o, npc, m, defs) do
+    r = ref(o["item"], "item", m)
 
-    if is_map(r) and not match?({_, _, _}, Refs.resolve(r, "item", m, defs)),
-      do: %{"target" => "#{r["cartridge_id"]}@#{r["cartridge_version"]}:item/#{r["key"]}"},
-      else: %{}
+    cond do
+      not is_map(r) ->
+        %{}
+
+      not match?({_, _, _}, Refs.resolve(r, "item", m, defs)) ->
+        %{"target" => "#{r["cartridge_id"]}@#{r["cartridge_version"]}:item/#{r["key"]}"}
+
+      o["stolen"] ->
+        %{"unheld" => r["key"]}
+
+      true ->
+        %{"npc" => npc["key"], "item" => r["key"]}
+    end
   end
 
   # Starting custody: the shop's own item, or (toolbox row 33) any NPC's item for a stolen offer.
