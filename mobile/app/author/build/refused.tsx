@@ -61,7 +61,8 @@ export const refusal = (place = '') =>
     </Text>
   ) : null;
 const TOLD = { ...inRow, color: ink('danger') };
-const SAID = { ...TOLD, paddingHorizontal: space.md };
+// over the touch box of a pencil below it (quiet.tsx BOX), which would hide its corner from `seen`
+const SAID = { ...TOLD, paddingHorizontal: space.md, position: 'relative', zIndex: 2 } as const;
 
 const spotOf = (e: Element | null) =>
   e?.closest?.('[data-spot]')?.getAttribute?.('data-spot') ?? '';

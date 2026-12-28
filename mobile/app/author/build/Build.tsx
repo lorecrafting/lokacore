@@ -27,7 +27,7 @@ import {
   type Builder,
 } from './build.ts';
 import { needed } from './given.ts';
-import { DOWN, known } from './known.ts';
+import { known, unheard } from './known.ts';
 import { story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
 import { chip, seeWith, unsee, type Game } from './seeas.tsx';
@@ -85,7 +85,7 @@ import { plays, world } from './formwrite.ts';
 import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
-import { NEWS, refusal } from './refused.tsx';
+import { lastRefusal, NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
@@ -140,7 +140,7 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  if (strip.note !== DOWN) strip.note = '';
+  if (!unheard(strip.note)) strip.note = '';
   if (bare()) opens();
   if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
   if (id === 'checks') unrefuse();
@@ -307,7 +307,7 @@ function newsLine(style?: object) {
     (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
     notBack && warn(RECENT.notUndone(notBack.file)),
     builder.on && refusal(NEWS),
-    strip.note && warn(strip.note),
+    strip.note && !lastRefusal().why.includes(strip.note) && warn(strip.note), // said once
   ];
   return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }

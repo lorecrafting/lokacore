@@ -1,8 +1,14 @@
 // A thing a sentence names leads to its own page, where the sentence is only read (quiet.tsx `sentence`).
+import type { Obj } from './formwrite.ts';
+import { given } from './given.ts';
 import type { Named } from './itemsaid.ts';
-import { known } from './known.ts';
+import { find, known, named as roomNamed } from './known.ts';
 import { oneName, sheetFor, stem } from './refs.ts';
 
+const WORDS = {
+  door: (a: string, b: string) => `the door from ${a} to ${b}`,
+  lid: (item: string) => `the lid of ${item}`,
+};
 const PAGES = ['npc', 'item', 'room', 'quest']; // the kinds whose page is called by their key
 export type Leads = (text: string) => (() => void) | undefined;
 /** The page of `kind`'s `key`, where it has one. */
@@ -24,6 +30,28 @@ function pageOf(kind: string, key: unknown) {
 /** The door or lid at `ref` by its name; `none` for one whose name is not written. */
 export const doorNamed = (ref: string, none: string) =>
   known.story?.names?.[ref] ? oneName(ref, known.files, known.story, known.rooms) : none;
+/** Where door `key` is: the keys of the two rooms it is between, for each way it is on, and the refs of the items it is the lid of. */
+export function standsAt(key: string) {
+  const ways = known.rooms.flatMap((r) =>
+    r.exits.filter((e) => e.barrier === key).map((e) => [r.key, e.to].sort().join(' ')),
+  );
+  const items = Object.entries((given?.canon?.()?.items ?? {}) as Record<string, Obj>);
+  return {
+    ways: [...new Set(ways)].map((two) => two.split(' ') as [string, string]),
+    lids: items.filter(([, i]) => (i.barrier as Obj | undefined)?.key === key).map(([ref]) => ref),
+  };
+}
+/** The door or lid at `ref`, which has no name of its own, by where it is; none for one that is nowhere yet. */
+export function doorSaid(ref: string) {
+  if (known.story?.names?.[ref]) return undefined;
+  const { ways, lids } = standsAt(stem(ref));
+  const room = (key: string) => {
+    const r = find(key);
+    return r ? roomNamed(r) : key.replaceAll('_', ' ');
+  };
+  if (ways[0]) return WORDS.door(room(ways[0][0]), room(ways[0][1]));
+  return lids[0] && WORDS.lid(oneName(lids[0], known.files, known.story, known.rooms));
+}
 /** The way there. */
 export const leadTo = (kind: string, key: unknown) => {
   const id = pageOf(kind, key);

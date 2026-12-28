@@ -1,4 +1,4 @@
-// size: allow 746, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 749, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -62,6 +62,7 @@ const open = async (at: string) => {
   const io: Io = {
     post: (route, sent) => http(`/${route}`, sent),
     source: async (file) => (await http(`/source?file=${encodeURIComponent(file)}`)).told,
+    side: async (room, dir) => (await http(`/side?room=${room}&dir=${dir}`)).told,
   };
   return { close: () => live.close(), http, io };
 };
@@ -328,8 +329,9 @@ test('a template dropped on a room makes its child there; a refused drop writes 
 
 test('a barrier drop writes a locked barrier named on both faces, and refuses a one-way exit', async () => {
   // Breaks: one face left without the barrier (BARRIER_MISMATCH); `initial` not locked; a barrier
-  // on a one-way exit; a lock made with no key, or its key on the far side (BARRIER_UNREACHABLE_KEY).
-  await ed.barrier(start, 'south', rooms(), 'hatch', true);
+  // on a one-way exit; a lock made with no key, or, pressed on its far side as here, its key left there, behind its
+  // own door (BARRIER_UNREACHABLE_KEY).
+  await ed.barrier(cellar, 'north', rooms(), 'hatch', true);
   assert.deepEqual(json('barriers/hatch.json'), {
     keywords: ['hatch'],
     name: { prose: '~' },
@@ -547,6 +549,7 @@ test('a refused put-back is told with the refusal that stopped the gesture', asy
       bytes: file === 'y.json' ? '{"exits":{"west":{"to":"z"}}}' : '{}',
       sha256: '',
     }),
+    side: async (room) => ({ room }),
   };
   const [x, y] = [room('x', 'x.json'), room('y', 'y.json')];
   await assert.rejects(

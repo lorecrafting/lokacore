@@ -1,4 +1,4 @@
-// size: allow 350, one gesture runs at a time, so what tells of it shares its state
+// size: allow 357, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -87,6 +87,13 @@ export const io: Io = {
     const [cause, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
     if (cause === 200) return json;
     throw cause === 502 ? new TypeError(DOWN) : new Error(`${file}: not found`, { cause });
+  },
+  side: async (room, dir) => {
+    sending++; // a compile's wait, shown as a write's is
+    strip.redraw();
+    const [status, told] = await api!(`/side?room=${room}&dir=${dir}`).finally(() => sending--);
+    if (status === 200) return told;
+    throw status === 502 ? new TypeError(DOWN) : new Error(String(told));
   },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the

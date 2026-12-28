@@ -13,6 +13,7 @@ import { REPO } from '../play/guard.ts';
 const ROUTES: Record<string, string[]> = {
   '/source': ['GET'],
   '/schema/*': ['GET'],
+  '/side': ['GET'],
   '/line': ['GET'],
   '/world': ['GET', 'POST'],
   '/templates': ['GET'],

@@ -1,4 +1,4 @@
-# size: allow 407, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 412, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -153,6 +153,8 @@ defmodule Loka.Content.Explain do
          stray_file | This file is in no folder the compiler reads. | Move it into a kind's folder (docs/system/cartridge.md), or out of the cartridge.
          unknown_fact | Nothing defines the fact `{target}`. | Add it to facts.json or fix the spelling.
          unknown_kind | Nothing defines the {kind} `{target}`. | Create it or fix the spelling.
+         not_carried | `{npc}` does not carry `{item}`, so their shop cannot sell it. | Start `{item}` with `{npc}`, or offer something they start with.
+         unheld | Nobody carries `{unheld}`, so it cannot be sold here as stolen. | Start `{unheld}` with a person, or offer something a person starts with.
          unknown_ref | This reference names nothing that exists. | Create it or fix the spelling.
          """
          |> String.split("\n", trim: true)
@@ -332,6 +334,9 @@ defmodule Loka.Content.Explain do
           else: @words["UNRESOLVED_REFERENCE"]
     end
   end
+
+  defp entry("UNRESOLVED_REFERENCE", %{"data" => %{"npc" => _}}), do: @words["not_carried"]
+  defp entry("UNRESOLVED_REFERENCE", %{"data" => %{"unheld" => _}}), do: @words["unheld"]
 
   defp entry("UNRESOLVED_REFERENCE", _),
     do: @words["unknown_ref"]

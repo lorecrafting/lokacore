@@ -1,4 +1,4 @@
-// size: allow 514, every case drives the one page and server this file stands in
+// size: allow 542, every case drives the one page and server this file stands in
 // Build's page hooks (build/page.ts; docs/rnd/in-game-builder-mode-2026-11-19.md decision 5, slice
 // 6.4) on a stand-in document: a double-click outside Build opens a line's field, the walk keys
 // step through Build's lines, and the Book's palette stays set as the --loka-<role> variables.
@@ -511,4 +511,32 @@ test('the strip says a stopped server until it answers again', async (t) => {
   await api('/todo');
   assert.equal(strip.note, 'Not opened: no such key');
   strip.note = '';
+});
+
+// Breaks: a call nothing answered said with no way to start the server, or as a server that has stopped (a phone may have
+// lost its network); the words typed lost with it, or its Try again sending nothing.
+test('a call nothing answered says what may be done, and keeps the words', async (t) => {
+  t.after(() => ((down = on = false), (named = null), shut()));
+  [on, named] = [true, 'cartridges/mill'];
+  await api('/todo');
+  const drawn = () => line({ children: 'A low loft.' });
+  const input = () => nodes(drawn().children).find((n) => n.type === 'TextInput')!;
+  drawn().onPress!({} as never);
+  await tick();
+  input().props.onChangeText('A dry loft.');
+  down = true;
+  input().props.onSubmitEditing();
+  await tick();
+  const why =
+    'Build’s server did not answer. If it has stopped, start it in a terminal: bin/author.sh cartridges/mill';
+  assert.equal(strip.note, why);
+  assert.ok(text(drawn()).includes(`Not saved, and kept here. ${why}`), text(drawn()));
+  assert.equal(input().props.defaultValue, 'A dry loft.');
+  down = false;
+  nodes(drawn().children)
+    .find((n) => n.props?.children === 'Try again')!
+    .props.onPress();
+  await tick();
+  assert.deepEqual([sent.at(-1)![0], sent.at(-1)![1].words], ['/__author/edit', 'A dry loft.']);
+  assert.equal(strip.note, '');
 });

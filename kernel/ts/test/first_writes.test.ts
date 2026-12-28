@@ -26,6 +26,7 @@ test('what New for a field writes makes the file that is not there, and reads ag
       assert.ok([...files, 'npcs/hob.json'].includes(file), `${file} is read, and is not there`);
       return { bytes: '{}', sha256: `now ${file}` };
     },
+    side: async (room) => ({ room }),
   });
   const ops = [{ path: ['a'], value: 1 }];
   let made = '';

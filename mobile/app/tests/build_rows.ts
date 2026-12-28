@@ -1,4 +1,4 @@
-// size: allow 350, its cases share one served world
+// size: allow 396, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Page } from 'playwright';
+import type { Page, Route } from 'playwright';
 import {
   book,
   cart,
@@ -345,3 +345,52 @@ for (const [what, widths, says, act] of REFUSED)
       assert.ok(seen, 'all of it is in the window, with nothing over it');
       await p.close();
     });
+
+// Breaks (re-check of #990, R1): the first press with no server told on the strip, or twice, not once beside what was
+// pressed. The price's page has a pencil at its top, whose touch box lay over the refusal.
+type Press = [what: string, to: (p: Page) => Promise<unknown>, act: (p: Page) => Promise<unknown>];
+const FIRST: Press[] = [
+  [
+    'Lock',
+    async (p) => {
+      await search(p, 'cliff_path', /^Cliff PathRoom/);
+      await press(p, 'North leads to Cliff Top.');
+    },
+    (p) => press(p, 'Lock'),
+  ],
+  [
+    'a price',
+    async (p) => {
+      await search(p, 'nell', /^Nell.*Person/);
+      await go(p, 'Everything else', /^Shop/, /the player pays 4/);
+    },
+    async (p) => {
+      const pays = p.getByLabel('The player pays');
+      await pays.fill('9');
+      await pays.evaluate((e) => {
+        for (let up = e.parentElement; up; up = up.parentElement) up.scrollTop = 0;
+      }); // the page's top is where it is told, so in sight
+      await p.keyboard.press('Enter');
+    },
+  ],
+];
+for (const [server, meet] of [
+  ['no server at all', (r) => r.abort()],
+  ['a stopped author server', (r) => r.fulfill({ status: 502 })],
+] as [string, (r: Route) => Promise<void>][])
+  for (const [what, to, act] of FIRST)
+    for (const width of [1280, 390])
+      test(`at ${width}, ${server}: ${what} says so once, beside it`, LONG, async () => {
+        const p = await book(width);
+        const last = p.waitForResponse(/users\?file=text/); // an answer still on its way would clear the strip's word
+        await to(p);
+        await (await last).finished();
+        await p.route('**/__author/**', meet);
+        await act(p);
+        const said = p.getByText(/start it in a terminal/i).filter({ visible: true });
+        await said.first().waitFor();
+        await p.waitForTimeout(500); // mutate-skip: timing
+        assert.equal(await said.count(), 1);
+        assert.ok(await said.evaluate((e) => !!e.closest('[data-spot]'))); // beside it
+        await p.close();
+      });

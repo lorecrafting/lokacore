@@ -1,6 +1,6 @@
-// size: allow 364, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
-// The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
-// and `/journal`, and the POST routes that change the source tree. Every path a body names goes
+// size: allow 370, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
+// The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`,
+// `/side` and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
 // `/undo` puts back from. live.ts checks Host and Origin first.
 import {
@@ -22,7 +22,7 @@ import { KINDS } from './kinds.ts';
 import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
-import { risked, tried } from './trial.ts';
+import { risked, side, tried } from './trial.ts';
 import { loka, opened, worlds } from './worlds.ts';
 
 type By = 'editor' | 'outside';
@@ -274,7 +274,8 @@ function sceneText(artifact: string | undefined, key: string) {
   );
 }
 type Last = { places: Record<string, string>; artifact?: string };
-function get(t: Tree, url: string, { places, artifact }: Last): Answer | undefined {
+type Got = Answer | undefined;
+function get(t: Tree, url: string, { places, artifact }: Last): Got | Promise<Got> {
   const { pathname, searchParams } = new URL(url, 'http://localhost');
   if (pathname === '/source') {
     const rel = searchParams.get('file');
@@ -299,6 +300,10 @@ function get(t: Tree, url: string, { places, artifact }: Last): Answer | undefin
   }
   if (pathname === '/line')
     return located(t.root, searchParams.get('key') ?? '', searchParams.get('words') ?? '', places);
+  if (pathname === '/side') {
+    const [room, dir] = ['room', 'dir'].map((k) => searchParams.get(k) ?? '');
+    return side(t.snapshot(), room, dir).then((told) => [200, told]);
+  }
   if (pathname === '/world') return worlds(t.root);
   if (pathname === '/templates') return [200, templates(t.root)];
   if (pathname === '/journal')

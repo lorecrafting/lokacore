@@ -20,7 +20,7 @@ import { typeAhead, typeOut } from './ahead.ts';
 import { whenLeft } from './focus.ts';
 import { afterPress, settled } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
-import { DOWN } from './known.ts';
+import { DOWN, SILENT } from './known.ts';
 import { strip } from './source.ts';
 
 type Props = ComponentProps<typeof Text>;
@@ -200,7 +200,7 @@ export const walkable = (todoOnly: boolean) =>
 /** A phone has no Enter or Esc to read about: it shows these acts in place of the caption. */
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 // a fetch that never reached the server
-export const down = (): [number, string] => [0, 'The server did not answer. Try again.'];
+export const down = (): [number, string] => [0, SILENT];
 
 /** Where the files hold `key`'s line `words`: a `.scene` choice's, else /line's answer. */
 export const read = (h: Hooks, key: string, words: string): Promise<[number, any]> =>

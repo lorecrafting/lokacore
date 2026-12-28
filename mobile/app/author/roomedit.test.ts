@@ -1,4 +1,4 @@
-// size: allow 694, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 695, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // A room's own page's edits (author/build/room.tsx, roomedit.tsx, ways.tsx, about.tsx): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -54,6 +54,7 @@ async function opened(
   const posts: [string, any][] = [];
   const api = async (path: string, sent?: object): Promise<[number, any]> => {
     if (sent) return (posts.push([path, sent]), answer(path, sent));
+    if (path.startsWith('/side?')) return [200, { room: 'hall' }]; // where a lock's key goes (trial.ts)
     if (path === '/story')
       return [
         200,
@@ -202,7 +203,7 @@ test('Door and Lock name a new barrier on both faces; Lock starts it locked; one
     { path: ['initial'], value: 'locked' },
     { path: ['key_item'], value: 'barrier_2_key' },
   ];
-  const keyed = [{ path: ['location'], value: { in: 'room', room: 'hall' } }]; // on this side
+  const keyed = [{ path: ['location'], value: { in: 'room', room: 'hall' } }]; // where /side says
   const two = (o: unknown) => (o as object[]).map((x) => ({ ...x, value: 'barrier_2' }));
   assert.deepEqual(sent(), [
     ['/new', 'barrier_2', undefined],

@@ -13,6 +13,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-mgcff.29: what is typed straight after a press is never lost, independent review (Build)](2026-12-27-build-typed-ahead-review.md): **CHANGES REQUIRED**
 - [loka-mgcff.27: refusals beside their button, Close everywhere, search words, independent review (Build)](2026-12-27-build-refusals-and-search-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.25: the last raw words, Checks' walk, and a row still named kept, independent review (Build)](2026-12-27-build-raw-words-and-spared-review.md): **APPROVE WITH NOTES**
+- [loka-mgcff.30: Lock's key by reach, a shop's list, To fix opens Build's page, independent review (Build)](2026-12-27-build-lock-shop-and-to-fix-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.26: Add to it always there, true titles, named doors, one line under an open box, independent review (Build)](2026-12-27-build-left-pages-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.21, first part: a new world and a new room by the name typed, and a fight's next round, independent review (Build)](2026-12-26-new-world-room-and-round-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.21: new things known by their words, no empty window at a compile, saved words asked about, independent review (Build)](2026-12-26-build-small-two-review.md): **APPROVE WITH NOTES**
