@@ -1,4 +1,4 @@
-// size: allow 357, one gesture runs at a time, so what tells of it shares its state
+// size: allow 358, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -200,7 +200,8 @@ let makes: string | undefined; // the press whose page is being made
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
  * page's first box. */
 export async function runNew(go: () => Promise<unknown>, what = pressing) {
-  if (makes !== undefined || (busy && !field)) return (what !== makes && tell(BUSY), false); // said, but for a double-tap
+  if (makes !== undefined || (busy && !field && !asking))
+    return (what !== makes && tell(BUSY), false); // said, but for a double-tap
   makes = what;
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {

@@ -9,7 +9,7 @@ await import('./build/things.ts');
 const { BUSY, drafts, id, keep, set } = await import('./build/formwrite.ts');
 const { anew, latest, moved } = await import('./build/latest.ts');
 const { load } = await import('./build/generic.tsx');
-const { ed, io, refused, run, runNew } = await import('./build/roomedit.tsx');
+const { dropIn, ed, io, refused, run, runNew } = await import('./build/roomedit.tsx');
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
 let doc: Record<string, unknown> = { name: '~', description: '~' };
@@ -25,6 +25,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { map: [], graph: { nodes: [], edges: [] }, files: { 'c:item/lamp': 'items/lamp.json' } }]; // prettier-ignore
   if (!sent) return [200, { bytes: JSON.stringify(doc), sha256: `${sha}`, kind: 'items' }];
   if (path === '/undo') return [200, void sha--]; // the bytes, so the hash, from before the last write
+  if (path === '/delete') return [409, { set: [{ file: 'items/oar.json', sha256: '1' }] }];
   if (path !== '/change') return [404, null];
   await slow;
   if (refuses) return [refuses, ((refuses = 0), null)];
@@ -212,6 +213,16 @@ test('a second thing asked for while one is made is told so', async () => {
   assert.equal(refused(), BUSY);
   release();
   assert.equal(await first, true);
+});
+
+// Breaks: a new thing asked for while a Delete waits for its Yes or Cancel not made.
+test('a new thing answers a waiting Delete question Cancel, and is made', async () => {
+  const asked = dropIn('lamp', 'items/lamp.json', 'item:lamp');
+  await settle();
+  let made = false;
+  assert.equal(await runNew(async () => void (made = true), 'Item here'), true);
+  assert.equal(await asked, false);
+  assert.deepEqual([made, refused()], [true, '']);
 });
 
 // Breaks (final review B1): the choice that stands pressed again writing the file, with an Undo chip, a compile and a reload.
