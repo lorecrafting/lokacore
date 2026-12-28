@@ -1,4 +1,4 @@
-// size: allow 342, one gesture runs at a time, so what tells of it shares its state
+// size: allow 344, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -78,6 +78,7 @@ export const io: Io = {
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
+    if (ok && route === 'undo') anew();
     if (ok) wrote(route, sent, told, io.source);
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };
@@ -128,6 +129,7 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 export const onSaved = (chip: (ids: number[], what: string) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
+export const typed = () => field; // the gesture writing now is a field's, left just now
 /** The writes of the fields left just now, if any run or wait: settled, and their words kept if they were refused. */
 export const leaving = () => (busy && field ? allWritten() : undefined);
 async function allWritten() {
@@ -161,7 +163,7 @@ export async function run(
   if (!api) return false;
   if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
-  if (waited === undefined) (anew(), left());
+  if (waited === undefined) left();
   at('', waited);
   const before = lastRefusal();
   waited = undefined;

@@ -8,7 +8,7 @@ const { story } = await import('./build/room.tsx');
 await import('./build/things.ts');
 const { BUSY, drafts, id, keep, set } = await import('./build/formwrite.ts');
 const { anew, latest, moved } = await import('./build/latest.ts');
-const { ed, refused, run } = await import('./build/roomedit.tsx');
+const { ed, io, refused, run } = await import('./build/roomedit.tsx');
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
 let doc: Record<string, unknown> = { name: '~', description: '~' };
@@ -23,6 +23,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   if (path === '/story')
     return [200, { map: [], graph: { nodes: [], edges: [] }, files: { 'c:item/lamp': 'items/lamp.json' } }]; // prettier-ignore
   if (!sent) return [200, { bytes: JSON.stringify(doc), sha256: `${sha}`, kind: 'items' }];
+  if (path === '/undo') return [200, void sha--]; // the bytes, so the hash, from before the last write
   if (path !== '/change') return [404, null];
   await slow;
   if (refuses) return [refuses, ((refuses = 0), null)];
@@ -79,33 +80,64 @@ test('a refusal stays said when the field behind it is written', async () => {
 // place is another's; or a value changed and changed back sending the hashes round for ever.
 test('the hash a waiting field writes over', () => {
   anew();
-  moved({ file: 'a', was: '1', ops: [{ delete: true }] }, { sha256: '2' });
+  moved({ file: 'a', was: '1', ops: [{ path: [], delete: true }] }, { sha256: '2' });
   assert.equal(latest('a', '1'), '1', 'refused, as the file has moved');
-  moved({ file: 'b', was: '1', ops: [{}] }, { sha256: '2' });
+  moved({ file: 'b', was: '1', ops: [{ path: [] }] }, { sha256: '2' });
   assert.equal(latest('b', '1'), '2');
-  moved({ file: 'b', was: '2', ops: [{}] }, { sha256: '1' });
+  moved({ file: 'b', was: '2', ops: [{ path: [] }] }, { sha256: '1' });
   assert.deepEqual([latest('b', '1'), latest('b', '2')], ['1', '1']);
+  moved({ file: 'a', was: '1', ops: [{ path: [] }] }, { sha256: '2' });
+  anew('b');
+  assert.deepEqual([latest('a', '1'), latest('b', '2')], ['2', '2'], 'only the file read again');
   anew();
 });
 
-// Breaks: a field that waited written over a change made outside Build meanwhile, or a page drawn at an old hash let past
-// that check by an earlier save.
+// Breaks: a button pressed before the compile draws the page again refused for the typed words this page itself saved, so
+// a second press was lost (a new quest's name, then Time limit).
+test('a button pressed after a field is written over what the field left', async () => {
+  const page = at();
+  assert.equal(await set(page, ['name'], 'Lantern', BUSY), true);
+  assert.equal(await set(page, ['fuel'], 3), true);
+  assert.deepEqual([doc.name, doc.fuel, refused()], ['Lantern', 3, '']);
+});
+
+// Breaks: the page back at what an Undo left, its next write sent over the write taken back, and refused for ever while the
+// world does not compile.
+test('after an Undo a page writes over what it left', async () => {
+  const page = at();
+  assert.equal(await set(page, ['name'], 'Lamp', BUSY), true);
+  await io.post('undo', { id: 1 });
+  assert.equal(await set(page, ['name'], 'Lantern', BUSY), true);
+});
+
+// Breaks: a whole list drawn before one of its words was typed let past, which puts the old word back.
+test('a button that would undo the words just typed is refused', async () => {
+  doc = { ...doc, words: ['old', 'lamp'] };
+  const page = at();
+  assert.equal(await set(page, ['words', 0], 'oil', BUSY), true);
+  assert.equal(await set(page, ['words'], ['lamp', 'old']), false);
+  assert.equal(await set(page, ['words'], ['old', 'lamp', 'wick'], BUSY), false);
+  assert.notEqual(refused(), '');
+  assert.equal(await set(page, ['words', 0], 'tin', BUSY), true, 'the same box again');
+  assert.equal(doc.words, 'tin'); // this server writes a path's first step alone
+});
+
+// Breaks: another program's change counted as the newest, and written over: by a field, by one that waited, by a button,
+// or by either after this page's own save.
 test('a file changed outside is still refused', async () => {
   const page = at();
   assert.equal(await set(page, ['name'], 'Lantern', BUSY), true);
-  assert.equal(
-    await set(page, ['name'], 'Torch', BUSY),
-    false,
-    'an old page wrote over a newer file',
-  );
+  sha += 10; // another program saves it
+  assert.equal(await set(page, ['name'], 'Torch', BUSY), false);
+  assert.equal(await set(page, ['fuel'], 9), false);
   let release = no;
   slow = new Promise((r) => (release = r));
   const both = [set(at(), ['name'], 'Candle', BUSY), set(at(), ['weight'], 5, BUSY)];
   await settle();
-  sha += 10; // another program saves it
+  sha += 10;
   release();
   assert.deepEqual(await Promise.all(both), [false, false]);
-  assert.equal(doc.name, 'Lantern');
+  assert.deepEqual([doc.name, doc.fuel], ['Lantern', 3]);
 });
 
 // Breaks: a field pressed while an act (not a field) writes let through, as the act may have moved what it is in.

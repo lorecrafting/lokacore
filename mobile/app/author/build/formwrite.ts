@@ -14,7 +14,7 @@ import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
 import { ahead } from './focus.ts';
 import { CARET } from './hold.ts';
-import { ed, run } from './roomedit.tsx';
+import { ed, run, typed } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */
@@ -302,7 +302,7 @@ async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
   if (!writes.length) known.redraw();
   const now = writes.map(([f, was, o]): Write => [
     f,
-    f === at.file && was ? latest(f, at.was) : was, // `at.was`: a caller may have read it again (cutpages.tsx)
+    f === at.file && was ? latest(f, at.was, o, typed()) : was, // `at.was`: a caller may have read it again (cutpages.tsx)
     o,
   ]);
   await go(now).catch(back);
