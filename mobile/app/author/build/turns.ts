@@ -130,18 +130,41 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
     : [...o, { path: ['zone'], delete: true }];
 }
 
-/** An offer priced by how many are left leads that list: its item and its price are the list's first (commerce.ex `stock_shape`). */
-const leading = (doc: any, o: Ops): Ops =>
-  o.flatMap((x) => {
-    const [a, b, i, f] = x.path;
-    const set = a === 'shop' && b === 'offers' && x.path.length === 4 && doc?.shop?.offers?.[i!]?.stock; // prettier-ignore
-    if (!set || 'delete' in x || (f !== 'item' && f !== 'buy')) return [x];
-    return [x, { path: ['shop', 'offers', i!, 'stock', f === 'item' ? 'items' : 'buy', 0], value: x.value }]; // prettier-ignore
-  });
+/** An offer priced by how many are left: its item and its price are the first of that part's two lists, which are as
+ * long as each other (commerce.ex `stock_shape`). `o`, written to the page's `doc`, with what else keeps them so. */
+export function leading(doc: unknown, o: Ops): Ops {
+  const path = o[0]!.path as Step[];
+  const [n, after] = [path.indexOf('offers'), structuredClone(doc)];
+  if (path[n - 1] !== 'shop' || path.length < n + 3) return o;
+  try {
+    change(after, o);
+  } catch {
+    return o; // the server says
+  }
+  const own = path.slice(0, n + 2);
+  const offer = own.reduce<any>((d, s) => d[s], after);
+  if (!offer?.stock) return o;
+  const { items = [], buy = [] } = offer.stock as { items?: unknown[]; buy?: unknown[] };
+  const [of, list] = path.slice(n + 2);
+  const size = Math.max(1, (list === 'buy' ? buy : items).length);
+  /** `all` as long as the changed list, `more` in each place it lacks. */
+  const fit = (all: unknown[], first: unknown, more: unknown) =>
+    Array.from({ length: size }, (_, i) => (i ? (all[i] ?? more) : first));
+  const first = (all: unknown[], f: string) => (of === 'stock' && all.length ? all[0] : offer[f]);
+  const [item, price] = [first(items, 'item'), first(buy, 'buy')];
+  const now = [
+    [['item'], offer.item, item],
+    [['buy'], offer.buy, price],
+    [['stock', 'items'], items, fit(items, item, '')],
+    [['stock', 'buy'], buy, fit(buy, price, buy.at(-1) ?? price)],
+  ] as const;
+  const wrong = now.filter(([, was, is]) => JSON.stringify(was) !== JSON.stringify(is));
+  return [...o, ...wrong.map(([f, , value]) => ({ path: [...own, ...f], value }))];
+}
 
 /** `o` on definition `doc` of a `kind`, with what else its file must then say. */
 const beside = (kind: string, doc: Obj | undefined, o: Ops, defs: Defs): Ops =>
-  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : kind === 'npcs' ? leading(doc, o) : o; // prettier-ignore
+  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
 /** The same for an area's file, each of whose definitions stands under its kind and key. */
 function bundled(doc: Obj, o: Ops, defs: Defs): Ops {
   const own = Map.groupBy(o, (x) => (x.path.length > 2 ? x.path.slice(0, 2).join('/') : ''));

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { At, Obj, Ops } from './build/formwrite.ts';
-import { turns } from './build/turns.ts';
+import { leading, turns } from './build/turns.ts';
 
 const CART = { doc: { requires: { capabilities: {} } }, was: 'c' } as never;
 /** What writing `ops` to `file`, now `doc`, writes in it and in text.json, which holds `text`. */
@@ -51,16 +51,27 @@ test("a definition in an area's file gets what one in its own file gets", () => 
   assert.equal(own['reactions.it.zone'], 'gone', "a behaviour's rule too");
 });
 
-// Breaks: an offer priced by how many are left given another item or price, its list still led by the old one: the
-// compiler refuses the world (commerce.ex `stock_shape`).
+// Breaks: an offer's list by how many are left that does not start with the offer's own item and price, or has an item
+// with no price: the compiler refuses the world (commerce.ex `stock_shape`).
 test('what an offer priced by how many are left sells and costs leads its list', () => {
   const offers = [{ item: 'a', buy: 2 }, { item: 'b', buy: 3, stock: { items: ['b', 'c'], buy: [3, 4] } }]; // prettier-ignore
-  const own = (i: number, f: string, value: unknown) =>
-    wrote('npcs/x.json', 'npcs', { shop: { offers } }, [{ path: ['shop', 'offers', i, f], value }]).own; // prettier-ignore
-  assert.deepEqual(own(1, 'item', 'd'), { 'shop.offers.1.item': 'd', 'shop.offers.1.stock.items.0': 'd' }); // prettier-ignore
-  assert.deepEqual(own(1, 'buy', 5), { 'shop.offers.1.buy': 5, 'shop.offers.1.stock.buy.0': 5 });
-  assert.deepEqual(own(1, 'sell', 1), { 'shop.offers.1.sell': 1 });
-  assert.deepEqual(own(0, 'item', 'd'), { 'shop.offers.0.item': 'd' });
+  /** What else is written with `value` at `f` of offer `i`. */
+  const own = (i: number, f: string, value?: unknown) => {
+    const path = ['shop', 'offers', i, ...f.split('.').map((s) => (/^\d/.test(s) ? Number(s) : s))];
+    const op = value === undefined ? { path, delete: true as const } : { path, value };
+    const more = leading({ shop: { offers } }, [op as never]).slice(1);
+    return Object.fromEntries(more.map((x) => [x.path.slice(3).join('.'), x.value]));
+  };
+  assert.deepEqual(own(1, 'item', 'd'), { 'stock.items': ['d', 'c'] });
+  assert.deepEqual(own(1, 'buy', 5), { 'stock.buy': [5, 4] });
+  assert.deepEqual(own(1, 'sell', 1), {});
+  assert.deepEqual(own(0, 'item', 'd'), {});
+  assert.deepEqual(own(0, 'stock', { items: [], buy: [] }), { 'stock.items': ['a'], 'stock.buy': [2] }); // prettier-ignore
+  assert.deepEqual(own(1, 'stock.items.2', 'e'), { 'stock.buy': [3, 4, 4] });
+  assert.deepEqual(own(1, 'stock.buy.2', 6), { 'stock.items': ['b', 'c', ''] });
+  assert.deepEqual(own(1, 'stock.items.0', 'd'), { item: 'd' });
+  assert.deepEqual(own(1, 'stock.items', ['c', 'b']), { item: 'c' });
+  assert.deepEqual(own(1, 'stock.items.0'), { item: 'c', 'stock.buy': [3] });
 });
 
 // Breaks: a behaviour's rule given how often it runs, or a new one that says it, in a world without the modules that needs:

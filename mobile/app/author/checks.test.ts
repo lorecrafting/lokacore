@@ -180,6 +180,11 @@ test('a refused thing is named as Build names it and opens its page; a file with
     assert.deepEqual(sent, [['open', { file: 'rooms/lane.json' }]]);
     assert.equal(opens.length, 1, 'no page');
     assert.equal(torn.all(), 'Not opened: no editor');
+    // the map's layout has no page either, whatever is wrong in it
+    const map = draw([{ rel: 'layout.json', path: 'layout.rooms.lane', words: 'No such room.' }]);
+    map.press('Open the file in the code editor');
+    await new Promise((done) => setTimeout(done));
+    assert.deepEqual(sent.at(-1), ['open', { file: 'layout.json' }]);
   } finally {
     globalThis.fetch = fetched;
   }

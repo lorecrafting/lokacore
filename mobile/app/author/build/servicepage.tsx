@@ -2,6 +2,7 @@
 // transport's: the words the player reads there, then what it is in a few sentences whose values change in place.
 import type { ReactNode } from 'react';
 import { nameless, rest, wordsAt } from './abilitypage.tsx';
+import { stopped } from './fits.ts';
 import type { Piece } from './itemsaid.ts';
 import { standsAt } from './leads.ts';
 import { clocked, inShort, naming, valued, type Made } from './madepage.tsx';
@@ -30,7 +31,7 @@ function whereSaid(m: Made): Piece[][] {
   const key = m.ref?.split('/').at(-1);
   if (!key) return []; // a pattern, or one the story has not listed yet
   const { ways, lids } = standsAt(key);
-  if (!ways.length && !lids.length) return !m.unread ? [[WORDS.nowhere]] : [];
+  if (!ways.length && !lids.length) return m.unread || stopped() ? [] : [[WORDS.nowhere]];
   return [
     ...ways.map(([a, b]) => [
       'It stands between ',

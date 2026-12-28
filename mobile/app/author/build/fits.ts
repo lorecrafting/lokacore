@@ -1,4 +1,4 @@
-// size: allow 306, one rule for each field that names a thing, read together
+// size: allow 311, one rule for each field that names a thing, read together
 // What a field that names a thing takes, beyond its kind, and what New writes there so the thing fits
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
@@ -6,6 +6,7 @@ import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { choices, POOLS } from '../../../../kernel/ts/play/world_card.ts';
 import type { At, Obj, Step } from './formwrite.ts';
+import { standing } from './build.ts';
 import { held, known } from './known.ts';
 import { stem } from './refs.ts';
 import { fitsType, fresh, settable, takes } from './factrow.ts';
@@ -82,7 +83,7 @@ const wanted = (path: Step[]) => {
 const spoken = (path: Step[], row: Obj, file: string) => {
   const last = path.at(-1);
   const beside = Object.keys(row).filter((k) => k !== last && Object.hasOwn(FACTS, k)).map((k) => refKey(row[k])); // prettier-ignore
-  const others = path[0] !== 'patrol' ? [] : patrols().flatMap(([k, q]) => (k === holder(file) ? [] : [refKey((q.patrol as Obj).trust_fact)])); // prettier-ignore
+  const others = path[0] !== 'patrol' || stopped() ? [] : patrols().flatMap(([k, q]) => (k === holder(file) ? [] : [refKey((q.patrol as Obj).trust_fact)])); // prettier-ignore
   return (key: string) =>
     [...beside, ...others].includes(key) || (last === 'account' && /^(position$|skill_|uses_)/.test(key)); // prettier-ignore
 };
@@ -97,6 +98,9 @@ const opOf = (path: Step[], doc: unknown) => {
 };
 /** Whether the field at `path` names what refills a light. */
 const refills = (path: Step[]) => path.slice(-2).join('.') === 'fuel.supply';
+/** Whether the world does not compile: the last build that did then says nothing of the files as they are, so nothing is
+ * left out by it, and the compiler says. */
+export const stopped = () => standing({ diagnostics: known.said });
 /** Who the field at `path` pays, always in a pool they have: a lesson its teacher (skills.ex `lesson`), a price the
  * one who takes it (transports.ex, services.ex). */
 const payee = (path: Step[], doc?: Obj) =>
@@ -134,9 +138,9 @@ function carried(keys: string[], file: string) {
 }
 type Offer = { item?: unknown; stolen?: boolean; stock?: { items?: unknown[] } };
 const offersOf = (doc: any): Offer[] => doc.shop?.offers ?? [];
-/** Whether the field at `path` names what a shop sells; a pattern has nothing of its own yet, so any will do. */
-const sold = (path: Step[], doc: unknown) =>
-  /^shop,offers,\d+,item$/.test(path.join()) && (doc as Obj)?.abstract !== true;
+/** Whether the field at `path` names what a shop sells, alone or by how many are left; a pattern has nothing of its own yet, so any will do. */
+export const sold = (path: Step[], doc: unknown) =>
+  /^shop,offers,\d+,(item|stock,items,\d+)$/.test(path.join()) && (doc as Obj)?.abstract !== true;
 /** The items of `keys` a shop has to sell at `path`: what its keeper starts with, or for stolen goods what anyone does
  * (commerce.ex `stocked?`). */
 function stocked(path: Step[], keys: string[], doc: unknown, file: string) {
@@ -145,12 +149,12 @@ function stocked(path: Step[], keys: string[], doc: unknown, file: string) {
 }
 /** Whether some of `keys` are left out at `path` as the shop has them not to sell. */
 export const lacking = (path: Step[], keys: string[], doc: unknown, file: string) =>
-  sold(path, doc) && stocked(path, keys, doc, file).length < keys.length;
+  sold(path, doc) && !stopped() && stocked(path, keys, doc, file).length < keys.length;
 /** The items of `keys` that no other offer of the shop sells, nor any by how many are left. */
 function unsold(path: Step[], keys: string[], doc: unknown) {
   const [offers, own] = [offersOf(doc), path[2] as number];
   const taken = offers.flatMap((o, i) => [i !== own && o.item, ...(o.stock?.items ?? [])]);
-  const [mine, others] = [refKey(offers[own]?.item), taken.map(refKey)];
+  const [mine, others] = [refKey(path.reduce<any>((v, s) => v?.[s], doc)), taken.map(refKey)];
   return keys.filter((k) => k === mine || !others.includes(k));
 }
 /** The facts of `keys` that the field at `path` takes. */
@@ -193,18 +197,19 @@ export function fitting(
   const list: unknown = path.slice(0, -1).reduce<any>((v, s) => v?.[s], doc);
   const others = Array.isArray(list) && kind !== 'room' ? list.filter((_, i) => i !== path.at(-1)) : []; // prettier-ignore
   let keys = all.filter((k) => !others.some((o) => refKey(o) === k));
+  const paid = payee(path, doc as Obj);
+  if (paid && kind === 'npc') return keys.filter((k) => k === paid);
+  if (stopped()) {
+    if (kind === 'fact') return told(path, keys, [], doc, file);
+    return sold(path, doc) ? unsold(path, keys, doc) : keys;
+  }
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(step, doc as Obj));
   if (kind === 'npc') keys = funded(path, keys, doc as Obj);
   // a shopkeeper trades in what they have that does not refill (commerce.ex `funded?`)
   if (trade(path, doc)) return keys.filter((k) => fared(holder(file)).includes(k));
-  const paid = payee(path, doc as Obj);
   if (paid)
-    return keys.filter((k) =>
-      kind === 'npc'
-        ? k === paid
-        : (path.includes('lesson_payment') ? pays : fared)(paid).includes(k),
-    );
+    return keys.filter((k) => (path.includes('lesson_payment') ? pays : fared)(paid).includes(k));
   if (kind === 'item' && refills(path)) {
     const { items = {} } = world();
     const { unit } = (doc as { fuel: Obj }).fuel; // one not in the last build: the compiler says
@@ -287,7 +292,7 @@ const ASKED = ['use_transport', 'use_service', 'harvest', 'expedition'];
 /** The built-in actions an action that runs `now` may run: those this game has (resolve.ex `command`), and for one of
  * ASKED, itself alone. */
 export const runs = (now: unknown) =>
-  ASKED.includes(String(now)) ? [String(now)] : COMMANDS.filter((c) => hasCommand(c));
+  ASKED.includes(String(now)) ? [String(now)] : COMMANDS.filter((c) => stopped() || hasCommand(c));
 
 export type Aimed = { command?: string; target?: { kind?: string }; on?: { event?: string } };
 /** The sort of an action (one a command runs has its own fields, any other is known by its target), or of a rule (its event). */
@@ -297,7 +302,7 @@ export const sort = (a?: Aimed) => (a?.command ? 'command' : (a?.target?.kind ??
 export const patterns = (at: At, doc?: Aimed) => {
   const mine = stem(at.file);
   const its = (known.story as Record<string, Record<string, Aimed>> | undefined)?.[at.kind!];
-  const aim = (['actions', 'reactions'].includes(at.kind!) && sort(doc)) || undefined;
+  const aim = (!stopped() && ['actions', 'reactions'].includes(at.kind!) && sort(doc)) || undefined;
   const other = (k: string) => (aim && (sort(its?.[k]) ?? aim)) !== aim;
   const keys = held().flatMap((t) => (t.dir === at.kind ? [t.key] : []));
   return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter(

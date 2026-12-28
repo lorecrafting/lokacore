@@ -259,7 +259,7 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
           {i > 0 && path.length
             ? unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true)
             : null}
-          {path.length && String(own) !== 'shop,offers' // a shop sells a thing once (commerce.ex)
+          {path.length && !/^shop,offers(,\d+,stock,items)?$/.test(String(own)) // a shop sells a thing once (commerce.ex)
             ? unless(why, WORDS.copy, () => whole(moved(list, i)), `copy ${i}`)
             : null}
         </View>

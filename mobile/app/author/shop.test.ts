@@ -117,6 +117,22 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
   ); // its own shop: funded like any other
 });
 
+// Breaks: Add shop kept from a person given an item since the last build that ran, or its offer led by one they had then.
+test('while the world does not compile, Add shop asks which item', async () => {
+  const { known } = await import('./build/known.ts');
+  const first = async (file: string) => {
+    known.said = [{ severity: 'error' }] as never;
+    const { ops } = await pressed({}, ['add @:["+"]', 'mechanic shop @:["+"]'], file);
+    const all = [...ops, ...holding.splice(0).flatMap((h) => h.ops)] as { value?: any }[];
+    return [ops.length, all.find((o) => o.value?.offers)?.value.offers[0].item];
+  };
+  try {
+    assert.deepEqual([await first('npcs/bare.json'), await first('npcs/k.json')], [[0, ''], [0, '']]); // prettier-ignore
+  } finally {
+    known.said = [];
+  }
+});
+
 // Breaks (audit F4.8): an offer headed by its place (0), not its item and prices; its list's add reads Add item;
 // or an offer with a `Copy`, whose duplicate the compiler refuses (commerce.ex), so the world stops.
 test('an offer is headed by its item, with no Copy; its list adds by Add offer', async () => {
@@ -126,6 +142,17 @@ test('an offer is headed by its item, with no Copy; its list adds by Add offer',
     ['x: the player pays 1, gets 1', 'Add offer'],
   );
   assert.equal(at('copy 0'), undefined);
+});
+
+// Breaks: `Price by how many are left` written with an empty list, not led by the offer's own item and price.
+test('a list by how many are left starts with its offer’s own item and price', async () => {
+  const o = '["shop","offers",0';
+  const keys = ['fold @:["shop"]', 'fold @:["shop","offers"]', `fold @:${o}]`, `add @:${o},"+"]`, `add stock @:${o},"+"]`]; // prettier-ignore
+  await pressed({ shop, resource_starts: { coin: 3 } }, keys);
+  // held until a second item is named: a list of one is no list
+  const held = holding.splice(0).flatMap((h) => h.ops) as { path: unknown[]; value?: unknown }[];
+  const lists = held.slice(1).map((x) => [x.path.at(-1), x.value]);
+  assert.deepEqual(lists, [['items', ['x']], ['buy', [1]]]); // prettier-ignore
 });
 
 // Breaks (F11.2, loka-hcnlh.132, .184.36): All settings Remove writing with no Undo chip, a chip not naming the field
@@ -185,4 +212,29 @@ test('an offer says how to sell what the seller does not start with', async () =
   // the pike is left out as another offer sells it, not for who holds it
   assert.deepEqual(await said('dot', 'dot', {}, { item: 'pike', buy: 1, sell: 1 }), []);
   assert.deepEqual(await said('cat', '', { stolen: true }), [WORDS.fence]);
+});
+
+// Breaks: an item that is there but the shop cannot sell, told as no item at all, or for the wrong reason.
+test('an item typed in an offer that cannot be sold there is refused with why', async () => {
+  const { give } = await import('./build/given.ts');
+  const { WORDS } = await import('./build/world.tsx');
+  /** What is said of `text` typed in the first offer of `file`, whose person holds the basket and `other` the pike. */
+  const typed = async (file: string, text: string, other: string, more = {}, ...also: object[]) => {
+    const by = (npc: string) => ({ location: npc ? { npc: { key: npc } } : {} });
+    const items = { 't@1:item/basket': by(file), 't@1:item/pike': by(other) };
+    give({ canon: () => ({ items }) } as never);
+    const offers = [{ item: 'basket', buy: 1, sell: 1, ...more }, ...also];
+    const folds = ['["shop"]', '["shop","offers"]', '["shop","offers",0]'].map(
+      (p) => `fold @:${p}`,
+    );
+    await pressed({ shop: { ...shop, offers } }, folds, `npcs/${file}.json`);
+    const all = () => nodes(sheets.def.body(`npcs/${file}.json`));
+    const box = all().find((x) => x.props?.onChangeText && x.props.value === 'basket');
+    box!.props.onChangeText(text);
+    return words(all().filter((x) => String(x.key).startsWith('no ')));
+  };
+  assert.equal(await typed('eve', 'pike', 'k'), WORDS.unheld('pike'));
+  assert.equal(await typed('fay', 'pike', '', { stolen: true }), WORDS.unowned('pike'));
+  assert.equal(await typed('gil', 'pike', 'gil', {}, { item: 'pike', buy: 1, sell: 1 }), WORDS.already('pike')); // prettier-ignore
+  assert.match(await typed('hal', 'spoon', 'k'), /^No item/);
 });

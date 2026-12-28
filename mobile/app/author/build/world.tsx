@@ -1,4 +1,4 @@
-// size: allow 385, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 402, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -29,6 +29,7 @@ import {
   patterns,
   pooled,
   runs,
+  sold,
   sort,
 } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
@@ -60,8 +61,11 @@ export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
   make: (one: string) => `New ${one}`,
   first: (one: string, field: string) => `Type the name first, in ${field}, then press New ${one}.`,
-  sold: 'Only what this person starts with can be sold. To add an item, open its page and set Where it starts to this person, or make a new one here.',
+  sold: 'Only what this person starts with can be sold. To add an item, open its page and set Where it starts, under Everything else, to this person, or make a new one here.',
   fence: 'Only what a person starts with can be sold here as stolen.',
+  unheld: (item: string) => `This person does not start with “${item}”, so it cannot be sold here.`,
+  unowned: (item: string) => `Nobody starts with “${item}”, so it cannot be sold here as stolen.`,
+  already: (item: string) => `This shop sells “${item}” already.`,
 };
 const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field, as a resource or an attribute is)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
@@ -123,6 +127,12 @@ const fits = (read: Read, at: At, p: Step[], got: { kind: string; keys: string[]
   const { path, doc, file } = inside(at, p, read(at.file));
   return fitting(path, got.kind, got.keys, known.story?.facts, doc, file);
 };
+/** Why a shop does not offer the item of `all` that a text names, `why` by its key. */
+const leftOut =
+  (all: Pick, why: (k: string) => 'already' | 'unowned' | 'unheld') => (text: string) => {
+    const k = keyed(all, text);
+    return all.keys.includes(k) ? WORDS[why(k)](all.name!(k)) : undefined;
+  };
 /** A long field at `p` naming one of `got`'s keys, in their pick order and each by name (refs.ts). */
 const ref = (
   read: Read,
@@ -139,21 +149,27 @@ const ref = (
 ) => {
   const label = ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v);
   const keys = fits(read, at, p, got);
+  const { path, doc } = inside(at, p, read(at.file));
+  const stolen = (doc as any)?.shop?.offers?.[path[2]!]?.stolen;
+  const nodes = got.nodes ?? known.nodes;
+  const order = (all: string[]) => ordered(got.kind, all, nodes, known.story, known.rooms, known.here()); // prettier-ignore
+  const why = (k: string) =>
+    !lacking(path, [k], doc, at.file) ? 'already' : stolen ? 'unowned' : 'unheld';
   const drawn = field(
     id(at, p),
     label,
     v,
     {
       kind: got.kind,
-      ...ordered(got.kind, keys, got.nodes ?? known.nodes, known.story, known.rooms, known.here()),
+      ...order(keys),
+      ...(sold(path, doc) && { left: leftOut({ kind: got.kind, ...order(got.keys) }, why) }),
       ...(got.name && { name: got.name }),
       add: got.only ? undefined : maker(at, p, got.kind, read(at.file), label),
     },
     (k, b) => set(at, p, k, b),
   );
-  const { path, doc } = inside(at, p, read(at.file));
   if (!lacking(path, got.keys, doc, at.file)) return drawn;
-  return [...drawn, note((doc as any).shop.offers[path[2]!]?.stolen ? WORDS.fence : WORDS.sold)];
+  return [...drawn, note(stolen ? WORDS.fence : WORDS.sold)];
 };
 
 const made = new Map(
@@ -266,6 +282,7 @@ type Pick = {
   keys: string[];
   name?: (k: string) => string;
   add?: { one: string; go: () => void }; // New, where a thing of the kind can be made
+  left?: (text: string) => string | undefined; // why what `text` names is not one of `keys`
 };
 /** The key `text` names in `pick` (no two names there differ by case alone: refs.ts), before any it is the key of; itself
  * where none has that name. */
@@ -281,7 +298,8 @@ export function field(
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
   const text = drafts.get(key);
-  const no = text ? refused(pick, keyed(pick, text)) : undefined;
+  const none = text ? refused(pick, keyed(pick, text)) : undefined;
+  const no = none && (pick.left?.(text!) ?? none);
   const write = (k: string, busy = BUSY) => {
     pressing = undefined;
     drafts.delete(key);

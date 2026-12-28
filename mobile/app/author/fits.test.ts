@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { settable } from './build/factrow.ts';
-import { fitted, fitting, inside, pooled } from './build/fits.ts';
+import { fitted, fitting, inside, patterns, pooled, runs } from './build/fits.ts';
 import { give, patrols } from './build/given.ts';
 import { known } from './build/known.ts';
 
@@ -68,13 +68,29 @@ test('a field that names a thing leaves out those of its kind the compiler refus
     ['fang'],
   );
   // a shop sells what its keeper starts with, stolen goods whatever anyone does, and each thing once
-  const wares = (offers: object[], more = {}) =>
-    fitting(['shop', 'offers', 0, 'item'], 'item', ['cup', 'fang', 'ring', 'pelt'], [], { shop: { offers }, ...more }, 'npcs/wolf.json'); // prettier-ignore
+  const wares = (offers: object[], more = {}, at: (string | number)[] = ['item']) =>
+    fitting(['shop', 'offers', 0, ...at], 'item', ['cup', 'fang', 'ring', 'pelt'], [], { shop: { offers }, ...more }, 'npcs/wolf.json'); // prettier-ignore
   assert.deepEqual(wares([{ item: 'fang' }]), ['fang', 'pelt']);
   assert.deepEqual(wares([{ stolen: true }]), ['fang', 'ring', 'pelt']);
   assert.deepEqual(wares([{ item: 'fang' }, { item: 'pelt' }]), ['fang']);
   assert.deepEqual(wares([{ item: 'fang', stock: { items: ['fang', 'pelt'] } }]), ['fang']);
   assert.deepEqual(wares([{}], { abstract: true }), ['cup', 'fang', 'ring', 'pelt']);
+  const stock = { item: 'fang', stock: { items: ['fang', ''] } };
+  assert.deepEqual(wares([stock], {}, ['stock', 'items', 1]), ['pelt']);
+  assert.deepEqual(wares([stock, { item: 'pelt' }], {}, ['stock', 'items', 1]), []);
+  // while the world does not compile nothing is left out by the last build, only what the file itself says
+  known.said = [{ severity: 'error' }] as never;
+  assert.deepEqual(wares([{ item: 'fang' }, { item: 'pelt' }]), ['cup', 'fang', 'ring']);
+  assert.deepEqual(all('npc', [...row, 'npc'], people, kill({})), people);
+  assert.deepEqual(all('npc', ['choices', 0, 'lesson_payment', 'to'], people, { npc: 'bram' }), ['bram']); // prettier-ignore
+  const [was, wasNodes] = [known.story, known.nodes];
+  known.story = { actions: { hum: { target: { kind: 'npc' } } } } as never;
+  known.nodes = [{ kind: 'action', key: 'hum', ref: 'w@0.0.1:action/hum' }] as never;
+  const like = () => patterns({ kind: 'actions', file: 'actions/nod.json' } as never, { target: { kind: 'none' } }); // prettier-ignore
+  assert.deepEqual(like(), ['hum']);
+  known.said = [];
+  assert.deepEqual(like(), []);
+  [known.story, known.nodes] = [was, wasNodes];
   assert.deepEqual(patrols().map(([k]) => k), ['rounds']); // prettier-ignore
   // a list names a thing once
   assert.deepEqual(all('npc', ['allies', 1], people, { allies: ['bram', 'wolf'] }), ['wolf', 'bear']); // prettier-ignore
@@ -254,4 +270,13 @@ test('a step sets no fact of the engine’s, and a condition may still ask it', 
   assert.deepEqual(offered('fact_compare'), keys);
   assert.deepEqual(settable('fact.assign', ['met', 'woke_done', 'taken']), ['met']);
   give(undefined as never);
+});
+
+// Breaks: a module turned on since the last build that ran, whose actions are kept from an action's `Runs`.
+test('while the world does not compile an action may run any built-in one', () => {
+  give({ canon: () => ({ lock: { capabilities: {} } }) } as never);
+  assert.ok(!runs('look').includes('attack'));
+  known.said = [{ severity: 'error' }] as never;
+  assert.ok(runs('look').includes('attack'));
+  known.said = [];
 });

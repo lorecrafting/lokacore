@@ -1,4 +1,4 @@
-// size: allow 600, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 602, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -299,6 +299,9 @@ test('a topic and a service call a fact what it means, a topic a way to it', asy
 test('a door says what it stands between, a lid what it is on', async () => {
   const p = await page('barriers', WHOLE.barriers, HOMES[ref('barrier', 'my_barrier')]!);
   assert.match(p.says(), /It is on no way and no item yet\. It starts locked/);
+  known.said = [{ severity: 'error' }] as never; // the last build cannot say what the files now have it on
+  assert.doesNotMatch(p.says(), /on no way/);
+  known.said = [];
   const way = (key: string, to: string) => ({ key, title: key, exits: [{ direction: 'north', to, barrier: 'my_barrier' }] }); // prettier-ignore
   known.rooms = [way('yard', 'hall'), way('hall', 'yard')] as never;
   assert.match(p.says(), /\| It stands between hall and yard\. It starts locked/);
