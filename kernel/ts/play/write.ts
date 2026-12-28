@@ -302,8 +302,7 @@ function get(t: Tree, url: string, { places, artifact }: Last): Got | Promise<Go
     return located(t.root, searchParams.get('key') ?? '', searchParams.get('words') ?? '', places);
   if (pathname === '/side') {
     const [room, dir] = ['room', 'dir'].map((k) => searchParams.get(k) ?? '');
-    const last = () => compiledCartridge(artifact);
-    return side(t.snapshot(), room, dir, last).then((told) => [200, told]);
+    return side(t.snapshot(), room, dir).then((told) => [200, told]);
   }
   if (pathname === '/world') return worlds(t.root);
   if (pathname === '/templates') return [200, templates(t.root)];

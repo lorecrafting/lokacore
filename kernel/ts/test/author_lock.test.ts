@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import type { MapRoom } from '../play/map.ts';
 import { serve } from '../play/live.ts';
+import { compiler } from '../play/compile_run.ts';
 import { editor, type Io } from '../play/mapedit.ts';
+import { compiledCartridge } from '../play/scene_card.ts';
 
 const room = (key: string): MapRoom => ({
   ...{ ref: key, key, file: `rooms/${key}.json`, area: null, title: key, exits: [] },
@@ -16,8 +18,11 @@ const BLANK = { name: { prose: '~' }, description: { prose: '~' } };
 async function opened(t: TestContext, world: string) {
   const src = mkdtempSync(join(tmpdir(), 'loka-lock-'));
   cpSync(join(import.meta.dirname, '../../../cartridges', world), src, { recursive: true });
-  const live = serve(0, src, join(src, 'none.json'), {});
-  t.after(() => (live.close(), rmSync(src, { recursive: true, force: true })));
+  const artifact = `${src}.json`;
+  const live = serve(0, src, artifact, {});
+  t.after(
+    () => (live.close(), [src, artifact].map((f) => rmSync(f, { recursive: true, force: true }))),
+  );
   const http = async (path: string, sent?: object): Promise<{ ok: boolean; told: any }> => {
     const at = `http://localhost:${await live.port}${path}`;
     const r = await fetch(at, sent && { method: 'POST', body: JSON.stringify(sent) });
@@ -33,7 +38,7 @@ async function opened(t: TestContext, world: string) {
     const was = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : BLANK;
     writeFileSync(file, JSON.stringify({ ...was, exits }));
   };
-  return { src, io, put, ed: editor(io) };
+  return { src, artifact, io, put, ed: editor(io) };
 }
 
 test('a lock where no side is reached keeps its key; in a world that does not run it is refused, nothing changed', async (t) => {
@@ -45,8 +50,44 @@ test('a lock where no side is reached keeps its key; in a world that does not ru
   writeFileSync(join(src, 'rooms/hall.json'), '{');
   const pair = [room('attic'), room('loft')];
   await assert.rejects(ed.barrier(pair[0]!, 'west', pair, 'gap', true), /does not run now/);
-  assert.deepEqual(await io.side('attic', 'up'), {}, 'a way the last compile lacks');
   assert.equal(existsSync(join(src, 'barriers/gap.json')), false);
+});
+
+/** A world the preview has compiled once, its rooms put first, and that then does not run. */
+async function stopped(t: TestContext, world: string, rooms: Record<string, object> = {}) {
+  const o = await opened(t, world);
+  for (const [key, exits] of Object.entries(rooms)) o.put(key, exits);
+  assert.equal((await compiler(o.src, false)(o.artifact)).status, 0);
+  const [, canonical, sha256] = /^{"cartridge":(.*),"content_hash":"(\w+)"}$/s.exec(
+    readFileSync(o.artifact, 'utf8'),
+  )!;
+  writeFileSync(o.artifact, JSON.stringify({ canonical, sha256 })); // as the preview serves it
+  assert.ok(compiledCartridge(o.artifact));
+  writeFileSync(join(o.src, 'rooms/broken.json'), '{}');
+  return o;
+}
+
+test('a lock in a stopped world is refused though the last good compile tells a side, nothing changed', async (t) => {
+  // Breaks: a key put where only a way deleted since led, so the world stops again once it is mended.
+  const { src, put, ed } = await stopped(t, 'scars_sampler', {
+    hall: { east: { to: 'den' }, north: { to: 'p' } },
+    p: { south: { to: 'hall' }, east: { to: 'q' } },
+    q: { west: { to: 'p' } },
+  });
+  put('hall', { east: { to: 'den' } });
+  put('p', { east: { to: 'q' } });
+  const pair = [room('p'), room('q')];
+  await assert.rejects(ed.barrier(pair[0]!, 'east', pair, 'gap', true), /does not run now/);
+  assert.equal(existsSync(join(src, 'barriers/gap.json')), false);
+});
+
+test('a door in a stopped world is not refused for a spawn that is gone', async (t) => {
+  // Breaks: a door refused for what only the last good compile still has.
+  const { src, ed } = await stopped(t, 'boss_sampler');
+  rmSync(join(src, 'populations/guards.json'));
+  const pair = [room('hall'), room('lair')];
+  await ed.barrier(pair[0]!, 'north', pair, 'gate', false);
+  assert.equal(existsSync(join(src, 'barriers/gate.json')), true);
 });
 
 const TAKEN = [

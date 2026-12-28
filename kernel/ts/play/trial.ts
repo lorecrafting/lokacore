@@ -83,24 +83,19 @@ export async function tried(snapshot: () => Files, file: string, after: string, 
 
 /** What a door on `room`'s exit `dir` asks first. `room`: of the two it parts, the one the player reaches without passing
  * it, by the compiler's own rule (barriers.ex `reach`), where a lock's key goes; `room` when both are, or neither (no lock
- * there is then refused). A world that does not run is judged by its last good compile, `last`; none when that tells
- * neither. `used`: what walks or dives this way, which the compiler then lets no door on (population.ex, water.ex). */
-export async function side(source: Files, room: string, dir: string, last: () => Obj | undefined) {
+ * there is then refused). `used`: what walks or dives this way, which the compiler then lets no door on (population.ex,
+ * water.ex). Nothing in a world that does not run: its last good compile may tell of ways and spawns since changed. */
+export async function side(source: Files, room: string, dir: string) {
   const made = await built(source);
-  const runs = 'cartridge' in made;
-  const c = (runs ? made.cartridge : last()) ?? { rooms: {} };
+  if (!('cartridge' in made)) return {};
+  const c = made.cartridge;
   const near = Object.keys(c.rooms).find((r) => r.endsWith(`/${room}`)) ?? '';
   const to = c.rooms[near]?.exits[dir]?.to;
   if (!to) return {};
   const far = refString(to);
-  const without = (ref: string, way: string) => {
-    const { [way]: _, ...exits } = c.rooms[ref].exits;
-    return { [ref]: { ...c.rooms[ref], exits } };
-  };
-  const shut = { ...without(near, dir), ...without(far, OPPOSITE[dir]) };
-  const { rooms } = reach({ ...c, rooms: { ...c.rooms, ...shut } });
-  const home =
-    !rooms.has(near) && rooms.has(far) ? to.key : runs || rooms.has(near) ? room : undefined;
+  const { [OPPOSITE[dir]]: _, ...exits } = c.rooms[far].exits; // only the way back could lead round the door to `near`
+  const { rooms } = reach({ ...c, rooms: { ...c.rooms, [far]: { ...c.rooms[far], exits } } });
+  const home = !rooms.has(near) && rooms.has(far) ? to.key : room;
   return { room: home, used: usedBy(c, [near, far]) };
 }
 function usedBy(c: Obj, pair: string[]) {

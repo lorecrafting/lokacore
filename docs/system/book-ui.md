@@ -1318,7 +1318,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key`, every word unwritten, in whichever of the two rooms the player
   reaches without passing it, since a lock no reachable key opens stops the world; Lock is refused, nothing changed, where that cannot be
-  told because the world does not run, and Door and Lock both on a way the game keeps open: a hidden one, or one a spawn walks or a dive
+  told because the world does not run, and Door and Lock both on a way the game keeps open: a hidden one, or, while the world runs, one a spawn walks or a dive
   goes by, each with that reason beside the button), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, its name (`The oak door`, or `A door`;
   its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
