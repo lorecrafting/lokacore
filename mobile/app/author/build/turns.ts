@@ -134,8 +134,9 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
  * long as each other (commerce.ex `stock_shape`). `o`, written to the page's `doc`, with what else keeps them so. */
 export function leading(doc: unknown, o: Ops): Ops {
   const path = o[0]!.path as Step[];
-  const [n, after] = [path.indexOf('offers'), structuredClone(doc)];
-  if (path[n - 1] !== 'shop' || path.length < n + 3) return o;
+  const n = path.findIndex((s, i) => s === 'offers' && path[i - 1] === 'shop');
+  if (n < 0 || path.length < n + 3) return o;
+  const after = structuredClone(doc);
   try {
     change(after, o);
   } catch {
@@ -146,8 +147,8 @@ export function leading(doc: unknown, o: Ops): Ops {
   if (!offer?.stock) return o;
   const { items = [], buy = [] } = offer.stock as { items?: unknown[]; buy?: unknown[] };
   const [of, list] = path.slice(n + 2);
-  const size = Math.max(1, (list === 'buy' ? buy : items).length);
-  /** `all` as long as the changed list, `more` in each place it lacks. */
+  const size = Math.max(1, items.length, list === 'buy' ? buy.length : 0); // a price removed takes no item with it
+  /** `all` that long, `more` in each place it lacks. */
   const fit = (all: unknown[], first: unknown, more: unknown) =>
     Array.from({ length: size }, (_, i) => (i ? (all[i] ?? more) : first));
   const first = (all: unknown[], f: string) => (of === 'stock' && all.length ? all[0] : offer[f]);

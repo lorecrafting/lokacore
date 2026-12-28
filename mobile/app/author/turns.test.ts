@@ -72,6 +72,12 @@ test('what an offer priced by how many are left sells and costs leads its list',
   assert.deepEqual(own(1, 'stock.items.0', 'd'), { item: 'd' });
   assert.deepEqual(own(1, 'stock.items', ['c', 'b']), { item: 'c' });
   assert.deepEqual(own(1, 'stock.items.0'), { item: 'c', 'stock.buy': [3] });
+  // a price removed takes no item with it
+  assert.deepEqual(own(1, 'stock.buy.0'), { buy: 4, 'stock.buy': [4, 4] });
+  // one of an area's people whose key is `offers`
+  const at = ['npcs', 'offers', 'shop', 'offers', 0];
+  const its = leading({ npcs: { offers: { shop: { offers: [offers[1]] } } } }, [{ path: [...at, 'item'], value: 'd' }]); // prettier-ignore
+  assert.deepEqual(its[1], { path: [...at, 'stock', 'items'], value: ['d', 'c'] });
 });
 
 // Breaks: a behaviour's rule given how often it runs, or a new one that says it, in a world without the modules that needs:
