@@ -1,3 +1,4 @@
+// size: allow 322, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -44,10 +45,10 @@ const add = async (p: Page, name: RegExp) => {
   await p.getByRole('button', { name: 'Add', exact: true }).first().click();
   await p.getByRole('button', { name }).last().click();
 };
-/** The new way's pane on a side of a room with no exit there. */
+/** The new way's pane on a side of a room with no exit there: not one whose pane is open, which a press would shut. */
 const side = async (p: Page) => {
   await search(p, 'farm kitchen', /room/i);
-  await p.getByRole('button', { name: /^No exit/ }).first().click(); // prettier-ignore
+  await p.locator('[aria-label^="No exit"]:not([aria-expanded=true])').first().click();
 };
 const make = async (p: Page, thing: string) => {
   await p.keyboard.press('Meta+k');
@@ -66,7 +67,7 @@ const NEW: [thing: string, press: (p: Page) => Promise<unknown>, box: string][] 
   [
     'conversation',
     async (p) => {
-      await p.getByRole('button', { name: 'Hob, open' }).click();
+      await search(p, 'hob', /person/i);
       await p.getByRole('button', { name: 'Edit who they are' }).waitFor();
       await add(p, /^Conversation/);
     },
@@ -74,7 +75,7 @@ const NEW: [thing: string, press: (p: Page) => Promise<unknown>, box: string][] 
   ],
   [
     'room, by its button on an empty side',
-    async (p) => (await side(p), p.getByRole('button', { name: 'New room' }).click()),
+    async (p) => (await side(p), p.getByRole('button', { name: 'New room', exact: true }).click()),
     'Name',
   ],
   [
@@ -102,6 +103,54 @@ for (const width of [1280, 390])
       await until(() => world() === was, `Undo of the ${thing}`);
       await p.close();
     }
+  });
+
+/** The line after the name, of a page that has one unwritten; Tab from what they say goes to the answer's words. */
+const NEXT: Record<string, string> = {
+  item: 'Description',
+  person: 'Description',
+  room: 'Description',
+};
+/** Whether a file of the world holds just `said` (a pattern) in one of its fields, or on lines of their own. */
+const wrote = (said: string) =>
+  readdirSync(cart, { recursive: true, encoding: 'utf8' }).some(
+    (f) =>
+      /\.\w+$/.test(f) &&
+      !f.startsWith('checkpoints') &&
+      new RegExp(`(^|")${said}("|$)`, 'm').test(read(f) ?? ''),
+  );
+// Breaks (loka-mgcff.29): what is typed after Enter or Tab put into the box just left, its name then two phrases in one; not in
+// the page's next line; or, where the page has none, written somewhere else. Straight on, and with the page open a while.
+for (const [w, width] of [1280, 390].entries())
+  test(`a second phrase goes to the next line, never the name, at ${width}`, LONG, async () => {
+    const p = await book(width);
+    const nowhere: string[] = [];
+    for (const [i, [thing, press, box]] of NEW.slice(0, -1).entries())
+      for (const [k, key] of ['Enter', 'Tab'].entries()) {
+        const wait = [0, 1500, 6000][(i + k + 2 * w) % 3]!; // each thing with each of them, over the two widths
+        const [n, why] = [`${w}${i}${k}`, `${thing}, ${key} after ${wait} ms`];
+        await search(p, 'crossroads inn', /room/i);
+        await press(p);
+        await p.waitForTimeout(wait);
+        await p.keyboard.type(`alpha ${n}`);
+        await p.keyboard.press(key);
+        await p.keyboard.type(`beta ${n}`);
+        const next = key === 'Tab' && box === 'They say' ? 'Words' : NEXT[thing.split(',')[0]!];
+        if (next) await holds(p, next, `beta ${n}`, why);
+        else if (key === 'Enter' && box !== 'Name')
+          await holds(p, box, `alpha ${n}\nbeta ${n}`, why);
+        else nowhere.push(`beta ${n}`);
+        await p.waitForFunction(() => document.activeElement!.id !== 'loka-ahead');
+        await p.evaluate(() => (document.activeElement as HTMLElement).blur());
+        const both = key === 'Enter' && box !== 'Name' ? `(\\\\n|\\n)beta ${n}` : '';
+        await until(() => wrote(`alpha ${n}${both}`), why);
+        if (next) await until(() => wrote(`beta ${n}`), why);
+      }
+    assert.deepEqual(
+      nowhere.filter((said) => world().includes(said)),
+      [],
+    );
+    await p.close();
   });
 
 const [COT, OIL] = ['areas/homestead/items/cot_2.json', 'areas/magic/liquids/oil.json'];
