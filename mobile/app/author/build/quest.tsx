@@ -19,6 +19,7 @@ import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways
 import { calendar, dayOf } from './play.tsx';
 import { nameOf as oneCalled } from './captions.ts';
 import { ordered } from './refs.ts';
+import { unread } from './fresh.tsx';
 import { foot, refusal, tell } from './roomedit.tsx';
 import { unplaced } from './unplaced.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -198,9 +199,9 @@ function adds(key: string, f: Form, made?: object): ReactNode[] {
 function body(key: string) {
   const ref = refAt(key);
   const file = fileOf(key);
-  const f = file ? formOf(file) : null;
+  const f = file ? formOf(file) : undefined;
   const made = madeQuest(ref);
-  if (!file || !f) return refusal();
+  if (!file || !f) return f === null ? refusal() : unread(`quest:${key}`, file);
   const p = pathOf(ref);
   const from = f.doc.extends;
   const q = {

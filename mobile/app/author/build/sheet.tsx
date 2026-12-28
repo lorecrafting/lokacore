@@ -113,15 +113,16 @@ const CLEAR = {
   scrollPaddingTop: size.touch * 1.5,
   scrollPaddingBottom: size.touch * 1.5,
 } as object;
-/** Whether a page's file is still being read: a part of it is undefined yet, and no other stands. */
-const waits = (n: ReactNode) => all(n).includes(undefined) && !all(n).some(Boolean);
+/** Whether a page's file is still being read: a part of it is undefined yet, and no other stands but a refusal. */
+const waits = (n: ReactNode) =>
+  all(n).includes(undefined) && !all(n).some((e) => e && e.key !== 'said');
 /** A page's body, or under its head that it loads. */
 const page = (body: ReactNode) => (
   <View {...GROWS}>
     {waits(body)
       ? [
           body,
-          <Text key="loading" style={WAITS}>
+          <Text key="loading" testID="loka-loading" style={WAITS}>
             {WORDS.loading}
           </Text>,
         ]

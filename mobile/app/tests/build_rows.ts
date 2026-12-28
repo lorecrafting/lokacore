@@ -1,4 +1,4 @@
-// size: allow 409, its cases share one served world
+// size: allow 418, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
@@ -303,7 +303,15 @@ const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => 
       await p.getByRole('button', { name: 'Edit the goal' }).hover();
       await p.mouse.wheel(0, 400);
       await p.waitForTimeout(300); // mutate-skip: timing, the place read to is kept
+      await p.route(/__author\/(story|file|schema)/, async (r) => {
+        await new Promise((t) => setTimeout(t, 700)); // the page is still read long after it is first drawn
+        await r.continue();
+      });
       await stays(p, async () => void (await p.reload()));
+      assert.ok(
+        await p.getByRole('button', { name: 'Edit the goal' }).isVisible(),
+        'its page read',
+      );
     },
   ],
   [
@@ -327,6 +335,7 @@ const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => 
 ];
 
 // Breaks (review of #989, R1, R2, S3, R4): a refusal told out of sight, on a page that is shut or not the one shown, or twice.
+// Over a reload: the page empty but for the refusal while its file is read, then jumping back down (loka-mgcff.29).
 for (const [what, widths, says, act] of REFUSED)
   for (const width of widths)
     test(`at ${width}, a refusal is one alert in sight: ${what}`, LONG, async () => {
