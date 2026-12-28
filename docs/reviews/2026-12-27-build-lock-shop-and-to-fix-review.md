@@ -80,3 +80,26 @@ Read: `git diff 43494f124 5fc311a83` and the direct callers. Run on copies of sa
 **Not checked.** A phone that loses its network (only a stopped server); 390 px in this round; Safari and Firefox; the browser suite with faults planted.
 
 Verdict: **CHANGES REQUIRED** (R1, R2, R3; all small).
+
+## Re-check at 58ac9db08bc8e1bad15a01fb5d9024a938419342
+
+Read: `git diff 5fc311a83 58ac9db08`. Run in Chromium on a copy of a sample world, at 1280 and 390. CI: `ci`, `book-e2e` and `graph-diff` succeeded.
+
+**Dispositions.**
+
+- **R1 fixed.** With no server, the first press of Lock and a first price say the sentence once, beside what was pressed, fully in sight. The 8 new cases of `mobile/app/tests/build_rows.ts` pass. Without the condition at `mobile/app/author/build/Build.tsx:306` all 8 are red; without `position` and `zIndex` at `mobile/app/author/build/refused.tsx:65` the 4 price cases are red.
+- **R2 fixed.** `!stopped()` taken out of `lacking`, and `Copy` allowed again in `stock.items`: each turns its own new test in `mobile/app/author/shop.test.ts` red.
+- **R3 fixed.** The PR text now says in both places what was measured.
+- **N2 fixed.** The line names `Everything else`, `All settings`, `Where it starts`. A wrong path and a wrong field name each turn the new test red.
+
+**Can `newsLine` hide a message told nowhere else?** In one state (R4). Otherwise the strip's note comes back once the refusal closes: seen after Escape, a press elsewhere, the Checks and Map tabs, Build off and on, and Contents over the page at 390.
+
+**Does the refusal on top take the pencil's presses?** No. It covers about 8 px of the top of the 44 px box of `Edit the words`. Clicks at its middle, 14 px down and 4 px from its top edge all opened the words at both widths, and the typed price was kept.
+
+**Finding.**
+
+- **R4 (nit, new here)** `mobile/app/author/build/Build.tsx:306`: a refusal scrolled out of sight still keeps the note off the strip. No server, a shop's page, change a price, scroll down by wheel (or move on by Tab): nothing in sight says the server is stopped until the page is scrolled back, or the next press or Escape. Before this commit the strip kept it. No words are lost, and the next refused write says it again.
+
+**Not checked.** A phone, or a device that loses its network; Safari and Firefox; N2's path by hand in a browser (its test only). The condition loosened to "any refusal hides the note" leaves the 59 unit tests run green; the browser rows were not run against it.
+
+Verdict: **APPROVE WITH NOTES** (R4).
