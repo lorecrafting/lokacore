@@ -32,7 +32,11 @@ export const typing = () => {
   watch ??= setInterval(() => isBox(document.activeElement) || letGo(), 1000); // mutate-skip: timing
 };
 // from its first letter: the cursor alone holds nothing
-globalThis.document?.addEventListener?.('input', (e) => saves(e.target) && typing(), true);
+globalThis.document?.addEventListener?.(
+  'input',
+  (e) => (saves(e.target) ? typing() : seeks(e)),
+  true,
+);
 /** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
  * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
 export const CARET = { secureTextEntry: null } as object;
@@ -40,12 +44,8 @@ export const CARET = { secureTextEntry: null } as object;
 export const FINDS = { dataSet: { finds: '' } } as object;
 const finds = (t: unknown) => isBox(t) && t.dataset?.finds !== undefined;
 const saves = (t: unknown) => isBox(t) && !finds(t);
-for (const type of ['focus', 'input'])
-  globalThis.document?.addEventListener?.(
-    type,
-    (e) => finds(e.target) && (sought = Date.now()),
-    true,
-  );
+const seeks = (e: Event) => finds(e.target) && (sought = Date.now());
+globalThis.document?.addEventListener?.('focus', seeks, true);
 // straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
 globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */

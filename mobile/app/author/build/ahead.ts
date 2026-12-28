@@ -166,5 +166,5 @@ function over(typed: string, on: HTMLTextAreaElement) {
       document.execCommand('insertText', false, part);
     }
   }
-  if (typed.endsWith(TAB)) into(boxes()[boxes().indexOf(on) + 1] ?? on);
+  if (/[\u2028\u2029]$/.test(typed) && !inIt()) into(boxes()[boxes().indexOf(on) + 1] ?? on);
 }

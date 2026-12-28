@@ -1,4 +1,4 @@
-// size: allow 333, one gesture runs at a time, so what tells of it shares its state
+// size: allow 337, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -185,14 +185,18 @@ export async function run(
   return ran.then(() => wrote);
 }
 
-/** Runs one that opens a new page: what is typed from the press on is for that page's first box. */
-export function runNew(go: () => Promise<unknown>, busyNote = '', what = pressing) {
+/** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
+ * page's first box. */
+export async function runNew(go: () => Promise<unknown>, busyNote = '', what = pressing) {
   let made: ReturnType<typeof typeNew> | undefined;
-  const start = () => {
-    if ('createElement' in (globalThis.document ?? {})) made = typeNew(running);
-    return go();
+  const take = () => {
+    if ('createElement' in (globalThis.document ?? {})) made ??= typeNew(running);
   };
-  return run(start, busyNote, what).then((ok) => (made?.(ok), ok));
+  const last = leaving();
+  if (last) (take(), await last);
+  const ok = await run(() => (take(), go()), busyNote, what);
+  made?.(ok);
+  return ok;
 }
 
 /** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */

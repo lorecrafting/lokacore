@@ -42,7 +42,7 @@ export const PART = 'set:';
 const SOUGHT = 'loka-build-sought';
 let q = globalThis.sessionStorage?.getItem(SOUGHT) ?? '';
 hiding.add(() =>
-  globalThis.sessionStorage?.setItem(SOUGHT, inSearch(document.activeElement) ? q : ''),
+  globalThis.sessionStorage?.setItem(SOUGHT, box && inSearch(document.activeElement) ? q : ''),
 );
 let at = 0; // the row Enter opens
 type Said = { of: string; lines: Line[]; read: number; total: number; failed?: string };

@@ -165,6 +165,34 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
   await p.close();
 });
 
+// Breaks (loka-mgcff.29): the box off sight handed over with an é half typed, which is lost; an item
+// asked for while the last one's name saves not made; or Enter as the last press before the page comes leaving the cursor
+// nowhere.
+test('an é half typed as a page opens, and an Enter just before', LONG, async () => {
+  const p = await book(1280);
+  const made = p.waitForResponse('**/__author/new');
+  await enterItem(p);
+  await p.keyboard.insertText('old caf');
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Input.imeSetComposition', { text: '´', selectionStart: 1, selectionEnd: 1 });
+  await made;
+  await p.waitForTimeout(1000); // the page is up
+  await cdp.send('Input.insertText', { text: 'é' });
+  await p.keyboard.type('s', { delay: 60 });
+  await holds(p, 'Name', 'old cafés', 'the name');
+
+  // the name is still being saved as the next is asked for
+  let answer = () => {};
+  const typed = new Promise<void>((done) => (answer = done));
+  await p.route('**/__author/new', async (r) => (await typed, await r.continue()));
+  await enterItem(p);
+  await p.keyboard.type('a tin');
+  await p.keyboard.press('Enter');
+  answer();
+  await holds(p, 'Description', '', 'Enter from the name');
+  await p.close();
+});
+
 // Breaks (loka-mgcff.29): the words typed for an item the server refuses, lost; or the cursor nowhere, so a second try is a hunt.
 test('what is typed for an item that is refused is there on the second press', LONG, async () => {
   const p = await book(1280);
