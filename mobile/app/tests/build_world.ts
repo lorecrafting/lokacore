@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 443, the gate's cases share one page, run in order and share its helpers
+// size: allow 445, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -38,6 +38,12 @@ async function shut() {
     .locator('[role=dialog], [role=region]')
     .getByRole('button', { name: /^Back to |^Close$/ });
   for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
+}
+/** Closes a page just made: its compile waited for that. */
+async function leave() {
+  const loaded = p.waitForEvent('load');
+  await shut();
+  await loaded;
 }
 /** The Project panel, `fold` in it open (a kind of thing with its count, or the foot's), `entry` pressed. */
 async function project(entry: string, fold: string | RegExp = '＋ Add something') {
@@ -96,6 +102,7 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
     () => has('rooms/room_1.json'),
     'the room',
   );
+  await leave();
   await onMap('start');
   await wrote(
     async () => {
@@ -371,6 +378,7 @@ test('a cutscene and a reaction are made', CASE, async () => {
     yard('scenes/cutscene_1.json').on.entered,
     JSON.stringify(yard('scenes/cutscene_1.json')),
   );
+  await leave();
   const rule = 'reactions/reaction_1.json';
   await wrote(
     () => project('New rule'),

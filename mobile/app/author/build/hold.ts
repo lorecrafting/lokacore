@@ -11,9 +11,12 @@ const ask = (on: boolean) => {
   const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
   return (asked = asked.then(send).catch(() => {}));
 };
-/** Lets go once the press that left the box is over: the reload would take the page from under it. */
+let sought = 0; // when a search was last gone to or typed in
+const seeking = () => finds(document.activeElement) && Date.now() - sought < 1000; // mutate-skip: a pause in typing
+/** Lets go once the press that left the box is over, and what is typed in a search gone on to: the reload would take the
+ * page from under it. */
 const soon = (release: () => void, ms = 0) =>
-  void setTimeout(() => (pressing() ? soon(release, 50) : release()), ms);
+  void setTimeout(() => (pressing() || seeking() ? soon(release, 50) : release()), ms);
 export const hold = autoHold(
   ask,
   () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
@@ -33,9 +36,16 @@ globalThis.document?.addEventListener?.('input', (e) => saves(e.target) && typin
 /** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
  * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
 export const CARET = { secureTextEntry: null } as object;
-/** On a search box: it saves nothing, so a compile does not wait for it. */
+/** On a search box: it saves nothing, so a compile waits only for a pause in what is typed there. */
 export const FINDS = { dataSet: { finds: '' } } as object;
-const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
+const finds = (t: unknown) => isBox(t) && t.dataset?.finds !== undefined;
+const saves = (t: unknown) => isBox(t) && !finds(t);
+for (const type of ['focus', 'input'])
+  globalThis.document?.addEventListener?.(
+    type,
+    (e) => finds(e.target) && (sought = Date.now()),
+    true,
+  );
 // straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
 globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */

@@ -140,7 +140,10 @@ for (const width of [1280, 390])
 /** The Item row of the page's Add, pressed by Enter. */
 const enterItem = async (p: Page) => {
   await p.getByRole('button', { name: 'Add', exact: true }).first().click();
-  await p.getByRole('button', { name: /^Item (in|here)/ }).last().focus(); // prettier-ignore
+  const row = p.getByRole('button', { name: /^Item (in|here)/ }).last();
+  // it takes no focus while the page rises
+  do await row.focus();
+  while (!(await row.evaluate((e) => e === document.activeElement)));
   await p.keyboard.press('Enter');
 };
 // Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the name
@@ -166,14 +169,36 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
 test('what is typed for an item that is refused is there on the second press', LONG, async () => {
   const p = await book(1280);
   const [was, refused] = [world(), '**/__author/new'];
-  await p.route(refused, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+  let answer = () => {};
+  const typed = new Promise<void>((done) => (answer = done));
+  await p.route(refused, async (r) => {
+    await typed;
+    await r.fulfill({ status: 400, json: { error: 'refused here' } });
+  });
   await enterItem(p);
   await p.keyboard.type('a tin', { delay: 5 });
+  answer();
   await p.getByRole('alert').filter({ visible: true }).waitFor();
   assert.equal(world(), was, 'nothing made');
   await p.unroute(refused);
   await p.keyboard.press('Enter');
   await p.keyboard.type(' whistle', { delay: 60 });
   await holds(p, 'Name', 'a tin whistle', 'the second press');
+  await p.close();
+});
+
+// Breaks (loka-mgcff.29): the compile a new page kept back coming as the author types in Search, its reload emptying that.
+test('what is searched for straight from a new page is kept over its reload', LONG, async () => {
+  const p = await book(1280);
+  await enterItem(p);
+  await holds(p, 'Name', '', 'the new page');
+  const loaded = p.waitForEvent('load');
+  await p.keyboard.press('ControlOrMeta+k');
+  await p.keyboard.type('farm kit', { delay: 60 });
+  await loaded;
+  const box = p.getByRole('textbox', { name: 'Search names, words and commands' });
+  await p.waitForFunction(() => document.activeElement?.ariaLabel?.startsWith('Search names'));
+  await p.keyboard.type('chen');
+  assert.equal(await box.inputValue(), 'farm kitchen');
   await p.close();
 });

@@ -69,6 +69,7 @@ let browser: Browser;
 // when (Date.now(), a file time's clock) the watcher last printed: a compile, its failure on
 // stderr, or a Hold's release publishing one
 let said = 0;
+let parked = false; // its last line was a Hold's: a compile waits for the page that has it
 
 before(async () => {
   cpSync(join(repo, 'cartridges/toolbox_showcase'), cart, { recursive: true });
@@ -77,6 +78,7 @@ before(async () => {
   watcher.stderr!.on('data', () => (said = Date.now()));
   watcher.stdout!.on('data', (b) => {
     said = Date.now();
+    parked = /(^|\n)Held: .*\n$/.test(`${b}`);
     watching ||= `${b}`.includes('Watching ');
   });
   await wait(() => watching, 'the watcher');
@@ -122,6 +124,7 @@ export const file = (rel: string) => JSON.parse(readFileSync(join(cart, rel), 'u
 export async function book(width: number) {
   // A case's last write compiles (or its Hold releases on close) after the case: let that reload
   // land on no page, not on this one mid-case.
+  await wait(() => !parked, "the last case's Hold gone");
   await quiet();
   const p = await browser.newPage({ viewport: { width, height: 800 } });
   await p.goto(`${url}?dev=1`, LONG);
