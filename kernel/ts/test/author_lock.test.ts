@@ -12,6 +12,7 @@ import { editor, type Io } from '../play/mapedit.ts';
 const room = (key: string): MapRoom => ({
   ...{ ref: key, key, file: `rooms/${key}.json`, area: null, title: key, exits: [] },
 });
+const BLANK = { name: { prose: '~' }, description: { prose: '~' } };
 async function opened(t: TestContext, world: string) {
   const src = mkdtempSync(join(tmpdir(), 'loka-lock-'));
   cpSync(join(import.meta.dirname, '../../../cartridges', world), src, { recursive: true });
@@ -20,18 +21,18 @@ async function opened(t: TestContext, world: string) {
   const http = async (path: string, sent?: object): Promise<{ ok: boolean; told: any }> => {
     const at = `http://localhost:${await live.port}${path}`;
     const r = await fetch(at, sent && { method: 'POST', body: JSON.stringify(sent) });
-    return { ok: r.ok, told: r.ok ? await r.json() : await r.text() };
+    return { ok: r.ok, told: r.status === 200 ? await r.json() : await r.text() };
   };
   const io: Io = {
     post: (route, sent) => http(`/${route}`, sent),
     source: async (file) => (await http(`/source?file=${file}`)).told,
     side: async (from, dir) => (await http(`/side?room=${from}&dir=${dir}`)).told,
   };
-  const put = (key: string, exits: object) =>
-    writeFileSync(
-      join(src, `rooms/${key}.json`),
-      JSON.stringify({ name: { prose: '~' }, description: { prose: '~' }, exits }),
-    );
+  const put = (key: string, exits: object) => {
+    const file = join(src, `rooms/${key}.json`);
+    const was = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : BLANK;
+    writeFileSync(file, JSON.stringify({ ...was, exits }));
+  };
   return { src, io, put, ed: editor(io) };
 }
 
@@ -44,6 +45,7 @@ test('a lock where no side is reached keeps its key; in a world that does not ru
   writeFileSync(join(src, 'rooms/hall.json'), '{');
   const pair = [room('attic'), room('loft')];
   await assert.rejects(ed.barrier(pair[0]!, 'west', pair, 'gap', true), /does not run now/);
+  assert.deepEqual(await io.side('attic', 'up'), {}, 'a way the last compile lacks');
   assert.equal(existsSync(join(src, 'barriers/gap.json')), false);
 });
 
@@ -62,6 +64,15 @@ for (const [world, from, way, to, why] of TAKEN)
     );
     assert.equal(existsSync(join(src, 'barriers/gate.json')), false);
   });
+
+test("a way beside a spawn's own is free; its own is taken from either end", async (t) => {
+  // Breaks: a door refused on every way out of a spawn's rooms, or let on its way when pressed from the far room.
+  const { io, put } = await opened(t, 'boss_sampler');
+  put('hall', { north: { to: 'lair' }, east: { to: 'den' } });
+  put('den', { west: { to: 'hall' } });
+  assert.deepEqual(await io.side('hall', 'east'), { room: 'hall' });
+  assert.equal((await io.side('lair', 'south')).used, 'The spawn guards');
+});
 
 test('an exit that goes while its side is asked takes no door, and does not come back', async (t) => {
   // Breaks: the exits read before the compile's wait, so one cut in it comes back with a door and no room it leads to.

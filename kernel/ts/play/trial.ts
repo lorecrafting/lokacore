@@ -88,10 +88,10 @@ export async function tried(snapshot: () => Files, file: string, after: string, 
 export async function side(source: Files, room: string, dir: string, last: () => Obj | undefined) {
   const made = await built(source);
   const runs = 'cartridge' in made;
-  const c = runs ? made.cartridge : last();
-  const near = Object.keys(c?.rooms ?? {}).find((r) => r.endsWith(`/${room}`));
-  const to = c?.rooms[near ?? '']?.exits[dir]?.to;
-  if (!c || !near || !to) return {};
+  const c = (runs ? made.cartridge : last()) ?? { rooms: {} };
+  const near = Object.keys(c.rooms).find((r) => r.endsWith(`/${room}`)) ?? '';
+  const to = c.rooms[near]?.exits[dir]?.to;
+  if (!to) return {};
   const far = refString(to);
   const without = (ref: string, way: string) => {
     const { [way]: _, ...exits } = c.rooms[ref].exits;
