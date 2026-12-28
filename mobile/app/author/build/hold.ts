@@ -2,7 +2,7 @@
 // server's Hold, and to every text box on the page at once, so no box can forget it.
 import { textField } from '../prose_rules.ts';
 import { autoHold } from './build.ts';
-import { paused, pressing } from './press.ts';
+import { pressing } from './press.ts';
 
 let asked: Promise<unknown> = Promise.resolve();
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
@@ -11,14 +11,9 @@ const ask = (on: boolean) => {
   const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
   return (asked = asked.then(send).catch(() => {}));
 };
-/** Lets go once the press that left the box is over and the author pauses: the reload would come between that press and the
- * next, and the next be lost, or take the page from under what is typed in a search. Five seconds at most, a menu or two
- * worked through at once: someone who never pauses still gets the compile. */
-const soon = (release: () => void, by = Date.now() + 5000, ms = 0) =>
-  void setTimeout(
-    () => (pressing() || (!paused() && Date.now() < by) ? soon(release, by, 50) : release()),
-    ms,
-  );
+/** Lets go once the press that left the box is over: the reload would take the page from under it. */
+const soon = (release: () => void, ms = 0) =>
+  void setTimeout(() => (pressing() ? soon(release, 50) : release()), ms);
 export const hold = autoHold(
   ask,
   () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
@@ -34,14 +29,13 @@ export const typing = () => {
   watch ??= setInterval(() => isBox(document.activeElement) || letGo(), 1000); // mutate-skip: timing
 };
 // from its first letter: the cursor alone holds nothing
-globalThis.document?.addEventListener?.('input', (e) => void (saves(e.target) && typing()), true);
+globalThis.document?.addEventListener?.('input', (e) => saves(e.target) && typing(), true);
 /** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
  * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
 export const CARET = { secureTextEntry: null } as object;
-/** On a search box: it saves nothing, so what is typed there holds nothing. */
+/** On a search box: it saves nothing, so a compile does not wait for it. */
 export const FINDS = { dataSet: { finds: '' } } as object;
-const finds = (t: unknown) => isBox(t) && t.dataset?.finds !== undefined;
-const saves = (t: unknown) => isBox(t) && !finds(t);
+const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
 // straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
 globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */

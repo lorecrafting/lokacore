@@ -1,4 +1,4 @@
-// size: allow 565, the page's rows and panel.tsx's place hooks share one controlled game
+// size: allow 595, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { beforeEach, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+import { loads } from './live.ts';
 import * as place from './place.ts';
 import * as cheat from './cheat.ts';
 import * as proseRules from './prose_rules.ts';
@@ -81,7 +82,7 @@ test('a checkpoint failed at step 3 says so in its row and counts one failed', a
 });
 
 /** panel.tsx as the author preview loads it, over a chapter at rate 1 and a game that accepts. */
-function panel() {
+function panel(search = '?dev=1', more = {}) {
   const ts = createRequire(import.meta.url)('typescript');
   const js = ts.transpileModule(readFileSync(new URL('panel.tsx', import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
@@ -97,7 +98,7 @@ function panel() {
     },
     'react-native': { Platform: { OS: 'web' } },
     '../../../protocol/fixtures/toolbox_showcase_hash.json': { sha256: 'h', canonical },
-    './live.ts': { listen: () => () => {}, behind: () => () => {}, overlay: {} },
+    './live.ts': { listen: () => () => {}, behind: () => () => {}, loads, overlay: {} },
     './place.ts': place,
     './cheat.ts': cheat,
     './shown.ts': shown,
@@ -106,12 +107,14 @@ function panel() {
     './build/Build.tsx': {
       ...{ install: () => {}, start: () => () => {} },
       place: (h: unknown) => (hooks = h),
+      ...more,
     },
   };
+  const starts = { n: 0 };
   const context: { loka_dev_skew?: number } & Record<string, unknown> = {
     exports: {},
     process: { env: { EXPO_PUBLIC_LOKA_DEV_CARTRIDGE: '1' } },
-    location: { search: '?dev=1' },
+    location: { search, reload: () => starts.n-- },
     URLSearchParams,
     localStorage: globalThis.localStorage,
     fetch: (...a: Parameters<typeof fetch>) => globalThis.fetch(...a), // each test's own
@@ -136,9 +139,9 @@ function panel() {
   });
   let game = opened();
   const session = { game: () => game };
-  const starts = { n: 0 };
   const startOver = () => void (starts.n++, (game = opened())); // a fresh game, as App.tsx's start over
-  (context.exports as any).useAuthorPanel({ redraw: () => {}, session, startOver }, game);
+  if (search)
+    (context.exports as any).useAuthorPanel({ redraw: () => {}, session, startOver }, game);
   playWith({ game: () => hooks, heard: () => ({}) });
   return { context, hooks, sent, starts, game };
 }
@@ -217,6 +220,35 @@ test('a Book pinned to gate replays it once, only while it has no steps', async 
   stored.delete('loka.editor.start');
   assert.deepEqual(asked, ['/__author/checkpoints/gate']);
   assert.deepEqual(jumps, [[0, ['look']]]); // the fresh Book, not the one with steps
+});
+
+// Break: what is done in the Book while a new build's reload waits left out of the place the reload puts back.
+test('the place keeps a step made while the reload waits', () => {
+  const page = globalThis as { loka_dev_hash?: string };
+  page.loka_dev_hash = 'old'; // the page loaded it; a hot update has brought the chapter `h` since
+  stored.set('loka-place', JSON.stringify({ hash: 'old', steps: [] }));
+  const { hooks } = panel();
+  hooks.cheat({ op: 'set_fact', fact: 'lit', value: true });
+  delete page.loka_dev_hash;
+  stored.clear();
+  assert.equal(hooks.place().steps.length, 1);
+});
+
+// Break: the plain dev preview's reload waiting on Build, which it does not load; the author's not waiting for a pause.
+test('only the author preview waits to reload', () => {
+  const waits: unknown[] = [];
+  const reloads = (search: string) => {
+    const { context, starts } = panel(search, { oncePaused: (go: unknown) => waits.push(go) });
+    (context.exports as any).reload();
+    return [starts.n, waits.length];
+  };
+  assert.deepEqual(
+    [reloads(''), reloads('?dev=1')],
+    [
+      [-1, 0],
+      [0, 1],
+    ],
+  );
 });
 
 // Break: an accepted cheat from the page returns the Book's old stop note, which it then

@@ -26,6 +26,7 @@ import {
   devClock,
   frozenClock,
   played,
+  reload,
   resetPlace,
   skew,
   useAuthorPanel,
@@ -78,7 +79,7 @@ if (
   Platform.OS === 'web' &&
   (g.loka_dev_hash ??= chapter.sha256) !== chapter.sha256
 )
-  location.reload();
+  reload();
 const createSession = (open: () => Db) =>
   (g.loka_session ??= localSession(
     open,

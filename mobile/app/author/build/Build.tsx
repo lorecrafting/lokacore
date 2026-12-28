@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Walk } from '../../book/Text.tsx';
-import type { Message } from '../live.ts';
+import { loads, type Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
 import { paletteWith } from './palette.tsx';
@@ -71,6 +71,7 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './play.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
+export { oncePaused } from './press.ts';
 import type { api as fetched } from './page.ts';
 import {
   before,
@@ -293,11 +294,11 @@ function useWideNow() {
   roomy(wideNow);
   return builder.on && wideNow;
 }
-/** A write or its compile is on its way, or the compile waits only for the author to pause. */
-const coming = () => working() || !!(heard.held && heard.pending && hold.pausing());
+/** A write or its compile is on its way, or the page still plays the game before it: its reload waits for the author to pause. */
+const coming = () => working() || !loads(heard.sha256);
 /** The news line: there while Build is on, else only with something to say. */
 function newsLine(style?: object) {
-  const typed = heard.held && heard.pending && !running() && !hold.pausing();
+  const typed = heard.held && heard.pending && !running();
   const status = typed ? WORDS.held : busy(coming());
   const told = [
     builder.on && playing(top() === 'play', () => flip('play')),

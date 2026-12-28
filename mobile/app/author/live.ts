@@ -15,6 +15,10 @@ export type Message = {
   sha256?: string; // the artifact the preview serves (kernel/ts/play/live.ts)
 };
 
+/** The page plays artifact `sha256`, as far as is known. A hot update brings the next build's into a page still playing the
+ * one it loaded (App.tsx). */
+export const loads = (sha256?: string, mine = sha256) =>
+  ((globalThis as { loka_dev_hash?: string }).loka_dev_hash ?? mine) === sha256 || !sha256;
 const TRIED = 'loka-behind'; // `<sha256> <tries>`, across this tab's reloads
 /** Reloads a page still playing artifact `mine` once the stream names another. Metro reloads it sooner,
  * but its socket never reopens once closed (a phone locked, a build landing while the page loads the last),

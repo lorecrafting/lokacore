@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { localSession } from '../../authority/local-story/session';
 import chapter from '../../../protocol/fixtures/toolbox_showcase_hash.json';
-import { behind, listen, overlay, type Message } from './live.ts';
+import { behind, listen, loads, overlay, type Message } from './live.ts';
 import { advanced, dropRest, recording, replay, steps, type Place, type Step } from './place.ts';
 import { sendCheat, type Cheat } from './cheat.ts';
 import { factRows, roomKey, shown, type Canon } from './shown.ts';
@@ -57,7 +57,7 @@ let placeNote = '';
 let refused: number | undefined; // the step a replay was refused at, which Build can drop
 const savePlace = () => localStorage.setItem(PLACE, JSON.stringify(place));
 const keep = (step: Step) => {
-  if (place.hash !== chapter.sha256) return; // a broken path waits for the edit that mends it
+  if (!loads(place.hash, chapter.sha256)) return; // a broken path waits for the edit that mends it
   place.steps.push(step);
   savePlace();
 };
@@ -228,11 +228,13 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
     if (fresh && fresh !== before) askCheat(fresh, { op: 'go_to_room', room }); // a refused start over stays put
   },
 });
-const follow = behind(
-  chapter.sha256,
-  () => location.reload(),
-  () => sessionStorage,
-);
+/** Loads the page again: in the author preview (`devClock`) once the author pauses, else at once. */
+export const reload = () => {
+  const go = () => location.reload();
+  if (devClock) build!.oncePaused(go);
+  else go();
+};
+const follow = behind(chapter.sha256, reload, () => sessionStorage);
 /** Runs Build's place hooks, clicked lines and live overlay for `game` while mounted; App calls it only in the author preview. */
 export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
   const latest = useRef(tools); // App's closures change per render; the hooks live per game

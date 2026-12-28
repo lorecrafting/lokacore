@@ -333,6 +333,20 @@ test('a written gesture dims the Book under Building… until the compile answer
   assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
 });
 
+// Breaks: the strip calm, as if all were up to date, while the reload that brings the compile waits for the author to pause.
+test('Building… stays until the page plays the game the stream names', () => {
+  const building = () => strip().some((e) => e.props?.children === 'Building…');
+  const page = globalThis as { loka_dev_hash?: string };
+  const hear = (sha256: string) =>
+    build.hear({ text: {}, said: [], unconfirmed: [], sha256 } as never);
+  page.loka_dev_hash = 'a';
+  hear('b');
+  assert.ok(building(), 'the compile is in, the page is not');
+  hear('a');
+  assert.ok(!building());
+  delete page.loka_dev_hash;
+});
+
 // Breaks: the strip's Undo of a field write leaving the Book bright, as no Build write may (#864 S2)
 test("the strip's Undo of a field write dims the Book under Building… too", async () => {
   const end = Date.now() + 60_000;

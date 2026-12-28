@@ -53,14 +53,6 @@ test('the next field keeps the Hold; a field re-takes it when another page lets 
   hold.focus();
   hold.heard(false); // let go there
   assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
-
-  // Breaks: a write that ends letting go at once, the reload taking the search the author went on to.
-  hold.commit();
-  hold.write(true);
-  hold.write(false);
-  assert.deepEqual(posts, [true, false, true], 'a write lets go as late as a field');
-  queued.splice(0).forEach((f) => f());
-  assert.deepEqual(posts, [true, false, true, false]);
 });
 
 // Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;
@@ -163,10 +155,10 @@ test('leaving the page releases a Hold the field took, by beacon', async () => {
 });
 
 // Breaks: the Hold let go as the cursor goes from one box to the next, so a waiting compile goes out before the first
-// letter there; the page reloading between a press going down and coming up, or between two presses close together, so one does nothing; a box
-// taken off the page with no blur (Safari sends none) holding every later compile; every compile waiting for one who
-// never pauses.
-test('a box lets go once its author pauses, or five seconds after it was left', async () => {
+// letter there; the page reloading between a press going down and coming up, so the press that left a box does nothing; a box
+// taken off the page with no blur (Safari sends none) holding every later compile; a saved name's compile waiting for as
+// long as the search opened from it is, or every compile once a search was typed in.
+test('a box lets go once the press that left it is over, or once it is off the page', async () => {
   const heard: Record<string, (e: object) => void> = {};
   const posts: boolean[] = [];
   const box = { tagName: 'TEXTAREA' };
@@ -179,7 +171,7 @@ test('a box lets go once its author pauses, or five seconds after it was left', 
     addEventListener: listen,
     fetch: async (_: string, init: { body: string }) => posts.push(JSON.parse(init.body).on),
   });
-  mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const pass = async (ms: number) => {
     mock.timers.tick(ms);
     for (let i = 0; i < 9; i++) await Promise.resolve();
@@ -191,16 +183,11 @@ test('a box lets go once its author pauses, or five seconds after it was left', 
   assert.deepEqual(posts, [true], 'let go between two boxes');
   heard.mousedown({ button: 0 });
   heard.blur({ relatedTarget: null });
-  await pass(1500);
+  await pass(500);
   assert.deepEqual(posts, [true], 'let go under the press');
   heard.mouseup({ type: 'mouseup' });
-  heard.mousedown({ button: 0 });
-  heard.mouseup({ type: 'mouseup' });
-  await pass(900);
-  heard.keydown({ key: 'PageDown' }); // scrolling is no work
-  assert.deepEqual(posts, [true], 'let go between two presses');
-  await pass(150);
-  assert.deepEqual(posts, [true, false], 'kept after the pause');
+  await pass(50);
+  assert.deepEqual(posts, [true, false], 'kept after the press');
 
   heard.input({ target: box });
   await pass(3000);
@@ -212,11 +199,10 @@ test('a box lets go once its author pauses, or five seconds after it was left', 
   heard.input({ target: box });
   const search = { tagName: 'INPUT', dataset: { finds: '' } };
   heard.blur({ relatedTarget: search });
-  for (let i = 0; i < 9; i++, await pass(500)) heard.keydown({ key: 'a' });
+  await pass(50);
+  assert.deepEqual(posts.slice(4), [true, false], 'a search box kept the Hold');
   heard.input({ target: search });
-  assert.deepEqual(posts.slice(4), [true], 'let go while a search is typed');
-  heard.keydown({ key: 'a' });
-  await pass(550);
-  assert.deepEqual(posts.slice(5), [false], 'held for ever by one who never pauses');
+  await pass(50);
+  assert.deepEqual(posts.slice(6), [], 'a search box typed in took the Hold');
   mock.timers.reset();
 });
