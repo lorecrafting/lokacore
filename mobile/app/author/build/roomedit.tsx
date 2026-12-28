@@ -78,7 +78,7 @@ export const io: Io = {
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
-    if (ok && route === 'undo') anew();
+    if (ok && route === 'undo') anew()();
     if (ok) wrote(route, sent, told, io.source);
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };

@@ -8,6 +8,7 @@ const { story } = await import('./build/room.tsx');
 await import('./build/things.ts');
 const { BUSY, drafts, id, keep, set } = await import('./build/formwrite.ts');
 const { anew, latest, moved } = await import('./build/latest.ts');
+const { load } = await import('./build/generic.tsx');
 const { ed, io, refused, run } = await import('./build/roomedit.tsx');
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -79,7 +80,7 @@ test('a refusal stays said when the field behind it is written', async () => {
 // Breaks (review of #976): a field that waited behind one that took a thing out of a list written over the new list, where its
 // place is another's; or a value changed and changed back sending the hashes round for ever.
 test('the hash a waiting field writes over', () => {
-  anew();
+  anew()();
   moved({ file: 'a', was: '1', ops: [{ path: [], delete: true }] }, { sha256: '2' });
   assert.equal(latest('a', '1'), '1', 'refused, as the file has moved');
   moved({ file: 'b', was: '1', ops: [{ path: [] }] }, { sha256: '2' });
@@ -87,9 +88,9 @@ test('the hash a waiting field writes over', () => {
   moved({ file: 'b', was: '2', ops: [{ path: [] }] }, { sha256: '1' });
   assert.deepEqual([latest('b', '1'), latest('b', '2')], ['1', '1']);
   moved({ file: 'a', was: '1', ops: [{ path: [] }] }, { sha256: '2' });
-  anew('b');
+  anew('b')();
   assert.deepEqual([latest('a', '1'), latest('b', '2')], ['2', '2'], 'only the file read again');
-  anew();
+  anew()();
 });
 
 // Breaks: a button pressed before the compile draws the page again refused for the typed words this page itself saved, so
@@ -99,6 +100,15 @@ test('a button pressed after a field is written over what the field left', async
   assert.equal(await set(page, ['name'], 'Lantern', BUSY), true);
   assert.equal(await set(page, ['fuel'], 3), true);
   assert.deepEqual([doc.name, doc.fuel, refused()], ['Lantern', 3, '']);
+});
+
+// Breaks: the file read again after that save, and what the page still draws taken for the newest till the bytes are in: the
+// next field left meanwhile was refused.
+test('a field left while the file is read again is over what the page wrote', async () => {
+  const page = at();
+  assert.equal(await set(page, ['name'], 'Candle', BUSY), true);
+  load('items/lamp.json');
+  assert.equal(await set(page, ['description'], 'Of tin.', BUSY), true);
 });
 
 // Breaks: the page back at what an Undo left, its next write sent over the write taken back, and refused for ever while the

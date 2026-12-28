@@ -5,9 +5,11 @@ import type { Step } from '../../../../kernel/ts/play/generic.ts';
 type Op = { path: Step[]; value?: unknown; delete?: true };
 type Sent = { file?: string; was?: string; ops?: Op[] };
 const newer = new Map<string, { since: string; ops: Op[] }>(); // a file at a hash, and what was then written over that
-/** `file` is read again, or an undo puts bytes back: what a page now draws is what it writes over. */
+/** `file` is being read again, or an undo puts bytes back: once that is drawn (the answer, called), it is what a page writes
+ * over. Till then the page still draws the old, and what is written meanwhile may be newer than the bytes read. */
 export const anew = (file = '') => {
-  for (const at of newer.keys()) if (at.startsWith(file && `${file} `)) newer.delete(at);
+  const had = [...newer].filter(([at]) => at.startsWith(file && `${file} `));
+  return () => had.forEach(([at, next]) => newer.get(at) === next && newer.delete(at));
 };
 /** A typed field's `/change` was written: `told` has the file's new hash. One that takes a thing out may move what the next is in. */
 export function moved(sent: object, told: unknown) {
