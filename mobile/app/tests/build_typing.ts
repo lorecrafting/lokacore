@@ -1,4 +1,4 @@
-// size: allow 427, one table of new pages, and one world booted for all that is typed into it
+// size: allow 434, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -291,7 +291,8 @@ const enterItem = async (p: Page) => {
   await p.keyboard.press('Enter');
 };
 // Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the first name
-// to the description, or going there from one only changed; a pasted or a composed letter lost.
+// to the description, or going there from one only changed; a pasted or a composed letter lost; or a box come back to with its
+// cursor moved to the end.
 test('a second Enter, a paste, é and Enter from the name, as a page opens', LONG, async () => {
   const p = await book(1280);
   await enterItem(p);
@@ -313,6 +314,12 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
   await p.keyboard.press('Enter');
   await until(() => world().includes('old cafés'), 'the changed name');
   assert.equal(await p.evaluate(() => !document.activeElement?.matches('input, textarea')), true, 'left'); // prettier-ignore
+  await name.focus();
+  await p.keyboard.press('Home');
+  await name.blur();
+  await name.focus();
+  await p.keyboard.type('my ');
+  assert.equal(await name.inputValue(), 'my old cafés', 'the cursor where it was');
   await p.close();
 });
 

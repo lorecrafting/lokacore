@@ -1,7 +1,7 @@
 // A reload that comes while a box is typed in (one asked for, or a compile sent out as its first letter was typed) puts the
 // author back in it: its words are kept as drafts (formwrite.ts, linedraft.ts); its caret, and which line of the Book was
 // open, here. A box with words already in it, unsaved, has the Hold from its focus (hold.ts).
-import { drafts, hiding, lines } from './formwrite.ts';
+import { drafts, hiding, lines, placed } from './formwrite.ts';
 import { go, onPage } from './field.tsx';
 import { isBox, typing } from './hold.ts';
 import { keepRefusal, takeRefusal } from './refused.tsx';
@@ -31,7 +31,7 @@ export function back() {
 const taken = (t: Box) => {
   const box = boxOf(t);
   if (was?.box !== box) was = null;
-  else if (was.at[0] !== null) t.setSelectionRange(...was.at);
+  else if (was.at[0] !== null) (placed.add(t), t.setSelectionRange(...was.at));
   if (lines.has(box) || [...drafts.keys()].some((k) => box.startsWith(k))) typing();
 };
 const listen = (type: string, run: (t: Box) => void) =>

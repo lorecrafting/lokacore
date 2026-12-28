@@ -1,4 +1,4 @@
-// size: allow 366, a form's writes and what is typed, open and held on it share one state
+// size: allow 370, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -156,6 +156,14 @@ export const wrote = (key: string) => {
   if (!holding.some((h) => !h.lost && isIn(h))) (saved.set(key, Date.now() + 2000), fade(key));
   known.redraw();
 };
+export const placed = new WeakSet<object>(); // the boxes a reload's caret was put back in (back.ts)
+/** A box starts with its caret after its words, where a browser puts it before them: as it is drawn, since one come back to
+ * keeps its own. */
+const atEnd = (n: unknown) => {
+  const box = n as Partial<HTMLTextAreaElement> | null;
+  const end = box && !placed.has(box) && box.value?.length;
+  if (end) box.setSelectionRange?.(end, end);
+};
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. `marks`: `one`, its words
  * are one line; `first`, it has none yet (onward.tsx). */
 export const focusing = (
@@ -166,12 +174,8 @@ export const focusing = (
   ...CARET,
   autoFocus: focused === key && !ahead(), // that one goes over once nothing is written (ahead.ts)
   dataSet: { box: key, ...marks }, // onward.tsx finds it by it
-  onFocus: (e?: { target: unknown }) => {
-    focused = key;
-    const box = e?.target as Partial<HTMLTextAreaElement> | undefined;
-    const end = !box?.selectionEnd && box?.value?.length; // a browser starts before the words
-    if (end) box.setSelectionRange?.(end, end);
-  },
+  ref: atEnd,
+  onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
 /** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's or field `at`, a rule's words, shown by its step `at`. */
