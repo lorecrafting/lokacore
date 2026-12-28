@@ -127,3 +127,60 @@ test('what the reports find to mend is a sentence each, its names the way to the
     'text.json:["An old line that nobody in the world says now."]',
   ]);
 });
+
+// Breaks (loka-mgcff.30, walk A3): a refused door called by its key, or its name starting the code editor (POST /open) where
+// Build has a page for it; a file Build has no page for opened there by a press that does not say so, or refused in silence.
+test('a refused thing is named as Build names it and opens its page; a file with no page says where it opens', async () => {
+  const { nodes } = await import('../book/__tests__/combat-book.test.ts');
+  const { checked } = await import('./build/checks.tsx');
+  const { known } = await import('./build/known.ts');
+  const files = { 'w@1:room/lane': 'rooms/lane.json', 'w@1:room/shed': 'rooms/shed.json', 'w@1:barrier/barrier_1': 'barriers/barrier_1.json' }; // prettier-ignore
+  known.files = files;
+  known.nodes = Object.keys(files).map((ref) => ({ kind: ref.split(/[:/]/)[1], ref })) as never;
+  known.rooms = [
+    { key: 'lane', ref: 'w@1:room/lane', title: 'Ash Lane', exits: [{ direction: 'north', to: 'shed', barrier: 'barrier_1' }] }, // prettier-ignore
+    { key: 'shed', ref: 'w@1:room/shed', title: 'The Shed', exits: [{ direction: 'south', to: 'lane', barrier: 'barrier_1' }] }, // prettier-ignore
+  ] as never;
+  known.story = {
+    map: [],
+    names: { 'w@1:room/lane': 'Ash Lane', 'w@1:room/shed': 'The Shed' },
+    homes: Object.fromEntries(Object.entries(files).map(([ref, from]) => [ref, { from }])),
+  } as never;
+  const opens: string[] = [];
+  known.open = (id) => void opens.push(id);
+  const sent: unknown[] = [];
+  const fetched = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init: { body: string }) => {
+    sent.push([String(url).split('/').at(-1), JSON.parse(init.body)]);
+    return { status: 500, json: async () => 'no editor', headers: new Map() };
+  }) as never;
+  const words = (c: any): string =>
+    Array.isArray(c) ? c.map(words).join('') : c?.props ? words(c.props.children) : (c || '') + '';
+  const draw = (diagnostics: object[]) => {
+    const heard = { text: {}, said: [], diagnostics };
+    const all: any[] = nodes(checked(heard as never, async () => [200, []], () => {}, () => {})); // prettier-ignore
+    return {
+      line: words(all.find((n) => n.key === 'said')),
+      press: (named: string) =>
+        all.find((n) => n.props?.onPress && words(n) === named)!.props.onPress(),
+      all: () => words(nodes(checked(heard as never, async () => [200, []], () => {}, () => {})).filter((n: any) => n.key === 'refusal')), // prettier-ignore
+    };
+  };
+  try {
+    const why = 'The key to this barrier is out of reach.';
+    const door = draw([{ rel: 'barriers/barrier_1.json', path: 'barriers/barrier_1', words: why }]);
+    assert.match(door.line, /^the door from Ash Lane to The Shed: /i);
+    door.press(door.line.split(': ')[0]!);
+    assert.deepEqual(opens, ['def:barriers/barrier_1.json']);
+    assert.deepEqual(sent, [], 'no editor');
+    const torn = draw([{ rel: 'rooms/lane.json', path: '', code: 'INVALID_JSON', words: 'Torn.' }]);
+    assert.equal(torn.line, 'Ash Lane: Torn.');
+    torn.press('Open the file in the code editor');
+    await new Promise((done) => setTimeout(done));
+    assert.deepEqual(sent, [['open', { file: 'rooms/lane.json' }]]);
+    assert.equal(opens.length, 1, 'no page');
+    assert.equal(torn.all(), 'Not opened: no editor');
+  } finally {
+    globalThis.fetch = fetched;
+  }
+});

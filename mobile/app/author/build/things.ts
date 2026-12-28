@@ -10,6 +10,7 @@ import { given, learnedBy, said } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { pool, stat } from './itemsaid.ts';
 import { known } from './known.ts';
+import { doorSaid } from './leads.ts';
 import type { Value } from './quiet.tsx';
 import { fileName, nameOf, PLACED, placeOf, refOf, sheetFor, stem } from './refs.ts';
 import { whenPlays } from './trigger.tsx';
@@ -105,7 +106,7 @@ function places() {
   return at;
 }
 /** What `ref` is called: a rule and a cutscene its *when*, spawns and a restock what they bring, a fact what it means, a
- * conversation who it is with, any other its name. */
+ * conversation who it is with, a door with no name where it is, any other its name. */
 const called = (ref: string, node: string) =>
   (node === 'reaction' && rules.get(ref)) ||
   (['population', 'replenish'].includes(node) && brings(ref)) ||
@@ -114,6 +115,7 @@ const called = (ref: string, node: string) =>
   (node === 'attribute' && stat(named(ref))) ||
   (node === 'fact' && meant(ref)) ||
   (node === 'dialogue' && talk(ref, placed)) ||
+  (node === 'barrier' && doorSaid(ref)) ||
   named(ref);
 const copies = new Map<string, string>(); // a rule in every room of an area, by each room's
 let rules = new Map<string, string>();
@@ -122,22 +124,18 @@ let placed = new Map<string, string>();
 /** The areas and the behaviours, which are no node of the graph. */
 function noNode(): Thing[] {
   const areas = [...new Set(known.rooms.flatMap((r) => r.area ?? []))].map((key) => ({
-    ...{
-      ref: `area:${key}`,
-      key,
-      kind: NODE.get('area')!,
-      page: `area:${key}`,
-      name: areaName(key),
-    },
+    ref: `area:${key}`,
+    key,
+    kind: NODE.get('area')!,
+    page: `area:${key}`,
+    name: areaName(key),
   }));
   const behaviours = (known.story?.behaviours ?? []).map((file) => ({
-    ...{
-      ref: file,
-      key: stem(file),
-      kind: NODE.get('behaviour')!,
-      page: `def:${file}`,
-      name: stem(file).replaceAll('_', ' '),
-    },
+    ref: file,
+    key: stem(file),
+    kind: NODE.get('behaviour')!,
+    page: `def:${file}`,
+    name: stem(file).replaceAll('_', ' '),
   }));
   return [...areas, ...behaviours];
 }

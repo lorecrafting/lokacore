@@ -1026,8 +1026,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   These come with `/story`, after the compile; the badge counts each thing they name under `to look at` once they have, but not while a refusal stands; the tables stay on the [command line](cartridge.md). `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
   compile), each a press. What the badge counts and the list does not hold has a row of its own, so the two never disagree.
   A row whose line this page draws as a field closes every open sheet (on a phone one left open would cover the line; beside the page the pane covers
-  nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal that names
-  no field opens its file in the owner's editor.
+  nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal of a thing
+  as a whole opens its page. A door or lid with no name of its own is called by where it is, here and in every list (`the door from Ash Lane to The Shed`, `the lid of a chest`).
+  Only a file Build has no page for (one it cannot read, one of no kind, the map's layout) is a plain name, with `Open the file in the code editor` under it (loka-mgcff.30).
   A quest's name, and its journal's words as it begins and once its goal is met, open so on the quest's own page; its other
   lines, which that page may have no box for, on its fields.
   A line opened so, or by `Write both, one after another` (`Write all N, …` past two) at the foot, has a bar at the pane's foot, over a

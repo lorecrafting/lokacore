@@ -19,12 +19,13 @@ import {
 import { go, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, discardField, id, unaim, type At, type Step } from './formwrite.ts';
 import { fileOf, heading } from './homes.tsx';
-import { onward, type Todo } from './onward.tsx';
+import { onward, sheetOf, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { linkWord } from './linkword.tsx';
-import { asName, plain } from './things.ts';
+import { openSource } from './source.ts';
+import { asName, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
 import { PROSE } from './sentence.tsx';
@@ -43,6 +44,7 @@ const WORDS = {
   discard: 'Discard',
   putBack: 'Restore',
   world: 'The world',
+  editor: 'Open the file in the code editor',
   mend: {
     rooms: ['The player cannot reach ', '.'],
     dear: ['The player can never hold enough to pay for ', '.'],
@@ -123,17 +125,25 @@ const pressed =
     if (run((note) => ((refusal = { at, note }), redraw()))) close();
     redraw();
   };
-/** A refusal: its thing by name, the way to its field (form.tsx outlines it); one of no file opens nothing. */
+/** A refusal: its thing by name, the way to its field (form.tsx outlines it), or to its page where the thing as a whole is
+ * refused; a file Build has no page for opens in the owner's editor, and says so; one of no file opens nothing. */
 function refusalRow(r: Refused, c: Check, i: number, to: Act) {
   const key = `refused ${i}`;
   if (!r.name) return row(key, [`${WORDS.world}: ${r.said}`]);
-  const press = () => {
-    if (!c.at) return void to.api('/open', { file: c.file });
-    to.close();
-    aimAt(c.file!, c.at);
-    known.open(`def:${c.file}`);
-  };
   const why = (note: string) => (refusal = { at: key, note });
+  if (r.unshown) {
+    const edit = (say: (note: string) => void) =>
+      void openSource({ file: c.file! }).then((note) => note && say(note));
+    const said = `${to.name(r.ref!, r.name)}: ${r.said}`;
+    return row(key, [said], act(WORDS.editor, pressed(key, to, edit), undefined, 'editor'));
+  }
+  const press = () => {
+    to.close();
+    const whole = c.at ? undefined : thingIn(sheetOf(c.file!).slice('def:'.length));
+    if (whole) return visit(whole.page, whole.ref);
+    if (c.at) aimAt(c.file!, c.at);
+    known.open(sheetOf(c.file!));
+  };
   return row(
     key,
     [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`],
