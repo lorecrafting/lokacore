@@ -85,6 +85,73 @@ const NEW: [thing: string, press: (p: Page) => Promise<unknown>, box: string][] 
   ],
 ];
 
+// The walk's cases come first: it goes to every unwritten line of the world, and the others leave some.
+const [COT, OIL] = ['areas/homestead/items/cot_2.json', 'areas/magic/liquids/oil.json'];
+/** Checks' walk, on its first line. */
+const walks = async (p: Page) => {
+  await p.getByRole('button', { name: /^Checks( \d+)?$/ }).first().click(); // prettier-ignore
+  await p.getByRole('button', { name: /^Write (all|both)\b/ }).click();
+  await holds(p, 'Name', '', 'the first line');
+};
+// Breaks (loka-mgcff.29, B and C): Enter or Tab in a line of Checks' walk that stays on "1 of 3", or goes to a button of
+// the page, a space pressing it; and the next line's words lost.
+for (const width of [1280, 390])
+  test(`Checks' walk goes on by Enter and by Tab, at ${width}`, LONG, async () => {
+    const back = unwrite([
+      [COT, ['name'], ['description']],
+      [OIL, ['name']],
+    ]);
+    const p = await book(width);
+    try {
+      await walks(p);
+      // a slow save: Tab finds the name still being written
+      await slowed(p, '**/__author/change', 1500);
+      const type = (words: string) => p.keyboard.type(words, { delay: 60 });
+      await type('a tin whistle');
+      await p.keyboard.press('Enter');
+      await type('Cold, and dented.');
+      await p.keyboard.press('Tab');
+      await type('lamp oil');
+      await p.keyboard.press('Enter');
+      await type(' Slow to burn.'); // there is no fourth: it goes nowhere
+      await until(() => file(OIL).name.prose === 'lamp oil', 'the last line saved');
+      assert.deepEqual([file(COT).name, file(COT).description], [{ prose: 'a tin whistle' }, { prose: 'Cold, and dented.' }]); // prettier-ignore
+      await quiet();
+      assert.ok(!world().includes('Slow to burn') && file(OIL).name.prose === 'lamp oil', 'after the last line'); // prettier-ignore
+      const boxes = p.locator('textarea').evaluateAll((all) => all.map((b) => (b as HTMLTextAreaElement).value)); // prettier-ignore
+      assert.ok(!(await boxes).join().includes('Slow'), 'kept in no box');
+    } finally {
+      await p.close();
+      await quiet();
+      back();
+    }
+  });
+
+// Breaks (loka-mgcff.29; review of #991, N2): a line of the walk that is refused joined by the words meant for the next, or those
+// lost.
+test('a refused line of the walk keeps to its own words', LONG, async () => {
+  const back = unwrite([[COT, ['name'], ['description']]]);
+  const p = await book(1280);
+  const named = () => file(COT).name.prose;
+  try {
+    const change = '**/__author/change';
+    await p.route(change, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+    await walks(p);
+    await p.keyboard.type('a tin');
+    await p.keyboard.press('Enter');
+    await p.keyboard.type('Cold and dented.', { delay: 60 });
+    await holds(p, 'Name', 'a tin', 'the refused name');
+    await p.unroute(change);
+    await p.keyboard.press('Enter');
+    await holds(p, 'Description', 'Cold and dented.', 'the next line');
+    assert.equal(named(), 'a tin');
+  } finally {
+    await p.close();
+    await quiet();
+    back();
+  }
+});
+
 // Breaks (loka-mgcff.29, D and E): the letters typed as a new page opens dropped or cut short, the cursor on its heading,
 // a reload under them; or Undo leaving a part of what was made.
 for (const width of [1280, 390])
@@ -209,78 +276,6 @@ for (const width of [1280, 390])
     await p.close();
   });
 
-const [COT, OIL] = ['areas/homestead/items/cot_2.json', 'areas/magic/liquids/oil.json'];
-// Breaks (loka-mgcff.29, B and C): Enter or Tab in a line of Checks' walk that stays on "1 of 3", or goes to a button of
-// the page, a space pressing it; and the next line's words lost.
-for (const width of [1280, 390])
-  test(`Checks' walk goes on by Enter and by Tab, at ${width}`, LONG, async () => {
-    const back = unwrite([
-      [COT, ['name'], ['description']],
-      [OIL, ['name']],
-    ]);
-    const p = await book(width);
-    try {
-      const checks = p.getByRole('button', { name: /^Checks( \d+)?$/ });
-      await checks.first().click();
-      await p.getByRole('button', { name: /^Write all / }).click();
-      await holds(p, 'Name', '', 'the first line');
-      // a slow save: Tab finds the name still being written
-      await p.route(
-        '**/__author/change',
-        async (r) => (await p.waitForTimeout(1500), r.continue()),
-      );
-      const type = (words: string) => p.keyboard.type(words, { delay: 60 });
-      await type('a tin whistle');
-      await p.keyboard.press('Enter');
-      await type('Cold, and dented.');
-      await p.keyboard.press('Tab');
-      await type('lamp oil');
-      await p.keyboard.press('Enter');
-      await type(' Slow to burn.'); // there is no fourth: it goes nowhere
-      await until(() => file(OIL).name.prose === 'lamp oil', 'the last line saved');
-      const { name, description } = file(COT);
-      assert.deepEqual([name, description], [{ prose: 'a tin whistle' }, { prose: 'Cold, and dented.' }]); // prettier-ignore
-      await quiet();
-      assert.ok(!world().includes('Slow to burn') && file(OIL).name.prose === 'lamp oil', 'after the last line'); // prettier-ignore
-      const boxes = p.locator('textarea').evaluateAll((all) => all.map((b) => (b as HTMLTextAreaElement).value)); // prettier-ignore
-      assert.ok(!(await boxes).join().includes('Slow'), 'kept in no box');
-    } finally {
-      await p.close();
-      await quiet();
-      back();
-    }
-  });
-
-// Breaks (loka-mgcff.29; review of #991, N2): a line of the walk that is refused joined by the words meant for the next, or those
-// lost.
-test('a refused line of the walk keeps to its own words', LONG, async () => {
-  const back = unwrite([[COT, ['name'], ['description']]]);
-  const p = await book(1280);
-  const named = () => file(COT).name.prose;
-  try {
-    const change = '**/__author/change';
-    await p.route(change, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
-    await p
-      .getByRole('button', { name: /^Checks( \d+)?$/ })
-      .first()
-      .click();
-    await p.getByRole('button', { name: /^Write both/ }).click();
-    await holds(p, 'Name', '', 'the first line');
-    await p.keyboard.type('a tin');
-    await p.keyboard.press('Enter');
-    await p.keyboard.type('Cold and dented.', { delay: 60 });
-    await holds(p, 'Name', 'a tin', 'the refused name');
-    await p.unroute(change);
-    await p.keyboard.press('Enter');
-    await holds(p, 'Description', 'Cold and dented.', 'the next line');
-    assert.equal(named(), 'a tin');
-  } finally {
-    await p.close();
-    await quiet();
-    back();
-  }
-});
-
 /** The Item row of the page's Add, pressed by Enter. */
 const enterItem = async (p: Page) => {
   await p.getByRole('button', { name: 'Add', exact: true }).first().click();
@@ -324,7 +319,7 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
 });
 
 // Breaks (loka-mgcff.29): the box off sight handed over with an é half typed, which is lost; an item
-// asked for while the last one's name and description save not made; or Enter as the last press before the page comes leaving the cursor
+// asked for while the last one's name saves not made, or what was typed for that one's description lost; or Enter as the last press before the page comes leaving the cursor
 // nowhere.
 test('an é half typed as a page opens, and an Enter just before', LONG, async () => {
   const p = await book(1280);
@@ -345,12 +340,17 @@ test('an é half typed as a page opens, and an Enter just before', LONG, async (
   await p.route('**/__author/change', async (r) => (await typed, await r.continue()));
   await p.keyboard.press('Tab');
   await p.keyboard.type('Dented.');
-  await holds(p, 'Description', 'Dented.', 'Tab from the name');
   await enterItem(p);
   await p.keyboard.type('a tin');
   await p.keyboard.press('Enter');
   answer();
   await holds(p, 'Description', '', 'Enter from the name');
+  await until(() => wrote('a tin'), 'the second name');
+  await quiet();
+  await search(p, 'old cafés', /item/i);
+  await p.waitForFunction(() =>
+    [...document.querySelectorAll('textarea')].some((b) => b.value === 'Dented.'),
+  ); // left while the name saved
   await p.close();
 });
 
