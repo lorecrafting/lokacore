@@ -1,4 +1,4 @@
-// size: allow 595, the page's rows and panel.tsx's place hooks share one controlled game
+// size: allow 600, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { beforeEach, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
-import { loads } from './live.ts';
+import { plays } from './live.ts';
 import * as place from './place.ts';
 import * as cheat from './cheat.ts';
 import * as proseRules from './prose_rules.ts';
@@ -98,7 +98,7 @@ function panel(search = '?dev=1', more = {}) {
     },
     'react-native': { Platform: { OS: 'web' } },
     '../../../protocol/fixtures/toolbox_showcase_hash.json': { sha256: 'h', canonical },
-    './live.ts': { listen: () => () => {}, behind: () => () => {}, loads, overlay: {} },
+    './live.ts': { listen: () => () => {}, behind: () => () => {}, plays, overlay: {} },
     './place.ts': place,
     './cheat.ts': cheat,
     './shown.ts': shown,
@@ -222,16 +222,21 @@ test('a Book pinned to gate replays it once, only while it has no steps', async 
   assert.deepEqual(jumps, [[0, ['look']]]); // the fresh Book, not the one with steps
 });
 
-// Break: what is done in the Book while a new build's reload waits left out of the place the reload puts back.
+// Break: what is done in the Book while a new build's reload waits, or after a start over there, left out of the
+// place the reload puts back.
 test('the place keeps a step made while the reload waits', () => {
   const page = globalThis as { loka_dev_hash?: string };
   page.loka_dev_hash = 'old'; // the page loaded it; a hot update has brought the chapter `h` since
   stored.set('loka-place', JSON.stringify({ hash: 'old', steps: [] }));
-  const { hooks } = panel();
-  hooks.cheat({ op: 'set_fact', fact: 'lit', value: true });
+  const { hooks, context } = panel();
+  const light = () => hooks.cheat({ op: 'set_fact', fact: 'lit', value: true });
+  light();
+  assert.equal(hooks.place().steps.length, 1);
+  (context.exports as any).resetPlace();
+  light();
   delete page.loka_dev_hash;
   stored.clear();
-  assert.equal(hooks.place().steps.length, 1);
+  assert.equal(hooks.place().steps.length, 1, 'after a start over');
 });
 
 // Break: the plain dev preview's reload waiting on Build, which it does not load; the author's not waiting for a pause.
