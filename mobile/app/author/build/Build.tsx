@@ -84,7 +84,7 @@ import { plays, world } from './formwrite.ts';
 import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
-import { NEWS, refusal } from './refused.tsx';
+import { lastRefusal, NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
@@ -303,7 +303,7 @@ function newsLine(style?: object) {
     (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
     notBack && warn(RECENT.notUndone(notBack.file)),
     builder.on && refusal(NEWS),
-    strip.note && warn(strip.note),
+    strip.note && !lastRefusal().why.includes(strip.note) && warn(strip.note), // said once
   ];
   return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }

@@ -61,7 +61,7 @@ export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
   make: (one: string) => `New ${one}`,
   first: (one: string, field: string) => `Type the name first, in ${field}, then press New ${one}.`,
-  sold: 'Only what this person starts with can be sold. To add an item, open its page and set Where it starts, under Everything else, to this person, or make a new one here.',
+  sold: 'Only what this person starts with can be sold. To add an item, open its page, press Everything else, then All settings, and set Where it starts to this person. Or make a new one here.',
   fence: 'Only what a person starts with can be sold here as stolen.',
   unheld: (item: string) => `This person does not start with “${item}”, so it cannot be sold here.`,
   unowned: (item: string) => `Nobody starts with “${item}”, so it cannot be sold here as stolen.`,

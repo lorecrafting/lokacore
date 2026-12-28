@@ -33,7 +33,7 @@ const posts: { ops: { path: unknown[]; value?: unknown }[] }[] = [];
 /** The builder api: each file's source, its kind's `/schema/<dir>`, and each /change kept. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(sent), [200, { id: posts.length }]);
-  if (path === '/story') return [200, { map: [], graph: { nodes: wares, edges }, files: held }];
+  if (path === '/story') return [200, { map: [], graph: { nodes: wares, edges }, files: { ...held, 't@1:item/pike': 'items/pike.json' } }]; // prettier-ignore
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
@@ -144,6 +144,17 @@ test('an offer is headed by its item, with no Copy; its list adds by Add offer',
   assert.equal(at('copy 0'), undefined);
 });
 
+// Breaks: a `Copy` on an item of a list priced by how many are left: the shop sells it twice, and the world stops.
+test('an item sold by how many are left has no Copy', async () => {
+  const [o, path] = ['["shop","offers",0', '["shop","offers",0,"stock"'];
+  const stock = { items: ['basket', 'pike'], buy: [1, 2], sell: [1, 2] };
+  const doc = { shop: { currency: 'coin', offers: [{ stock }] } };
+  const keys = ['fold @:["shop"]', 'fold @:["shop","offers"]', `fold @:${o}]`, `fold @:${path}]`, `fold @:${path},"items"]`]; // prettier-ignore
+  const { at } = await pressed(doc, keys);
+  assert.ok(at(`remove @:${path},"items",0]`), 'the list is open');
+  assert.equal(at('copy 0'), undefined);
+});
+
 // Breaks: `Price by how many are left` written with an empty list, not led by the offer's own item and price.
 test('a list by how many are left starts with its offer’s own item and price', async () => {
   const o = '["shop","offers",0';
@@ -212,6 +223,13 @@ test('an offer says how to sell what the seller does not start with', async () =
   // the pike is left out as another offer sells it, not for who holds it
   assert.deepEqual(await said('dot', 'dot', {}, { item: 'pike', buy: 1, sell: 1 }), []);
   assert.deepEqual(await said('cat', '', { stolen: true }), [WORDS.fence]);
+  const { known } = await import('./build/known.ts');
+  known.said = [{ severity: 'error' }] as never; // the last build that ran may be wrong of who holds the pike now
+  try {
+    assert.deepEqual(await said('ivy', 'k'), []);
+  } finally {
+    known.said = [];
+  }
 });
 
 // Breaks: an item that is there but the shop cannot sell, told as no item at all, or for the wrong reason.
@@ -237,4 +255,28 @@ test('an item typed in an offer that cannot be sold there is refused with why', 
   assert.equal(await typed('fay', 'pike', '', { stolen: true }), WORDS.unowned('pike'));
   assert.equal(await typed('gil', 'pike', 'gil', {}, { item: 'pike', buy: 1, sell: 1 }), WORDS.already('pike')); // prettier-ignore
   assert.match(await typed('hal', 'spoon', 'k'), /^No item/);
+});
+
+// Breaks: the line on an offer naming a way to an item's place that its page does not have (it left out All settings).
+test('the way the line names leads from an item to where it starts', async () => {
+  const { known } = await import('./build/known.ts');
+  const { WORDS } = await import('./build/world.tsx');
+  const way = ['Everything else', 'All settings', 'Where it starts'];
+  assert.match(WORDS.sold, new RegExp(way.join('.*')));
+  files.set('items/pike.json', { location: { npc: 'k' } });
+  const { open } = known;
+  let at = '';
+  known.open = (id) => (at = id);
+  try {
+    for (const label of way.slice(0, 2)) {
+      for (let i = 0; i < 3; i++) (sheets.item.body('pike'), await settle());
+      const all = nodes(sheets.item.body('pike')).filter((x) => x.props?.onPress);
+      all.find((x) => words(x) === label)!.props.onPress();
+    }
+  } finally {
+    known.open = open;
+  }
+  assert.equal(at, 'def:items/pike.json');
+  for (let i = 0; i < 3; i++) (sheets.def.body('items/pike.json'), await settle());
+  assert.match(words(sheets.def.body('items/pike.json')), /Where it starts/);
 });
