@@ -5,12 +5,6 @@ export const pressing = () => down;
 let acted = 0; // when a press or a key last came
 /** Whether the author has done nothing for a second: no press, no key. Scrolling and moving the mouse are not doing. */
 export const paused = () => Date.now() - acted >= 1000;
-/** Runs `reload` once the author pauses: one that came between two presses would lose the second. Five seconds at most, a menu
- * or two worked through at once: someone who never pauses still gets the compile. */
-export const oncePaused = (reload: () => void, by = Date.now() + 5000): void =>
-  down || (!paused() && Date.now() < by)
-    ? void setTimeout(() => oncePaused(reload, by), 50)
-    : reload();
 let waiting: (() => Promise<unknown>) | undefined;
 /** Runs what waits, if anything does; done once it is. */
 export async function settled() {

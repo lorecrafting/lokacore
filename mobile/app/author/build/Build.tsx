@@ -71,7 +71,7 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './play.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
-export { oncePaused } from './press.ts';
+export { oncePaused } from './hold.ts';
 import type { api as fetched } from './page.ts';
 import {
   before,

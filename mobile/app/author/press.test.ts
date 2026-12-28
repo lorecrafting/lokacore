@@ -13,7 +13,7 @@ Object.assign(globalThis, {
   },
 });
 const { attach, line, shut } = await import('./build/field.tsx');
-const { oncePaused } = await import('./build/press.ts');
+const { hold, oncePaused } = await import('./build/hold.ts');
 const tick = () => new Promise((r) => setTimeout(r));
 
 const [HALL, YARD] = ['room.hall.description', 'room.yard.description'];
@@ -96,7 +96,8 @@ test('a press that opens a menu holds no box', async () => {
 });
 
 // Breaks: a reload between two presses made close together, or under one still down, which loses the press; one that never
-// comes while the author works on, or that scrolling puts off.
+// comes while the author works on, or that scrolling puts off;
+// one that waited already going under a box typed in since.
 test('a reload waits for a pause, five seconds at most', () => {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() + 60_000 });
   let loads = 0;
@@ -124,6 +125,14 @@ test('a reload waits for a pause, five seconds at most', () => {
     assert.equal(loads, 3, 'someone who types on');
     heard.keydown!({ key: 'a' });
     assert.equal(after(150), 4, 'still gets it');
+    heard.keydown!({ key: 'a' });
+    reload();
+    hold.focus();
+    assert.equal(after(9000), 4, 'a box typed in since keeps it out');
+    press(); // which leaves the box
+    hold.commit();
+    assert.equal(after(900), 4, 'and the next press is not lost to it either');
+    assert.equal(after(200), 5);
   } finally {
     mock.timers.reset();
   }
