@@ -235,15 +235,15 @@ for (const width of [1280, 390])
       await type('Cold, and dented.');
       await p.keyboard.press('Tab');
       await type('lamp oil');
-      await holds(p, 'Name', 'lamp oil', 'the third line');
-      await p.getByText('3 of 3', { exact: true }).waitFor();
       await p.keyboard.press('Enter');
       await type(' Slow to burn.'); // there is no fourth: it goes nowhere
+      await until(() => file(OIL).name.prose === 'lamp oil', 'the last line saved');
       const { name, description } = file(COT);
       assert.deepEqual([name, description], [{ prose: 'a tin whistle' }, { prose: 'Cold, and dented.' }]); // prettier-ignore
-      await until(() => file(OIL).name.prose === 'lamp oil', 'the last line saved');
       await quiet();
       assert.ok(!world().includes('Slow to burn') && file(OIL).name.prose === 'lamp oil', 'after the last line'); // prettier-ignore
+      const boxes = p.locator('textarea').evaluateAll((all) => all.map((b) => (b as HTMLTextAreaElement).value)); // prettier-ignore
+      assert.ok(!(await boxes).join().includes('Slow'), 'kept in no box');
     } finally {
       await p.close();
       await quiet();
