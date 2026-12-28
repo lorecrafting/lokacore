@@ -9,8 +9,10 @@ import { unwrittenBox } from './cutpages.tsx';
 import { entered } from './fieldstyle.ts';
 import { ahead } from './focus.ts';
 import { aim, aimAt, drafts, id, unaim, world, type At, type Step } from './formwrite.ts';
+import { load } from './generic.tsx'; // a cycle: read at render time only
 import { isBox } from './hold.ts';
 import { known } from './known.ts';
+import { latest } from './latest.ts';
 import { INSET } from './pane.tsx';
 import { sheetFor } from './refs.ts';
 import { leaving, refused, running } from './roomedit.tsx';
@@ -115,13 +117,22 @@ async function next(todos?: Todo[]) {
   stop();
   stack.swap('checks');
 }
+/** Whether the open line's page still shows its file as it was before the last save: a write from it would be refused. */
+function stale() {
+  const file = walk()?.lines[walk()!.i]!.file;
+  const was = file && inJson(file) ? load(file)?.was : undefined;
+  return !!was && latest(file!, was) !== was;
+}
 /** Enter or Tab in the open line's box goes on to the next line, with what is typed on the way. */
 function on(todos?: Todo[]) {
   const w = walk();
   const box = document.activeElement as HTMLElement | null;
   if (!w || !box?.dataset?.box || box.dataset.box !== boxOf(w) || after(w, todos) < 0) return false;
   const moved = () => !!walk() && walk()!.i !== w.i;
-  const went = typeNew(running, () => (moved() ? boxOf(walk()!) : undefined)); // it takes the cursor: the words are being saved
+  const went = typeNew(
+    () => running() || stale(),
+    () => (moved() ? boxOf(walk()!) : undefined),
+  ); // it takes the cursor: the words are being saved
   void next(todos).then(() => went(moved()));
   return true;
 }
