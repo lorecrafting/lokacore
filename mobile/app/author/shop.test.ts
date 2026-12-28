@@ -117,13 +117,15 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
   ); // its own shop: funded like any other
 });
 
-// Breaks (audit F4.8): an offer headed by its place (0), not its item and prices; its list's add reads Add item.
-test('an offer is headed by its item; its list adds by Add offer', async () => {
+// Breaks (audit F4.8): an offer headed by its place (0), not its item and prices; its list's add reads Add item;
+// or an offer with a `Copy`, whose duplicate the compiler refuses (commerce.ex), so the world stops.
+test('an offer is headed by its item, with no Copy; its list adds by Add offer', async () => {
   const { at } = await pressed({ shop }, ['fold @:["shop"]', 'fold @:["shop","offers"]']);
   assert.deepEqual(
     [words(at('fold @:["shop","offers",0]')), words(at('item @:["shop","offers"]'))],
     ['x: the player pays 1, gets 1', 'Add offer'],
   );
+  assert.equal(at('copy 0'), undefined);
 });
 
 // Breaks (F11.2, loka-hcnlh.132, .184.36): All settings Remove writing with no Undo chip, a chip not naming the field

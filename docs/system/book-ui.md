@@ -1931,7 +1931,8 @@ sheet read it, so a file changed since is refused, never overwritten.
   a field with none shows empty and is written when it is first entered. A number's least valid value is 0 when its range holds 0, else the bound nearest 0. A map ends with a `Key` field and `Add`, which
   adds an entry under that key; an empty key or one already present adds nothing.
 - **Lists.** Each item, with `Remove`, then `Move up` (every item but the first) and `Copy`
-  (a duplicate after it); a file that is itself a list has neither. Last, `Add item` appends a
+  (a duplicate after it); a file that is itself a list has neither, and a shop's offers have no
+  `Copy`, as a shop sells a thing once. Last, `Add item` appends a
   least valid item.
 - **Picks.** An enum or a boolean is one button per option, a union one button per branch
   (named by its title, a `$ref` by its definition's; else its value of the key that is a distinct

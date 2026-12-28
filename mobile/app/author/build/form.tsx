@@ -1,4 +1,4 @@
-// size: allow 344, one recursion over a schema: a shape, its fields and its lists
+// size: allow 346, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -259,7 +259,9 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
           {i > 0 && path.length
             ? unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true)
             : null}
-          {path.length ? unless(why, WORDS.copy, () => whole(moved(list, i)), `copy ${i}`) : null}
+          {path.length && String(own) !== 'shop,offers' // a shop sells a thing once (commerce.ex)
+            ? unless(why, WORDS.copy, () => whole(moved(list, i)), `copy ${i}`)
+            : null}
         </View>
       </View>
     )),
