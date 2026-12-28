@@ -161,7 +161,7 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
       placeholderTextColor={ink('dim')}
       {...spoken(INPUT, false)}
       onChangeText={(t) => void drafts.set(key, t)}
-      {...focusing(key, write)}
+      {...focusing(key, write, shown ? {} : { first: '' })}
     />
   );
 }

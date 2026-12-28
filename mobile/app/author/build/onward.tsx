@@ -3,11 +3,10 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { buildType, size, space } from '../../book/tokens.ts';
-import { typeNew } from './ahead.ts';
+import { boxes, typeNew } from './ahead.ts';
 import { ink } from './build.ts';
 import { unwrittenBox } from './cutpages.tsx';
-import { entered } from './fieldstyle.ts';
-import { ahead } from './focus.ts';
+import { ahead, scroller } from './focus.ts';
 import { aim, aimAt, drafts, id, unaim, world, type At, type Step } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { isBox } from './hold.ts';
@@ -117,25 +116,56 @@ async function next(todos?: Todo[]) {
   stop();
   stack.swap('checks');
 }
-/** Whether the open line's page still shows its file as it was before the last save: a write from it would be refused. */
-function stale() {
-  const file = walk()?.lines[walk()!.i]!.file;
-  const was = file && inJson(file) ? load(file)?.was : undefined;
-  return !!was && latest(file!, was) !== was;
+/** Whether the page still shows `file` as it was before the last save: a write from it would be refused. */
+function stale(file = '') {
+  const was = inJson(file) ? load(file)?.was : undefined;
+  return !!was && latest(file, was) !== was;
 }
-/** Enter or Tab in the open line's box goes on to the next line, with what is typed on the way. */
-function on(todos?: Todo[]) {
-  const w = walk();
-  const box = document.activeElement as HTMLElement | null;
-  if (!w || !box?.dataset?.box || box.dataset.box !== boxOf(w) || after(w, todos) < 0) return false;
+let heard: Todo[] | undefined; // what is still to write, as the walk's bar last drew it
+/** From box `from` of the walk's open line to the next line, with what is typed on the way; after the last, nowhere. */
+function walksOn(w: Walk, from: HTMLTextAreaElement) {
+  const i = after(w, heard);
+  if (i < 0) return !!from.value.trim() && (from.blur(), true);
   const moved = () => !!walk() && walk()!.i !== w.i;
   const went = typeNew(
-    () => running() || stale(),
-    () => (moved() ? boxOf(walk()!) : undefined),
+    () => running() || stale(walk()?.lines[walk()!.i]!.file),
+    () => boxOf(moved() ? walk()! : { ...w, i }),
   ); // it takes the cursor: the words are being saved
-  void next(todos).then(() => went(moved()));
+  void next(heard).then(() => went(moved()));
   return true;
 }
+/** From box `from`, whose first words these are, to the page's next line without words, its row opened, once
+ * these are saved and drawn: written sooner, the next would be over the file as it was. None, nowhere. */
+function goesOn(from: HTMLTextAreaElement) {
+  const later = (e: Element) => from.compareDocumentPosition(e) & 4 && !e.closest('[inert]');
+  const page = scroller(from) ?? document;
+  const all = [...page.querySelectorAll<HTMLElement>('[data-first], [data-unwritten]')];
+  const to = all.find((e) => later(e) && !(e as HTMLTextAreaElement).value);
+  if (!to) return from.blur();
+  const file = from.dataset.box!.split(':[')[0];
+  const went = typeNew(
+    () => running() || stale(file),
+    () => to.dataset.box ?? to.querySelector<HTMLElement>('[data-box]')?.dataset.box,
+  );
+  to.querySelector<HTMLElement>('[role="button"], button')?.click();
+  went(true);
+}
+/** Tab in a box, or Enter in one of one line, goes on to the next line to write, where its words are the first it has. */
+function on(e: KeyboardEvent) {
+  const box = e.target as HTMLTextAreaElement;
+  const { box: key, one, first } = box.dataset ?? {};
+  if (!key || e.isComposing || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+  const enter = e.key === 'Enter';
+  if (!enter && e.key !== 'Tab') return;
+  const w = walk();
+  const took = () => {
+    if (enter && one === undefined) return first !== undefined && !box.value; // a break before the first word is none
+    if (w && key === boxOf(w)) return walksOn(w, box);
+    return first !== undefined && !!box.value.trim() && (goesOn(box), true);
+  };
+  if (took()) (e.preventDefault(), e.stopPropagation());
+}
+globalThis.document?.addEventListener?.('keydown', on, true); // react-native-web lets none past a box
 function stop() {
   keep(null);
   unaim(aim.key); // no line left framed as if the next letters went there
@@ -165,16 +195,7 @@ export function walking(sheet: string) {
 /** The bar at the foot of the open line's sheet, above a phone's keyboard. */
 export function Onward({ todos }: { todos?: Todo[] }) {
   const covered = useKeyboard();
-  useEffect(() => {
-    const tab = (e: KeyboardEvent) =>
-      e.key === 'Tab' && !e.shiftKey && on(todos) && e.preventDefault();
-    entered.on = () => void on(todos);
-    globalThis.document?.addEventListener?.('keydown', tab, true); // react-native-web lets none past a box
-    return () => {
-      entered.on = () => {};
-      globalThis.document?.removeEventListener?.('keydown', tab, true);
-    };
-  });
+  useEffect(() => void (heard = todos));
   const w = walk();
   if (!w) return null;
   const last = w.i === w.lines.length - 1;

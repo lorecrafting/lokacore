@@ -406,7 +406,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, keyed(f));
-        if (k.key === 'Tab' && !k.shiftKey) void onto(h, f, e);
+        if ((k.key === 'Tab' || (k.key === 'Enter' && !breaks && unwritten(at.words))) && !k.shiftKey) void onto(h, f, e); // prettier-ignore
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, breaks ? { ...GROWS, minHeight: f.tall } : { height: f.tall }]}

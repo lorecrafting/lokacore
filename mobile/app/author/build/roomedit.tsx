@@ -17,7 +17,7 @@ import { typeNew } from './ahead.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './undos.ts';
 import type { Hooks } from './field.tsx';
-import { gone, nameFirst } from './formwrite.ts';
+import { BUSY, gone, nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
@@ -187,19 +187,19 @@ export async function run(
   return ran.then(() => wrote);
 }
 
-let makes = false;
+let makes: string | undefined; // the press whose page is being made
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
  * page's first box. */
 export async function runNew(go: () => Promise<unknown>, busyNote = '', what = pressing) {
-  if (makes) return (busyNote && tell(busyNote), false); // a double-tap
-  makes = true;
+  if (makes !== undefined) return ((busyNote || what !== makes) && tell(BUSY), false); // said, but for a double-tap
+  makes = what;
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {
     if ('createElement' in (globalThis.document ?? {})) made ??= typeNew(running);
   };
   const last = leaving();
   if (last) (take(), await last);
-  const ok = await run(() => (take(), go()), busyNote, what).finally(() => (makes = false));
+  const ok = await run(() => (take(), go()), busyNote, what).finally(() => (makes = undefined));
   made?.(ok);
   return ok;
 }

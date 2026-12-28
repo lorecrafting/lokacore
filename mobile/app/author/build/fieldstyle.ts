@@ -65,13 +65,12 @@ export const GHOST = {
   paddingLeft: space.sm,
 } as const;
 /** What Enter does besides leaving a box of one line (onward.tsx). */
-export const entered = { on: () => {} };
 /** What the player reads: in the Book's face, in a box as tall as the words are. Leaving the box writes them. Words of
  * `one` line Enter leaves; in any other Enter starts a new one, and a blank line parts two paragraphs. */
 export const spoken = (input: object, one: boolean) => ({
   multiline: true,
   rows: 1,
-  ...(one && { blurOnSubmit: true, onSubmitEditing: () => entered.on() }), // with a handler: react-native-web else takes Enter as a new line
+  ...(one && { blurOnSubmit: true, onSubmitEditing: () => {} }), // with a handler: react-native-web else takes Enter as a new line
   style: {
     ...input,
     ...type.body,

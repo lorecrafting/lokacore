@@ -335,7 +335,7 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
       {...(words ? spoken(INPUT, one) : { style: INPUT })}
       selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
       onChangeText={(t) => void drafts.set(key, t)}
-      {...focusing(box, write)}
+      {...focusing(box, write, { ...(one && { one: '' }), ...(shown === '~' && { first: '' }) })}
     />
   );
   const no = said()?.no;
