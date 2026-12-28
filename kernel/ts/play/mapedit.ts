@@ -1,4 +1,4 @@
-// size: allow 377, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 388, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -16,9 +16,11 @@ type Told = { ok: boolean; told: unknown };
 export type Io = {
   post: (route: string, sent: object) => Promise<Told>;
   source: (file: string) => Promise<{ bytes: string; sha256: string; kind?: string }>;
+  /** The room the key to a lock on `room`'s exit `dir` belongs in, if it can be told, and what uses that way (trial.ts `side`). */
+  side: (room: string, dir: string) => Promise<{ room?: string; used?: string }>;
 };
 type Op = { path: (string | number)[]; value?: unknown; delete?: true };
-type Exit = { to: string | { key: string }; barrier?: string };
+type Exit = { to: string | { key: string }; barrier?: string; hidden_until?: object };
 type Doc = { exits?: Record<string, Exit>; rooms?: Record<string, Doc> };
 type Row = { room: string } & At;
 /** One gesture's write calls: each journals an entry the gesture's undo puts back. */
@@ -130,10 +132,13 @@ async function oneWay(s: Run, a: MapRoom, dir: string, rooms: MapRoom[]) {
   });
 }
 
+const NO_SIDE =
+  'the world does not run now, so it cannot be told on which side of the lock its key belongs: mend what Checks shows first';
 /** Barrier drop: a new barrier `key` (`~` words, closed or locked) named on both faces of the exit; a locked
- * one with its key, a new item in room `a`. */
+ * one with its key, a new item on the side the player reaches without passing it. */
 async function barrier(
   s: Run,
+  io: Io,
   a: MapRoom,
   dir: string,
   rooms: MapRoom[],
@@ -145,13 +150,19 @@ async function barrier(
   const b = roomOf(rooms, toKey(face)!);
   const reverse = exitsOf(b, (await s.read<Doc>(fileOf(b))).doc)?.[back(dir)];
   if (toKey(reverse) !== a.key) no('a barrier needs the exit both ways: a one-way exit has none');
+  // the compiler takes no door on a hidden way (BARRIER_MISMATCH)
+  if (face.hidden_until || reverse?.hidden_until)
+    no('a hidden way takes no door or lock: empty its Hidden until first');
+  // first, so a refusal changes nothing: a lock no reachable key opens stops the world (BARRIER_UNREACHABLE_KEY)
+  const near = await io.side(a.key, dir);
+  if (near.used) no(`${near.used} uses this way, so it takes no door or lock`);
+  if (locked && !near.room) no(NO_SIDE);
   // in the rooms' shared area folder, else at the root (border rule); a bundled pair's at the root too
   const area = a.area === b.area && !bundled(a) ? a.area : null;
   const told = await s.call('new', { kind: 'barriers', name: key, ...(area ? { area } : {}) });
   const file = told.files?.find((f) => f.endsWith(`barriers/${key}.json`));
   if (locked) {
-    // its key lies on this side: a lock no reachable key opens is refused (BARRIER_UNREACHABLE_KEY)
-    await made(s, a, 'items', `${key}_key`);
+    await made(s, roomOf(rooms, near.room!), 'items', `${key}_key`);
     await s.change(file ?? no(`no barriers/${key}.json was made`), () => [
       { path: ['initial'], value: 'locked' },
       { path: ['key_item'], value: `${key}_key` },
@@ -335,7 +346,7 @@ export function editor(io: Io) {
     unlink: (a: MapRoom, dir: string, rooms: MapRoom[]) => run((s) => unlink(s, a, dir, rooms)),
     oneWay: (a: MapRoom, dir: string, rooms: MapRoom[]) => run((s) => oneWay(s, a, dir, rooms)),
     barrier: (a: MapRoom, dir: string, rooms: MapRoom[], key: string, locked: boolean) =>
-      run((s) => barrier(s, a, dir, rooms, key, locked)),
+      run((s) => barrier(s, io, a, dir, rooms, key, locked)),
     grow: (...a: Grown) => run((s) => grow(s, ...a)),
     made: (r: MapRoom, kind: 'npcs' | 'items', key: string, up?: string) =>
       run((s) => made(s, r, kind, key, up)),

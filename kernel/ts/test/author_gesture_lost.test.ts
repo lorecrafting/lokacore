@@ -30,6 +30,7 @@ async function made(
       return change();
     },
     source,
+    side: async (room) => ({ room }),
   });
   await assert.rejects(
     ed.made(start, 'npcs', 'npc_1'),

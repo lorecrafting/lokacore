@@ -1068,6 +1068,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   switch cannot write its words into the next world's file of the same name. `GET /source?file=` answers the file's bytes, its
   sha256 and its kind, key and area, and for a `.scene` its dialogue's words in the last compile's
   artifact (`text`, `dialogue.<key>.` and `dialogue.<key>_` keys); `GET /schema/<dir>` the source schema with its `$defs` inlined;
+  `GET /side?room=&dir=` what a door on that exit asks first, from a compile of a copy (the last good one where the world does not run): `room`,
+  of the two it parts the one the player reaches without passing it, where a lock's key goes, and `used`, the spawn or dive that uses the way and so lets no door on it;
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
   first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline); it and `/edit`, writing a thing's first name, write the words a player

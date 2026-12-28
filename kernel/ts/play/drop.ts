@@ -6,7 +6,7 @@ import type { Io } from './mapedit.ts';
  * a template) names them with their shas once; `also` asks before the second try. Resolves to the
  * refusal to show, or '' when done or declined; rejects when the file cannot be read. */
 export async function drop(
-  io: Io,
+  io: Omit<Io, 'side'>,
   key: string,
   file: string,
   also: (files: string[]) => boolean | Promise<boolean>,
