@@ -130,9 +130,18 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
     : [...o, { path: ['zone'], delete: true }];
 }
 
+/** An offer priced by how many are left leads that list: its item and its price are the list's first (commerce.ex `stock_shape`). */
+const leading = (doc: any, o: Ops): Ops =>
+  o.flatMap((x) => {
+    const [a, b, i, f] = x.path;
+    const set = a === 'shop' && b === 'offers' && x.path.length === 4 && doc?.shop?.offers?.[i!]?.stock; // prettier-ignore
+    if (!set || 'delete' in x || (f !== 'item' && f !== 'buy')) return [x];
+    return [x, { path: ['shop', 'offers', i!, 'stock', f === 'item' ? 'items' : 'buy', 0], value: x.value }]; // prettier-ignore
+  });
+
 /** `o` on definition `doc` of a `kind`, with what else its file must then say. */
 const beside = (kind: string, doc: Obj | undefined, o: Ops, defs: Defs): Ops =>
-  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
+  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : kind === 'npcs' ? leading(doc, o) : o; // prettier-ignore
 /** The same for an area's file, each of whose definitions stands under its kind and key. */
 function bundled(doc: Obj, o: Ops, defs: Defs): Ops {
   const own = Map.groupBy(o, (x) => (x.path.length > 2 ? x.path.slice(0, 2).join('/') : ''));

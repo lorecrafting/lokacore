@@ -31,6 +31,8 @@ test('a field that names a thing leaves out those of its kind the compiler refus
         wax: { fuel: { kind: 'supply', unit: 'stick' } },
         cup: {},
         fang: { location: { npc: at('wolf') } },
+        ring: { location: { npc: at('bram') } },
+        pelt: { location: { npc: at('wolf') } },
       }),
     }),
   } as never);
@@ -65,6 +67,14 @@ test('a field that names a thing leaves out those of its kind the compiler refus
     fitting(['drops', 0] as never, 'item', ['cup', 'fang'], [], {}, 'npcs/wolf.json'),
     ['fang'],
   );
+  // a shop sells what its keeper starts with, stolen goods whatever anyone does, and each thing once
+  const wares = (offers: object[], more = {}) =>
+    fitting(['shop', 'offers', 0, 'item'], 'item', ['cup', 'fang', 'ring', 'pelt'], [], { shop: { offers }, ...more }, 'npcs/wolf.json'); // prettier-ignore
+  assert.deepEqual(wares([{ item: 'fang' }]), ['fang', 'pelt']);
+  assert.deepEqual(wares([{ stolen: true }]), ['fang', 'ring', 'pelt']);
+  assert.deepEqual(wares([{ item: 'fang' }, { item: 'pelt' }]), ['fang']);
+  assert.deepEqual(wares([{ item: 'fang', stock: { items: ['fang', 'pelt'] } }]), ['fang']);
+  assert.deepEqual(wares([{}], { abstract: true }), ['cup', 'fang', 'ring', 'pelt']);
   assert.deepEqual(patrols().map(([k]) => k), ['rounds']); // prettier-ignore
   // a list names a thing once
   assert.deepEqual(all('npc', ['allies', 1], people, { allies: ['bram', 'wolf'] }), ['wolf', 'bear']); // prettier-ignore
@@ -163,6 +173,9 @@ test('a field that names a fact offers what the compiler takes there, and New ma
 
 test('a new thing made for a field is one the field takes', () => {
   assert.deepEqual(fitted(['drops', 0] as never, 'item', {}, 'npcs/wolf.json'), {
+    location: { in: 'npc', npc: 'wolf' },
+  });
+  assert.deepEqual(fitted(['shop', 'offers', 0, 'item'], 'item', {}, 'npcs/wolf.json'), {
     location: { in: 'npc', npc: 'wolf' },
   });
   // a pattern holds nothing (death.ex `template`)

@@ -51,6 +51,18 @@ test("a definition in an area's file gets what one in its own file gets", () => 
   assert.equal(own['reactions.it.zone'], 'gone', "a behaviour's rule too");
 });
 
+// Breaks: an offer priced by how many are left given another item or price, its list still led by the old one: the
+// compiler refuses the world (commerce.ex `stock_shape`).
+test('what an offer priced by how many are left sells and costs leads its list', () => {
+  const offers = [{ item: 'a', buy: 2 }, { item: 'b', buy: 3, stock: { items: ['b', 'c'], buy: [3, 4] } }]; // prettier-ignore
+  const own = (i: number, f: string, value: unknown) =>
+    wrote('npcs/x.json', 'npcs', { shop: { offers } }, [{ path: ['shop', 'offers', i, f], value }]).own; // prettier-ignore
+  assert.deepEqual(own(1, 'item', 'd'), { 'shop.offers.1.item': 'd', 'shop.offers.1.stock.items.0': 'd' }); // prettier-ignore
+  assert.deepEqual(own(1, 'buy', 5), { 'shop.offers.1.buy': 5, 'shop.offers.1.stock.buy.0': 5 });
+  assert.deepEqual(own(1, 'sell', 1), { 'shop.offers.1.sell': 1 });
+  assert.deepEqual(own(0, 'item', 'd'), { 'shop.offers.0.item': 'd' });
+});
+
 // Breaks: a behaviour's rule given how often it runs, or a new one that says it, in a world without the modules that needs:
 // the compiler refuses the world.
 test("a behaviour's rule turns on what it needs, as a rule of its own file does", () => {

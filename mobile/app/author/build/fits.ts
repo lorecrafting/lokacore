@@ -131,6 +131,21 @@ function carried(keys: string[], file: string) {
   const { items = {} } = world();
   return keys.filter((k) => !items[k] || refKey(items[k].location?.npc) === holder(file));
 }
+type Offer = { item?: unknown; stolen?: boolean; stock?: { items?: unknown[] } };
+/** Whether the field at `path` names what a shop sells; a pattern has nothing of its own yet, so any will do. */
+export const sold = (path: Step[], doc: unknown) =>
+  /^shop,offers,\d+,item$/.test(path.join()) && (doc as Obj)?.abstract !== true;
+/** The items of `keys` a shop can sell at `path`: what its keeper starts with, or for stolen goods what anyone does
+ * (commerce.ex `stocked?`), and nothing the shop sells already. */
+function stocked(path: Step[], keys: string[], doc: unknown, file: string) {
+  const offers = (doc as { shop?: { offers?: Offer[] } }).shop?.offers ?? [];
+  const mine = offers[path[2] as number];
+  const others = offers.filter((o) => o !== mine).map((o) => o.item);
+  const taken = [...others, ...offers.flatMap((o) => o.stock?.items ?? [])].map(refKey);
+  const left = keys.filter((k) => k === refKey(mine?.item) || !taken.includes(k));
+  if (!mine?.stolen) return carried(left, file);
+  return left.filter((k) => !world().items?.[k] || world().items![k]!.location?.npc);
+}
 /** The facts of `keys` that the field at `path` takes. */
 function told(path: Step[], keys: string[], facts: FactUsage[], doc: unknown, file: string) {
   const want = wanted(path);
@@ -189,6 +204,7 @@ export function fitting(
     return keys.filter((k) => !items[k] || (items[k].fuel?.kind === 'supply' && items[k].fuel.unit === unit)); // prettier-ignore
   }
   if (kind === 'item' && path.includes('drops')) return carried(keys, file);
+  if (sold(path, doc)) return stocked(path, keys, doc, file);
   return kind === 'fact' ? told(path, keys, facts, doc, file) : keys;
 }
 /** The fields a new thing of `kind` is given for the field at `path` to take it. */
@@ -214,7 +230,8 @@ export function fitted(
     };
   }
   // A pattern holds nothing itself: what it drops starts in a room, until a person is made from it.
-  if (kind === 'item' && path.includes('drops') && (doc as Obj)?.abstract !== true)
+  const drops = path.includes('drops') && (doc as Obj)?.abstract !== true;
+  if (kind === 'item' && (drops || sold(path, doc)))
     return { location: { in: 'npc', npc: holder(file) } };
   if (refills(path)) {
     const { unit, capacity } = (doc as { fuel: Obj }).fuel;

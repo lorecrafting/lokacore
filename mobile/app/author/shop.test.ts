@@ -28,11 +28,12 @@ const edges = Object.keys(held).map((to) => ({
   to,
   path: '.location.npc',
 }));
+const wares = ['basket', 'pike'].map((k) => ({ ref: `t@1:item/${k}`, kind: 'item', key: k }));
 const posts: { ops: { path: unknown[]; value?: unknown }[] }[] = [];
 /** The builder api: each file's source, its kind's `/schema/<dir>`, and each /change kept. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(sent), [200, { id: posts.length }]);
-  if (path === '/story') return [200, { map: [], graph: { nodes: [], edges }, files: held }];
+  if (path === '/story') return [200, { map: [], graph: { nodes: wares, edges }, files: held }];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
@@ -158,4 +159,24 @@ test("a list under a map's key adds by Add item", async () => {
   show(partOf(['alternates'])); // its part of the world's settings
   const { at } = await pressed(doc, keys, 'cartridge/a.json');
   assert.equal(words(at('item @:["alternates","guard.greets"]')), 'Add item');
+});
+
+// Breaks: an offer's items cut to what the seller starts with, and nothing said of the rest or how to add one.
+test('an offer says how to sell what the seller does not start with', async () => {
+  const { give } = await import('./build/given.ts');
+  const { WORDS } = await import('./build/world.tsx');
+  const [s, o, i] = ['["shop"]', '["shop","offers"]', '["shop","offers",0]'];
+  const by = (npc: string) => ({ location: npc ? { npc: { key: npc } } : {} });
+  /** The line said on `seller`'s offer of a basket they hold, the pike `other`'s. */
+  const said = async (seller: string, other: string, more = {}) => {
+    const items = { 't@1:item/basket': by(seller), 't@1:item/pike': by(other) };
+    give({ canon: () => ({ items }) } as never);
+    const doc = { shop: { ...shop, offers: [{ item: 'basket', buy: 1, sell: 1, ...more }] } };
+    await pressed(doc, [s, o, i].map((p) => `fold @:${p}`), `npcs/${seller}.json`); // prettier-ignore
+    const all = nodes(sheets.def.body(`npcs/${seller}.json`)).map((x) => words(x));
+    return [WORDS.sold, WORDS.fence].filter((w) => all.includes(w));
+  };
+  assert.deepEqual(await said('ann', 'k'), [WORDS.sold]);
+  assert.deepEqual(await said('bea', 'bea'), []);
+  assert.deepEqual(await said('cat', '', { stolen: true }), [WORDS.fence]);
 });

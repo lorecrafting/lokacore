@@ -1,4 +1,4 @@
-// size: allow 374, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 385, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -20,7 +20,17 @@ import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
 import { wordsOf } from './conversation.tsx';
 import { block, INPUT } from './form.tsx';
-import { type Aimed, fitting, inside, killing, patterns, pooled, runs, sort } from './fits.ts';
+import {
+  type Aimed,
+  fitting,
+  inside,
+  killing,
+  patterns,
+  pooled,
+  runs,
+  sold,
+  sort,
+} from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
 import {
   BUSY,
@@ -40,6 +50,7 @@ import { KEYED, NAMED, nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { offers, ordered } from './refs.ts';
 import { CARET } from './hold.ts';
 import { known } from './known.ts';
+import { note } from './note.tsx';
 import { row, tell } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { ownCaption } from './captions.ts';
@@ -49,6 +60,8 @@ export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
   make: (one: string) => `New ${one}`,
   first: (one: string, field: string) => `Type the name first, in ${field}, then press New ${one}.`,
+  sold: 'Only what this person starts with can be sold. To add an item, open its page and set Where it starts to this person, or make a new one here.',
+  fence: 'Only what a person starts with can be sold here as stolen.',
 };
 const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field, as a resource or an attribute is)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
@@ -125,25 +138,22 @@ const ref = (
   }, // `only`: none can be made here
 ) => {
   const label = ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v);
-  return field(
+  const keys = fits(read, at, p, got);
+  const drawn = field(
     id(at, p),
     label,
     v,
     {
       kind: got.kind,
-      ...ordered(
-        got.kind,
-        fits(read, at, p, got),
-        got.nodes ?? known.nodes,
-        known.story,
-        known.rooms,
-        known.here(),
-      ),
+      ...ordered(got.kind, keys, got.nodes ?? known.nodes, known.story, known.rooms, known.here()),
       ...(got.name && { name: got.name }),
       add: got.only ? undefined : maker(at, p, got.kind, read(at.file), label),
     },
     (k, b) => set(at, p, k, b),
   );
+  const { path, doc } = inside(at, p, read(at.file));
+  if (!sold(path, doc) || keys.length === got.keys.length) return drawn;
+  return [...drawn, note((doc as any).shop.offers[path[2]!]?.stolen ? WORDS.fence : WORDS.sold)];
 };
 
 const made = new Map(
