@@ -325,14 +325,14 @@ test('an é half typed as a page opens, and an Enter just before', LONG, async (
   const p = await book(1280);
   const made = p.waitForResponse('**/__author/new');
   await enterItem(p);
-  await p.keyboard.insertText('old caf');
+  await p.keyboard.insertText('new caf');
   const cdp = await p.context().newCDPSession(p);
   await cdp.send('Input.imeSetComposition', { text: '´', selectionStart: 1, selectionEnd: 1 });
   await made;
   await p.waitForTimeout(1000); // the page is up
   await cdp.send('Input.insertText', { text: 'é' });
   await p.keyboard.type('s', { delay: 60 });
-  await holds(p, 'Name', 'old cafés', 'the name');
+  await holds(p, 'Name', 'new cafés', 'the name');
 
   // the name is still being saved, and the description waits for that, as the next is asked for
   let answer = () => {};
@@ -347,7 +347,7 @@ test('an é half typed as a page opens, and an Enter just before', LONG, async (
   await holds(p, 'Description', '', 'Enter from the name');
   await until(() => wrote('a tin'), 'the second name');
   await quiet();
-  await search(p, 'old cafés', /item/i);
+  await search(p, 'new cafés', /item/i);
   await p.waitForFunction(() =>
     [...document.querySelectorAll('textarea')].some((b) => b.value === 'Dented.'),
   ); // left while the name saved
