@@ -1,4 +1,4 @@
-// size: allow 396, its cases share one served world
+// size: allow 409, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
@@ -348,7 +348,19 @@ for (const [what, widths, says, act] of REFUSED)
 
 // Breaks (re-check of #990, R1): the first press with no server told on the strip, or twice, not once beside what was
 // pressed. The price's page has a pencil at its top, whose touch box lay over the refusal.
+// (loka-mgcff.29) Or a button that waited for the price's save dropped without a word, or told apart from it.
 type Press = [what: string, to: (p: Page) => Promise<unknown>, act: (p: Page) => Promise<unknown>];
+const shop: Press[1] = async (p) => {
+  await search(p, 'nell', /^Nell.*Person/);
+  await go(p, 'Everything else', /^Shop/, /the player pays 4/);
+};
+const price = async (p: Page) => {
+  const pays = p.getByLabel('The player pays');
+  await pays.fill('9');
+  await pays.evaluate((e) => {
+    for (let up = e.parentElement; up; up = up.parentElement) up.scrollTop = 0;
+  }); // the page's top is where it is told, so in sight
+};
 const FIRST: Press[] = [
   [
     'Lock',
@@ -358,19 +370,20 @@ const FIRST: Press[] = [
     },
     (p) => press(p, 'Lock'),
   ],
+  ['a price', shop, async (p) => (await price(p), p.keyboard.press('Enter'))],
   [
-    'a price',
+    'a button while the price saves',
+    shop,
     async (p) => {
-      await search(p, 'nell', /^Nell.*Person/);
-      await go(p, 'Everything else', /^Shop/, /the player pays 4/);
-    },
-    async (p) => {
-      const pays = p.getByLabel('The player pays');
-      await pays.fill('9');
-      await pays.evaluate((e) => {
-        for (let up = e.parentElement; up; up = up.parentElement) up.scrollTop = 0;
-      }); // the page's top is where it is told, so in sight
-      await p.keyboard.press('Enter');
+      await price(p);
+      await p.getByRole('button', { name: 'Off', exact: true }).evaluate((e) => {
+        e.focus({ preventScroll: true });
+        e.click();
+      });
+      await p
+        .getByText('What was pressed after it was not done')
+        .filter({ visible: true })
+        .waitFor();
     },
   ],
 ];
