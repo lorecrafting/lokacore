@@ -217,6 +217,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   [Book UI, The strip, Add](../system/book-ui.md#author-mode-dev-only).
 - `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (lines not saved, diagnostics,
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
+- `roomedit.tsx` `undone` (loka-mgcff.29): `What was pressed after it was not done. Press it again.`, beside a button pressed while
+  the box it left was being saved, that save refused. Rule: [Book UI, A press behind a save](../system/book-ui.md#author-mode-dev-only).
 - `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`;
   nothing shows at none waiting.
 - `worlds.tsx`, `ways.tsx` (loka-mgcff.21): `New world`, `the new world’s name`, `Type the new world’s name first.`; `New room “<name>”`, `That is this room.`, `through <door>` or `a door`

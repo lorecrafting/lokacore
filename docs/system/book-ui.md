@@ -948,10 +948,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
   typed in it until it is left or gone: saved, Esc, its sheet closed, the page left. The cursor alone holds nothing, but a press that
   makes or opens a new page with a box to write in does, from the press until the cursor leaves that page's box: its compile's reload would come between the letters. Going straight to another box hands the Hold to that one, with no gap
-  (a search box saves nothing and is handed none, but the letting go waits for a pause of a second in what is typed there); a press that leaves a box is over before the reload comes; and only a Hold it
+  (a search box saves nothing and is handed none); a press that leaves a box is over before the Hold ends; and only a Hold it
   took is released (`build/hold.ts`; loka-mgcff.24).
-  With nothing held, a compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
-  and come back after the reload. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
+  With nothing held, a compile reloads the Book, but **never between two presses made close together** (`build/hold.ts`
+  `oncePaused`; loka-mgcff.29): the reload waits until the author has pressed and typed nothing for a second, letters in a search
+  box included, though not arrows, scrolling or the mouse moving. It waits five seconds at most, so someone who never pauses gets the
+  compile too; a box typed in meanwhile keeps it out until that is left, and the five seconds then start again. While it
+  waits the strip says `Building…` still. Only the author preview waits: the plain dev preview reloads at once, and a release never does.
+  Over the reload Build, the open sheet and its scroll are kept beside the place
+  and come back. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
   unsaved words and the caret where it was (`build/back.ts`), and what is being searched for in Project, the cursor in its field. Until the new page has drawn itself, the window shows the page as it was, which takes no
   press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
@@ -1228,7 +1233,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   touch target tall, Save and Cancel, stand in that caption's place, and Return still saves a line of one line (owner
   2026-11-25, paraphrased). The field keeps the line's drawn height; the one caption or acts row
   under it is the only thing that moves the content below. Tab from the name of a room, an item or a person writes it and opens the description under it, with what is typed or pasted while the
-  name is saved; if the description does not open, that is kept as its draft, listed as not saved, and the cursor goes back to a name that is refused; Esc before it opens cancels it, words and all (loka-mgcff.16, loka-mgcff.24). It holds the source words unbound (slots
+  name is saved; if the description does not open, that is kept as its draft, listed as not saved, and the cursor goes back to a name that is refused; Esc before it opens cancels it, words and all (loka-mgcff.16, loka-mgcff.24). Enter does as Tab in a name still unwritten, on a new page or an old one;
+  in a name that is changed it saves and leaves (loka-mgcff.29). It holds the source words unbound (slots
   and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
   its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
   a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows
@@ -1253,9 +1259,19 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **What is typed after a press is kept.** A press that makes or opens a new page with a box to write in keeps what is typed or
   pasted from that press on (`build/ahead.ts` `typeNew`; loka-mgcff.29): it goes, in order, into the page's first box, where the
   cursor then is: a room's, person's, item's or quest's name, a rule's text, a cutscene's Page 1, a new line's words. Enter or
-  Tab after some words goes on to the next box; before the first letter Enter and Space write nothing; Escape stops it, the
-  words typed so far kept for that box. A press made while the box it left is still being written waits for that write. If
-  the page is refused, the words come back at the next press of the same button.
+  Tab after some words goes on to the page's next line to write in, which opens if it is closed. Where there is none (a rule, a
+  quest, a cutscene of one page, the last line of Checks' walk) the words are saved and the cursor leaves the box: what is typed next goes nowhere,
+  and never into the box just left. In a box of paragraphs Enter is a new line and only Tab goes on. Before the first letter
+  Enter and Space write nothing; Escape stops it, the words typed so far kept for that box. A press made while the box it left is
+  still being written waits for that write. If the page is refused, what is typed is still taken until a pause, and the
+  words come back, the cursor after them, at the next press of the same button. A second press of `Add` while the first is
+  being made makes nothing and says so.
+- **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
+  (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and says so beside
+  itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is told to wait. What
+  this page wrote since it was drawn counts as the newest version of the file (`build/latest.ts`), so a press before the
+  compile is not refused for it. A change from anywhere else (another tab, an editor) is still refused as changed on disk, and
+  so is a button that would write back a list drawn before words just typed in it.
 - **In-place field** ([builder mode §4](../rnd/in-game-builder-mode-2026-11-19.md);
   the unwritten look is owner ruling 9 in its §10). In Build a line that draws one description
   whole is a button named `<words>, edit` (`Unwritten <field>, edit` when unwritten; either adds
