@@ -1240,6 +1240,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (the note stands in the caption's place), until words are typed again. While the author server is stopped, the news line and the
   field say so, with the command that starts it (`bin/author.sh` and the world's folder, where the server named one:
   [author preview](cartridge.md#author-preview)) as text to copy, and the field offers `Try again`.
+  Where nothing answers at all (the whole of `bin/author.sh` stopped, or a phone that lost its network) they say only that
+  the server did not answer, with the same command in case it has stopped.
   What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
   save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
   and opening the line again shows it. A save, Esc, Cancel, Take theirs, the `Discard` on its row in

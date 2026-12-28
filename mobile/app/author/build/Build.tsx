@@ -27,7 +27,7 @@ import {
   type Builder,
 } from './build.ts';
 import { needed } from './given.ts';
-import { DOWN, known } from './known.ts';
+import { known, unheard } from './known.ts';
 import { story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
 import { chip, seeWith, unsee, type Game } from './seeas.tsx';
@@ -139,7 +139,7 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  if (strip.note !== DOWN) strip.note = '';
+  if (!unheard(strip.note)) strip.note = '';
   if (bare()) opens();
   if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
   if (id === 'checks') unrefuse();

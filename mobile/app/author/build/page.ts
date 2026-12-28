@@ -8,16 +8,16 @@ import { boxes, building, opens, walkable } from './field.tsx';
 import { CURSOR } from './fieldstyle.ts';
 import { serves, world } from './formwrite.ts';
 import { lineOf, openedBy, toPencil } from './focus.ts';
-import { DOWN, worldIn } from './known.ts';
+import { DOWN, SILENT, unheard, worldIn } from './known.ts';
 import { leftFields } from './linedraft.ts';
 import { strip } from './source.ts';
 import { drawn, stay } from './stay.ts';
 import { shutTray, trayed } from './tray.ts';
 
-/** The strip says a stopped server (the preview answers 502 for it) until it answers again. */
-function heardFrom(up: boolean) {
-  if (up === (strip.note !== DOWN)) return;
-  strip.note = up ? '' : DOWN;
+/** The strip says a stopped server (the preview answers 502 for it), or one not heard at all, until it answers again. */
+function heardFrom(note = '') {
+  if (note === strip.note || !(note || unheard(strip.note))) return;
+  strip.note = note;
   strip.redraw();
 }
 /** An author route's status and answer. The server refuses it (421) when `of`, the world asked about, is not the
@@ -30,8 +30,11 @@ export async function api(
   const r = await fetch(`/__author${path}`, {
     ...(sent && { method: 'POST', body: JSON.stringify(sent) }),
     ...(of && { headers: { 'x-loka-world': of } }),
+  }).catch((cause) => {
+    heardFrom(SILENT);
+    throw new TypeError(SILENT, { cause }); // still fetch's own kind: a cut call (roomedit.tsx `lost`)
   });
-  heardFrom(r.status !== 502);
+  heardFrom(r.status === 502 ? DOWN : '');
   const named = r.headers?.get('x-loka-world');
   if (named) serves(named);
   const folder = r.headers?.get('x-loka-folder');
