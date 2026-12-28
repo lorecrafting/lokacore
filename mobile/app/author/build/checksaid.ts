@@ -154,7 +154,12 @@ export type Refused = {
   said: string;
   warns: boolean;
   link?: Unlinked;
+  unshown?: boolean; // Build has no page that shows its file
 };
+/** Whether Build has no page for a check's file: one it cannot read, one of no kind, which the compile refuses whole, or the
+ * map's layout. */
+const unshown = ({ rel, code = '' }: Diagnostic, path: Step[] | null) =>
+  rel === 'layout.json' || (!path?.length && ['INVALID_JSON', 'UNKNOWN_FIELD'].includes(code));
 const unlinkedSaid = (at: string, name: string) =>
   `No word of its ${at} leads to ${name}, so the player cannot press it.`;
 /** A text's key (`npc.nell.idle.0`): the compiler's name for words, which no page shows. */
@@ -181,5 +186,6 @@ export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
         : [at, value && !said.includes(value) && value, said].filter(Boolean).join(': '),
       warns: d.severity === 'warning',
       ...(link && { link }),
+      ...(d.rel && unshown(d, path) && { unshown: true }),
     };
   });

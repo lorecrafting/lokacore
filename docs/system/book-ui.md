@@ -1026,8 +1026,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   These come with `/story`, after the compile; the badge counts each thing they name under `to look at` once they have, but not while a refusal stands; the tables stay on the [command line](cartridge.md). `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
   compile), each a press. What the badge counts and the list does not hold has a row of its own, so the two never disagree.
   A row whose line this page draws as a field closes every open sheet (on a phone one left open would cover the line; beside the page the pane covers
-  nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal that names
-  no field opens its file in the owner's editor.
+  nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal of a thing
+  as a whole opens its page. A door or lid with no name of its own is called by where it is, here and in every list (`the door from Ash Lane to The Shed`, `the lid of a chest`).
+  Only a file Build has no page for (one it cannot read, one of no kind, the map's layout) is a plain name, with `Open the file in the code editor` under it (loka-mgcff.30).
   A quest's name, and its journal's words as it begins and once its goal is met, open so on the quest's own page; its other
   lines, which that page may have no box for, on its fields.
   A line opened so, or by `Write both, one after another` (`Write all N, …` past two) at the foot, has a bar at the pane's foot, over a
@@ -1167,7 +1168,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     a keyword cannot hold (`straße`, `keeper’s`) is left out whole, and where none is left the key stays. Words
     the author gave are never changed, nor those of a thing whose name was written already, unless its key is a counted one. `New pool` or `New attribute` in a field takes what is typed there as the name.
   - **The last of a list.** Taking out the last of a list that needs one takes out the list; where the thing must have the list, it is refused in place: `At least one is needed here.` A list that needs two or more (the cases of a schedule's hour, a scene's choices) never goes while something is left in it: `At least 2 are needed here.`
-  - **A thing is picked by name** (`refs.ts`, `fits.ts`). Each field that names a thing offers only those the compiler takes there, with `New <kind>` where one can be made there. A name of none is refused in its place.
+  - **A thing is picked by name** (`refs.ts`, `fits.ts`). Each field that names a thing offers only those the compiler takes there, with `New <kind>` where one can be made there. A name of none is refused in its place. A shop's offer names what its keeper starts with (`stolen` goods, what anyone starts with) and nothing the shop sells already; when that leaves some out, a line under
+    the field says so and how to add one, and `New item` there starts with the keeper; one of them typed is refused with why. While the world does not compile, a field leaves out nothing by the last build: an offer lists every item the shop does not sell already.
+    An offer priced by how many are left starts that list with its own item and price and keeps them first, with a price for each number that can be left (`turns.ts` `leading`); its items are offered as an offer's is (loka-mgcff.30).
   - **A number, an hour or a word with a fixed shape** (a key, a spoken keyword, a version, a fact's start) says under its box why it does not take what was typed, before anything is sent: `Type a whole number.`, `It is 1 or more.`, `Type a whole hour, such as 20:00.` (`20` and `20:00` are the same hour), `Type three numbers with dots, such as 1.4.0.` Words the player reads may be anything, a cutscene's `Question` among them.
   - The tests `mobile/app/author/adds_*.test.ts` press every Add, `New …` and `Turn on` of every kind of page and compile what each wrote; what they cannot apply is listed there by name, with why.
 - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
@@ -1238,6 +1241,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (the note stands in the caption's place), until words are typed again. While the author server is stopped, the news line and the
   field say so, with the command that starts it (`bin/author.sh` and the world's folder, where the server named one:
   [author preview](cartridge.md#author-preview)) as text to copy, and the field offers `Try again`.
+  Where nothing answers at all (the whole of `bin/author.sh` stopped, or a phone that lost its network) they say only that
+  the server did not answer, with the same command in case it has stopped.
   What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
   save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
   and opening the line again shows it. A save, Esc, Cancel, Take theirs, the `Discard` on its row in
@@ -1312,8 +1317,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   way back, and with a door on it, dim, `Go there passes the door, locked or not.` Then `Walk there`, on the Book's page only (the
   player's own move, the footer's: a shut door opens with its key or refuses in the Book's own words, on the page; greyed, `the player does not see this way`, while a way is hidden from them), `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
   that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
-  under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
-  since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
+  under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key`, every word unwritten, in whichever of the two rooms the player
+  reaches without passing it, since a lock no reachable key opens stops the world; Lock is refused, nothing changed, where that cannot be
+  told because the world does not run, and Door and Lock both on a way the game keeps open: a hidden one, or, while the world runs, one a spawn walks or a dive
+  goes by, each with that reason beside the button), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, its name (`The oak door`, or `A door`;
   its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
@@ -1927,7 +1934,8 @@ sheet read it, so a file changed since is refused, never overwritten.
   a field with none shows empty and is written when it is first entered. A number's least valid value is 0 when its range holds 0, else the bound nearest 0. A map ends with a `Key` field and `Add`, which
   adds an entry under that key; an empty key or one already present adds nothing.
 - **Lists.** Each item, with `Remove`, then `Move up` (every item but the first) and `Copy`
-  (a duplicate after it); a file that is itself a list has neither. Last, `Add item` appends a
+  (a duplicate after it); a file that is itself a list has neither, and a shop's offers have no
+  `Copy`, as a shop sells a thing once. Last, `Add item` appends a
   least valid item.
 - **Picks.** An enum or a boolean is one button per option, a union one button per branch
   (named by its title, a `$ref` by its definition's; else its value of the key that is a distinct

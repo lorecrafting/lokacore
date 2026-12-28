@@ -86,6 +86,13 @@ export const io: Io = {
     if (cause === 200) return json;
     throw cause === 502 ? new TypeError(DOWN) : new Error(`${file}: not found`, { cause });
   },
+  side: async (room, dir) => {
+    sending++; // a compile's wait, shown as a write's is
+    strip.redraw();
+    const [status, told] = await api!(`/side?room=${room}&dir=${dir}`).finally(() => sending--);
+    if (status === 200) return told;
+    throw status === 502 ? new TypeError(DOWN) : new Error(String(told));
+  },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the
  * reload a write's compile may bring before the next (loka-hcnlh.164); `made` until a put-back. */

@@ -33,7 +33,7 @@ import {
   type Ops,
 } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
-import { dry } from './fits.ts';
+import { dry, stopped } from './fits.ts';
 import { refOf, stem } from './refs.ts';
 import { known } from './known.ts';
 import { refKey } from './given.ts';
@@ -43,7 +43,7 @@ import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
 import { overlaid, settle, whole } from './held.ts';
 import { unplaced } from './unplaced.tsx';
-import { fares, roomy, turns } from './turns.ts';
+import { fares, leading, roomy, turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { laidOut } from './palette.tsx'; // a cycle: read at render time only
 import { schedule } from './schedule.tsx';
@@ -279,7 +279,7 @@ function npcSeed(
     ownShop(file, doc) ? def.replace(/^partial\./, '') : def,
     0, // mutate-skip: held, read only by an item's capacity seed, where Math.max(1, held) makes 0 and 1 alike
     paid,
-    stock(known.story?.graph.edges, ref),
+    stopped() ? [''] : stock(known.story?.graph.edges, ref), // which item is then the author's to say
     (kind: string, at?: string) =>
       usual(
         kind,
@@ -338,7 +338,7 @@ export function atOf(file: string, g: Got) {
     claim,
     gate: (o) => gate(g.kind, doc, stem(file))(along(doc)(o)),
     sends: (o) => {
-      const w = whole(file, disk, rootOf({ ...g, doc: disk }), g.defs, o, along(disk));
+      const w = whole(file, disk, rootOf({ ...g, doc: disk }), g.defs, leading(doc, o), along(disk)); // prettier-ignore
       const text = load('text.json') && got.get('text.json');
       if (!w) return [];
       const both = g.kind === 'transports' ? fares(disk, w, transport) : { own: w, back: [] };

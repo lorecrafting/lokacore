@@ -46,6 +46,15 @@ defmodule Loka.ContentTheftTest do
     assert {:error, [held]} = Loka.ContentSource.compile(dir, [offer.(&Map.delete(&1, "stolen"))])
     refute held["data"]["target"]
 
+    # Breaks (loka-mgcff.30): the row does not say whose shop lacks which item, or that a stolen one has no holder.
+    assert [line] = Loka.Content.Explain.lines([held], dir)
+    assert line =~ "`fence` does not carry `purse`", line
+
+    loose = {"items/purse.json", &put_in(&1, ["location"], %{"in" => "room", "room" => "square"})}
+    assert {:error, [nobody]} = Loka.ContentSource.compile(dir, [loose])
+    assert [line] = Loka.Content.Explain.lines([nobody], dir)
+    assert line =~ "Nobody carries `purse`", line
+
     # Pass-1 GE3: a fence names its refusal of honest goods.
     assert diags.([{"text.json", &Map.delete(&1, "shop.not_stolen")}]) == [
              {"UNRESOLVED_REFERENCE", "npcs/fence.shop.offers"}

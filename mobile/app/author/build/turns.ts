@@ -130,6 +130,39 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
     : [...o, { path: ['zone'], delete: true }];
 }
 
+/** An offer priced by how many are left: its item and its price are the first of that part's two lists, which are as
+ * long as each other (commerce.ex `stock_shape`). `o`, written to the page's `doc`, with what else keeps them so. */
+export function leading(doc: unknown, o: Ops): Ops {
+  const path = o[0]!.path as Step[];
+  const n = path.findIndex((s, i) => s === 'offers' && path[i - 1] === 'shop');
+  if (n < 0 || path.length < n + 3) return o;
+  const after = structuredClone(doc);
+  try {
+    change(after, o);
+  } catch {
+    return o; // the server says
+  }
+  const own = path.slice(0, n + 2);
+  const offer = own.reduce<any>((d, s) => d[s], after);
+  if (!offer?.stock) return o;
+  const { items = [], buy = [] } = offer.stock as { items?: unknown[]; buy?: unknown[] };
+  const [of, list] = path.slice(n + 2);
+  const size = Math.max(1, items.length, list === 'buy' ? buy.length : 0); // a price removed takes no item with it
+  /** `all` that long, `more` in each place it lacks. */
+  const fit = (all: unknown[], first: unknown, more: unknown) =>
+    Array.from({ length: size }, (_, i) => (i ? (all[i] ?? more) : first));
+  const first = (all: unknown[], f: string) => (of === 'stock' && all.length ? all[0] : offer[f]);
+  const [item, price] = [first(items, 'item'), first(buy, 'buy')];
+  const now = [
+    [['item'], offer.item, item],
+    [['buy'], offer.buy, price],
+    [['stock', 'items'], items, fit(items, item, '')],
+    [['stock', 'buy'], buy, fit(buy, price, buy.at(-1) ?? price)],
+  ] as const;
+  const wrong = now.filter(([, was, is]) => JSON.stringify(was) !== JSON.stringify(is));
+  return [...o, ...wrong.map(([f, , value]) => ({ path: [...own, ...f], value }))];
+}
+
 /** `o` on definition `doc` of a `kind`, with what else its file must then say. */
 const beside = (kind: string, doc: Obj | undefined, o: Ops, defs: Defs): Ops =>
   kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore

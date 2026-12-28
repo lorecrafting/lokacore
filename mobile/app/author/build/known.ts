@@ -69,5 +69,12 @@ const down = (folder: string) =>
 /** Said wherever a write or a read meets a stopped author server; here, as this file imports no other of Build's.
  * Without a folder the command opens the world last open. */
 export let DOWN = down('');
+const silent = (folder: string) =>
+  `Build’s server did not answer. If it has stopped, start it in a terminal: bin/author.sh${folder}`;
+/** Said where a call got no answer at all: the server and its preview stopped, or this device lost its network. */
+export let SILENT = silent('');
+/** Whether `note` says either: it stands until the server answers. */
+export const unheard = (note: string) => note === DOWN || note === SILENT;
 /** The open world's `folder`, as the server names it (page.ts): the command's own. */
-export const worldIn = (folder: string) => void (DOWN = down(` ${folder}`));
+export const worldIn = (folder: string) =>
+  void ([DOWN, SILENT] = [down(` ${folder}`), silent(` ${folder}`)]);
