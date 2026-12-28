@@ -136,3 +136,44 @@ for (const width of [1280, 390])
       back();
     }
   });
+
+/** The Item row of the page's Add, pressed by Enter. */
+const enterItem = async (p: Page) => {
+  await p.getByRole('button', { name: 'Add', exact: true }).first().click();
+  await p.getByRole('button', { name: /^Item (in|here)/ }).last().focus(); // prettier-ignore
+  await p.keyboard.press('Enter');
+};
+// Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the name
+// to the description; a pasted or a composed letter lost.
+test('a second Enter, a paste, é and Enter from the name, as a page opens', LONG, async () => {
+  const p = await book(1280);
+  await enterItem(p);
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('Space');
+  await p.keyboard.insertText('old caf');
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Input.imeSetComposition', { text: '´', selectionStart: 1, selectionEnd: 1 });
+  await cdp.send('Input.insertText', { text: 'é' });
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('Dented tin.', { delay: 60 });
+  await holds(p, 'Description', 'Dented tin.', 'Enter from the name');
+  const name = p.getByRole('textbox', { name: 'Name', exact: true }).last();
+  assert.equal(await name.inputValue(), 'old café');
+  await p.close();
+});
+
+// Breaks (loka-mgcff.29): the words typed for an item the server refuses, lost; or the cursor nowhere, so a second try is a hunt.
+test('what is typed for an item that is refused is there on the second press', LONG, async () => {
+  const p = await book(1280);
+  const [was, refused] = [world(), '**/__author/new'];
+  await p.route(refused, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+  await enterItem(p);
+  await p.keyboard.type('a tin', { delay: 5 });
+  await p.getByRole('alert').filter({ visible: true }).waitFor();
+  assert.equal(world(), was, 'nothing made');
+  await p.unroute(refused);
+  await p.keyboard.press('Enter');
+  await p.keyboard.type(' whistle', { delay: 60 });
+  await holds(p, 'Name', 'a tin whistle', 'the second press');
+  await p.close();
+});
