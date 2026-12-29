@@ -27,3 +27,5 @@ node_modules.tmp/
 
 # The Loka picker queue (docs/web-preview.md#polish-queue)
 /.polish/
+# The owner's private game; this repository is public.
+/cartridges/prologue/

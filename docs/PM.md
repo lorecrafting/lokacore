@@ -77,14 +77,14 @@ Build, fix rounds and re-check are in [WORKFLOW](WORKFLOW.md#loop).
      lines (ROADMAP status, Beads export, decisions index, [HANDOFF](HANDOFF.md)) may be pushed there; the
      ROADMAP status edit is left uncommitted and its subject passed to `bin/merge_pr.sh`.
    - Then tell the owner: PR link, verdict, notes; cite every PR as #N (Beads id, short description). A lesson
-     the slice taught goes where [AGENTS.md, Hard-won lessons](../AGENTS.md#hard-won-lessons) says, only if it
+     the slice taught goes where [AGENTS.md, Hard-won lessons](../AGENTS.md#read-before-you-touch) says, only if it
      changes a future decision; if a check could enforce it, write the check instead.
 
 ### Review knowledge trail
 
 At each reviewed merge, retain the finding, fix disposition and exact source head in the review record. Link a
 lasting interaction rule from its owning spec (including [Book UI](system/book-ui.md)), a recurring hazard from
-the relevant [area lesson](../AGENTS.md#hard-won-lessons), and an enforceable invariant from its red-controlled
+the relevant [area lesson](../AGENTS.md#read-before-you-touch), and an enforceable invariant from its red-controlled
 check; unfinished work becomes a linked Beads issue. The review record stays the evidence; other records state
 only the reusable rule or next action ([owner decision](decisions/owner-decision-review-knowledge-trail-2026-10-05.md)).
 Once the work closes, fold any recurring class into its lesson; the record may then be deleted and linked by
