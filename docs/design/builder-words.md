@@ -178,6 +178,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   with `Restore`, on the Checks row of a line whose field closed with its typed words unsaved; `build.ts`
   `badge`: `N not saved`. Rule: [Book UI,
   The strip, Checks](../system/book-ui.md#author-mode-dev-only).
+- `theirs.tsx` (loka-mgcff.32): `Not saved.` under a box left with words it could not save, with `Save` and `Discard`.
+  Rule: [Book UI, Changed on disk](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Settings` and `Mechanics`, the two
   headed groups of the root's one `Add…`. Rule:
   [Book UI, The plain form](../system/book-ui.md#author-mode-dev-only).

@@ -1,4 +1,4 @@
-// size: allow 370, a form's writes and what is typed, open and held on it share one state
+// size: allow 380, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -211,6 +211,12 @@ export function follow(file: string, moved: [Step[], Step[]][]) {
 }
 const drawn = new Map<string, string>();
 let discards = 0;
+/** The cursor in the box of a new step's words, `path`, once it is drawn: till then the box there is of the step it goes before. */
+export const nameStep = (file: string, path: Step[]) => {
+  nameFirst(file, path);
+  drawn.delete(focused!); // a new box, not the one there
+  mine(focused!, over.get(focused!) ?? '', '~'); // no one else changed either's words
+};
 /** Field `key`'s words discarded (checks.tsx): a new box, as the one drawn keeps what is typed in it. */
 export const discardField = (key: string) => (drafts.delete(key), discards++);
 const before = new Map<string, string>(); // a box's words before its own write, till the page has the new ones

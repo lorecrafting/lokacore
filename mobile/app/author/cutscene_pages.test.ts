@@ -455,7 +455,7 @@ test('pages of steps changed elsewhere for as many are not acted on', async () =
   assert.match(refused(), /changed since/);
 });
 
-// Breaks: a page of the file's own steps moved without its row, so Alt-Down twice brings it back; an added page not focused.
+// Breaks: a page of the file's own steps moved without its row, so Alt-Down twice brings it back; the cursor not in an added page's box.
 test('a moved page of steps takes the focus with it', async () => {
   const s = await open(STEPS);
   const row = (k: number) => s.shown().find((x) => x.props?.onKeyDown && x.props.ref && x.props.accessibilityRole && nodes(x)[1]?.props.children === `Page ${k}`)!; // prettier-ignore
@@ -476,7 +476,7 @@ test('a moved page of steps takes the focus with it', async () => {
   assert.deepEqual([s.said(), focused()], [['B.', 'C.', 'A.'], [3]]);
   await s.press('Add a page');
   await s.reload();
-  assert.deepEqual(focused(), [4]);
+  assert.deepEqual(s.boxes().map((b) => b.props.autoFocus), [false, false, false, true]); // prettier-ignore
 });
 
 // Breaks: a `.cut` whose read was cut off taken for none, its sheet offering a first page that replaces it; never asked again.

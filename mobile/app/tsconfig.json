@@ -14,6 +14,7 @@
     "tests/build_rows.ts",
     "tests/build_tab.ts",
     "tests/build_typing.ts",
+    "tests/build_unsaved.ts",
     "tests/builder.ts",
     "tests/build_phone.ts",
     "tests/build_world.ts",

@@ -1,6 +1,6 @@
 // The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx). A page has no key of its own, so
 // its draft is kept under its place and the words it had, and follows it as the pages change.
-import { cursor, drafts, hiding, over, rekey } from './formwrite.ts';
+import { cursor, drafts, focusing, hiding, over, rekey } from './formwrite.ts';
 import { Text, View } from 'react-native';
 import { buildType } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -18,8 +18,11 @@ const WORDS = {
 
 const under = (file: string) => `${file} page `;
 const keyed = (file: string, i: number, words: string) => `${under(file)}${i} ${words}`;
-/** The key of the first page of `file`, just made. */
-export const pageOne = (file: string) => keyed(file, 0, '~');
+/** The cursor in the box of page `i` of `file`, just made, once it is drawn. */
+export function namePage(file: string, i = 0) {
+  gone = gone.filter((g) => g.file !== file); // written before it was made: they would take it on once more
+  focusing(keyed(file, i, '~'), () => {}).onFocus();
+}
 /** The place and words in key `k`; none for another file's or field's. */
 function placed(file: string, k: string | undefined) {
   const m = k?.startsWith(under(file)) && /^(\d+) ([^]*)$/.exec(k.slice(under(file).length));

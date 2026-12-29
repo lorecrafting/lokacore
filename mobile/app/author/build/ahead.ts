@@ -98,6 +98,12 @@ function marks(box: HTMLTextAreaElement) {
     if (!e.shiftKey && box.value) mark(TAB);
   };
 }
+/** Finds box `key`, once it is drawn; till then the box there may be of the step a new one goes before, with its words.
+ * ponytail: an unwritten one's is taken for the new one's; left before the page is read again, its words ask to be saved. */
+function drawnBox(there: HTMLElement[]) {
+  return (key?: string) =>
+    boxes().find((b) => b.dataset.box === key && !(b.value && there.includes(b)));
+}
 /** The author types elsewhere now: the cursor's box `at` is not `key`'s, and has words not saved. */
 const writesIn = (at: HTMLElement, key?: string) =>
   isBox(at) && at.dataset.box !== key && drafts.has(at.dataset.box ?? '');
@@ -114,7 +120,7 @@ function composes(box: HTMLTextAreaElement) {
  * draft, and once nobody types they are put in it as if typed there, and it is left: each line of them is saved. */
 // size: allow 60, one closure over the box off sight: its keys, its end and where its words go
 export function typeNew(busy: () => boolean, given?: () => string | undefined) {
-  const to = given ?? newCursor();
+  const [to, find] = [given ?? newCursor(), drawnBox(given ? [] : boxes())];
   const left = document.activeElement as HTMLElement | null;
   const label = left?.ariaLabel ?? left?.textContent;
   const by = JSON.stringify([known.sheets(), label, (left as HTMLInputElement | null)?.value]);
@@ -154,8 +160,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
       return void landing.delete(keeps); // nothing typed, or seen to since
     const key = gone ? kept!.key : to();
     const away = gone && (pressing() || writesIn(at, key));
-    const on =
-      away || busy() || composing() ? undefined : boxes().find((b) => b.dataset.box === key);
+    const on = away || busy() || composing() ? undefined : find(key);
     if (!on && tries) return void setTimeout(() => land(away ? tries : tries - 1), 50);
     hiding.delete(keeps);
     if (!on) box.blur();

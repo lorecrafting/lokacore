@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, quiet, slowed, undo, until } from './builder.ts';
+import { book, cart, file, LONG, quiet, search, sheet, slowed, undo, until } from './builder.ts';
 
 /** The files of the world whose text has `words`. */
 const has = (words: string) =>
@@ -18,6 +18,36 @@ const add = async (p: Page, name: RegExp) => {
   await p.getByRole('button', { name }).last().click();
 };
 const type = (p: Page, words: string) => p.keyboard.type(words, { delay: 30 });
+const press = (p: Page, name: string) =>
+  sheet(p).getByRole('button', { name, exact: true }).last().click();
+/** `Add step`, then `show text`, on the page open. */
+const showText = async (p: Page) => {
+  await press(p, 'Add step');
+  await press(p, 'show text');
+};
+/** Each place a step with words is added, up to the press that adds it. */
+const STEPS: Record<string, (p: Page) => Promise<void>> = {
+  rule: async (p) => {
+    await search(p, 'New rule');
+    await showText(p);
+  },
+  behaviour: async (p) => {
+    await search(p, 'New behaviour');
+    await type(p, 'chimes');
+    await p.keyboard.press('Enter');
+    await showText(p);
+  },
+  ending: async (p) => {
+    await search(p, 'bounty', /quest/i);
+    await press(p, 'Edit “done”');
+    await press(p, 'Words when it ends this way');
+  },
+  cutscene: async (p) => {
+    await add(p, /^Cutscene/);
+    await type(p, 'first page');
+    await p.getByRole('button', { name: 'Add a page', exact: true }).click(); // beside Add at 1280
+  },
+};
 const BLANK = 400; // px from the top, at the window's right edge: nothing to press there
 
 for (const width of [1280, 390]) {
@@ -115,4 +145,27 @@ for (const width of [1280, 390]) {
     await p.close();
     await quiet();
   });
+
+  // Break: the cursor stays on what was pressed, the letters go nowhere and the step is saved with no words.
+  for (const [place, adds] of Object.entries(STEPS))
+    test(
+      `words typed straight after a step is added are its own: ${place}, ${width}`,
+      LONG,
+      async () => {
+        const p = await book(width);
+        await adds(p);
+        const words = `a bell, é ${place} ${width}`;
+        await type(p, words);
+        await p.mouse.click(width - 6, BLANK);
+        await until(() => !!has(words).length, 'the words');
+        const at = join(cart, has(words)[0]!);
+        const was = readFileSync(at, 'utf8');
+        await quiet();
+        await undo(p).first().click();
+        await until(() => !has(words).length, 'Undo takes the words back');
+        assert.equal(readFileSync(at, 'utf8'), was.replace(words, '~'), 'and no more');
+        await p.close();
+        await quiet();
+      },
+    );
 }

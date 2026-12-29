@@ -1,3 +1,4 @@
+// size: allow 306, the pages of both kinds of file, their acts and their stage read one another
 // A cutscene's pages on its own sheet (docs/system/book-ui.md, A cutscene's own page): one under another,
 // each typed where it stands, with its acts behind its number; and the stage, which turns them as the player will. They are a `.cut` file's, or the `narrate` steps of the cutscene's own file.
 import type { ReactNode } from 'react';
@@ -10,11 +11,11 @@ import { unwritten, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { spoken } from './fieldstyle.ts';
 import { field, INPUT, LABEL } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, ops, sent, set, still, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, nameStep, opened, ops, sent, still, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
-import { opened } from './formwrite.ts';
-import { strays, take, went } from './cutdrafts.tsx';
-import { ed, io, leaving, refused, row, run, tell } from './roomedit.tsx';
+import { namePage, strays, take, went } from './cutdrafts.tsx';
+import { newStep } from './newstep.ts';
+import { ed, io, leaving, refused, row, run, runNew, tell } from './roomedit.tsx';
 import * as quiet from './quiet.tsx';
 import { landing, line, restructured, source, wrap, type Src } from './scene.tsx';
 import { face } from './act.tsx';
@@ -52,8 +53,9 @@ export type Page = {
 };
 const firsts = (ls: string[]) => blocks(ls).map(([first]) => first);
 /** An act on the pages, `go`: after the words the press just left are written, and not while any (`held`) are unwritten,
- * which an act would put on another page. */
-async function onPages(held: () => boolean, go: () => Promise<unknown>) {
+ * which an act would put on another page. One that `adds` a page: what is typed from the press on is for it. */
+async function onPages(held: () => boolean, adds: boolean, go: () => Promise<unknown>) {
+  if (adds) return void runNew(async () => (held() ? WORDS.unsaved : go()));
   const last = leaving(); // a press on an act takes the cursor out of a box, which writes it
   if (last) await last;
   if (held()) return void ((last && refused()) || tell(WORDS.unsaved)); // just refused: that says why
@@ -119,7 +121,7 @@ function acting(
   const no = cut(s.bytes, op(first + 1));
   const why = 'refused' in no ? no.refused : undefined;
   const go = () =>
-    void onPages(held, async () => {
+    void onPages(held, last, async () => {
       const now = await io.source(file); // with the words just written
       const [was, are] = [s, now].map((x) => firsts(x.bytes.split('\n')));
       const at = place(file, [s, now], i, are!.length - was!.length);
@@ -127,7 +129,11 @@ function acting(
       if (at[0] !== at[1] && !last) return WORDS.several;
       const its = op(are![at[1]!]! + 1);
       const done = cut(now.bytes, its);
-      return 'refused' in done ? done.refused : restructured(file, now, its, done.after, firsts);
+      if ('refused' in done) return done.refused;
+      if (!last) return restructured(file, now, its, done.after, firsts);
+      const add = { file, was: now.sha256, op: its, carry: [] };
+      await landing(file, undefined, undefined, () => ed.call('restructure', add));
+      namePage(file, at[1]! + 1);
     });
   return { why, go, press: () => (why === undefined ? go() : tell(why)) };
 }
@@ -183,25 +189,30 @@ const same = (at: At, now: Told[] = [], steps: Told[]) =>
     const own = written(id(at, ['steps', i, 'text']));
     return JSON.stringify(own ? { ...now[i], text: s.text } : now[i]) === JSON.stringify(s);
   });
-/** Writes what `edit` makes of the file's steps as they stand now, its page `from` landing at `to` (`landing`): never the
- * list as drawn, whose words may be older. Refused when they are not the `steps` drawn, but for the words just typed. */
+/** Writes what `edit` makes of the file's steps as they stand now, its page `from` landing at `to` (`landing`), or a new one
+ * there: never the list as drawn, whose words may be older. Refused when they are not the `steps` drawn, but for the words
+ * just typed. */
 const toSteps = (
   at: At,
   steps: Told[],
   from: number | undefined,
   to: number | undefined,
   edit: (now: Told[]) => Told[],
-) =>
+) => {
+  const adds = from === undefined && to !== undefined;
   void onPages(
     () => [...drafts.keys()].some((k) => k.startsWith(id(at, ['steps']).slice(0, -1))),
+    adds,
     async () => {
       const { bytes, sha256 } = await io.source(at.file);
       const now = (JSON.parse(bytes) as { steps?: Told[] }).steps;
       if (!same(at, now, steps)) return WORDS.changed;
       const o = ops(['steps'], edit(now!));
-      return landing(at.file, from, to, () => sent({ ...at, was: sha256 }, o));
+      const why = await landing(at.file, from, adds ? undefined : to, () => sent({ ...at, was: sha256 }, o)); // prettier-ignore
+      return adds ? (why ?? nameStep(at.file, ['steps', to, 'text'])) : why;
     },
   );
+};
 /** The pages among `steps`, the cutscene's own file's (`node` their schema). Only a plain one's may be added, moved or
  * removed: a dream has exactly three. */
 export function stepPages(at: At, node: Obj, steps: Told[]): Page[] {
@@ -242,7 +253,7 @@ export function stepPages(at: At, node: Obj, steps: Told[]): Page[] {
 export const addStep = (at: At, steps?: Told[]) =>
   steps?.length
     ? toSteps(at, steps, undefined, steps.length - END.length, (now): Told[] => now.toSpliced(-END.length, 0, NEW)) // prettier-ignore
-    : void set(at, ['steps'], [NEW, ...END]);
+    : void newStep(at, ['steps', 0, 'text'], ops(['steps'], [NEW, ...END]));
 /** Whether a page may be added to `steps`. */
 export const grows = (steps: Told[] = []) => !steps.length || plainly(steps);
 

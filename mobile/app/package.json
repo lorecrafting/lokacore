@@ -20,6 +20,7 @@
     "test:phone": "node patch-sqlite-web.cjs && node tests/phone.ts",
     "test:build": "node patch-sqlite-web.cjs && node tests/build.ts && node tests/build_phone.ts && node tests/build_rows.ts && node tests/build_tab.ts",
     "test:typing": "node patch-sqlite-web.cjs && node tests/build_typing.ts",
+    "test:unsaved": "node patch-sqlite-web.cjs && node tests/build_unsaved.ts",
     "test:world": "node patch-sqlite-web.cjs && node tests/build_world.ts",
     "storybook:picker": "node .storybook/picker/test.ts",
     "stories:sheet": "node .storybook/sheet.ts",
