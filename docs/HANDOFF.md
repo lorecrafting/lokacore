@@ -51,8 +51,12 @@ The owner's own writing in Build is the best next input.
 
 ## Resume, in order
 
+**Now, in this order (owner, 2026-12-29):** `loka-mgcff.32` (unsaved words, in work), `loka-czoln` (the player wakes hours after dying, in work),
+`loka-325f8` (the ending). Between them, never delaying them, the audit: epic `loka-tf2yw`, whose notes give each of the 36 findings its place;
+take the next one in its order, and close the epic only when every line is done or has a written reason.
+
 1. Ask the owner what writing in Build showed; fixes come first.
-2. The prologue's blockers, before online work ([record](decisions/owner-decision-rules-in-elixir-2026-12-26.md)): `loka-czoln` (death), `loka-325f8` (the ending).
+2. The prologue's blockers come before online work ([record](decisions/owner-decision-rules-in-elixir-2026-12-26.md)).
 3. Online work is another session's: the rules run as Elixir, compared by CI on every change (#985). Never edit a rule in Elixir.
 4. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
    `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-l7oxw` (a taken port stalls the browser tests), `loka-hcnlh.185`, `.191`, `.192`,
