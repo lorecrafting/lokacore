@@ -269,7 +269,7 @@ field of the op; a list names the only fields run besides `op`.
 | `quest.resolve` | `quest_resolved` | all | | | |
 | `barrier.set` | `barrier_changed` | all | | | |
 | `npc.move` | `entity_entered_room` | all | | | |
-| `quest.fail`, `population.suppress`, `population.spawn`, `experience.grant`, `narrate`, `item.move`, `replenish.run`, `end_talk` | | all | | | |
+| `quest.fail`, `population.suppress`, `population.spawn`, `experience.grant`, `narrate`, `item.move`, `replenish.run`, `end_talk`, `end_story` | | all | | | |
 | `status.apply` | | all | `npc`, `status` | | |
 | `status.cure` | | all | all | | |
 | `damage`, `light.ignite` | | | all | | |
@@ -279,6 +279,8 @@ field of the op; a list names the only fields run besides `op`.
 | `entitlement`, `meal`, `drink`, `repair`, `claim`, `cancel`, `deposit`, `withdraw`, `mend`, `raze` | | | | | all |
 
 `end_talk` closes the delivery actor's open conversation; the compiler admits it only on a player's own act (`choice_resolved`, `choice_opened`, `check_passed`, `check_failed`, `action_completed`, `story_point_reached`; `end_talk_event`), since any other event's delivery may fall past an NPC subject to whoever acted, or to the tick's root.
+
+`end_story` ends the story ([Ending declarations](#ending-declarations)); it takes only `action_completed`, `check_passed`, `check_failed` and `choice_resolved` (`end_story_event`): a story point or an opening choice may come with the clock.
 
 ### Source shortcuts
 
@@ -1264,6 +1266,23 @@ compiler (`lib/loka/content/death.ex`) refuses it without `time_policy` `real_el
 A `player_corpse_decay` no longer than `wake_after` is allowed: the corpse is then gone, its
 things left in the room where the player fell, before they wake. `cartridges/recap_sampler`
 declares 10800 (three hours).
+
+### Ending declarations
+
+[The story's end](mechanics.md#the-storys-end-loka-325f8) reads the optional `world.ending`
+(`EndingSettings`, Beads `loka-325f8`): `afterword`, 1 to 16 text keys, one a paragraph, one afterword a
+world. The compiler (`lib/loka/content/ending.ex`):
+
+- adds the engine's fact `story_ended` (bool, player scope) and requires fact@1 for it;
+- refuses a file that defines `story_ended`, in any world (RESERVED_FACT), and one that reads or writes it
+  (UNRESOLVED_REFERENCE, told as the engine's own);
+- refuses an afterword key with no text (UNRESOLVED_REFERENCE), and square brackets in that text other than
+  `[words](https://…)` (SCHEMA_VIOLATION `afterword_link`), each at its `afterword[i]`;
+- refuses an `end_story` step without the block (OUTCOME_MISMATCH `end_story_no_ending`), twice in one rule
+  (DUPLICATE_DEFINITION) and after a `wait` (`wait_event`).
+
+A world with the block and no `end_story` step compiles: its story never ends. The Book's pages for a story
+that ended are not built yet, so Build does not offer the block. `cartridges/ending_sampler` is the sampler.
 
 ## First encounter authoring (M6-A)
 

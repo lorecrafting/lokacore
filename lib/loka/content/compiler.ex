@@ -1,4 +1,4 @@
-# size: allow 392, a reaction's source-only once/cooldown lowering is call wiring and the write refusal joins the diagnostic list (pun_kt2b), the source schema accessors, a reaction's lint-only silent mark stripped on compile, craft consume expansion, ancestry, static map, status source, levelling settings, replenish, trail, theft, asks, speech, construction, mounts wiring and the refused-bundle reference hold join the existing compiler boundary
+# size: allow 404, a reaction's source-only once/cooldown lowering is call wiring and the write refusal joins the diagnostic list (pun_kt2b), the source schema accessors, a reaction's lint-only silent mark stripped on compile, craft consume expansion, ancestry, static map, status source, levelling settings, replenish, trail, theft, asks, speech, construction, mounts wiring and the refused-bundle reference hold join the existing compiler boundary
 defmodule Loka.Content.Compiler do
   @moduledoc "Validates source files and builds the CompiledCartridge (05 §3–§8, 06 §20–21)."
   alias Loka.Content.{
@@ -14,7 +14,18 @@ defmodule Loka.Content.Compiler do
     Requires
   }
 
-  alias Loka.Content.{Combat, Derived, Entities, Levelling, Position, Resources, Scenes, Water}
+  alias Loka.Content.{
+    Combat,
+    Derived,
+    Ending,
+    Entities,
+    Levelling,
+    Position,
+    Resources,
+    Scenes,
+    Water
+  }
+
   alias Loka.Core.Contracts
   import Loka.Content.Source, only: [diag: 2, at: 2, schema: 4, ref: 3, of_kind: 2]
   import Loka.Content.Refs, only: [owners: 2, owned: 3]
@@ -134,7 +145,7 @@ defmodule Loka.Content.Compiler do
         Loka.Content.Replenish.check(manifest, defs) ++
         Loka.Content.Delayed.check(manifest, defs, Resolve.trees(defs)) ++
         Loka.Content.Construction.check(manifest, defs, v2, located, registry) ++
-        Loka.Content.AreaRules.check(manifest, defs)
+        Loka.Content.AreaRules.check(manifest, defs) ++ Ending.check(manifest, defs, located, v2)
 
   # cartridge.json calendar is owned by calendar@1.
   defp calendar(m, cal, registry) when cal != nil do
@@ -161,13 +172,16 @@ defmodule Loka.Content.Compiler do
         {extra, manifest} = Map.split(m, ~w(entry calendar world) ++ @v2_settings)
         located = {ref(extra["entry"], "room", m), settings(extra, m)}
         diags = Requires.check(rel, manifest, registry)
-        manifest = manifest |> Position.requires() |> Scenes.requires()
+        manifest = requires(manifest, extra)
         {manifest, located, diags ++ calendar(manifest, extra["calendar"], registry)}
 
       diags ->
         {nil, {nil, %{}}, diags}
     end
   end
+
+  defp requires(m, extra),
+    do: m |> Position.requires() |> Scenes.requires() |> Ending.requires(extra)
 
   @doc false
   def manifest_file(defs) do

@@ -14,6 +14,7 @@ import {
 import { needsAncestry } from '../../../kernel/ts/src/commands/actions.ts';
 import { awayCapMs } from '../../../kernel/ts/src/mechanics/calendar.ts';
 import { CLOCK_JOB } from '../../../kernel/ts/src/mechanics/schedule/daily.ts';
+import { closed } from '../../../kernel/ts/src/mechanics/ending.ts';
 import { wakeDue } from '../../../kernel/ts/src/mechanics/death/job.ts';
 import { folds } from '../../../kernel/ts/src/mechanics/status/job.ts';
 import type { JobId } from '../../../kernel/ts/src/contracts.gen.ts';
@@ -131,7 +132,9 @@ export class ClockDriver {
     const live = !resumed && this.baseline !== undefined;
     this.away = !live || (this.away && owed > 0);
     const d =
-      !this.s.elapsed || needsAncestry(this.s.world, this.s.world.character)
+      !this.s.elapsed ||
+      needsAncestry(this.s.world, this.s.world.character) ||
+      closed(this.s.world, this.s.world.character)
         ? 0
         : live
           ? mono - this.baseline!

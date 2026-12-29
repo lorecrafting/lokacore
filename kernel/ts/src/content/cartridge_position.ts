@@ -64,5 +64,6 @@ export function expectedFacts(c: Obj): Obj {
   }
   for (const r of Object.values((c.scripted_actions ?? {}) as Obj))
     if (r.tip) expected[`seen_tip_${r.key}`] = tipSpec(r.key);
+  if (c.world?.ending) expected.story_ended = {}; // only its key is read; ending.ex holds the spec
   return { ...expected, ...trailFacts(c) };
 }

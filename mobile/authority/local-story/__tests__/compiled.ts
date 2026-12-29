@@ -9,10 +9,10 @@ import { encode } from '../../../../kernel/ts/src/foundation/canonical.ts';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 
-export function compiled(dir: string) {
+export function compiled(dir: string, flags: string[] = []) {
   const scratch = mkdtempSync(join(tmpdir(), 'loka-compiled-'));
   try {
-    execFileSync('mix', ['loka.compile', dir, join(scratch, 'a.json')], {
+    execFileSync('mix', ['loka.compile', dir, join(scratch, 'a.json'), ...flags], {
       cwd: root,
       stdio: 'pipe',
     });

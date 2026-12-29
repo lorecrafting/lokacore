@@ -108,6 +108,12 @@ End the acting character's open conversation as Leave would (one choice.close, n
 
 Type: object.
 
+### `end_story`
+
+The story ends for good in this save: after any cutscene the same act starts, no action is offered and time stands still. Only on the player's own act, and only in a cartridge with `world.ending`.
+
+Type: object.
+
 ### `item.move`
 
 For decay rules: moves the event's item into room, unless it is already there or used up. Nothing is checked and nothing is told; any other subject is left alone.

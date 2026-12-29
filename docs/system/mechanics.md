@@ -2265,6 +2265,17 @@ A player who dies wakes some hours later, the hours set by the cartridge ([decis
 - **What runs on.** Quest deadlines, schedules, crops, shops and corpse decay run as in any other hours; a quest may fail and a short-lived corpse may be gone before the player wakes.
 - **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the player's return, and the reactions that greet it. Reads: `world.death.wake_after`, `world.death.narration.woke`, the pending `wake` job. Writes: job rows only. Events: `player_woke`. Jobs: `wake`, in the death's writer group. Save rows: none new in kind. Reused: scheduled jobs, the reaction trigger route, the `away` flag, the elapsed driver. New: the field, the job kind, the event, the silence and the hp rule. Sampler: `cartridges/recap_sampler`.
 
+## The story's end (loka-325f8)
+
+The player ends the story by their own act, for good in this save ([decision](../decisions/pm-decision-story-ends-2026-12-29.md), [declarations](cartridge.md#ending-declarations)). Without `world.ending` nothing here runs.
+
+- **The press.** A rule's `end_story` step sets the engine's fact `story_ended` (`sequence`, `mechanics/reaction.ts`). That fact is the only record of the end (`closed`, `mechanics/ending.ts`).
+- **Time stops there.** Minutes the closing act itself would take do not pass, and no job runs after it (`jobs`, `runtime/proposal.ts`); `stepElapsed` refuses, and the host's driver owes nothing, whatever real time has passed ([save](save.md#durable-elapsed-sessions)). Hours owed before the press pass before it, as before any press.
+- **The last scene.** A scene the same act starts is read to its end: Continue is the one action the kernel still takes, and `on_end` lands. After it every command is `invalid_state` (`refusalReason`, `commands/actions.ts`) and no action is offered.
+- **The view.** Once no scene is showing, `closed.afterword` holds the afterword's paragraphs. From the press on, a fight, bleeding, water, conditions at work and an open choice are not shown; their rows stay as they were and never run.
+- **Closed wins** over a fight, a wound, a last breath, a meal still at work or a death that was coming: none of them is owed when the save opens again.
+- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the Book's closing pages (not built yet). Reads: `world.ending`, `story_ended`. Writes: that fact. Events: `fact_changed`. Jobs: none. Save rows: none new in kind. Reused: engine-owned facts, reactions, scenes, the elapsed driver. New: the block, the step, the refusal and the view field. Sampler: `cartridges/ending_sampler`.
+
 ## Property tags and the policy leaf set (toolbox row G1)
 
 [Toolbox row G1](../MECHANICS-TOOLBOX.md#ranked-toolbox); [declarations](cartridge.md#tag-declarations) govern it; the brief and its decisions are in Beads `loka-kgd.17` (2026-10-10).

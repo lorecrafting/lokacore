@@ -1,0 +1,11 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "close_ledger"
+  },
+  "steps": [
+    {
+      "op": "end_story"
+    }
+  ]
+}

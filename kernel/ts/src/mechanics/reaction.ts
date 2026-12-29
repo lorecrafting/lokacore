@@ -27,6 +27,7 @@ import {
 import { leave } from './dialogue/selection.ts';
 import { bounded, durable, npcPair, paired, subjective, targetOf, value } from './fact.ts';
 import { KernelError } from '../foundation/error.ts';
+import { lowered } from './ending.ts';
 import { holds } from './policy.ts';
 import { starts } from './scene/shared.ts';
 import { activation, resolution } from './quest/lifecycle.ts';
@@ -123,13 +124,12 @@ export function triggered(world: World, e: DomainEvent): ReactionRule[] {
 const ACTIVATES = ['quest_resolved', 'rested', 'entity_entered_room'];
 // The advance's status holders' groups (G3), and the bodies dead after the cause (`diedAfter`).
 // fired: a delayed rule's job run (toolbox row FD1), which runs the steps instead of scheduling them.
-// ran: a delivery inside an advance's job run, whose delayed jobs may fall due inside the advance.
 type Delivery = {
   holders?: Map<string, number>;
   roots?: ReadonlyMap<string, number>; // the root command's item moves' groups (hs-1)
   events?: readonly DomainEvent[]; // the proposal's so far, as the delivery began
   fired?: boolean;
-  ran?: boolean;
+  ran?: boolean; // inside an advance's job run, whose delayed jobs may fall due inside the advance
 };
 
 // Row G3: statusStep asks light's sight last, charged to the delivery's query steps.
@@ -191,7 +191,7 @@ export function sequence(
     else if (step.op === 'resource.adjust')
       ops.push(...pooled(then, actor, step, group, ops, holders, prior));
     else if (step.op !== 'event.emit')
-      position += recorded(ops, assignment(world, actor, step, group, own, cause));
+      position += recorded(ops, assignment(world, actor, lowered(world, step), group, own, cause));
     else if (about.subject) emit(custom(world, step, about.subject)); // none without a body
   }
   ops.push(...grant(then, actor, gained, group));

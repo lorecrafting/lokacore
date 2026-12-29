@@ -1569,6 +1569,10 @@
         "revival": {
           "$ref": "cartridge.schema.json#/$defs/Revival",
           "description": "loka-kgd.206 (death@1): the cartridge's world.death.revival, present exactly when it is authored. Nothing is stored: a client plays it when a receipt tells the player's own death."
+        },
+        "closed": {
+          "$ref": "cartridge.schema.json#/$defs/EndingSettings",
+          "description": "loka-325f8: the cartridge's world.ending, present exactly when the story has ended and no cutscene is running. No action is offered with it."
         }
       },
       "required": [

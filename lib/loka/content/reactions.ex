@@ -1,4 +1,4 @@
-# size: allow 311, one clause per reaction op; the consequence table reads together
+# size: allow 317, one clause per reaction op; the consequence table reads together
 defmodule Loka.Content.Reactions do
   @moduledoc """
   Reaction rules in a source (reaction.schema.json ReactionRule; 21 §11; 06 §14):
@@ -89,10 +89,11 @@ defmodule Loka.Content.Reactions do
 
   defp inside?(_, _), do: false
 
-  # One rule closes one talk; a second `end_talk` step in it could only be a slip.
-  defp second_end_talk(rel, steps) do
-    ends = for {%{"op" => "end_talk"}, i} <- steps, do: i
-    for i <- Enum.drop(ends, 1), do: diag("DUPLICATE_DEFINITION", at(rel, ["steps", i]))
+  # One rule closes one talk, and one story; a second such step in it could only be a slip.
+  defp second_end(rel, steps) do
+    for op <- ~w(end_talk end_story),
+        i <- Enum.drop(for({%{"op" => ^op}, i} <- steps, do: i), 1),
+        do: diag("DUPLICATE_DEFINITION", at(rel, ["steps", i]))
   end
 
   # Homestead hs-1: a second replenish.run of one entry in a rule would pick the items the first
@@ -101,7 +102,7 @@ defmodule Loka.Content.Reactions do
     runs = for {%{"op" => "replenish.run", "replenish" => k}, i} <- steps, do: {k, i}
 
     Enum.flat_map(steps, &consequence(rel, &1, on, ctx)) ++
-      second_end_talk(rel, steps) ++
+      second_end(rel, steps) ++
       for {{k, i}, n} <- Enum.with_index(runs),
           Enum.any?(Enum.take(runs, n), &(elem(&1, 0) == k)),
           do: diag("DUPLICATE_DEFINITION", at(rel, ["steps", i, "replenish"]))
@@ -141,11 +142,16 @@ defmodule Loka.Content.Reactions do
 
   # A subject-bound event delivers to its subject, or past an NPC subject to the doer or the root
   # actor; a tick's event has only the root. Only a player's own act names whose talk to close.
-  @own_acts ~w(action_completed check_failed check_passed choice_opened choice_resolved story_point_reached)
-  defp consequence(rel, {%{"op" => "end_talk"}, i}, on, _) do
-    if on["event"] in @own_acts,
+  # The story ends on the press itself: a story point, or a choice opening, may come with the clock.
+  @presses ~w(action_completed check_failed check_passed choice_resolved)
+  @own_acts %{
+    "end_talk" => @presses ++ ~w(choice_opened story_point_reached),
+    "end_story" => @presses
+  }
+  defp consequence(rel, {%{"op" => op}, i}, on, _) when is_map_key(@own_acts, op) do
+    if on["event"] in @own_acts[op],
       do: [],
-      else: [diag("OUTCOME_MISMATCH", at(rel, ["steps", i, "op"]), %{"why" => "end_talk_event"})]
+      else: [diag("OUTCOME_MISMATCH", at(rel, ["steps", i, "op"]), %{"why" => op <> "_event"})]
   end
 
   # loka-kgd.150.2: only a trigger whose subject resolves to a character activates.

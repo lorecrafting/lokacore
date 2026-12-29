@@ -19,6 +19,7 @@ import {
 import { allocator, rejected, type Mint, type Rule, type Steps, type World } from './decision.ts';
 import { invariants as factInvariants } from '../mechanics/fact_typed.ts';
 import { needsAncestry, refusal } from '../commands/actions.ts';
+import { closed } from '../mechanics/ending.ts';
 import * as scripted_action from '../mechanics/scripted_action/rule.ts';
 import * as knowledge from '../mechanics/knowledge/rule.ts';
 import * as attribute from '../mechanics/attribute/rule.ts';
@@ -107,7 +108,7 @@ const RULELESS = [
 
 /** What this kernel implements, for the loader (05 §3, §6): each capability above, at 1. */
 export const INSTALLED: Installed = {
-  kernel_api: '1.166',
+  kernel_api: '1.167',
   capabilities: Object.fromEntries([...Object.keys(RULES), ...RULELESS].map((k) => [k, [1]])),
   content_schema: 1,
   rule_ir: 1,
@@ -178,7 +179,9 @@ export function stepElapsed(world: World, command: Command, revision: number): S
   const p = command.payload;
   if (command.id !== elapsedCommandId(p.run_id, world.context, p.from, p.until))
     return reject('permission_denied');
-  if (needsAncestry(world, world.character)) return reject('invalid_state'); // time starts at D11 selection
+  // Time starts at D11 selection and stops as the story ends.
+  if (needsAncestry(world, world.character) || closed(world, world.character))
+    return reject('invalid_state');
   const owner = ownerOf(CAPABILITY_OWNERS.command, p.type);
   if (owner !== 'schedule' || !Object.hasOwn(world.cartridge.lock.capabilities, owner))
     return reject('unsupported_capability');
@@ -192,7 +195,8 @@ export function stepDev(world: World, command: Command, revision: number): Stepp
     return reject('permission_denied');
   const bad = identity(world, command);
   if (bad) return reject(bad);
-  if (needsAncestry(world, world.character)) return reject('invalid_state');
+  if (needsAncestry(world, world.character) || closed(world, world.character))
+    return reject('invalid_state');
   return evaluated(world, command, 'dev', RULES.dev as unknown as AnyRule, revision, { n: 0 });
 }
 

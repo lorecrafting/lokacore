@@ -1,3 +1,4 @@
+// size: allow 304, every way an action is offered or refused; a story that ended offers none (loka-325f8)
 // ActionSet: engine, cartridge, room, choice; combat restricts admission/projection (06 §19).
 import {
   CAPABILITY_OWNERS,
@@ -24,6 +25,7 @@ import { sub } from '../foundation/int.ts';
 import { SAFE } from '../foundation/canonical.ts';
 import { pay } from '../mechanics/resource.ts';
 import { accepts, aimedOffers, hiddenTarget, primaryTarget } from './action_input.ts';
+import { closed } from '../mechanics/ending.ts';
 import * as scene from '../mechanics/scene/shared.ts';
 import { holds } from '../mechanics/policy.ts';
 import { VERBS } from './verbs.ts';
@@ -148,6 +150,7 @@ function cartridge(world: World, actor: CharacterId): ActionSet {
 export function composed(world: World, actor: CharacterId): ActionSet {
   if (needsAncestry(world, actor)) return { choose_ancestry: engine(world, actor).choose_ancestry };
   if (scene.running(world, actor)) return scene.modal();
+  if (closed(world, actor)) return {};
   const [verbs, own] = [engine(world, actor), cartridge(world, actor)];
   const all = { ...verbs, ...own };
   const body = bodyOf(world, actor);
@@ -171,6 +174,7 @@ const fighting = (world: World, actor: CharacterId, body = bodyOf(world, actor))
 /** Final actor restriction; only internal escape policy reads the pre-combat composed set. */
 export function resolved(world: World, actor: CharacterId): ActionSet {
   const set = composed(world, actor);
+  if (closed(world, actor)) return set; // no fight or status bars the last scene's Continue
   const fight = fighting(world, actor);
   // Toolbox row 6a: an opted-in roster fight keeps Attack to choose among the members still here
   // (the row's roster is pruned only at round end, rows 6a/6c); row 29b keeps cast (a fire bolt).
@@ -226,6 +230,8 @@ export function refusalReason(
 ): UnavailableReason | undefined {
   const gated = 'actor_id' in payload && !['choose_ancestry', 'elapsed'].includes(payload.type);
   if (gated && needsAncestry(world, payload.actor_id)) return { code: 'invalid_state' }; // `in`: types only, run_job never gets here
+  if (gated && closed(world, payload.actor_id) && !scene.running(world, payload.actor_id))
+    return { code: 'invalid_state' };
   if (untimed(world, payload)) return { code: 'permission_denied' };
   const actor = (payload as { actor_id: CharacterId }).actor_id;
   const offers = Object.values(set ?? resolved(world, actor));

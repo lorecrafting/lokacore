@@ -1,6 +1,7 @@
 {
   "ops": [
     "barrier.set",
+    "end_story",
     "end_talk",
     "event.emit",
     "item.move",

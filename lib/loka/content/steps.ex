@@ -25,6 +25,7 @@ defmodule Loka.Content.Steps do
     "population.suppress" => {nil, @r},
     "experience.grant" => {nil, @r},
     "end_talk" => {nil, @r},
+    "end_story" => {nil, @r},
     "narrate" => {nil, %{reaction: :any, choice: :any}},
     "emote" => {nil, @r},
     "item.move" => {nil, @r},

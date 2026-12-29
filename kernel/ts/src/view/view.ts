@@ -1,4 +1,4 @@
-// size: allow 323, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
+// size: allow 325, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
 import { wordViews } from './spells.ts';
 import { knowledgeView } from './knowledge.ts';
 import { movementPlan, planned } from '../mechanics/movement/sequence.ts';
@@ -41,6 +41,7 @@ import { cueViews } from '../mechanics/senses.ts';
 import { holds } from '../mechanics/policy.ts';
 import { disposition } from '../mechanics/disposition.ts';
 import { lockRefused } from '../mechanics/locks.ts';
+import { closed } from '../mechanics/ending.ts';
 import * as scene from '../mechanics/scene/shared.ts';
 import * as position from '../mechanics/position/shared.ts';
 import { shelf } from '../mechanics/commerce/shared.ts';
@@ -71,29 +72,30 @@ import { bleedingView } from './bleed.ts';
  * as amended), absent when the cartridge has none; and the player's position (position@1), absent
  * without it; and the highest reached chapter marker, absent without chapter declarations.
  */
-// size: allow 43, the viewer's body is derived once for every projection (loka-kgd.150.5); word bar S2
+// size: allow 45, the viewer's body is derived once for every projection (loka-kgd.150.5); word bar S2
 export function gameView(world: World, actor: CharacterId = world.character): GameView {
   const body = bodyOf(world, actor);
-  const fight = body ? engaged(world, body) : undefined;
+  const over = closed(world, actor);
+  const fight = body && !over ? engaged(world, body) : undefined;
   const here = body ? world.state.containers[body] : undefined;
   const steps = { n: 0 };
   const actions = lists(world, actor, steps);
   const equipment = equipmentViews(world, actor, actions, steps);
-  const choice = fight ? undefined : choiceView(world, actor, steps);
+  const choice = fight || over ? undefined : choiceView(world, actor, steps);
   const pools = resources(world, body);
   const current = chapter(world, actor);
   const showing = scene.running(world, actor);
   const at = position.positionOf(world, actor) as Key | undefined;
-  const bleed = body ? currentBleed(world, body) : undefined;
+  const bleed = body && !over ? currentBleed(world, body) : undefined;
   const view: GameView = {
     actor_id: actor,
     ...knowledgeView(world, actor, steps, actions.set),
-    ...waterViews(world, actor, steps),
+    ...(!over && waterViews(world, actor, steps)),
     ...skillViews(world, actor, steps),
     ...(world.cartridge.topics && lore(world, actor)),
     ...(fight && { combat: combatView(world, actor, fight, steps) }),
     ...(bleed && { bleeding: bleedingView(world, bleed) }),
-    ...conditionViews(world, body),
+    ...(!over && conditionViews(world, body)),
     ...cueViews(world, actor, body, steps, holds),
     place: placeView(world, actor, here, steps),
     exits: exits(world, actor, actions, steps),
@@ -106,6 +108,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
     journal: journal(world, actor, steps),
     ...(current && { chapter: current }),
     ...(showing && { scene: showing }),
+    ...(over && !showing && { closed: world.cartridge.world!.ending }),
     ...wordViews(world, actor, steps, actions.set),
     ...timeView(world),
     ...(choice && { choice }),

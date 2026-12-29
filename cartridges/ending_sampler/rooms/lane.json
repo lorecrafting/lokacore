@@ -1,0 +1,9 @@
+{
+  "name": "room.lane.title",
+  "description": "room.lane.description",
+  "exits": {
+    "south": {
+      "to": "landing"
+    }
+  }
+}

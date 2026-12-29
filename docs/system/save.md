@@ -321,6 +321,10 @@ clock through the wait, so an absence, even one that starts midway, overlaps the
 to them. These steps carry `away: true`. A press that meets the wait, sent during it or held through the catch-up
 that kills the player, is dropped with `stale_view` and never played (`ClockDriver.lain`).
 
+**The story's end ([mechanics](mechanics.md#the-storys-end-loka-325f8)).** Once the story has ended the driver credits
+no wall time (`ClockDriver.capture`), so the save opens ready however long it was shut, with no receipt added. Nothing
+is owed at the press either: owed hours and a death's wake pass before any press, and no job runs in the closing commit.
+
 Opening a save with an authored `recap_after_minutes` and a checkpoint row does not pulse: the gap is
 captured and drained by the first pulse, after the Book has subscribed, so the away recap holds every line
 of the capped stretch. Without a recap threshold, opening drains one turn as before. The recap's span is

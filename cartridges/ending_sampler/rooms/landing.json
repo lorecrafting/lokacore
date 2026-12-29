@@ -1,0 +1,17 @@
+{
+  "name": "room.landing.title",
+  "description": "room.landing.description",
+  "exits": {
+    "north": {
+      "to": "lane"
+    }
+  },
+  "details": {
+    "ledger": {
+      "aliases": [
+        "ledger"
+      ],
+      "description": "detail.ledger"
+    }
+  }
+}
