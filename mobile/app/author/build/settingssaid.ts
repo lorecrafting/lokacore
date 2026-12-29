@@ -115,9 +115,9 @@ const death: Say = ({ world: w }, v, named) => {
     after === undefined
       ? []
       : ['The player wakes ', v(span(after), ...at, 'wake_after'), ' after dying: the clock moves on at once.'], // prettier-ignore
-    after === undefined || lasts === undefined || lasts > after
-      ? []
-      : ['What they leave behind lasts ', v(span(lasts), ...at, 'player_corpse_decay'), ', so it is gone when they wake.'], // prettier-ignore
+    lasts <= after // neither is so when one is unset
+      ? ['What they leave behind lasts ', v(span(lasts), ...at, 'player_corpse_decay'), ', so it is gone when they wake.'] // prettier-ignore
+      : [],
     waits === undefined
       ? []
       : ['The words they read before they wake show for ', v(times(waits, 'second'), ...at, 'revival', 'seconds'), '.'], // prettier-ignore

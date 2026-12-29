@@ -276,8 +276,14 @@ test('nobody attacks a player who lies dead', () => {
       on: { event: 'entity_died' },
       steps: [{ op: 'npc.move', npc: ref('npc', 'maud'), room: ref('room', 'hall') }],
     });
-  // She comes at six, in the middle of the wait, or is called by the death, in the fatal step itself.
-  for (const change of [() => {}, called]) {
+  const atSix = (c: any) => (c.calendar.start = 3 * HOUR - 60);
+  // She comes at six, in the middle of the wait or on its last instant, or is called by the death, in
+  // the fatal step itself.
+  for (const [change, died] of [
+    [() => {}, 4 * HOUR + 60],
+    [atSix, 3 * HOUR],
+    [called, 4 * HOUR + 60],
+  ] as const) {
     const a = poisoned(
       world((c) => {
         hostile(c);
@@ -285,7 +291,7 @@ test('nobody attacks a player who lies dead', () => {
       }),
     );
     settle(a);
-    assert.deepEqual(at(a), [4 * HOUR + 60 + LAIN, HALL]);
+    assert.deepEqual(at(a), [died + LAIN, HALL]);
     assert.equal(maudHere(a), true);
     assert.equal(a.game.view().view.combat, undefined);
   }

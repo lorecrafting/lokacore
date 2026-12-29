@@ -1,4 +1,4 @@
-// size: allow 506, the settings parts share one mocked world and page (loka-czoln)
+// size: allow 507, the settings parts share one mocked world and page (loka-czoln)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -424,6 +424,7 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Death', {}],
     ['Death', { world: { death: { shrine: 'shrine', restore: { hp: 5, mv: 0 } } } }, `${wakes} with [5 HP](${back}.hp) and [0 MV](${back}.mv).`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', restore: {}, revival: { seconds: 1 } } } }, `${wakes}.`, 'The words they read before they wake show for [1 second](world.death.revival.seconds).'], // prettier-ignore
+    ['Death', { world: { death: { shrine: 'shrine', player_corpse_decay: 1 } } }, `${wakes}.`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10801 } } }, `${wakes}.`, later], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10800 } } }, `${wakes}.`, later, 'What they leave behind lasts [3 hours](world.death.player_corpse_decay), so it is gone when they wake.'], // prettier-ignore
   ];

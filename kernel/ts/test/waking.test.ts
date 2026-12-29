@@ -154,8 +154,9 @@ test('no line is told while the player lies dead', () => {
 });
 
 // Breaks: any way to lose hp that the wait does not stop: a lasting drain held through the death, a
-// status or a loss that a reaction gives each hour. The drain goes on after the waking.
-test('hp does not fall while the player lies dead, whatever drains it', () => {
+// status or a loss that a reaction gives each hour. The drain goes on after the waking. Or the wait
+// spares someone other than the player.
+test('hp does not fall while the player lies dead, whatever drains it, and an NPC loses theirs', () => {
   const lasting = (c: any) =>
     Object.assign(c.statuses[`${AT}:status/chill`], {
       duration: 'permanent',
@@ -163,22 +164,27 @@ test('hp does not fall while the player lies dead, whatever drains it', () => {
       per_tick: -20, // each tick alone would kill
       resource: ref('resource', 'hp'),
     });
-  const hourly = (c: any) =>
+  const hourly = (c: any) => {
+    c.npcs[`${AT}:npc/maud`].hp = { minimum: 0, maximum: 100, start: 100, gain: 0 };
     Object.assign(
       c.reactions,
       reaction(
         'hourly',
         { event: 'clock_hour' },
+        { op: 'status.apply', status: ref('status', 'poison'), npc: ref('npc', 'maud') },
         { op: 'resource.adjust', resource: ref('resource', 'hp'), by: -15 },
         { op: 'status.apply', status: ref('status', 'poison') },
       ),
     );
+  };
   for (const change of [lasting, hourly]) {
     const dead = dying(12 * HOUR, change);
     const waking = wakeDue(dead.w)!;
     const lying = until(dead.w, waking - 1);
     assert.deepEqual([...new Set(lying.hps)], [20]);
     assert.equal(corpses(lying.w), 1);
+    const maud = level(lying.w, lying.w.entityIds[`${AT}:npc/maud`]!, resourceRef(lying.w, 'hp'));
+    if (change === hourly) assert.ok(maud! < 100);
     const after = until(lying.w, waking + 2 * HOUR);
     assert.ok(after.hps.some((hp) => hp < 20) || corpses(after.w) === 2);
   }
