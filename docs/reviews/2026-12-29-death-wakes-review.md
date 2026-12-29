@@ -61,3 +61,52 @@ The author's diff-mutant run (unfinished); Build and the dead page in a browser;
 is held (by reading only); Undo orders by hand; any full suite.
 
 Verdict: **CHANGES REQUIRED**
+
+# Re-check of the fixes
+
+- Commit `fbb96365f596e242dcf00db5ccba207fbac02ed7`; only `33ea2e856..fbb96365f` (`53cc05212`, `c4155a5cc`, `fbb96365f`), what it
+  touched and its direct callers.
+- CI at that commit, read once: `book-e2e` and `graph-diff` succeeded; `ci` (run 52611706915) in progress, with `builder (typing)` still
+  running and the 13 other jobs green, `lint`, `elixir` and `kernel (1)` among them.
+
+## Dispositions
+
+- **B1 fixed**: the cast is gone; `bin/check_as_never.sh` passes.
+- **B2 fixed**: the field names stand in backticks and the trigger comes after `action_completed`; `content_source_schema_test.exs` is green.
+- **B3 fixed**: `card.test.ts` finds the trigger by its event, not its index.
+- **B4 fixed**: the hp test also has an NPC lose hp during the wait; red with `actorOf(world, entity) &&` taken out of `spared`.
+- **S1 fixed**: no real time beside `They wake after`; its test is red with the exception taken out.
+- **N1 fixed**: the PR text names the held press and the water.
+- **Q1 open**: `builder (typing)` had not finished.
+- "Nobody attacks" is now red with `lying` taken out of the `away` flag in `elapsed.ts`.
+
+## Two surviving mutants, ruled
+
+- **The `fault` return, `invocation.ts:108`: worth one test, not a condition of this merge.** The behaviour is main's, only reformatted.
+  It does matter. Probe: a reaction whose step faults on a status tick, two hours pass, a press, then another press. As it stands
+  both answer `fault`. Without the line the first answers `catching_up` and the second `conflict`; with `return status` in its place
+  the second answers `conflict`. Nineteen host test files stay green without the line. One test of that shape pins both halves.
+- **The early return for other kinds, `generic.tsx:209`: fine as it is, no test.** Every refusal of `refuseNew` comes from a document's
+  own `choices`, which of the authored kinds only a dialogue has. Without the line the answer is the same; it saves a copy.
+
+The two in `lasting.tsx` are accepted by the PM.
+
+## Undo in odd orders
+
+On Build's own `/change` and `/undo` server with a copy of the sampler, each result compiled. Control: a wait with no clock is refused
+by the compiler, so the probe can see the fault.
+
+- Add the clock, set the wait, undo the clock: refused (409, names `cartridge.json`); the world still compiles. Both undone as one gesture: compiles.
+- Set the wait, remove Death, undo: the wait is back and the world compiles.
+- Remove Death, remove the clock, undo Death first: refused (409). Undone newest first: compiles.
+- 1,391 random steps of adding and removing the clock, the wait and Death, with 519 Undos taken and 187 refused: never a wait without a clock.
+  The probe modelled Build's own refusal to remove the clock.
+
+With Death removed and not yet undone, the sampler does not compile, because its two corpse items need Death. That is not about the wait;
+it was not run on the merge base.
+
+## Not checked in the re-check
+
+A browser or a phone; any full suite; the author's mutant table beyond three of its rows and the two survivors above; commits after `fbb96365f`.
+
+Verdict: **APPROVE WITH NOTES** (merge once `ci` is green on the head)
