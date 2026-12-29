@@ -18,7 +18,7 @@ import { keyOf, nameOf, oneName, PLACED } from './refs.ts';
 import { addTo, refusal, row } from './roomedit.tsx';
 import { unplaced } from './unplaced.tsx';
 import { act } from './sheet.tsx';
-import { openTray, trayKey } from './tray.ts';
+import { inUse, openTray, trayKey } from './tray.ts';
 import { ways } from './ways.tsx';
 
 const WORDS = {
@@ -44,7 +44,8 @@ function read(r: Room): ReactNode {
   const parent = f.doc.extends !== undefined; // what it does not write is its parent's
   const bare = (w?: string) => w === '~' || (w === undefined && !parent);
   if (['name', 'description'].some((k) => bare(told(f.at, f.doc[k])))) return known.first(r.file!);
-  const open = opened.has(box);
+  const open =
+    opened.has(box) || ['name', 'description'].some((k) => inUse(r.file!, [k], f.doc[k]));
   const body = open ? known.first(r.file!) : look === undefined ? its() : quiet.words(plain(look));
   return quiet.line(WORDS.words, open, () => openTray(open ? undefined : box), body);
 }

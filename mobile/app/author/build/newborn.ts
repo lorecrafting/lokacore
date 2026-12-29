@@ -1,4 +1,4 @@
-// What is made while the world does not compile: no /story lists it, so it stands with the known things until one does
+// What is made: no /story lists it before the world with it in compiles, so it stands with the known things until one does
 // or its file is taken back.
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { standing } from './build.ts';
@@ -21,9 +21,10 @@ function shift(id: number, from: string, to: string) {
 const without = (ref: string) =>
   Object.fromEntries(Object.entries(known.files).filter(([r]) => r !== ref));
 
-/** Lists them with what the last /story listed; a world that compiles lists its own, but not under a Hold. */
-export function bear() {
-  if (!standing({ diagnostics: known.said }) && !hold.on()) return born.clear();
+/** Lists them with what the last /story listed. A world `compiled` since lists its own, but not under a Hold; the same one, heard
+ * again as a Hold ends, does not yet. */
+export function bear(compiled = false) {
+  if (compiled && !standing({ diagnostics: known.said }) && !hold.on()) return born.clear();
   for (const [ref, file] of born) {
     if (known.files[ref]) continue;
     known.nodes = [...known.nodes, { kind: ref.split(/[:/]/)[1]!, ref }];
@@ -52,6 +53,8 @@ export function wrote(route: string, sent: unknown, told: unknown, source: Sourc
   const done = told as Done;
   if (route === 'move' && done) shift(done.id, (sent as { file: string }).file, done.file);
   if (route === 'undo') undone(sent as { id: number; ids?: number[] }, done, source);
+  if (route === 'delete')
+    for (const [ref, at] of born) if (at === (sent as { file: string }).file) born.delete(ref);
   bear();
 }
 /** What an undo took back is no longer listed, and its page closes, to the page before it. */

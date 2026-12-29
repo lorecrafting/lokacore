@@ -57,4 +57,35 @@ for (const width of [1280, 390]) {
       await quiet();
     },
   );
+
+  // Break: what the page hears between the save and its compile blanks the new thing's page, and the cursor goes with its box.
+  test(`the cursor stays in the next box while a save is compiled: ${width}`, LONG, async () => {
+    const p = await book(width);
+    await add(p, /^Item (in|here)/);
+    await type(p, 'gamma tin');
+    await p.keyboard.press('Tab');
+    await type(p, 'dented');
+    await until(() => !!has('gamma tin').length, 'the name');
+    const name = p.getByRole('textbox', { name: 'Name', exact: true }).last();
+    await name.click();
+    let loaded = false;
+    const reload = p
+      .waitForEvent('framenavigated', { timeout: 30_000 })
+      .then(() => (loaded = true));
+    const focused = () => p.evaluate(() => document.activeElement?.ariaLabel);
+    while (!loaded) {
+      const on = await focused().catch(() => 'the reload'); // hangs or throws in the reload itself
+      await new Promise((r) => setTimeout(r, 50));
+      assert.ok(on === 'Name' || on === 'the reload' || loaded, `the cursor is in Name: ${on}`);
+    }
+    await reload;
+    await until(() => !!has('dented').length, 'the description');
+    await name.and(p.locator(':focus')).waitFor();
+    await p.keyboard.press('End');
+    await type(p, ' lid');
+    await p.keyboard.press('Enter');
+    await until(() => !!has('gamma tin lid').length, 'the words typed next');
+    await p.close();
+    await quiet();
+  });
 }

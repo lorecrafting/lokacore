@@ -12,7 +12,7 @@ import { leading } from './leads.ts';
 import * as quiet from './quiet.tsx';
 import { given } from './given.ts';
 import { names } from './sentencepick.tsx';
-import { openTray, trayKey } from './tray.ts';
+import { inUse, openTray, trayKey } from './tray.ts';
 import { calendar, hourOf } from './play.tsx';
 
 const WORDS = {
@@ -134,7 +134,7 @@ export function thingPage(page: Page): ReactNode {
   const f = formOf(file, spot);
   if (!f) return page.all(); // its fields cannot be read: what there is
   const words = trayKey({ file } as At, ['words'], 'said');
-  const open = opened.has(words);
+  const open = opened.has(words) || ['name', 'description'].some((k) => inUse(file, [k], f.doc[k]));
   const look = told(f.at, whole.description);
   const own = ['name', 'description'].filter((k) => Object.hasOwn(f.doc, k)); // the rest are its parent's to change
   const blank = own.some((k) => wrote(f.at, f.doc[k]) === '~'); // nothing to read yet: write it

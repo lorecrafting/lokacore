@@ -29,6 +29,24 @@ test('a thing made while the world is refused has its page until Undo takes it b
   assert.ok(!listed(), 'taken back with its file');
 });
 
+// Breaks (loka-mgcff.32): what the page hears between a Hold's end and the compile it was held for still lists the old world:
+// the page just made goes blank, and the cursor with it. Or a thing deleted before any compile stays in Project.
+test('a new thing keeps its page till a compile lists it, and goes with its Delete', async () => {
+  assert.equal(await open(world), '');
+  await pressed('＋ Add something');
+  await pressed('New item');
+  const [, , made] = take().find(([route]) => route === '/new')!;
+  const [at] = made.files;
+  const key = at.slice('items/'.length, -'.json'.length);
+  const stands = () => things().some((t) => t.key === key);
+  await reload(); // the last compile, again
+  assert.ok(stands(), 'in Project');
+  await io.post('delete', { file: at, was: sha256(files().get(at)!), key });
+  assert.equal(take().at(-1)![1], 200);
+  await reload();
+  assert.ok(!stands(), 'deleted');
+});
+
 // Breaks (the last look, 16, 39): what Project's New makes has no Undo chip, so its end is a Delete.
 // Breaks (the last look, 04): the thing Undo takes back leaves its own empty page standing, or closes the page under it.
 test('Undo of a new thing is offered, and closes its page to the page before', async () => {
