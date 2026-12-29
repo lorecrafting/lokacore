@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #987, 2026-12-27); rewritten at the end of the session that finished the quiet Build and its final review. Agent caps are
+AS OF main (after #991, 2026-12-29); the quiet Build, its final review and the short walk after it are finished. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -34,10 +34,11 @@ fresh one with a state note.
 ## Board
 
 **The quiet Build** (epic `loka-mgcff`, the drawing [build-quiet.html](design/build-quiet.html)) is done: steps 1 to 11 (#968 to #975) and the final review
-(`loka-mgcff.13`: a game made with Build alone, every option by script, a design audit and a last look by a designer that built none of it; #976 to #987).
-What is left is small and in one place, `loka-mgcff.22` (P3): batch it when the owner says so. The PM is the design reviewer, not the owner.
-The owner's own writing in Build is the best next input. One open question to the owner, nothing waits on it: whether `＋ Add to it / Everything else` stands
-always on a person's and an item's page, as on every other page (now only once its pencil is pressed; the PM and the designer recommend always).
+(`loka-mgcff.13`: a game made with Build alone, every option by script, a design audit and a last look by a designer that built none of it; #976 to #987), and the last look's later list and the short walk
+(`loka-mgcff.26` to `.30`, #988 to #991; the last check on merged main found nothing to fix now).
+Left: `loka-mgcff.32` (P2, words left unsaved with only Checks saying so), `loka-mgcff.31` (P2), and the small things in `loka-mgcff.22` (P3): batch
+them when the owner says so. `loka-9vpcj` (P2, the money's name the player reads) needs the owner's words. The PM is the design reviewer, not the owner.
+The owner's own writing in Build is the best next input.
 
 - **A new kind of page** starts at `mobile/app/author/build/ownpage.tsx`; what such pages share is `madepage.tsx`, `saidline.tsx` and `quiet.tsx`.
 - **Two clocks:** a length of game time in Build says real time too (`madepage.tsx` `clocked`). The prologue follows the real clock at 50.
@@ -76,8 +77,8 @@ These are live constraints, not a changelog.
   `test/loka/content_source_schema_test.exs`.
 - **Load order:** 19 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
   import at load can crash; read it at render (`load.test.ts`).
-- **A box with typed, unsaved words holds the compile's reload** (`hold.ts`, `back.ts`, #986): one rule for every box; a search box is marked so it does
-  not. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`, `tests/build_typing.ts`).
+- **The compile's reload waits while the cursor is in a box**, and for a one-second pause after a press (`hold.ts`, `back.ts`, `press.ts`, #986, #991): one
+  rule for every box. Words typed after Enter or Tab go to the page's next line (`ahead.ts`, `onward.tsx`), never into the box just left. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`, `tests/build_typing.ts`).
 - **A write that takes out a fact, pool or attribute is tried on a copy first** (`kernel/ts/play/trial.ts`, #987): the compiler decides, never a guess from names.
 - **What Add writes must leave the world running** (`adds_*.test.ts`, `held.ts`): a part that is not whole is held on the page, not written.
 - **Nothing that arrives late may take room above, or cover, something that can be pressed** (#917, #921).
