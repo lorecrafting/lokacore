@@ -1,4 +1,4 @@
-// size: allow 446, one table of new pages, and one world booted for all that is typed into it
+// size: allow 448, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -293,9 +293,11 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
   await p.keyboard.press('Delete'); // a line to write after the name, which has words now: Enter only saves it
   await name.focus();
   await p.keyboard.type('s');
+  await p.evaluate(() => document.body.classList.add('before'));
   await p.keyboard.press('Enter');
   await until(() => world().includes('old cafés'), 'the changed name');
   assert.equal(await p.evaluate(() => !document.activeElement?.matches('input, textarea')), true, 'left'); // prettier-ignore
+  await p.waitForSelector('body:not(.before)'); // its update takes the box, and a key pressed then
   const saved = (words: string) => until(() => world().includes(words), 'its save');
   for (const [words, said, between] of [
     ['my ', 'my old cafés'],
