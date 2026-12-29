@@ -1,4 +1,4 @@
-// size: allow 507, the settings parts share one mocked world and page (loka-czoln)
+// size: allow 515, the settings parts share one mocked world and page (loka-czoln)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { aimAt, drafts, holding, opened } = await import('./build/formwrite.ts');
+const { give } = await import('./build/given.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { refused } = await import('./build/roomedit.tsx');
@@ -462,7 +463,8 @@ test('Everything else draws no box with nothing to do, and leads straight to Fac
 
 // Breaks: a wait after dying offered in a world with no clock, or its clock taken away from under it: neither world runs
 // (death.ex `waking`).
-test('a wait after dying needs a clock, which cannot go while there is one', async () => {
+// Also breaks: Add starting it at the schema's least, a second, or at hours of another length than the world's.
+test('a wait after dying needs a clock, which cannot go while there is one', async (t) => {
   const time_policy = { profile: 'real_elapsed', rate: 50 };
   const death = { shrine: 'hall', restore: { hp: 5, mv: 5 } };
   const add = 'add wake_after cartridge.json:["world","death","+"]';
@@ -476,10 +478,16 @@ test('a wait after dying needs a clock, which cannot go while there is one', asy
   posts.length = 0;
   const none = await offer({ world: { death } });
   assert.equal(called(none.at), 'They wake aftera wait after dying needs How time passes');
-  const some = await offer({ time_policy, world: { death } });
-  some.at.props.onPress();
-  await settle();
-  assert.deepEqual(posts.splice(0), [{ path: ['world', 'death', 'wake_after'], value: 1 }]);
+  t.after(() => give(undefined as never));
+  for (const [calendar, value] of [
+    [undefined, 10800],
+    [{ units_per_hour: 100 }, 300],
+  ] as const) {
+    give({ canon: () => ({ calendar, manifest: { time_policy } }) } as never);
+    (await offer({ time_policy, world: { death } })).at.props.onPress();
+    await settle();
+    assert.deepEqual(posts.splice(0), [{ path: ['world', 'death', 'wake_after'], value }]);
+  }
   const held = await page({ ...CART, time_policy, world: { death: { ...death, wake_after: 60 } } });
   opened.add('cartridge.json:["time_policy"]');
   show('Time and weather');

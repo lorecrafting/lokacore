@@ -21,6 +21,7 @@ import {
 import { ownCaption } from './captions.ts';
 import { waitGoes } from './given.ts';
 import { unmarked } from './lengths.ts';
+import { calendar, hourOf } from './play.tsx'; // a cycle: read at render time only
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
@@ -125,12 +126,16 @@ const picked = (menu: string, adds: string, f: () => unknown) => () => (
   opened.add(adds),
   f()
 );
+/** What a nested field starts with where the least the schema takes is not fit to play (seed.ts is the root fields'). */
+const STARTS: Record<string, () => unknown> = {
+  wake_after: () => 3 * hourOf(calendar()), // three of the world's own hours
+};
 /** Add…'s two groups for the object at `path`: its absent fields, and at the root its absent mechanics. */
 function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, menu: string) {
   const m = at.mech; // the root only (field)
   const blocked = (m?.blocked ?? []).map((b) => b.field); // Mechanics greys these, offering Turn on
   const theirs = new Set([...(m?.allowed ?? []), ...(m?.hide ?? []), ...blocked]);
-  const start = (k: string) => at.seed?.(k) ?? least(s.props[k], at.defs);
+  const start = (k: string) => at.seed?.(k) ?? STARTS[k]?.() ?? least(s.props[k], at.defs);
   // Add… offers no field whose first write the gate would refuse (generic.tsx `gate`)
   const refused = (k: string) =>
     start(k) === undefined || blocked.includes(k)
