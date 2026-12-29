@@ -180,3 +180,36 @@ The hard looks:
 S5, S6, S7 and N6 stand as filed.
 
 Verdict: **CHANGES REQUIRED**
+
+# Re-check of B2
+
+- Reviewed at `ea6c07badf52b8a329cadc648c463a14ce810ada`: only `6b7144903..ea6c07bad` (2 commits, 3 files).
+- CI (run 52515287407): `builder (typing)` passed. `builder (build)` **failed**: B3 below. `ci-green` is red with it; the rest passed.
+- Run here: the back, press, queue, hold, build and roomedit node tests (63 pass), the type check (clean), three mutants, a
+  throwaway probe. No browser: the computer was on a low battery.
+
+**B2 is mended.** A box that takes the focus with words selected keeps that selection, and its older caret is forgotten. The replay
+of 700, 800, -1 gives those three values, with nothing, a redraw or a reload between them. Tab, click, double click, a number with a
+refused draft and a box with nothing selected are right, by reading and probe. Each of three faults planted in `taken` turns the new
+`back.test.ts` red. In CI the case now passes the line where B2 stopped it.
+
+**B3 (blocker, cause not found)** `mobile/app/tests/build.ts:165` (waiting at `:99`): the same case stops one step later. `900` is
+sent, the test's route makes it `-1` on its way to the file, and `Checks 1` does not show within 30 s. The step passed at
+`a5b04d600` and has not passed since: at `6b7144903` B2 stopped the case before it. No earlier `ci` failure looked at shows this
+timeout. So a regression in `a5b04d600..ea6c07bad` is possible, not proved; two readings did not find it. For the author it could mean
+that a compile which fails after a save is not counted on Checks. To settle it: run this case alone in a browser and print, at the
+timeout, the Checks chip's text, the drafts kept and the server's last news. `build_phone.ts`, `build_rows.ts` and `build_tab.ts`
+come after it in the job and did not run on this head.
+
+**N7 does not hold the merge; a follow-up** (`mobile/app/author/build/hold.ts:28`). From the code, not measured: the author saves with
+Enter or leaves a box, goes into another and types nothing in it until the compile lands. The page's update takes the cursor out;
+letters typed from then until the reloaded page draws go nowhere. They do not appear, Build does not keep them or say so, and they
+reach no wrong thing. A box with one letter typed already has the Hold and loses nothing. Main has the same gap; this PR adds its wait to
+it: almost nothing for an author at rest, at most 5 s for one who types on. So it is somewhat worse than main for that one, and the
+PR text says so. Smallest mend: in `oncePaused`, reload at once when the update has taken the cursor out of a box, as main does.
+
+**N8: agreed**, by reading. The cleared word can show for a moment and is not saved again: a write needs a draft.
+
+S5, S6, S7 and N6 stand as filed.
+
+Verdict: **CHANGES REQUIRED**
