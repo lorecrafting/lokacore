@@ -213,7 +213,8 @@ function pulseOf(
             before: before(),
             reply,
           });
-        const status = statusOf(reply);
+        // A press dropped because the view moved on leaves the game open; only a new run replaces it.
+        const status = reply.kind === 'stale_view' ? story.clockStatus() : statusOf(reply);
         emit({ kind: 'state', projection: projection(), status, resumed: mode === 'resume' });
         return status;
       }
@@ -253,11 +254,9 @@ const statusOf = (reply: Reply): ElapsedStatus =>
     ? { kind: reply.kind }
     : reply.kind === 'save_corrupt'
       ? { kind: 'error', reason: 'save_corrupt', message: reply.message }
-      : reply.kind === 'stale_view'
-        ? { kind: 'replaced' }
-        : reply.kind === 'fault'
-          ? reply
-          : { kind: 'ready' };
+      : reply.kind === 'fault'
+        ? reply
+        : { kind: 'ready' };
 
 /** The refusal and its start over options, as the authority keeps them beyond the shared Failed. */
 type Local = Failed & { newGame?: () => { kind: string }; replace?: boolean };

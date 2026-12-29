@@ -101,7 +101,9 @@ test('the greeting follows who is there at waking, not at death', () => {
     [16 * HOUR, false], // four to seven: there at the death, gone at the waking
     [4 * HOUR, true], // four to seven in the morning: away at the death, back at the waking
   ] as const) {
-    const dead = dying(died - 60);
+    const dead = dying(died - 60, (c) => {
+      if (died < 6 * HOUR) c.npcs[`${AT}:npc/maud`].room.key = 'garden'; // where her night leaves her
+    });
     assert.ok(!dead.told.some((l) => l.key === MAUD));
     const { told } = until(dead.w, died + 3 * HOUR);
     assert.deepEqual(

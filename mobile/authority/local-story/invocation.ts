@@ -46,7 +46,13 @@ export function sessionInvoke(
 const intentBytes = (i: ActionInvocation) =>
   encode([i.action_key, i.actor_id, i.target_ids, i.input] as never);
 
-type Reservation = { id: Identified; run_id: string; target: number; surface_generation?: number };
+type Reservation = {
+  id: Identified;
+  run_id: string;
+  target: number;
+  lain: number; // the driver's count when held: it moves if the player lay dead meanwhile
+  surface_generation?: number;
+};
 const reservations = new WeakMap<Story, Reservation>();
 export function invoke(s: Story, value: unknown, driver?: ClockDriver): Reply {
   s.beforeWorld = s.world;
@@ -77,6 +83,7 @@ export function invoke(s: Story, value: unknown, driver?: ClockDriver): Reply {
     : reply;
 }
 
+const dropped = (s: Story, reply: Reply) => (reservations.delete(s), reply);
 function reserved(s: Story, id: Identified, driver?: ClockDriver): Reply {
   const { invocation: i, intent_digest } = id;
   const held = reservations.get(s);
@@ -89,7 +96,7 @@ function reserved(s: Story, id: Identified, driver?: ClockDriver): Reply {
     return { kind: 'conflict' };
   if (!held && stale(s, i.view_freshness_token)) return { kind: 'stale_view' };
   if (driver) {
-    if (!held) hold(s, id);
+    if (!held) hold(s, id, driver.lain);
     const reserved = reservations.get(s)!;
     const result =
       reserved.target < 0
@@ -98,25 +105,22 @@ function reserved(s: Story, id: Identified, driver?: ClockDriver): Reply {
     if (reserved.target < 0 && result.target !== undefined) reserved.target = result.target;
     const { status } = result;
     if (status.kind === 'pending') return { kind: 'pending' };
-    if (status.kind === 'fault') {
-      reservations.delete(s);
-      return status;
-    }
+    if (status.kind === 'fault') return dropped(s, status);
+    // A press that met the hours a dead player lies is never played, then or after (save.md, Waking later).
+    if (driver.lain !== reserved.lain) return dropped(s, { kind: 'stale_view' });
     if (reserved.target < 0 || s.world.state.clock < reserved.target)
       return { kind: 'catching_up', invocation_id: i.invocation_id };
     if (
       reserved.surface_generation !== undefined &&
       s.world.state.water?.[i.actor_id]?.generation !== reserved.surface_generation
-    ) {
-      reservations.delete(s);
-      return { kind: 'stale_view' };
-    }
+    )
+      return dropped(s, { kind: 'stale_view' });
     return finish(s, reserved.id);
   }
   return finish(s, id);
 }
 
-function hold(s: Story, id: Identified) {
+function hold(s: Story, id: Identified, lain: number) {
   const i = id.invocation;
   // Copy only bounded intent data so callers cannot mutate a preflighted reservation.
   const privateId = { ...id, invocation: copied(i) };
@@ -132,6 +136,7 @@ function hold(s: Story, id: Identified) {
     id: privateId,
     run_id: s.meta.run_id,
     target: -1,
+    lain,
     ...(surface_generation !== undefined && { surface_generation }),
   });
 }
