@@ -35,12 +35,12 @@ export function back() {
 }
 // As a box takes the focus, so that no letter comes before the caret; each time, as a page still filling in draws its boxes
 // anew. A form's is named by its draft's key and the page it is on. One that comes with words selected (Tab, a number's box)
-// keeps that: what is typed next takes their place.
+// keeps that, as what is typed next takes their place, and its older caret is forgotten.
 const taken = (t: Box) => {
   const box = boxOf(t);
   const again = from !== t && left?.box === t.dataset.box; // a form's: the Book's line opens where it is pressed
   const chosen = t.selectionStart !== t.selectionEnd;
-  const at = chosen ? null : was?.box === box ? was : again ? left : null;
+  const at = chosen ? (left = null) : was?.box === box ? was : again ? left : null;
   was = at && { ...at, on: false };
   if (was && was.at[0] !== null) (placed.add(t), t.setSelectionRange(...was.at));
   if (lines.has(box) || [...drafts.keys()].some((k) => box.startsWith(k))) typing();

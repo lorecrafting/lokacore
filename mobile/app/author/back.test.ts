@@ -27,7 +27,7 @@ const drawn = (box: string, ...at: [number, number]) => ({
 const at = (t: ReturnType<typeof drawn>) => [t.selectionStart, t.selectionEnd];
 
 // Breaks: a number typed over the one Tab selected joined to it, 700 then 800 saved as 700800, as the caret the box had when
-// left is put back in place of the selection; or that caret not put back in a box drawn anew with none.
+// left is put back in place of the selection, or later amid the 800; or that caret not put back in a box drawn anew with none.
 test('a box come back to has its caret where it was, unless its words come selected', () => {
   const old = drawn('hall health', 3, 3);
   say('focusin', old);
@@ -37,6 +37,9 @@ test('a box come back to has its caret where it was, unless its words come selec
   const tabbed = drawn('hall health', 0, 3);
   say('focusin', tabbed);
   assert.deepEqual(at(tabbed), [0, 3], 'the selected number is no longer selected');
+  const typed = drawn('hall health', 3, 3); // drawn anew under the typing: Safari sends no focusout for the one gone
+  say('focusin', typed);
+  assert.deepEqual(at(typed), [3, 3], 'the older caret is back amid what is typed');
 
   say('focusin', old);
   say('focusout', old);
