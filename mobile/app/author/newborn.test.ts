@@ -40,6 +40,9 @@ test('a new thing keeps its page till a compile lists it, and goes with its Dele
   const [at] = made.files;
   const key = at.slice('items/'.length, -'.json'.length);
   const stands = () => things().some((t) => t.key === key);
+  const ops = [{ path: ['name'], value: { prose: 'a tin' } }];
+  await io.post('change', { file: at, was: sha256(files().get(at)!), ops });
+  assert.equal(take().at(-1)![1], 200, 'a write of its own is no end of it');
   await reload(); // the last compile, again
   assert.ok(stands(), 'in Project');
   await io.post('delete', { file: at, was: sha256(files().get(at)!), key });
