@@ -33171,5 +33171,121 @@
         "code": "invalid_type"
       }
     ]
+  },
+  {
+    "contract": "DeathSettings",
+    "value": {
+      "player_corpse": {
+        "cartridge_id": "c",
+        "cartridge_version": "1.0.0",
+        "kind": "item",
+        "key": "player_corpse"
+      },
+      "npc_corpse": {
+        "cartridge_id": "c",
+        "cartridge_version": "1.0.0",
+        "kind": "item",
+        "key": "npc_corpse"
+      },
+      "shrine": {
+        "cartridge_id": "c",
+        "cartridge_version": "1.0.0",
+        "kind": "room",
+        "key": "hall"
+      },
+      "restore": {
+        "hp": 1,
+        "mv": 0
+      },
+      "wake_after": 0
+    },
+    "errors": [
+      {
+        "path": "/wake_after",
+        "code": "below_minimum"
+      }
+    ]
+  },
+  {
+    "contract": "DeathSettings",
+    "value": {
+      "player_corpse": {
+        "cartridge_id": "c",
+        "cartridge_version": "1.0.0",
+        "kind": "item",
+        "key": "player_corpse"
+      },
+      "npc_corpse": {
+        "cartridge_id": "c",
+        "cartridge_version": "1.0.0",
+        "kind": "item",
+        "key": "npc_corpse"
+      },
+      "shrine": {
+        "cartridge_id": "c",
+        "cartridge_version": "1.0.0",
+        "kind": "room",
+        "key": "hall"
+      },
+      "restore": {
+        "hp": 1,
+        "mv": 0
+      },
+      "wake_after": "1"
+    },
+    "errors": [
+      {
+        "path": "/wake_after",
+        "code": "invalid_type"
+      }
+    ]
+  },
+  {
+    "contract": "EventPayload",
+    "value": {
+      "type": "player_woke"
+    },
+    "errors": [
+      {
+        "path": "/body_id",
+        "code": "missing_property"
+      }
+    ]
+  },
+  {
+    "contract": "EventPayload",
+    "value": {
+      "type": "player_woke",
+      "body_id": 1,
+      "x": 1
+    },
+    "errors": [
+      {
+        "path": "/body_id",
+        "code": "invalid_type"
+      },
+      {
+        "path": "/x",
+        "code": "unknown_property"
+      }
+    ]
+  },
+  {
+    "name": "trigger_player_woke_filtered",
+    "contract": "ReactionRule",
+    "value": {
+      "key": "k",
+      "on": {
+        "event": "player_woke",
+        "x": 1
+      },
+      "steps": []
+    },
+    "errors": [
+      {
+        "path": "/on/x",
+        "code": "unknown_property"
+      }
+    ]
   }
 ]

@@ -31,7 +31,7 @@ defmodule Loka.Content.Death do
           settings(m, defs, death) ++
             penalty(death["penalty"], settings, v2) ++
             narration(death["narration"], v2) ++
-            revival(death["revival"], v2) ++ decay(m, death),
+            revival(death["revival"], v2) ++ decay(m, death) ++ waking(m, death),
         else: []
       )
   end
@@ -65,6 +65,28 @@ defmodule Loka.Content.Death do
             c <> "@1"
           ])
   end
+
+  # loka-czoln: the wait before the player wakes is a job the real clock reaches; any other profile
+  # never runs it.
+  defp waking(m, %{"wake_after" => _}) do
+    path = "cartridge.world.death.wake_after"
+
+    elapsed =
+      if get_in(m, ["time_policy", "profile"]) == "real_elapsed",
+        do: [],
+        else: [diag("INVALID_TIME_POLICY", path)]
+
+    schedule =
+      if m["requires"]["capabilities"]["schedule"] == 1,
+        do: [],
+        else: [
+          diag("UNDECLARED_CAPABILITY", path, %{"capability" => "schedule"}, ["schedule@1"])
+        ]
+
+    elapsed ++ schedule
+  end
+
+  defp waking(_, _), do: []
 
   # Toolbox row 47: an experience penalty needs world.levelling and its narration in text.
   defp penalty(%{"experience" => lost}, settings, {_, text}) do

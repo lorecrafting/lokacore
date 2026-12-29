@@ -253,7 +253,8 @@
     "portability": "portable",
     "residency": "portable_capability",
     "events": [
-      "entity_died"
+      "entity_died",
+      "player_woke"
     ]
   },
   {

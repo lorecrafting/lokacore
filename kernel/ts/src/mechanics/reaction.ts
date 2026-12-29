@@ -1,6 +1,5 @@
 // size: allow 450, reaction@1 keeps its total trigger SUBJECT table and filters (row FD5: witness) beside the one delivery sequence (row FD1: or its delayed job; quest.activate split out for hs-1)
-// reaction@1 (reaction.schema.json ReactionRule): the rules an event triggers and one delivery's
-// explicit sequence. proposal.ts propose runs the queue, numbers writer groups and counts budgets.
+// reaction@1 (ReactionRule): the rules an event triggers and one delivery's sequence; proposal.ts propose runs the queue.
 import type {
   CharacterId,
   DefinitionRef,
@@ -257,6 +256,7 @@ const SUBJECT: { [K in On['event']]: keyof Extract<EventPayload, { type: K }> | 
   item_dropped: 'doer',
   level_reached: 'doer',
   shooed: 'doer',
+  player_woke: 'body_id',
   quest_activated: 'doer',
   quest_failed: 'doer',
   quest_resolved: 'doer',

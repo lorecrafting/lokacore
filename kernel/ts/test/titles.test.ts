@@ -38,6 +38,7 @@ const RULES: Record<string, [string, On?, string?]> = {
   drank: ['When the player drinks any liquid', { kind: 'ale' }, 'When the player drinks ale'],
   clock_hour: ['Every hour'],
   status_ticked: ['When any status ticks', { status: 'cold' }, 'When cold ticks'],
+  player_woke: ['When the player wakes after dying'],
   status_applied: ['When any status starts', { status: 'cold' }, 'When cold starts'],
   status_expired: ['When any status ends', { status: 'cold' }, 'When cold ends'],
   quest_failed: ['When any quest fails with any outcome', { quest: 'key', outcome: 'lost' }, 'When key fails with lost'], // prettier-ignore

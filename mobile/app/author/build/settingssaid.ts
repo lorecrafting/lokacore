@@ -1,6 +1,6 @@
 // What the world's settings say, a sentence or two for each part that has any (loka-mgcff.10), as itemsaid.ts says an item.
 // What no sentence says stays under Everything else (settings.tsx).
-import { often } from '../../../../kernel/ts/play/say.ts';
+import { often, span } from '../../../../kernel/ts/play/say.ts';
 import { pool, weighs, type Named, type Piece } from './itemsaid.ts';
 import type { Value } from './madepage.tsx';
 import { joined, times } from './personsaid.ts';
@@ -104,6 +104,7 @@ const death: Say = ({ world: w }, v, named) => {
   if (!d) return [];
   const [at, left] = [['world', 'death'], Object.keys(d.restore ?? {})];
   const waits = d.revival?.seconds;
+  const [after, lasts] = [d.wake_after, d.player_corpse_decay];
   return [
     [
       'The player wakes in ',
@@ -111,6 +112,12 @@ const death: Say = ({ world: w }, v, named) => {
       ...(left.length ? [' with ', ...joined(left.map((k) => [v(`${d.restore[k]} ${pool(named('resource', k))}`, ...at, 'restore', k)]))] : []), // prettier-ignore
       '.',
     ],
+    after === undefined
+      ? []
+      : ['The player wakes ', v(span(after), ...at, 'wake_after'), ' after dying: the clock moves on at once.'], // prettier-ignore
+    lasts <= after // neither is so when one is unset
+      ? ['What they leave behind lasts ', v(span(lasts), ...at, 'player_corpse_decay'), ', so it is gone when they wake.'] // prettier-ignore
+      : [],
     waits === undefined
       ? []
       : ['The words they read before they wake show for ', v(times(waits, 'second'), ...at, 'revival', 'seconds'), '.'], // prettier-ignore

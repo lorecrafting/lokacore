@@ -1252,6 +1252,19 @@ holder. Omitted means the corpse never decays. A corpse template's text may bind
 the victim's short. The toolbox showcase declares 15000 and 90000 (5 and 30 real minutes at
 rate 50).
 
+### Waking declarations
+
+[Waking later](mechanics.md#waking-later-loka-czoln) reads the optional
+`world.death.wake_after` (`DeathSettings.wake_after`, Beads `loka-czoln`): the game seconds from
+a player's death to their waking, an integer of at least 1; the schema refuses the bound. The
+compiler (`lib/loka/content/death.ex`) refuses it without `time_policy` `real_elapsed`
+(INVALID_TIME_POLICY at the field: no other clock reaches the waking) and without schedule@1
+(UNDECLARED_CAPABILITY at the field). Omitted, the player wakes at once. With it,
+`world.death.narration.woke` is told at the waking, and a reaction on `player_woke` answers it.
+A `player_corpse_decay` no longer than `wake_after` is allowed: the corpse is then gone, its
+things left in the room where the player fell, before they wake. `cartridges/recap_sampler`
+declares 10800 (three hours).
+
 ## First encounter authoring (M6-A)
 
 `world.combat` requires combat@1, schedule@1, death@1, valid `world.death`

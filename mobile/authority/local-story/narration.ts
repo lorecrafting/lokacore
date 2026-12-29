@@ -4,6 +4,7 @@ import { detailOf } from '../../../kernel/ts/src/commands/actions.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { bellCue } from '../../../kernel/ts/src/mechanics/bell/cue.ts';
 import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
+import { wakeDue } from '../../../kernel/ts/src/mechanics/death/job.ts';
 import { fallLine } from '../../../kernel/ts/src/mechanics/death/lines.ts';
 import { bodyOf, refString, type Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { NarrationRecord } from '../../packages/game-view/session.ts';
@@ -54,6 +55,7 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
       command_id: r.command_id,
       lines,
       ...(died && { died: true }),
+      ...(wakeDue(s.world) !== undefined && { lies: true }),
       ...deed,
       ...(cue && { cue }),
       ...(combat_lines.length && { combat_lines, ...arrival(s, lines) }),

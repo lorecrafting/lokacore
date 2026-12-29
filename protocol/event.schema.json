@@ -803,6 +803,16 @@
           "required": ["type", "character_id", "level"],
           "additionalProperties": false,
           "description": "Toolbox row 4 (attribute@1): the character reached level, one event per threshold a sequence's levelling write crosses, ascending."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "player_woke" },
+            "body_id": { "$ref": "identity.schema.json#/$defs/EntityId" }
+          },
+          "required": ["type", "body_id"],
+          "additionalProperties": false,
+          "description": "death@1 (loka-czoln): the player's body woke, world.death.wake_after game seconds after dying."
         }
       ],
       "examples": [

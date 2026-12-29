@@ -736,6 +736,12 @@ A scripted action finished.
 | action | [Key](source-kinds.gen.md#key) |  | Only this action. |
 | witness | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The NPC placed in the world from this definition, alive in the event subject's room, sees the subject (not blind, the subject not concealed from it); an event's subject is never its own witness. |
 
+### `player_woke`
+
+The player woke after dying, in a world whose death settings have a `wake_after`.
+
+Type: object.
+
 ### `check_passed`
 
 A check passed.

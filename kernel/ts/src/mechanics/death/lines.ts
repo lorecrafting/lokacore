@@ -47,9 +47,10 @@ export function say(
   p.narration.push(...lines);
 }
 
-/** Once after any player's death (an NPC victim carries its definition), combat included. */
+/** Once after any player's death (an NPC victim carries its definition), combat included; a wake_after's waking tells it instead (job.ts). */
 function woke(world: World, events: DomainEvent[]): Text[] {
-  const key = world.cartridge.world?.death?.narration?.woke;
+  const { narration, wake_after } = world.cartridge.world?.death ?? {};
+  const key = wake_after === undefined && narration?.woke;
   const died = events.some((e) => e.payload.type === 'entity_died' && !e.payload.victim_definition);
   return key && died ? [{ key }] : [];
 }

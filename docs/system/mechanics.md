@@ -696,6 +696,7 @@ Every filter present must equal its payload field; a filter means the same field
 | `status_applied` ([status readers](#status-readers-toolbox-rows-sr1-sr2-and-sr3)), `status_ticked`, `status_expired` | `status`                                                                                                              | body_id (the status's holder)                  | the subject's character, else actor_id |
 | `quest_resolved`                                                                                                     | `quest`, `outcome` (both required)                                                                                    | the actor's body                               | the resolved instance's actor |
 | `level_reached` ([row 4](#experience-and-levelling-toolbox-row-4))                                                    | `level`                                                                                                               | none                                           | the event's actor_id, the levelled character |
+| `player_woke` ([Waking later](#waking-later-loka-czoln))                                                              | none                                                                                                                  | body_id                                        | the player's character                       |
 | `asked` ([row FD7](#ask-about-a-topic-toolbox-row-fd7))                                                              | `npc` (entity_id is that NPC's authored instance), `topic`, `answered`                                                | entity_id                                      | the subject's character, else actor_id|
 
 Attribution (Beads `loka-kgd.150.2`): a delivery runs for the Actor column's character. When
@@ -858,7 +859,8 @@ group before this sequence; no public death/damage command or test-only engine v
 exists. The installed combat producer below provides live Attack/round/death/escape integration.
 
 A player returns as the same body and character directly to `world.death.shrine`, with
-no fare, gate traversal, clock jump or lineage/story reset. Position recovery settles
+no fare, gate traversal, clock jump or lineage/story reset; only a cartridge's
+`wake_after` lets hours pass before the player acts again ([Waking later](#waking-later-loka-czoln)). Position recovery settles
 the old rate through the fatal clock, then switches to standing. HP/MV restore to the
 authored amounts (full pools discard remainder); MA and unrelated story state persist.
 
@@ -2250,6 +2252,18 @@ Beads `loka-3w3q` (designer ruling 2026-10-22) and [declarations](cartridge.md#d
 - **NPC.** An NPC's death outside a combat round tells nothing, except a status tick that kills the last opponent of a player's open fight: it closes the fight and tells `world.combat.narration.npc_died`.
 - **Opt-in.** `narration` is optional; without it, the fall line still falls back to combat's and no waking line is told.
 - **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumers: the bleed and status fatal producers (fall and NPC lines) and `runtime/proposal.ts` (waking line). Reads: `world.death.narration`, `world.combat.narration`, the proposal's `entity_died` events. Writes: narration only; ops, events, jobs and save rows: none new. Writer groups and composers: unchanged.
+
+## Waking later (loka-czoln)
+
+A player who dies wakes some hours later, the hours set by the cartridge ([decision](../decisions/pm-decision-death-passes-time-2026-12-29.md), [declarations](cartridge.md#waking-declarations)). Without `world.death.wake_after` nothing here runs and a death is as above.
+
+- **The wait.** The death still moves the body to the shrine and restores it at once; the same proposal schedules one `wake` job at the fatal clock plus `wake_after` game seconds (`wakeJob`, `mechanics/death/job.ts`). That pending job is the only record of the wait (`wakeDue`): no other row is saved. The host's clock driver steps the clock to it at once, whatever real time has passed ([save](save.md#durable-elapsed-sessions)), so every other job due on the way runs at its own instant, in due order.
+- **The waking.** The job tells `world.death.narration.woke`, when declared, and emits `player_woke {body_id}`; no line is told at the death itself. A reaction on `player_woke` therefore reads the world as it is at the waking: an `npc_present` healer greets the player only when their hours have them there.
+- **Silence.** From the step after the death to the waking no line is told: no ambience, tick, passer-by or quest line (`P.lying`, `runtime/proposal.ts`). Events, facts and quest results stand, and the journal shows them.
+- **HP.** No hp loss reaches the player while the job is pending, whatever its source: `spared` (`mechanics/resource.ts`) turns a loss in `adjust`, the one writer of a pool's loss (a lowered maximum only caps), to 0, and a status tick's amounts read the same rule, so no tick is fatal. Gains stand: natural recovery adds to `restore`, and the waking restores nothing a second time.
+- **Attack.** The wait's steps are `away` steps, so nobody who walks in starts a fight ([standing](#standing-and-disposition-toolbox-rows-15-and-g11)).
+- **What runs on.** Quest deadlines, schedules, crops, shops and corpse decay run as in any other hours; a quest may fail and a short-lived corpse may be gone before the player wakes.
+- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the player's return, and the reactions that greet it. Reads: `world.death.wake_after`, `world.death.narration.woke`, the pending `wake` job. Writes: job rows only. Events: `player_woke`. Jobs: `wake`, in the death's writer group. Save rows: none new in kind. Reused: scheduled jobs, the reaction trigger route, the `away` flag, the elapsed driver. New: the field, the job kind, the event, the silence and the hp rule. Sampler: `cartridges/recap_sampler`.
 
 ## Property tags and the policy leaf set (toolbox row G1)
 

@@ -103,6 +103,7 @@ export const WHEN: Record<string, Pattern> = {
   level_reached: 'the player reaches {level|any level}',
   attack_result: `{attacker|anyone} attacks {target|anyone}[ and {hit}]${SEEN}`,
   entity_died: `{victim|anyone} dies in {room|any room}${SEEN}`,
+  player_woke: 'the player wakes after dying',
   status_applied: '{status|any status} starts',
   status_ticked: '{status|any status} ticks',
   status_expired: '{status|any status} ends',
@@ -231,7 +232,10 @@ export const GROUPS = {
       'quest_activated quest_resolved quest_failed scene_ended story_point_reached fact_changed custom_event',
     ],
     ['Doing', 'action_completed check_passed check_failed level_reached'],
-    ['Body and fight', 'attack_result entity_died status_applied status_ticked status_expired'],
+    [
+      'Body and fight',
+      'attack_result entity_died player_woke status_applied status_ticked status_expired',
+    ],
     ['Time', 'clock_hour'],
   ],
   then: [

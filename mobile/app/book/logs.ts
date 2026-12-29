@@ -1,3 +1,4 @@
+// size: allow 304, a dead player is told no cue until the waking (loka-czoln)
 // Separate committed combat history from ordinary room/detail narration.
 import type { Spirit } from './spirit.ts';
 import type {
@@ -92,6 +93,7 @@ export type Logs = {
   room?: { title: string; log: DetailLine[] }; // the room this view left, with its log (resetLogs): a death outside a fight keeps it
   down?: Logs['room'] & { to?: number }; // the dead page's (book-ui.md, Dead page): the room died in, until Let go (spirit.ts)
   noted?: Set<string>; // the cue lines logged this room visit
+  lies?: true; // the player lies dead until a waking still to come (NarrationRecord)
 };
 
 // The display table (book-ui.md Line placement): the player's own buy, sale, take or put, its
@@ -173,6 +175,7 @@ export function restoredLogs(game: Game, text: Say): Logs {
     narrationId: last?.command_id,
     projection: game.view(),
     status: { kind: 'ready' },
+    lies: last?.lies,
   };
   const speaker = view.choice && (view.choice.speaker_id ?? 'conversation');
   const page = last?.detail_id ?? speaker;
@@ -200,9 +203,10 @@ export function restoredLogs(game: Game, text: Say): Logs {
 }
 
 // Each sense cue is one plain World line the first time it shows in a room visit (book-ui.md,
-// Sense cues details); one that stops and comes back is not logged again; none on the dead page.
+// Sense cues details); one that stops and comes back is not logged again; none on the dead page or
+// while the player lies dead.
 export function cueLines(s: Logs, view: GameView, text: Say) {
-  return (s.down ? [] : (view.cues ?? [])).flatMap((c) => {
+  return (s.down || s.lies ? [] : (view.cues ?? [])).flatMap((c) => {
     const line = cueLine(c, text);
     if ((s.noted ??= new Set()).has(line)) return [];
     s.noted.add(line);

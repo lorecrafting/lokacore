@@ -21,6 +21,7 @@ test('committed combat line indices come from pinned keys and structured receipt
       },
       meta: { lineage_id: 'lineage' },
       world: {
+        state: {},
         character: 'player',
         cartridge: {
           world: {
@@ -200,7 +201,7 @@ test('a receipt says died only for the player, with or without lines', () => {
       getFirstSync: (query: string, scope: string) => sql.prepare(query).get(scope),
     },
     meta: { lineage_id: 'lineage' },
-    world: { character: 'player', cartridge: { world: {} } },
+    world: { state: {}, character: 'player', cartridge: { world: {} } },
   } as unknown as Story;
   sql.exec(
     "CREATE TABLE receipt(command_id TEXT, response TEXT, scope TEXT, revision INTEGER, command TEXT DEFAULT 'null')",
@@ -249,7 +250,7 @@ test('a receipt names the deed from its events, with no lines needed', () => {
       getFirstSync: (query: string, ...args: string[]) => sql.prepare(query).get(...args),
     },
     meta: { lineage_id: 'lineage' },
-    world: { character: 'player', body: 'body', cartridge: { world: {} } },
+    world: { state: {}, character: 'player', body: 'body', cartridge: { world: {} } },
   } as unknown as Story;
   sql.exec(
     "CREATE TABLE receipt(command_id TEXT, response TEXT, scope TEXT, revision INTEGER, command TEXT DEFAULT '{}')",

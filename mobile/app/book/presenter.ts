@@ -1,3 +1,4 @@
+// size: allow 308, a waking hours after a death is no absence (loka-czoln)
 // The book's words and state over a Game: the offered actions as buttons, the log of what each
 // press said, and who came or went. The engine returns structured results; every sentence here is
 // the app's own (docs/decisions/owner-decision-presenter-split-2026-10-02.md). No mechanics.
@@ -72,9 +73,8 @@ function background(
     now = update.projection.view;
   resetLogs(s, now);
   const away = holding(s, was, now),
-    from = end(s.log);
-  // World entries: to the log, or held by the open settlement (book-ui.md, Away recap).
-  (away?.log ?? s.log).push(...comings(was, now, text));
+    from = end(s.log) + (away?.log.length ?? 0); // a death logs what is held first (narrate)
+  if (s.down) s.down.to ??= end(s.log); // the dead page's lines end at the next update (spirit.ts)
   s.projection = update.projection;
   let last: ReturnType<Game['lastNarration']>;
   try {
@@ -83,6 +83,11 @@ function background(
     s.fault = (e as Error).message;
     return;
   }
+  // The hours a dead player lies are no absence, however late the waking (book-ui.md, Away recap).
+  if (s.lies && away) away.from = Infinity;
+  s.lies = last?.lies;
+  // World entries: to the log, or held by the open settlement (book-ui.md, Away recap).
+  if (!s.lies) (away?.log ?? s.log).push(...comings(was, now, text));
   if (last && last.command_id === s.narrationId) return;
   if (last) narrate(s, closing(last, was, now), was, now, away, text);
   if (last?.died && s.down?.to === undefined) s.woke = from; // spirit state; a second death: fall
@@ -100,9 +105,13 @@ function narrate(
   const [lines, combat] = narrationLines(last, now, text, false, was);
   s.combatLog.push(...combat);
   s.narrationId = last.command_id;
-  if (s.down) s.down.to ??= end(s.log); // the dead page's lines end at the next receipt (spirit.ts)
-  if (last.died) fall(s, last.command_id);
-  if (last.died && away) away.from = Infinity; // a death ends the recap, as a room change does
+  // A death ends the recap, as a room change does, and is read at once (book-ui.md, Away recap).
+  if (last.died && away) away.from = Infinity;
+  if (last.died) {
+    s.log.push(...(away?.log.splice(0) ?? []));
+    away = undefined;
+    fall(s, last.command_id);
+  }
   if (last.missed) s.deed = last; // a round's miss comes on the clock (book-ui.md, Fight music)
   const to = last.detail_id
     ? detailLines(s, last.detail_id)

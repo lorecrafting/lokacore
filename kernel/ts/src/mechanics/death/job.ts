@@ -1,6 +1,7 @@
-// death@1 corpse decay (owner decision 2026-11-02): items spill to the room, the corpse leaves play.
-import type { DeltaOp, EntityId, JobId } from '../../contracts.gen.ts';
-import { accepted, type JobRow, type Mint, type World } from '../../runtime/decision.ts';
+// death@1 corpse decay (owner decision 2026-11-02): items spill to the room, the corpse leaves play;
+// and the player's waking (loka-czoln, docs/system/mechanics.md, Waking later).
+import type { Command, DeltaOp, DomainEvent, EntityId, JobId } from '../../contracts.gen.ts';
+import { accepted, admitted, type JobRow, type Mint, type World } from '../../runtime/decision.ts';
 import { cmp } from '../../foundation/validate.ts';
 
 /** The decay job a death schedules, or none when the world sets no decay for this victim. */
@@ -49,5 +50,58 @@ export function runDecay(world: World, job_id: JobId, job: JobRow) {
     'job_ran',
     [done, ...spilled, move(corpse, room, world.consumed!)],
     [],
+  );
+}
+
+export const WAKE = 'wake';
+
+/** When the dead player wakes; undefined unless they lie waiting. The pending job is the only record of the wait. */
+export const wakeDue = (world: World): number | undefined =>
+  Object.values(world.state.jobs ?? {}).find((j) => j.status === 'pending' && j.job.kind === WAKE)
+    ?.due_time;
+
+/** The waking a player's death schedules, or none when the world sets no wake_after. */
+export function wakeJob(world: World, writer_group: number, mint: Mint): DeltaOp[] {
+  const after = world.cartridge.world!.death!.wake_after;
+  if (after === undefined) return [];
+  const { id: cartridge_id, version: cartridge_version } = world.cartridge.manifest;
+  return [
+    {
+      op: 'job.schedule',
+      writer_group,
+      job_id: mint() as JobId,
+      job: { cartridge_id, cartridge_version, kind: WAKE, key: 'player' },
+      due_time: world.state.clock + after,
+    },
+  ];
+}
+
+/** The player wakes where the death laid them: its line, then player_woke for the world to answer. */
+export function runWake(
+  world: World,
+  command: Pick<Command, 'id'>,
+  job_id: JobId,
+  job: JobRow,
+  mint: Mint,
+) {
+  const key = world.cartridge.world?.death?.narration?.woke;
+  const [, body_id] = admitted(world)[0]!; // the one admitted player, as the wage job (escort/job.ts)
+  return accepted(
+    world,
+    'job_ran',
+    [{ op: 'job.complete', writer_group: 0, job_id }],
+    [
+      {
+        id: mint() as DomainEvent['id'],
+        world_context_id: world.context,
+        scope: { kind: 'instance', world_context_id: world.context } as const,
+        logical_time: job.due_time,
+        position: 1,
+        causation_id: command.id as string as DomainEvent['causation_id'],
+        correlation_id: command.id as string as DomainEvent['correlation_id'],
+        payload: { type: 'player_woke', body_id },
+      },
+    ],
+    key ? [{ key }] : [],
   );
 }

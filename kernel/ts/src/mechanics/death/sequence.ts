@@ -18,7 +18,7 @@ import { died as crowDied } from '../crow/behavior.ts';
 import { clearBleed } from '../bleed/shared.ts';
 import { clearStatuses } from '../status/shared.ts';
 import { lose } from '../levelling/shared.ts';
-import { decayJob } from './job.ts';
+import { decayJob, wakeJob } from './job.ts';
 
 type DeathEvent = DomainEvent & {
   payload: Extract<DomainEvent['payload'], { type: 'entity_died' }>;
@@ -38,7 +38,7 @@ export type Fatal = {
  * statuses but permanent ones (row W8) end in its return; a dead NPC's all end here, so no tick
  * lands on it (row G3).
  */
-// size: allow 42, drop rolls (toolbox row 8) thread the combat round's RNG through custody
+// size: allow 43, a player's waking job (loka-czoln); drop rolls (toolbox row 8) thread the combat round's RNG through custody
 export function deathSequence(
   world: World,
   command: Pick<Command, 'id'>,
@@ -72,6 +72,7 @@ export function deathSequence(
       destination_id: room_id,
     },
     ...decayJob(world, corpse_id, player, writer_group, mint), // mints the third id
+    ...(player ? wakeJob(world, writer_group, mint) : []),
   ];
   const drops = rollDrops(world, victim_id, rng);
   ops.push(...transferRoots(world, victim_id, corpse_id, player, writer_group, drops.kept));

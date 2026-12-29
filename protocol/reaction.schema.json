@@ -305,6 +305,15 @@
               ],
               "additionalProperties": false
             },
+            {
+              "type": "object",
+              "description": "The player woke after dying, in a world whose death settings have a `wake_after`.",
+              "properties": {
+                "event": { "const": "player_woke" }
+              },
+              "required": ["event"],
+              "additionalProperties": false
+            },
             {"description":"A check passed.",
               "type": "object",
               "properties": {

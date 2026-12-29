@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 373, an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 384, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply } from './apply.ts';
@@ -22,6 +22,7 @@ import { levelsReached, oneWrite, quiet } from '../mechanics/levelling/shared.ts
 import { poolWriters } from '../mechanics/resource.ts';
 import { partings } from '../mechanics/escort/shared.ts';
 import { attackers, metBy } from '../mechanics/disposition.ts';
+import { WAKE, wakeDue } from '../mechanics/death/job.ts';
 import { closing, say } from '../mechanics/death/lines.ts';
 import * as schedule from '../mechanics/schedule/rule.ts';
 import { cmp } from '../foundation/validate.ts';
@@ -60,6 +61,7 @@ type P = {
   rng: World['state']['rng'];
   narration: Text[];
   levelAt?: number; // the narration's length when a rule answering the actor's level_reached first spoke
+  lying: boolean; // the player lay dead as this began and has not woken since: no line is told (loka-czoln)
   wokeAt?: number; // the narration's length when the first player's entity_died was delivered
   holders: Map<string, number>; // each status holder's, reaction fact row's, written pool's writer group
   // Each item the root command moved: its writer group (hs-1). ponytail: merge and joinEarlier do
@@ -72,7 +74,7 @@ export const BUDGET = { kind: 'fault', code: 'budget_exceeded' } as Admitted;
  * Each sequence gets one writer group; event positions are global, allocators causal.
  * now() lazily applies the prefix and retains hydration/RNG for real later consumers.
  */
-// size: allow 42, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
+// size: allow 44, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
 export function propose(
   world: World,
   root: Admitted,
@@ -95,6 +97,7 @@ export function propose(
     applied: 0,
     rng: root.rng,
     narration: [...(root.narration ?? [])],
+    lying: wakeDue(world) !== undefined,
     holders: new Map(),
     roots: moverGroups(root.delta.ops),
   };
@@ -104,7 +107,8 @@ export function propose(
   failed ??= farewell(p, () => now(p)) ?? met(p, mint) ?? parting(p) ?? ambience(p, told);
   if (failed) return { decision: failed, ...(p.limit && { limit: p.limit }) };
   const ops = oneWrite(p.ops);
-  p.narration = [...closing(world, command.payload.actor_id, quiet(command, ops), p), ...told];
+  const lines = closing(world, command.payload.actor_id, quiet(command, ops), p);
+  p.narration = p.lying ? [] : [...lines, ...told];
   return {
     decision: {
       ...root,
@@ -122,6 +126,7 @@ function met(p: P, mint: Mint): Admitted | undefined {
   if (!came.length) return; // composes nothing for a world without one
   const at = now(p);
   if (!('cartridge' in at)) return at;
+  if (wakeDue(at) !== undefined) return; // nor one who lies dead
   const { ops, narration } = metBy(at, p.command, came, p.ops, mint, p.steps, p.group + 1);
   if (ops.length) p.group++;
   p.ops.push(...ops);
@@ -148,6 +153,7 @@ function ambience(p: P, told: Text[]): Admitted | undefined {
   if (!p.ops.some((o) => o.op === 'time.advance')) return;
   const at = now(p);
   if (!('cartridge' in at)) return at;
+  if (wakeDue(p.world) !== undefined || wakeDue(at) !== undefined) return; // not while lying dead
   const { actor_id } = p.command.payload;
   told.push(...ambient(at, actor_id, p.world.state.clock, at.state.clock, p.steps));
 }
@@ -294,7 +300,7 @@ function react(p: P, ran = false): Admitted | undefined {
 }
 
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 42, a drain step joins its run's writes before its reactions and its tail after
+// size: allow 47, the waking ends the silence (loka-czoln); a drain step joins its run's writes before its reactions and its tail after
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
   const { due, to } = dueJobs(p.world, root);
   const populationPairs = populationDeadlinePairs(p.world, to);
@@ -318,6 +324,11 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     if ((p.limit = queueHour(due, job_id, ran) ?? over({ deliveries: p.deliveries })))
       return BUDGET;
     p.rng = ran.rng;
+    if (p.lying && current.job.kind === WAKE) {
+      p.lying = false;
+      p.narration = [];
+      delete p.levelAt; // it counted the lines dropped here
+    }
     p.narration.push(...unsaid(at, job_id as JobId, p.narration, ran.narration));
     // A population partner's group, or an earlier crossed hour's.
     const fresh = groups.get(populationPairs.get(job_id) ?? job_id) ?? p.group + 1;

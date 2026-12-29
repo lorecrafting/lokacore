@@ -22,7 +22,8 @@
       "death": 1,
       "description_variant": 1,
       "calendar": 1,
-      "position": 1
+      "position": 1,
+      "target_resolution": 1
     },
     "client_features": []
   },
@@ -63,6 +64,10 @@
       "restore": {
         "hp": 20,
         "mv": 100
+      },
+      "wake_after": 10800,
+      "narration": {
+        "woke": "narration.poison.expired"
       }
     }
   }
