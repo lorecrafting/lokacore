@@ -24,11 +24,12 @@ hiding.add(() => {
   const at = on ? { ...caret(t), on } : (left ?? was);
   if (at) sessionStorage.setItem(KEY, JSON.stringify(at));
 });
-/** Once, as the page loads. */
+/** As the page loads; again as a new game drawn in place sets Build up anew, with nothing stored since and nothing to forget. */
 export function back() {
   takeRefusal();
-  was = JSON.parse(globalThis.sessionStorage?.getItem(KEY) ?? 'null');
-  if (!was) return;
+  const stored = globalThis.sessionStorage?.getItem(KEY);
+  if (!stored) return;
+  was = JSON.parse(stored) as At;
   sessionStorage.removeItem(KEY);
   if (was.on && lines.has(was.box)) reopen(was.box);
 }
