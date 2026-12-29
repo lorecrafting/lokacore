@@ -38,11 +38,12 @@ const WORDS = {
 };
 /** Before the part of World settings a found row opens (palette.tsx). */
 export const PART = 'set:';
-/** What was searched for as a compile's reload took the page: the search goes on after it. */
+/** What was searched for as a compile's reload took the page: the search goes on after it, and after a second one that comes
+ * before the field is drawn. */
 const SOUGHT = 'loka-build-sought';
 let q = globalThis.sessionStorage?.getItem(SOUGHT) ?? '';
 hiding.add(() =>
-  globalThis.sessionStorage?.setItem(SOUGHT, box && inSearch(document.activeElement) ? q : ''),
+  globalThis.sessionStorage?.setItem(SOUGHT, due || inSearch(document.activeElement) ? q : ''),
 );
 let at = 0; // the row Enter opens
 type Said = { of: string; lines: Line[]; read: number; total: number; failed?: string };
