@@ -57,11 +57,7 @@ const port = Number(process.env.LOKA_AUTHOR_PORT || 19008); // mutate-skip: dev 
 const live =
   flag === '--watch'
     ? serve(port, source, out, {
-        release() {
-          if (!parked) return;
-          write(...parked);
-          if (failed) notCompiled(failed); // the source on disk is the failed save's, not the parked
-        },
+        release,
         leave,
         pair: process.env.LOKA_PAIR,
       })
@@ -74,14 +70,25 @@ async function leave(world: string) {
   writeFileSync(remembered, world);
   process.exit(75);
 }
+let saves = 0;
+let built = 0; // the last of `saves` a finished compile read
 // While the editor holds (POST /hold), a structural compile waits here, and every compile after
 // it (the newest replaces it), so Metro does not reload the frame mid-edit.
 let parked: [canonicalText: string, sha256: string, said: string[]] | undefined;
 let pending = 0; // mutate-skip: the startup write resets it before any Hold can start
+// The Hold is over: what waits is written, unless a save since is still to be compiled. That one's build takes its place, or,
+// when it fails, this is written then: a page must not reload for a change already undone (loka-mgcff.29).
+function release() {
+  if (!parked || live!.held() || built !== saves) return;
+  write(...parked);
+  console.log('Preview updated: the Hold is over'); // mutate-skip: console notice
+  if (failed) notCompiled(failed); // the source on disk is the failed save's, not the parked
+}
 // the canonical the page runs (the written artifact), the base of every overlay
 const stood = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : undefined;
 let written: Canonical | undefined = stood && JSON.parse(stood.canonical);
-live?.push({ sha256: stood?.sha256 });
+let playing: string | undefined = stood?.sha256; // written again it would reload the page for nothing
+live?.push({ sha256: playing });
 
 const keeps = 'the preview keeps the last good cartridge.';
 // A `text.json` save shows before its compile: the written words, overlaid with the file's.
@@ -126,7 +133,10 @@ function publish(
     return true;
   }
   if (overlay) {
-    live!.push({ text: overlay, said, compiled: true, timings: timed(started, compiled, 'prose') });
+    parked = undefined;
+    pending = 0;
+    const timings = timed(started, compiled, 'prose');
+    live!.push({ text: overlay, said, compiled: true, pending, timings });
     const n = Object.keys(overlay).length;
     console.log(n ? `Text updated in place: ${n} keys ${ms()}` : `Preview unchanged ${ms()}`);
     return true;
@@ -136,9 +146,12 @@ function publish(
   return true;
 }
 function write(canonicalText: string, sha256: string, said: string[], timings?: Timings) {
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(`${out}.tmp`, JSON.stringify({ canonical: canonicalText, sha256 }));
-  renameSync(`${out}.tmp`, out); // Metro never reads half a file
+  if (sha256 !== playing) {
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(`${out}.tmp`, JSON.stringify({ canonical: canonicalText, sha256 }));
+    renameSync(`${out}.tmp`, out); // Metro never reads half a file
+  }
+  playing = sha256;
   written = JSON.parse(canonicalText);
   parked = undefined;
   pending = 0;
@@ -168,9 +181,9 @@ const cards = (dir: string) =>
 async function build(): Promise<boolean> {
   const started = performance.now();
   const tmp = mkdtempSync(join(tmpdir(), 'loka-dev-'));
+  const read = saves;
   try {
     const artifact = join(tmp, 'artifact.json');
-    const read = saves;
     const run = await compile(artifact);
     const compiled = performance.now();
     // a save since (even inside the debounce) compiles next: these older words would undo its push
@@ -198,6 +211,8 @@ async function build(): Promise<boolean> {
     }
     return publish(parts[1], parts[2], said, started, compiled);
   } finally {
+    built = read;
+    release();
     rmSync(tmp, { recursive: true, force: true });
   }
 }
@@ -223,7 +238,6 @@ function lint() {
 // One compile at a time, in save order; a save while one waits is in the waiting one's source.
 let queue: Promise<unknown> = Promise.resolve();
 let waiting = false;
-let saves = 0;
 function enqueue() {
   if (waiting) return;
   waiting = true;

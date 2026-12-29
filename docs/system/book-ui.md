@@ -957,7 +957,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   waits the strip says `Building…` still. Only the author preview waits: the plain dev preview reloads at once, and a release never does.
   Over the reload Build, the open sheet and its scroll are kept beside the place
   and come back. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
-  unsaved words and the caret where it was (`build/back.ts`), and what is being searched for in Project, the cursor in its field. Until the new page has drawn itself and the open page is read, eight seconds at most, the window shows the page as it was, which takes no
+  unsaved words and the caret where it was (`build/back.ts`), and what is being searched for in Project, the cursor in its field; and a box only
+  just left has its caret where it was when the author comes back to it. A second reload close behind the first keeps the same (loka-mgcff.29). Until the new page has drawn itself and the open page is read, eight seconds at most, the window shows the page as it was, which takes no
   press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
   document behind the Book is painted the Book's current paper, night included, so no light band
@@ -1052,7 +1053,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Hold** shows on the Build strip (`The page updates when you leave this box` while writes wait under a box's Hold,
   `Updates paused` while they wait under one Cmd-K's `Pause or resume updates` pinned or another window took, a box's too or not;
   nothing while none do; audit F2.6), never in the Book; Cmd-K's `Pause or resume updates` pins one; leaving the page releases a Hold it set, and the author server ends any Hold
-  once no page listens to it (a tab killed with no word).
+  once no page listens to it (a tab killed with no word). A Hold that ends while a newer save still compiles waits for that
+  compile, and a build the page already plays reloads nothing: a write refused and undone under the Hold brings no reload (loka-mgcff.29).
 
 ### Sheets, pages and the pane
 
