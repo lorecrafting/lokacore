@@ -213,3 +213,27 @@ PR text says so. Smallest mend: in `oncePaused`, reload at once when the update 
 S5, S6, S7 and N6 stand as filed.
 
 Verdict: **CHANGES REQUIRED**
+
+# Re-check of B3
+
+At `5b727665631a3ef9812aa9872fa4e7bc5dfc61fa`; only `git diff ea6c07bad..5b7276656` (the caret) was read.
+
+**B3's cause: the account holds by reading.** The old caret was put back at `focusin`, before the browser showed the
+selection it was about to make, so `900` over `-1` became `-1900`, refused in its box and never sent. This corrects the
+last section, which took the selection to be readable at `focusin`. `builder (build)` has to prove it.
+
+1. **Every box that keeps a caret:** yes. Form and picker boxes get it from the ref in `focusing()`'s props, once, as
+   they are drawn (`formwrite.ts` `start`); the one box that takes those props one by one is the picker, now with the
+   ref (`world.tsx:388`). The Book's line still gets it at the focus, and only after a reload. Search keeps no caret,
+   before or after this change. Nothing moves a form's or picker's caret on a focus, click or selection.
+2. **A box drawn anew under the typing:** right by reading. Each letter's `input` records the caret before the redraw,
+   and the ref runs after the autofocus. A redraw that keeps the box does not run it again.
+3. **`5b7276656`:** right, and needed: without the ref the picker's test goes red.
+4. **Tests:** 24 pass in `back`, `world` and `formkeep`; the type check passes. Seven planted faults each turned one red:
+   the caret set again at the focus (two ways), only the reload's or only the last caret kept, a letter not recorded,
+   the caret always at the end, the picker without its ref.
+
+No new finding. N7, S5, S6, S7 and N6 stand as filed. No browser was run (battery at 1 %).
+
+Verdict: **APPROVE WITH NOTES**, if CI is green on this head: `builder (build)` through `build_phone.ts`,
+`build_rows.ts` and `build_tab.ts`, `builder (typing)`, and `ci-green`. They were pending when this was written.
