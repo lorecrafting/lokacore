@@ -1,6 +1,6 @@
 # Code search
 
-Detail for [AGENTS.md, Searching code](../../AGENTS.md#searching-code-use-precise-tools-first).
+Detail for [AGENTS.md, Searching code](../../AGENTS.md#working-rules).
 
 ## TypeScript
 

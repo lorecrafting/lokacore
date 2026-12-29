@@ -127,8 +127,8 @@ PM, developer, reviewer and designer alike. Each line is a fact about this machi
   `LOKA_PM=1`. If it or a hook blocks wrongly, report it; never work around it.
 - On the M1 run only the type checks and focused tests your diff touches, under `nice -n 10` (load average
   30-70 with five agents failed smokes and blocked pushes for 20-60 minutes, loka-jjq).
-- Long commands run with `run_in_background`; wait for the completion notice, no sleep or poll loops. A run
-  expected over ~10 minutes (full-suite mutants, the 10,000-sequence simulator) waits for the owner's yes
+- Run a command of under 10 minutes in the foreground with a time limit, a longer one with `run_in_background`, and wait for its
+  notice. A run expected over ~10 minutes (full-suite mutants, the 10,000-sequence simulator) waits for the owner's yes
   ([owner decision](decisions/owner-decision-process-tightening-2026-10-08.md)).
 - <a id="ci-is-the-full-suite"></a>No agent runs a full suite locally (`bash_guard` refuses the npm ones and
   `check_all`; `mix test` takes file paths). Push with `bin/push_slice.sh` (it reports whether `ci.yml` and
@@ -165,7 +165,7 @@ PM, developer, reviewer and designer alike. Each line is a fact about this machi
   `MUTATE_REBUILD="bin/regen_hash_fixture.sh cartridges/toolbox_showcase protocol/fixtures/toolbox_showcase_hash.json"`.
 - "Small" context means well below the agents' 200k `autoCompactWindow`, read from the subagent token count in
   its last completion notice. Near it, an agent commits and hands the rest to a fresh agent with a short state
-  note; a compacted agent cannot be resumed ([PM lessons](lessons/pm.md#agents)).
+  note; a compacted agent can still be sent a message.
 
 ## Git hygiene
 
