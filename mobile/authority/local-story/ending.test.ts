@@ -273,3 +273,43 @@ test('the minutes the closing press would take do not pass', (t) => {
   assert.deepEqual([view(b).time, view(b).place.id], [time, place.id]);
   b.sql.close();
 });
+
+// Breaks: an NPC the closing press itself brings, who attacks on arrival, opens a fight on a story
+// that ended: its line is the last thing told, over rows that never run.
+test('nobody attacks as the story ends', () => {
+  const attacked = (ends: boolean) => {
+    const bundle = withEnding('recap_sampler', (c, own) => {
+      c.scenes = {}; // no last scene, which alone would hold the attack off
+      const fighting = JSON.parse(sampler('bleed_sampler'));
+      c.manifest.requires.capabilities.combat = c.lock.capabilities.combat = 1;
+      c.world.combat = fighting.world.combat;
+      Object.assign(c.text, fighting.text);
+      const garden = { ...c.entry, key: 'garden' };
+      Object.assign(c.npcs[own('npc/maud')], {
+        ...{ room: garden, daily_schedule: { '6': garden } },
+        hp: { minimum: 0, maximum: 5, start: 5, gain: 0 },
+        attack: { chance: 100, damage_min: 1, damage_max: 1 },
+        disposition: {
+          hostile: { op: 'all', items: [] },
+          engage: 'afterword.two',
+          attacks_on_arrival: true,
+        },
+      });
+      const come = { op: 'npc.move', npc: { ...c.entry, kind: 'npc', key: 'maud' }, room: c.entry };
+      const rule = c.reactions[own('reaction/ledger_closed')];
+      rule.steps = [come, ...rule.steps.filter((s: any) => ends || s.op !== 'end_story')];
+    });
+    const a = elapsedHost(undefined, undefined, bundle);
+    a.game.pulse();
+    const r: any = a.game.invoke({
+      action_key: 'close_ledger',
+      target_ids: [],
+      input: {},
+    } as never);
+    assert.equal(r.decision?.kind, 'accepted', JSON.stringify(r));
+    const told = (r.decision.narration ?? []).some((n: any) => n.key === 'afterword.two');
+    return [told, r.decision.delta.ops.some((o: any) => o.op.startsWith('encounter.'))];
+  };
+  assert.deepEqual(attacked(false), [true, true]);
+  assert.deepEqual(attacked(true), [false, false]);
+});

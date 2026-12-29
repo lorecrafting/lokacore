@@ -127,7 +127,7 @@ function met(p: P, mint: Mint): Admitted | undefined {
   if (!came.length) return; // composes nothing for a world without one
   const at = now(p);
   if (!('cartridge' in at)) return at;
-  if (wakeDue(at) !== undefined) return; // nor one who lies dead
+  if (wakeDue(at) !== undefined || closed(at, at.character)) return; // nor one who lies dead, nor after the end
   const { ops, narration } = metBy(at, p.command, came, p.ops, mint, p.steps, p.group + 1);
   if (ops.length) p.group++;
   p.ops.push(...ops);
