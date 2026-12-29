@@ -170,6 +170,28 @@ test('a button waits behind the field just left, and a second one is told', asyn
   assert.deepEqual([written.slice(n), refused()], [['smell', 'fuel'], BUSY]);
 });
 
+// Breaks (review of #991, N3): the second press of a double-tap behind a save told off, though the first was done; or the
+// same button dropped when it is pressed again behind a later save.
+test('a double-tap behind a save is one press, and the button works again behind the next', async () => {
+  const n = written.length;
+  for (const [smell, fuel] of [
+    ['Wax', 11],
+    ['Tar', 12],
+  ] as const) {
+    let release = no;
+    slow = new Promise((r) => (release = r));
+    const page = at();
+    const press = () => set(page, ['fuel'], fuel);
+    const all = [set(page, ['smell'], smell, BUSY), press(), press()];
+    await settle();
+    release();
+    assert.deepEqual(await Promise.all(all), [true, true, false]);
+    await settle();
+    assert.equal(refused(), '');
+  }
+  assert.deepEqual(written.slice(n), ['smell', 'fuel', 'smell', 'fuel']);
+});
+
 // Breaks: that button sent though the field before it was refused, or dropped with nothing said of it. The words of a field
 // left after the refused one are still saved.
 test('a button is not done after a field that was refused, and says so', async () => {
