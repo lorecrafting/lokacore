@@ -89,7 +89,7 @@ import { lastRefusal, NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
-  held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
+  held: 'The page updates when you leave this box', // builder word (audit F2.6): a Hold with writes waiting
   undo: (w: Done) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
   source: 'Open source',
 };

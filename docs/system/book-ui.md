@@ -935,7 +935,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
-  than colour) and a polite live status: `Saving paused while you type` while the server holds
+  than colour) and a polite live status: `The page updates when you leave this box` while the server holds
   compiles and writes wait under the Hold (a Hold with none waiting says nothing), else
   `Building…` from a Build write (any but a line's words, which show at once: *Confirming*),
   every Undo included (the strip's chip and Recent's), until
@@ -1049,7 +1049,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   `Back to checkpoint`, only once a checkpoint was replayed (the playtest's page), replays
   the last one; `Start in this room`, only after a Build write, starts over in the room of the
   last write. It goes when the game starts over or a later replay is not refused.
-- **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
+- **Hold** shows on the Build strip (`The page updates when you leave this box` while writes wait under it,
   nothing while none do; audit F2.6), never in the Book; Cmd-K's `Hold or release compiles` pins one; leaving the page releases a Hold it set, and the author server ends any Hold
   once no page listens to it (a tab killed with no word).
 

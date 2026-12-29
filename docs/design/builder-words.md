@@ -201,7 +201,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   be the network: `Build’s server did not answer. If it has stopped, start it in a terminal: bin/author.sh cartridges/<world>`. Rule:
   [Book UI, Text](../system/book-ui.md#author-mode-dev-only).
 - `strip.tsx` `building` (loka-hcnlh.134): `Building…`, the strip's live status from a Build write
-  (any but a line's words) until the server's next message; `Saving paused while you type` wins the text. Rule:
+  (any but a line's words) until the server's next message; `The page updates when you leave this box` wins the text. Rule:
   [Book UI, Build](../system/book-ui.md#author-mode-dev-only).
 - `map.tsx` control names (loka-hcnlh.134): no new words; the controls' existing names (`Level up`,
   `Level down`, `Zoom out`, `Zoom in`, `Fit`) now also show beside them. Rule: [Book UI, Build
@@ -219,7 +219,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
 - `roomedit.tsx` `undone` (loka-mgcff.29): `What was pressed after it was not done. Press it again.`, beside a button pressed while
   the box it left was being saved, that save refused. Rule: [Book UI, A press behind a save](../system/book-ui.md#author-mode-dev-only).
-- `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`;
+- `Build.tsx` `held` (loka-hcnlh.130): `The page updates when you leave this box`;
   nothing shows at none waiting.
 - `worlds.tsx`, `ways.tsx` (loka-mgcff.21): `New world`, `the new world’s name`, `Type the new world’s name first.`; `New room “<name>”`, `That is this room.`, `through <door>` or `a door`
 - `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · H:00 on day N`; `Advance an hour`, `Until <part>`, `minutes to move on`, `Advance`, `Next round`, `Time stands still here until you move it on.`, `No clock`, `This world has no clock, so time does not pass by itself and a fight stands still. Set how time passes in World settings.`,

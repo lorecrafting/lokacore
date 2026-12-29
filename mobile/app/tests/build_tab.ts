@@ -199,7 +199,7 @@ test('a compile waits for what is typed after Tab, box to box', LONG, async () =
   await p.getByRole('textbox', { name: 'Weight (grams)' }).fill('250');
   await (await named(p)).fill('');
   await slowly(p, 'a loaf of rye');
-  await p.getByText('Saving paused while you type').waitFor(); // the weight's compile is done, and waits
+  await p.getByText('The page updates when you leave this box').waitFor(); // the weight's compile is done, and waits
   await p.keyboard.press('Tab');
   await slowly(p, WARM);
   assert.equal(await again(), false, 'the page is as it was');
@@ -238,7 +238,7 @@ const loaf = async (p: Page) => {
   await p.getByRole('button', { name: /^A round brown loaf/ }).click();
   await described(p).waitFor();
 };
-const paused = (p: Page) => p.getByText('Saving paused while you type');
+const paused = (p: Page) => p.getByText('The page updates when you leave this box');
 
 // Breaks (loka-mgcff.24, round 2): the cursor alone holding a compile, so a new thing's waits on its own untouched name; or
 // Escape holding it for good, no box being left to let it go.

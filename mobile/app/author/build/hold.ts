@@ -1,4 +1,4 @@
-// Saving paused while something is typed (ruling 7; docs/system/book-ui.md#author-mode): the auto-hold wired to the author
+// The page updates when the box is left (ruling 7; docs/system/book-ui.md#author-mode): the auto-hold wired to the author
 // server's Hold, and to every text box on the page at once, so no box can forget it.
 import { textField } from '../prose_rules.ts';
 import { autoHold } from './build.ts';
