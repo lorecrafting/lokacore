@@ -1,4 +1,4 @@
-// size: allow 637, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 648, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -36,6 +36,7 @@ const store = (entries: Record<string, string> = {}) => {
 // sheet with no body drawn as an empty cover over the Book; a reload dropping the Undo chip, or leaving Build keeping it.
 test('the Build switch changes no game state; the strip says what the Hold parks', async () => {
   const { Strip, hear, install, sheets } = await import('./build/Build.tsx');
+  const { hold } = await import('./build/hold.ts');
   const host = elapsedHost();
   const s = store({ 'loka-place': '{"hash":"h","steps":[]}' });
   Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
@@ -82,8 +83,18 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     // writes waiting under a Hold going unsaid.
     hear({ held: true } as never);
     assert.equal(status(), '', 'a Hold with nothing waiting shows words');
-    hear({ held: true, pending: 3 } as never);
+    // Breaks (loka-mgcff.29): the strip promising an update on leaving the box while `Pause or resume updates`,
+    // pressed here or in another window, holds it back.
+    hear({ held: true, pending: 3 } as never); // taken by another window
+    assert.equal(status(), 'Updates paused');
+    hear({} as never);
+    hold.focus();
+    hear({ held: true, pending: 3 } as never); // taken by this page's box
     assert.equal(status(), 'The page updates when you leave this box');
+    hold.toggle(); // the command, with the box still open
+    assert.equal(status(), 'Updates paused');
+    hold.toggle();
+    hold.commit();
     // Breaks (audit F2.1): the last edit's timing drawn on the strip again (the playtest's page draws it).
     hear({ timings: { at: 0, compile: 9, publish: 1, kind: 'prose' } } as never);
     const timed = drawn().filter((n) =>

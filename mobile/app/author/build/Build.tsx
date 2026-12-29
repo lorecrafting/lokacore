@@ -90,6 +90,7 @@ export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
   held: 'The page updates when you leave this box', // builder word (audit F2.6): a Hold with writes waiting
+  paused: 'Updates paused', // builder word (loka-mgcff.29): the same, and leaving the box would not end it
   undo: (w: Done) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
   source: 'Open source',
 };
@@ -299,7 +300,7 @@ const coming = () => working() || !loads(heard.sha256);
 /** The news line: there while Build is on, else only with something to say. */
 function newsLine(style?: object) {
   const typed = heard.held && heard.pending && !running();
-  const status = typed ? WORDS.held : busy(coming());
+  const status = typed ? (hold.paused() ? WORDS.paused : WORDS.held) : busy(coming());
   const told = [
     builder.on && playing(top() === 'play', () => flip('play')),
     builder.on && lastGood(heard),
