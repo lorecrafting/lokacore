@@ -84,7 +84,7 @@ function background(
     return;
   }
   // The hours a dead player lies are no absence, however late the waking (book-ui.md, Away recap).
-  if (s.lies && !last?.lies && away) away.from = Infinity;
+  if (s.lies && away) away.from = Infinity;
   s.lies = last?.lies;
   // World entries: to the log, or held by the open settlement (book-ui.md, Away recap).
   if (!s.lies) (away?.log ?? s.log).push(...comings(was, now, text));
