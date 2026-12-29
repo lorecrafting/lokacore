@@ -129,7 +129,7 @@ Verdict: **APPROVE WITH NOTES**
 
 N3, N4 and N5 are closed. S5, S6 and S7 stand as filed.
 
-- **N6 (nit)** `mobile/app/author/build/roomedit.tsx:219`: a second, different press can be dropped with nothing said. Sure, by node
+- **N6 (nit)** `mobile/app/author/build/roomedit.tsx:221`: a second, different press can be dropped with nothing said. Sure, by node
   probe. Two causes: behind two saving fields `next` runs twice, and the second time `pressing` is empty, so `Remove` then
   `Move up` on one list count as one button (behind one save the author is told); and `Remove` on two rows of one list has one
   name. The first press is done, the second is not. By reading, main says nothing in any of these cases.
