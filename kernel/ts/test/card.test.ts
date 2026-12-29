@@ -99,7 +99,8 @@ test('a value is drawn in the branch its op names', () => {
 test('a trigger and a check are drawn and switched by their event and kind', () => {
   const on = defs['source.ReactionRule'].properties.on.anyOf;
   assert.equal(branchOf(on, { event: 'spoken', word: 'hello' }), 2);
-  assert.deepEqual(start(on, 15, { event: 'spoken', npc: 'ada', word: 'hi' }), {
+  const completed = on.findIndex((b: any) => b.properties?.event?.const === 'action_completed');
+  assert.deepEqual(start(on, completed, { event: 'spoken', npc: 'ada', word: 'hi' }), {
     event: 'action_completed',
   });
   const check = defs.Check.anyOf;

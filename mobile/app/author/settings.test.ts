@@ -1,3 +1,4 @@
+// size: allow 515, the settings parts share one mocked world and page (loka-czoln)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,8 +8,10 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { aimAt, drafts, holding, opened } = await import('./build/formwrite.ts');
+const { give } = await import('./build/given.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
+const { refused } = await import('./build/roomedit.tsx');
 const { NAMES, partOf, show } = await import('./build/settings.tsx');
 const { SECTIONS } = await import('./build/settingssaid.ts');
 const { sheets } = await import('./build/sheet.tsx');
@@ -394,6 +397,8 @@ test('each section says what the engine does with its values, and opens the fiel
   const holds = 'The player can carry [40 kg](world.carry.max_grams)';
   const wakes = 'The player wakes in [the shrine](world.death.shrine)';
   const back = 'world.death.restore';
+  const later =
+    'The player wakes [3 hours](world.death.wake_after) after dying: the clock moves on at once.';
   const clock = 'Time follows the real clock:';
   const cases: [string, Node, ...string[]][] = [
     ['Beginning', {}],
@@ -420,6 +425,9 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Death', {}],
     ['Death', { world: { death: { shrine: 'shrine', restore: { hp: 5, mv: 0 } } } }, `${wakes} with [5 HP](${back}.hp) and [0 MV](${back}.mv).`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', restore: {}, revival: { seconds: 1 } } } }, `${wakes}.`, 'The words they read before they wake show for [1 second](world.death.revival.seconds).'], // prettier-ignore
+    ['Death', { world: { death: { shrine: 'shrine', player_corpse_decay: 1 } } }, `${wakes}.`], // prettier-ignore
+    ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10801 } } }, `${wakes}.`, later], // prettier-ignore
+    ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10800 } } }, `${wakes}.`, later, 'What they leave behind lasts [3 hours](world.death.player_corpse_decay), so it is gone when they wake.'], // prettier-ignore
   ];
   const v = (text: unknown, ...path: unknown[]) => `[${text}](${path.join('.')})`;
   const named = (kind: string, key: string) => (kind === 'room' ? `the ${key}` : key);
@@ -451,4 +459,57 @@ test('Everything else draws no box with nothing to do, and leads straight to Fac
   assert.deepEqual(opens, ['facts']);
   s = await page({ ...CART, world: { death: { shrine: 'hall', restore: { hp: 5 } } } });
   assert.ok(s.has(['world', 'death', 'restore']), 'one pool is still to give');
+});
+
+// Breaks: a wait after dying offered in a world with no clock, or its clock taken away from under it: neither world runs
+// (death.ex `waking`).
+// Also breaks: Add starting it at the schema's least, a second, or at hours of another length than the world's.
+test('a wait after dying needs a clock, which cannot go while there is one', async (t) => {
+  const time_policy = { profile: 'real_elapsed', rate: 50 };
+  const death = { shrine: 'hall', restore: { hp: 5, mv: 5 } };
+  const add = 'add wake_after cartridge.json:["world","death","+"]';
+  const offer = async (doc: Node) => {
+    opened.clear();
+    opened.add('cartridge.json rest').add('cartridge.json:["world","death"]').add('cartridge.json:["world","death","+"]'); // prettier-ignore
+    show('Combat and death');
+    const s = await page({ ...CART, ...doc });
+    return { s, at: s.drawn().find((n) => n?.key === add) };
+  };
+  posts.length = 0;
+  const none = await offer({ world: { death } });
+  assert.equal(called(none.at), 'They wake aftera wait after dying needs How time passes');
+  t.after(() => give(undefined as never));
+  for (const [calendar, value] of [
+    [undefined, 10800],
+    [{ units_per_hour: 100 }, 300],
+  ] as const) {
+    give({ canon: () => ({ calendar, manifest: { time_policy } }) } as never);
+    (await offer({ time_policy, world: { death } })).at.props.onPress();
+    await settle();
+    assert.deepEqual(posts.splice(0), [{ path: ['world', 'death', 'wake_after'], value }]);
+  }
+  const held = await page({ ...CART, time_policy, world: { death: { ...death, wake_after: 60 } } });
+  opened.add('cartridge.json:["time_policy"]');
+  show('Time and weather');
+  await held.press('Remove how time passes');
+  assert.deepEqual([posts.length, refused()], [0, 'a wait after dying needs How time passes']);
+});
+
+// Breaks: real time said beside the wait after dying, which takes none, or lost beside the corpse's time, which passes.
+test('the box of the wait after dying says no real time', async () => {
+  const death = { shrine: 'hall', wake_after: 10800, player_corpse_decay: 21600 };
+  opened.clear();
+  opened.add('cartridge.json:["world","death"]');
+  show('Combat and death');
+  const time_policy = { profile: 'real_elapsed', rate: 50 };
+  const s = await page({ ...CART, time_policy, world: { death } });
+  for (const said of ['Edit death', '3 hours']) {
+    const at = s.drawn().find((n) => n?.props?.onPress && called(n) === said);
+    at.props.onPress({ stopPropagation() {} });
+    await settle();
+  }
+  const boxes = s.drawn().filter((n) => n?.props?.onChangeText);
+  assert.ok(boxes.some((n) => n.props.defaultValue === '3 hours'));
+  const real = s.drawn().filter((n) => / of real time\.$/.test(words(n)) && n.props?.['aria-live']);
+  assert.deepEqual(real.map(words), ['About 7 minutes of real time.']);
 });

@@ -1,4 +1,4 @@
-// size: allow 348, one recursion over a schema: a shape, its fields and its lists
+// size: allow 349, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -65,6 +65,7 @@ export const WORDS = {
   turnOn: '. Turn on',
   first: 'needs another field first',
   waits: 'not while time passes by itself',
+  wakes: 'a wait after dying needs How time passes',
   shop: 'needs an item this person holds and one resource that never recovers',
   link: 'needs a link to itself: put the words that name it in [brackets]',
   required: '(required)',

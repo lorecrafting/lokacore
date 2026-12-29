@@ -260,3 +260,27 @@ test('a death turns to the dead page from another page; on the World page it cha
     h.close();
   }
 });
+
+// Breaks (book-ui.md, Dead page; loka-czoln): after a death in a press's own reply, Let go before
+// the waking tells what the room smells of, which waits for the waking.
+test("a press's death that wakes hours later tells no cue until then", () => {
+  const h = cellar();
+  const cues = [{ sense: 'smell', text: 'room.drip', here: true }];
+  const woken = view({ ...SHRINE, revival: undefined, cues } as never);
+  const told = h.game.lastNarration;
+  try {
+    h.game.lastNarration = () => ({ ...told()!, lies: true });
+    const narration = [{ key: 'combat.death' }];
+    const decision = { kind: 'accepted', events: [], outcome: 'stood', narration };
+    h.answer({ kind: 'saved', decision }, woken, 'combat.death');
+    h.tap('sitting');
+    h.tap('Let go');
+    assert.ok(h.texts().includes('The shrine'));
+    assert.equal(h.texts().includes('Water drips.'), false);
+    h.game.lastNarration = told;
+    h.publish(woken);
+    assert.ok(h.texts().includes('Water drips.'));
+  } finally {
+    h.close();
+  }
+});

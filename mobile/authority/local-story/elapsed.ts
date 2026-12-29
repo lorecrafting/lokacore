@@ -14,6 +14,7 @@ import {
 import { needsAncestry } from '../../../kernel/ts/src/commands/actions.ts';
 import { awayCapMs } from '../../../kernel/ts/src/mechanics/calendar.ts';
 import { CLOCK_JOB } from '../../../kernel/ts/src/mechanics/schedule/daily.ts';
+import { wakeDue } from '../../../kernel/ts/src/mechanics/death/job.ts';
 import { folds } from '../../../kernel/ts/src/mechanics/status/job.ts';
 import type { JobId } from '../../../kernel/ts/src/contracts.gen.ts';
 import { adopt, type Story } from './save.ts';
@@ -83,6 +84,7 @@ export class ClockDriver {
   private resumeNeeded = false;
   private away = true; // the time still owed was, in part, spent away; a checkpoint opened with a debt owes it from before
   private run: string;
+  lain = 0; // steps that began or ended with the player lying dead
   private status: ElapsedStatus = READY;
   private candidate?: { row: Checkpoint; mono: number; pause: boolean };
   private s: Story;
@@ -137,14 +139,22 @@ export class ClockDriver {
     this.candidate = { row: accounted(old, d, rate, wall), mono, pause: mode === 'pause' };
     if (resumed) this.resumeNeeded = false;
   }
-  private advance(row: Checkpoint): ElapsedStatus {
+  private advance(from: Checkpoint): ElapsedStatus {
+    const until = boundary(this.s, this.target());
+    const lying = wakeDue(this.s.world) !== undefined;
+    if (lying) this.lain++; // before the reply, which may not tell whether the step was saved
+    // A dead player's hours are owed by the wake job, not the row: it only keeps up with the clock,
+    // so an absence that starts mid-wait overlaps the rest of it (save.md, Waking later).
+    const row = until > from.target ? { ...from, target: until } : from;
+    if (this.candidate) this.candidate.row = row; // confirmed() compares it
     const reply = elapsed(
       this.s,
       {
         expected_run_id: row.run_id,
         from: this.s.world.state.clock,
-        until: boundary(this.s, row.target),
-        ...(this.away && { away: true }),
+        until,
+        // Nobody attacks a player who lies dead, as nobody attacks one who is away.
+        ...((this.away || lying) && { away: true }),
       },
       row,
     );
@@ -156,8 +166,9 @@ export class ClockDriver {
       reply.decision as unknown as import('../../../kernel/ts/src/contracts.gen.ts').DecisionResult;
     if (decision.kind === 'fault') return { kind: 'fault', code: decision.code };
     if (decision.kind === 'rejected') return { kind: 'fault', code: decision.error.code };
+    if (wakeDue(this.s.world) !== undefined) this.lain++;
     this.confirmed();
-    this.changed(this.s.world.state.clock < row.target ? { kind: 'catching_up' } : READY);
+    this.changed(this.s.world.state.clock < this.target() ? { kind: 'catching_up' } : READY);
     return READY;
   }
   private drain(): ElapsedStatus {
@@ -166,7 +177,7 @@ export class ClockDriver {
     for (let n = 0; n < 16; n++) {
       const row = this.candidate?.row ?? this.s.elapsed;
       if (!row) return READY;
-      if (this.s.world.state.clock >= row.target) {
+      if (this.s.world.state.clock >= this.target()) {
         const status = this.candidate ? metadata(this.s, row) : READY;
         this.confirmed();
         if (this.candidate) this.changed(status);
@@ -175,7 +186,7 @@ export class ClockDriver {
       const status = this.advance(row);
       if (status.kind !== 'ready') return status;
     }
-    return this.s.world.state.clock < this.s.elapsed!.target ? { kind: 'catching_up' } : READY;
+    return this.s.world.state.clock < this.target() ? { kind: 'catching_up' } : READY;
   }
   check(expected: string) {
     if (fenced(this.s)) return false;
@@ -195,7 +206,7 @@ export class ClockDriver {
     if (
       !retained &&
       mode !== 'drain' &&
-      (mode !== 'active' || !(this.s.elapsed && this.s.elapsed.target > this.s.world.state.clock))
+      (mode !== 'active' || !(this.s.elapsed && this.target() > this.s.world.state.clock))
     )
       this.capture(mode);
     return (this.status = this.drain());
@@ -221,6 +232,7 @@ export class ClockDriver {
     return this.target() > this.s.world.state.clock ? { kind: 'catching_up' } : READY;
   }
   target() {
-    return this.candidate?.row.target ?? this.s.elapsed?.target ?? this.s.world.state.clock;
+    const row = this.candidate?.row ?? this.s.elapsed;
+    return Math.max(row?.target ?? this.s.world.state.clock, wakeDue(this.s.world) ?? 0);
   }
 }

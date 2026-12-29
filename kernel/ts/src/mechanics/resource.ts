@@ -1,3 +1,4 @@
+// size: allow 308, the one place every hp loss passes also spares a player who lies dead (loka-czoln)
 // resource@1: pure resource queries and exact adjustments. Legacy gain crosses hour
 // boundaries; opted recovery settles the old stored position rate and fractional credit.
 import { capped, validOverrideRow } from '../foundation/resource.ts';
@@ -20,6 +21,7 @@ import { add, saturate } from '../foundation/int.ts';
 import { fact, positionOf } from './position/shared.ts';
 import { cmp } from '../foundation/validate.ts';
 import { derived } from './attribute/shared.ts';
+import { wakeDue } from './death/job.ts';
 
 type Adjust = Extract<DeltaOp, { op: 'resource.adjust' }>;
 /** A decision's resource values so far, by canonical resource target text. */
@@ -88,6 +90,12 @@ export function level(world: World, entity: EntityId, resource: DefinitionRef): 
   return current(spec === authored ? row : capped(row, spec.maximum), spec, world.state.clock);
 }
 
+/** `by`, or 0 for an hp loss of the player who lies dead until their waking (loka-czoln): nobody dies twice there. */
+export const spared = (world: World, entity: EntityId, resource: DefinitionRef, by: number) =>
+  by < 0 && resource.key === 'hp' && actorOf(world, entity) && wakeDue(world) !== undefined
+    ? 0
+    : by;
+
 /**
  * The resource.adjust of `resource` by `by` (checked arithmetic), from its value as `levels`
  * left it in this decision (else its current value), and the levels after it. `saturate` (a
@@ -106,7 +114,7 @@ export function adjust(
   const at = key({ kind: 'resource', resource, entity_id: entity });
   const from = levels[at] ?? level(world, entity, resource)!;
   const { minimum, maximum } = resourceSpec(world, entity, resource);
-  const exact = add(from, by);
+  const exact = add(from, spared(world, entity, resource, by));
   const to = saturate ? Math.min(maximum, Math.max(minimum, exact)) : exact;
   const op: Adjust = {
     op: 'resource.adjust',

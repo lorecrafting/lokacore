@@ -4,6 +4,9 @@
 Later adopted mechanics and scope follow the [current PM reconciliation](pm-decision-legend-mechanics-reconciliation-2026-10-04.md);
 its selections do not alter the owner quotations below.
 
+**Later exception, 2026-12-29:** a player who dies wakes some hours later, the hours set by the
+cartridge ([record](pm-decision-death-passes-time-2026-12-29.md)).
+
 Recorded by Codex from this session, verbatim:
 
 > And no advancing game time, we have fixed time

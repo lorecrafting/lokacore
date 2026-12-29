@@ -59,4 +59,26 @@ defmodule Loka.ContentDeathTest do
              ) == expected
     end
   end
+
+  # Breaks (loka-czoln): a wake_after admitted in a world whose clock no host moves, or without the
+  # job runner, so the dead player never wakes.
+  test "wake_after needs the real clock and schedule" do
+    dir = Loka.ContentSource.copy("cartridges/recap_sampler")
+    path = "cartridge.world.death.wake_after"
+    assert {:ok, _, []} = Loka.ContentSource.compile(dir, [])
+
+    no_schedule =
+      {"cartridge.json",
+       &update_in(&1, ["requires", "capabilities"], fn c -> Map.delete(c, "schedule") end)}
+
+    no_clock = {"cartridge.json", &Map.delete(&1, "time_policy")}
+
+    for {edit, code} <- [
+          {no_clock, "INVALID_TIME_POLICY"},
+          {no_schedule, "UNDECLARED_CAPABILITY"}
+        ] do
+      assert {:error, diags} = Loka.ContentSource.compile(dir, [edit])
+      assert for(d <- diags, d["path"] == path, do: d["code"]) == [code]
+    end
+  end
 end

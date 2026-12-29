@@ -107,6 +107,7 @@ export const SETTINGS: Record<string, string> = {
   'world.combat.narration': 'Words in a fight',
   'world.death': 'Death',
   'world.death.shrine': 'Room they wake in',
+  'world.death.wake_after': 'They wake after (game seconds)',
   'world.death.restore': 'Pools they wake with',
   'world.death.restore.hp': 'Hit points',
   'world.death.restore.mv': 'Movement points',

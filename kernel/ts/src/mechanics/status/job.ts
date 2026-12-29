@@ -23,7 +23,7 @@ import {
 import { currentRound } from '../combat/round.ts';
 import { CLOCK_JOB } from '../schedule/daily.ts';
 import { replenishMovers } from '../containment/job.ts';
-import { adjust, level, resourceSpec } from '../resource.ts';
+import { adjust, level, resourceSpec, spared } from '../resource.ts';
 import { visible } from '../light/shared.ts';
 import { fatalTick } from './fatal.ts';
 import { expire, specOf, ticksOf } from './shared.ts';
@@ -180,7 +180,8 @@ function amounts(visit: World, body: EntityId, spec: StatusDefinition) {
     const current = level(visit, body, resource);
     const pool = resourceSpec(visit, body, resource);
     if (inert || current === undefined || !pool) return { resource, by: 0, fatal: false };
-    const by = Math.max(pool.minimum - current, Math.min(pool.maximum - current, per_tick));
+    const least = Math.max(pool.minimum - current, Math.min(pool.maximum - current, per_tick));
+    const by = spared(visit, body, resource, least);
     return { resource, by, fatal: by < 0 && resource.key === 'hp' && current + by === 0 };
   });
 }

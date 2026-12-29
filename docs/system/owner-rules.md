@@ -41,7 +41,9 @@ and not repeated here.
 - One shared game difficulty; no selectable difficulty modes or separate hard/ironman death policies
   ([record](../decisions/owner-decision-single-difficulty-2026-10-03.md)).
 - Fixed time; no player-driven time skips. The later time model follows elapsed time, and rest or
-  retrieval does not jump the clock ([record](../decisions/owner-decision-fixed-time-2026-10-03.md)).
+  retrieval does not jump the clock ([record](../decisions/owner-decision-fixed-time-2026-10-03.md)). One
+  exception: a player who dies wakes some hours later, the hours set by the cartridge
+  ([2026-12-29](../decisions/pm-decision-death-passes-time-2026-12-29.md)).
 - Backgrounding does not pause the world; the later time model preserves elapsed combat, recovery
   and world events ([record](../decisions/owner-decision-background-time-2026-10-03.md)). No one who walks in
   meanwhile starts a fight ([2026-12-24](../decisions/pm-decision-no-attack-while-away-2026-12-24.md)).
