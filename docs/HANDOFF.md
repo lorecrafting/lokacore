@@ -13,8 +13,8 @@ ruling is written there or in its slice's Beads notes. Only the owner can do the
 
 **Usage limits** (the 5-hour one about every five hours of agent work, the weekly one once this session) stop agents
 mid-task. A stopped agent keeps its work: after the reset, run `ListAgents` and send every live agent a resume line by
-`SendMessage`, including any that sent no failure notice (loka-zsek8). A compacted agent cannot be resumed: spawn a
-fresh one with a state note.
+`SendMessage`, including any that sent no failure notice (loka-zsek8). A compacted agent can be
+resumed the same way.
 
 ## Direction
 
@@ -51,8 +51,12 @@ The owner's own writing in Build is the best next input.
 
 ## Resume, in order
 
+**Now, in this order (owner, 2026-12-29):** `loka-mgcff.32` (unsaved words, in work), `loka-czoln` (the player wakes hours after dying, in work),
+`loka-325f8` (the ending). Between them, never delaying them, the audit: epic `loka-tf2yw`, whose notes give each of the 36 findings its place;
+take the next one in its order, and close the epic only when every line is done or has a written reason.
+
 1. Ask the owner what writing in Build showed; fixes come first.
-2. The prologue's blockers, before online work ([record](decisions/owner-decision-rules-in-elixir-2026-12-26.md)): `loka-czoln` (death), `loka-325f8` (the ending).
+2. The prologue's blockers come before online work ([record](decisions/owner-decision-rules-in-elixir-2026-12-26.md)).
 3. Online work is another session's: the rules run as Elixir, compared by CI on every change (#985). Never edit a rule in Elixir.
 4. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
    `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-l7oxw` (a taken port stalls the browser tests), `loka-hcnlh.185`, `.191`, `.192`,
@@ -75,7 +79,7 @@ These are live constraints, not a changelog.
 - **Spec cites** live in a protocol definition's `$comment` (`bin/system_graph.exs` reads top-level defs only; a
   nested `$comment` stays unread by ruling). Help text carries no cite and no engine word; the guard is
   `test/loka/content_source_schema_test.exs`.
-- **Load order:** 19 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
+- **Load order:** 82 files in `mobile/app/author/build` import each other in a cycle (`cycle.test.ts` refuses growth). A module constant that spreads an
   import at load can crash; read it at render (`load.test.ts`).
 - **The compile's reload waits while the cursor is in a box**, and for a one-second pause after a press (`hold.ts`, `back.ts`, `press.ts`, #986, #991): one
   rule for every box. Words typed after Enter or Tab go to the page's next line (`ahead.ts`, `onward.tsx`), never into the box just left. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`, `tests/build_typing.ts`).

@@ -1,19 +1,11 @@
 # Code search
 
-Detail for [AGENTS.md, Searching code](../../AGENTS.md#searching-code-use-precise-tools-first).
+Detail for [AGENTS.md, Searching code](../../AGENTS.md#working-rules).
 
 ## TypeScript
 
-The `LSP` tool comes from the `typescript-lsp@claude-plugins-official` plugin, enabled in
-[`.claude/settings.json`](../../.claude/settings.json). It needs two global installs:
-`npm install -g typescript-language-server typescript@6.0.3` (the version `kernel/ts` pins). TypeScript 7 ships
-no `tsserver`, so with only TS 7 installed the server fails with "Could not find a valid TypeScript installation".
-It runs in terminal sessions only, not cloud sessions. Without it (cloud, missing installs), use
-`ast-grep --lang tsx -p 'name($$$A)'` for call sites (`sgconfig.yml` parses `.ts` as `tsx`, so `--lang typescript` finds nothing), or plain text search on the symbol name in a read-only agent.
-
-- `incomingCalls` (callers), `goToDefinition`, `hover`, `workspaceSymbol` and `documentSymbol` work at once.
-- `findReferences` can return only the queried file until the project has loaded. Run `incomingCalls`
-  first, or repeat the query, before trusting a one-file answer.
+Call sites: `ast-grep --lang tsx -p 'name($$$A)'` (`sgconfig.yml` parses `.ts` as `tsx`, so `--lang typescript` finds nothing).
+A symbol by name: plain text search, `git grep -w`. The `LSP` plugin is off here: in five weeks no agent called it (2026-12-29).
 
 ## Generated answers
 

@@ -71,7 +71,6 @@ Lessons from PM sessions (merging, batches, spawns, hosted CI), moved out of the
 
 ## Agents
 
-- **A compacted agent cannot be resumed** (SendMessage is refused); spawn a fresh one with a state note: branch, worktree, head, what is done, what is next.
 - **Two developers race on shared lists.** Two slices each emptying part of the todo baseline conflict on merge, and a red control that needs a todo row breaks once the list is empty; plant controls on their own rows.
 
 ## Cloud sessions

@@ -9,6 +9,8 @@ IFS='
 '
 staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
 ex=$(printf '%s\n' "$staged" | grep -E '\.exs?$' || true)
+# The owner's private game never enters this public repository, not even by `git add -f`.
+if git diff --cached --name-only --no-renames --diff-filter=ACMR | grep -q '^cartridges/prologue/'; then echo 'cartridges/prologue is private: unstage it (git restore --staged cartridges/prologue)'; exit 1; fi
 [ -z "$ex" ] || mise exec -- mix format --check-formatted $ex || { echo "run: mise exec -- mix format"; exit 1; }
 js=$(printf '%s\n' "$staged" | grep -E '\.(ts|tsx|mjs|js|json)$' || true)
 [ -z "$js" ] || mise exec -- node_modules/.bin/prettier --check $js || { echo "run: npm ci; npx prettier --write <files>"; exit 1; }

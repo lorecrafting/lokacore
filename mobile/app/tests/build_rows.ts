@@ -1,5 +1,5 @@
 // size: allow 418, its cases share one served world
-// npm run test:build, third file (the others are at their size limit): the rows of Everything else
+// npm run test:rows (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
 import { readFileSync, writeFileSync } from 'node:fs';
