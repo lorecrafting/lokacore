@@ -1,0 +1,60 @@
+// npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
+// loka-mgcff.32). Real keys, with no wait for the page between them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Page } from 'playwright';
+import { book, cart, file, LONG, quiet, slowed, undo, until } from './builder.ts';
+
+/** The files of the world whose text has `words`. */
+const has = (words: string) =>
+  readdirSync(cart, { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.\w+$/.test(f) && !f.startsWith('checkpoints'))
+    .filter((f) => readFileSync(join(cart, f), 'utf8').includes(words));
+/** Presses `name` under the page's Add. */
+const add = async (p: Page, name: RegExp) => {
+  await p.getByRole('button', { name: 'Add', exact: true }).first().click();
+  await p.getByRole('button', { name }).last().click();
+};
+const type = (p: Page, words: string) => p.keyboard.type(words, { delay: 30 });
+const BLANK = 400; // px from the top, at the window's right edge: nothing to press there
+
+for (const width of [1280, 390]) {
+  // Break: the author's click between the press and the page's box leaves the words a draft, Name and description run together.
+  test(`words for a new page, left before its box opens, are saved: ${width}`, LONG, async () => {
+    const p = await book(width);
+    await slowed(p, '**/__author/change', 700);
+    await add(p, /^Item (in|here)/);
+    await type(p, 'alpha tin');
+    await p.keyboard.press('Enter');
+    await type(p, 'dull, dénted');
+    await p.mouse.click(width - 6, BLANK);
+    await until(() => !!has('dull, dénted').length, 'the description');
+    const [rel] = has('dull, dénted');
+    const { name, description } = file(rel!);
+    assert.deepEqual([name, description], [{ prose: 'alpha tin' }, { prose: 'dull, dénted' }]);
+    assert.ok(!(await p.evaluate(() => document.activeElement?.matches('textarea'))), 'left');
+    await quiet();
+    await undo(p).first().click();
+    await until(() => !has('dull, dénted').length, 'Undo takes the last line back');
+    assert.deepEqual(file(rel!).name, { prose: 'alpha tin' }, 'and no more');
+    await p.close();
+    await quiet();
+  });
+
+  // Break: a new cutscene's page is a file of another kind, its box named by its place: its words stay a draft.
+  test(
+    `a new cutscene's first page, left before its box opens, is saved: ${width}`,
+    LONG,
+    async () => {
+      const p = await book(width);
+      await add(p, /^Cutscene/);
+      await type(p, `page one ${width}`);
+      await p.mouse.click(width - 6, BLANK);
+      await until(() => has(`page one ${width}`).join().endsWith('.cut'), 'the page');
+      await p.close();
+      await quiet();
+    },
+  );
+}

@@ -36,7 +36,9 @@ export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = tr
 };
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
 let watch: ReturnType<typeof setInterval> | undefined;
-const letGo = () => (clearInterval(watch), (watch = undefined), hold.commit());
+/** Words typed for a box still to be drawn, the author gone from them (ahead.ts): no update comes before they are in it. */
+export const landing = new Set<object>();
+const letGo = () => landing.size || (clearInterval(watch), (watch = undefined), hold.commit());
 /** The box with the cursor has words typed in it, not yet saved. */
 export const typing = () => {
   hold.focus();
