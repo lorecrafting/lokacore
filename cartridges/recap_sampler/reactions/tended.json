@@ -1,0 +1,15 @@
+{
+  "on": {
+    "event": "player_woke"
+  },
+  "when": {
+    "op": "npc_present",
+    "npc": "maud"
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "npc.maud.description"
+    }
+  ]
+}

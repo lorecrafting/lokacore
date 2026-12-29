@@ -347,6 +347,15 @@ without the player having to remember to go anywhere.
   A dream at rest is a scene the same trigger opens, as the sleep sampler's `hound_dream` does.
 - **Check:** replay a transcript that rests in the room and confirm the status at that ordinal.
 
+### Waking hours after a death
+
+- **Keys:** `world.death.wake_after`, game seconds (10800 is three hours), in a world on the real
+  clock; `world.death.narration.woke`, told at the waking; a reaction on `player_woke`.
+- **Example** ([`tended.json`](../cartridges/recap_sampler/reactions/tended.json)): the healer
+  speaks only when her hours have her there as the player wakes.
+- **Check:** die an hour before the healer leaves and an hour before she comes
+  ([Waking later](system/mechanics.md#waking-later-loka-czoln)).
+
 ### One new line per death, once per visit
 
 The shrine keeper says a fresh line for each death the player has died, and stays quiet when they

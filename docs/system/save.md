@@ -312,6 +312,13 @@ replay, which reads receipts and samples no clock, is unchanged. The credit tops
 to the cap, so debt from gaps never exceeds it and repeated returns before a drain ends add nothing; it
 never trims debt.
 
+**Waking later ([mechanics](mechanics.md#waking-later-loka-czoln)).** While a `wake` job is pending the driver's
+target is at least that job's due time (`ClockDriver.owing`), whatever the wall clock says: the hours a dead
+player lies are owed at once and drained in the usual steps, 16 to a turn, before any press is taken. The job is
+in the fatal commit, so a save closed there, or between two steps, goes on from the same clock when it opens. The
+away cap limits a wall-gap credit, never this debt; an absence counts toward the same target, so the two overlap
+rather than add. These steps carry `away: true`.
+
 Opening a save with an authored `recap_after_minutes` and a checkpoint row does not pulse: the gap is
 captured and drained by the first pulse, after the Book has subscribed, so the away recap holds every line
 of the capped stretch. Without a recap threshold, opening drains one turn as before. The recap's span is

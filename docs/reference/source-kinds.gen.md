@@ -1030,9 +1030,9 @@ What happens at death: the corpse made for the player and for NPCs, the room the
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| narration | object |  | A player's death lines outside a combat round. `player_died`: the fall line when a bleed or status kills the player, told after its own line (default `world.combat.narration.player_died`; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line. |
+| narration | object |  | A player's death lines outside a combat round. `player_died`: the fall line when a bleed or status kills the player, told after its own line (default `world.combat.narration.player_died`; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line; with wake_after, when the player wakes. |
 | narration.player_died | [TextKey](source-kinds.gen.md#textkey) |  | The fall line when a bleed or status kills the player, told after its own line. |
-| narration.woke | [TextKey](source-kinds.gen.md#textkey) |  | Told once after every player death, after the penalty line. |
+| narration.woke | [TextKey](source-kinds.gen.md#textkey) |  | Told once after every player death, after the penalty line; with wake_after, when the player wakes. |
 | npc_corpse | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Corpse template for an NPC, unless its population names its own. |
 | npc_corpse_decay | integer |  | Game time units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never. |
 | penalty | object |  | What dying costs the player. experience: a percent of experience lost, but never below the start of the current level (needs levelling in the world settings). items: corpse (the default) moves what the player held into the corpse; kept leaves it with the player. |
@@ -1047,6 +1047,7 @@ What happens at death: the corpse made for the player and for NPCs, the room the
 | restore.mv | integer | yes | Movement after death; capped at the body's movement maximum. |
 | revival | [Revival](source-kinds.gen.md#revival) |  | What the player sees between dying and waking: lines shown in order, for its seconds. |
 | shrine | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room a dead player's body returns to. |
+| wake_after | integer |  | Game time units from a player's death until the player wakes; needs the real_elapsed time profile. The body is in the shrine at once; the game's clock then runs through the wait with the player away, and the waking tells `narration.woke` and sends player_woke. Omitted: the player wakes at once, and the clock does not move. |
 
 ### DefinitionRef
 

@@ -13,7 +13,7 @@
 // invalid_state, except a crossed-hour sub-step (decideAt `at` later than its due time), which
 // schedules no job when its next hour is crossed too (so its arrival takes the first ordinal).
 // Daily schedules retain their DefinitionRef dispatch; bound encounter jobs use the current occurrence.
-import { runDecay } from '../death/job.ts';
+import { runDecay, runWake } from '../death/job.ts';
 import { expiry } from '../water/expiry.ts';
 import { expire } from '../quest/job.ts';
 import { roundSequence } from '../combat/round.ts';
@@ -57,7 +57,15 @@ import { built } from '../service/shared.ts';
 // `at`: the drain's hour for this run; a later listed hour the advance crosses is a sub-step of the
 // row's one run_job, which its first hour completed (scheduledJob, loka-qi0r; runPopulation, loka-6ql4;
 // runStatus, loka-6ztc).
-const KIND_ROUTES = [CLOCK_JOB, 'population', 'replenish', 'wage', 'order', 'reaction'] as const;
+const KIND_ROUTES = [
+  CLOCK_JOB,
+  'population',
+  'replenish',
+  'wage',
+  'order',
+  'reaction',
+  'wake',
+] as const;
 /** Which handler runs a job row; load's refusal (local-story/job-save.ts) reads the same answer. */
 export function jobRoute(row: JobRow) {
   if (row.water_generation !== undefined) return 'water';
@@ -71,7 +79,7 @@ export function jobRoute(row: JobRow) {
   return KIND_ROUTES.find((kind) => kind === row.job.kind) ?? 'npc';
 }
 
-// size: allow 44, one run_job dispatch over every job kind (row FD1 adds reaction and its joins)
+// size: allow 45, one run_job dispatch over every job kind (row FD1 adds reaction and its joins)
 export const decideAt = (
   world: World,
   command: Parameters<Rule<'schedule'>>[1],
@@ -103,6 +111,7 @@ export const decideAt = (
       return runCrow(world, command, payload.job_id, row, crowBinding(world, payload.job_id), mint);
     if (route === 'sight') return runSight(world, payload.job_id, row, steps);
     if (route === 'decay') return runDecay(world, payload.job_id, row);
+    if (route === 'wake') return runWake(world, command, payload.job_id, row, mint);
     if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint);
     if (route === 'population') return runPopulation(world, command, payload.job_id, row, mint, at);
     if (route === 'replenish')
