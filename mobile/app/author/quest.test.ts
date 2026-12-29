@@ -1,7 +1,6 @@
 // size: allow 750, the quest page: its cases share one compiled world and the page over it
-// A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
-// are questsaid.test.ts's. What acts on a quest is
-// the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
+// A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences are
+// questsaid.test.ts's. What acts on a quest is the kernel's to say (questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
@@ -281,6 +280,7 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
     ],
   });
   assert.match(cursor()!, /"steps",1,"text"\]$/); // the cursor in the words' box
+  assert.ok(!nodes(draw()).some((n) => /New ending/.test(n.props?.accessibilityLabel) && n.props.defaultValue)); // prettier-ignore
 });
 
 // Breaks: a new rule that ends the quest while its goal is not met, whose step the engine refuses with the player's move, or

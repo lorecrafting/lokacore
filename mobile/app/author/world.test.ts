@@ -630,7 +630,6 @@ test('a room is typed, shown and picked by its name', async (t) => {
   assert.deepEqual(g.picks(['entry']), ['Barn (1 of 2)', 'Barn (2 of 2)', 'r1', 'The Mill']);
   sent();
   g.input().props.onFocus({ target: { scrollIntoView() {} } }); // the last test ended on a press
-
   await g.typed('the mill');
   for (let i = 0; i < 4; i++) (g.input(), await settle()); // the file read again
   assert.deepEqual([sent(), g.input().props.value], [[['entry', 'room_2']], 'The Mill']);
@@ -641,6 +640,7 @@ test('a room is typed, shown and picked by its name', async (t) => {
     'which of the two?',
   );
   assert.equal(g.input().props.dataSet?.box, 'cartridge.json:["entry"]'); // a tray's box: Escape leaves it
+  g.input().props.ref({ value: 'Barn', setSelectionRange: (at: number) => assert.equal(at, 4) }); // drawn anew by a reload, its caret before its words
   storyNames = { room_1: 'The Barn', room_2: 'the barn', room_3: 'room_2' };
   const h = await compiled(rooms, 'cartridge.json', 'entry');
   assert.deepEqual(h.picks(['entry']).toSorted(), ['The Barn (1 of 2)', 'r1', 'room_2', 'the barn (2 of 2)']); // prettier-ignore

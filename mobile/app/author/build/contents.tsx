@@ -1,3 +1,4 @@
+// size: allow 311, the Book's kinds, their rows, search and New share the page's open state
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, what was opened last, and every kind of thing the
 // world has with its count, one open at a time to its names. At the foot, always in sight, New for every kind and what was
@@ -10,7 +11,8 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { arrives } from './focus.ts';
-import { nameFirst, opened, toggle } from './formwrite.ts';
+import { pageOne } from './cutdrafts.tsx';
+import { focusing, nameFirst, opened, toggle, type Step } from './formwrite.ts';
 import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
 import { KIND, kindList, REST } from './kindlist.ts';
@@ -19,7 +21,7 @@ import { note } from './note.tsx';
 import { commandListed, laidOut, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows, saidInRow } from './recent.tsx';
-import { inRow, io, noted, refusal, row, run, tell } from './roomedit.tsx';
+import { inRow, io, noted, refusal, row, run, runNew, tell } from './roomedit.tsx';
 import { keyOf } from './saidline.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
@@ -51,6 +53,14 @@ const GUESSED: Record<string, string[]> = {
   transports: ['is', '', 'destination'],
   quests: ['goal', '', 'objective'],
 };
+/** The first box of a new page that opens with another than its name. */
+const FIRST: Record<string, Step[]> = {
+  dialogues: ['prompt'],
+  behaviours: ['reactions', 'taken', 'steps', 0, 'text'],
+  bleeds: ['narration', 'applied'],
+};
+/** Whose new page has no box to write in; a transport's opens at its guess. */
+const BOXLESS = ['transports', 'outline', 'replenish', 'emotes', 'facts', 'attributes', 'resources', 'text']; // prettier-ignore
 const [ADD, RECENT] = ['project add', 'project recent']; // the foot's two folds, kept over a reload
 /** New for every kind, in the Project panel. */
 export const adding = () => {
@@ -71,7 +81,7 @@ function asked(kind: string) {
   tell(WORDS.first(KINDS.find((k) => k.dir === kind)!));
 }
 const making = (kind: string) =>
-  run(async () => {
+  (BOXLESS.includes(kind) ? run : runNew)(async () => {
     const [, all] = (await known.api?.('/templates')) ?? []; // the templates' keys are taken too
     const temps: { dir: string; key: string }[] = Array.isArray(all) ? all : []; // a refusal is words
     const held = temps.filter((t) => t.dir === kind).map((t) => t.key);
@@ -92,7 +102,9 @@ const making = (kind: string) =>
       files.find((f) => f.endsWith(`/${key}.json`)) ??
       files.find((f) => f !== 'cartridge.json');
     if (key && own && kind === 'quests') known.made[key] = own;
-    if (key && own && !GUESSED[kind]) nameFirst(own); // else the guess takes the author, not the name
+    const cut = files.find((f) => f.endsWith('.cut'));
+    if (key && cut) focusing(pageOne(cut), () => {}).onFocus();
+    else if (key && own && !BOXLESS.includes(kind)) nameFirst(own, FIRST[kind]);
     if (key && ['npcs', 'items', 'quests'].includes(kind))
       known.open((known.born = `${nodeOf(kind)}:${key}`));
     else if (key && own) known.open(kind === 'facts' ? `facts:${key}` : `def:${own}`);

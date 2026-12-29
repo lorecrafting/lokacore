@@ -1,8 +1,8 @@
-// Saving paused while something is typed (ruling 7; docs/system/book-ui.md#author-mode): the auto-hold wired to the author
+// The page updates when the box is left (ruling 7; docs/system/book-ui.md#author-mode): the auto-hold wired to the author
 // server's Hold, and to every text box on the page at once, so no box can forget it.
 import { textField } from '../prose_rules.ts';
 import { autoHold } from './build.ts';
-import { pressing } from './press.ts';
+import { paused, pressing } from './press.ts';
 
 let asked: Promise<unknown> = Promise.resolve();
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
@@ -19,6 +19,21 @@ export const hold = autoHold(
   () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
   soon,
 );
+/** Runs `reload` once the author pauses: one that came between two presses would lose the second. Five seconds at most, a menu
+ * or two worked through at once: someone who never pauses still gets the compile. A box typed in since keeps it out as it
+ * does any compile, and the five seconds start once it is left. A page `busy` for half that second, as with the compile
+ * itself, may have a press it has not heard yet: it looks once more. The game's own clock, a few times a second, is
+ * shorter even on a slow computer. A page out of sight has no press to hear, only slow timers: it reloads before the author
+ * is back at it. */
+export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = true): void => {
+  const at = Date.now();
+  const again = (by?: number) =>
+    void setTimeout(() => oncePaused(reload, by, Date.now() - at > 500), 50); // late: it was busy
+  if (hold.on()) again();
+  else if (pressing() || (((busy && !globalThis.document?.hidden) || !paused()) && at < by))
+    again(by);
+  else reload();
+};
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
 let watch: ReturnType<typeof setInterval> | undefined;
 const letGo = () => (clearInterval(watch), (watch = undefined), hold.commit());

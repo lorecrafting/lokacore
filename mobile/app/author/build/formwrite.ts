@@ -1,4 +1,4 @@
-// size: allow 352, a form's writes and what is typed, open and held on it share one state
+// size: allow 370, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -12,8 +12,9 @@ import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
+import { ahead } from './focus.ts';
 import { CARET } from './hold.ts';
-import { ed, run } from './roomedit.tsx';
+import { ed, run, typed } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */
@@ -155,17 +156,34 @@ export const wrote = (key: string) => {
   if (!holding.some((h) => !h.lost && isIn(h))) (saved.set(key, Date.now() + 2000), fade(key));
   known.redraw();
 };
-/** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
-export const focusing = (key: string, onBlur: () => void) => ({
+/** Where the caret was in a box come back to, over a reload too (back.ts). */
+export const caretIn = { at: (_box?: string): readonly [number, number] | undefined => undefined };
+/** As a box is drawn: its caret where it was, or after its words, where a browser puts it before them. */
+const start = (n: unknown) => {
+  const box = n as Partial<HTMLTextAreaElement> | null;
+  const end = box?.value?.length;
+  if (end) box.setSelectionRange?.(...(caretIn.at(box.dataset?.box) ?? [end, end]));
+};
+/** A typed field's focus: the field that had it when the page hid takes it again on the reload. `marks`: `one`, its words
+ * are one line; `first`, it has none yet (onward.tsx). */
+export const focusing = (
+  key: string,
+  onBlur: () => void,
+  marks: { one?: string; first?: string } = {},
+) => ({
   ...CARET,
-  autoFocus: focused === key,
-  dataSet: { box: key }, // onward.tsx finds it by it
+  autoFocus: focused === key && !ahead(), // that one goes over once nothing is written (ahead.ts)
+  dataSet: { box: key, ...marks }, // onward.tsx finds it by it
+  ref: start,
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
-/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's, a rule's words, shown by its step `at`. */
-export const nameFirst = (file: string, at = 0) => {
-  focused = id({ file } as At, /\breactions\//.test(file) ? ['steps', at, 'text'] : ['name']);
+/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's or field `at`, a rule's words, shown by its step `at`. */
+export const nameFirst = (file: string, at: number | string | Step[] = 0) => {
+  const rule = /\breactions\//.test(file);
+  const path = typeof at === 'object' ? at : rule ? ['steps', at, 'text'] : [at || 'name'];
+  focused = id({ file } as At, path);
+  opened.add(focused); // its row, where the page shows it as words to press
 };
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;
@@ -270,7 +288,7 @@ export const fieldName = (at: Pick<At, 'entry' | 'kind'>, path: Step[]) => {
  * Its Undo chip names the field written. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const what = at.undo ?? (o[0] && fieldName(at, o[0].path));
-  return run(async () => (await sent(at, o)) ?? then(), busy, what, !!busy);
+  return run(async () => (await sent(at, o)) ?? then(), busy, what);
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
 export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
@@ -288,7 +306,7 @@ async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
   if (!writes.length) known.redraw();
   const now = writes.map(([f, was, o]): Write => [
     f,
-    f === at.file && was ? latest(f, at.was) : was, // `at.was`: a caller may have read it again (cutpages.tsx)
+    f === at.file && was ? latest(f, at.was, o, typed()) : was, // `at.was`: a caller may have read it again (cutpages.tsx)
     o,
   ]);
   await go(now).catch(back);

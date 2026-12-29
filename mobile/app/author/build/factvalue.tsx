@@ -8,6 +8,7 @@ import { ABOUT, fresh, keeps, refusedValue, settable, suited, takes } from './fa
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, focusing, id, keep, mine, set, still, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
+import { newest } from './latest.ts';
 import { asks, conflicts, turn } from './theirs.tsx';
 import { refusal } from './note.tsx';
 import { openOnly } from './sentencepick.tsx'; // a cycle: read at render time only
@@ -56,7 +57,7 @@ export function factValue(
   const fact = factOf(l.v.fact);
   const kind = fact?.value_type;
   const key = id(at, path);
-  const value = l.v[String(path.at(-1))];
+  const value = newest(at.file, at.was, path) ?? l.v[String(path.at(-1))];
   if (kind?.type === 'bool') return picks(l, path, at, [true, false]);
   if (kind?.values) return picks(l, path, at, kind.values);
   const shown = typeof value === 'boolean' || value === undefined ? '' : String(value);

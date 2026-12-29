@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { localSession } from '../../authority/local-story/session';
 import chapter from '../../../protocol/fixtures/toolbox_showcase_hash.json';
-import { behind, listen, overlay, type Message } from './live.ts';
+import { behind, listen, overlay, plays, type Message } from './live.ts';
 import { advanced, dropRest, recording, replay, steps, type Place, type Step } from './place.ts';
 import { sendCheat, type Cheat } from './cheat.ts';
 import { factRows, roomKey, shown, type Canon } from './shown.ts';
@@ -52,17 +52,18 @@ function saved(): Place | undefined {
     if (p && typeof p.hash === 'string' && Array.isArray(p.steps)) return p;
   } catch {} // a stale or hand-edited value is forgotten, not fatal to the Book
 }
+const playing = () => plays(chapter.sha256)!;
 const place: Place = (devClock && saved()) || { hash: chapter.sha256, steps: [] };
 let placeNote = '';
 let refused: number | undefined; // the step a replay was refused at, which Build can drop
 const savePlace = () => localStorage.setItem(PLACE, JSON.stringify(place));
 const keep = (step: Step) => {
-  if (place.hash !== chapter.sha256) return; // a broken path waits for the edit that mends it
+  if (place.hash !== playing()) return; // a broken path waits for the edit that mends it
   place.steps.push(step);
   savePlace();
 };
 export const resetPlace = () => {
-  place.hash = chapter.sha256;
+  place.hash = playing();
   place.steps = [];
   delete place.stopped;
   refused = undefined;
@@ -79,19 +80,19 @@ export function bootPlace(
   renewed = false,
 ) {
   if (renewed) return restorePlace(session.game(), true);
-  const due = place.hash !== chapter.sha256 && place.stopped?.hash !== chapter.sha256;
+  const due = place.hash !== playing() && place.stopped?.hash !== playing();
   const why = due && session.game() ? session.startOver() : undefined; // no game: a save that did not open stays as evidence
   if (why) placeNote = `Place: not replayed (${why}); this is the old save.`;
   else restorePlace(session.game());
 }
 export function restorePlace(game: Opened | undefined, renewed = false) {
   if (!game) return;
-  if (!renewed && place.hash === chapter.sha256) {
+  if (!renewed && place.hash === playing()) {
     // an edit undone: a stop recorded for that edit no longer describes the path
     delete place.stopped;
     return savePlace();
   }
-  if (!renewed && place.stopped?.hash === chapter.sha256) {
+  if (!renewed && place.stopped?.hash === playing()) {
     // this save holds the path up to the stop: replaying would re-send those steps
     ({ at: refused, note: placeNote } = place.stopped);
     return;
@@ -115,12 +116,12 @@ export function restorePlace(game: Opened | undefined, renewed = false) {
     refused = outcome.refused && done;
     placeNote = `Place: ${failed}; stopped after ${done} of ${steps(place.steps.length)}. Fix the edit, or Start over to record again.`;
     console.warn(placeNote);
-    place.stopped = { hash: chapter.sha256, at: refused, note: placeNote };
+    place.stopped = { hash: playing(), at: refused, note: placeNote };
     savePlace();
     return;
   }
   placeNote = `Place: replayed ${steps(done)} on load`;
-  place.hash = chapter.sha256;
+  place.hash = playing();
   delete place.stopped;
   savePlace();
 }
@@ -228,11 +229,13 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
     if (fresh && fresh !== before) askCheat(fresh, { op: 'go_to_room', room }); // a refused start over stays put
   },
 });
-const follow = behind(
-  chapter.sha256,
-  () => location.reload(),
-  () => sessionStorage,
-);
+/** Loads the page again: in the author preview (`devClock`) once the author pauses, else at once. */
+export const reload = () => {
+  const go = () => location.reload();
+  if (devClock) build!.oncePaused(go);
+  else go();
+};
+const follow = behind(chapter.sha256, reload, () => sessionStorage);
 /** Runs Build's place hooks, clicked lines and live overlay for `game` while mounted; App calls it only in the author preview. */
 export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
   const latest = useRef(tools); // App's closures change per render; the hooks live per game

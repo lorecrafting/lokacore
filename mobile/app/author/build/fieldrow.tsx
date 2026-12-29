@@ -37,7 +37,7 @@ export function fieldRow(
       field(inside, path, node, value),
     );
   return (
-    <View key={key} {...AS_ROW}>
+    <View key={key} {...AS_ROW} {...(!open && said === '~' && { dataSet: { unwritten: '' } })}>
       <Text style={PROSE}>
         {`${name}: `}
         {link(said, `fold ${key}`, () => toggle(key), open, `${name}: ${said}`)}

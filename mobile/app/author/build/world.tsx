@@ -385,7 +385,7 @@ function input(
       style={INPUT}
       autoFocus={kept.autoFocus} // the field with the cursor when the web page reloaded
       {...CARET}
-      {...({ dataSet: kept.dataSet } as object)} // so Escape and Checks find it
+      {...({ dataSet: kept.dataSet, ref: kept.ref } as object)} // Escape and Checks find it; its caret
       onBlur={kept.onBlur}
       onFocus={(e) => {
         kept.onFocus();

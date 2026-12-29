@@ -77,7 +77,7 @@ These are live constraints, not a changelog.
 - **Load order:** 19 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
   import at load can crash; read it at render (`load.test.ts`).
 - **A box with typed, unsaved words holds the compile's reload** (`hold.ts`, `back.ts`, #986): one rule for every box; a search box is marked so it does
-  not. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`).
+  not. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`, `tests/build_typing.ts`).
 - **A write that takes out a fact, pool or attribute is tried on a copy first** (`kernel/ts/play/trial.ts`, #987): the compiler decides, never a guess from names.
 - **What Add writes must leave the world running** (`adds_*.test.ts`, `held.ts`): a part that is not whole is held on the page, not written.
 - **Nothing that arrives late may take room above, or cover, something that can be pressed** (#917, #921).

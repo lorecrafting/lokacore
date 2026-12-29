@@ -125,7 +125,7 @@ async function opened(
 
 // Breaks: a `＋` on a side that has an exit, a new room taking a key the graph holds or outside this
 // room's area, a second press while one runs sending a second room, its file said as a refusal with
-// no Undo chip, its sheet not opened over the room's own page on its name (F3.4), or One-way and Delete swapped.
+// no Undo chip, its page not opened over the room's own on its name (F3.4), or One-way and Delete swapped.
 test('＋ grows a new room on a free side only; One-way and Delete reach their own legs', async () => {
   const chips: number[][] = [];
   onSaved((ids) => chips.push(ids));
@@ -139,7 +139,7 @@ test('＋ grows a new room on a free side only; One-way and Delete reach their o
   assert.deepEqual(s.posts, [['/new', { kind: 'rooms', name: 'room_2', from, area: 'yard' }]]);
   assert.ok(!s.shown().some((n) => n.props?.accessibilityRole === 'alert'), 'no refusal shown');
   assert.equal(chips.length, 1, 'the Undo chip');
-  assert.deepEqual(s.opens, ['def:rooms/room_2.json'], 'its sheet, on top');
+  assert.deepEqual(s.opens, ['room:room_2'], 'its page, on top');
   assert.deepEqual(s.closed, [], 'the page under it stays, for Back');
   const name = focusing(id({ file: 'rooms/room_2.json' } as never, ['name']), () => {});
   assert.ok(name.autoFocus, 'on its name');

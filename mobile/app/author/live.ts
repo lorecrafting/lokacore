@@ -15,6 +15,12 @@ export type Message = {
   sha256?: string; // the artifact the preview serves (kernel/ts/play/live.ts)
 };
 
+/** The artifact the page plays: a hot update brings the next build's, `mine`, into a page still playing the one it loaded
+ * (App.tsx). */
+export const plays = (mine?: string) =>
+  (globalThis as { loka_dev_hash?: string }).loka_dev_hash ?? mine;
+/** The page plays artifact `sha256`, as far as is known. */
+export const loads = (sha256?: string) => plays(sha256) === sha256 || !sha256;
 const TRIED = 'loka-behind'; // `<sha256> <tries>`, across this tab's reloads
 /** Reloads a page still playing artifact `mine` once the stream names another. Metro reloads it sooner,
  * but its socket never reopens once closed (a phone locked, a build landing while the page loads the last),
@@ -26,8 +32,6 @@ export function behind(
   tried: () => Pick<Storage, 'getItem' | 'setItem'>, // asked when due: a page may have none
   later: (f: () => void, ms: number) => unknown = setTimeout,
 ) {
-  // a hot update brings `mine` of the next build into a page still playing the one it loaded (App.tsx)
-  const plays = (globalThis as { loka_dev_hash?: string }).loka_dev_hash ?? mine;
   let last: Pick<Message, 'sha256' | 'held'> = {};
   const tries = (sha256: string) => {
     const [of, n] = (tried().getItem(TRIED) ?? '').split(' ');
@@ -44,7 +48,7 @@ export function behind(
     const told = last.sha256;
     last = now;
     if (!sha256 || sha256 === told) return;
-    if (sha256 === plays) return tried().setItem(TRIED, ''); // caught up: an Undo may name it again
+    if (sha256 === plays(mine)) return tried().setItem(TRIED, ''); // caught up: an Undo may name it again
     const n = tries(sha256);
     later(() => check(sha256, n), 1000 * 2 ** n);
   };

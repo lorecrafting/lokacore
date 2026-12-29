@@ -1,4 +1,4 @@
-// size: allow 330, its cases share one served world
+// size: allow 343, its cases share one served world
 // npm run test:build, fourth file: Tab from a name to the description, what is typed on the way, and a reload under it
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.24).
 import { test } from 'node:test';
@@ -6,7 +6,18 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page, Route } from 'playwright';
-import { book, cart, chipped, described, file, LONG, search, sheet, undo } from './builder.ts';
+import {
+  book,
+  cart,
+  chipped,
+  described,
+  file,
+  LONG,
+  search,
+  sheet,
+  twice,
+  undo,
+} from './builder.ts';
 
 // Breaks (final review F19): Tab from a room's name landing on a pencil, so the words typed next go nowhere.
 // Or (last look, 32) the browser's ring round a name a press opened, or no rule under it either; or none round what Tab comes to.
@@ -199,7 +210,7 @@ test('a compile waits for what is typed after Tab, box to box', LONG, async () =
   await p.getByRole('textbox', { name: 'Weight (grams)' }).fill('250');
   await (await named(p)).fill('');
   await slowly(p, 'a loaf of rye');
-  await p.getByText('Saving paused while you type').waitFor(); // the weight's compile is done, and waits
+  await p.getByText('The page updates when you leave this box').waitFor(); // the weight's compile is done, and waits
   await p.keyboard.press('Tab');
   await slowly(p, WARM);
   assert.equal(await again(), false, 'the page is as it was');
@@ -238,7 +249,7 @@ const loaf = async (p: Page) => {
   await p.getByRole('button', { name: /^A round brown loaf/ }).click();
   await described(p).waitFor();
 };
-const paused = (p: Page) => p.getByText('Saving paused while you type');
+const paused = (p: Page) => p.getByText('The page updates when you leave this box');
 
 // Breaks (loka-mgcff.24, round 2): the cursor alone holding a compile, so a new thing's waits on its own untouched name; or
 // Escape holding it for good, no box being left to let it go.
@@ -291,7 +302,8 @@ test("a compile waits for a new room's name, until it is left", LONG, async () =
 
 // Breaks (the same): words typed and not saved out of sight after a reload, or the caret before them, so the next letter
 // lands in front; or the box they are back in holding no compile; or a letter typed the moment the box is drawn left
-// behind the caret, so the next lands before it (react-native-web's own effect).
+// behind the caret, so the next lands before it (react-native-web's own effect); or a second reload, before the first has put
+// the author back, leaving the caret at the end.
 test('a reload puts the author back at the letter being typed', LONG, async () => {
   const p = await book(1440);
   await p.addInitScript(() => {
@@ -322,6 +334,7 @@ test('a reload puts the author back at the letter being typed', LONG, async () =
   await p.getByRole('button', { name: /^2\d\d.g/ }).click();
   await p.getByRole('textbox', { name: 'Weight (grams)' }).focus();
   await typeIn('123456'); // a page's box
+  await twice(p, 'loka-build-caret');
   await p.reload();
   await holds(p, '12XYX3456');
   heavier();

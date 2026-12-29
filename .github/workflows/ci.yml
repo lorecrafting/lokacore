@@ -292,13 +292,17 @@ jobs:
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 
-  # The builder in the Book, Build on, in stable Chrome on the showcase (tests/build.ts).
+  # The builder in the Book, Build on, in stable Chrome on the showcase (npm run test:build, test:typing).
   # The author server runs `mise exec -- mix ...`; the runner has mix on PATH, not mise.
   builder:
     needs: changes
     if: needs.changes.outputs.code != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [build, typing]
     env:
       MIX_ENV: test
     steps:
@@ -322,12 +326,12 @@ jobs:
           chmod +x "$RUNNER_TEMP/bin/mise"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Builder smoke
-        run: npm ci --no-audit --no-fund && npm run test:build
+        run: npm ci --no-audit --no-fund && npm run test:${{ matrix.part }}
         working-directory: mobile/app
       - if: failure() # a failing run's game trace (ADR-075 §2) or fault corpus
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: game-trace-builder
+          name: game-trace-builder-${{ matrix.part }}
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 

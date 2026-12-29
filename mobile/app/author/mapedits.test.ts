@@ -138,12 +138,8 @@ test('＋ east on the selected room makes room_1 there in its area and selects i
   assert.equal(bar(), 'room_1 — selected', 'the new room, before /story has it');
   assert.equal(named(sheet(), 'Area…'), undefined, 'not yet a file Area… can move');
   assert.equal(kept.get('loka-build-map'), 'room_1', 'kept for the reload');
-  // Breaks: ＋ leaving the new room unnamed and its form shut (F3.4)
-  assert.equal(
-    JSON.parse(kept.get(BUILD)!).sheets.at(-1),
-    'def:rooms/room_1.json',
-    'its form opens',
-  );
+  // Breaks: ＋ leaving the new room unnamed and its page shut (F3.4)
+  assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'room:room_1', 'its page opens');
   const name = formwrite.focusing(
     formwrite.id({ file: 'rooms/room_1.json' } as never, ['name']),
     () => {},
@@ -335,6 +331,20 @@ test('a written gesture dims the Book under Building… until the compile answer
   chip().props.onPress();
   await settle();
   assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
+});
+
+// Breaks: the strip calm, as if all were up to date, while the reload that brings the compile waits for the author to pause.
+test('Building… stays until the page plays the game the stream names', () => {
+  const building = () => strip().some((e) => e.props?.children === 'Building…');
+  const page = globalThis as { loka_dev_hash?: string };
+  const hear = (sha256: string) =>
+    build.hear({ text: {}, said: [], unconfirmed: [], sha256 } as never);
+  page.loka_dev_hash = 'a';
+  hear('b');
+  assert.ok(building(), 'the compile is in, the page is not');
+  hear('a');
+  assert.ok(!building());
+  delete page.loka_dev_hash;
 });
 
 // Breaks: the strip's Undo of a field write leaving the Book bright, as no Build write may (#864 S2)

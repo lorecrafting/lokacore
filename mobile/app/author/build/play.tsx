@@ -1,12 +1,12 @@
 // The playtest's page (docs/system/book-ui.md, Playtest): what time it is there and moving it on,
 // checkpoints, editing its state, and reading it, all through panel.tsx's own paths (placeHooks): a cheat is a
 // recorded step, a replay starts the game over. The play line on the strip opens it.
-import type { ReactNode } from 'react';
+import { cloneElement, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { Loaded, Timings } from '../../../../kernel/ts/play/timings.ts';
 import { sayBy } from '../../../../kernel/ts/play/say.ts';
 import { verdicts, type Checked } from '../../../../kernel/ts/play/verdicts.ts';
-import { space } from '../../book/tokens.ts';
+import { size, space } from '../../book/tokens.ts';
 import type { Cheat } from '../cheat.ts';
 import type { Step } from '../place.ts';
 import { ink, sheets } from './build.ts';
@@ -156,20 +156,19 @@ const round = () => {
     return act(WORDS.noClock, () => known.open('play'), undefined, 'round');
   return every && game ? act(WORDS.round, () => tell(game.advance(every / MINUTE)), undefined, 'round') : null; // prettier-ignore
 };
-/** The play line, first on the strip's news, and the way to the page. */
-export const playing = (on: boolean, press: () => void) => (
-  <View
-    key="play"
-    style={{
-      marginRight: 'auto',
-      flexDirection: 'row',
-      columnGap: space.md,
-    }} /* mutate-skip: layout */
-  >
-    {tabbed('play', act(playLine(), press, on, 'play'))}
-    {round()}
-  </View>
-);
+/** The play line, first on the strip's news, and the way to the page. It takes what room the news leaves, cut short where that
+ * is little, so a status coming beside it on a phone starts no second line, which would move the page (loka-mgcff.29). */
+export const playing = (on: boolean, press: () => void) => {
+  const [next, line] = [round(), act(playLine(), press, on, 'play')];
+  const cut = cloneElement(line, {}, cloneElement(line.props.children, { numberOfLines: 1 }));
+  return (
+    <View key="play" style={{ ...PLAY, flexBasis: next ? 'auto' : 0 }}>
+      {tabbed('play', cut)}
+      {next}
+    </View>
+  );
+};
+const PLAY = { flexDirection: 'row', columnGap: space.md, flexGrow: 1, minWidth: size.touch } as const; // prettier-ignore
 const MINUTE = 60; // game time is counted in seconds (LogicalTime)
 /** An hour in game time; a calendar may leave its hours to the engine's own (calendar.ts `units`). */
 export const hourOf = (c?: Calendar) => c?.units_per_hour ?? 3600;

@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Walk } from '../../book/Text.tsx';
-import type { Message } from '../live.ts';
+import { loads, type Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
 import { paletteWith } from './palette.tsx';
@@ -71,6 +71,7 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './play.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
+export { oncePaused } from './hold.ts';
 import type { api as fetched } from './page.ts';
 import {
   before,
@@ -88,7 +89,8 @@ import { lastRefusal, NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
-  held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
+  held: 'The page updates when you leave this box', // builder word (audit F2.6): a Hold with writes waiting
+  paused: 'Updates paused', // builder word (loka-mgcff.29): the same, and leaving the box would not end it
   undo: (w: Done) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
   source: 'Open source',
 };
@@ -293,9 +295,12 @@ function useWideNow() {
   roomy(wideNow);
   return builder.on && wideNow;
 }
+/** A write or its compile is on its way, or the page still plays the game before it: its reload waits for the author to pause. */
+const coming = () => working() || !loads(heard.sha256);
 /** The news line: there while Build is on, else only with something to say. */
 function newsLine(style?: object) {
-  const status = heard.held && heard.pending && !running() ? WORDS.held : busy(working());
+  const typed = heard.held && heard.pending && !running();
+  const status = typed ? (hold.paused() ? WORDS.paused : WORDS.held) : busy(coming());
   const told = [
     builder.on && playing(top() === 'play', () => flip('play')),
     builder.on && lastGood(heard),
@@ -347,7 +352,7 @@ export function Strip({ children }: { children: ReactNode }) {
         <View key="page" style={wide ? { width: COLUMN } : { flex: 1 }}>
           <View
             {...({ inert: !!over, dataSet: { spot: 'book' } } as object)} // under it, no press, key or screen reader reaches the Book
-            style={page(working())} /* the Book keeps its place as sheets open */
+            style={page(coming())} /* the Book keeps its place as sheets open */
             testID="loka-book" /* page.ts reads the page's palette under it */
           >
             {children}

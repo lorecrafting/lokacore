@@ -1,4 +1,4 @@
-// size: allow 431, its cases share one served world
+// size: allow 432, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -405,11 +405,13 @@ test('Go there keeps what the player holds, and a new cutscene plays', LONG, asy
     .waitFor();
   await button('Add').click();
   await wrote(
-    () => button('Cutscene').click(),
+    async () => {
+      await button('Cutscene').click();
+      await button('Back to Crossroads Inn').click(); // the cursor was in its Page 1: the compile waits till that is left
+    },
     () => readdirSync(cart, { recursive: true }).some((f) => `${f}`.endsWith('cutscene_1.cut')),
     'the .cut',
   );
-  await button('Back to Crossroads Inn').click();
   await button(LABEL.close).click();
   await button(/ leads to The Loft\.$/).click();
   await button('Go there').click();

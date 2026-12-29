@@ -10,6 +10,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -236,6 +237,51 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
   // Break: the Hold's end with nothing parked writes an empty build (a 500).
   await hold(true);
   assert.equal((await hold(false)).status, 200);
+
+  // A change made and undone under the Hold (loka-mgcff.29): the page plays that build already.
+  type Kept = { pending?: number; sha256?: string };
+  const last = () => messages.at(-1) as Kept;
+  const save = (artifact: string, bytes: string) => {
+    writeFileSync(which, artifact);
+    writeFileSync(join(src, 'rooms.json'), bytes);
+  };
+  const file = () => statSync(out).ino; // each write is a new file
+  const same = file();
+  await hold(true);
+  save(join(dir, 'rest.json'), '[]');
+  await until(() => last().pending === 1);
+  save(good, '[ ]');
+  await until(() => last().pending === 2);
+  await hold(false);
+  await until(() => last().pending === 0);
+  // Break: the Hold's end writes the file again, which reloads the page for nothing.
+  assert.equal(file(), same);
+  // Break: the undo still compiling as the Hold ends, the change it undoes is shown first.
+  await hold(true);
+  save(join(dir, 'rest.json'), '[  ]');
+  await until(() => last().pending === 1);
+  const compiling = () => readFileSync(`${which}.log`, 'utf8').split('\n').at(-2);
+  const from = messages.length;
+  writeFileSync(`${which}.block`, '');
+  save(good, '[   ]');
+  await until(() => compiling() === 'start good.json');
+  await hold(false);
+  rmSync(`${which}.block`);
+  await until(() => last().pending === 0);
+  assert.equal(file(), same);
+  assert.ok(!messages.slice(from).some((m) => m.sha256 === rest.sha256));
+  // Break: that last save fails to compile, and the good build that waited is never shown.
+  await hold(true);
+  save(join(dir, 'rest.json'), '[    ]');
+  await until(() => last().pending === 1);
+  writeFileSync(`${which}.block`, '');
+  save(join(dir, 'refused.json'), '[     ]');
+  await until(() => compiling() === 'start refused.json');
+  await hold(false);
+  assert.equal(file(), same);
+  rmSync(`${which}.block`);
+  await until(() => JSON.parse(readFileSync(out, 'utf8')).sha256 === rest.sha256);
+  await until(() => messages.at(-1)!.compiled === false);
   reader.cancel();
 });
 

@@ -1,4 +1,4 @@
-// size: allow 393, the generic sheet: one file read, its form's state and its page
+// size: allow 396, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -41,6 +41,7 @@ import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time 
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
+import { anew } from './latest.ts';
 import { overlaid, settle, whole } from './held.ts';
 import { unplaced } from './unplaced.tsx';
 import { fares, leading, roomy, turns } from './turns.ts';
@@ -74,6 +75,7 @@ export function load(file: string) {
   if (!fresh.has(file)) {
     fresh.add(file);
     void (async () => {
+      const drawn = anew(file);
       const s = await io.source(file);
       const [, schema] = await known.api!(`/schema/${s.kind}`);
       got.set(file, {
@@ -83,6 +85,7 @@ export function load(file: string) {
         defs: schema.$defs,
         root: { $ref: schema.$ref },
       });
+      drawn(s.sha256);
       settle(file, got.get(file)!.doc);
       known.redraw();
     })().catch(

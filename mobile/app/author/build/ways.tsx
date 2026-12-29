@@ -17,7 +17,7 @@ import { openIn, opened, turn } from './one.ts';
 import { find, held, known, named } from './known.ts';
 import { doorNamed } from './leads.ts';
 import { note } from './note.tsx';
-import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
+import { ed, openNamed, refusal, row, run, runNew } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
 import { goTo } from './story.tsx';
 
@@ -166,10 +166,11 @@ async function called(r: MapRoom, dir: string, name: string) {
 }
 /** Makes a room `dir` of `r`: one called as typed opens as its page, one with no name yet at its name. */
 const grow = (r: MapRoom, dir: string) => () =>
-  void run(async () => {
+  void runNew(async () => {
     const name = typed.trim();
-    if (name) known.open(`room:${await called(r, dir, name)}`);
-    else openNamed(await ed.grow(r, dir, freeKey('room', 'room', known.nodes, [])), known.open);
+    const key = name ? await called(r, dir, name) : freeKey('room', 'room', known.nodes, []);
+    const file = name ? known.made[`room:${key}`] : await ed.grow(r, dir, key);
+    openNamed(key, file, known.open, name && 'description'); // the first still to write
     typed = '';
   });
 const join = (r: MapRoom, dir: string, o: MapRoom) => () =>

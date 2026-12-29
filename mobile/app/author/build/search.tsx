@@ -8,8 +8,9 @@ import { space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { hiding } from './formwrite.ts';
 import { load } from './generic.tsx';
-import { FINDS } from './hold.ts';
+import { CARET, FINDS } from './hold.ts';
 import { kindList } from './kindlist.ts';
 import { known } from './known.ts';
 import { HAS } from './mechanic.tsx';
@@ -37,7 +38,16 @@ const WORDS = {
 };
 /** Before the part of World settings a found row opens (palette.tsx). */
 export const PART = 'set:';
-let q = '';
+/** What was searched for as a compile's reload took the page: the search goes on after it, and after a second one that comes
+ * before the field is drawn. */
+const SOUGHT = 'loka-build-sought';
+let q = globalThis.sessionStorage?.getItem(SOUGHT) ?? '';
+hiding.add(() =>
+  globalThis.sessionStorage?.setItem(
+    SOUGHT,
+    due || inSearch(globalThis.document?.activeElement) ? q : '',
+  ),
+);
 let at = 0; // the row Enter opens
 type Said = { of: string; lines: Line[]; read: number; total: number; failed?: string };
 let said: Said = { of: '', lines: [], read: 0, total: 0 }; // /find's last answer
@@ -48,10 +58,10 @@ export const sought = () => q.trim();
 
 /** The field: Cmd-K puts the cursor in it (palette.tsx), as soon as it is drawn. */
 let box: TextInput | null = null;
-let due = false;
+let due = !!q;
 const take = (el: TextInput | null) => {
   box = el;
-  if (el && due) focusSearch();
+  if (el && due) (focusSearch(), askSoon());
 };
 /** Whether `el` is the field. */
 export const inSearch = (el: unknown) => !!el && el === box;
@@ -64,9 +74,12 @@ export function focusSearch() {
 export function seek(text: string) {
   [q, at] = [text, 0];
   unsaid();
+  askSoon();
+  known.redraw();
+}
+function askSoon() {
   clearTimeout(typing);
   if (sought()) typing = setTimeout(() => void ask(sought()), 150); // mutate-skip: a pause, no boundary to test
-  known.redraw();
 }
 async function ask(of: string) {
   under = known.story;
@@ -198,7 +211,7 @@ export function searchRows(
       <TextInput
         ref={take}
         accessibilityLabel={WORDS.find}
-        {...FINDS}
+        {...{ ...FINDS, ...CARET }}
         placeholder={WORDS.find}
         placeholderTextColor={ink('dim')}
         value={q}

@@ -16,7 +16,7 @@ import { given, said } from './given.ts';
 import { known } from './known.ts';
 import { offeredBy } from './questways.ts'; // a cycle: read at render time only
 import { bare, oneName } from './refs.ts';
-import { ed, keptOpen, row, run } from './roomedit.tsx';
+import { ed, keptOpen, row, runNew } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import { names } from './sentencepick.tsx';
 
@@ -191,7 +191,7 @@ const HEAD = {
   paddingTop: space.lg,
 } as const; // mutate-skip: layout
 
-/** A new rule or action, its sheet open before its writes, whose compile may reload the Book between them. */
+/** A new rule or action, its sheet open before its writes, whose compile may reload the Book between them: its key, and whether it is made. */
 function make(
   kind: 'reactions' | 'actions',
   area: string | null,
@@ -203,9 +203,9 @@ function make(
   const taken = Object.values(known.story?.homes ?? {}).flatMap((h) => h.rule ?? []);
   const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
-  nameFirst(file, words);
-  void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
-  return name;
+  const page = () => keptOpen(known.open, `def:${file}`, () => write(name));
+  const made = runNew(() => (nameFirst(file, words), page()));
+  return { name, made };
 }
 /** Adds a rule that waits for `on`; with `zone`, one for every room of that area. */
 export const addRule = (area: string | null, on: object, zone?: string) =>
@@ -216,7 +216,7 @@ export const addRule = (area: string | null, on: object, zone?: string) =>
     `rule ${JSON.stringify(on)}`,
   );
 
-/** Makes a rule that waits for `on`, its other fields as `rest` has them, its step `words` the one that shows some; its key. */
+/** Makes a rule that waits for `on`, its other fields as `rest` has them, its step `words` the one that shows some. */
 export const newRule = (area: string | null, on: object, rest: object, words?: number) =>
   make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest), words);
 

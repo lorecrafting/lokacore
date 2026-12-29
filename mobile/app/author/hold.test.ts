@@ -126,6 +126,11 @@ test("the palette's Hold leaves a field's own Hold alone, and outlives its commi
   hold.commit(); // the field lets go; the pinned Hold stays
   assert.deepEqual(posts, [true]);
   hold.toggle(); // off with no field: released
+  assert.equal(
+    hold.paused(),
+    false,
+    'its own release, not heard back yet, reads as another page holding',
+  );
   assert.deepEqual(posts, [true, false]);
   hold.heard(false);
   hold.heard(true); // another page's Hold
@@ -136,7 +141,7 @@ test("the palette's Hold leaves a field's own Hold alone, and outlives its commi
   hold.toggle(); // a free Hold: taken
   hold.heard(true);
   hold.heard(false); // released elsewhere: the toggle reads off
-  assert.equal(hold.pinned(), false);
+  assert.equal(hold.paused(), false);
   assert.deepEqual(posts, [true, false, true]);
 });
 

@@ -266,10 +266,13 @@ test('the page adds an exit, makes one one-way and deletes one', LONG, async () 
   // an exit edit is a structural compile: the Book reloads
   const side = (name: RegExp) => ways().getByRole('button', { name }).tap();
   await side(/^No exit south/);
-  await reloads(() => ways().getByRole('button', { name: 'New room' }).tap());
-  await sheet()
-    .getByRole('button', { name: /^Back to / })
-    .tap(); // the new room's fields opened over it
+  await reloads(async () => {
+    await ways().getByRole('button', { name: 'New room' }).tap();
+    // the new room's fields opened over it, the cursor in its name: the compile waits till that is left
+    await sheet()
+      .getByRole('button', { name: /^Back to / })
+      .tap();
+  });
   await ways()
     .getByRole('button', { name: /^South leads to / })
     .first()
@@ -292,7 +295,10 @@ test("the page's Add makes a person and opens it in place", LONG, async () => {
   const press = (name: string) =>
     p.getByTestId('loka-here').getByRole('button', { name, exact: true }).tap();
   await press('Add a person or item');
-  await reloads(() => press('Person')); // a structural compile
+  await reloads(async () => {
+    await press('Person');
+    await p.getByRole('textbox', { name: 'Name', exact: true }).blur(); // the compile waits for it
+  });
   await p.getByRole('button', { name: 'Edit who they are' }).waitFor();
   await p.getByText('They start in Ferry Landing.').waitFor();
 });

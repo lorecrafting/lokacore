@@ -10,7 +10,8 @@ import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { sheets } from './sheet.tsx';
 import { find, known, named, type Room } from './known.ts';
 import { bear } from './newborn.ts';
-import { wire, type Node } from './roomedit.tsx';
+import { calling, unread } from './fresh.tsx';
+import { refusal, wire, type Node } from './roomedit.tsx';
 import { given } from './given.ts';
 import { roomPage } from './roompage.tsx'; // a cycle: read at render time only
 
@@ -117,13 +118,17 @@ const MARGIN = {
 /** The room's own page: its words, its ways out, who and what starts there, what happens there, and at its end what may be added and the
  * rest. */
 sheets.room = {
-  file: (key) => find(key)?.file,
+  file: (key) => find(key)?.file ?? known.made[`room:${key}`],
   title: (key) => {
     const r = find(key);
-    return r ? named(r) : key;
+    return r ? named(r) : calling('room', key, key.replaceAll('_', ' '), known.made[`room:${key}`]);
   },
   body: (key) => {
     const r = find(key);
-    return r ? roomPage(r) : null;
+    if (r) return roomPage(r);
+    const file = known.made[`room:${key}`]; // no /story lists it yet
+    if (!file && known.born !== `room:${key}`) return null;
+    const first = file && known.first(file);
+    return first ? [refusal(), ...first] : unread(`room:${key}`, file);
   },
 };

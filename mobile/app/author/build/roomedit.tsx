@@ -1,4 +1,4 @@
-// size: allow 329, one gesture runs at a time, so what tells of it shares its state
+// size: allow 358, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -13,10 +13,11 @@ import {
 } from '../../../../kernel/ts/play/mapedit.ts';
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { space } from '../../book/tokens.ts';
+import { typeNew } from './ahead.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './undos.ts';
 import type { Hooks } from './field.tsx';
-import { gone, nameFirst } from './formwrite.ts';
+import { BUSY, gone, nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
@@ -51,7 +52,7 @@ let api: Hooks['api'] | undefined;
 let after = () => {}; // reads the map again and redraws (room.tsx `story`)
 let close = (_id: string) => {}; // closes a sheet by id (Build.tsx `back`)
 let busy = false; // one gesture at a time: a press while one runs does nothing
-let ran: Promise<void> = Promise.resolve(); // the gesture running now
+let ran = Promise.resolve(false); // the gesture running now: whether it wrote
 let field = false; // it writes a typed field as the author leaves it
 let waiting = 0; // typed fields left while it writes: each is written after it
 let waited: string | undefined; // the gesture starting now is one of those, pressed in this spot
@@ -77,6 +78,7 @@ export const io: Io = {
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
+    if (ok && route === 'undo') anew()();
     if (ok) wrote(route, sent, told, io.source);
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };
@@ -134,9 +136,12 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 export const onSaved = (chip: (ids: number[], what: string) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
-/** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
-export const leaving = () =>
-  busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
+export const typed = () => field; // the gesture writing now is a field's, left just now
+/** The writes of the fields left just now, if any run or wait: settled, and their words kept if they were refused. */
+export const leaving = () => (busy && field ? allWritten() : undefined);
+async function allWritten() {
+  while (busy && field) (await ran, await new Promise((r) => setTimeout(r))); // the next takes over at once
+}
 export { refusal, refused, unsaid } from './refused.tsx';
 
 /** The author has gone to another sheet: the last refusal goes, but not one come as they pressed. */
@@ -154,7 +159,6 @@ export async function run(
   go: () => Promise<unknown>,
   busyNote = '',
   what = pressing,
-  queues = false, // a typed field's: it waits for another still writing, not refused (final review F18)
 ): Promise<boolean> {
   if (asking) {
     const { answer } = asking; // another press answers a pending Delete question Cancel, then goes on
@@ -163,9 +167,9 @@ export async function run(
     await ran;
   }
   if (!api) return false;
-  if (busy && field && queues) return next(go, busyNote, what);
+  if (busy && field) return next(go, busyNote, what); // not refused (final review F18)
   if (busy) return (busyNote && tell(busyNote), false);
-  if (waited === undefined) (anew(), left());
+  if (waited === undefined) left();
   at('', waited);
   const before = lastRefusal();
   waited = undefined;
@@ -187,18 +191,43 @@ export async function run(
       hold.write(waiting > 0);
       after();
     }
+    return wrote;
   })();
-  return ran.then(() => wrote);
+  return ran;
 }
 
-/** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */
+let makes: string | undefined; // the press whose page is being made
+/** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
+ * page's first box. */
+export async function runNew(go: () => Promise<unknown>, what = pressing) {
+  if (makes !== undefined || (busy && !field && !asking))
+    return (what !== makes && tell(BUSY), false); // said, but for a double-tap
+  makes = what;
+  let made: ReturnType<typeof typeNew> | undefined;
+  const take = () => {
+    if ('createElement' in (globalThis.document ?? {})) made ??= typeNew(running);
+  };
+  if (busy && field) take();
+  const ok = await run(() => (take(), go()), '', what).finally(() => (makes = undefined));
+  made?.(ok);
+  return ok;
+}
+
+const undone = async () => 'What was pressed after it was not done. Press it again.';
+let turn = ''; // the button that waited last and ran
+/** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. A button is
+ * not made over words that were refused, nor while another that waited is: it says so. A field always goes on. */
 async function next(go: () => Promise<unknown>, busyNote: string, what: string) {
-  const from = pressedIn();
+  const [from, press] = [waited ?? pressedIn(), `${what} ${pressing}`];
+  waited = undefined;
   waiting++;
-  await ran;
+  const wrote = await ran;
   waiting--;
+  if (!wrote && !busyNote) go = undone;
+  if (busy && !field && !busyNote) return (press !== turn && tell(BUSY), false); // said, but for a double-tap
   waited = from;
-  return run(go, busyNote, what, true);
+  if (!busyNote) turn = press;
+  return run(go, busyNote, what);
 }
 export { inRow };
 // mutate-skip: layout; the acts in a row stand apart and line up with the sheet's text
@@ -210,9 +239,9 @@ export const row = {
   paddingHorizontal: space.md,
 } as const;
 
-/** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
-export const openNamed = (file = '', open: (id: string) => void) =>
-  void (file && (nameFirst(file), open(`def:${file}`)));
+/** New room `key`'s page, opened on top with the cursor in its name, or field `at`. */
+export const openNamed = (key: string, file = '', open: (id: string) => void, at?: string) =>
+  void (file && (nameFirst(file, at), open((known.born = `room:${key}`))));
 
 /** `＋` on each side with no exit and no room on the cell: a new room that way, in this room's area, opened on its name. */
 export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: string) => void) => (
@@ -224,9 +253,10 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: st
       act(
         WORDS.grow(dir),
         () =>
-          void run(async () =>
-            openNamed(await ed.grow(r, dir, freeKey('room', 'room', nodes, [])), open),
-          ),
+          void runNew(async () => {
+            const key = freeKey('room', 'room', nodes, []);
+            openNamed(key, await ed.grow(r, dir, key), open);
+          }),
       ),
     )}
   </View>
@@ -241,7 +271,7 @@ export const addTo = (
   open: (id: string) => void,
   up?: string,
 ) =>
-  run(async () => {
+  runNew(async () => {
     const taken = held.filter((t) => t.dir === dir).map((t) => t.key);
     const n = nodeOf(dir);
     const key = up ? childKey(dir, up, nodes, taken) : freeKey(n, n, nodes, taken);

@@ -1,4 +1,4 @@
-// size: allow 400, its cases share one served world
+// size: allow 418, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
@@ -7,7 +7,18 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page, Route } from 'playwright';
-import { book, cart, file, LONG, search, sheet, stays, until } from './builder.ts';
+import {
+  book,
+  cart,
+  file,
+  LONG,
+  search,
+  sheet,
+  stays,
+  until,
+  unwrite,
+  type Lines,
+} from './builder.ts';
 import { LABEL } from '../book/labels.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
@@ -149,21 +160,6 @@ test(
   },
 );
 
-type Lines = [rel: string, ...paths: (string | number)[][]][];
-/** Makes each of `lines` unwritten in the throwaway cartridge; the way back. */
-function unwrite(lines: Lines) {
-  const was = lines.map(([rel]) => readFileSync(join(cart, rel), 'utf8'));
-  for (const [rel, ...paths] of lines) {
-    const all = file(rel);
-    for (const path of paths) {
-      const holder = path.slice(0, -1).reduce((o, k) => o[k], all);
-      holder[path.at(-1)!] = rel === 'text.json' ? '~' : { prose: '~' };
-    }
-    writeFileSync(join(cart, rel), JSON.stringify(all));
-  }
-  return () => lines.forEach(([rel], i) => writeFileSync(join(cart, rel), was[i]!));
-}
-
 // Breaks (the last look, 14): a line framed as the one to write while the next letters go elsewhere, on any kind of page
 // the walk opens: a sheet over the same page, a second line of one sheet, a pattern's words; or a new rule's.
 test('each line Checks walks to, and a new rule, has the cursor', LONG, async () => {
@@ -196,7 +192,6 @@ test('each line Checks walks to, and a new rule, has the cursor', LONG, async ()
       }
     await p.getByRole('button', { name: 'Add', exact: true }).click();
     await p.getByRole('button', { name: 'Rule', exact: true }).click();
-    await p.waitForEvent('load', LONG);
     await on('["steps",0,"text"]');
   } finally {
     back();
@@ -258,6 +253,9 @@ const kept = async (p: Page) => {
   await ending(p);
   await p.getByPlaceholder('Ending', { exact: false }).first().fill('kept');
   await go(p, 'Add ending');
+  await p.getByRole('alert').filter({ visible: true }).waitFor();
+  const name = p.getByPlaceholder('Ending', { exact: false }).first();
+  assert.equal(await name.inputValue(), 'kept'); // it stays, to be pressed again (loka-mgcff.29)
 };
 const UNNAMED = /^Type the .*name first/;
 const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => Promise<void>][] = [
@@ -302,11 +300,18 @@ const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => 
     /^refused here$/,
     async (p) => {
       await kept(p);
-      await p.getByRole('alert').filter({ visible: true }).waitFor();
       await p.getByRole('button', { name: 'Edit the goal' }).hover();
       await p.mouse.wheel(0, 400);
       await p.waitForTimeout(300); // mutate-skip: timing, the place read to is kept
+      await p.route(/__author\/(story|file|schema)/, async (r) => {
+        await new Promise((t) => setTimeout(t, 700)); // the page is still read long after it is first drawn
+        await r.continue();
+      });
       await stays(p, async () => void (await p.reload()));
+      assert.ok(
+        await p.getByRole('button', { name: 'Edit the goal' }).isVisible(),
+        'its page read',
+      );
     },
   ],
   [
@@ -330,6 +335,7 @@ const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => 
 ];
 
 // Breaks (review of #989, R1, R2, S3, R4): a refusal told out of sight, on a page that is shut or not the one shown, or twice.
+// Over a reload: the page empty but for the refusal while its file is read, then jumping back down (loka-mgcff.29).
 for (const [what, widths, says, act] of REFUSED)
   for (const width of widths)
     test(`at ${width}, a refusal is one alert in sight: ${what}`, LONG, async () => {
@@ -351,7 +357,19 @@ for (const [what, widths, says, act] of REFUSED)
 
 // Breaks (re-check of #990, R1): the first press with no server told on the strip, or twice, not once beside what was
 // pressed. The price's page has a pencil at its top, whose touch box lay over the refusal.
+// (loka-mgcff.29) Or a button that waited for the price's save dropped without a word, or told apart from it.
 type Press = [what: string, to: (p: Page) => Promise<unknown>, act: (p: Page) => Promise<unknown>];
+const shop: Press[1] = async (p) => {
+  await search(p, 'nell', /^Nell.*Person/);
+  await go(p, 'Everything else', /^Shop/, /the player pays 4/);
+};
+const price = async (p: Page) => {
+  const pays = p.getByLabel('The player pays');
+  await pays.fill('9');
+  await pays.evaluate((e) => {
+    for (let up = e.parentElement; up; up = up.parentElement) up.scrollTop = 0;
+  }); // the page's top is where it is told, so in sight
+};
 const FIRST: Press[] = [
   [
     'Lock',
@@ -361,19 +379,20 @@ const FIRST: Press[] = [
     },
     (p) => press(p, 'Lock'),
   ],
+  ['a price', shop, async (p) => (await price(p), p.keyboard.press('Enter'))],
   [
-    'a price',
+    'a button while the price saves',
+    shop,
     async (p) => {
-      await search(p, 'nell', /^Nell.*Person/);
-      await go(p, 'Everything else', /^Shop/, /the player pays 4/);
-    },
-    async (p) => {
-      const pays = p.getByLabel('The player pays');
-      await pays.fill('9');
-      await pays.evaluate((e) => {
-        for (let up = e.parentElement; up; up = up.parentElement) up.scrollTop = 0;
-      }); // the page's top is where it is told, so in sight
-      await p.keyboard.press('Enter');
+      await price(p);
+      await p.getByRole('button', { name: 'Off', exact: true }).evaluate((e) => {
+        e.focus({ preventScroll: true });
+        e.click();
+      });
+      await p
+        .getByText('What was pressed after it was not done')
+        .filter({ visible: true })
+        .waitFor();
     },
   ],
 ];

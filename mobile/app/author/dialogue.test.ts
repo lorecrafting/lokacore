@@ -406,12 +406,12 @@ test('a condition turns on the module it needs, in the same Undo', async () => {
 });
 
 // Breaks: a new line written with no answer to it, not left open over the reload its compile brings, or left open when it
-// was refused, never sent (another write out) or asked of a stopped server; the reload cutting the last call (a
-// TypeError) taken for a refusal.
+// was refused or asked of a stopped server; one asked for while the last box is still being written never made, made
+// twice by a double tap, or sent before that is; the reload cutting the last call (a TypeError) taken for a refusal.
 test('a new line stands open, but not one refused', async () => {
   const s = await sheet(ONE);
   const ref = 'c:dialogue/opener';
-  known.files[ref] = s.file;
+  known.files = Object.assign(FILES, { [ref]: s.file });
   const line = () => [...opened].filter((k) => k.startsWith('line '));
   const made = () => posts.findLast((x) => x.route === 'new')!.sent.name;
   const add = async () => {
@@ -439,13 +439,16 @@ test('a new line stands open, but not one refused', async () => {
   held = new Promise((r) => (release = r));
   void s.press(`add answer ${s.file}`); // a write still out
   const sent = posts.length;
-  assert.deepEqual(await add(), [`line ${ref}`], 'a press while one saves made none');
+  await Promise.all([add(), s.press(`new ${s.file}:["choices","a","then"]`)]);
   assert.equal(posts.length, sent + 1, 'the answer alone was sent');
-  assert.equal(refused(), 'Not written: another change was still saving. Try again.');
   release();
   held = undefined;
   await settle();
-  delete known.files[ref];
+  const after = posts.slice(sent).map((x) => x.route); // the answer; then the line made, cleared and linked
+  assert.deepEqual(after, ['change', 'new', 'change', 'change']);
+  assert.deepEqual(line(), [`line c:dialogue/${made()}`]);
+  assert.equal(refused(), '');
+  delete (FILES as Record<string, string>)[ref];
 });
 
 // Breaks: the paragraphs of a speech run together (owner, 2026-12-22: breaks are kept), Enter leaving a speech's box, a

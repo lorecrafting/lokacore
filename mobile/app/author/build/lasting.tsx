@@ -20,6 +20,7 @@ import {
   mine,
 } from './formwrite.ts';
 import { known } from './known.ts';
+import { newest } from './latest.ts';
 import { asks, conflicts, turn } from './theirs.tsx';
 import { notTaken } from './numbers.ts';
 import { isMoment, seconds, spelled, type Units } from './lengths.ts';
@@ -42,8 +43,9 @@ const units = (): Units => [
 export const timed = (n: number) => spelled(n, units());
 /** The box of the length `value` at `path`; undefined for any other field. Written when it is left; what is no length stays in it,
  * and it says how. */
-// size: allow 48, one field: its draft, what it says of it, its write and its box read one another
-export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
+// size: allow 49, one field: its draft, what it says of it, its write and its box read one another
+export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, drawn: unknown) {
+  const value = newest(at.file, at.was, path) ?? drawn;
   const { name, lasts } = headed(at, path, s, value);
   if (!lasts || s.as !== 'scalar' || s.type === 'string') return undefined;
   const key = id(at, path);

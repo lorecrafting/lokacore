@@ -10,13 +10,19 @@ const bare = () => globalThis.document?.body as Focus;
 /** `tab`, kept as the one the focus goes back to from `id`. */
 export const tabbed = (id: string, tab: ReactElement) =>
   cloneElement(tab, { ref: (n: Focus) => void (tabs[id] = n) } as object);
+export const AHEAD = 'loka-ahead'; // the box off sight that takes what is typed while a new page is made (ahead.ts)
+export const ahead = () => (active() as Element | undefined)?.id === AHEAD;
+let pressed: Focus;
+/** That box takes the focus from `from`, what was pressed. */
+export const leaves = (from: Focus) => void (pressed = from);
 /** Before the first sheet opens: what has the focus now. */
-export const opens = () => void (opener = active());
+export const opens = () => void (opener = ahead() ? pressed : active());
 /** After the last closes: back to it; that gone (drawn anew, a reload), to the tab of `place`, showing beside the page. */
 export const refocus = (place = '') => {
   const [was, tab] = [opener, tabs[place]];
-  // once the page is uncovered, as what is inert takes none, and what goes with the sheet is gone
-  setTimeout(() => (was && was.isConnected !== false ? was : tab)?.focus?.());
+  // once the page is uncovered, as what is inert takes none, and what goes with the sheet is gone; not from the box that still
+  // takes the words for a page that was refused, which goes back by itself
+  setTimeout(() => ahead() || (was && was.isConnected !== false ? was : tab)?.focus?.());
 };
 export const CARD_ROW = 'loka-card-row'; // a row whose pressed value opens its card (settingsrows.tsx)
 /** The line, or the row, `n` stands in: the nearest. */

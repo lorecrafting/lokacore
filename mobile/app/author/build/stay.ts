@@ -40,13 +40,17 @@ export function stay() {
   return () => page.removeEventListener?.('pagehide', leave);
 }
 const QUIET = 200; // ms: the pencils come with /story, a moment after the page
-/** The Book has its game: the picture goes once the page under it has stopped changing. */
+/** The Book has its game: the picture goes once the page under it has stopped changing, and is read (sheet.tsx `waits`). */
 export function drawn() {
   if (!shown()) return;
   let due: ReturnType<typeof setTimeout>;
   const again = () => {
     clearTimeout(due);
-    due = setTimeout(() => (still.disconnect(), shown()?.drop()), QUIET);
+    due = setTimeout(() => {
+      if (document.querySelector('[data-testid=loka-loading]')) return; // its next change asks again
+      still.disconnect();
+      shown()?.drop();
+    }, QUIET);
   };
   const still = new MutationObserver(again);
   const root = document.getElementById('root')!;
