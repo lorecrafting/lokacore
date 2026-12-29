@@ -1,4 +1,4 @@
-// size: allow 396, the generic sheet: one file read, its form's state and its page
+// size: allow 401, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -187,6 +187,10 @@ const linksSelf = (words: string, key: string) =>
     ([, t]) => t === undefined || t === key,
   );
 
+/** Whether the player is to wake a while after dying with no clock to bring them to it (death.ex `waking`). */
+const wakeless = (c: { world?: Obj; time_policy?: unknown }) =>
+  (c.world?.death as Obj | undefined)?.wake_after !== undefined && !c.time_policy;
+
 export const gate =
   (kind: string, doc: unknown, key = '') =>
   (o: Ops) => {
@@ -202,13 +206,14 @@ export const gate =
       o.some((x) => x.path[0] === 'command' && x.value === 'wait')
     )
       return WORDS.waits; // resolve.ex `command`: a clock takes the game's wait
-    if (kind !== 'dialogues' && kind !== 'populations') return undefined;
+    if (!['cartridge', 'dialogues', 'populations'].includes(kind)) return undefined;
     const after = structuredClone(doc) as Record<string, unknown>;
     try {
       change(after, o);
     } catch {
       // change() rolls back: `after` stays `doc`, so no refusal is added
     }
+    if (kind === 'cartridge') return wakeless(after) && !wakeless(doc as Cart) ? WORDS.wakes : undefined; // prettier-ignore
     if (kind === 'populations') return refusePlan(doc as Obj, after, calendar());
     return refuseNew(doc as Record<string, unknown>, after, known.hidden);
   };
