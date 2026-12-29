@@ -236,8 +236,8 @@ test('a settled recap is a log entry in time order; a second one before any line
 });
 
 // The sampler with 3 HP, so the third poison tick kills the player in the dart room and they wake
-// in the hall, with authored death narration (loka-3w3q, kernel_api 1.117).
-function deadly() {
+// in the hall at once, with authored death narration (loka-3w3q, kernel_api 1.117).
+function deadly(more: (edit: (file: string, f: (j: any) => void) => void) => void = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-recap-death-'));
   try {
     cpSync(fileURLToPath(new URL('../../../cartridges/recap_sampler', import.meta.url)), dir, {
@@ -256,6 +256,8 @@ function deadly() {
       j.requires.kernel_api.at_least = '1.117';
       j.world.death.narration = { player_died: 'death.fell', woke: 'death.woke' };
     });
+    edit('cartridge.json', (j) => delete j.world.death.wake_after);
+    more(edit);
     return compiled(dir);
   } finally {
     rmSync(dir, { recursive: true });
@@ -268,7 +270,13 @@ function deadly() {
 test('a poison death while away: the dead page, then the hall page on the tick, fall and waking lines', () => {
   const b = book(deadly() as never, undefined, ids());
   b.go('east');
-  assert.equal(wait(b, HOURS3).text()[0], 'Dart Corridor'); // the dead page first (book-ui.md, Dead page)
+  const dead = wait(b, HOURS3).text();
+  assert.equal(dead[0], 'Dart Corridor'); // the dead page first (book-ui.md, Dead page)
+  assert.deepEqual(
+    dead.slice(-4),
+    [TICK, 'You fall.', 'You wake.', 'Let go'],
+    JSON.stringify(dead),
+  );
   b.tap('Let go');
   const shown = b.text();
   assert.equal(shown[0], 'Stone Hall', JSON.stringify(shown));
@@ -289,14 +297,100 @@ test('a poison death in the recovery room logs its lines, never a recap', () => 
   const b = book(deadly() as never, undefined, ids());
   for (const d of ['east', 'west']) b.go(d);
   const shown = wait(b, HOURS3).text();
-  assert.equal(count(shown, LABEL.awayRecap), 0, JSON.stringify(shown));
+  assert.equal(count(shown, TICK), 3, JSON.stringify(shown)); // the dead page: all it held till then
   const at = shown.indexOf('You fall.');
   assert.deepEqual(
     shown.slice(at - 1, at + 2),
     [TICK, 'You fall.', 'You wake.'],
     JSON.stringify(shown),
   );
+  b.tap('Let go');
+  assert.equal(count(b.text(), LABEL.awayRecap), 0, JSON.stringify(b.text()));
 });
+
+// Breaks (book-ui.md, Away recap; loka-czoln): the hours a dead player lies are recapped as an
+// absence, or their lines are read on the dead page, before the rise, twice, out of order or never;
+// for a death in an absence and in a press, Let go pressed after the waking and before it, and a
+// save closed during the wait. Or what happens in the room meanwhile is told: who comes and goes, a
+// smell.
+const GREETING = 'Maud keeps the hall by day and her garden by evening.';
+for (const revival of [undefined, { lines: ['death.dark'], seconds: 10 }])
+  test(`the waking lines log plainly, on the waking hour's page, ${revival ? 'with' : 'without'} revival`, () => {
+    const world = deadly((edit) => {
+      edit('cartridge.json', (j) => {
+        j.time_policy.recap_after_minutes = 1; // 50 game minutes, less than she lies
+        Object.assign(j.world.death, { wake_after: 10800 }, revival && { revival });
+      });
+      edit('text.json', (j) => Object.assign(j, { 'death.dark': 'Dark.', 'hall.damp': 'Damp.' }));
+      // What is not told while she lies there: Maud's going and coming, and the hall's smell.
+      edit('npcs/maud.json', (j) => (j.daily_schedule = { 6: 'hall', 8: 'garden', 9: 'hall' }));
+      edit('rooms/hall.json', (j) => (j.cues = [{ sense: 'smell', text: 'hall.damp', range: 0 }]));
+      edit('cartridge.json', (j) => (j.requires.capabilities.sense_cue = 1));
+      // A drain the death does not end: a step a minute, so the wait takes many turns.
+      edit('statuses/chill.json', (j) => (j.duration = 'permanent'));
+      edit('resources.json', (j) => Object.assign(j.resources.mv, { maximum: 1000, start: 1000 }));
+    }) as never;
+    const death = (press: boolean, path = ['east']) => {
+      const b = book(world, undefined, ids());
+      for (const d of path) b.go(d);
+      b.clock.wall += 3600; // three game minutes: the third tick kills
+      b.clock.mono += 3600;
+      if (press) b.go('west');
+      assert.equal(pulse(b).kind, 'catching_up');
+      return b;
+    };
+    const said = (shown: string[]) =>
+      shown.filter((l) =>
+        /^(You wake|Maud (keeps|leaves|arrives)|Dark|.*Damp|While you were away)/.test(l),
+      );
+    const letGo = (b: Book, was: string[] = []) => {
+      assert.deepEqual(said(b.text()), was);
+      b.tap('Let go');
+    };
+    const rise = (b: Book, was: string[] = []) => {
+      if (!revival) return;
+      assert.deepEqual(said(b.text()), [...was, 'Dark.']);
+      const real = Date.now;
+      Date.now = () => real() + 10_000;
+      try {
+        b.tap('Rise');
+      } finally {
+        Date.now = real;
+      }
+    };
+    const woken = (b: Book, was = revival ? ['Dark.'] : [], then = ['Damp.']) => {
+      const shown = b.text();
+      assert.equal(shown[0], 'Stone Hall');
+      assert.equal(b.game.view().view.time, 7 * 3600 + 180 + 10800);
+      assert.deepEqual(
+        said(shown),
+        [...was, 'You wake.', GREETING, ...then],
+        JSON.stringify(shown),
+      );
+    };
+    for (const press of [false, true]) {
+      const late = wait(death(press), 0);
+      letGo(late);
+      rise(late);
+      woken(late);
+      const early = death(press);
+      letGo(early);
+      assert.equal(count(early.text(), 'You wake.'), 0);
+      wait(early, 0);
+      rise(early);
+      woken(early);
+      const closed = death(press);
+      closed.unmount();
+      const again = book(world, closed as never);
+      woken(wait(again, 0), []); // nothing is stored: solid, no dead page or spirit state
+    }
+    // Dead in the recovery room itself: the two ticks before the fatal one are its log, never held.
+    const home = wait(death(false, ['east', 'west']), 0);
+    letGo(home, ['Damp.']);
+    assert.equal(count(home.text(), TICK), revival ? 2 : 3);
+    rise(home, ['Damp.']);
+    woken(home, ['Damp.', ...(revival ? ['Dark.'] : [])], []);
+  });
 
 // Breaks: a recap save defers its catch-up past open, so a refused delivery arrives on a pulse as a
 // plain error with no Start over, where opening would have said save_corrupt.

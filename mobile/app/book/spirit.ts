@@ -57,7 +57,7 @@ export function fallen(s: Logs, text: (key: string) => string) {
   };
   return { fell: fellIn(s), dead };
 }
-/** The dead page's end in the log once the next receipt came: later lines wait for Let go, unread. */
+/** The dead page's end in the log once the next update came: later lines wait for Let go, unread. */
 export const drawn = (s: Logs) =>
   s.down?.to === undefined ? undefined : Math.max(0, s.down.to - logMark(s.log).gone);
 const dead = (s: Logs) => (fellIn(s) || s.down ? s.projection.view.revival : undefined);
