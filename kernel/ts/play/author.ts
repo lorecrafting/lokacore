@@ -70,8 +70,8 @@ async function leave(world: string) {
   writeFileSync(remembered, world);
   process.exit(75);
 }
-let saves = 0;
-let built = 0; // the last of `saves` a finished compile read
+let saves = 0; // mutate-skip: nothing waits before the first compile sets both
+let built = 0; // the last of `saves` a finished compile read; mutate-skip: as `saves`
 // While the editor holds (POST /hold), a structural compile waits here, and every compile after
 // it (the newest replaces it), so Metro does not reload the frame mid-edit.
 let parked: [canonicalText: string, sha256: string, said: string[]] | undefined;

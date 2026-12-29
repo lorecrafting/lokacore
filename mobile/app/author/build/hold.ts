@@ -21,9 +21,9 @@ export const hold = autoHold(
 );
 /** Runs `reload` once the author pauses: one that came between two presses would lose the second. Five seconds at most, a menu
  * or two worked through at once: someone who never pauses still gets the compile. A box typed in since keeps it out as it
- * does any compile, and the five seconds start once it is left. A page `busy` for half
- * that second, as with the compile itself, may have a press it has not heard yet: it looks once more. The game's own
- * clock, a few times a second, is shorter even on a slow computer. */
+ * does any compile, and the five seconds start once it is left. A page `busy` for half that second, as with the compile
+ * itself, may have a press it has not heard yet: it looks once more. The game's own clock, a few times a second, is
+ * shorter even on a slow computer. */
 export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = true): void => {
   const at = Date.now();
   const again = (by?: number) =>

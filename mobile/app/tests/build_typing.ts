@@ -1,4 +1,4 @@
-// size: allow 448, one table of new pages, and one world booted for all that is typed into it
+// size: allow 450, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -15,7 +15,6 @@ const read = (f: string) => {
     return undefined; // an Undo took it since it was listed
   }
 };
-/** Every source file of the world, with its words. */
 const world = () =>
   JSON.stringify(
     readdirSync(cart, { recursive: true, encoding: 'utf8' })
@@ -272,6 +271,8 @@ const enterItem = async (p: Page) => {
   while (!(await row.evaluate((e) => e === document.activeElement)));
   await p.keyboard.press('Enter');
 };
+const anew = (p: Page) => p.waitForSelector('.before', { state: 'detached' });
+const saved = (words: string) => until(() => world().includes(words), 'its save');
 // Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the first name
 // to the description, or going there from one only changed; a pasted or a composed letter lost; or a box come back to with its
 // cursor moved to the end, a reload since or not.
@@ -297,15 +298,16 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
   await p.keyboard.press('Enter');
   await until(() => world().includes('old cafés'), 'the changed name');
   assert.equal(await p.evaluate(() => !document.activeElement?.matches('input, textarea')), true, 'left'); // prettier-ignore
-  await p.waitForSelector('body:not(.before)'); // its update takes the box, and a key pressed then
-  const saved = (words: string) => until(() => world().includes(words), 'its save');
+  await anew(p); // its update takes the box, and a key pressed then
+  await p.getByRole('textbox', { name: 'Description', exact: true }).last().focus(); // not come back to since
   for (const [words, said, between] of [
     ['my ', 'my old cafés'],
-    ['dear ', 'my dear old cafés', () => saved('my old cafés')], // drawn anew by its save
+    ['dear ', 'my dear old cafés', () => saved('my old cafés').then(() => anew(p))], // drawn anew by its save
     ['fine ', 'my dear fine old cafés', () => saved('my dear old cafés').then(() => p.reload())], // as a compile's
   ] as const) {
     await name.focus();
     if (!between) await p.keyboard.press('Home');
+    await name.evaluate((box) => box.classList.add('before'));
     await name.blur();
     await between?.();
     await name.focus();
