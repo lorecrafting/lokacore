@@ -21,11 +21,11 @@ export const turn = (box: string) => taken.get(box) ?? 0;
 export const conflicts = (box: string, key: string, shown: string) =>
   drafts.has(key) && elsewhere(box, shown) && drafts.get(key)!.trim() !== shown;
 /** The question under the box: `write` writes what is typed all the same. Words that could not be saved, their box left, are
- * said there too (loka-mgcff.32). */
+ * said there too (loka-mgcff.32); not while either copy of the box, on the page or its sheet, is typed in. */
 export function asks(box: string, key: string, shown: string, write: () => unknown) {
   const t = drafts.get(key)?.trim();
   const theirs = conflicts(box, key, shown);
-  if (!theirs && (!t || t === shown || cursor() === box)) return null;
+  if (!theirs && (t === undefined || t === shown || cursor()?.startsWith(key))) return null;
   const mine = () => (over.set(box, shown), write());
   const take = () => (
     drafts.delete(key),
