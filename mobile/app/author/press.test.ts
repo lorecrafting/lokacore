@@ -97,16 +97,27 @@ test('a press that opens a menu holds no box', async () => {
 
 // Breaks: a reload between two presses made close together, or under one still down, which loses the press; one that never
 // comes while the author works on, or that scrolling puts off;
-// one that waited already going under a box typed in since.
+// one that waited already going under a box typed in since; or a page kept busy, by the compile itself say, taking the time
+// for a pause, though a press waits to be heard.
 test('a reload waits for a pause, five seconds at most', () => {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() + 60_000 });
   let loads = 0;
   const reload = () => oncePaused(() => loads++);
   const press = () => (heard.mousedown!({ button: 0 }), heard.mouseup!({}));
-  const after = (ms: number) => (mock.timers.tick(ms), loads);
+  // in steps, as a tick is one jump of the clock: a page too busy to run a timer
+  const after = (ms: number) => {
+    for (; ms > 0; ms -= 50) mock.timers.tick(50);
+    return loads;
+  };
   try {
     reload();
-    assert.equal(loads, 1, 'nothing done lately: at once');
+    assert.equal(after(50), 1, 'nothing done lately: at once');
+    reload();
+    mock.timers.tick(2000);
+    press();
+    assert.equal(after(900), 1, 'a press the page was too busy to hear');
+    assert.equal(after(200), 2);
+    loads = 1;
     press();
     reload();
     assert.equal(after(900), 1);

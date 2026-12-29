@@ -21,13 +21,16 @@ export const hold = autoHold(
 );
 /** Runs `reload` once the author pauses: one that came between two presses would lose the second. Five seconds at most, a menu
  * or two worked through at once: someone who never pauses still gets the compile. A box typed in since keeps it out as it
- * does any compile, and the five seconds start once it is left. */
-export const oncePaused = (reload: () => void, by = Date.now() + 5000): void =>
-  hold.on()
-    ? void setTimeout(() => oncePaused(reload), 50)
-    : pressing() || (!paused() && Date.now() < by)
-      ? void setTimeout(() => oncePaused(reload, by), 50)
-      : reload();
+ * does any compile, and the five seconds start once it is left. A page that was `busy`, as with the compile itself, may
+ * have a press it has not heard yet: it looks once more. */
+export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = true): void => {
+  const at = Date.now();
+  const again = (by?: number) =>
+    void setTimeout(() => oncePaused(reload, by, Date.now() - at > 150), 50); // late: it was busy
+  if (hold.on()) again();
+  else if (pressing() || ((busy || !paused()) && at < by)) again(by);
+  else reload();
+};
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
 let watch: ReturnType<typeof setInterval> | undefined;
 const letGo = () => (clearInterval(watch), (watch = undefined), hold.commit());

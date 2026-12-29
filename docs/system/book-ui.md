@@ -943,7 +943,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow, always in this order: `Add`, `Project`, `Map` and `Checks N`, then Undo at its right end, its name cut short where the phone
   has no room. In the strip over the page, or on a phone under it, stands the news line, always there while Build is on: a status, a
   replay note, `Previewing: …`, `Playing the last good build` or a refusal that cannot be seen beside its press comes and goes in it, so it moves nothing (loka-4ndk5) and covers
-  nothing; only a long refusal takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
+  nothing: the play line at its left end is cut short where a phone has no room for both, and only a long refusal, or on a phone a status beside a fight's `Next round`, takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
   typed in it until it is left or gone: saved, Esc, its sheet closed, the page left. The cursor alone holds nothing, but a press that
@@ -953,8 +953,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   With nothing held, a compile reloads the Book, but **never between two presses made close together** (`build/hold.ts`
   `oncePaused`; loka-mgcff.29): the reload waits until the author has pressed and typed nothing for a second, letters in a search
   box included, though not arrows, scrolling or the mouse moving. It waits five seconds at most, so someone who never pauses gets the
-  compile too; a box typed in meanwhile keeps it out until that is left, and the five seconds then start again. While it
-  waits the strip says `Building…` still. Only the author preview waits: the plain dev preview reloads at once, and a release never does.
+  compile too; a box typed in meanwhile keeps it out until that is left, and the five seconds then start again. A page
+  that was too busy to hear a press, as while it takes the compile in, looks once more before it reloads. While it waits the strip says `Building…` still. Only the author preview waits: the plain dev preview reloads at once, and a release never does.
   Over the reload Build, the open sheet and its scroll are kept beside the place
   and come back. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
   unsaved words and the caret where it was (`build/back.ts`), and what is being searched for in Project, the cursor in its field; and a box only
