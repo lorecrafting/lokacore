@@ -69,7 +69,7 @@ let browser: Browser;
 // when (Date.now(), a file time's clock) the watcher last printed: a compile, its failure on
 // stderr, or a Hold's release publishing one
 let said = 0;
-let held = 0; // when it last said a compile waits for the page that has the Hold
+let held = false; // a compile waits for the page that has the Hold
 
 before(async () => {
   cpSync(join(repo, 'cartridges/toolbox_showcase'), cart, { recursive: true });
@@ -78,7 +78,8 @@ before(async () => {
   watcher.stderr!.on('data', () => (said = Date.now()));
   watcher.stdout!.on('data', (b) => {
     said = Date.now();
-    if (`${b}`.includes('Held: ')) held = said;
+    const news = `${b}`.match(/^(Held|Preview|Text)/gm)?.at(-1);
+    if (news) held = /^Held/.test(news);
     watching ||= `${b}`.includes('Watching ');
   });
   await wait(() => watching, 'the watcher');
@@ -123,8 +124,9 @@ export const file = (rel: string) => JSON.parse(readFileSync(join(cart, rel), 'u
 /** The Book at `width` with Build on, its first room drawn. */
 export async function book(width: number) {
   // A case's last write compiles (or its Hold releases on close) after the case: let that reload
-  // land on no page, not on this one mid-case.
-  await wait(() => statSync(join(app, artifact)).mtimeMs >= held, "the last case's Hold gone"); // its release says nothing
+  // land on no page, not on this one mid-case. A case that failed left its page open, and its Hold with it.
+  for (const c of browser.contexts()) await c.close();
+  await wait(() => !held, "the last case's Hold gone");
   await quiet();
   const p = await browser.newPage({ viewport: { width, height: 800 } });
   await p.goto(`${url}?dev=1`, LONG);
@@ -146,6 +148,46 @@ export async function chipped(p: Page, write: () => Promise<unknown>) {
   await write();
   await p.waitForFunction((w) => localStorage.getItem('loka-build-undo') !== w, was);
 }
+export const slowed = (p: Page, url: string | RegExp, ms: number) =>
+  p.route(url, async (r) => {
+    await new Promise((d) => setTimeout(d, ms));
+    await r.continue();
+  });
+/** Where the button `name` stands once the compile's news is on the page (a line above it, which moves it) and it has stood still,
+ * with a hand at work in the page until the press: driven from here, a busy computer's hand would rest too long. */
+export const working = async (p: Page, name: string, compiled: () => boolean) => {
+  await p.evaluate(() => {
+    const hand = setInterval(
+      () => dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' })),
+      200,
+    );
+    addEventListener('mousedown', () => clearInterval(hand), { capture: true, once: true });
+  });
+  await until(compiled, 'the compile');
+  return p.evaluate(async (name) => {
+    const all = [...document.querySelectorAll<HTMLElement>('[role=button]')];
+    const button = all.findLast((e) => e.innerText === name)!;
+    const at = () => button.getBoundingClientRect().toJSON() as DOMRect;
+    for (let was = at(), still = 0; still < 3; was = at()) {
+      await new Promise((r) => setTimeout(r, 100));
+      const told = document.body.textContent!.includes('unreachable from the start');
+      still = told && at().y === was.y ? still + 1 : 0;
+    }
+    return at();
+  }, name);
+};
+/** The next reload is followed by another, as two compiles close together bring them on a busy computer: as soon as the page has
+ * read back `key`, what the first left for it, long before it draws a box. */
+export const twice = (p: Page, key: string) =>
+  p.addInitScript((key) => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+      const found = read.call(this, k);
+      if (k === key && found && !read.call(this, 'again'))
+        (this.setItem('again', '1'), setTimeout(() => location.reload()));
+      return found;
+    };
+  }, key);
 /** Searches the Project panel for `words`, then opens the row named `row` (the top row when none). */
 export async function search(p: Page, words: string, row?: RegExp) {
   await p.keyboard.press('Meta+k');

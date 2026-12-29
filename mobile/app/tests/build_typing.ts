@@ -1,4 +1,4 @@
-// size: allow 450, one table of new pages, and one world booted for all that is typed into it
+// size: allow 446, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing: what is typed straight after a press that opens a page with a box to write in
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, quiet, search, sheet, undo, until, unwrite } from './builder.ts'; // prettier-ignore
+import { book, cart, file, LONG, quiet, search, sheet, slowed, twice, undo, until, unwrite, working } from './builder.ts'; // prettier-ignore
 
 const read = (f: string) => {
   try {
@@ -189,59 +189,43 @@ const wrote = (said: string) =>
 // Breaks (loka-mgcff.29): what is typed after Enter or Tab put into the box just left, its name then two phrases in one; not in
 // the page's next line; or, where the page has none, written somewhere else. Straight on, and with the page open a while.
 for (const [w, width] of [1280, 390].entries())
-  test(`a second phrase goes to the next line, never the name, at ${width}`, LONG, async () => {
-    const p = await book(width);
-    const nowhere: string[] = [];
-    for (const [i, [thing, press, box]] of NEW.slice(0, -1).entries())
-      for (const [k, key] of ['Enter', 'Tab'].entries()) {
+  for (const [k, key] of ['Enter', 'Tab'].entries())
+    test(`a second phrase goes to the next line by ${key}, at ${width}`, LONG, async () => {
+      const nowhere: string[] = [];
+      for (const [i, [thing, press, box]] of NEW.slice(0, -1).entries()) {
         const wait = [0, 1500, 6000][(i + k + 2 * w) % 3]!; // each thing with each of them, over the two widths
         const [n, why] = [`${w}${i}${k}`, `${thing}, ${key} after ${wait} ms`];
-        await search(p, 'crossroads inn', /room/i);
+        const p = await book(width);
         await press(p);
         await p.waitForTimeout(wait);
         await p.keyboard.type(`alpha ${n}`);
         await p.keyboard.press(key);
         await p.keyboard.type(`beta ${n}`);
         const next = key === 'Tab' && box === 'They say' ? 'Words' : NEXT[thing.split(',')[0]!];
+        const both = key === 'Enter' && box !== 'Name';
         if (next) await holds(p, next, `beta ${n}`, why);
-        else if (key === 'Enter' && box !== 'Name')
-          await holds(p, box, `alpha ${n}\nbeta ${n}`, why);
+        else if (both) await holds(p, box, `alpha ${n}\nbeta ${n}`, why);
         else nowhere.push(`beta ${n}`);
         await p.waitForFunction(() => document.activeElement!.id !== 'loka-ahead');
         await p.evaluate(() => (document.activeElement as HTMLElement).blur());
-        const both = key === 'Enter' && box !== 'Name' ? `(\\\\n|\\n)beta ${n}` : '';
-        await until(() => wrote(`alpha ${n}${both}`), why);
+        await until(() => wrote(`alpha ${n}${both ? `(\\\\n|\\n)beta ${n}` : ''}`), why);
         if (next) await until(() => wrote(`beta ${n}`), why);
+        await p.close();
       }
-    assert.deepEqual(
-      nowhere.filter((said) => world().includes(said)),
-      [],
-    );
-    await p.close();
-  });
+      assert.deepEqual(
+        nowhere.filter((said) => world().includes(said)),
+        [],
+      );
+    });
 
 /** The quest on the page has a time limit. */
 const limited = (was: string) =>
   readdirSync(join(cart, 'quests')).some(
     (f) => !was.includes(f) && JSON.parse(read(`quests/${f}`) ?? '{}').deadline,
   );
-const slowed = (p: Page, url: string | RegExp, ms: number) =>
-  p.route(url, async (r) => {
-    await new Promise((d) => setTimeout(d, ms));
-    await r.continue();
-  });
-/** A hand still at work until the compile comes and its news is on the page. */
-const working = async (p: Page, compiled: () => boolean) => {
-  for (let i = 0; i < 300 && !compiled(); i++)
-    (await p.keyboard.press('Shift'), await p.waitForTimeout(200));
-  assert.ok(compiled(), 'the compile came');
-  // the compile's news puts this line in above the button
-  const news = sheet(p).getByText('unreachable from the start').first();
-  for (let i = 0; i < 10 && (i < 3 || !(await news.isVisible())); i++)
-    (await p.keyboard.press('Shift'), await p.waitForTimeout(200));
-};
 // Breaks (loka-mgcff.29; review of #991, B2): the second of two presses made close together lost: the compile's reload
-// comes between them, or the page still writes over the file as it was before the name, or the name is still being saved.
+// comes between them, or the page still writes over the file as it was before the name, or the name is still being saved;
+// or, on a phone, what the strip says coming and going under the press, and the page moving with it.
 for (const width of [1280, 390])
   test(`the second of two presses is not lost, at ${width}`, LONG, async () => {
     const p = await book(width);
@@ -254,19 +238,22 @@ for (const width of [1280, 390])
     for (const slow of [true, false]) {
       await p.getByRole('button', { name: 'Add', exact: true }).first().waitFor();
       const was = readdirSync(join(cart, 'quests')).join();
+      const tall = () => p.getByTestId('loka-news').evaluate((e) => e.offsetHeight);
+      const before = await tall();
       await make(p, 'New quest');
       await p.keyboard.type('An old debt');
       await holds(p, 'Name', 'An old debt', 'the new quest');
+      await p.getByText('The page updates when you leave this box').waitFor();
+      assert.equal(await tall(), before, 'what the strip says as a box is typed in moves the page');
       // the page the reload brings is a while in coming, and takes no press till then
       await (slow ? slowed(p, '**/__author/change', 1500) : slowed(p, /\.bundle/, 6000));
       compiled = false;
       const press = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
       await press('＋ Add to it').click(); // leaves the name, which is saved, and so compiled
-      let at = await press('Time limit').boundingBox();
-      if (!slow) await working(p, () => compiled);
-      at = await press('Time limit').boundingBox({ timeout: 1000 }).catch(() => at); // prettier-ignore
+      let at = (await press('Time limit').boundingBox())!;
+      if (!slow) at = await working(p, 'Time limit', () => compiled).catch(() => at); // the page may go
       const loaded = p.waitForEvent('load');
-      await p.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2); // a hand waits for no page
+      await p.mouse.click(at.x + at.width / 2, at.y + at.height / 2); // a hand waits for no page
       const when = slow ? 'as the name saves' : 'as the compile comes';
       await until(() => limited(was), `the time limit, ${when}`);
       await loaded; // and the page plays it, once the hand rests
@@ -287,7 +274,7 @@ const enterItem = async (p: Page) => {
 };
 // Breaks (loka-mgcff.29): the press's own second Enter or Space written, or pressing again; Enter not going from the first name
 // to the description, or going there from one only changed; a pasted or a composed letter lost; or a box come back to with its
-// cursor moved to the end.
+// cursor moved to the end, a reload since or not.
 test('a second Enter, a paste, é and Enter from the name, as a page opens', LONG, async () => {
   const p = await book(1280);
   await enterItem(p);
@@ -309,12 +296,20 @@ test('a second Enter, a paste, é and Enter from the name, as a page opens', LON
   await p.keyboard.press('Enter');
   await until(() => world().includes('old cafés'), 'the changed name');
   assert.equal(await p.evaluate(() => !document.activeElement?.matches('input, textarea')), true, 'left'); // prettier-ignore
-  await name.focus();
-  await p.keyboard.press('Home');
-  await name.blur();
-  await name.focus();
-  await p.keyboard.type('my ');
-  assert.equal(await name.inputValue(), 'my old cafés', 'the cursor where it was');
+  const saved = (words: string) => until(() => world().includes(words), 'its save');
+  for (const [words, said, between] of [
+    ['my ', 'my old cafés'],
+    ['dear ', 'my dear old cafés', () => saved('my old cafés')], // drawn anew by its save
+    ['fine ', 'my dear fine old cafés', () => saved('my dear old cafés').then(() => p.reload())], // as a compile's
+  ] as const) {
+    await name.focus();
+    if (!between) await p.keyboard.press('Home');
+    await name.blur();
+    await between?.();
+    await name.focus();
+    await p.keyboard.type(words);
+    assert.equal(await name.inputValue(), said, 'the cursor where it was');
+  }
   await p.close();
 });
 
@@ -429,12 +424,13 @@ test('words left before their page comes are on it, and on no other', LONG, asyn
 });
 
 // Breaks (loka-mgcff.29): the compile a new page kept back coming as the author types in Search, its reload emptying that, or
-// leaving it with names alone.
+// leaving it with names alone; or a second reload, before the first has drawn the field, emptying it.
 test('what is searched for straight from a new page is kept over its reload', LONG, async () => {
   const p = await book(1280);
   await enterItem(p);
   await holds(p, 'Name', '', 'the new page');
   const loaded = p.waitForEvent('load');
+  await twice(p, 'loka-build-sought');
   const asked: string[] = []; // since the reload
   p.on('framenavigated', () => void (asked.length = 0));
   p.on('request', (r) => void (r.url().includes('/find?q=') && asked.push(r.url())));
