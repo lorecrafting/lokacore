@@ -79,7 +79,7 @@ These are live constraints, not a changelog.
 - **Spec cites** live in a protocol definition's `$comment` (`bin/system_graph.exs` reads top-level defs only; a
   nested `$comment` stays unread by ruling). Help text carries no cite and no engine word; the guard is
   `test/loka/content_source_schema_test.exs`.
-- **Load order:** about 80 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
+- **Load order:** 82 files in `mobile/app/author/build` import each other in a cycle (`cycle.test.ts` refuses growth). A module constant that spreads an
   import at load can crash; read it at render (`load.test.ts`).
 - **The compile's reload waits while the cursor is in a box**, and for a one-second pause after a press (`hold.ts`, `back.ts`, `press.ts`, #986, #991): one
   rule for every box. Words typed after Enter or Tab go to the page's next line (`ahead.ts`, `onward.tsx`), never into the box just left. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`, `tests/build_typing.ts`).
