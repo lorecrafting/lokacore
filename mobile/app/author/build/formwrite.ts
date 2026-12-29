@@ -156,13 +156,13 @@ export const wrote = (key: string) => {
   if (!holding.some((h) => !h.lost && isIn(h))) (saved.set(key, Date.now() + 2000), fade(key));
   known.redraw();
 };
-export const placed = new WeakSet<object>(); // the boxes a reload's caret was put back in (back.ts)
-/** A box starts with its caret after its words, where a browser puts it before them: as it is drawn, since one come back to
- * keeps its own. */
-const atEnd = (n: unknown) => {
+/** Where the caret was in a box come back to, over a reload too (back.ts). */
+export const caretIn = { at: (_box?: string): readonly [number, number] | undefined => undefined };
+/** As a box is drawn: its caret where it was, or after its words, where a browser puts it before them. */
+const start = (n: unknown) => {
   const box = n as Partial<HTMLTextAreaElement> | null;
-  const end = box && !placed.has(box) && box.value?.length;
-  if (end) box.setSelectionRange?.(end, end);
+  const end = box?.value?.length;
+  if (end) box.setSelectionRange?.(...(caretIn.at(box.dataset?.box) ?? [end, end]));
 };
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. `marks`: `one`, its words
  * are one line; `first`, it has none yet (onward.tsx). */
@@ -174,7 +174,7 @@ export const focusing = (
   ...CARET,
   autoFocus: focused === key && !ahead(), // that one goes over once nothing is written (ahead.ts)
   dataSet: { box: key, ...marks }, // onward.tsx finds it by it
-  ref: atEnd,
+  ref: start,
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });

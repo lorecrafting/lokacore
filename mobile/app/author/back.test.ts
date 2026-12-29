@@ -1,4 +1,4 @@
-// The caret of a box left and drawn anew (build/back.ts), with the selection the browser has made as the page hears the focus.
+// The caret of a box left and drawn anew (build/back.ts), which a browser may be about to select all of.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
@@ -9,41 +9,49 @@ Object.assign(globalThis, {
   document: { activeElement: null, addEventListener: listen },
   addEventListener: listen,
 });
-await import('./build/back.ts');
+const { back } = await import('./build/back.ts');
+const { focusing } = await import('./build/formwrite.ts');
 const say = (type: string, target: object) => heard[type].forEach((run) => run({ target }));
-/** A box as it is drawn, with `at` its selection. */
-const drawn = (box: string, ...at: [number, number]) => ({
-  ...{
-    tagName: 'INPUT',
-    type: 'text',
-    dataset: { box },
-    selectionStart: at[0],
-    selectionEnd: at[1],
-  },
-  setSelectionRange(start: number, end: number) {
-    [this.selectionStart, this.selectionEnd] = [start, end];
-  },
-});
+/** A box of `value` as it is drawn. */
+const drawn = (value: string) => {
+  const box = {
+    ...{ tagName: 'INPUT', type: 'text', dataset: { box: 'hall health' }, value },
+    ...{ selectionStart: 0, selectionEnd: 0 },
+    setSelectionRange(start: number, end: number) {
+      [this.selectionStart, this.selectionEnd] = [start, end];
+    },
+  };
+  focusing('hall health', () => {}).ref(box);
+  return box;
+};
 const at = (t: ReturnType<typeof drawn>) => [t.selectionStart, t.selectionEnd];
 
-// Breaks: a number typed over the one Tab selected joined to it, 700 then 800 saved as 700800, as the caret the box had when
-// left is put back in place of the selection, or later amid the 800; or that caret not put back in a box drawn anew with none.
-test('a box come back to has its caret where it was, unless its words come selected', () => {
-  const old = drawn('hall health', 3, 3);
-  say('focusin', old);
-  Object.assign(old, { selectionStart: 1, selectionEnd: 1 });
+// Breaks: a caret put back as the box takes the focus, over the selection the browser is making just then and cannot be asked
+// about: 700 typed over a selected 600 saved as 600700. Or the caret not put back in a box drawn anew; or an older one than
+// that of the last letter, amid what is typed.
+test('a box drawn anew has its caret where it was, and one that takes the focus is left alone', () => {
+  const comes = (why: string) => {
+    const anew = drawn('600');
+    const placed = at(anew);
+    let moved = false;
+    const as = { ...anew, setSelectionRange: () => void (moved = true) };
+    say('focusin', as);
+    assert.equal(moved, false, `the browser no longer has what it was selecting, ${why}`);
+    assert.deepEqual(placed, [1, 1], `the caret is lost, ${why}`);
+  };
+  const old = drawn('600');
+  assert.deepEqual(at(old), [3, 3], 'after its words');
+  old.setSelectionRange(1, 1);
   say('focusout', old);
+  comes('in a box left');
 
-  const tabbed = drawn('hall health', 0, 3);
-  say('focusin', tabbed);
-  assert.deepEqual(at(tabbed), [0, 3], 'the selected number is no longer selected');
-  const typed = drawn('hall health', 3, 3); // drawn anew under the typing: Safari sends no focusout for the one gone
-  say('focusin', typed);
-  assert.deepEqual(at(typed), [3, 3], 'the older caret is back amid what is typed');
+  const long = { ...drawn('7000'), selectionStart: 4, selectionEnd: 4 };
+  say('input', long); // drawn anew under the typing: Safari sends no focusout for the one gone
+  assert.deepEqual(at(drawn('7000')), [4, 4], 'the older caret is back amid what is typed');
 
-  say('focusin', old);
-  say('focusout', old);
-  const plain = drawn('hall health', 3, 3);
-  say('focusin', plain);
-  assert.deepEqual(at(plain), [1, 1], 'the caret is lost');
+  const kept = JSON.stringify({ box: 'hall health', at: [1, 1] });
+  const getItem = (key: string) => (key === 'loka-build-caret' ? kept : null);
+  Object.assign(globalThis, { sessionStorage: { getItem, removeItem() {} } });
+  back();
+  comes('over a reload');
 });
