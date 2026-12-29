@@ -98,14 +98,22 @@ const reopened = (path: string, bundle: ReturnType<typeof bundled>, clock: Host[
 
 // Breaks: the wait takes real time, runs past its hour, or leaps over what falls due in between (Maud
 // comes at six and goes at eighteen); the hours lived are then owed again, or never credited after.
+// Or the Book is told the game is ready while they lie dead.
 test('a dead player wakes wake_after later at once, and what was due between has happened', () => {
   for (const [start, change, maud] of [
     [4 * HOUR, early, true],
     [16 * HOUR, (c: any) => (c.calendar.start = 16 * HOUR), false],
   ] as const) {
     const a = poisoned(world(change));
-    settle(a);
     const woke = start + 60 + LAIN;
+    const open: number[] = [];
+    a.game.subscribe((u) => {
+      const { time } = a.game.view().view;
+      const dead = time > start && time < woke;
+      if (dead && u.kind === 'state' && u.status.kind === 'ready') open.push(time);
+    });
+    settle(a);
+    assert.deepEqual(open, []);
     assert.deepEqual(at(a), [woke, HALL]);
     assert.equal(maudHere(a), maud);
     assert.deepEqual(checkpoint(a.sql), { wall_ms: a.clock.wall, remainder: 0, target: woke });
