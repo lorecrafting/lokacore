@@ -6,10 +6,13 @@ type Op = { path: Step[]; value?: unknown; delete?: true };
 type Sent = { file?: string; was?: string; ops?: Op[] };
 const newer = new Map<string, { since: string; ops: Op[] }>(); // a file at a hash, and what was then written over that
 /** `file` is being read again, or an undo puts bytes back: once that is drawn (the answer, called), it is what a page writes
- * over. Till then the page still draws the old, and what is written meanwhile may be newer than the bytes read. */
+ * over. Till then the page still draws the old, and what is written meanwhile may be newer than the bytes read. `read`: their
+ * hash. The page's own last write stands then, for a box left before those bytes are on the page. */
 export const anew = (file = '') => {
   const had = [...newer].filter(([at]) => at.startsWith(file && `${file} `));
-  return () => had.forEach(([at, next]) => newer.get(at) === next && newer.delete(at));
+  const goes = ([at, next]: (typeof had)[number], read?: string) =>
+    newer.get(at) === next && (!read || latest(file, next.since) !== read);
+  return (read?: string) => had.filter((h) => goes(h, read)).forEach(([at]) => newer.delete(at));
 };
 /** A typed field's `/change` was written: `told` has the file's new hash. One that takes a thing out may move what the next is in. */
 export function moved(sent: object, told: unknown) {
@@ -31,4 +34,11 @@ export function latest(file: string, was: string, ops: Op[] = [], typed = false)
   const next = newer.get(`${file} ${was}`);
   const undoes = (a: Op) => next!.ops.some((b) => over(a, b) && !(typed && again(a, b)));
   return !next || ops.some(undoes) ? was : latest(file, next.since, ops, typed);
+}
+/** What this page wrote last at `path` in `file`, read at `was`: the box drawn anew before the file is read again (a compile's
+ * hot update) shows it, not the words it was over. Nothing once that is read, or undone. */
+export function newest(file: string, was: string, path: Step[]): unknown {
+  const next = newer.get(`${file} ${was}`);
+  const at = (op: Op) => op.path.length === path.length && op.path.every((s, i) => s === path[i]);
+  return next && (newest(file, next.since, path) ?? next.ops.findLast(at)?.value);
 }

@@ -14,6 +14,7 @@ const caret = (t: Box) => ({ box: boxOf(t), at: [t.selectionStart, t.selectionEn
 type At = ReturnType<typeof caret> & { on?: boolean }; // `on`: the author is still to be put back in it
 let was: At | null = null; // the box a reload took the author from, until they go to another
 let left: At | null = null; // the box last left on this page
+let from: Box | undefined; // as it was drawn then: one drawn anew since has lost its caret
 
 hiding.add(keepRefusal);
 hiding.add(() => {
@@ -35,7 +36,9 @@ export function back() {
 // anew. A form's is named by its draft's key and the page it is on.
 const taken = (t: Box) => {
   const box = boxOf(t);
-  was = was?.box === box ? { ...was, on: false } : null;
+  const again = from !== t && left?.box === t.dataset.box; // a form's: the Book's line opens where it is pressed
+  const at = was?.box === box ? was : again ? left : null;
+  was = at && { ...at, on: false };
   if (was && was.at[0] !== null) (placed.add(t), t.setSelectionRange(...was.at));
   if (lines.has(box) || [...drafts.keys()].some((k) => box.startsWith(k))) typing();
 };
@@ -47,7 +50,7 @@ const listen = (type: string, run: (t: Box) => void) =>
   );
 listen('focusin', taken);
 listen('input', (t) => void (was &&= caret(t)));
-listen('focusout', (t) => void (boxOf(t) && ((left = caret(t)), (was &&= left))));
+listen('focusout', (t) => void (boxOf(t) && ((left = caret(t)), (from = t), (was &&= left))));
 /** A form draws its own box again; the Book's line is opened as soon as the page has it. */
 function reopen(id: string, tries = 80) {
   const [key, i = 0] = id.split('\n'); // a page's line (field.tsx `walk`)

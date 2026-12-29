@@ -85,7 +85,7 @@ export function load(file: string) {
         defs: schema.$defs,
         root: { $ref: schema.$ref },
       });
-      drawn();
+      drawn(s.sha256);
       settle(file, got.get(file)!.doc);
       known.redraw();
     })().catch(

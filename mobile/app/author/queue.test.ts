@@ -9,6 +9,7 @@ await import('./build/things.ts');
 const { BUSY, drafts, id, keep, set } = await import('./build/formwrite.ts');
 const { anew, latest, moved } = await import('./build/latest.ts');
 const { load } = await import('./build/generic.tsx');
+const { field } = await import('./build/form.tsx');
 const { dropIn, ed, io, refused, run, runNew } = await import('./build/roomedit.tsx');
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -37,8 +38,9 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
 const no = () => {};
 story(api, no, no, no);
 await settle();
+const FILE = 'items/lamp.json';
 /** The file as a page drew it now. */
-const at = () => ({ file: 'items/lamp.json', was: `${sha}`, defs: {}, seen: [] }) as never;
+const at = () => ({ file: FILE, was: `${sha}`, defs: {}, seen: [] }) as never;
 
 test('fields left one after another are all written, each over the last', async () => {
   let release = no;
@@ -112,6 +114,18 @@ test('a field left while the file is read again is over what the page wrote', as
   assert.equal(await set(page, ['description'], 'Of tin.', BUSY), true);
 });
 
+// Breaks (loka-mgcff.29): the bytes read, the page not drawn from them yet (a busy computer): the box left just then refused,
+// though nobody else wrote; or, the file put back outside Build, every write refused from then on.
+test('a box left before the page draws the bytes read is over what the page wrote', async () => {
+  const page = at();
+  assert.equal(await set(page, ['name'], 'Taper', BUSY), true);
+  anew(FILE)(`${sha}`);
+  assert.equal(await set(page, ['name'], 'Tapers', BUSY), true);
+  sha -= 2; // the file as the page first drew it
+  anew(FILE)(`${sha}`);
+  assert.equal(await set(page, ['name'], 'Tapir', BUSY), true);
+});
+
 // Breaks: the page back at what an Undo left, its next write sent over the write taken back, and refused for ever while the
 // world does not compile.
 test('after an Undo a page writes over what it left', async () => {
@@ -119,6 +133,21 @@ test('after an Undo a page writes over what it left', async () => {
   assert.equal(await set(page, ['name'], 'Lamp', BUSY), true);
   await io.post('undo', { id: 1 });
   assert.equal(await set(page, ['name'], 'Lantern', BUSY), true);
+});
+
+// Breaks (loka-mgcff.29): a box drawn anew after its save, the file not read again yet (a compile's hot update), made with
+// the words from before that save, which the next letter then writes back; or with words an Undo took back.
+test('a box drawn anew before the file is read again has the words just saved', async () => {
+  const page = at();
+  const box = (el: any): any => (el?.props?.onChangeText ? el : [el, el?.props?.children].flat().filter((x) => x && x !== el).map(box).find(Boolean)); // prettier-ignore
+  const shows = () => box(field(page, ['name'], { type: 'string' }, 'old café')).props.defaultValue;
+  assert.equal(shows(), 'old café');
+  assert.equal(await set(page, ['name'], 'old cafés', BUSY), true);
+  assert.equal(shows(), 'old cafés');
+  assert.equal(await set(page, ['name'], 'my old cafés', BUSY), true);
+  assert.equal(shows(), 'my old cafés', 'the last of two');
+  await io.post('undo', { id: 1 });
+  assert.equal(shows(), 'old café', 'as the file drawn has it, once undone');
 });
 
 // Breaks: a whole list drawn before one of its words was typed let past, which puts the old word back.

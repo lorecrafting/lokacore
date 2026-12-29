@@ -1,4 +1,4 @@
-// size: allow 346, one recursion over a schema: a shape, its fields and its lists
+// size: allow 348, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -45,6 +45,7 @@ import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
+import { newest } from './latest.ts';
 import { note, refusal } from './note.tsx';
 import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
@@ -309,7 +310,8 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   const key = id(own.at, own.path); // its draft's: words are never kept as the key's
   const box = `${key}${at.spot ?? ''}`; // its focus's: two copies may stand, one takes it back
   const prose = words && (value === undefined || plain(value));
-  const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
+  const now = newest(own.at.file, own.at.was, own.path) ?? text?.words ?? value;
+  const shown = String((plain(now) ? now.prose : now) ?? '');
   const one = oneLined(at.kind, String(path.at(-1)), shown);
   const said = (t = drafts.get(key)?.trim()) =>
     t && t !== shown && !words
