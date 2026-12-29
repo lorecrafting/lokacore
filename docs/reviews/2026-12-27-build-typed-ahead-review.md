@@ -56,3 +56,82 @@ The map's way to make a room; paste, é, composition and the walk at 390 by own 
 Firefox, a real phone; the owner's own world. After Escape in an empty Name no reload was seen in 10 s: not explained.
 
 Verdict: **CHANGES REQUIRED**
+
+# Second look
+
+Reviewed at `2c179992680f54eafed455aaa1995e391bffe095` (merge base `6ebcd2f24e186b03b3f53830c3b37e6193897a73`), the whole diff. CI at that
+commit: `ci`, `book-e2e` and `graph-diff` succeeded, both `builder` parts included. Tried by real key and mouse presses in Chrome, on a
+copy of the showcase world; main was run beside it where a finding turns on it.
+
+## Open items
+
+- **B1 fixed.** Room (1280, 390) and quest by Enter, a settled rule and cutscene by Tab: the name stays whole; with no next line the words go
+  nowhere, as ruled.
+- **B2 fixed.** With the processor slowed six times at 1280, all 9 presses that were tried hit their button and wrote once; 3 more
+  runs stopped in the probe before the press. At 390 by the PR's own test only.
+- **S1 fixed. S2 fixed** (`alpha zeta`, cursor at the end, both widths). **S3 fixed** (`a tin whistle dented and old`, whole).
+  **S4 fixed**: the second Add is refused aloud, both widths.
+- **N1, N2 fixed by the PR's own walk tests**, green in CI; not run again by hand.
+
+## Looked at hardest
+
+1. `latest.ts`: after an outside change each later save was refused (409) and nothing was overwritten, with and without a reload waiting.
+2. A waiting button after a refused save, after leaving, after Undo and pressed twice: never on a wrong page, never twice.
+3. An empty Name with the cursor in it holds the reload without end, by the ruling; the server compiles, Checks follow, and Playtest
+   reloads into the new build. Without a cursor in a box, presses without pause let the reload come at 6.5 s from leaving the box. A mouse
+   button held down holds it till let go.
+4. No press and no letter lost with the slowed processor; the misses seen were the probe's.
+5. The 32 px shift of the menu was not reproduced on either side, so it is not shown to be on main. Main's menu also moves after a
+   reload (6 runs each); the branch was not seen to be worse.
+6. By reading: only the dev cartridge's web branch calls the new `reload`. No release bundle was built.
+
+Faults planted: the overlap check and the chain in `latest.ts`, `go = undone`, the 5 s limit, `hold.on()`: each turned a node test red.
+`if (!busyNote) turn = press;` removed stayed green (N3).
+
+## Findings, none holding the merge
+
+- **S5 (should-fix, may follow)** `mobile/app/author/build/ahead.ts:107`: Add an item, `alpha tin`, Tab or Enter, `beta gamma delta`, then a
+  click on a blank spot before the next box opens: the description stays an unsaved draft (typed at once, name and words stay as one
+  draft). It shows in its box, Checks says `alpha tin (2 of 2): description not saved.`, and going into the box and out saves it. The PR
+  text names this only for another Add. Main loses or cuts the words in the same steps.
+- **S6 (should-fix, may follow; code not changed here)** `mobile/app/author/build/undos.ts:19`: Undo the last of two steps; when its compile reloads the
+  page before the earlier step's chip shows, that chip is gone. Seen in 2 of 3 runs of one batch at 390, in none of the runs made
+  for it. Recent can still undo the step. The cause is from reading; not run on main.
+- **S7 (should-fix, may follow; the same on main)** A line changed outside while the author types in it: the page shows the outside words and the
+  typed ones stay only in the draft, with no alert. From a second tab: refused aloud, but the second tab's words are gone.
+- **N3 (nit)** `mobile/app/author/build/roomedit.tsx:229`: no node test fails without this line; the browser tests were not tried. A double-tap
+  behind a saving field might then say `Not written` though the first press wrote. Question: `turn` is never cleared, so can a
+  later press of the same button while busy be dropped without a word?
+- **N4 (nit)** `mobile/app/author/build/Build.tsx:92`: `Saving paused while you type` also shows with the cursor in an empty box and nothing typed.
+- **N5 (nit)** `mobile/app/author/build/fieldstyle.ts:67`: a doc comment left without its code.
+
+## Not checked
+
+Safari, Firefox, a real phone; paste and composition again; the map's way to make a room; the PR's "red once" counts; a release bundle.
+
+Verdict: **APPROVE WITH NOTES**
+
+# Last re-check
+
+- Reviewed at `a5b04d6004ad4e9ddfd608abd0b82955d5bc101b`: only `2c1799926..a5b04d600`.
+- CI when this was written: `graph-diff` succeeded; `ci` and `book-e2e` still running, no job failed. Pending jobs included both `builder` parts and `world`.
+- Run here: the build, hold, queue and roomedit node tests (56 pass), the app's type check (clean), and throwaway probes, since deleted. No browser.
+
+1. **The two sentences: neither untrue once messages settle.** 20,000 random runs of two windows sharing one Hold (type, leave,
+   the command, an edit, late messages): the box sentence showed only with a box typed in, and leaving it always brought the update;
+   `Updates paused` showed only while held, and leaving the box never ended it. By reading: while our own release is on its way
+   the box sentence stays for that moment. Not simulated: a window killed without saying so; by reading, `Updates paused` then
+   stays, truly, and only closing every window ends it (not changed here).
+2. **`pinned`: nothing needs it.** `Pause or resume updates` switches both ways. It does not end another window's pause, as before.
+3. **`turn`: a later press of the same button is not dropped.** In 1,500 random runs (2,388 presses) every same-button press dropped
+   in silence came while that button was already waiting or running. Without `if (!busyNote) turn = press;` the new queue test
+   goes red, and it alone. Four faults planted in `paused` and the choice of sentence each turned a test red.
+
+N3, N4 and N5 are closed. S5, S6 and S7 stand as filed.
+
+- **N6 (nit)** `mobile/app/author/build/roomedit.tsx:219`: a second, different press can be dropped with nothing said. Sure, by node
+  probe. Two causes: behind two saving fields `next` runs twice, and the second time `pressing` is empty, so `Remove` then
+  `Move up` on one list count as one button (behind one save the author is told); and `Remove` on two rows of one list has one
+  name. The first press is done, the second is not. By reading, main says nothing in any of these cases.
+
+Verdict: **APPROVE WITH NOTES**
