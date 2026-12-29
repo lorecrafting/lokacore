@@ -183,3 +183,27 @@ test('hp does not fall while the player lies dead, whatever drains it', () => {
     assert.ok(after.hps.some((hp) => hp < 20) || corpses(after.w) === 2);
   }
 });
+
+// Breaks: a level gained on the waking's own hour keeps the place its line had among the untold ones.
+test('a level reached on the waking hour reads after the waking lines', () => {
+  // The hour's job and the waking share one step, in an order that varies with the job's id.
+  for (const start of [7, 8, 9, 10, 11, 12].map((h) => h * HOUR)) {
+    const dead = dying(start, (c) => {
+      c.world.death.wake_after = HOUR - 60;
+      c.manifest.requires.capabilities.attribute = c.lock.capabilities.attribute = 1;
+      const kills = [{ npc: ref('npc', 'maud'), experience: 1 }];
+      c.world.levelling = { thresholds: [10], points_per_level: 1, kills, level_up: 'band.dying' };
+      Object.assign(
+        c.reactions,
+        reaction('hourly', { event: 'clock_hour' }, { op: 'experience.grant', amount: 10 }),
+        reaction(
+          'risen',
+          { event: 'level_reached', level: 2 },
+          { op: 'narrate', text: 'band.hurt' },
+        ),
+      );
+    });
+    const keys = until(dead.w, start + HOUR).told.map((l) => l.key);
+    assert.deepEqual(keys.slice(0, 3), [WOKE, MAUD, 'band.dying']);
+  }
+});

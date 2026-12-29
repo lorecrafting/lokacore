@@ -56,7 +56,6 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
       lines,
       ...(died && { died: true }),
       ...(wakeDue(s.world) !== undefined && { lies: true }),
-      ...(d.events.some((e) => e.payload.type === 'player_woke') && { woke: true }),
       ...deed,
       ...(cue && { cue }),
       ...(combat_lines.length && { combat_lines, ...arrival(s, lines) }),

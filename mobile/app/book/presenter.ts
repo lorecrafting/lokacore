@@ -1,4 +1,4 @@
-// size: allow 307, a waking hours after a death is no absence (loka-czoln)
+// size: allow 308, a waking hours after a death is no absence (loka-czoln)
 // The book's words and state over a Game: the offered actions as buttons, the log of what each
 // press said, and who came or went. The engine returns structured results; every sentence here is
 // the app's own (docs/decisions/owner-decision-presenter-split-2026-10-02.md). No mechanics.
@@ -83,6 +83,8 @@ function background(
     s.fault = (e as Error).message;
     return;
   }
+  // The hours a dead player lies are no absence, however late the waking (book-ui.md, Away recap).
+  if (s.lies && !last?.lies && away) away.from = Infinity;
   s.lies = last?.lies;
   // World entries: to the log, or held by the open settlement (book-ui.md, Away recap).
   if (!s.lies) (away?.log ?? s.log).push(...comings(was, now, text));
@@ -103,9 +105,8 @@ function narrate(
   const [lines, combat] = narrationLines(last, now, text, false, was);
   s.combatLog.push(...combat);
   s.narrationId = last.command_id;
-  // A death ends the recap, as a room change does, and is read at once; so does its waking, however
-  // late it comes: the hours a dead player lies are no absence (book-ui.md, Away recap).
-  if ((last.died || last.woke) && away) away.from = Infinity;
+  // A death ends the recap, as a room change does, and is read at once (book-ui.md, Away recap).
+  if (last.died && away) away.from = Infinity;
   if (last.died) {
     s.log.push(...(away?.log.splice(0) ?? []));
     away = undefined;

@@ -392,6 +392,32 @@ for (const revival of [undefined, { lines: ['death.dark'], seconds: 10 }])
     woken(home, ['Damp.', ...(revival ? ['Dark.'] : [])], []);
   });
 
+// Breaks: a waking that tells nothing of its own leaves the hours lain through to be recapped as an
+// absence, with whoever comes in that hour in it, in a save opened during the wait.
+test('a waking with no line of its own is no absence either', () => {
+  const world = deadly((edit) => {
+    edit('cartridge.json', (j) => {
+      j.time_policy.recap_after_minutes = 1;
+      j.world.death.wake_after = 10800 - 180; // dead at three past seven, awake at ten
+      delete j.world.death.narration.woke;
+    });
+    edit('npcs/maud.json', (j) => (j.daily_schedule = { 6: 'hall', 8: 'garden', 10: 'hall' }));
+    edit('reactions/tended.json', (j) => (j.on = { event: 'item_dropped' })); // no greeting
+    edit('statuses/chill.json', (j) => (j.duration = 'permanent'));
+    edit('resources.json', (j) => Object.assign(j.resources.mv, { maximum: 1000, start: 1000 }));
+  }) as never;
+  const dying = book(world, undefined, ids());
+  dying.go('east');
+  dying.clock.wall += 3600;
+  dying.clock.mono += 3600;
+  assert.equal(pulse(dying).kind, 'catching_up');
+  dying.unmount();
+  const b = wait(book(world, dying as never), 0);
+  assert.equal(b.game.view().view.time, 10 * 3600);
+  assert.equal(count(b.text(), 'Maud arrives.'), 1, JSON.stringify(b.text()));
+  assert.equal(count(b.text(), LABEL.awayRecap), 0);
+});
+
 // Breaks: a recap save defers its catch-up past open, so a refused delivery arrives on a pulse as a
 // plain error with no Start over, where opening would have said save_corrupt.
 test('a catch-up refused on a pulse: fault beside Start over, bytes kept, Start over plays', () => {

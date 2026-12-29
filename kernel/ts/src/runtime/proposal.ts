@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 382, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 384, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply } from './apply.ts';
@@ -126,6 +126,7 @@ function met(p: P, mint: Mint): Admitted | undefined {
   if (!came.length) return; // composes nothing for a world without one
   const at = now(p);
   if (!('cartridge' in at)) return at;
+  if (wakeDue(at) !== undefined) return; // nor one who lies dead
   const { ops, narration } = metBy(at, p.command, came, p.ops, mint, p.steps, p.group + 1);
   if (ops.length) p.group++;
   p.ops.push(...ops);
@@ -299,7 +300,7 @@ function react(p: P, ran = false): Admitted | undefined {
 }
 
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 46, the waking ends the silence (loka-czoln); a drain step joins its run's writes before its reactions and its tail after
+// size: allow 47, the waking ends the silence (loka-czoln); a drain step joins its run's writes before its reactions and its tail after
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
   const { due, to } = dueJobs(p.world, root);
   const populationPairs = populationDeadlinePairs(p.world, to);
@@ -326,6 +327,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     if (p.lying && current.job.kind === WAKE) {
       p.lying = false;
       p.narration = [];
+      delete p.levelAt; // it counted the lines dropped here
     }
     p.narration.push(...unsaid(at, job_id as JobId, p.narration, ran.narration));
     // A population partner's group, or an earlier crossed hour's.

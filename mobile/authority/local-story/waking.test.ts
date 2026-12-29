@@ -184,6 +184,38 @@ test('a press that meets the wait changes nothing, then or after the waking', ()
   assert.deepEqual(at(a), [NOON + 60 + LAIN, HALL]);
 });
 
+// Breaks: a held press is played after the waking when the storage lost the answer to the step that
+// killed the player and to the one that woke them, so neither was counted.
+test('a held press is not played after a wait whose every step lost its answer', () => {
+  const died = NOON + 20 * 60;
+  const a = poisoned(
+    world((c) => {
+      c.resources[`${AT}:resource/hp`].start = 20;
+      c.statuses[`${AT}:status/poison`].duration = 2000;
+    }),
+    undefined,
+    20 * 60,
+  );
+  a.fault.kind = 'lost';
+  const answers: string[] = [];
+  a.game.subscribe((n) => {
+    if (n.kind === 'completion') answers.push(n.reply.kind);
+    // Armed as the step before each is shown.
+    if (n.kind === 'state' && [died - 60, died].includes(n.projection.view.time))
+      a.fault.armed = true;
+  });
+  assert.equal(a.game.invoke(move('west')).kind, 'catching_up');
+  const steps: string[] = [];
+  while (steps.length < 9 && steps.at(-1) !== 'ready') {
+    steps.push(a.game.pulse('drain').kind);
+    a.fault.reads = false;
+  }
+  // The fatal step and the waking one, each unanswered.
+  assert.equal(steps.filter((kind) => kind === 'pending').length, 2);
+  assert.deepEqual(answers, ['stale_view']);
+  assert.deepEqual(at(a), [died + LAIN, HALL]);
+});
+
 // Breaks: the away cap cuts the wait short, or an absence is added to it instead of passing with it.
 test('the away cap does not cut the wait, and an absence overlaps it', (t) => {
   const died = NOON + 60;
@@ -232,9 +264,29 @@ test('nobody attacks a player who lies dead', () => {
   settle(awake);
   assert.ok(awake.game.view().view.combat, 'the control: awake in the hall, he is attacked');
 
-  const a = poisoned(world(hostile));
-  settle(a);
-  assert.deepEqual(at(a), [4 * HOUR + 60 + LAIN, HALL]);
-  assert.equal(maudHere(a), true);
-  assert.equal(a.game.view().view.combat, undefined);
+  const ref = (kind: string, key: string) => ({
+    cartridge_id: 'recap_sampler',
+    cartridge_version: '0.0.1',
+    kind,
+    key,
+  });
+  const called = (c: any) =>
+    (c.reactions[`${AT}:reaction/called`] = {
+      key: 'called',
+      on: { event: 'entity_died' },
+      steps: [{ op: 'npc.move', npc: ref('npc', 'maud'), room: ref('room', 'hall') }],
+    });
+  // She comes at six, in the middle of the wait, or is called by the death, in the fatal step itself.
+  for (const change of [() => {}, called]) {
+    const a = poisoned(
+      world((c) => {
+        hostile(c);
+        change(c);
+      }),
+    );
+    settle(a);
+    assert.deepEqual(at(a), [4 * HOUR + 60 + LAIN, HALL]);
+    assert.equal(maudHere(a), true);
+    assert.equal(a.game.view().view.combat, undefined);
+  }
 });

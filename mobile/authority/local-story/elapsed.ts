@@ -142,6 +142,7 @@ export class ClockDriver {
   private advance(from: Checkpoint): ElapsedStatus {
     const until = boundary(this.s, this.target());
     const lying = wakeDue(this.s.world) !== undefined;
+    if (lying) this.lain++; // before the reply, which may not tell whether the step was saved
     // A dead player's hours are owed by the wake job, not the row: it only keeps up with the clock,
     // so an absence that starts mid-wait overlaps the rest of it (save.md, Waking later).
     const row = until > from.target ? { ...from, target: until } : from;
@@ -165,7 +166,7 @@ export class ClockDriver {
       reply.decision as unknown as import('../../../kernel/ts/src/contracts.gen.ts').DecisionResult;
     if (decision.kind === 'fault') return { kind: 'fault', code: decision.code };
     if (decision.kind === 'rejected') return { kind: 'fault', code: decision.error.code };
-    if (lying || wakeDue(this.s.world) !== undefined) this.lain++;
+    if (wakeDue(this.s.world) !== undefined) this.lain++;
     this.confirmed();
     this.changed(this.s.world.state.clock < this.target() ? { kind: 'catching_up' } : READY);
     return READY;

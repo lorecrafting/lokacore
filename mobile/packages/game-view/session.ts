@@ -23,7 +23,6 @@ export type NarrationRecord = CommittedNarration & {
   pickup_name?: string; // confirmed corpse-content Take, routed from its saved receipt
   died?: true; // the player's death in this receipt's events (book-ui.md, Falling)
   lies?: true; // the player lies dead now, the waking still to come: no passer-by or cue is told
-  woke?: true; // the player woke in this receipt, `wake_after` past a death (book-ui.md, Away recap)
   lever?: true; // an action completed that emitted the authored `lever` event (book-ui.md, Lever and latch)
   opened?: true; // an action completed or a barrier changed in this press's receipt (Lever and latch)
   missed?: true; // the player's own attack in this receipt missed and none landed (book-ui.md, Fight music)
