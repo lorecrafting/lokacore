@@ -23,13 +23,15 @@ export const hold = autoHold(
  * or two worked through at once: someone who never pauses still gets the compile. A box typed in since keeps it out as it
  * does any compile, and the five seconds start once it is left. A page `busy` for half that second, as with the compile
  * itself, may have a press it has not heard yet: it looks once more. The game's own clock, a few times a second, is
- * shorter even on a slow computer. */
+ * shorter even on a slow computer. A page out of sight has no press to hear, only slow timers: it reloads before the author
+ * is back at it. */
 export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = true): void => {
   const at = Date.now();
   const again = (by?: number) =>
     void setTimeout(() => oncePaused(reload, by, Date.now() - at > 500), 50); // late: it was busy
   if (hold.on()) again();
-  else if (pressing() || ((busy || !paused()) && at < by)) again(by);
+  else if (pressing() || (((busy && !globalThis.document?.hidden) || !paused()) && at < by))
+    again(by);
   else reload();
 };
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
