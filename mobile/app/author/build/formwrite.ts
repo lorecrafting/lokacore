@@ -12,7 +12,7 @@ import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
-import { ahead } from './focus.ts';
+import { ahead, finding } from './focus.ts';
 import { CARET } from './hold.ts';
 import { ed, run, typed } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
@@ -172,7 +172,7 @@ export const focusing = (
   marks: { one?: string; first?: string } = {},
 ) => ({
   ...CARET,
-  autoFocus: focused === key && !ahead(), // that one goes over once nothing is written (ahead.ts)
+  autoFocus: focused === key && !ahead() && !finding(), // `ahead`: that one goes over once nothing is written (ahead.ts)
   dataSet: { box: key, ...marks }, // onward.tsx finds it by it
   ref: start,
   onFocus: () => void (focused = key),

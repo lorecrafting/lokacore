@@ -5,9 +5,12 @@ import { autoHold } from './build.ts';
 import { paused, pressing } from './press.ts';
 
 let asked: Promise<unknown> = Promise.resolve();
+let going: (() => void) | undefined; // a reload is asked for, and the page still stands: undoes that
+let waits: unknown; // a reload that waits
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
  * A refused or failed request shows as no Held in the strip. */
 const ask = (on: boolean) => {
+  if (on) going?.(); // before anything is sent, as this ends what is on its way
   const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
   return (asked = asked.then(send).catch(() => {}));
 };
@@ -24,15 +27,22 @@ export const hold = autoHold(
  * does any compile, and the five seconds start once it is left. A page `busy` for half that second, as with the compile
  * itself, may have a press it has not heard yet: it looks once more. The game's own clock, a few times a second, is
  * shorter even on a slow computer. A page out of sight has no press to hear, only slow timers: it reloads before the author
- * is back at it. */
+ * is back at it. The page stands till the new one answers: a press that writes by then, or a letter in a box, keeps it, and
+ * the reload waits again. */
 export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = true): void => {
   const at = Date.now();
   const again = (by?: number) =>
-    void setTimeout(() => oncePaused(reload, by, Date.now() - at > 500), 50); // late: it was busy
+    void (waits = setTimeout(
+      () => ((waits = undefined), oncePaused(reload, by, Date.now() - at > 500)), // late: it was busy
+      50,
+    ));
   if (hold.on()) again();
   else if (pressing() || (((busy && !globalThis.document?.hidden) || !paused()) && at < by))
     again(by);
-  else reload();
+  else {
+    going = () => ((going = undefined), globalThis.stop?.(), waits || oncePaused(reload));
+    reload();
+  }
 };
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
 let watch: ReturnType<typeof setInterval> | undefined;

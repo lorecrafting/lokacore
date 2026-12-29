@@ -169,3 +169,58 @@ for (const width of [1280, 390]) {
       },
     );
 }
+
+// Breaks: a press in the moment between an update's reload being asked for and its page coming makes the thing on a page
+// that then goes, its own page never shown; or, that reload kept back, no later one coming.
+/** Looks for a new person in Search, up to where Enter makes them. */
+const seekPerson = async (p: Page) => {
+  await p.keyboard.press('ControlOrMeta+k');
+  await p.keyboard.type('New person');
+  await p
+    .getByTestId('loka-found')
+    .getByRole('button', { name: 'New person', exact: true })
+    .waitFor();
+};
+// Break: the new page's box takes the cursor as it is drawn (formwrite.ts `focusing`): Enter is lost, and letters.
+test('a page that comes while the author is in Search leaves the cursor there', LONG, async () => {
+  const p = await book(1280);
+  await slowed(p, '**/__author/new', 2000);
+  await add(p, /^Item (in|here)/);
+  await type(p, 'beta tin');
+  await seekPerson(p);
+  await until(() => !!has('beta tin').length, 'the name saved');
+  await p.keyboard.press('Enter');
+  await type(p, 'Beta Hob');
+  await p.mouse.click(1274, BLANK);
+  await until(() => !!has('Beta Hob').length, "the person's name");
+  await p.close();
+  await quiet();
+});
+// Break: the old page takes presses till the new one answers (hold.ts `oncePaused`): what they open is gone with it.
+test(
+  'a press as an update is on its way is not lost, and the update comes after',
+  LONG,
+  async () => {
+    const p = await book(1280);
+    await add(p, /^Item (in|here)/);
+    await type(p, 'gamma tin');
+    await p.mouse.click(1274, BLANK);
+    await until(() => !!has('gamma tin').length, 'the name saved');
+    const asked = p.waitForRequest((r) => r.isNavigationRequest());
+    await p.route(/\?dev=1$/, async (r) => {
+      await new Promise((d) => setTimeout(d, 1500)); // the old page still stands
+      await r.continue().catch(() => {}); // the press kept it
+    });
+    await seekPerson(p);
+    await asked;
+    await p.keyboard.press('Enter');
+    await type(p, 'Gamma Hob');
+    const loaded = p.waitForEvent('load');
+    await p.mouse.click(1274, BLANK);
+    await until(() => !!has('Gamma Hob').length, "the person's name");
+    await loaded;
+    await sheet(p).getByText('Gamma Hob').first().waitFor();
+    await p.close();
+    await quiet();
+  },
+);
