@@ -19,6 +19,7 @@ import * as quiet from './quiet.tsx';
 import { landing, line, restructured, source, wrap, type Src } from './scene.tsx';
 import { face } from './act.tsx';
 import { act, greyed, main } from './sheet.tsx';
+import { asks, conflicts, turn } from './theirs.tsx';
 
 export const WORDS = {
   page: (n: number) => `Page ${n}`,
@@ -142,6 +143,7 @@ function place(file: string, [s, now]: [Src, Src], i: number, grew: number) {
 function typed(file: string, s: Src, n: number, i: number, words: string, key: string) {
   const shown = unwritten(words) ? '' : words;
   const write = () => {
+    if (conflicts(key, key, shown)) return known.redraw(); // kept, and asked below
     const t = drafts.get(key);
     drafts.delete(key);
     const said = t === undefined ? shown : withBreaks(t);
@@ -152,9 +154,9 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
       (ok) => (ok ? (went(file, s.sha256, i, words, said), wrote(key)) : keep(key, t!)),
     ); // not written: leaving it again writes it
   };
-  return (
+  return [
     <TextInput
-      key={`${key} ${still(key, shown)}`}
+      key={`${key} ${still(key, shown)} ${turn(key)}`}
       accessibilityLabel={WORDS.page(i + 1)}
       defaultValue={drafts.get(key) ?? shown}
       placeholder={WORDS.unwritten}
@@ -162,8 +164,9 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
       {...spoken(INPUT, false)}
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(key, write, shown ? {} : { first: '' })}
-    />
-  );
+    />,
+    asks(key, key, shown, write),
+  ];
 }
 
 type Told = Obj & { type?: string };

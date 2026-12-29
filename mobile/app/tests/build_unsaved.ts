@@ -2,7 +2,7 @@
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
 import { book, cart, file, LONG, quiet, slowed, undo, until } from './builder.ts';
@@ -85,6 +85,33 @@ for (const width of [1280, 390]) {
     await type(p, ' lid');
     await p.keyboard.press('Enter');
     await until(() => !!has('gamma tin lid').length, 'the words typed next');
+    await p.close();
+    await quiet();
+  });
+
+  // Break: the page shows another editor's words and nothing says that those typed in it are not saved.
+  test(`a cutscene's page changed elsewhere while typed in asks: ${width}`, LONG, async () => {
+    const p = await book(width);
+    await add(p, /^Cutscene/);
+    await type(p, `ours ${width}`);
+    await p.mouse.click(width - 6, BLANK);
+    await until(() => !!has(`ours ${width}`).length, 'the page');
+    await quiet();
+    const at = join(cart, has(`ours ${width}`)[0]!);
+    const box = p.getByRole('textbox', { name: 'Page 1', exact: true });
+    await box.click();
+    await p.keyboard.press('End');
+    await type(p, ' and mine');
+    writeFileSync(at, readFileSync(at, 'utf8').replace('ours', 'theirs'));
+    const asks = p.getByRole('alert').filter({ hasText: `theirs ${width}` });
+    await asks.waitFor();
+    await type(p, ', é');
+    await p.mouse.click(width - 6, BLANK);
+    await quiet();
+    assert.match(readFileSync(at, 'utf8'), new RegExp(`^theirs ${width}\n`), 'not written over');
+    await asks.getByRole('button', { name: 'Keep mine' }).click();
+    await until(() => !!has(`ours ${width} and mine, é`).length, 'mine, once asked for');
+    await asks.waitFor({ state: 'detached' });
     await p.close();
     await quiet();
   });
