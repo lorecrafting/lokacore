@@ -958,7 +958,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   Over the reload Build, the open sheet and its scroll are kept beside the place
   and come back. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
   unsaved words and the caret where it was (`build/back.ts`), and what is being searched for in Project, the cursor in its field; and a box only
-  just left has its caret where it was when the author comes back to it. A second reload close behind the first keeps the same (loka-mgcff.29). Until the new page has drawn itself and the open page is read, eight seconds at most, the window shows the page as it was, which takes no
+  just left has its caret where it was when the author comes back to it, unless coming to it selects its words (Tab). A second reload close behind the first keeps the same (loka-mgcff.29). Until the new page has drawn itself and the open page is read, eight seconds at most, the window shows the page as it was, which takes no
   press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
   document behind the Book is painted the Book's current paper, night included, so no light band
