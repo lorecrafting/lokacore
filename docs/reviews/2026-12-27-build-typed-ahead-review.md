@@ -135,3 +135,48 @@ N3, N4 and N5 are closed. S5, S6 and S7 stand as filed.
   name. The first press is done, the second is not. By reading, main says nothing in any of these cases.
 
 Verdict: **APPROVE WITH NOTES**
+
+# Re-check after the red CI
+
+- Reviewed at `6b71449038aeb69487f713c733cd919d7a0e552b`: only `a5b04d600..6b7144903` (12 commits, 17 files).
+- CI: `builder (build)` **failed** (run 52508807734): B2 below. The scripts chained after `build.ts` in that job, the changed
+  `build_tab.ts` among them, did not run. `builder (typing)`, the job that was red before, had not finished. All other jobs passed.
+- Run here: the press, queue, hold, build and roomedit node tests (62 pass), the kernel's `author.test.ts` (5 pass), both type
+  checks (clean), six mutants, throwaway probes. No browser: the computer was on a low battery.
+
+**B2 (blocker, a regression of `597cd70b9`)** `mobile/app/author/build/back.ts:44` (with `:23`, `:41`, `:54`): a box that was only
+left is now stored over a reload too, and its old cursor is put back when it next takes the focus, also when its whole value was
+just selected. What is typed then goes into the old value instead of replacing it. A replay of the failing CI case on the real
+module: the box holds `700`, `800`, `-1` with the `back.ts` of `a5b04d600`, and `700`, `700800`, `700800-1` with this one, so
+`It is 0 or more.` never shows. For the author: a number is saved and the page reloads; a number typed next is refused or not
+saved, so its draft stays; Tab away and back, and type: 700 then 800 gives 700800, which is saved if the field allows it. Sure of
+the logic (probe and CI); that Chrome's own Tab selects before `focusin` is from knowledge, not run. Not affected: a number with no
+draft, and a mouse click.
+
+The causes:
+
+1. **Caret: real; mended for a box come back to, but the mend brings B2.** `d346a370e` and `b7c6c50f4` make the redraw certain, so
+   the caret case is stricter. They also wait past another fault, N7.
+2. **Search: real, mended by reading.** The press on a result is kept by the wait for a busy page (`hold.ts:32`); `9e6a4b1c0` and
+   `6b7144903` keep only the words. The browser proof is in the unfinished job.
+3. **Refused ending: real, mended.** `release` waits for the last save's compile. Without that the kernel test goes red.
+4. **Second of two presses: real, mended in logic.** Its browser proof is in the unfinished job.
+
+The hard looks:
+
+- **Saving:** 20,000 random histories (writes, late reads, outside changes, files put back) against a model server that refuses a
+  stale hash: no outside change overwritten, no file refused for good.
+- **`2bdf416c3`:** by reading, no accepted write or outside change can miss its reload: every save ends in a compile, a failed one
+  too, and the parked build is written then. Saves without a pause only put it off.
+- **The waiting reload:** ends within about 6 s with every timer late or keys without end; at once when the page is hidden. Only a
+  box typed in (the Hold) or a mouse button held down keeps it longer, as before.
+- **Tests:** mutants of `anew`, `newest`, `release` and three of `oncePaused` each turned a test red.
+
+- **N7 (note)** `mobile/app/tests/build_typing.ts:293`: the test's own comment says a key pressed as the page's update lands after Enter
+  is taken with the box; the case now waits past that. Not compared with main.
+- **N8 (question, from reading)** `mobile/app/author/build/latest.ts:26`: a write that clears a box is not recorded. Type a word, leave, clear
+  it, leave, all before the file is read again: can the redrawn box show the word again for that moment?
+
+S5, S6, S7 and N6 stand as filed.
+
+Verdict: **CHANGES REQUIRED**
