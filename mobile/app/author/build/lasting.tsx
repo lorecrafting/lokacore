@@ -43,7 +43,7 @@ const units = (): Units => [
 export const timed = (n: number) => spelled(n, units());
 /** The box of the length `value` at `path`; undefined for any other field. Written when it is left; what is no length stays in it,
  * and it says how. */
-// size: allow 49, one field: its draft, what it says of it, its write and its box read one another
+// size: allow 51, one field: its draft, what it says of it, its write and its box read one another
 export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, drawn: unknown) {
   const value = newest(at.file, at.was, path) ?? drawn;
   const { name, lasts } = headed(at, path, s, value);
@@ -69,7 +69,9 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
     );
   };
   const by = rate();
-  const real = by && by !== 1 && typeof value === 'number' && value > 0 && !isMoment(name);
+  // The wait after dying takes no real time: the clock moves on at once.
+  const passes = !isMoment(name) && path.at(-1) !== 'wake_after';
+  const real = by && by !== 1 && typeof value === 'number' && value > 0 && passes;
   const bad = why(draft);
   return [
     <TextInput

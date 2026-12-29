@@ -1573,7 +1573,7 @@
         "player_corpse_decay": {"description":"Game time units from a player's death until the corpse decays, as `npc_corpse_decay`.",
           "type": "integer", "minimum": 1
         },
-        "wake_after": {"description":"Game time units from a player's death until the player wakes; needs the real_elapsed time profile. The body is in the shrine at once; the game's clock then runs through the wait with the player away, and the waking tells `narration.woke` and sends player_woke. Omitted: the player wakes at once, and the clock does not move.",
+        "wake_after": {"description":"Game time units from a player's death until the player wakes; needs the `real_elapsed` time profile. The body is in the shrine at once; the game's clock then runs through the wait with the player away, and the waking tells `narration.woke` and sends `player_woke`. Omitted: the player wakes at once, and the clock does not move.",
           "type": "integer", "minimum": 1
         },
         "shrine": {"description":"The room a dead player's body returns to.",
@@ -1632,12 +1632,12 @@
         },
         "narration": {
           "type": "object",
-          "description": "A player's death lines outside a combat round. `player_died`: the fall line when a bleed or status kills the player, told after its own line (default `world.combat.narration.player_died`; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line; with wake_after, when the player wakes.",
+          "description": "A player's death lines outside a combat round. `player_died`: the fall line when a bleed or status kills the player, told after its own line (default `world.combat.narration.player_died`; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line; with `wake_after`, when the player wakes.",
           "properties": {
             "player_died": {"description":"The fall line when a bleed or status kills the player, told after its own line.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "woke": {"description":"Told once after every player death, after the penalty line; with wake_after, when the player wakes.",
+            "woke": {"description":"Told once after every player death, after the penalty line; with `wake_after`, when the player wakes.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },

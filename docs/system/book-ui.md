@@ -1154,7 +1154,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
   - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
     bare number of game seconds, by the calendar's own hour and day. Beside it, `About 2 minutes of real time.` where the world follows the real clock at a rate of its own
-    (never of a moment, `Runs out at`). What is no length is not written: it stays in the box, which says how to type one.
+    (never of a moment, `Runs out at`, nor of the wait after dying, which takes no real time). What is no length is not written: it stays in the box, which says how to type one.
   - **Reading a file.** A page whose file is still being read says `Loading…`; that of a person or item no longer in the game says so, under its key. A list that could not be read at all
     (Project, Story, Facts, the lines on a page that come from the whole world) says the world could not be read, never `Loading…` for good (loka-mgcff.11).
   - **The end of a page.** `＋ Add to it` and `Everything else` open one at a time, and what opens is brought into view, never what was pressed out of it. What may be added stands in

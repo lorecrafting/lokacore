@@ -70,7 +70,7 @@ function until(w: World, target: number) {
       away: wakeDue(w) !== undefined || undefined,
     };
     if (!payload.away) delete payload.away;
-    const id = elapsedCommandId(run_id as never, w.context, w.state.clock, to);
+    const id = elapsedCommandId(run_id, w.context, w.state.clock, to);
     const r = stepElapsed(w, cmd({ id, world_context_id: w.context, payload }), ++stream.n);
     assert.equal(r.decision.kind, 'accepted', JSON.stringify(r.decision));
     for (const l of (r.decision as { narration?: { key: string }[] }).narration ?? [])

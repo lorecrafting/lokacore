@@ -1,3 +1,4 @@
+// size: allow 506, the settings parts share one mocked world and page (loka-czoln)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -483,4 +484,23 @@ test('a wait after dying needs a clock, which cannot go while there is one', asy
   show('Time and weather');
   await held.press('Remove how time passes');
   assert.deepEqual([posts.length, refused()], [0, 'a wait after dying needs How time passes']);
+});
+
+// Breaks: real time said beside the wait after dying, which takes none, or lost beside the corpse's time, which passes.
+test('the box of the wait after dying says no real time', async () => {
+  const death = { shrine: 'hall', wake_after: 10800, player_corpse_decay: 21600 };
+  opened.clear();
+  opened.add('cartridge.json:["world","death"]');
+  show('Combat and death');
+  const time_policy = { profile: 'real_elapsed', rate: 50 };
+  const s = await page({ ...CART, time_policy, world: { death } });
+  for (const said of ['Edit death', '3 hours']) {
+    const at = s.drawn().find((n) => n?.props?.onPress && called(n) === said);
+    at.props.onPress({ stopPropagation() {} });
+    await settle();
+  }
+  const boxes = s.drawn().filter((n) => n?.props?.onChangeText);
+  assert.ok(boxes.some((n) => n.props.defaultValue === '3 hours'));
+  const real = s.drawn().filter((n) => / of real time\.$/.test(words(n)) && n.props?.['aria-live']);
+  assert.deepEqual(real.map(words), ['About 7 minutes of real time.']);
 });
