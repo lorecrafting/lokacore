@@ -6,7 +6,7 @@ import { tagOf } from '../../../../kernel/ts/play/say.ts';
 import { ink } from './build.ts';
 import { ABOUT, fresh, keeps, refusedValue, settable, suited, takes } from './factrow.ts';
 import { INPUT } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, mine, set, still, typeIn, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, mine, set, still, takenBack, typeIn, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
 import { newest } from './latest.ts';
 import { asks, conflicts } from './theirs.tsx';
@@ -68,7 +68,7 @@ export function factValue(
     const t = drafts.get(key)?.trim();
     if ((t && refusedValue(fact, read(t))) || conflicts(key, shown)) return known.redraw(); // kept, and said below
     drafts.delete(key);
-    if (!t || t === shown) return;
+    if (!t || t === shown) return takenBack(box, key);
     void set(at, path, read(t), BUSY)?.then((ok) =>
       ok ? (mine(box, shown, t, key), openOnly()) : keep(key, t, box, shown),
     );

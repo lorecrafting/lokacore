@@ -1,4 +1,4 @@
-// size: allow 352, one recursion over a schema: a shape, its fields and its lists
+// size: allow 354, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -35,6 +35,7 @@ import {
   isSaved,
   mine,
   still,
+  takenBack,
   typeIn,
   wrote,
   runs,
@@ -300,7 +301,7 @@ const written = (
   text ? { at: { ...text.at, undo: fieldName(at, path) }, path: [key as string] } : { at, path };
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
-// size: allow 49, one field: its draft, what it says of it, its write and its box read one another
+// size: allow 50, one field: its draft, what it says of it, its write and its box read one another
 function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
   const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, node, s, value);
   if (long) return long;
@@ -332,6 +333,7 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
         (ok) =>
           ok ? (mine(box, shown, String(v), key), wrote(id(at, path))) : keep(key, t!, box, shown), // not written: leaving the field again writes it
       );
+    else takenBack(box, key);
   };
   const input = (
     <TextInput

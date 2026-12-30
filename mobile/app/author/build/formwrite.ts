@@ -1,4 +1,4 @@
-// size: allow 421, a form's writes and what is typed, open and held on it share one state
+// size: allow 434, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -87,11 +87,22 @@ export const drafts = new Map<string, string>(); // each typed field, as typed
 export const over = new Map<string, string>();
 const base = new Map<string, string>(); // the file's words each box has: those it was drawn with, or its own last save
 const has = new Map<string, string>(); // the draft each box has in it
+const from = new Map<string, string | undefined>(); // what the box each draft was typed in had before its first letter
+const stale = new Set<string>(); // the boxes whose draft the author took back in another
+/** The other boxes of `box`'s field `key`. */
+const others = (box: string, key: string) =>
+  [...new Set([...base.keys(), ...has.keys()])].filter((b) => b !== box && b.startsWith(key));
 /** `t` typed in `box`: field `key`'s draft, which its other boxes show too. */
 export const typeIn = (box: string, key: string, t: string) => {
-  if (!drafts.has(key)) (over.delete(key), base.has(box) && over.set(key, base.get(box)!));
-  (drafts.set(key, t), has.set(box, t));
+  if (!drafts.has(key)) {
+    from.set(key, has.get(box));
+    (over.delete(key), base.has(box) && over.set(key, base.get(box)!));
+  }
+  (drafts.set(key, t), has.set(box, t), stale.delete(box));
 };
+/** Field `key`'s draft, typed in `box`, was the file's words: its other boxes have those again. */
+export const takenBack = (box: string, key: string) =>
+  others(box, key).forEach((b) => has.delete(b) && stale.add(b));
 export const lines = new Map<string, string>(); // each Book line's unsaved words (linedraft.ts)
 /** A thing begun and not yet whole (held.ts): where it stands in its file, its writes so far, those with what they bring
  * along as the page draws them, what it lacks, and the document it stands in; `lost` once it has no place there. */
@@ -246,8 +257,10 @@ const landed = new Map<string, [was: string, now: string]>(); // each box's last
 export const mine = (box: string, was: string, now: string, key = box) => {
   before.set(key, was);
   landed.set(box, [was, now]);
-  base.set(box, now);
-  if (has.get(box) === drafts.get(key) && over.get(key) === was) over.set(key, now); // typed on in it since
+  const its = has.get(box);
+  for (const b of [box, ...others(box, key).filter((b) => has.get(b) === its)]) base.set(b, now);
+  const on = its === drafts.get(key) || (its !== undefined && its === from.get(key));
+  if (on && over.get(key) === was) over.set(key, now); // typed on since, in it or in one that had the same
 };
 /** Whether field `key`'s draft was typed over words other than `shown`, the file's now; not while its own write is still to be drawn. */
 export const elsewhere = (key: string, shown: string) =>
@@ -257,7 +270,7 @@ export const elsewhere = (key: string, shown: string) =>
  * after that. */
 export const still = (box: string, shown: string, key = box) => {
   const t = drafts.get(key);
-  const other = t !== undefined && has.get(box) !== t;
+  const other = t === undefined ? stale.has(box) : has.get(box) !== t;
   const held = moving() && (other || (drawn.get(box) ?? shown) !== shown);
   const free = !held && focused !== box;
   if (before.get(key) !== shown) before.delete(key);
@@ -265,7 +278,7 @@ export const still = (box: string, shown: string, key = box) => {
   if (t === undefined) over.delete(key);
   else if (!over.has(key)) over.set(key, base.get(box)!);
   if (held) setTimeout(() => known.redraw());
-  else if (other) (has.set(box, t), remake(box));
+  else if (other) (stale.delete(box), t !== undefined && has.set(box, t), remake(box));
   if (free) {
     if (t === undefined && drawn.get(box) !== shown) has.delete(box);
     drawn.set(box, shown);

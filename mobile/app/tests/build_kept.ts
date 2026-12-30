@@ -138,6 +138,31 @@ test('a first step added is what the same Add pressed again is for', LONG, async
   await quiet();
 });
 
+// Break (ahead.ts `writesIn`): on a thing's own page a box typed in is not seen to have words not saved: those of an Add land,
+// and the box is left half typed.
+test("words of an Add wait for the box typed in on a thing's own page", LONG, async () => {
+  const p = await book(1280);
+  const text = (await inBook(p)).first();
+  await slowed(p, '**/__author/change', 1500);
+  await p.getByRole('button', { name: 'Add other name', exact: true }).last().click();
+  await type(p, 'the smith');
+  await text.click();
+  await p.keyboard.press('End');
+  await text.evaluate((b) => b.addEventListener('blur', () => (b.title = 'left')));
+  for (const letter of ' and dreaming of the sea') {
+    await p.keyboard.type(letter);
+    await p.waitForTimeout(200);
+  }
+  const names = () => file('areas/hub/npcs/hob.json').name_variants.length;
+  assert.equal(names(), 2, 'the Add went through meanwhile');
+  assert.equal(await text.getAttribute('title'), null, 'the cursor stayed');
+  await p.mouse.click(...BLANK);
+  await until(() => /and dreaming of the sea$/.test(asleep()), 'every letter');
+  await until(() => !!has('the smith').length, "and the Add's");
+  await p.close();
+  await quiet();
+});
+
 // The rest: what the box off sight keeps (ahead.ts `typeNew`), each break one no older case fails on.
 const conversation = async () => {
   const p = await book(1280);

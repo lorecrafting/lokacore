@@ -106,7 +106,7 @@ function drawnBox(there: HTMLElement[]) {
 }
 /** The author types elsewhere now: the cursor's box `at` is not `key`'s, and has words not saved. */
 const writesIn = (at: HTMLElement, key?: string) =>
-  isBox(at) && at.dataset.box !== key && drafts.has(at.dataset.box ?? '');
+  isBox(at) && at.dataset.box !== key && drafts.has(draftOf(at.dataset.box ?? ''));
 /** The cursor to go back to `at`, with what is selected there now: its end stays the end, of the words put in it too. */
 function backTo(at: HTMLElement) {
   const box = at as HTMLTextAreaElement;
