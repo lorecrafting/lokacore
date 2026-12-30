@@ -256,6 +256,7 @@ The workflow itself is [WORKFLOW.md](../WORKFLOW.md); these records are its sour
 
 - The pre-production mobile app CI exception covers only `mobile/app/plugins/` and `app.json` (2026-10-08 amendment): authority/save code, the Book and every other mobile file run the broad code lane and browser checks; native checks remain paused ([scope clarification](../decisions/owner-decision-preproduction-ci-scope-2026-10-06.md)).
 
+- The way to the first release: the phone app built again on GitHub by hand, iPhone first, saves that survive an update, the prologue's source private, the online server after it ([record](../decisions/owner-decision-way-to-release-2026-12-30.md), 2026-12-30). It narrows the next line.
 - Current [mobile pause](../decisions/owner-decision-web-first-mobile-pause-2026-10-05.md): no Android/iOS development, builds or verification until the owner resumes it; retain the Node TypeScript game simulator as an engine correctness check. These resume with native work: [agent-device UI walks](../archive/decisions/owner-decision-agent-device-2026-10-01.md), [iPhone 11 at gates](../decisions/owner-decision-simulator-device-rows-2026-10-02.md), [simulator-first validation](../decisions/owner-decision-simulator-first-validation-2026-10-04.md).
 
 - Carrying admission follows the [M3-A PM selection](../decisions/pm-decision-m3-a-carrying-ceiling-2026-10-04.md) under mechanics delegation.
