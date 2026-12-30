@@ -476,27 +476,26 @@ test("a rule's answers to all jobs due at one instant share one budget; the next
   ]);
 });
 
-// Breaks: a dropped delivery leaves something behind: its line is told, or its event is answered or recorded.
-// `loud` writes, tells and emits, then passes `output_bytes`; `echo` answers `told`.
+// Breaks: a dropped delivery leaves something behind: its line is told, its event is answered or recorded, or `move`
+// joins the writer group its own move had. `loud` does all that, then passes `output_bytes`; `echo` answers `told`.
 test('a dropped delivery is taken back whole', () => {
-  const at = (rules: Parameters<typeof put>[1]) =>
-    wait1700(
-      elapsed(
-        world((c) => put(c, { ...rules, echo: [told, [count('aftermaths')]] })),
-        1000,
-      ),
-    );
-  const loud = [
-    tell,
-    { op: 'narrate', text: 'item.knife.short' },
-    ...Array(4000).fill(count('aftermaths')),
-  ];
-  const [s, without] = [at({ loud: [shock, loud] }), at({})];
-  assert.deepEqual(drops(s), [['loud', 1600, 'output_bytes']]);
-  assert.deepEqual([s.decision, s.world.state], [without.decision, without.world.state]);
-  const brief = at({ loud: [shock, loud.slice(0, 2)] }); // the same line and event, undropped
-  assert.equal(brief.decision.kind === 'accepted' && brief.decision.narration?.length, 1);
-  assert.equal(fact(brief.world, 'aftermaths'), 1);
+  const move = { op: 'npc.move', plan: R('population', 'raiders'), room: R('room', 'field') };
+  const add = [count('aftermaths')];
+  const loud = [tell, move, { op: 'narrate', text: 'item.knife.short' }];
+  const at = (steps: object[]) => {
+    const rest = { echo: [told, add], mark: [shock, add], move: [shock, [move]] };
+    const all: any = steps.length ? { loud: [shock, steps], ...rest } : rest;
+    const edit = (c: any) => put(c, all);
+    const s = wait1700(elapsed(world(edit), 1000));
+    const { delta, narration = [], events } = s.decision as any;
+    const left = [delta, narration, events.map((e: any) => e.payload), s.world.state];
+    return { left, lines: narration.length, told: fact(s.world, 'aftermaths'), drops: drops(s) };
+  };
+  const [dropped, never] = [at([...loud, ...Array(4000).fill(add[0])]), at([])];
+  assert.deepEqual(dropped.drops, [['loud', 1600, 'output_bytes']]);
+  assert.deepEqual(dropped.left, never.left);
+  const { lines, told: answered } = at(loud); // the same line and event, undropped
+  assert.deepEqual([lines, answered], [1, 2]);
 });
 
 // Breaks: a rule's other faults, returned or thrown, are dropped too, so an engine bug passes for an author's

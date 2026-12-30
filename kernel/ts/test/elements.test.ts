@@ -43,10 +43,11 @@ const active = (w: World, body: string, status: string) =>
     ?.active === true;
 const on = (w: World, status: string) => active(w, golem(w), status);
 // The sampler with its reactions edited.
-const edited = (edit: (r: Record<string, any>) => void) => {
+const edited = (edit: (r: Record<string, any>, facts: Record<string, any>) => void) => {
   const reactions = structuredClone(content.reactions!) as Record<string, any>;
-  edit(reactions);
-  return { ...content, reactions } as Cartridge;
+  const facts = { ...content.facts } as Record<string, any>;
+  edit(reactions, facts);
+  return { ...content, reactions, facts } as Cartridge;
 };
 const rule = (k: string) => `${C}:reaction/${k}`;
 
@@ -171,19 +172,19 @@ test('a status refreshed on its tick inside one advance matches job-by-job play'
 
 // Break: a status's ticks are one job, so a reaction that faults at each in one advance is recorded only once.
 test('a reaction that faults on two ticks one advance crosses is recorded for each', () => {
-  const bad = edited((r) => {
+  const bad = edited((r, facts) => {
     const on = { event: 'status_ticked', status: ref('status', 'shocked') };
     r[rule('zz_bad')] = {
       key: 'zz_bad',
       on,
       steps: [{ op: 'fact.adjust', fact: ref('fact', 'full'), amount: 1 }],
     };
+    // Already the greatest integer: adding to it overflows.
+    const int = { type: 'int', default: 2 ** 53 - 1, minimum: 0, maximum: 2 ** 53 - 1 };
+    const full = { version: 1, key: 'full', meaning: 'full', scopes: ['instance'] };
+    facts[`${C}:fact/full`] = { ...full, value_type: int };
   });
-  // Already the greatest integer: adding to it overflows.
-  const int = { type: 'int', default: 2 ** 53 - 1, minimum: 0, maximum: 2 ** 53 - 1 };
-  const full = { version: 1, key: 'full', meaning: 'full', scopes: ['instance'], value_type: int };
-  const facts = { ...bad.facts, [`${C}:fact/full`]: full } as never;
-  const { world, dropped = [] } = shockedFor180(-1, { ...bad, facts });
+  const { world, dropped = [] } = shockedFor180(-1, bad);
   assert.deepEqual(
     dropped.map((d) => [d.rule, world.state.clock - d.due_time]),
     [

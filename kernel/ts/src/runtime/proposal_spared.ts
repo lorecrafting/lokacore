@@ -12,10 +12,8 @@ export type Ran = readonly [job_id: string, due_time: number];
 /** What one rule's answers to the jobs due at one instant have spent, and whether one of them was dropped. */
 export type Share = { spent: Sum; steps: number; deliveries: number; dropped?: boolean };
 
-const ARITHMETIC = ['integer_overflow', 'division_by_zero']; // the two codes an author's numbers can throw
-
 /** One delivery of due job `job_id`'s events, `answer`, to `rule`. The tick would fault on it again for good, so one
- * that passes a limit, counted with the rule's others at this instant, or whose arithmetic fails is taken back whole
+ * that passes a limit, counted with the rule's others at this instant, or whose arithmetic overflows is taken back whole
  * and noted, and the rule is not tried again at this instant. Any other fault is returned.
  */
 export function spared(
@@ -51,7 +49,8 @@ function attempted(p: P, answer: () => Admitted | undefined): Admitted | undefin
   try {
     return answer();
   } catch (e) {
-    if (!(e instanceof KernelError) || !ARITHMETIC.includes(e.code)) throw e;
+    // The one code an author's numbers can throw: no divisor can be 0.
+    if (!(e instanceof KernelError) || e.code !== 'integer_overflow') throw e;
     return UNEVALUATED;
   }
 }
@@ -65,5 +64,4 @@ const copied = (p: P): P => ({
   narration: [...p.narration],
   holders: new Map(p.holders),
   levelAt: p.levelAt,
-  wokeAt: p.wokeAt,
 });
