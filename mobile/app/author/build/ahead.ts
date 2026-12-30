@@ -107,6 +107,17 @@ function drawnBox(there: HTMLElement[]) {
 /** The author types elsewhere now: the cursor's box `at` is not `key`'s, and has words not saved. */
 const writesIn = (at: HTMLElement, key?: string) =>
   isBox(at) && at.dataset.box !== key && drafts.has(at.dataset.box ?? '');
+/** The cursor to go back to `at`, with what is selected there now: its end stays the end, of the words put in it too. */
+function backTo(at: HTMLElement) {
+  const box = at as HTMLTextAreaElement;
+  const { selectionStart: from, selectionEnd: to, value } = box;
+  const now = (n: number) => (n === value.length ? box.value.length : n);
+  return () => {
+    (document.activeElement as HTMLElement).blur();
+    box.focus();
+    if (typeof from === 'number') box.setSelectionRange(now(from), now(to)); // a button has none
+  };
+}
 /** Whether a letter is being composed in `box`: é of two presses goes over whole. */
 function composes(box: HTMLTextAreaElement) {
   let on = false;
@@ -165,10 +176,11 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
     const on = away || busy() || composing() ? undefined : find(key);
     if (!on && tries) return void setTimeout(() => land(away ? tries : tries - 1), 50);
     hiding.delete(keeps);
+    const back = backTo(at);
     if (!on) box.blur();
     else over(box.value, on, gone && on.value.endsWith(kept!.typed) ? kept!.typed.length : 0);
     landing.delete(keeps); // after its blur
-    if (on && gone) ((document.activeElement as HTMLElement).blur(), at.focus());
+    if (on && gone) back();
   };
   return (ok: boolean) => {
     made = ok;

@@ -14,6 +14,7 @@ import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
 import { ahead, finding } from './focus.ts';
 import { CARET, redrawn } from './hold.ts';
+import { moving } from './press.ts';
 import { ed, run, typed } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
@@ -229,14 +230,16 @@ export const mine = (box: string, was: string, now: string) => (
 /** Whether `box` was drawn with words other than `shown`, the file's now; not while its own write is still to be drawn. */
 export const elsewhere = (box: string, shown: string) =>
   over.has(box) && over.get(box) !== shown && before.get(box) !== shown;
-/** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it), nor
- * while `draft` waits in it, which was typed over those it had. */
+/** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it) or may be
+ * about to get it, nor while `draft` waits in it, which was typed over those it had. */
 export const still = (key: string, shown: string, draft = key) => {
+  const held = moving() && (drawn.get(key) ?? shown) !== shown;
   if (before.get(key) !== shown) {
     before.delete(key);
-    if (!over.has(key) || (focused !== key && !drafts.has(draft))) over.set(key, shown);
+    if (!over.has(key) || (!held && focused !== key && !drafts.has(draft))) over.set(key, shown);
   }
-  if (focused !== key) drawn.set(key, shown);
+  if (held) setTimeout(() => known.redraw());
+  else if (focused !== key) drawn.set(key, shown);
   return `${discards} ${drawn.get(key) ?? shown}`;
 };
 /** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). */
