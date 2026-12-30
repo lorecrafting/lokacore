@@ -361,7 +361,7 @@ without the player having to remember to go anywhere.
 The story ends for good in that save. The player reads what the closing act says, then the Chronicle's story points, then
 the afterword ([The closed book](system/book-ui.md#the-closed-book)).
 
-- **In Build:** World settings, `Add something`, `The ending` starts the afterword with one line to write; then a rule
+- **In Build:** World settings, `Add to it`, `The ending` starts the afterword with one line to write; then a rule
   whose step is `end the story for good`. Checks says so while nothing brings the ending or the player cannot get to it.
 - **Keys:** `world.ending.afterword`, the text keys of the last page; the reaction step `end_story`, on something the
   player does ([Ending declarations](system/cartridge.md#ending-declarations)).

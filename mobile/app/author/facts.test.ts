@@ -65,7 +65,7 @@ const told = {
 const opens: string[] = [];
 const todo = [
   { file: 'npcs/npc_nell.json', words: 'x', placeholders: ['short'] },
-  { file: 'text.json', words: 'x', placeholders: ['combat.npc_hit'] },
+  { file: 'text.json', words: 'x', placeholders: ['combat.npc_hit', 'ending.afterword.0'] },
 ];
 const docs: Record<string, object> = {
   'facts.json': {
@@ -307,7 +307,7 @@ test('Facts, Search and Checks say each thing by its name', async () => {
 
 // Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file;
 // a field said by its key, or a length with the mark meant for its box, `(game seconds)`; a line whose key has no field drawn
-// as a link with no words.
+// as a link with no words, or one line of a list called by its place from 0 (`afterword: 0.`).
 test('Checks says what is wrong, then what is worth a look, then what is still to write', async () => {
   const at = (rel: string, path: string, words: string, severity?: string) => ({ rel, path, words, severity }); // prettier-ignore
   const diagnostics = [
@@ -330,7 +330,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     'The world: x: “Nell” belongs to the area “mill”, and only that area and the root may name it. Any file may name a room.',
     'The world: x: layout must place every room exactly once, and it does not.',
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
-    'Write both, one after another',
+    ...['afterword: line 1.', 'Write all 3, one after another'],
   ]);
 });
 

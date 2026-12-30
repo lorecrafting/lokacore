@@ -88,7 +88,8 @@ export function byThing(files: Todo[], keys: string[]): Missing[] {
 export function keyOf(key: string) {
   const { thing, field, words } = whose(key);
   const own = field ? words.slice(0, -` › ${field}`.length) : words;
-  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) || 'words' };
+  const said = /^\d+$/.test(field) ? `line ${+field + 1}` : low(field) || 'words'; // one of a list, as pages count them
+  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: said };
 }
 
 /** The field at `path` of `file`: the thing it is of, and what it is called there. */
