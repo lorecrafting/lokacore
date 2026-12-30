@@ -105,7 +105,7 @@ test('a dropped reaction in a run is one valid diagnostics record', () => {
   assert.equal(decide(r, { ...command, payload } as Command).decision.kind, 'accepted');
   const record = JSON.parse(readFileSync(path, 'utf8'));
   const { job_id } = record.data;
-  assert.equal(r.world.state.jobs![job_id as never]!.due_time, 68_400);
+  assert.equal(r.world.state.jobs![job_id]!.due_time, 68_400);
   const rule = { rule: 'lamps_lit', code: 'budget_exceeded', limit: 'query_steps' };
   assert.deepEqual(record, {
     format: 'loka-obs-v1',
