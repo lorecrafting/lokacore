@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { validate } from '../src/foundation/validate.ts';
 import { gameView } from '../src/index.ts';
-import { describe } from '../src/mechanics/description_variant/rule.ts';
+import { describe } from '../src/mechanics/description_variant/shared.ts';
 import type { World } from '../src/runtime/decision.ts';
 import {
   act,

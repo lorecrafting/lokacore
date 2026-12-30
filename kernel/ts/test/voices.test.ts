@@ -14,7 +14,7 @@ import { validate } from '../src/foundation/validate.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
 import { encode } from '../src/foundation/canonical.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { ctx } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-voices-'));

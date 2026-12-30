@@ -11,7 +11,7 @@ import { key } from '../src/foundation/compose.ts';
 import type { CharacterId, Command, Policy } from '../src/contracts.gen.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
 import { holds as condition } from '../src/mechanics/policy.ts';
-import { describe } from '../src/mechanics/description_variant/rule.ts';
+import { describe } from '../src/mechanics/description_variant/shared.ts';
 import { accepted, allocator, event } from '../src/runtime/decision.ts';
 import { admit, adopt, gameView, holds, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
 import { read } from './read.ts';

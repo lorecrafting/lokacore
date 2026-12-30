@@ -12,7 +12,8 @@ import { shownExit } from '../mechanics/lookups.ts';
 import { cmp } from '../foundation/validate.ts';
 import { living } from '../mechanics/death/shared.ts';
 import { refusal, resolved, type ActionSet } from '../commands/actions.ts';
-import { describeEntity, displayedName } from '../mechanics/description_variant/rule.ts';
+import { displayedName } from '../mechanics/description_variant/rule.ts';
+import { describeEntity } from '../mechanics/description_variant/shared.ts';
 
 const STEP: Record<string, [number, number, number]> = {
   north: [0, -1, 0],

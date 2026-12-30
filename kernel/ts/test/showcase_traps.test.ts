@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gameView, stepElapsed } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
-import { describe } from '../src/mechanics/description_variant/rule.ts';
+import { describe } from '../src/mechanics/description_variant/shared.ts';
 import { decode } from '../src/foundation/canonical.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';

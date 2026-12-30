@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { gameView } from '../src/index.ts';
 import { validate } from '../src/foundation/validate.ts';
 import type { World } from '../src/runtime/decision.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { key } from '../src/foundation/compose.ts';
 import {

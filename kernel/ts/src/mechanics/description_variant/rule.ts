@@ -19,7 +19,6 @@ import {
 } from '../../runtime/decision.ts';
 import { holds } from '../policy.ts';
 import { describe, describeEntity } from './shared.ts';
-export { describe, describeEntity };
 
 export const decide: Rule<'description_variant'> = (world, command, _mint, steps = { n: 0 }) => {
   const { actor_id, target_id } = command.payload;
