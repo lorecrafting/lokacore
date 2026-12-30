@@ -330,8 +330,8 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     { path: 'x', words: '`npcs/npc_nell` belongs to the area `mill`, and only that area and the root may name it. Move npcs/npc_nell to the root folder of its kind, or move this file into areas/mill/. Any file may name a room.' }, // prettier-ignore
     { path: 'x', words: 'layout.json must place every room exactly once, and it does not. Run `bin/loka new layout layout <cartridge dir>` again, then place the new rooms.' }, // prettier-ignore
   ];
-  // the first line taken away and one of the author's own key put before the one that is left
-  const canon = () => ({ world: { ending: { afterword: ['close.last', 'ending.afterword.2'] } } });
+  // the first lines taken away and one of the author's own key put after the one that is left
+  const canon = () => ({ world: { ending: { afterword: ['ending.afterword.2', 'close.last'] } } });
   give({ canon } as any);
   t.after(() => give(undefined as any));
   const pane = () => nodes(checked({ diagnostics } as any, api, no, no));
@@ -343,7 +343,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     'The world: x: “Nell” belongs to the area “mill”, and only that area and the root may name it. Any file may name a room.',
     'The world: x: layout must place every room exactly once, and it does not.',
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
-    ...['afterword: line 2, words.', 'last: words.', 'wheel: 1.', 'Write all 6, one after another'],
+    ...['afterword: line 1, words.', 'last: words.', 'wheel: 1.', 'Write all 6, one after another'],
   ]);
 });
 
