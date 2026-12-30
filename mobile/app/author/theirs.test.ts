@@ -245,3 +245,85 @@ test("an Add on a person's own page has the cursor in that page's box", async ()
   assert.equal(cursor(), key);
   assert.ok((await its()).some((n) => n?.props?.onChangeText && n.props.dataSet?.box === key));
 });
+
+// Breaks (loka-ajh8r): a field typed in on a thing's own page: its box on the Build page has the file's words, or asks nothing once
+// those change elsewhere, and writes over them.
+const NPC = 'npcs/npc_1.json';
+const VARIANT = `${NPC}:["name_variants",0`;
+for (const [what, kind, ref, file, via, key, has, change, shown, typed, mine] of [
+  [
+    'words',
+    'npc',
+    'npc_1',
+    NPC,
+    ['Edit who they are', 'odd'],
+    `${VARIANT},"description"]`,
+    (d) => d.name_variants[0].description.prose,
+    (d) => (d.name_variants[0].description.prose = 'even'),
+    'even',
+    'mine',
+    'mine',
+  ],
+  [
+    'a number',
+    'item',
+    'item_1',
+    ITEM,
+    ['Edit what it is', '1 g'],
+    `${ITEM}:["mass_grams"]`,
+    (d) => d.mass_grams,
+    (d) => (d.mass_grams = 7),
+    '7',
+    '9',
+    9,
+  ],
+  [
+    'a fact’s value',
+    'npc',
+    'npc_1',
+    NPC,
+    ['Edit who they are', 'odd', '3'],
+    'value ',
+    (d) => d.name_variants[0].when.equals,
+    (d) => (d.name_variants[0].when.equals = 4),
+    '4',
+    '6',
+    6,
+  ],
+] as [
+  string,
+  'npc' | 'item',
+  string,
+  string,
+  string[],
+  string,
+  (d: any) => unknown,
+  (d: any) => void,
+  string,
+  string,
+  unknown,
+][])
+  test(`${what} typed on a thing's own page is asked about on its Build page`, async () => {
+    await theirs(NPC, (d) => (d.name_variants = [{ when, description: { prose: 'odd' } }]));
+    page.at = `def:${file}`;
+    for (const at of ['["name_variants"]', '["name_variants",0]']) opened.add(`${NPC}:${at}`);
+    const own = () => nodes([pageOf(kind, ref, 'its own')]);
+    own(); // read as it is first drawn
+    await settle();
+    for (const name of via)
+      await press(buttons(own()).find((n) => label(n) === name) ?? assert.fail(`no ${name}`));
+    const copy = () => own().find((n) => n?.props?.onChangeText && String(n.key).startsWith(key));
+    const drawn = (await box(key)).key;
+    copy().props.onFocus();
+    copy().props.onChangeText(typed);
+    assert.notEqual((await box(key)).key, drawn, 'a new box: the one drawn would keep its words');
+    await theirs(file, change);
+    const now = has(json(file));
+    copy().props.onBlur();
+    await settle();
+    assert.equal((await box(key)).props.defaultValue, typed);
+    assert.equal(await asked(), `Changed on disk since you opened it. ${shown}`);
+    assert.deepEqual(has(json(file)), now, 'nothing written');
+    await go('Keep mine');
+    assert.deepEqual(has(json(file)), mine);
+  });

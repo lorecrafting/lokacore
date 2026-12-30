@@ -6,7 +6,7 @@ import { tagOf } from '../../../../kernel/ts/play/say.ts';
 import { ink } from './build.ts';
 import { ABOUT, fresh, keeps, refusedValue, settable, suited, takes } from './factrow.ts';
 import { INPUT } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, mine, set, still, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, mine, set, still, typeIn, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
 import { newest } from './latest.ts';
 import { asks, conflicts } from './theirs.tsx';
@@ -57,6 +57,7 @@ export function factValue(
   const fact = factOf(l.v.fact);
   const kind = fact?.value_type;
   const key = id(at, path);
+  const box = `${key}${at.spot ?? ''}`;
   const value = newest(at.file, at.was, path) ?? l.v[String(path.at(-1))];
   if (kind?.type === 'bool') return picks(l, path, at, [true, false]);
   if (kind?.values) return picks(l, path, at, kind.values);
@@ -65,25 +66,25 @@ export function factValue(
   const no = t ? refusedValue(fact, read(t)) : undefined;
   const write = () => {
     const t = drafts.get(key)?.trim();
-    if ((t && refusedValue(fact, read(t))) || conflicts(key, key, shown)) return known.redraw(); // kept, and said below
+    if ((t && refusedValue(fact, read(t))) || conflicts(key, shown)) return known.redraw(); // kept, and said below
     drafts.delete(key);
     if (!t || t === shown) return;
     void set(at, path, read(t), BUSY)?.then((ok) =>
-      ok ? (mine(key, shown, t), openOnly()) : keep(key, t, key, shown),
+      ok ? (mine(box, shown, t, key), openOnly()) : keep(key, t, box, shown),
     );
   };
   return [
     fact ? null : picks(l, path, at, [true, false]),
     <TextInput
-      key={`value ${still(key, shown)}`}
+      key={`value ${still(box, shown, key)}`}
       accessibilityLabel={WORDS.value}
       placeholder={WORDS.value}
       placeholderTextColor={ink('dim')}
       style={INPUT}
       defaultValue={drafts.get(key) ?? shown}
-      onChangeText={(t) => void drafts.set(key, t)}
-      {...focusing(key, write)}
+      onChangeText={(t) => typeIn(box, key, t)}
+      {...focusing(box, write)}
     />,
-    no ? refusal(no) : asks(key, key, shown, write),
+    no ? refusal(no) : asks(box, key, shown, write),
   ];
 }

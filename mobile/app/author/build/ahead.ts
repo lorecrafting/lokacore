@@ -5,7 +5,7 @@
 // a slow save ever meets one.
 import { asSaved, paragraphed, unwritten } from '../prose_rules.ts';
 import { ahead as catching, AHEAD, leaves } from './focus.ts';
-import { cursor, drafts, hiding, uncursor } from './formwrite.ts';
+import { cursor, drafts, hiding, typeIn, uncursor } from './formwrite.ts';
 import { isBox, landing, typing } from './hold.ts';
 import { paused, pressing } from './press.ts';
 import { known } from './known.ts';
@@ -142,7 +142,7 @@ function keptFor(to: () => string | undefined) {
     stands: () => !!kept && had(drafts.get(draftOf(kept.key))) > 0,
     put: (at: string, typed: string) => {
       const [its, draft] = [draftOf(at), drafts.get(draftOf(at)) ?? ''];
-      drafts.set(its, draft.slice(0, draft.length - had(draft)) + typed);
+      typeIn(at, its, draft.slice(0, draft.length - had(draft)) + typed);
       kept = { key: at, typed };
     },
   };

@@ -1315,7 +1315,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   box's own last save is not asked about. A cutscene's pages ask it too, each found by its place when its words
   changed. Words such a box could not save, once it is left, are said under it: `Not saved.`, with `Save` and `Discard` (loka-mgcff.32).
   Words refused because their file changed elsewhere ask Keep mine or Take theirs in the box typed in, once the page has
-  read that change, never `Save`, which would write over it unasked (loka-mgcff.37). The same field open on another page can still offer `Save` (loka-ajh8r).
+  read that change, never `Save`, which would write over it unasked (loka-mgcff.37). A field open on two pages, a thing's
+  own and its Build page, has one draft: each shows it and asks the same.
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:

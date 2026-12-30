@@ -1,4 +1,4 @@
-// size: allow 399, a form's writes and what is typed, open and held on it share one state
+// size: allow 421, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -83,8 +83,15 @@ type Kept = {
 const kept: Record<string, Kept> = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
 export const opened = new Set<string>(); // the folded blocks and Add… menus open, by file and path
 export const drafts = new Map<string, string>(); // each typed field, as typed
-/** The words each typed box was drawn with before it was typed in: what is typed is written over those alone (theirs.tsx). */
+/** The file's words each draft was typed over, whichever box of its field it was typed in: it is written over those alone (theirs.tsx). */
 export const over = new Map<string, string>();
+const base = new Map<string, string>(); // the file's words each box has: those it was drawn with, or its own last save
+const has = new Map<string, string>(); // the draft each box has in it
+/** `t` typed in `box`: field `key`'s draft, which its other boxes show too. */
+export const typeIn = (box: string, key: string, t: string) => {
+  if (!drafts.has(key)) (over.delete(key), base.has(box) && over.set(key, base.get(box)!));
+  (drafts.set(key, t), has.set(box, t));
+};
 export const lines = new Map<string, string>(); // each Book line's unsaved words (linedraft.ts)
 /** A thing begun and not yet whole (held.ts): where it stands in its file, its writes so far, those with what they bring
  * along as the page draws them, what it lacks, and the document it stands in; `lost` once it has no place there. */
@@ -108,7 +115,7 @@ const putSheets = () =>
   put(world.sheets ?? world.page, {
     opened: [...opened],
     drafts: [...drafts],
-    over: [...over].filter(([box]) => [...drafts.keys()].some((k) => box.startsWith(k))),
+    over: [...over].filter(([k]) => drafts.has(k)),
     focused,
     saved: [...saved].filter(([k]) => isSaved(k)),
     holding,
@@ -192,9 +199,11 @@ export const cursor = () => focused;
 export const uncursor = (key: string) => void (focused === key && (focused = undefined));
 export function rekey(from: string, to: string) {
   const t = drafts.get(from);
-  if (t !== undefined) (drafts.delete(from), drafts.set(to, t));
+  has.delete(to);
+  if (t !== undefined) (drafts.delete(from), drafts.set(to, t), has.set(to, t)); // drawn anew, with it
   const o = over.get(from);
   if (o !== undefined) (over.delete(from), over.set(to, o));
+  base.delete(to); // and over the words of now
   if (focused === from) focused = to;
 }
 /** What is typed and open in the rows of `file` that moved goes with each, from its first place to its second, all at
@@ -206,58 +215,71 @@ export function follow(file: string, moved: [Step[], Step[]][]) {
     const [a, b] = moved.map((m) => m.map(key)).find(([a]) => k.startsWith(a!) && /[,\]]/.test(k[a!.length] ?? '')) ?? []; // prettier-ignore
     return a === undefined ? k : b + k.slice(a.length);
   };
-  const [typed, open, under] = [[...drafts], [...opened], [...over]];
-  (drafts.clear(), typed.forEach(([k, v]) => drafts.set(to(k), v)));
-  (over.clear(), under.forEach(([k, v]) => over.set(to(k), v)));
+  const open = [...opened];
+  for (const m of [drafts, over, base, has]) {
+    const were = [...m];
+    (m.clear(), were.forEach(([k, v]) => m.set(to(k), v)));
+  }
   (opened.clear(), open.forEach((k) => opened.add(to(k))));
   focused &&= to(focused);
 }
 const drawn = new Map<string, string>();
 let discards = 0;
 const remade = new Map<string, number>(); // how often each box was made anew, as one keeps what is in it
-export const remake = (box: string) => void remade.set(box, (remade.get(box) ?? 0) + 1);
+const remake = (box: string) => void remade.set(box, (remade.get(box) ?? 0) + 1);
 /** The cursor in the box of a new step's words, `path`, once it is drawn: till then the box there is of the step it goes before. */
 export const nameStep = (file: string, path: Step[], spot?: string) => {
   nameFirst(file, path, spot);
   drawn.delete(focused!); // a new box, not the one there
-  mine(focused!, over.get(focused!) ?? '', '~'); // no one else changed either's words
+  mine(focused!, base.get(focused!) ?? '', '~', id({ file } as At, path)); // no one else changed either's words
 };
-/** Field `key`'s words discarded (checks.tsx): a new box, as the one drawn keeps what is typed in it. */
-export const discardField = (key: string) => (drafts.delete(key), discards++);
-const before = new Map<string, string>(); // a box's words before its own write, till the page has the new ones
-const landed = new Map<string, [was: string, now: string]>(); // each box's last own write
-/** `box`'s own write of `now` over `was` went through: what is typed next is typed over that. */
-export const mine = (box: string, was: string, now: string) => (
-  before.set(box, was),
-  landed.set(box, [was, now]),
-  over.set(box, now)
+/** Field `key`'s words discarded (checks.tsx, theirs.tsx): new boxes, as those drawn keep what is typed in them. */
+export const discardField = (key: string) => (
+  drafts.delete(key),
+  base.clear(),
+  has.clear(),
+  discards++
 );
-/** Whether `box` was drawn with words other than `shown`, the file's now; not while its own write is still to be drawn. */
-export const elsewhere = (box: string, shown: string) =>
-  over.has(box) && over.get(box) !== shown && before.get(box) !== shown;
-/** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it) or may be
- * about to get it, nor while `draft` waits in it, which was typed over those it had. */
-export const still = (key: string, shown: string, draft = key) => {
-  const held = moving() && (drawn.get(key) ?? shown) !== shown;
-  if (before.get(key) !== shown) {
-    before.delete(key);
-    if (!over.has(key) || (!held && focused !== key && !drafts.has(draft))) over.set(key, shown);
-  }
+const before = new Map<string, string>(); // a field's words before its own write, till the page has the new ones
+const landed = new Map<string, [was: string, now: string]>(); // each box's last own write
+/** `box`'s own write of `now` over `was`, field `key`'s, went through: what is typed next in it is typed over that. */
+export const mine = (box: string, was: string, now: string, key = box) => {
+  before.set(key, was);
+  landed.set(box, [was, now]);
+  base.set(box, now);
+  if (has.get(box) === drafts.get(key) && over.get(key) === was) over.set(key, now); // typed on in it since
+};
+/** Whether field `key`'s draft was typed over words other than `shown`, the file's now; not while its own write is still to be drawn. */
+export const elsewhere = (key: string, shown: string) =>
+  over.has(key) && over.get(key) !== shown && before.get(key) !== shown;
+/** The words `box` of typed field `key` was made for: `shown`, but not while it has the cursor (a new box would lose it) or may
+ * be about to get it. A draft typed in another box of the field is put in it, the cursor there or not: the next letter goes
+ * after that. */
+export const still = (box: string, shown: string, key = box) => {
+  const t = drafts.get(key);
+  const other = t !== undefined && has.get(box) !== t;
+  const held = moving() && (other || (drawn.get(box) ?? shown) !== shown);
+  const free = !held && focused !== box;
+  if (before.get(key) !== shown) before.delete(key);
+  if (!base.has(box) || (free && !before.has(key))) base.set(box, shown);
+  if (t === undefined) over.delete(key);
+  else if (!over.has(key)) over.set(key, base.get(box)!);
   if (held) setTimeout(() => known.redraw());
-  else if (focused !== key) drawn.set(key, shown);
-  return `${discards} ${remade.get(key) ?? 0} ${drawn.get(key) ?? shown}`;
+  else if (other) (has.set(box, t), remake(box));
+  if (free) {
+    if (t === undefined && drawn.get(box) !== shown) has.delete(box);
+    drawn.set(box, shown);
+  }
+  return `${discards} ${remade.get(box) ?? 0} ${drawn.get(box) ?? shown}`;
 };
 /** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). It was typed in
- * `box` over `was`: the page may have read another's words before the answer (theirs.tsx asks), and the box shows them
- * instead. Its own write over `was`, gone through meanwhile, is not another's. */
+ * `box` over `was`: the page may have read another's words before the answer (theirs.tsx asks). Its own write over `was`,
+ * gone through meanwhile, is not another's. */
 export const keep = (key: string, v: string, box = key, was?: string) => {
   if (drafts.has(key)) return;
   (drafts.set(key, v), tried.set(key, v));
   const [from, now] = landed.get(box) ?? [];
-  if (was !== undefined) {
-    over.set(box, was === from ? now! : was);
-    if (drawn.get(box) !== was) remake(box);
-  }
+  if (was !== undefined) over.set(key, was === from ? now! : was);
   known.redraw();
 };
 const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
