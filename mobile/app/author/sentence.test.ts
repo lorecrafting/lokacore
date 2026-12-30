@@ -1,9 +1,10 @@
-// size: allow 585, one page's harness: rules, conditions and steps are read by one sentence
+// size: allow 606, one page's harness: rules, conditions and steps are read by one sentence
 // The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
 // and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
 // mutate-covers: author/build/sentence.tsx
 // mutate-covers: author/build/condition.tsx
 // mutate-covers: author/build/sentencepick.tsx
+// mutate-covers: author/build/world.tsx
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -40,15 +41,17 @@ const graph = {
     node('npc', 'bram'),
     node('item', 'key'),
     node('barrier', 'gate'),
+    node('action', 'ring'),
   ],
   edges: [],
 };
-const names = { 'w@1:npc/bram': 'Old Bram', 'w@1:room/inn': 'The Inn' };
+const filed = { 'w@1:action/ring': 'areas/low/actions/ring.json' };
+const names = { 'w@1:npc/bram': 'Old Bram', 'w@1:room/inn': 'The Inn', 'w@1:action/ring': 'Ring the bell' }; // prettier-ignore
 type Op = { path: unknown[]; value?: any; delete?: true };
 const posts: { file: string; ops: Op[] }[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(sent), [200, { id: posts.length }]);
-  if (path === '/story') return [200, { map: [], graph, names, files: {}, facts }];
+  if (path === '/story') return [200, { map: [], graph, names, files: filed, facts }];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
@@ -56,8 +59,9 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { ...stub, $ref: stub.$ref.replace(/^defs\.schema\.json/, ''), $defs: defs }];
   }
   const file = decodeURIComponent(path.split('file=')[1] ?? '');
+  const kind = file.replace(/^areas\/\w+\//, '').split(/[/.]/)[0];
   return files.has(file)
-    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
+    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind }]
     : [404, null];
 }
 const none = () => {};
@@ -579,4 +583,24 @@ test('a rule for the player goes back to anyone by name', async () => {
     anyone.button('anyone enters any room'),
     'what the rule already waits for, said as the player',
   );
+});
+
+// Breaks: the action a rule waits for typed as its key, with no word when nothing has it, or another area's
+// not offered, which the compiler takes (loka-mgcff.35).
+test('the action a rule waits for is picked by its name, or is any', async () => {
+  const s = await opened('areas/hill/reactions', { on: { event: 'action_completed' }, steps: [] });
+  await s.press('anything');
+  const box = () => s.shown().find((x) => x.props?.accessibilityLabel === 'action');
+  (box().props.onChangeText('bell'), await settle());
+  assert.deepEqual(await s.press('Ring the bell'), [{ path: ['on', 'action'], value: 'ring' }]);
+  (box().props.onChangeText('rnig'), box().props.onBlur(), await settle());
+  assert.deepEqual(posts.splice(0), []);
+  const of = await opened('reactions', { on: { event: 'action_completed', action: 'ring' }, steps: [] }); // prettier-ignore
+  await of.press('Ring the bell');
+  assert.deepEqual(await of.press('anything'), [{ path: ['on', 'action'], delete: true }]);
+  // a pattern's is a blank of its own, no action's name
+  const blank = { event: 'action_completed', action: { param: 'action' } };
+  const p = await opened('reactions', { abstract: true, params: ['action'], on: blank, steps: [] });
+  await p.press('…');
+  assert.equal(p.button('Ring the bell'), undefined);
 });

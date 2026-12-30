@@ -1,4 +1,4 @@
-// size: allow 344, its cases share one served world
+// size: allow 373, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -11,7 +11,7 @@ import { book, cart, file, LONG, quiet, search, sheet, slowed, undo, until } fro
 /** The files of the world whose text has `words`. */
 const has = (words: string) =>
   readdirSync(cart, { recursive: true, encoding: 'utf8' })
-    .filter((f) => /\.\w+$/.test(f) && !f.startsWith('checkpoints'))
+    .filter((f) => /\.(?!tmp$)\w+$/.test(f) && !f.startsWith('checkpoints')) // .tmp: one being written, gone once it is
     .filter((f) => readFileSync(join(cart, f), 'utf8').includes(words));
 /** Presses `name` under the page's Add. */
 const add = async (p: Page, name: RegExp) => {
@@ -58,6 +58,22 @@ const naming = async (p: Page, name: string, words: string) => {
   await p.keyboard.press('Enter');
   await type(p, words);
 };
+/** The page's first save is sent a second late, and the page is `busy` for 0.6 s as it reads the answer, as on a slow
+ * computer: a press sent meanwhile is heard before the page is drawn again. */
+const slowAnswer = (p: Page) =>
+  p.evaluate(() => {
+    const own = window.fetch;
+    window.fetch = async (...a) => {
+      if (!String(a[0]).includes('/__author/change')) return own(...a);
+      window.fetch = own;
+      await new Promise((d) => setTimeout(d, 1000)); // before it is written: the page hears of that on its own too
+      const r = await own(...a);
+      const v = await r.json();
+      console.log('busy');
+      for (const t = Date.now(); Date.now() - t < 600;);
+      return Object.assign(r, { json: async () => v });
+    };
+  });
 const box = (p: Page, name: string) => p.getByRole('textbox', { name, exact: true }).last();
 /** The item named `name`, as its file has it. */
 const item = (name: string) => file(has(name).find((f) => f.endsWith('.json'))!);
@@ -87,8 +103,8 @@ for (const width of [1280, 390]) {
   });
 
   // Breaks: `Not saved.` coming or going makes the box anew under the cursor (form.tsx `typed`), or the words landing in the
-  // box the author is in leave it without the cursor (ahead.ts `land`): what is typed next goes nowhere. Or a redraw puts
-  // the cursor before the words the box was given (hold.ts `redrawn`): what is typed next stands in front of them.
+  // box the author is in leave it without the cursor, or without the word they selected (ahead.ts `land`): what is typed next
+  // goes nowhere, or after the words. Or a redraw puts the cursor before the words (hold.ts `redrawn`).
   for (const when of ['before', 'after'])
     test(
       `a box gone into ${when} the words typed for it are in it keeps the cursor: ${width}`,
@@ -97,14 +113,21 @@ for (const width of [1280, 390]) {
         const p = await book(width);
         const [name, words] = [`${when} tin ${width}`, `dull ${when} ${width}`];
         await naming(p, name, words);
-        await box(p, 'Description').click();
-        if (when === 'after') await until(() => !!has(`"${words}"`).length, 'the words landed');
-        else await p.waitForTimeout(500); // the redraw the press brings comes first, as on a slow computer
-        await type(p, ' and dented');
-        assert.equal(await box(p, 'Description').inputValue(), `${words} and dented`);
+        let now = `${words} and dented`;
+        if (when === 'after') {
+          now = `grey ${when} ${width}`;
+          await box(p, 'Description').dblclick({ position: { x: 12, y: 12 } }); // `dull`
+          await until(() => !!has(`"${words}"`).length, 'the words landed');
+          await type(p, 'grey');
+        } else {
+          await box(p, 'Description').click();
+          await p.waitForTimeout(500); // the redraw the press brings comes first, as on a slow computer
+          await type(p, ' and dented');
+        }
+        assert.equal(await box(p, 'Description').inputValue(), now);
         await p.mouse.click(width - 6, BLANK);
-        await until(() => !!has(`${words} and dented`).length, 'every letter');
-        assert.deepEqual(item(name).description, { prose: `${words} and dented` });
+        await until(() => !!has(now).length, 'every letter');
+        assert.deepEqual(item(name).description, { prose: now });
         await p.close();
         await quiet();
       },
@@ -142,16 +165,22 @@ for (const width of [1280, 390]) {
     },
   );
 
-  // Break: what the page hears between the save and its compile blanks the new thing's page, and the cursor goes with its box.
+  // Breaks: a box pressed just as its save is answered is made anew before the browser puts the cursor in it (formwrite.ts
+  // `still`); or what the page hears between the save and its compile blanks the new thing's page: the cursor goes with its box.
   test(`the cursor stays in the next box while a save is compiled: ${width}`, LONG, async () => {
     const p = await book(width);
     await add(p, /^Item (in|here)/);
+    await slowAnswer(p);
+    const busy = p.waitForEvent('console', (m) => m.text() === 'busy');
     await type(p, 'gamma tin');
     await p.keyboard.press('Tab');
     await type(p, 'dented');
-    await until(() => !!has('gamma tin').length, 'the name');
-    const name = p.getByRole('textbox', { name: 'Name', exact: true }).last();
-    await name.click();
+    const name = box(p, 'Name');
+    const at = (await name.boundingBox())!;
+    await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2); // first: a busy page answers it only once it is free
+    await busy;
+    await p.mouse.down();
+    await p.mouse.up();
     let loaded = false;
     const reload = p
       .waitForEvent('framenavigated', { timeout: 30_000 })
@@ -299,7 +328,7 @@ const seekPerson = async (p: Page) => {
     .getByRole('button', { name: 'New person', exact: true })
     .waitFor();
 };
-// Break: the new page's box takes the cursor as it is drawn (hold.ts `redrawn`): Enter is lost, and letters.
+// Break: the new page's box takes the cursor as it is drawn (formwrite.ts `focusing`): Enter is lost, and letters.
 test('a page that comes while the author is in Search leaves the cursor there', LONG, async () => {
   const p = await book(1280);
   await slowed(p, '**/__author/new', 2000);

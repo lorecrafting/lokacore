@@ -1,4 +1,4 @@
-# size: allow 420, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 421, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -148,6 +148,7 @@ defmodule Loka.Content.Explain do
          story_point_two_outcomes | This story point has two outcomes on choices with no quest, so taking one leaves the other open and the point could come twice. | Give the dialogue a `quest` that ends it, give every outcome's choice a policy `equals false` on one fact its steps set to true and no step of the dialogue sets back, or give the point one outcome.
          end_talk_event | `end_talk` closes the talk of the player who acted, and this event may have no such player: it may be about an NPC or come with the clock. | React to `choice_resolved`, `choice_opened`, `check_passed`, `check_failed`, `action_completed` or `story_point_reached`.
          end_story_event | Only something the player does can end the story, and what this rule waits for may come without them: from an NPC, a rule or the clock. | Let the rule wait for "the player does anything", "the player passes any check", "the player fails any check" or "the player picks any answer". In JSON: `action_completed`, `check_passed`, `check_failed` or `choice_resolved` (schemas/source/defs.schema.json).
+         command_action | A rule cannot wait for this action: it is a built-in command. | Let the rule wait for an action with its own steps, or remove `{field}` to wait for any.
          end_story_no_ending | This step ends the story for good, and the world has no ending for it to open. | Add the ending in World settings, or remove the step.
          afterword_link | Only a web address can be a link here, written `[words](https://...)`. | Write the full `https://` address, with `%28` and `%29` for any round brackets in it, or remove the square brackets.
          story_point_then | An answer that reaches a story point ends the talk, so it cannot also have a `then` or lead to nested choices. | Remove the `then`, or put the story point on a choice that has none.

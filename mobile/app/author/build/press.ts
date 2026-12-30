@@ -2,6 +2,11 @@
 // shut then would move what stands under it from beneath the finger: the press would come up on something else, and be lost.
 let down = false;
 export const pressing = () => down;
+let left = false;
+/** Whether the cursor has left one place, and the browser has not put it in the next. */
+export const moving = () => left;
+const leaves = () => ((left = true), void setTimeout(() => (left = false)));
+globalThis.addEventListener?.('blur', leaves, true);
 let acted = 0; // when a press or a key last came
 /** Whether the author has done nothing for a second: no press, no key. Scrolling and moving the mouse are not doing. */
 export const paused = () => Date.now() - acted >= 1000;

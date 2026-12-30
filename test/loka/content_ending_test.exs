@@ -43,6 +43,41 @@ defmodule Loka.ContentEndingTest do
         do: assert(refused(dir, [edit]) == [refusal])
   end
 
+  # Breaks: a rule waits for an action no file defines, in a world with others or with none,
+  # and compiles: it would never run (loka-mgcff.35).
+  test "a rule waits only for an action there is", %{dir: dir} do
+    waits = &on(%{"event" => "action_completed", "action" => &1})
+    assert {:ok, _, _} = Loka.ContentSource.compile(dir, [waits.("close_ledger")])
+
+    none = [{"actions/close_ledger.json", nil}, {"scenes/dedication.json", nil}]
+
+    for edits <- [[waits.("close_legder")], none] do
+      assert {:error, [%{"code" => "UNRESOLVED_REFERENCE", "path" => path} = d]} =
+               Loka.ContentSource.compile(dir, edits)
+
+      assert path == "reactions/ledger_closed.on.action"
+      assert Enum.join(Loka.Content.Explain.lines([d], dir)) =~ "Nothing defines the action"
+    end
+  end
+
+  # Breaks: a rule waits for a built-in command's action, which never completes, or is told that
+  # nothing defines an action whose file is there.
+  test "a rule cannot wait for a command's action", %{dir: dir} do
+    grab = %{
+      "name" => "actions.close_ledger",
+      "command" => "take",
+      "target" => %{"kind" => "none"},
+      "input" => [],
+      "priority" => 0,
+      "accessibility" => "actions.close_ledger"
+    }
+
+    waits = on(%{"event" => "action_completed", "action" => "grab"})
+
+    assert refused(dir, [{"actions/grab.json", grab}, waits]) ==
+             [{"OUTCOME_MISMATCH", "reactions/ledger_closed.on.action", "command_action"}]
+  end
+
   # Breaks: an author's own `story_ended` stands in for the engine's, in a world with the block or
   # one that may add it later; a file sets or reads the engine's; or the refusal sends its writer to
   # define the fact that is then refused.
