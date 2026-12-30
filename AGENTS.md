@@ -47,7 +47,7 @@ commit `997a7a8`.
 | Area | Read |
 |------|------|
 | `mobile/`, a phone | [mobile lessons](docs/lessons/mobile.md) |
-| engine mechanics | [mechanics lessons](docs/lessons/mechanics.md), [composition](docs/system/architecture.md#building-mechanics-by-composition) |
+| engine mechanics | [engine map](docs/system/engine-map.md), [mechanics lessons](docs/lessons/mechanics.md), [composition](docs/system/architecture.md#building-mechanics-by-composition) |
 | SQLite, persistence | [storage lessons](docs/lessons/storage.md) |
 | `protocol/`, fixtures, encoding | [contract lessons](docs/lessons/contracts.md) |
 | CI, hooks, randomized tests | [check lessons](docs/lessons/checks.md), [current gates](docs/CHECKS.md) |

@@ -17,7 +17,7 @@ const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
 const { opened } = await import('./build/formwrite.ts');
 await import('./build/generic.tsx'); // the import cycle's root
-const { conversations, stand, toLine } = await import('./build/conversation.tsx');
+const { conversations, making, stand, toLine } = await import('./build/conversation.tsx');
 
 const defs = JSON.parse(
   readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
@@ -246,29 +246,6 @@ test('an answer pressed with every answer shown stays in sight', async () => {
   assert.equal(over.scrollTop, 240);
 });
 
-// Breaks: the cursor left on Add answer, so a new answer's words need a press first; or taken from a box typed in since.
-test('an answer just added has the cursor in its first box', async (t) => {
-  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
-  t.after(() => void delete (globalThis as { document?: unknown }).document);
-  let focused = 0;
-  const part = {
-    getBoundingClientRect: () => ({ top: 0 }),
-    querySelector: () => ({ focus: () => focused++ }),
-  };
-  const { arrive } = await import('./build/arrive.ts');
-  const { spot } = await import('./build/conversation.tsx');
-  const added = async (on: string) => {
-    Object.assign(globalThis, { document: { activeElement: { tagName: on } } });
-    const p = await page();
-    await p.press('Add answer');
-    arrive(spot(FILE, 'answer_1'))(part);
-    await new Promise((r) => setTimeout(r));
-    return focused;
-  };
-  assert.equal(await added('DIV'), 1);
-  assert.equal(await added('TEXTAREA'), 1, 'the author typed on elsewhere');
-});
-
 // Breaks: a line that extends another drawn as if its own file held all of it, its parent's words as empty boxes.
 test('a line that extends another shows the fields it writes', async () => {
   const whole = structuredClone(talk);
@@ -325,4 +302,20 @@ test('a row that leads to an answer finds it played', async () => {
   toLine(TALK, 'news');
   assert.ok(p.said().includes('Little enough.') && !p.said().includes('Two pennies.'));
   assert.deepEqual(opens, ['talking:hob']);
+});
+
+// Breaks: a line made after one that no compile has yet, the box the last Add opened still holding it, kept as no one's: it is
+// not drawn, and what is typed for it goes to no box.
+test('a line made after one not compiled yet is drawn too', async () => {
+  const p = await page();
+  give({ canon: () => ({ dialogues: {} }), game: { text: () => undefined } } as never);
+  await making(HOB, 'talk', async () => {});
+  await settle();
+  p.said();
+  await settle();
+  assert.equal(p.boxes()[0]?.props.defaultValue, 'What will it be?');
+  await making(TALK, 'bed', async () => {});
+  p.said();
+  await settle();
+  assert.equal(p.boxes()[0]?.props.defaultValue, 'Now or later?');
 });

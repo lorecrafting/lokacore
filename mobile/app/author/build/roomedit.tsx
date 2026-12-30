@@ -1,4 +1,4 @@
-// size: allow 360, one gesture runs at a time, so what tells of it shares its state
+// size: allow 368, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -199,15 +199,23 @@ export async function run(
 }
 
 let makes: string | undefined; // the press whose page is being made
+let last: { what: string; place: string; made: ReturnType<typeof typeNew> } | undefined; // the last one's words
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
- * page's first box. */
-export async function runNew(go: () => Promise<unknown>, what = pressing) {
+ * page's first box. The same pressed again before that has them is not done: said so, but for a double-tap, and what is typed
+ * then is for that box too. `place`: what it adds to, as others may have an Add of that name; a list not there yet, what
+ * that will be in. */
+export async function runNew(go: () => Promise<unknown>, what = pressing, place = '') {
+  const same =
+    last?.what === what && (last.place.startsWith(place) || place.startsWith(last.place));
+  const typed = same ? last!.made.back() : undefined;
+  if (typed !== undefined) return (typed && tell(BUSY), false);
   if (makes !== undefined || (busy && !field && !asking))
-    return (what !== makes && tell(BUSY), false); // said, but for a double-tap
-  makes = what;
+    return (what + place !== makes && tell(BUSY), false); // said, but for a double-tap
+  makes = what + place;
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {
-    if ('createElement' in (globalThis.document ?? {})) made ??= typeNew(running);
+    if ('createElement' in (globalThis.document ?? {}))
+      last = { what, place, made: (made ??= typeNew(running)) };
   };
   if (busy && field) take();
   const ok = await run(() => (take(), go()), '', what).finally(() => (makes = undefined));

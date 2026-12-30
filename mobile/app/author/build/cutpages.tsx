@@ -1,4 +1,4 @@
-// size: allow 306, the pages of both kinds of file, their acts and their stage read one another
+// size: allow 310, the pages of both kinds of file, their acts and their stage read one another
 // A cutscene's pages on its own sheet (docs/system/book-ui.md, A cutscene's own page): one under another,
 // each typed where it stands, with its acts behind its number; and the stage, which turns them as the player will. They are a `.cut` file's, or the `narrate` steps of the cutscene's own file.
 import type { ReactNode } from 'react';
@@ -13,14 +13,14 @@ import { spoken } from './fieldstyle.ts';
 import { field, INPUT, LABEL } from './form.tsx';
 import { BUSY, drafts, focusing, id, keep, nameStep, opened, ops, sent, still, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
-import { namePage, strays, take, went } from './cutdrafts.tsx';
+import { namePage, sending, strays, take, went } from './cutdrafts.tsx';
 import { newStep } from './newstep.ts';
 import { ed, io, leaving, refused, row, run, runNew, tell } from './roomedit.tsx';
 import * as quiet from './quiet.tsx';
 import { landing, line, restructured, source, wrap, type Src } from './scene.tsx';
 import { face } from './act.tsx';
 import { act, greyed, main } from './sheet.tsx';
-import { asks, conflicts, turn } from './theirs.tsx';
+import { asks, conflicts } from './theirs.tsx';
 
 export const WORDS = {
   page: (n: number) => `Page ${n}`,
@@ -156,13 +156,19 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
     if (said === shown) return;
     left = { file, was: s.sha256, i };
     const op: Op = { reword: { line: n, words: said } };
+    sending.set(op, key);
     void run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY).then(
-      (ok) => (ok ? (went(file, s.sha256, i, words, said), wrote(key)) : keep(key, t!)),
-    ); // not written: leaving it again writes it
+      (ok) => {
+        const now = sending.get(op)!;
+        sending.delete(op);
+        if (ok) (went(file, s.sha256, i, words, said), wrote(key));
+        else keep(now, t!, now, shown); // not written: leaving it again writes it
+      },
+    );
   };
   return [
     <TextInput
-      key={`${key} ${still(key, shown)} ${turn(key)}`}
+      key={`${key} ${still(key, shown)}`}
       accessibilityLabel={WORDS.page(i + 1)}
       defaultValue={drafts.get(key) ?? shown}
       placeholder={WORDS.unwritten}

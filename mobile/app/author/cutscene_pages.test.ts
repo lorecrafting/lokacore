@@ -1,4 +1,4 @@
-// size: allow 550, one small author server serves every case
+// size: allow 586, one small author server serves every case
 // A cutscene's pages while they are being written (author/build/cutpages.tsx): an act pressed straight from the
 // box just typed in, a refused draft, a file that changed or could not be read. The author server is a small one that
 // keeps files, answers each write by their bytes' hash, and refuses a stale one.
@@ -43,6 +43,7 @@ function reshaped(bytes: string, op: any) {
   return `${all.join('\n\n')}\n---\n`;
 }
 let down = ''; // a file whose read is cut off, and whose write fails
+let late: Promise<void> | undefined; // what the answer that a file is stale waits for
 let writes = 0;
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (path === '/story') return [200, { map: [], graph: { nodes: [] }, files: {} }];
@@ -61,7 +62,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   if (!sent) return [200, []];
   await settle(); // a write takes a moment: the press that left the box comes first
   if (sent.file === down) return [500, 'disk'];
-  if (sent.was !== hash(sent.file)) return [409, 'stale'];
+  if (sent.was !== hash(sent.file)) return (await late, [409, 'stale']);
   if (path.startsWith('/restructure')) {
     files.set(sent.file, reshaped(files.get(sent.file)!, sent.op));
   } else {
@@ -392,6 +393,44 @@ for (const [pressed, reads] of [
     assert.equal(s.boxes()[1]!.props.defaultValue, reads);
     assert.deepEqual([s.said(), s.button(pressed)], [['A.', reads, 'C.'], undefined]);
   });
+// Break (loka-mgcff.37): the page is read with another's words before the answer that refuses mine, whose box is gone by then.
+test('a page changed elsewhere, and read while its words are sent, asks', async () => {
+  const s = await open(ON, CUT);
+  const box = s.boxes()[1]!.props;
+  box.onFocus();
+  box.onChangeText('B2.');
+  files.set(s.its, 'A.\n\nBx.\n\nC.\n---\n');
+  let answer = () => {};
+  late = new Promise((r) => (answer = r));
+  box.onBlur();
+  await s.reload();
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'Bx.', 'theirs is read');
+  answer();
+  await idle();
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'B2.');
+  assert.deepEqual(s.said(), ['A.', 'Bx.', 'C.'], 'not written over');
+  await s.press('Keep mine');
+  assert.deepEqual(s.said(), ['A.', 'B2.', 'C.']);
+});
+// Break: a page left twice as it saves, the second refused after the first is read: its words are said to be of no page, or asked
+// about over the first.
+test('a page left again as it saves keeps the words refused in its box', async () => {
+  const s = await open(ON, CUT);
+  const box = s.boxes()[1]!.props;
+  for (const words of ['B2.', 'B3.']) {
+    box.onFocus();
+    box.onChangeText(words);
+    box.onBlur();
+  }
+  let answer = () => {};
+  late = new Promise((r) => (answer = r));
+  await s.reload(); // the first is read, the second not answered yet
+  assert.deepEqual(s.said(), ['A.', 'B2.', 'C.']);
+  answer();
+  await idle();
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'B3.');
+  assert.ok(!s.words().some((w) => /page changed meanwhile|Changed on disk/.test(String(w))));
+});
 // Breaks: words typed after the page showed another editor's are asked about, as if typed over the older ones.
 test('a page changed elsewhere before anything is typed in it is written', async () => {
   const s = await open(ON, CUT);

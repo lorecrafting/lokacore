@@ -49,6 +49,8 @@ dependency cycles and zero compile-connected edges (`mix xref`, [checks](../CHEC
 
 ## TypeScript kernel
 
+First read: [the engine on one page](engine-map.md).
+
 Pure: no I/O, clock, randomness, locale or Node API (`kernel/ts/src/index.ts:1`;
 `lint/rules/ts-kernel-pure.yml`; `bin/kernel_red_controls.sh` plants each escape and requires
 `tsc` to fail). The [owner-approved layout](../decisions/owner-decision-kernel-layout-2026-10-03.md)

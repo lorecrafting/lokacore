@@ -293,8 +293,9 @@ jobs:
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 
-  # The builder in the Book, Build on, in stable Chrome on the showcase (npm run test:build, test:rows, test:unsaved;
-  # tests/build_typing.ts in three by its cases' names: test:typing is what the other two leave).
+  # The builder in the Book, Build on, in stable Chrome on the showcase (npm run test:build, test:rows;
+  # by its cases' names, tests/build_typing.ts in three, test:typing being what the other two leave, and
+  # tests/build_unsaved.ts in two, test:unsaved being what test:unsaved-390 leaves).
   # The author server runs `mise exec -- mix ...`; the runner has mix on PATH, not mise.
   builder:
     needs: changes
@@ -304,7 +305,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [build, rows, typing, pages, phrases, unsaved]
+        part: [build, rows, typing, pages, phrases, unsaved, unsaved-390]
     env:
       MIX_ENV: test
     steps:
