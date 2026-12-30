@@ -1,6 +1,9 @@
+// size: allow 315, one session: the script, path-file and replay forms of `loka play`
 import { locationLine } from './text.ts';
 import { replayRecords } from './replay.ts';
-// `loka play <artifact> [script|--replay <transcript>]`; game_trace is replay input (ADR-075 §4); byte-identical.
+// `loka play <artifact> [script|--path <file>|--replay <transcript>]`; game_trace is replay input (ADR-075 §4); byte-identical.
+// --path (docs/guides/writing-the-game.md#keep-the-paths-you-play): a script on a fixed seed that prints each line's key, not
+// its words; stops with exit 1 at a fault, a command it cannot read or an `expect <text>` the command before did not print.
 import { randomUUID, getRandomValues } from 'node:crypto';
 import { createReadStream, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -10,6 +13,7 @@ import { commandId } from '../src/foundation/id_source.ts';
 import { INSTALLED, loadCartridge } from '../src/index.ts';
 import { gameView } from '../src/view/view.ts';
 import { spoken } from './spoken.ts';
+import { follow, keyed } from './path_file.ts';
 import { units } from '../src/mechanics/calendar.ts';
 import { sha256Hex } from '../src/foundation/sha256.ts';
 import { doors, normalize } from '../src/commands/target.ts';
@@ -32,10 +36,12 @@ import {
   scan,
   status,
 } from './text.ts';
-import { decide, replayEntry, found, header, start, type Run } from './run.ts';
+import { decide, replayEntry, found, header, start, unmet, type Run } from './run.ts';
 
-const [artifact, flag, transcript] = process.argv.slice(2);
-if (!artifact) fail('usage: loka play <artifact> [script | --replay <transcript>]');
+const [artifact, flag, file] = process.argv.slice(2);
+if (!artifact || (flag === '--path' && !file))
+  fail('usage: loka play <artifact> [script | --path <file> | --replay <transcript>]');
+const path = flag === '--path' ? file : undefined;
 const kernel_version = kernelVersion();
 const bytes = readFileSync(artifact);
 const loaded = loadCartridge(bytes, INSTALLED);
@@ -51,22 +57,27 @@ if (!loaded.ok) {
   const rel = append('diagnostics', ids.input_digest, line(record), 'w'); // one load, one record
   fail(`cannot load ${artifact}: ${encode((record as { data: Json }).data)}\ndiagnostic: ${rel}`);
 }
-const { hash: content_hash } = loaded;
-const cartridge = loaded.cartridge;
+const { hash: content_hash, cartridge: own } = loaded;
+// What is printed; the run itself keeps the loaded cartridge.
+const cartridge = path ? keyed(own) : own;
 
 function fail(message: string): never {
   process.stderr.write(`${message}\n`);
   process.exit(1);
 }
 
+const watch = path ? follow(path, fail) : undefined;
+
 function seed(): number[] {
+  if (path) return [1, 0, 0, 0];
   const words = [...getRandomValues(new Uint32Array(4))];
   return words.some((w) => w) ? words : [1, 0, 0, 0];
 }
 
+// size: allow 45, one line per kind of typed command
 async function session(script: string | undefined) {
   const tty = !script && process.stdin.isTTY;
-  const r = start(cartridge, content_hash, randomUUID(), randomUUID(), seed(), kernel_version);
+  const r = start(own, content_hash, randomUUID(), randomUUID(), seed(), kernel_version);
   const rel = append('game_trace', r.ids.run_id, header(r));
   shown(r);
   const input = createInterface({
@@ -76,6 +87,7 @@ async function session(script: string | undefined) {
   });
   if (tty) input.prompt();
   for await (const text of input) {
+    if (watch?.skips(text)) continue;
     if (!tty) process.stdout.write(`> ${text}\n`);
     const action = scripted(r, text);
     const parsed = action ?? parse(text);
@@ -86,8 +98,10 @@ async function session(script: string | undefined) {
     else if (parsed === 'inventory') process.stdout.write(inventory(cartridge, r.world));
     else if (parsed === 'journal') process.stdout.write(journal(cartridge, r.world));
     else if (parsed === 'bye') answer(r, parsed);
-    else if (typeof parsed === 'string') process.stdout.write(`${parsed}\n`);
-    else if (parsed && 'perform' in parsed) perform(r, parsed);
+    else if (typeof parsed === 'string') {
+      process.stdout.write(`${parsed}\n`);
+      watch?.stop(parsed);
+    } else if (parsed && 'perform' in parsed) perform(r, parsed);
     else if (parsed && 'accept' in parsed) accept(r, parsed.accept);
     else if (parsed && 'choose' in parsed) answer(r, parsed);
     else if (parsed && 'lookup' in parsed) lookup(r, parsed);
@@ -160,7 +174,7 @@ function played(r: Run, cmd: Command, result: Turn, measured: boolean): string {
   const narrated = decision.kind === 'accepted' && decision.narration;
   const shown =
     decision.kind !== 'accepted'
-      ? `${reason(decision, lockless ? 'lockless' : p.type)}\n`
+      ? `${unmet(r, p, cartridge) ?? reason(decision, lockless ? 'lockless' : p.type)}\n`
       : narrated
         ? narrated.map((t) => `${spoken(cartridge, t, r.world)}\n${pinned(t)}`).join('') +
           (decision.outcome === 'moved'
@@ -177,6 +191,7 @@ function played(r: Run, cmd: Command, result: Turn, measured: boolean): string {
   const micros = latency.data.value;
   const state = hash(r.world.state as never);
   process.stdout.write(`${shown}${status(r.world)}[state ${state}  step ${micros} µs]\n`);
+  if (decision.kind === 'fault') watch?.stop(`fault: ${decision.code}`);
   return line(trace);
 }
 
@@ -284,7 +299,7 @@ function replay(path: string | undefined) {
   }
   const { file, head, entries } = parsed;
   const { run_id, seed, kernel_version: recorded } = head.ids;
-  const r = start(cartridge, content_hash, run_id, head.data.world_context_id, seed, recorded);
+  const r = start(own, content_hash, run_id, head.data.world_context_id, seed, recorded);
   if (recorded !== kernel_version)
     process.stdout.write(`recorded by ${recorded}\nreplayed on ${kernel_version}\n`);
   shown(r);
@@ -294,5 +309,5 @@ function replay(path: string | undefined) {
   process.stdout.write(`replay: ${entries.length} commands identical\n`);
 }
 
-if (flag === '--replay') replay(transcript);
-else await session(flag);
+if (flag === '--replay') replay(file);
+else await session(path ?? flag);

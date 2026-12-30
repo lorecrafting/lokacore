@@ -1,0 +1,67 @@
+---
+name: build-world
+description: Build or change part of a Loka cartridge (rooms, people, items, quests, conversations) from the owner's card or prompt. Use when asked to build story content by prompting; not for engine work.
+---
+
+# Build a part of the world
+
+The owner's side is [Prompting a world](../../../docs/guides/prompting-a-world.md): the card, and what it means. You build the
+structure; the owner writes every word the player reads.
+
+## Rules
+
+- Every player-facing line is `~`. Never suggest wording inside a file.
+- Existing mechanics only. If the card needs a new one, stop and offer the closest thing that exists.
+- `cartridges/prologue/`: only when the owner asks for it in this session. Never stage, commit, push or quote it.
+- First say the plan and the gaps in plain words, and wait for a yes. Ask what the card leaves open: may the quest's
+  item be dropped or given away, what if the player leaves a talk unanswered, where does "changes later" show.
+- Search the reference pages, never read them whole: `docs/reference/source-kinds.gen.md` (fields),
+  `docs/reference/vocabulary.gen.md` (conditions and steps), `docs/guides/dialogue-cookbook.md` (talk patterns),
+  the "Smallest sampler" table in `docs/guides/writing-the-game.md` (an example of each kind).
+
+## Order
+
+Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is your scratch folder.
+
+1. **Beats:** write the card's beats, plants and pays to `<dir>/outline.json`
+   (`{"parts":[{"title","beats":[{"n","title","nodes","seeds","pays"}]}]}`, a node is `rooms/<key>`).
+2. **Scaffold:** `bin/loka new cartridge <dir>` for a new world, then `bin/loka new <kind> <name> ... <dir>`, several pairs in one
+   call. It writes both exits, the layout and the capabilities. Edit its files; don't write them from nothing. The
+   first room's key is always `start`, and `--from <room> <direction>` is for rooms only: people, items and an action's
+   target land in `start`, so move each one. An action also adds a detail and a `<name>_done` fact: keep or remove them.
+3. **Compile after each step:** `mix loka.compile <dir> $T/w.json --allow-placeholders`, then `mix loka.lint <dir>`.
+4. **Compare with the card:** `bin/loka story <dir> > $T/s.json`, then `jq .outline,.report $T/s.json`. No beat `missing`,
+   nothing in `unpaid`, `unseeded` or `unreachable` that you cannot explain (`~` means built, words missing). The map:
+   `jq -r '.map[]|"\(.key) \(.at.x),\(.at.y),\(.at.z) \([.exits[]|"\(.dir)>\(.to)"]|join(" "))"' $T/s.json`
+5. **Play every path:** one file each in `<dir>/paths/<name>.txt` for the intended way, the wrong order, refusing, coming
+   back later, and every "must never" line. One command a line: a direction, `look`, `take X`, `drop X`, `give X to Y`,
+   `talk Y`, `choose <choice id>`, `bye`, `inventory`, `journal`, or an action's alias and its target. `bin/loka play $T/w.json
+   --path <file>` (the compiled file, not `<dir>`) prints each line's key, so `~` lines can be told apart. Read it to the end
+   state: a quest that cannot finish prints no error, so end each file with `journal` and `expect <what it must print>`,
+   such as `expect quest.bell_rope.name (resolved)`. Then `bin/loka check <dir>`: every path `ok`, and no `no path takes ...`
+   you cannot explain. Keep the files: they are the tests for the next change
+   ([form](../../../docs/guides/writing-the-game.md#keep-the-paths-you-play)).
+   To see the links the words must hold, which `~` hides, compile a scratch copy:
+   `cp -R <dir> $T/keyed && cd $T/keyed && find . -name '*.json' -exec perl -pi -e 's/"~"/"<$ARGV:$.>"/g; close ARGV if eof' {} +`.
+6. **Roam:** `bin/loka roam <dir> --runs 40 --steps 400`. The defaults are too short to finish a quest. It finds faults, not
+   dead ends, so it never replaces step 5.
+
+## Traps the compiler does not catch
+
+- **Bring something and hand it over:** copy [that pattern](../../../docs/guides/dialogue-cookbook.md#bring-something-and-hand-it-over)
+  whole. Written any other way it has made quests no one can finish. `mix loka.lint` names the three known mistakes, so a finding
+  that says "can never finish", "still looks for" or "cannot accept the job" is a broken quest, never noise.
+- **An empty talk stays open** after the player accepts or refuses, when both choices then disappear. Put `"then": "end"` on
+  each.
+- **A refusal with no reason.** An action refused by its `policy` needs a `reason`. Without one the player
+  reads only "You can't do that now."
+- **Scene choices change their ids** when the owner writes the words. Wire quests and reactions to a choice in a JSON
+  dialogue, never to one in a `.scene`.
+
+## Hand back
+
+- The map, the beats with their state, and each path played with how it ended. Say what you did not play.
+- The lines to write, from `bin/loka lines <dir> --csv`, with two more columns: what the line is for, and what it must link
+  (`must link: bell`, for a thing the player reaches through a link in the words).
+- `bin/author.sh <dir>` opens it in Build. Only one of you changes a file at a time.
+- Where you got stuck, one line each: that is how this page gets better. A trap that lint learns to catch leaves this page.

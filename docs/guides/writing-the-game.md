@@ -2,6 +2,7 @@
 
 The owner's loop for writing a cartridge by hand. Rules: [owner decision](../decisions/owner-decision-handwritten-prose-2026-10-31.md);
 tool behaviour: [author preview](../system/cartridge.md#author-preview).
+Asking an AI to build the rooms, people and quests for you: [Prompting a world](prompting-a-world.md).
 
 ## The short way: a first meeting, then a hub
 
@@ -334,6 +335,32 @@ out the same every run, and a change to the chance can flip it.
 When you jump to a checkpoint and an edit has made one of its steps impossible, Build's strip names the
 refused step and offers to drop it. It starts over and replays the path without that step. Save under the same name to
 keep the shorter path.
+
+## Keep the paths you play
+
+A path file is a script of typed commands, kept in `cartridges/<name>/paths/<path>.txt` so that a later change
+cannot quietly break a quest. `bin/loka check` plays each one after the checkpoints, and CI does the same.
+
+```
+# Must never: the rope given away too early
+up
+give rope to ysa
+journal
+expect quest.bell_rope.name (active)
+```
+
+- One command a line, as in `bin/loka play`. `#` starts a comment.
+- `expect <text>` fails the path if the command before it did not print that text. A path with no `expect` proves only
+  that the game did not fault, and the check says so.
+- A path prints each line's key, not its words, so writing or changing the words never breaks it. An action refused by its
+  `policy` prints the key of its `reason`.
+- The path stops, and the check exits 1, at a missing `expect`, a command the player cannot read, or a fault. An ordinary
+  refusal goes on: add an `expect` if it matters.
+- After the paths, `no path takes <kind>/<key>` lists each choice, action, quest and reaction that none of them reached.
+  It is a list to read, not a failure.
+
+To read one path's output: `bin/loka play <compiled file> --path <path file>`. Its seed is fixed, so a chance roll comes out
+the same every run.
 
 ## Read the area index
 

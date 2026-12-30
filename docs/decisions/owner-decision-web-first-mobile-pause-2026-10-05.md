@@ -1,5 +1,7 @@
 # Owner decision: pause mobile development and verification — 2026-10-05
 
+Narrowed on [2026-12-30](owner-decision-way-to-release-2026-12-30.md): the app is built again on GitHub, by hand.
+
 Owner direction (paraphrased): do not use a mobile simulator; pause Android and iOS development,
 builds and verification until further notice. Disable mobile CI checks and builds. Keep the
 headless TypeScript game simulator (`kernel/ts/test/sim.ts`), because it exercises engine

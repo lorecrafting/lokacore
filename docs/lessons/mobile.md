@@ -2,7 +2,8 @@
 
 Hard-won lessons for `mobile/` and physical-device runs.
 
-The [mobile pause](../decisions/owner-decision-web-first-mobile-pause-2026-10-05.md)
+Since [2026-12-30](../decisions/owner-decision-way-to-release-2026-12-30.md) the app is built again on GitHub, by hand, and
+then on the owner's iPhone. For everything else the [mobile pause](../decisions/owner-decision-web-first-mobile-pause-2026-10-05.md)
 currently forbids Android/iOS development, builds and verification, including Debug
 and Release Simulator sessions. Native procedures below apply only after the owner
 resumes that work; retained results prove their recorded releases. The Node game

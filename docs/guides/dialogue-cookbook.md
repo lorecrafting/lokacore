@@ -174,6 +174,101 @@ asks.
 objective, because a `current_state` objective is checked when needed and the quest stays `active`
 until it resolves. A dialogue-level `quest` would resolve on every choice.
 
+## Bring something and hand it over
+
+Two dialogues, because an item in a dialogue's `roles` is needed by every choice in it, the one that accepts the job too. The
+hand-in has a dialogue of its own that names the `quest`: its one choice resolves the quest and gives the item in one step. Do
+not resolve it from a `choice_resolved` reaction: the objective is read again there, the item is gone, and the step faults.
+`"give_allowed": false` stops the player giving the item away first; `hand_over` still works. `mix loka.lint` names all three.
+
+```json areas/bring_and_hand_over.json
+{
+  "npcs": {
+    "ringer": {
+      "keywords": ["ringer"],
+      "name": { "prose": "NPC" },
+      "room_line": { "prose": "A [NPC](ringer)." },
+      "description": { "prose": "NPC_TEXT" },
+      "room": "yard",
+      "capacity": 1
+    }
+  },
+  "items": {
+    "bell_rope": {
+      "keywords": ["rope"],
+      "name": { "prose": "ITEM" },
+      "room_line": { "prose": "A [ITEM](bell_rope)." },
+      "description": { "prose": "ITEM_TEXT" },
+      "location": { "in": "room", "room": "yard" },
+      "mass_grams": 1,
+      "give_allowed": false
+    }
+  },
+  "quests": {
+    "bring_rope": {
+      "name": { "prose": "QUEST" },
+      "objective": {
+        "evidence": "current_state",
+        "policy": { "op": "has_item", "item": "bell_rope" }
+      }
+    }
+  },
+  "dialogues": {
+    "ringer_ask": {
+      "npc": "ringer",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "any",
+          "items": [
+            { "op": "quest_state", "quest": "bring_rope", "state": "active" },
+            { "op": "quest_state", "quest": "bring_rope", "state": "resolved" }
+          ]
+        }
+      },
+      "prompt": { "prose": "ASK" },
+      "roles": { "ringer": { "role": "npc", "npc": "ringer" } },
+      "choices": {
+        "accept_rope": {
+          "label": { "prose": "ACCEPT_LABEL" },
+          "narration": { "prose": "ACCEPT_REPLY" },
+          "accept": "bring_rope",
+          "then": "end"
+        },
+        "refuse_rope": {
+          "label": { "prose": "REFUSE_LABEL" },
+          "narration": { "prose": "REFUSE_REPLY" },
+          "then": "end"
+        }
+      }
+    },
+    "ringer_hand_in": {
+      "npc": "ringer",
+      "policy": {
+        "op": "all",
+        "items": [
+          { "op": "quest_state", "quest": "bring_rope", "state": "active" },
+          { "op": "has_item", "item": "bell_rope" }
+        ]
+      },
+      "prompt": { "prose": "HAND_IN" },
+      "roles": {
+        "ringer": { "role": "npc", "npc": "ringer" },
+        "rope": { "role": "item", "item": "bell_rope" }
+      },
+      "quest": "bring_rope",
+      "choices": {
+        "give_rope": {
+          "label": { "prose": "GIVE_LABEL" },
+          "narration": { "prose": "GIVE_REPLY" },
+          "hand_over": { "item": "rope", "to": "ringer" }
+        }
+      }
+    }
+  }
+}
+```
+
 ## A label that changes with the state, and what changed
 
 Two choices with opposite policies are one line whose words change. A reply reads the same fact
