@@ -959,13 +959,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
   typed in it until it is left or gone: saved, Esc, its sheet closed, the page left. The cursor alone holds nothing, but a press that
   makes or opens a new page with a box to write in does, from the press until the cursor leaves that page's box: its compile's reload would come between the letters. Going straight to another box hands the Hold to that one, with no gap
-  (a search box saves nothing and is handed none); a press that leaves a box is over before the Hold ends; and only a Hold it
+  (a search box saves nothing and is handed none; a new page drawn while the cursor is in one leaves it there); a press that leaves a box is over before the Hold ends; and only a Hold it
   took is released (`build/hold.ts`; loka-mgcff.24).
   With nothing held, a compile reloads the Book, but **never between two presses made close together** (`build/hold.ts`
   `oncePaused`; loka-mgcff.29): the reload waits until the author has pressed and typed nothing for a second, letters in a search
   box included, though not arrows, scrolling or the mouse moving. It waits five seconds at most, so someone who never pauses gets the
   compile too; a box typed in meanwhile keeps it out until that is left, and the five seconds then start again. A page
-  that was too busy to hear a press, as while it takes the compile in, looks once more before it reloads. While it waits the strip says `Building…` still. Only the author preview waits: the plain dev preview reloads at once, and a release never does.
+  that was too busy to hear a press, as while it takes the compile in, looks once more before it reloads. The page stands until the new one answers: a press that writes by then, or a
+  letter in a box, keeps it, and the reload waits again. While it waits the strip says `Building…` still. Only the author preview waits: the plain dev preview reloads at once, and a release never does.
   Over the reload Build, the open sheet and its scroll are kept beside the place
   and come back. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
   unsaved words and the caret where it was (`build/back.ts`), and what is being searched for in Project, the cursor in its field; and a box only
@@ -1275,9 +1276,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   cursor then is: a room's, person's, item's or quest's name, a rule's text, a cutscene's Page 1, a new line's words. Enter or
   Tab after some words goes on to the page's next line to write in, which opens if it is closed. Where there is none (a rule, a
   quest, a cutscene of one page, the last line of Checks' walk) the words are saved and the cursor leaves the box: what is typed next goes nowhere,
-  and never into the box just left. In a box of paragraphs Enter is a new line and only Tab goes on. Before the first letter
+  and never into the box just left. A new thing's page stands until a compile has it, so what the page hears in between never takes the
+  cursor out of it, and a line of words stays open while its box has the cursor or words not saved. In a box of paragraphs Enter is a new line and only Tab goes on. Before the first letter
   Enter and Space write nothing; Escape stops it, the words typed so far kept for that box. A press made while the box it left is
-  still being written waits for that write. If the page is refused, what is typed is still taken until a pause, and the
+  still being written waits for that write. So does a step added with words to show, wherever steps are added (a rule, a behaviour, a
+  cutscene's page, a quest's ending): what is typed is for that step's box, and one with no box leaves the cursor be. Words left by a press elsewhere before their box is
+  drawn are put in it once it is, and saved, with no reload before that; the cursor stays where the author went, and a page drawn again leaves the caret and what is selected as they were (`build/hold.ts` `redrawn`; loka-mgcff.32). If the page is refused, what is typed is still taken until a pause, and the
   words come back, the cursor after them, at the next press of the same button. A second press of `Add` while the first is
   being made makes nothing and says so.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
@@ -1306,7 +1310,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   pushed change alters the field's line. A typed box on a page of Build's asks the same once it is left
   (`theirs.tsx`), whatever changed its words since it was drawn: another program, or Build open at another address, as on
   a phone. Until it is answered nothing is written and the words stay in the box, over a reload too; the
-  box's own last save is not asked about.
+  box's own last save is not asked about. A cutscene's pages ask it too, each found by its place when its words
+  changed. Words such a box could not save, once it is left, are said under it: `Not saved.`, with `Save` and `Discard` (loka-mgcff.32).
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
@@ -1599,8 +1604,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   `Join with the next` (a `.cut`'s) and `Remove`, one that cannot greyed with why; Alt with an arrow moves it. `Add a page` follows the last. The pages are its `.cut`'s, where
   an empty line starts a new page, as a dim line says; or, when its own file has `steps`, the lines among those. With both, which does not compile, a line says so and `Keep the .cut file's`
   drops the `steps`. An act pressed straight from a box waits for its words to be written; while a page's words are unwritten (a refused save), every act is refused, saying so, as is one
-  on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
-  changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
+  on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); a page another editor changed asks which words to keep
+  (Changed on disk), and words whose page another editor took away are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
   each answer with what they read then. Under the pages, a sentence with its pencil: `It plays once, when <moment>. The player cannot skip it.` (a dream, which they can close, without the last), what follows (`Then <fact> becomes <value> and <point> reaches <ending>.`) and how it is drawn, each value opening its picks or its field.
   `Everything else`: its other fields, what it can still be given, Delete, and a folded `Advanced`: its kind (`Fills the page` or
   `Plays as the game goes on`, as picks: a switch writes the whole new branch), its raw `steps` and, when its sentence does not own all of it, its raw `on`. A Checks row aimed at one of these

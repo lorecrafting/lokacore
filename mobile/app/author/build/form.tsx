@@ -345,5 +345,5 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   );
   const no = said()?.no;
   const ask = no ? refusal(no) : asks(box, key, shown, write);
-  return ask ? [input, ask] : input;
+  return [input, ask]; // its place the same with a question under it and without: another box would lose the cursor
 }

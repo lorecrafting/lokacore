@@ -18,9 +18,10 @@ import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
-import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
+import { aim, drop, id, opened, ops, set, type At, type Obj, type Step } from './formwrite.ts';
 import { caption, HEADED, RULE } from './order.ts';
 import { ownCaption } from './captions.ts';
+import { newStep } from './newstep.ts';
 import { isLength, unmarked } from './lengths.ts';
 import { row } from './roomedit.tsx';
 import { full, standsIn, waits } from './held.ts';
@@ -205,7 +206,7 @@ export function sentence(at: At, path: Step[], branches: Obj[], value: unknown) 
   return undefined;
 }
 /** A list of steps, a sentence each, in the order they run; undefined for any other list. */
-// size: allow 48, a step's place, its buttons and its line read one list
+// size: allow 55, a step's place, its buttons and its line read one list
 export function steps(at: At, path: Step[], items: Obj, value: unknown) {
   if (kindOf(at, [items]) !== 'then') return undefined;
   const given = asked(value);
@@ -229,7 +230,13 @@ export function steps(at: At, path: Step[], items: Obj, value: unknown) {
       put,
     };
   };
-  const add = wordKey(at, [...path, list.length]);
+  const last = [...path, list.length];
+  const add = wordKey(at, last);
+  const adds = (next: Obj) => {
+    const box = OPEN[tagOf(next)]?.[0]; // the words it is to show, typed at once
+    if (!box) return it(list.length, {}, []).put(next);
+    return newStep(at, [...last, box], value === undefined ? ops(path, [next]) : ops(last, next));
+  };
   const open = opened.has(add);
   const [why, none] = [waits(at.file, path), full(at.file, path)];
   const own = (i: number, v: Obj) => {
@@ -249,6 +256,6 @@ export function steps(at: At, path: Step[], items: Obj, value: unknown) {
     none
       ? greyed(WORDS.step, none, `item ${id(at, path)}`)
       : act(WORDS.step, () => openOnly(open ? undefined : add), open, `item ${id(at, path)}`),
-    open && !none && verbs(it(list.length, {}, [])),
+    open && !none && verbs({ ...it(list.length, {}, []), put: adds }),
   ];
 }

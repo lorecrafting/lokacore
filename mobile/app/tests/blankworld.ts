@@ -126,6 +126,7 @@ export async function open(was: Files) {
   if (why) return why;
   built.set(was, readFileSync(art, 'utf8'));
   fold();
+  known.story = undefined; // the page loads anew
   await reload();
   return '';
 }
