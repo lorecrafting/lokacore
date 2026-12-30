@@ -24,10 +24,11 @@ defmodule Loka.ContentTimersTest do
   end
 
   # Break: a world whose time could never move compiles (mobile many_due.test.ts, 1,025 timers), or
-  # one at the limit is refused; or the group's wage is not counted.
+  # one at the limit is refused; or the group's wage is not counted, or a rule that no hour sets off is.
   test "a world over the limit of timers is refused" do
     severity = fn restocks ->
-      defs = %{"replenish" => Map.new(1..restocks, &{&1, nil})}
+      rule = {nil, nil, %{"on" => %{"event" => "item_acquired"}}}
+      defs = %{"replenish" => Map.new(1..restocks, &{&1, nil}), "reaction" => %{"a" => rule}}
       waged = {nil, %{"world" => %{"group" => %{"wage" => %{}}}}}
       for d <- Loka.Content.Timers.check(defs, waged), do: d["severity"]
     end
