@@ -289,11 +289,11 @@ test('a body starts with its resources at their start values at the calendar sta
 });
 
 // Breaks: an advance over the job budgets committing part of itself (time or jobs) instead of
-// faulting whole (04 §5.4): 65 due jobs each schedule one, over created_jobs (64).
+// faulting whole (04 §5.4): 1,025 due jobs, over pending_jobs (1,024).
 test('an advance over a job budget faults whole, in a wait and in a scripted action', () => {
   const w = world();
   const many = Object.fromEntries(
-    Array.from({ length: 65 }, (_, i) => [
+    Array.from({ length: 1025 }, (_, i) => [
       `00000000-0000-8000-8000-${String(i).padStart(12, '0')}`,
       job(H(19)),
     ]),
@@ -301,11 +301,11 @@ test('an advance over a job budget faults whole, in a wait and in a scripted act
   const crowded = { ...w, state: { ...w.state, jobs: many } };
   const budget = { kind: 'fault', code: 'budget_exceeded' };
   const waited = wait(crowded, H(20));
-  assert.deepEqual([waited.decision, waited.limit], [budget, 'created_jobs']);
+  assert.deepEqual([waited.decision, waited.limit], [budget, 'pending_jobs']);
   assert.equal(waited.world, crowded);
   const late = { ...crowded, state: { ...crowded.state, clock: H(18) + 1800 } };
   const performed = step(late, cmd(late, { type: 'perform', action: 'coil_rope' }), 0);
-  assert.deepEqual([performed.decision, performed.limit], [budget, 'created_jobs']);
+  assert.deepEqual([performed.decision, performed.limit], [budget, 'pending_jobs']);
   assert.equal(performed.world, late);
 });
 
