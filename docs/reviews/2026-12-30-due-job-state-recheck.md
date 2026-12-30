@@ -54,3 +54,29 @@ random play of the first review.
 ## Verdict
 
 **APPROVE WITH NOTES** for this half at this head: S1 and three nits are open, all text or tests. The other half's changes must be reviewed when made.
+
+## Re-check of the last changes
+
+Only `f68168eb6..1db44c78e`, at `1db44c78e`. CI there: `ci`, `book-e2e` and `graph-diff` succeeded.
+
+- **S2 (should-fix)** `kernel/ts/src/runtime/proposal_spent.ts:60`: the lesser of the two counts lets a runaway through that `f68168eb6`
+  contained, and time stops for good. Two delayed rules, `xa` on fact `a` and `xb` on fact `b`, both `after: 100` (an hour in the raid sampler),
+  each adding 1 to `a` and to `b`: every late run makes two more. The net reaches 65, `xb` is dropped, and `xa` then adds one job for each that
+  finishes, so the net stays at 64 and `xa` is never judged over. The waiting jobs grow by 64 an hour. 24 hours after the start the tick
+  faults with `pending_jobs`, and so does a longer one.
+  With the old `charge` both rules are dropped each hour, 130 jobs wait and time goes on (watched to 4000). `main` stops sooner (`created_jobs`).
+  It ends in the known limit of `loka-be3yv`, but this change opens the way there.
+  Tried: a rule over 64 is let off only while the net of all due jobs is not above 0 (`created_jobs = net > 0 ? own : 0`, one line). 40 + 40 and
+  100 + 100 still run in full and the runaway stays at 130. One row of `raid` changes: one job told 65 times is then cut at 64. Or the decision
+  names this case; the PM chooses.
+- Same cause, narrower: 100 jobs finish, one rule adds two for each, 895 others wait. `f68168eb6` drops the rule and time goes on past that
+  hour; this head faults there with `pending_jobs`. The one line above cures it too.
+- `created_jobs` cannot fault later at compose because of a due job: what the due jobs spent is taken off first.
+- 40 + 40: 80 late steps run, as on `main` (the old `charge`: 64). 100 + 100: 200 run (old: 64; `main` stops time).
+- The new rows: 66, 65 and 65 follow by hand from the counts in the comment. The late-step test fails on the old `charge`; the
+  `output_bytes` row fails when bytes are not added up. `raid` 31 pass, `dropped` 2 pass at the head.
+- The first findings above: S1, N1 and N2 are fixed and true. N3: a record made after the save now fails `dropped`; the rest stays by ruling.
+- The new sentences are true, with one gap: the `pending_jobs` limit in the decision names only the 45-event world, not S2's two rules. One job
+  that adds 80 late steps: 65 run here, 80 on `main`, as the decision says. The same-key and 45-event sentences were not run again here.
+
+**Verdict at `1db44c78e`: CHANGES REQUIRED** for S2 only (the one line with its row, or the case named as a limit).
