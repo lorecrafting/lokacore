@@ -447,10 +447,10 @@ test('FD1: a rule that passes the delivery cap at one instant is dropped', () =>
 
 // Breaks: each job due at one instant, or each event, gives a rule a fresh budget, so one mistake is paid for again
 // with every timer; a dropped rule is tried again at its instant, or never again; another rule's answers go with it.
-// Two aftershocks at 1600 and two at 1601: `half` writes 2,100 operations for each, and one instant's limit is 4,096.
+// Three aftershocks at 1600 and two at 1601: `half` writes 2,100 operations for each, and one instant's limit is 4,096.
 test("a rule's answers to all jobs due at one instant share one budget; the next instant's is new", () => {
   const w = world((c) => {
-    for (const [i, after] of [600, 601, 601].entries())
+    for (const [i, after] of [600, 600, 601, 601].entries())
       c.reactions[`${AFTERSHOCK}${i}`] = {
         ...c.reactions[AFTERSHOCK],
         key: `aftershock${i}`,
@@ -469,7 +469,7 @@ test("a rule's answers to all jobs due at one instant share one budget; the next
   });
   const s = wait1700(elapsed(w, 1000));
   const facts = ['aftershocks', 'halves', 'echoes'].map((key) => fact(s.world, key));
-  assert.deepEqual(facts, [4, 2, 4]);
+  assert.deepEqual(facts, [5, 2, 5]);
   assert.deepEqual(drops(s), [
     ['half', 1600, 'operations'],
     ['half', 1601, 'operations'],

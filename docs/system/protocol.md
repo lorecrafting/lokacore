@@ -182,19 +182,19 @@ observed as `evaluation.budget_exceeded`, never in the result (`limit` in `runti
 leaf evaluated adds one query step (`holds` in `mechanics/policy.ts`).
 
 When time advances (a tick, a wait, coming back), the due jobs are unrelated work, so each is judged apart from the
-root and from the others ([decision](../decisions/pm-decision-each-due-job-its-own-budget-2026-12-29.md), `runtime/proposal_spent.ts`):
-`operations`, `created_jobs`, `events` and `output_bytes` by piece, one piece being the job's own work or one
-delivery of its events; `query_steps` and `deliveries` by the job with all its deliveries. `reaction_depth` is a
-chain's own, and `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole,
-as above.
+root and from the others ([decision](../decisions/pm-decision-each-due-job-its-own-budget-2026-12-29.md), `runtime/proposal_spent.ts`).
+A job's own work, with what the engine adds to its events, has the job's budget. All that one rule writes and reads in
+answer to the jobs due at one instant counts together, in the rule's own budget, new at the next instant
+(`operations`, `created_jobs`, `events`, `output_bytes`, `query_steps`, `deliveries`). `reaction_depth` is a chain's
+own, and `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole, as above.
 
-When time advances, a due job's delivery that faults `budget_exceeded` or `evaluator_error` is dropped alone
-(`runtime/proposal_spared.ts`): what it wrote, emitted, narrated and queued is taken back, while the job's own work,
-its other deliveries and its next run stay, so the advance goes on. It is observed as `evaluation.delivery_dropped`
-(once per job, due time, rule, code and limit), beside the decision and never in it.
-Deliveries already made earlier in the same chain stay. Once a job is past `deliveries`, no later event of it is answered or recorded. Any
-other fault, and any fault of the root's, of the job's own work or of what the engine adds to its events (a death's
-credit, an earned exit, a crow's answer), still refuses the whole advance.
+When time advances, a rule's answer that passes a limit or overflows an integer (`integer_overflow`, recorded as
+`evaluator_error`) is dropped alone (`runtime/proposal_spared.ts`): what that delivery wrote, emitted, narrated and
+queued is taken back, and the rule is not tried again at that instant. What it wrote there before stays, as do the
+job's own work, other rules' answers and the job's next run, so the advance goes on. The drop is observed once as
+`evaluation.delivery_dropped`, beside the decision and never in it. Any other fault, and any fault of the root's, of
+the job's own work or of what the engine adds to its events (a death's credit, an earned exit, a crow's answer),
+still refuses the whole advance.
 
 Carrying admission shares the decision's existing query counter
 ([containment@1](mechanics.md#containment1-kerneltssrcmechanicscontainmentrulets)). A carrying
