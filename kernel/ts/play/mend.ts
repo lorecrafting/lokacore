@@ -12,7 +12,7 @@ type Edge = Story['graph']['edges'][number];
 // a rule that waits for the player to come in, where an item starts) needs the room to be reached.
 const WORKS =
   /^\.(craft|benefit|from|to|destination|recovery_rooms|expedition|patrol|death\.shrine|water|disposition\.arrest)\b|steps\[|\bon\.witness/;
-const LIVES = /^\.(room|daily_schedule|schedule_cases)\b/;
+const LIVES = /^\.(room|home|daily_schedule|schedule_cases)\b/;
 // The lines the engine and the Book say of themselves (`service.no_funds`, `band.hurt`): no definition names them.
 const ENGINE =
   /^(action|band|combat|condition|liquid|place|resource|service|shop|transport)\.|^item\.recovered$/;

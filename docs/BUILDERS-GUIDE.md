@@ -362,7 +362,7 @@ The story ends for good in that save. The player reads what the closing act says
 the afterword ([The closed book](system/book-ui.md#the-closed-book)).
 
 - **In Build:** World settings, `Add to it`, `The ending` starts the afterword with one line to write; then a rule
-  whose step is `end the story for good`. Checks says so while nothing brings the ending or the player cannot get to it.
+  whose step is `end the story for good`. Checks says so while no rule leads to the ending or the player cannot get to it.
 - **Keys:** `world.ending.afterword`, the text keys of the last page; the reaction step `end_story`, on something the
   player does ([Ending declarations](system/cartridge.md#ending-declarations)).
 - **Example** ([`ledger_closed.json`](../cartridges/ending_sampler/reactions/ledger_closed.json)): closing the ledger

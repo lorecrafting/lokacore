@@ -118,7 +118,7 @@ test('a line is never said when nothing names its key', () => {
 });
 
 // Breaks: a world with an ending that nothing brings, or that waits where nobody can go, is told nothing; one with no
-// ending, or with one way left to it, is.
+// ending, or with one way left to it (a talk with one of a band that a rule sends to a room), is.
 test('an ending is one to mend while no rule the player can set off brings it', () => {
   const act = (key: string, room: string) => ({
     key,
@@ -163,4 +163,13 @@ test('an ending is one to mend while no rule the player can set off brings it', 
   const any = ends({ event: 'action_completed' });
   for (const way of [does('shut'), does('either'), says('leave'), says('nod'), any])
     assert.deepEqual(of(d({ a: does('close'), b: way })), [0, []]);
+  const band = {
+    populations: defs('population', {
+      band: { npc: R('npc', 'ghost'), home: R('room', 'attic'), area: [], corpse: R('item', 'corpse') }, // prettier-ignore
+    }),
+  };
+  const out = { op: 'npc.move', plan: R('population', 'band'), room: R('room', 'hall') };
+  const sends = { on: { event: 'spoken' }, steps: [out] };
+  assert.deepEqual(of({ ...d({ a: says('fade'), b: sends }), ...band }), [0, []]);
+  assert.deepEqual(of({ ...d({ a: says('fade') }), ...band }), [0, [a]]);
 });

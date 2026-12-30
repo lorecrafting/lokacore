@@ -88,7 +88,8 @@ export function byThing(files: Todo[], keys: string[]): Missing[] {
 export function keyOf(key: string) {
   const { thing, field, words } = whose(key);
   const own = field ? words.slice(0, -` › ${field}`.length) : words;
-  const said = /^\d+$/.test(field) ? `line ${+field + 1}` : low(field) || 'words'; // one of a list, as pages count them
+  const at = /^ending\.afterword\.(\d+)/.exec(key)?.[1]; // a list Build keys from 0; any other number is the author's own
+  const said = at ? `line ${+at + 1}` : low(field) || 'words';
   return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: said };
 }
 

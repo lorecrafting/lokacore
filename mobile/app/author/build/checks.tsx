@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
+import { firstWords } from '../../../../kernel/ts/play/script.ts';
 import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
@@ -50,7 +51,7 @@ const WORDS = {
     dear: ['The player can never hold enough to pay for ', '.'],
     ungiven: ['Some things cost ', ', and nothing gives the player any.'],
     loss: ['The player makes money by selling ', '.'],
-    endless: ['Nothing brings ', '.'],
+    endless: ['Nothing ends the story: no rule leads to ', '.'],
     unended: ['The ending cannot be reached: the player never gets to what sets off ', '.'],
     unsaid: ['Nothing says ', '.'],
   } satisfies Record<keyof Mend, string[]>,
@@ -191,10 +192,8 @@ function openAt(ref: string, path: Step[]) {
   known.open(`def:${file}`);
 }
 /** The first words of a line, by which its author knows it. */
-function opening(words: string) {
-  if (unwritten(words)) return WORDS.unwrittenLine;
-  return `“${words.length > 40 ? `${words.slice(0, words.lastIndexOf(' ', 40))}…` : words}”`;
-}
+const opening = (words: string) =>
+  unwritten(words) ? WORDS.unwrittenLine : `“${firstWords(words, 40)}”`;
 /** A line the compile did not take. */
 function keyRow(key: string, to: Act) {
   const id = `odd ${key}`;

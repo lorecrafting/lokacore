@@ -73,7 +73,7 @@ test('a heard compile keeps the outline while a row refuses its field, and ends 
 });
 
 // Breaks: a report's finding said by a key, said with nothing to mend, or its name opening the wrong page or field
-// (one in an area's one file is under its kind and key there).
+// (one in an area's one file is under its kind and key there), or a line quoted with its link marks.
 test('what the reports find to mend is a sentence each, its names the way to the line', async () => {
   const { nodes } = await import('../book/__tests__/combat-book.test.ts');
   const { checked, mends } = await import('./build/checks.tsx');
@@ -108,14 +108,14 @@ test('what the reports find to mend is a sentence each, its names the way to the
     loss: [{ at: 'w@1:npc/pell', path: ['shop', 'offers', 0, 'sell'], of: 'w@1:item/rope' }],
     endless: ['world.ending'],
     unended: ['w@1:reaction/close'],
-    unsaid: ['An old line that nobody in the world says now.'], // the test's text is its key
+    unsaid: ['An old line [that nobody](https://a.test) in the world says now.'], // the test's text is its key
   });
   assert.deepEqual(lines, [
     'The player cannot reach Attic, Cellar or Loft.',
     'The player can never hold enough to pay for Tomb.',
     'Some things cost oboli, and nothing gives the player any.',
     'The player makes money by selling a rope back to Pell.',
-    'Nothing brings the ending.',
+    'Nothing ends the story: no rule leads to the ending.',
     'The ending cannot be reached: the player never gets to what sets off Close the book.',
     'Nothing says “An old line that nobody in the world…”.',
   ]);
@@ -134,7 +134,7 @@ test('what the reports find to mend is a sentence each, its names the way to the
     'areas/town.json:["services","tomb","price"]',
     'areas/town/npc/pell.json:["shop","offers",0,"sell"]',
     'cartridge.json:["world","ending"]',
-    'text.json:["An old line that nobody in the world says now."]',
+    'text.json:["An old line [that nobody](https://a.test) in the world says now."]',
   ]);
 });
 
