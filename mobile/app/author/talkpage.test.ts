@@ -17,7 +17,7 @@ const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
 const { opened } = await import('./build/formwrite.ts');
 await import('./build/generic.tsx'); // the import cycle's root
-const { conversations, stand, toLine } = await import('./build/conversation.tsx');
+const { conversations, making, stand, toLine } = await import('./build/conversation.tsx');
 
 const defs = JSON.parse(
   readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
@@ -302,4 +302,20 @@ test('a row that leads to an answer finds it played', async () => {
   toLine(TALK, 'news');
   assert.ok(p.said().includes('Little enough.') && !p.said().includes('Two pennies.'));
   assert.deepEqual(opens, ['talking:hob']);
+});
+
+// Breaks: a line made after one that no compile has yet, the box the last Add opened still holding it, kept as no one's: it is
+// not drawn, and what is typed for it goes to no box.
+test('a line made after one not compiled yet is drawn too', async () => {
+  const p = await page();
+  give({ canon: () => ({ dialogues: {} }), game: { text: () => undefined } } as never);
+  await making(HOB, 'talk', async () => {});
+  await settle();
+  p.said();
+  await settle();
+  assert.equal(p.boxes()[0]?.props.defaultValue, 'What will it be?');
+  await making(TALK, 'bed', async () => {});
+  p.said();
+  await settle();
+  assert.equal(p.boxes()[0]?.props.defaultValue, 'Now or later?');
 });

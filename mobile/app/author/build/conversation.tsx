@@ -96,6 +96,7 @@ export async function making(beside: string, name: string, write: () => Promise<
     `dialogues/${name}.json`,
   ];
   const n = compiled()[beside]?.npc;
+  const who = n ? refOfNpc(n) : coming?.ref === beside ? coming.who : beside; // a line not compiled yet: its speaker
   const was = [...opened].find((k) => k.startsWith(OPEN))?.slice(OPEN.length) ?? '';
   let kept = false;
   stand(ref);
@@ -103,7 +104,7 @@ export async function making(beside: string, name: string, write: () => Promise<
   const guarded = async () => {
     focus.onFocus();
     await write().catch((e) => ((kept = lost(e)), Promise.reject(e))); // its file is no refusal to show (`run`)
-    coming = { ref, file, who: n ? refOfNpc(n) : beside };
+    coming = { ref, file, who };
   };
   const made = await runNew(guarded);
   if (made || kept) return made;
