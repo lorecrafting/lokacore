@@ -9,6 +9,7 @@ import { buttons, compiles, cursor, draw, files, label, meanwhile, nodes, open, 
 const { drafts, focusing, opened } = await import('./build/formwrite.ts');
 const { WORDS, asks } = await import('./build/theirs.tsx');
 const { sheets } = await import('./build/sheet.tsx');
+const { pageOf } = await import('./build/thing.tsx');
 const ITEM = 'items/item_1.json';
 const RULE = 'reactions/late.json';
 const json = (file: string) => JSON.parse(files().get(file)!);
@@ -148,7 +149,31 @@ test('words typed over the author’s own save are written, before and after its
     assert.equal(json(ITEM).name.prose, text);
     if (compile) (assert.equal(await compiles(), ''), await reload());
   }
+  (await box(key)).props.onBlur(); // the next case takes the cursor afresh
+  await settle();
 });
+
+// Break: a second leaving refused once the first is saved asks about the author's own words, as if another had written them.
+for (const read of [false, true])
+  test(`the author’s own save is not asked about when the next is refused${read ? ', read by then' : ''}`, async () => {
+    const key = `${ITEM}:["name"]`;
+    const { onFocus, onChangeText, onBlur } = (await box(key)).props;
+    onFocus();
+    onChangeText('one');
+    await meanwhile(onBlur, async () => {
+      onFocus();
+      onChangeText('two');
+      onBlur(); // it waits for the first
+      for (let i = 0; i < 1000 && json(ITEM).name.prose !== 'one'; i++) await settle();
+      if (read) (assert.equal(await compiles(), ''), await reload());
+      const doc = json(ITEM);
+      put(ITEM, JSON.stringify({ ...doc, mass_grams: 7 }, null, 2) + '\n'); // another field's: the next is refused as stale
+    });
+    (assert.equal(await compiles(), ''), await reload());
+    assert.equal(json(ITEM).name.prose, 'one');
+    assert.equal((await box(key)).props.defaultValue, 'two');
+    assert.equal(await asked(), undefined);
+  });
 
 // Breaks: an Add in the World settings whose words stand in text.json from before asks about them, as if someone else had
 // just written them (newstep.ts `name`).
@@ -194,4 +219,24 @@ test('neither copy of a field says it is not saved while one is typed in', () =>
   assert.ok(!said(), 'typed in');
   typedIn.onBlur();
   assert.ok(said(), 'left');
+});
+
+// Breaks: on a person's or an item's own page an Add's cursor is sent to the sheet's copy of its box, which is not
+// drawn there, so what is typed straight after the press is lost.
+test("an Add on a person's own page has the cursor in that page's box", async () => {
+  const npc = 'npcs/npc_1.json';
+  const one = { when: { op: 'has_item', item: 'item_1' }, description: { prose: 'one' } };
+  put(npc, JSON.stringify({ ...json(npc), name_variants: [one] }));
+  assert.equal(await compiles(), '');
+  await reload();
+  const its = async () => {
+    nodes([pageOf('npc', 'npc_1')]); // read as it is first drawn
+    await settle();
+    return nodes([pageOf('npc', 'npc_1')]);
+  };
+  for (const name of ['Edit who they are', 'one', 'Add other name'])
+    await press(buttons(await its()).find((n) => label(n) === name) ?? assert.fail(`no ${name}`));
+  const key = `${npc}:["name_variants",1,"description"]page`;
+  assert.equal(cursor(), key);
+  assert.ok((await its()).some((n) => n?.props?.onChangeText && n.props.dataSet?.box === key));
 });

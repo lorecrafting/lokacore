@@ -1,4 +1,4 @@
-// size: allow 567, one small author server serves every case
+// size: allow 586, one small author server serves every case
 // A cutscene's pages while they are being written (author/build/cutpages.tsx): an act pressed straight from the
 // box just typed in, a refused draft, a file that changed or could not be read. The author server is a small one that
 // keeps files, answers each write by their bytes' hash, and refuses a stale one.
@@ -411,6 +411,25 @@ test('a page changed elsewhere, and read while its words are sent, asks', async 
   assert.deepEqual(s.said(), ['A.', 'Bx.', 'C.'], 'not written over');
   await s.press('Keep mine');
   assert.deepEqual(s.said(), ['A.', 'B2.', 'C.']);
+});
+// Break: a page left twice as it saves, the second refused after the first is read: its words are said to be of no page, or asked
+// about over the first.
+test('a page left again as it saves keeps the words refused in its box', async () => {
+  const s = await open(ON, CUT);
+  const box = s.boxes()[1]!.props;
+  for (const words of ['B2.', 'B3.']) {
+    box.onFocus();
+    box.onChangeText(words);
+    box.onBlur();
+  }
+  let answer = () => {};
+  late = new Promise((r) => (answer = r));
+  await s.reload(); // the first is read, the second not answered yet
+  assert.deepEqual(s.said(), ['A.', 'B2.', 'C.']);
+  answer();
+  await idle();
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'B3.');
+  assert.ok(!s.words().some((w) => /page changed meanwhile|Changed on disk/.test(String(w))));
 });
 // Breaks: words typed after the page showed another editor's are asked about, as if typed over the older ones.
 test('a page changed elsewhere before anything is typed in it is written', async () => {

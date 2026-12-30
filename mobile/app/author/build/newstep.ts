@@ -6,14 +6,14 @@ import { runNew } from './roomedit.tsx';
 /** The cursor in the box of the new words at `path`. A root file's are text.json's, under the key `sent` for them; those
  * may stand there already, and are not new. */
 function name(at: At, path: Step[], sent: Write[]) {
-  if (at.file.includes('/') || at.file === 'text.json') return nameStep(at.file, path);
+  if (at.file.includes('/') || at.file === 'text.json') return nameStep(at.file, path, at.spot);
   const its = (file: string) => sent.find(([f]) => f === file)?.[2] ?? [];
   const op = its(at.file).find((x) => x.path.every((s, i) => s === path[i]));
   if (!op || 'delete' in op) return; // held: nothing is sent yet
   const key = path.slice(op.path.length).reduce((v: unknown, s) => (v as Obj)?.[s], op.value);
   if (typeof key !== 'string') return;
   const made = its('text.json').some((x) => x.path[0] === key);
-  (made ? nameStep : nameFirst)('text.json', [key]);
+  (made ? nameStep : nameFirst)('text.json', [key], at.spot);
 }
 /** Writes `o`, which adds words to `at`, the cursor then in their box at `path`. */
 export const newStep = (at: At, path: Step[], o: Ops) =>

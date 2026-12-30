@@ -1,6 +1,6 @@
 // The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx). A page has no key of its own, so
 // its draft is kept under its place and the words it had, and follows it as the pages change.
-import { cursor, drafts, focusing, hiding, over, rekey } from './formwrite.ts';
+import { cursor, drafts, focusing, hiding, mine, over, rekey } from './formwrite.ts';
 import { Text, View } from 'react-native';
 import { buildType } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -28,8 +28,8 @@ function placed(file: string, k: string | undefined) {
   const m = k?.startsWith(under(file)) && /^(\d+) ([^]*)$/.exec(k.slice(under(file).length));
   return m ? { k: k!, i: Number(m[1]), words: m[2]! } : undefined;
 }
-/** Each page's key as its words were sent, and its key by now: refused, they go back in its box (cutpages.tsx). */
-export const sending = new Map<string, string>();
+/** Each sending of a page's words, and the page's key by now: refused, they go back in its box (cutpages.tsx). */
+export const sending = new Map<object, string>();
 /** The keys of `file`'s drafts, of its words being sent, and of the box with the cursor, the last page first. */
 const all = (file: string) =>
   [...new Set([...drafts.keys(), ...sending.values(), cursor()])]
@@ -37,7 +37,7 @@ const all = (file: string) =>
     .sort((a, b) => b.i - a.i);
 function move(from: string, to: string) {
   rekey(from, to);
-  for (const [k, now] of sending) if (now === from) sending.set(k, to);
+  for (const [op, now] of sending) if (now === from) sending.set(op, to);
 }
 
 /** The writes that went through on bytes still drawn: page `i` of `was`, which read `over`, now reads `pages`. */
@@ -52,7 +52,7 @@ function follow({ file, i, over: was, pages }: (typeof gone)[number]) {
     else if (d.i === i && d.words === was && !more) {
       const to = keyed(file, i, words);
       move(d.k, to); // typed in again meanwhile,
-      over.set(to, unwritten(words) ? '' : words); // over the words just written, which no one else changed
+      mine(to, unwritten(was) ? '' : was, unwritten(words) ? '' : words); // over the words just written, which no one else changed
     }
 }
 hiding.add(() => (gone.forEach(follow), (gone = []))); // web reloads on the write, before the new bytes are drawn

@@ -155,12 +155,12 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
     const said = t === undefined ? shown : withBreaks(t);
     if (said === shown) return;
     left = { file, was: s.sha256, i };
-    sending.set(key, key);
     const op: Op = { reword: { line: n, words: said } };
+    sending.set(op, key);
     void run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY).then(
       (ok) => {
-        const now = sending.get(key) ?? key;
-        sending.delete(key);
+        const now = sending.get(op)!;
+        sending.delete(op);
         if (ok) (went(file, s.sha256, i, words, said), wrote(key));
         else keep(now, t!, now, shown); // not written: leaving it again writes it
       },
