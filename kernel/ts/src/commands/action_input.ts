@@ -4,7 +4,7 @@ import { same } from '../foundation/compose.ts';
 import { bodyOf, refString, type Steps, type World } from '../runtime/decision.ts';
 import { KernelError } from '../foundation/error.ts';
 import { reach } from '../mechanics/lookups.ts';
-import { wornIn } from '../mechanics/equipment/rule.ts';
+import { wornIn } from '../mechanics/equipment/shared.ts';
 import type { Offered } from './actions.ts';
 import { value as factValue } from '../mechanics/fact.ts';
 import { definition as expeditionDefinition } from '../mechanics/expedition/shared.ts';

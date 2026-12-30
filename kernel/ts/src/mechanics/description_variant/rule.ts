@@ -1,19 +1,11 @@
 import { record } from '../knowledge/shared.ts';
-import { dark } from '../light/shared.ts';
 import { living } from '../death/shared.ts';
 // description_variant@1 (capability_registry.json): look at the current place, or examine one
 // of its inspectable details, an item or NPC in it, or an item the actor holds (21 §6, §8; 04
 // §14, §18). Accepted Look records visible NPC observations under knowledge@1; the host shows the GameView or the thing, each
 // described by describe(). A target_id is re-validated here, whatever resolved it: no detail or
 // entity by that id is not_found, one elsewhere not_present.
-import type {
-  CharacterId,
-  DefinitionRef,
-  DescriptionVariant,
-  EntityId,
-  Policy,
-  TextKey,
-} from '../../contracts.gen.ts';
+import type { CharacterId, DefinitionRef, EntityId, Policy, TextKey } from '../../contracts.gen.ts';
 import {
   accepted,
   bodyOf,
@@ -26,6 +18,8 @@ import {
   type World,
 } from '../../runtime/decision.ts';
 import { holds } from '../policy.ts';
+import { describe, describeEntity } from './shared.ts';
+export { describe, describeEntity };
 
 export const decide: Rule<'description_variant'> = (world, command, _mint, steps = { n: 0 }) => {
   const { actor_id, target_id } = command.payload;
@@ -39,44 +33,6 @@ export const decide: Rule<'description_variant'> = (world, command, _mint, steps
   const at = detail ? world.details[target_id].room : world.state.containers[target_id];
   if (at !== here && at !== body) return rejected('not_present');
   return accepted(world, 'examined', record(world, actor_id, false, steps, target_id), []);
-};
-
-/**
- * The description `actor` sees of a room, detail or entity text (21 §6 DescriptionVariant;
- * room.schema.json): the first variant whose condition, read with `target` as the target,
- * holds, else the base description.
- */
-export const describe = (
-  world: World,
-  actor: CharacterId,
-  of: {
-    readonly description: TextKey;
-    readonly dark_description?: TextKey;
-    readonly variants?: readonly DescriptionVariant[];
-  },
-  steps: Steps = { n: 0 },
-  target?: EntityId,
-): TextKey =>
-  of.dark_description && dark(world, actor, steps)
-    ? of.dark_description
-    : (of.variants?.find((v) => holds(world, actor, v.when, { target, steps }))?.description ??
-      of.description);
-
-const VARIANTS = {
-  short: 'name_variants',
-  description: 'description_variants',
-} as const;
-/** An entity's `field` text as `actor` sees it: its variants (`name_variants` for `short`), the entity the target (toolbox row W6). */
-export const describeEntity = (
-  world: World,
-  actor: CharacterId,
-  id: EntityId,
-  field: 'short' | 'description',
-  steps: Steps = { n: 0 },
-): TextKey => {
-  const e = world.entities[id];
-  const of = { description: e[field], variants: e[VARIANTS[field]] };
-  return describe(world, actor, of, steps, id);
 };
 
 /** The rooms the author puts entity `e` in: where a fresh world has it first, then an NPC's schedule's. */

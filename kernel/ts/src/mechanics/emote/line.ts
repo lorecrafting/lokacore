@@ -5,7 +5,7 @@ import type { CharacterId, EntityId, ReactionRule, Text } from '../../contracts.
 import { bodyOf, refString, type Steps, type World } from '../../runtime/decision.ts';
 import { living } from '../death/shared.ts';
 import { visible } from '../light/shared.ts';
-import { describeEntity } from '../description_variant/rule.ts';
+import { describeEntity } from '../description_variant/shared.ts';
 import { engineLine } from '../line.ts';
 
 type Step = ReactionRule['steps'][number];
