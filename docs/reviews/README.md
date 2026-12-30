@@ -18,6 +18,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-tf2yw.15: time never stops for good, the saves half, independent review](2026-12-29-engine-limits-saves-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.15: time never stops for good, the due jobs half, independent review](2026-12-29-engine-limits-due-jobs-review.md): **APPROVE WITH NOTES**
 - [loka-czoln: a player who dies wakes some hours later, independent review (kernel, host, compiler, Book, Build)](2026-12-29-death-wakes-review.md): **APPROVE**
+- [loka-mgcff.34, .33: the cursor stays in the box pressed, with what is selected, independent review (Build)](2026-12-29-caret-stays-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.29: what is typed straight after a press is never lost, independent review (Build)](2026-12-27-build-typed-ahead-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.27: refusals beside their button, Close everywhere, search words, independent review (Build)](2026-12-27-build-refusals-and-search-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.25: the last raw words, Checks' walk, and a row still named kept, independent review (Build)](2026-12-27-build-raw-words-and-spared-review.md): **APPROVE WITH NOTES**
