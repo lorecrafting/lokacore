@@ -14,7 +14,7 @@ import { ink } from './build.ts';
 import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
 import { leastPart } from './cast.ts';
 import { block, field as drawn, INPUT, LABEL } from './form.tsx';
-import { BUSY, drafts, drop, id, isSaved, keep, opened, set, toggle } from './formwrite.ts';
+import { drafts, drop, id, isSaved, keep, opened, set, toggle } from './formwrite.ts';
 import type { At, Block, Obj } from './formwrite.ts';
 import { patrols, pays, refKey, world } from './given.ts';
 import { setNew } from './newstep.ts';
@@ -95,7 +95,7 @@ const ANSWER = {
 /** Answer `k`, its least: come to, what is typed next its own. */
 const least = (at: At, path: Path, k: string) => (
   arriving(spot(at.file, k)),
-  setNew(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY)
+  setNew(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs))
 );
 /** Add answer, under a key of its own: the author never needs one. */
 export function adding(at: At, path: Path, all: Record<string, Obj>) {

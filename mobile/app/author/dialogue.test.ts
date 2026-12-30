@@ -431,20 +431,19 @@ test('a new line stands open, but not one refused', async () => {
   held = Promise.reject(new TypeError(down));
   assert.deepEqual(await add(), [`line ${ref}`], 'a stopped server made none');
   const next = `dialogues/${made()}.json:["prompt"]`; // the words of the last line made
-  assert.ok(
-    !focusing(next, () => {}).autoFocus,
-    'the cursor is asked for by a line that is not there',
-  );
+  const { autoFocus } = focusing(next, () => {});
+  assert.ok(!autoFocus, 'the cursor is asked for by a line that is not there');
   let release = () => {};
   held = new Promise((r) => (release = r));
-  void s.press(`add answer ${s.file}`); // a write still out
+  const box = s.shown().find((x) => x.props?.onChangeText).props;
+  (box.onChangeText('Well?'), box.onBlur()); // its write still out
   const sent = posts.length;
   await Promise.all([add(), s.press(`new ${s.file}:["choices","a","then"]`)]);
-  assert.equal(posts.length, sent + 1, 'the answer alone was sent');
+  assert.equal(posts.length, sent + 1, 'the words alone were sent');
   release();
   held = undefined;
   await settle();
-  const after = posts.slice(sent).map((x) => x.route); // the answer; then the line made, cleared and linked
+  const after = posts.slice(sent).map((x) => x.route); // the words; then the line made, cleared and linked
   assert.deepEqual(after, ['change', 'new', 'change', 'change']);
   assert.deepEqual(line(), [`line c:dialogue/${made()}`]);
   assert.equal(refused(), '');
