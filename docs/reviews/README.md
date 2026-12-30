@@ -14,6 +14,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-325f8: a rule closes the story for good in that save, slice 1, independent review (kernel, host, compiler)](2026-12-29-story-ends-review.md): **APPROVE WITH NOTES**
 - [loka-325f8: the ending's second half, the Book's pages and Build, independent review](2026-12-29-story-ends-pages-review.md): **APPROVE WITH NOTES**
 - [loka-325f8: the ending's second half, engine part (shop rows, Checks' two answers, the closed view), independent review](2026-12-29-story-ends-pages-engine-review.md): **APPROVE WITH NOTES**
+- [loka-mgcff.35: a rule waits for one action picked by its name, and one more afterword line, independent review](2026-12-29-pick-the-action-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.15: time never stops for good, the saves half, independent review](2026-12-29-engine-limits-saves-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.15: time never stops for good, the due jobs half, independent review](2026-12-29-engine-limits-due-jobs-review.md): **APPROVE WITH NOTES**
 - [loka-czoln: a player who dies wakes some hours later, independent review (kernel, host, compiler, Book, Build)](2026-12-29-death-wakes-review.md): **APPROVE**
