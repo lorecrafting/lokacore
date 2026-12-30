@@ -259,7 +259,7 @@ for (const width of [1280, 390]) {
       await p.keyboard.type(one, { delay: 5 });
       await press(p, 'Add answer');
       const told = p.getByText('another change was still saving').filter({ visible: true });
-      if (one) await told.waitFor();
+      await (one ? told.waitFor() : p.waitForTimeout(1000)); // it would be said by then
       const words = `B1 ${how} ${width}`;
       await p.keyboard.type(words, { delay });
       assert.equal(await told.count(), one ? 1 : 0);
