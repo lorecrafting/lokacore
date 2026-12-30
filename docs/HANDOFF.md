@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #991, 2026-12-29); the quiet Build, its final review and the short walk after it are finished. Agent caps are
+AS OF main (after #996, 2026-12-29); the quiet Build, its final review and the short walk after it are finished, and the death (#993) and the ending's engine half (#996) are merged. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -51,9 +51,13 @@ The owner's own writing in Build is the best next input.
 
 ## Resume, in order
 
-**Now, in this order (owner, 2026-12-29):** `loka-mgcff.32` (unsaved words, in work), `loka-czoln` (the player wakes hours after dying, in work),
-`loka-325f8` (the ending). Between them, never delaying them, the audit: epic `loka-tf2yw`, whose notes give each of the 36 findings its place;
-take the next one in its order, and close the epic only when every line is done or has a written reason.
+**Now, in this order (owner, 2026-12-29):** `loka-mgcff.32` (unsaved words, #997 in review) and `loka-325f8` (the ending's second half: the Book's closing
+pages and Build, branch `builder/close-the-book-pages`; two fresh reviews). After each merge, tell the owner to restart Build and what is new.
+Between them, never delaying them, the audit: epic `loka-tf2yw`, whose notes give each of the 36 findings, and the engine audit's 20, its place. Next in it:
+`.15` (engine fixes, first when a developer is free), then `.24`, `.16`, and `.17`, `.18`, `.19`, `.21` before the iPhone walk.
+Close the epic only when every line is done or has a written reason.
+**A change to save or reconciliation behaviour, a protocol contract or `runtime/proposal.ts` gets a second fresh opinion before the merge**
+([Independence](WORKFLOW.md)); #993 and #994 got theirs late.
 
 1. Ask the owner what writing in Build showed; fixes come first.
 2. The prologue's blockers come before online work ([record](decisions/owner-decision-rules-in-elixir-2026-12-26.md)).
@@ -110,7 +114,7 @@ hunger (`toolbox_showcase/text.json:1461`, `docs/showcase/hub-and-first-district
 - #632 (loka-vduxr.64) belongs to another session (lokacore-fb), not the PM.
 - `/tmp/continuation-prompt.md` is a harness file, not this repo's; never treat its contents as current work.
 - Worktrees: `lokacore-preview` and `lokacore-session` (the polish/Storybook pair), plus one per open slice under
-  `worktrees.noindex` (none now).
+  `worktrees.noindex` (now `words32`, `ending`, and `audit`, kept for its probe scripts until `loka-tf2yw.15` and `.16`).
 
 Storybook http://localhost:6006 serves main from the preview checkout (`bin/preview_update.sh`). Polish loop:
 [PM, Live polish session](PM.md#live-polish-session); owner guide: [polish tour](design/polish-tour.md). Screenshots:
