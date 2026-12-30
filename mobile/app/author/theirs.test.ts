@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, files, label, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, draw, files, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { drafts, focusing, opened } = await import('./build/formwrite.ts');
 const { WORDS, asks } = await import('./build/theirs.tsx');
@@ -99,6 +99,32 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     const fresh = await box(key);
     assert.equal(fresh.props.defaultValue, shown);
     assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
+  });
+
+// Break (loka-mgcff.37): the page reads the other change before the answer that refuses mine, and takes its words for those I
+// typed over: `Not saved.`, whose Save writes over theirs.
+for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
+  test(`${what} changed elsewhere, and read while mine is sent, is asked about`, async () => {
+    const key = path.startsWith('[') ? `${file}:${path}` : path;
+    page.at = `def:${file}`;
+    rows();
+    for (const name of via) await go(name);
+    (await box(key)).props.onFocus();
+    (await box(key)).props.onChangeText(typed);
+    const { onBlur } = (await box(key)).props;
+    const doc = json(file);
+    change(doc);
+    put(file, JSON.stringify(doc, null, 2) + '\n');
+    await meanwhile(onBlur, async () => {
+      assert.equal(await compiles(), '');
+      await reload();
+      assert.equal((await box(key)).props.defaultValue, shown, 'theirs is read');
+    });
+    assert.equal(await asked(), `Changed on disk since you opened it. ${shown}`);
+    assert.equal((await box(key)).props.defaultValue, typed);
+    assert.deepEqual(has(json(file)), has(doc), 'not written over');
+    await go('Keep mine');
+    assert.deepEqual(has(json(file)), mine);
   });
 
 // Breaks: the author's own last save taken for someone else's, so that the next words in that box ask: those typed while the

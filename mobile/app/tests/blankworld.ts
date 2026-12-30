@@ -75,10 +75,23 @@ const json = (v: unknown) => JSON.parse(JSON.stringify(v ?? null));
 /** The writes answered since the last `take()`: [route, status, answer]. */
 let sent: [string, number, any][] = [];
 export const take = () => sent.splice(0);
+let slow: Promise<unknown> | undefined;
+/** The next writes' answers wait for `go`, run once they are on the disk or refused. */
+export async function meanwhile(write: () => void, go: () => Promise<unknown>) {
+  let done = () => {};
+  slow = new Promise<void>((r) => (done = r));
+  write();
+  await go();
+  slow = undefined;
+  done();
+  await settle();
+  await settle();
+}
 export const api = async (path: string, body?: any): Promise<[number, any]> => {
   if (body !== undefined) {
     if (/^\/(hold|why|world|reports)/.test(path)) return [200, {}];
     const [status, answer] = await w.post(path, json(body));
+    if (slow) await slow;
     sent.push([path, status, json(answer)]);
     return [status, json(answer)];
   }
@@ -89,7 +102,7 @@ export const api = async (path: string, body?: any): Promise<[number, any]> => {
 };
 export const settle = async () => {
   await new Promise((r) => setTimeout(r));
-  for (let i = 0; i < 2000 && running(); i++) await new Promise((r) => setTimeout(r, 2));
+  for (let i = 0; i < 2000 && running() && !slow; i++) await new Promise((r) => setTimeout(r, 2));
 };
 /** Makes the blank world. */
 export async function blank() {

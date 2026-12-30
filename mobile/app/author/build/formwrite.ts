@@ -1,4 +1,4 @@
-// size: allow 380, a form's writes and what is typed, open and held on it share one state
+// size: allow 385, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -242,9 +242,14 @@ export const still = (key: string, shown: string, draft = key) => {
   else if (focused !== key) drawn.set(key, shown);
   return `${discards} ${drawn.get(key) ?? shown}`;
 };
-/** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). */
-export const keep = (key: string, v: string) =>
-  drafts.has(key) || void (drafts.set(key, v), tried.set(key, v), known.redraw());
+/** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). It was typed in
+ * `box` over `was`: the page may have read another's words before the answer (theirs.tsx asks). */
+export const keep = (key: string, v: string, box = key, was = over.get(box)) => {
+  if (drafts.has(key)) return;
+  (drafts.set(key, v), tried.set(key, v));
+  if (was !== undefined) over.set(box, was);
+  known.redraw();
+};
 const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
 const settled = (key: string) => {
   if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written

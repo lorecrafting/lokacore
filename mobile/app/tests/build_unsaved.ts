@@ -1,4 +1,4 @@
-// size: allow 373, its cases share one served world
+// size: allow 408, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -225,6 +225,41 @@ for (const width of [1280, 390]) {
     await asks.getByRole('button', { name: 'Keep mine' }).click();
     await until(() => !!has(`ours ${width} and mine, é`).length, 'mine, once asked for');
     await asks.waitFor({ state: 'detached' });
+    await p.close();
+    await quiet();
+  });
+
+  // Break (loka-mgcff.37): the page reads another's words before mine are refused, and Save writes over them unasked.
+  test(`words refused once another's are read ask: ${width}`, LONG, async () => {
+    const p = await book(width);
+    await add(p, /^Item (in|here)/);
+    await type(p, `tin ${width}`);
+    await p.keyboard.press('Enter');
+    await until(() => !!has(`tin ${width}`).length, 'the item');
+    await quiet();
+    const at = join(cart, has(`tin ${width}`)[0]!);
+    const text = box(p, 'Description');
+    await text.and(p.locator(':focus')).waitFor();
+    await type(p, `ours ${width}`);
+    await p.route(
+      '**/__author/change',
+      async (r) => {
+        const now = JSON.parse(readFileSync(at, 'utf8'));
+        now.description = { prose: `theirs ${width}` };
+        writeFileSync(at, JSON.stringify(now, null, 2));
+        const refused = await r.fetch();
+        await p.getByText(`theirs ${width}`, { exact: true }).waitFor();
+        await r.fulfill({ response: refused });
+      },
+      { times: 1 },
+    );
+    await p.mouse.click(width - 6, BLANK);
+    const asks = p.getByRole('alert').filter({ hasText: `theirs ${width}` });
+    await asks.waitFor();
+    assert.equal(await text.inputValue(), `ours ${width}`);
+    assert.ok(has(`theirs ${width}`).length, 'not written over');
+    await asks.getByRole('button', { name: 'Keep mine' }).click();
+    await until(() => !!has(`ours ${width}`).length, 'mine, once asked for');
     await p.close();
     await quiet();
   });

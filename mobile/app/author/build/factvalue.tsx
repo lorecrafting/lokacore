@@ -69,7 +69,7 @@ export function factValue(
     drafts.delete(key);
     if (!t || t === shown) return;
     void set(at, path, read(t), BUSY)?.then((ok) =>
-      ok ? (mine(key, shown, t), openOnly()) : keep(key, t),
+      ok ? (mine(key, shown, t), openOnly()) : keep(key, t, key, shown),
     );
   };
   return [

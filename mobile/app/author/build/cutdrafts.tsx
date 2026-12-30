@@ -28,11 +28,17 @@ function placed(file: string, k: string | undefined) {
   const m = k?.startsWith(under(file)) && /^(\d+) ([^]*)$/.exec(k.slice(under(file).length));
   return m ? { k: k!, i: Number(m[1]), words: m[2]! } : undefined;
 }
-/** The keys of `file`'s drafts, and of the box with the cursor, the last page first. */
+/** Each page's key as its words were sent, and its key by now: refused, they go back in its box (cutpages.tsx). */
+export const sending = new Map<string, string>();
+/** The keys of `file`'s drafts, of its words being sent, and of the box with the cursor, the last page first. */
 const all = (file: string) =>
-  [...new Set([...drafts.keys(), cursor()])]
+  [...new Set([...drafts.keys(), ...sending.values(), cursor()])]
     .flatMap((k) => placed(file, k) ?? [])
     .sort((a, b) => b.i - a.i);
+function move(from: string, to: string) {
+  rekey(from, to);
+  for (const [k, now] of sending) if (now === from) sending.set(k, to);
+}
 
 /** The writes that went through on bytes still drawn: page `i` of `was`, which read `over`, now reads `pages`. */
 let gone: { file: string; was: string; i: number; over: string; pages: string[] }[] = [];
@@ -42,10 +48,10 @@ export const went = (file: string, was: string, i: number, over: string, words: 
 function follow({ file, i, over: was, pages }: (typeof gone)[number]) {
   const [words, more] = [pages[0] ?? '~', Math.max(0, pages.length - 1)]; // an emptied page is unwritten
   for (const d of all(file))
-    if (d.i > i) rekey(d.k, keyed(file, d.i + more, d.words));
+    if (d.i > i) move(d.k, keyed(file, d.i + more, d.words));
     else if (d.i === i && d.words === was && !more) {
       const to = keyed(file, i, words);
-      rekey(d.k, to); // typed in again meanwhile,
+      move(d.k, to); // typed in again meanwhile,
       over.set(to, unwritten(words) ? '' : words); // over the words just written, which no one else changed
     }
 }
@@ -77,7 +83,7 @@ export function take(file: string, sha?: string, said: string[] = []) {
     const anew = theirs && free(d.i) ? d.i : -1; // not one said to be lost already
     const to = keys[same < 0 ? anew : same];
     if (!to) continue;
-    rekey(d.k, to);
+    move(d.k, to);
     if (!drafts.has(to)) over.delete(to); // nothing typed yet: what is typed next is over the new words
   }
   last.set(file, keys);

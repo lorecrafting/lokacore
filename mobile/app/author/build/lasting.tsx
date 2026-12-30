@@ -43,7 +43,7 @@ const units = (): Units => [
 export const timed = (n: number) => spelled(n, units());
 /** The box of the length `value` at `path`; undefined for any other field. Written when it is left; what is no length stays in it,
  * and it says how. */
-// size: allow 51, one field: its draft, what it says of it, its write and its box read one another
+// size: allow 53, one field: its draft, what it says of it, its write and its box read one another
 export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, drawn: unknown) {
   const value = newest(at.file, at.was, path) ?? drawn;
   const { name, lasts } = headed(at, path, s, value);
@@ -65,7 +65,9 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
     drafts.delete(key);
     if (n === value) return t === undefined || known.redraw(); // what it said of the last try goes
     void set(at, path, n, BUSY)?.then((ok) =>
-      ok ? (mine(box, shown, spelled(n as number, units())), wrote(key)) : keep(key, t!),
+      ok
+        ? (mine(box, shown, spelled(n as number, units())), wrote(key))
+        : keep(key, t!, box, shown),
     );
   };
   const by = rate();
