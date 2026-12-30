@@ -41,13 +41,18 @@ function timers(n: number, per = 1, rules = 0) {
     };
   }
   c.reactions ??= {};
-  if (rules) c.manifest.requires.capabilities.reaction = c.lock.capabilities.reaction = 1;
+  if (rules) {
+    c.manifest.requires.capabilities.reaction = c.lock.capabilities.reaction = 1;
+    const value_type = { type: 'int', default: 0, minimum: 0, maximum: 1000 };
+    const fact = { version: 1, key: 'tolls', meaning: 'tolls', scopes: ['instance'], value_type };
+    c.facts[`${F}:fact/tolls`] = fact;
+  }
   for (let i = 0; i < rules; i++)
     c.reactions[`${F}:reaction/toll_${i}`] = {
       key: `toll_${i}`,
       on: { event: 'clock_hour' },
       after: 3600,
-      steps: [{ op: 'event.emit', event: 'tolled' }],
+      steps: [{ op: 'fact.adjust', fact: ref('fact', 'tolls'), amount: 1 }],
     };
   return bundled(c);
 }

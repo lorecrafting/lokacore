@@ -41,11 +41,18 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
   that does sums on it would then be dropped and recorded where it used to fault. The engine never writes one.
 
 **What can still stop time:**
-- A job whose own handler faults, and a fault found only when the whole proposal is composed. Handlers are engine code
-  with tests, and no world is known to reach either, so skipping such a job is left out.
+- A delayed rule (`after`) that itself passes a limit when it runs. It is a job, so its writes are the job's own work,
+  which is not dropped: an hourly rule with `after: 700` and 1,444 writes of one fact (`output_bytes`), or 4,096 writes
+  of any kind (`operations`), faults on every tick from then on. It did before this decision too. Known limit, left as
+  an extreme author's mistake.
+- Any other job whose own handler faults, and a fault found only when the whole proposal is composed. Handlers are
+  engine code with tests, and no world is known to reach either, so skipping such a job is left out.
 - What the engine itself adds to a job's events (a death's credit, a quest's earned exit, a crow's answer) and faults. The
   last two need an item a player takes or drops, which no due job does today.
 - Any other fault of a rule's answer, such as `precondition_failed`.
+
+**Not recorded:** a drop whose COMMIT lost its answer and is then found to have worked. The save is right; only the
+record is missing.
 
 **Also known:** the root is judged on the whole less what the jobs
 spent, so lines cleared on waking and merged writes leave it that much more room. A delayed rule that faults at its own due time is
