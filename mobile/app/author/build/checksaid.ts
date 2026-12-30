@@ -6,6 +6,7 @@ import { THEN } from '../../../../kernel/ts/play/say_words.ts';
 import type { Message } from '../live.ts';
 import { ownCaption } from './captions.ts';
 import type { Step } from './formwrite.ts';
+import { given } from './given.ts';
 import { known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { unlinked, type Unlinked } from './linkword.tsx';
@@ -88,9 +89,11 @@ export function byThing(files: Todo[], keys: string[]): Missing[] {
 export function keyOf(key: string) {
   const { thing, field, words } = whose(key);
   const own = field ? words.slice(0, -` › ${field}`.length) : words;
-  const at = /^ending\.afterword\.(\d+)/.exec(key)?.[1]; // a list Build keys from 0; any other number is the author's own
-  const said = at ? `line ${+at + 1}` : low(field) || 'words';
-  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: said };
+  const c = given?.canon?.() as { world?: { ending?: { afterword: string[] } } } | undefined;
+  const at = c?.world?.ending?.afterword.indexOf(key) ?? -1; // its place there, not its key's number
+  const line = at < 0 ? '' : `line ${at + 1}`;
+  const said = key.startsWith('ending.afterword.') ? line : low(field);
+  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: said || 'words' };
 }
 
 /** The field at `path` of `file`: the thing it is of, and what it is called there. */

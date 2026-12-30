@@ -16,6 +16,7 @@ await import('./build/Build.tsx'); // every sheet
 const { checked } = await import('./build/checks.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { known } = await import('./build/known.ts');
+const { give } = await import('./build/given.ts');
 const { opened, aim, drafts, focusing, still } = await import('./build/formwrite.ts');
 
 const settle = async () => {
@@ -68,7 +69,10 @@ const todo = [
   {
     file: 'text.json',
     words: 'x',
-    placeholders: ['combat.npc_hit', 'ending.afterword.0', 'detail.wheel.1'],
+    placeholders: [
+      ...['combat.npc_hit', 'ending.afterword.2', 'ending.afterword.0'],
+      ...['close.last', 'detail.wheel.1'],
+    ],
   },
 ];
 const docs: Record<string, object> = {
@@ -311,9 +315,9 @@ test('Facts, Search and Checks say each thing by its name', async () => {
 
 // Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file;
 // a field said by its key, or a length with the mark meant for its box, `(game seconds)`; a line whose key has no field drawn
-// as a link with no words, or one line of a list called by its place from 0 (`afterword: 0.`); a number the
-// author gave a key taken for such a place (`wheel: line 2.`).
-test('Checks says what is wrong, then what is worth a look, then what is still to write', async () => {
+// as a link with no words; an afterword line called by its key's number and not its place in the list, or
+// one that is no longer there by a number at all; a number the author gave a key taken for such a place (`wheel: line 2.`).
+test('Checks says what is wrong, then what is worth a look, then what is still to write', async (t) => {
   const at = (rel: string, path: string, words: string, severity?: string) => ({ rel, path, words, severity }); // prettier-ignore
   const diagnostics = [
     at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Odd.', 'warning'),
@@ -326,6 +330,10 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     { path: 'x', words: '`npcs/npc_nell` belongs to the area `mill`, and only that area and the root may name it. Move npcs/npc_nell to the root folder of its kind, or move this file into areas/mill/. Any file may name a room.' }, // prettier-ignore
     { path: 'x', words: 'layout.json must place every room exactly once, and it does not. Run `bin/loka new layout layout <cartridge dir>` again, then place the new rooms.' }, // prettier-ignore
   ];
+  // the first line taken away and one of the author's own key put before the one that is left
+  const canon = () => ({ world: { ending: { afterword: ['close.last', 'ending.afterword.2'] } } });
+  give({ canon } as any);
+  t.after(() => give(undefined as any));
   const pane = () => nodes(checked({ diagnostics } as any, api, no, no));
   (pane(), await settle());
   assert.deepEqual(lines(pane()), [
@@ -335,7 +343,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     'The world: x: “Nell” belongs to the area “mill”, and only that area and the root may name it. Any file may name a room.',
     'The world: x: layout must place every room exactly once, and it does not.',
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
-    ...['afterword: line 1.', 'wheel: 1.', 'Write all 4, one after another'],
+    ...['afterword: line 2, words.', 'last: words.', 'wheel: 1.', 'Write all 6, one after another'],
   ]);
 });
 
