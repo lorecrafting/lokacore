@@ -42,8 +42,8 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 
 **What can still stop time:**
 - A delayed rule (`after`) that itself passes a limit when it runs. It is a job, so its writes are the job's own work,
-  which is not dropped: an hourly rule with `after: 700` and 1,444 writes of one fact (`output_bytes`), or 4,096 writes
-  of any kind (`operations`), faults on every tick from then on. It did before this decision too. Known limit, left as
+  which is not dropped: an hourly rule with `after: 700` and about 1,400 writes of one fact (`output_bytes`), or 4,096
+  writes of any kind (`operations`), faults on every tick from then on. It did before this decision too. Known limit, left as
   an extreme author's mistake.
 - Any other job whose own handler faults, and a fault found only when the whole proposal is composed. Handlers are
   engine code with tests, and no world is known to reach either, so skipping such a job is left out.
