@@ -107,14 +107,15 @@ function drawnBox(there: HTMLElement[]) {
 /** The author types elsewhere now: the cursor's box `at` is not `key`'s, and has words not saved. */
 const writesIn = (at: HTMLElement, key?: string) =>
   isBox(at) && at.dataset.box !== key && drafts.has(at.dataset.box ?? '');
-/** The cursor to go back to `at`, with what is selected there now. */
+/** The cursor to go back to `at`, with what is selected there now: its end stays the end, of the words put in it too. */
 function backTo(at: HTMLElement) {
   const box = at as HTMLTextAreaElement;
-  const [from, to] = [box.selectionStart, box.selectionEnd];
+  const { selectionStart: from, selectionEnd: to, value } = box;
+  const now = (n: number) => (n === value.length ? box.value.length : n);
   return () => {
     (document.activeElement as HTMLElement).blur();
     box.focus();
-    if (typeof from === 'number') box.setSelectionRange(from, to); // a button has none
+    if (typeof from === 'number') box.setSelectionRange(now(from), now(to)); // a button has none
   };
 }
 /** Whether a letter is being composed in `box`: é of two presses goes over whole. */

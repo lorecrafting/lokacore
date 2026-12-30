@@ -233,11 +233,12 @@ export const elsewhere = (box: string, shown: string) =>
 /** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it) or may be
  * about to get it, nor while `draft` waits in it, which was typed over those it had. */
 export const still = (key: string, shown: string, draft = key) => {
+  const held = moving() && (drawn.get(key) ?? shown) !== shown;
   if (before.get(key) !== shown) {
     before.delete(key);
-    if (!over.has(key) || (focused !== key && !drafts.has(draft))) over.set(key, shown);
+    if (!over.has(key) || (!held && focused !== key && !drafts.has(draft))) over.set(key, shown);
   }
-  if (moving() && (drawn.get(key) ?? shown) !== shown) setTimeout(() => known.redraw());
+  if (held) setTimeout(() => known.redraw());
   else if (focused !== key) drawn.set(key, shown);
   return `${discards} ${drawn.get(key) ?? shown}`;
 };

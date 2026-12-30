@@ -1,4 +1,4 @@
-// size: allow 343, its cases share one served world
+// size: allow 368, its cases share one served world
 // npm run test:rows, second file: Tab from a name to the description, what is typed on the way, and a reload under it
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.24).
 import { test } from 'node:test';
@@ -13,6 +13,7 @@ import {
   described,
   file,
   LONG,
+  quiet,
   search,
   sheet,
   twice,
@@ -341,3 +342,27 @@ test('a reload puts the author back at the letter being typed', LONG, async () =
   await paused(p).waitFor();
   await p.close();
 });
+
+// Break (loka-mgcff.33): words landing in the box the author is in, a space after them, leave the cursor before the space.
+for (const width of [1280, 390])
+  test(
+    `words that land with a space after them have the cursor after it: ${width}`,
+    LONG,
+    async () => {
+      const p = await book(width);
+      await p.getByRole('button', { name: 'Add', exact: true }).first().click();
+      await p
+        .getByRole('button', { name: /^Item (in|here)/ })
+        .last()
+        .click();
+      await p.keyboard.type(`spaced tin ${width}`);
+      await p.keyboard.press('Enter');
+      await p.keyboard.type(`dull ${width} `);
+      await p.getByRole('textbox', { name: 'Description', exact: true }).last().click();
+      await holds(p, `dull ${width} `);
+      await p.keyboard.type('and dented');
+      await holds(p, `dull ${width} and dented`);
+      await p.close();
+      await quiet();
+    },
+  );
