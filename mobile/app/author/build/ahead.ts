@@ -5,7 +5,7 @@
 // a slow save ever meets one.
 import { asSaved, paragraphed, unwritten } from '../prose_rules.ts';
 import { ahead as catching, AHEAD, leaves } from './focus.ts';
-import { cursor, drafts, hiding } from './formwrite.ts';
+import { cursor, drafts, hiding, uncursor } from './formwrite.ts';
 import { isBox, landing, typing } from './hold.ts';
 import { paused, pressing } from './press.ts';
 import { known } from './known.ts';
@@ -131,9 +131,11 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
   let early: Unmade; // the author left before the answer
   const keep = (typed: string) => {
     const key = to();
-    if (key && (given || made !== false))
-      (drafts.set(key, (drafts.get(key) ?? '') + typed), (kept = { key, typed }), known.redraw());
-    else early = unmade = { by, typed };
+    if (!key || (!given && made === false)) return void (early = unmade = { by, typed });
+    drafts.set(key, (drafts.get(key) ?? '') + typed);
+    kept = { key, typed };
+    if (document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
+    known.redraw();
   };
   let kept: { key: string; typed: string } | undefined; // what box `key` has as its draft
   const keeps = () => {
@@ -166,7 +168,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
     if (!on) box.blur();
     else over(box.value, on, gone && on.value.endsWith(kept!.typed) ? kept!.typed.length : 0);
     landing.delete(keeps); // after its blur
-    if (on && gone) ((document.activeElement as HTMLElement).blur(), at !== on && at.focus());
+    if (on && gone) ((document.activeElement as HTMLElement).blur(), at.focus());
   };
   return (ok: boolean) => {
     made = ok;

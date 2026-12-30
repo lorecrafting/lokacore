@@ -40,3 +40,21 @@ test('an answer cut short is a lost call, not an empty one', async () => {
     globalThis.fetch = fetch;
   }
 });
+
+// Breaks: a /new that landed with its answer cut taken as unsent, so that New pressed again makes a second thing; or one
+// that never landed taken as made, for an older row of the journal.
+test('a /new whose answer was cut is asked after in the journal', async () => {
+  const { io, wire } = await import('./build/roomedit.tsx');
+  const cut = new TypeError('cut');
+  const [mine, older] = ['item_2', 'item_1'].map((name, id) => ({
+    ...{ id, what: `new items ${name}`, files: [`items/${name}.json`] },
+  }));
+  let rows: object[] | null = [mine!, older!];
+  const none = () => {};
+  wire(async (path) => (path === '/journal' ? [200, rows] : Promise.reject(cut)), none, none);
+  const made = (name: string) => io.post('new', { kind: 'items', name });
+  assert.deepEqual(await made('item_2'), { ok: true, told: mine });
+  await assert.rejects(made('item_1'), cut);
+  rows = null; // the server stopped too
+  await assert.rejects(made('item_2'), cut);
+});

@@ -176,7 +176,7 @@ export const focusing = (
   dataSet: { box: key, ...marks }, // onward.tsx finds it by it
   ref: start,
   onFocus: () => void (focused = key),
-  onBlur: () => (focused === key && (focused = undefined), onBlur()),
+  onBlur: () => (uncursor(key), onBlur()),
 });
 /** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's or field `at`, a rule's words, shown by its step `at`. */
 export const nameFirst = (file: string, at: number | string | Step[] = 0) => {
@@ -187,6 +187,8 @@ export const nameFirst = (file: string, at: number | string | Step[] = 0) => {
 };
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;
+/** The author has left field `key`: the page puts the cursor there no more. */
+export const uncursor = (key: string) => void (focused === key && (focused = undefined));
 export function rekey(from: string, to: string) {
   const t = drafts.get(from);
   if (t !== undefined) (drafts.delete(from), drafts.set(to, t));

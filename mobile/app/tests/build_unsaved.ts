@@ -1,3 +1,4 @@
+// size: allow 341, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -26,14 +27,14 @@ const showText = async (p: Page) => {
   await press(p, 'show text');
 };
 /** Each place a step with words is added, up to the press that adds it. */
-const STEPS: Record<string, (p: Page) => Promise<void>> = {
+const STEPS: Record<string, (p: Page, width: number) => Promise<void>> = {
   rule: async (p) => {
     await search(p, 'New rule');
     await showText(p);
   },
-  behaviour: async (p) => {
+  behaviour: async (p, width) => {
     await search(p, 'New behaviour');
-    await type(p, 'chimes');
+    await type(p, width === 390 ? 'bells' : 'chimes'); // the widths share a world
     await p.keyboard.press('Enter');
     await showText(p);
   },
@@ -48,6 +49,18 @@ const STEPS: Record<string, (p: Page) => Promise<void>> = {
     await p.getByRole('button', { name: 'Add a page', exact: true }).click(); // beside Add at 1280
   },
 };
+/** A new item's name typed, and its description from the keyboard, the name's save not yet answered: that takes 2.5 s. */
+const naming = async (p: Page, name: string, words: string) => {
+  await slowed(p, '**/__author/change', 2500);
+  await add(p, /^Item (in|here)/);
+  await type(p, name);
+  await p.getByRole('textbox', { name: 'Name', exact: true }).last().waitFor();
+  await p.keyboard.press('Enter');
+  await type(p, words);
+};
+const box = (p: Page, name: string) => p.getByRole('textbox', { name, exact: true }).last();
+/** The item named `name`, as its file has it. */
+const item = (name: string) => file(has(name).find((f) => f.endsWith('.json'))!);
 const BLANK = 400; // px from the top, at the window's right edge: nothing to press there
 
 for (const width of [1280, 390]) {
@@ -72,6 +85,44 @@ for (const width of [1280, 390]) {
     await p.close();
     await quiet();
   });
+
+  // Breaks: `Not saved.` coming or going makes the box anew under the cursor (form.tsx `typed`); or the words landing in the
+  // box the author is in leave it without the cursor (ahead.ts `land`): what is typed next goes nowhere.
+  for (const when of ['before', 'after'])
+    test(
+      `a box gone into ${when} the words typed for it are in it keeps the cursor: ${width}`,
+      LONG,
+      async () => {
+        const p = await book(width);
+        const [name, words] = [`${when} tin ${width}`, `dull ${when} ${width}`];
+        await naming(p, name, words);
+        await box(p, 'Description').click();
+        if (when === 'after') await until(() => !!has(`"${words}"`).length, 'the words landed');
+        await type(p, ' and dented');
+        await p.mouse.click(width - 6, BLANK);
+        await until(() => !!has(`${words} and dented`).length, 'every letter');
+        assert.deepEqual(item(name).description, { prose: `${words} and dented` });
+        await p.close();
+        await quiet();
+      },
+    );
+
+  // Break: `Not saved.` is drawn as the press goes down (theirs.tsx `asks`), and the row under it moves from beneath it.
+  test(
+    `the press that leaves words for a box still to open is not lost: ${width}`,
+    LONG,
+    async () => {
+      const p = await book(width);
+      await naming(p, `weighed tin ${width}`, 'dull');
+      const row = p.getByRole('button', { name: 'Edit what it is', exact: true }).last();
+      await row.click({ delay: 300 });
+      await p.getByText('Not saved.').waitFor(); // and is said once it is up
+      assert.equal(await row.getAttribute('aria-expanded'), 'true', 'the row opened');
+      await until(() => !!has(`weighed tin ${width}`).length, 'the name');
+      await p.close();
+      await quiet();
+    },
+  );
 
   // Break: a new cutscene's page is a file of another kind, its box named by its place: its words stay a draft.
   test(
@@ -153,7 +204,7 @@ for (const width of [1280, 390]) {
       LONG,
       async () => {
         const p = await book(width);
-        await adds(p);
+        await adds(p, width);
         const words = `a bell, é ${place} ${width}`;
         await type(p, words);
         await p.mouse.click(width - 6, BLANK);
@@ -164,11 +215,75 @@ for (const width of [1280, 390]) {
         await undo(p).first().click();
         await until(() => !has(words).length, 'Undo takes the words back');
         assert.equal(readFileSync(at, 'utf8'), was.replace(words, '~'), 'and no more');
+        if (place === 'ending') {
+          await quiet(); // an ending gets its words once, and the widths share a world
+          await undo(p).first().click();
+          await until(() => !readFileSync(at, 'utf8').includes('"~"'), 'the step goes too');
+        }
         await p.close();
         await quiet();
       },
     );
 }
+
+/** Each time box `name` is gone into or left, from here on. */
+const moves = (p: Page, type: 'focusin' | 'focusout', name: string) =>
+  p.evaluateHandle(
+    ([type, name]) => {
+      const seen: string[] = [];
+      document.addEventListener(type!, (e) => {
+        if ((e.target as HTMLElement).ariaLabel === name) seen.push(name!);
+      });
+      return seen;
+    },
+    [type, name],
+  );
+// Break: the words land while the author types in another box (ahead.ts `land`), which is left mid-word: saved in two.
+test('words land in their box only once the author has left the one typed in', LONG, async () => {
+  const p = await book(1280);
+  await naming(p, 'delta tin', 'dull delta');
+  const left = await moves(p, 'focusout', 'Name');
+  await box(p, 'Name').click();
+  await p.keyboard.press('End');
+  for (let i = 0; i < 40; i++) await p.keyboard.type('abcdefghij'[i % 10]!, { delay: 100 }); // past the answer
+  assert.deepEqual(await left.jsonValue(), [], 'the cursor stayed in Name');
+  await p.mouse.click(1274, BLANK);
+  await until(() => !!has('dull delta').length, 'the description');
+  assert.deepEqual(item('dull delta').name, { prose: `delta tin${'abcdefghij'.repeat(4)}` });
+  await p.close();
+  await quiet();
+});
+// Break: the words land while a press is down (ahead.ts `land`), and what is under it moves.
+test('words land in their box only once a press is up', LONG, async () => {
+  const p = await book(1280);
+  await naming(p, 'epsilon tin', 'dull epsilon');
+  const came = await moves(p, 'focusin', 'Description');
+  await p.mouse.move(1274, BLANK);
+  await p.mouse.down();
+  await until(() => !!has('epsilon tin').length, 'the name');
+  await p.waitForTimeout(2000);
+  assert.deepEqual(await came.jsonValue(), [], 'not while it is down');
+  await p.mouse.up();
+  await until(() => !!has('dull epsilon').length, 'the description, after');
+  await p.close();
+  await quiet();
+});
+
+// Break: a New whose answer was cut said to have made nothing: its words stay in no box, and pressed again it makes a second.
+test('a New whose answer is cut still has its page and its words', LONG, async () => {
+  const p = await book(1280);
+  await p.route('**/__author/new', async (r) => {
+    await r.fetch();
+    await r.abort();
+  });
+  await add(p, /^Item (in|here)/);
+  await type(p, 'omega tin');
+  await box(p, 'Name').waitFor();
+  await p.mouse.click(1274, BLANK);
+  await until(() => !!has('omega tin').length, 'the name');
+  await p.close();
+  await quiet();
+});
 
 // Breaks: a press in the moment between an update's reload being asked for and its page coming makes the thing on a page
 // that then goes, its own page never shown; or, that reload kept back, no later one coming.
