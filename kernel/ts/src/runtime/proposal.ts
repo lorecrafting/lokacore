@@ -1,9 +1,9 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 393, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 395, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
-import { apply } from './apply.ts';
+import { apply, type Own } from './apply.ts';
 import { over, type Limit } from '../foundation/compose.ts';
 import {
   type CommandId,
@@ -58,6 +58,7 @@ type P = {
   deliveries: number;
   steps: Steps;
   at: World;
+  own: Own; // the sections of `at` this proposal copied, written in place by its next slice
   applied: number;
   rng: World['state']['rng'];
   narration: Text[];
@@ -75,7 +76,7 @@ export const BUDGET = { kind: 'fault', code: 'budget_exceeded' } as Admitted;
  * Each sequence gets one writer group; event positions are global, allocators causal.
  * now() lazily applies the prefix and retains hydration/RNG for real later consumers.
  */
-// size: allow 44, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
+// size: allow 45, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
 export function propose(
   world: World,
   root: Admitted,
@@ -95,6 +96,7 @@ export function propose(
     deliveries: group,
     steps,
     at: world,
+    own: {},
     applied: 0,
     rng: root.rng,
     narration: [...(root.narration ?? [])],
@@ -167,12 +169,12 @@ function now(p: P): World | Admitted {
   if (p.applied < p.ops.length) {
     const done = p.ops.slice(0, p.applied).find((o) => o.op === 'time.advance');
     const from = done ? { ...p.at, state: { ...p.at.state, clock: p.world.state.clock } } : p.at;
-    const r = apply(from, [...(done ? [done] : []), ...p.ops.slice(p.applied)], false);
+    const r = apply(from, [...(done ? [done] : []), ...p.ops.slice(p.applied)], false, p.own);
     if ('fault' in r) {
       p.limit = r.limit;
       return r.fault as Admitted;
     }
-    [p.at, p.applied] = [r.world, p.ops.length];
+    [p.at, p.own, p.applied] = [r.world, r.own, p.ops.length];
   }
   p.at = { ...p.at, state: { ...p.at.state, rng: p.rng } };
   return p.at;
@@ -308,7 +310,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
   if (closed(after, after.character)) {
     // The story ended at the press: its own minutes do not pass, and nothing comes due.
     p.ops = p.ops.filter((o) => o.op !== 'time.advance');
-    [p.at, p.applied] = [p.world, 0];
+    [p.at, p.own, p.applied] = [p.world, {}, 0];
     return;
   }
   const { due, to } = dueJobs(p.world, root);

@@ -53,6 +53,11 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   Pixel 3a; 1 to 3 ms on an M1 even for whole-state writes.
 - A full canonical checkpoint of a 730 KB state took about 490 ms (not split into
   write/read/parse/encode); measure it split.
+- Many timers due at one instant (Node on an M1, no phone yet): each due job copied every job row and
+  rescanned them all. A proposal now copies `jobs` and `containers` once and writes on in its own copy
+  (`runtime/apply.ts` `own`), and only its last composition counts the state's jobs. Decide and commit
+  went from 1.6 to 0.5 s for 1,023 hourly restocks of one item and from 4.0 to 0.8 s for 1,023 of 7; one
+  real hour away (50 game hours) with 300 restocks from 148 to 7 s.
 
 **Mobile builds**
 - Iterate on the M1; CI builds are clean-build proof, not the edit loop. Measured 2026-09-24

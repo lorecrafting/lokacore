@@ -223,6 +223,21 @@ test('due jobs run in due-time order across one advance', () => {
   );
 });
 
+// Breaks (ADR-072, loka-tf2yw.21): a proposal writing its jobs or moves into the state it starts from, not
+// into its own copy, so one that faults half-way leaves them there and the next press reads them.
+test('an advance that faults after two jobs leaves its state untouched, and a press on it answers the same', () => {
+  const w = withAda({ '6': landing, '20': green });
+  const lost = { ...job(H(21)), quest_instance_id: CMD }; // a deadline of no quest cannot run
+  const state = { ...w.state, jobs: { ...w.state.jobs, [CMD]: lost } } as unknown as World['state'];
+  const before = structuredClone(state);
+  const held = wait({ ...w, state }, H(20));
+  assert.equal(held.decision.kind, 'accepted');
+  assert.deepEqual(state, before);
+  assert.equal(wait({ ...w, state }, H(21)).decision.kind, 'fault');
+  assert.deepEqual(state, before);
+  assert.deepEqual(wait({ ...w, state }, H(20)), held);
+});
+
 // Breaks: equal due times ordered by row order instead of job id (code-point order), which a
 // store or a canonical reload may change (slice Q's blocker), so writer groups would move.
 test('jobs due at one time run in job-id order whatever the row order', () => {

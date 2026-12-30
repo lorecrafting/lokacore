@@ -1,4 +1,4 @@
-// size: allow 313, death@1 corpse decay's custody exception sits with the other transfer preconditions (loka-kgd.203)
+// size: allow 317, death@1 corpse decay's custody exception sits with the other transfer preconditions (loka-kgd.203)
 import { recordKnowledge } from './compose_knowledge.ts';
 import { cmp } from './validate.ts';
 import { choice, pendingAtLimit } from './compose_choice.ts';
@@ -55,7 +55,7 @@ export { current, type Stored } from './resource.ts';
 export function compose(state: State, delta: StateDelta, final = true): Result {
   const { ops } = delta;
   if (typeof state.clock !== 'number') return fault('precondition_failed', { kind: 'clock' });
-  if (over(counts(state, ops))) return { fault: { kind: 'fault', code: 'budget_exceeded' } };
+  if (exceeded(state, ops, final)) return { fault: { kind: 'fault', code: 'budget_exceeded' } };
   let horizon = state.clock;
   for (const op of ops) if (op.op === 'time.advance') horizon = op.to;
   const ctx: Ctx = { state, horizon, at: final ? horizon : state.clock, overlay: new Map() };
@@ -98,6 +98,10 @@ export function counts(state: State, ops: readonly DeltaOp[]) {
     pending_jobs: pending + count('job.schedule') - count('job.complete') - count('job.cancel'),
   };
 }
+
+/** The limit `ops` exceed. A slice of a proposal (not `final`) does not rescan the state's jobs: the whole one does. */
+export const exceeded = (state: State, ops: readonly DeltaOp[], final: boolean) =>
+  over(counts(final ? state : { clock: 0 }, ops));
 
 export type Limit = keyof typeof LIMITS;
 export const LIMIT_ORDER = (
