@@ -1922,7 +1922,7 @@ Every condition, every event a rule waits for and every list of steps is drawn a
   in that place (`rules.ts` `offered`; after a wait or `After`, `waits`, with the reason above the list), plus
   the present one. A switch keeps the fields both take; a reference starts at the first the file may name. A
   rule's event that needs a room (`entity_entered_room`, `rested`) starts at the Book's room. The action a rule waits for
-  is picked by its name, a built-in command's left out, or is `anything` (loka-mgcff.35).
+  is picked by its name from every area, a built-in command's left out, or is `anything` (loka-mgcff.35).
 - **Conditions** join by `and…` and `or…` after the last line. A group reads `one of these:`, `all of these:`, `none of
   these:` or `not all of these:`, its lines set in; one two groups deep shows its first line and `+N more`. `Not` turns a
   line round, `Remove` takes it away, and a group left with one line is that line.

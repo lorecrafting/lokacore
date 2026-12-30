@@ -716,7 +716,7 @@ names its target, so its status lands on the doer: a failed disarm poisons the a
 `room`, `quest`, `story_point`, `barrier`, `scene`, `kind`, `victim`, `npc`, `attacker` and `target` as an NPC, `status`) must name one of
 this cartridge (`item` matches its authored instance only, never a created one such as a
 harvested pelt). `action` must name a scripted action of this cartridge (`UNRESOLVED_REFERENCE` at `on.action`,
-loka-mgcff.35). The other key filters (`custom`, `check`, `choice`, `outcome`) are not resolved
+loka-mgcff.35; a built-in command's action is `OUTCOME_MISMATCH` there, `command_action`), of any area. The other key filters (`custom`, `check`, `choice`, `outcome`) are not resolved
 and a key no event carries never matches.
 For quest resolution, the source instance must exist at player scope, be resolved with the
 event's quest/outcome, and agree with its actor and scope; inconsistent evidence faults

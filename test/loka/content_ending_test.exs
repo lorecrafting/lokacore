@@ -60,6 +60,24 @@ defmodule Loka.ContentEndingTest do
     end
   end
 
+  # Breaks: a rule waits for a built-in command's action, which never completes, or is told that
+  # nothing defines an action whose file is there.
+  test "a rule cannot wait for a command's action", %{dir: dir} do
+    grab = %{
+      "name" => "actions.close_ledger",
+      "command" => "take",
+      "target" => %{"kind" => "none"},
+      "input" => [],
+      "priority" => 0,
+      "accessibility" => "actions.close_ledger"
+    }
+
+    waits = on(%{"event" => "action_completed", "action" => "grab"})
+
+    assert refused(dir, [{"actions/grab.json", grab}, waits]) ==
+             [{"OUTCOME_MISMATCH", "reactions/ledger_closed.on.action", "command_action"}]
+  end
+
   # Breaks: an author's own `story_ended` stands in for the engine's, in a world with the block or
   # one that may add it later; a file sets or reads the engine's; or the refusal sends its writer to
   # define the fact that is then refused.

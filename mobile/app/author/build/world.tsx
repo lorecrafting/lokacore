@@ -227,7 +227,7 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
   if (at.kind === 'actions' && own.join() === 'command')
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: runs(v), only: true });
   if (at.kind === 'reactions' && own.join() === 'on,action' && typeof (v ?? '') === 'string')
-    return ref(read, at, p, (v as string) ?? '', { kind: 'action', keys: choices('action', reachable(known.nodes, known.story, at.file)), only: true }); // prettier-ignore
+    return ref(read, at, p, (v as string) ?? '', { kind: 'action', keys: choices('action', known.nodes), only: true }); // prettier-ignore
   if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
   const said = talked(read, at, p, v, own);
   if (said) return said;
