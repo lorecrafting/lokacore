@@ -194,7 +194,7 @@ If it keeps missing, ask it to say the plan back in plain words before it change
 - `bin/loka todo cartridges/<name>` lists the lines you still have to write. Ask the AI for the same
   list with what each line is for.
 - `bin/loka story cartridges/<name>` compares the beats with what is built.
-- `bin/loka check cartridges/<name>` replays your saved checkpoints and says what broke.
+- `bin/loka check cartridges/<name>` replays your saved checkpoints and the paths the AI kept, and says what broke.
 - If the AI says it needs a new mechanic, ask first: "What is the closest thing we can do with what
   exists?"
 - This repository is public. Say "don't commit or push the prologue" if you ask for a commit.
