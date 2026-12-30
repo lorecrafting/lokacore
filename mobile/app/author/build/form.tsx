@@ -1,4 +1,4 @@
-// size: allow 350, one recursion over a schema: a shape, its fields and its lists
+// size: allow 351, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -46,6 +46,7 @@ import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
 import { newest } from './latest.ts';
+import { setNew } from './newstep.ts';
 import { note, refusal } from './note.tsx';
 import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
@@ -274,8 +275,8 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
         ofHour
           ? whole(addCase(list))
           : Array.isArray(value)
-            ? set(at, [...path, list.length], least(items, at.defs) ?? '')
-            : set(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
+            ? setNew(at, [...path, list.length], least(items, at.defs) ?? '')
+            : setNew(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
       `item ${id(at, path)}`,
     ),
   ];

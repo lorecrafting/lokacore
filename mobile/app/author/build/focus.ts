@@ -67,7 +67,7 @@ export const enterTray = (n: unknown) => {
   firstBox(tray);
 };
 /** The cursor in the first box of `part`; not on a phone, whose keyboard would cover it. */
-export const firstBox = (part: HTMLElement) =>
+const firstBox = (part: HTMLElement) =>
   globalThis.matchMedia?.('(pointer: coarse)').matches ||
   part.querySelector<HTMLElement>('input, textarea')?.focus();
 /** What `el` scrolls in; none in a native build. */

@@ -11,7 +11,6 @@ import {
   opened,
   ops,
   own,
-  set,
   toggle,
   type At,
   type Mechanics,
@@ -21,6 +20,7 @@ import {
 import { ownCaption } from './captions.ts';
 import { waitGoes } from './given.ts';
 import { unmarked } from './lengths.ts';
+import { setNew } from './newstep.ts';
 import { calendar, hourOf } from './play.tsx'; // a cycle: read at render time only
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
@@ -107,7 +107,7 @@ const why = (kind: string | undefined, b: Mechanics['blocked'][number]) =>
 /** Turn a greyed mechanic on: a field that starts with a value brings its module (turns.ts); one with none is
  * revealed empty once the module is on, before the write, as web reloads on it. */
 const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => () => {
-  if (start(k) !== undefined) return void set(at, [k], start(k));
+  if (start(k) !== undefined) return void setNew(at, [k], start(k));
   const empty = id(at, [k]);
   reveal(empty, true);
   void run(() => ed.change(on).catch((e) => (reveal(empty, false), Promise.reject(e))));
@@ -144,7 +144,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   const shut = (k: string, f: () => unknown) => picked(menu, id(at, [...path, k]), f);
   const said = (k: string) => (s.label ? undefined : about(at, s.props[k])); // each option's description
   const name = (k: string) => called(at, path, s, k);
-  const pick = (k: string) => shut(k, () => (s.first?.(), set(at, [...path, k], start(k))));
+  const pick = (k: string) => shut(k, () => (s.first?.(), setNew(at, [...path, k], start(k))));
   const add = (k: string, no = refused(k), key = `add ${k} ${menu}`) =>
     no
       ? greyed(name(k), no, key, undefined, said(k))

@@ -1,4 +1,4 @@
-// size: allow 430, its cases share one served world
+// size: allow 450, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -48,6 +48,24 @@ const STEPS: Record<string, (p: Page, width: number) => Promise<void>> = {
     await type(p, 'first page');
     await p.getByRole('button', { name: 'Add a page', exact: true }).click(); // beside Add at 1280
   },
+  answer: async (p) => {
+    await search(p, 'New conversation');
+    await press(p, 'Add answer');
+  },
+  'the ending': (p) => theEnding(p),
+  'afterword line': async (p) => {
+    await theEnding(p);
+    await box(p, 'Afterword 1').waitFor();
+    await quiet();
+    await p.getByRole('button', { name: /Add to it/ }).click();
+    await p.getByRole('button', { name: /Another afterword line/ }).click();
+  },
+};
+/** The world given an ending, in its settings. */
+const theEnding = async (p: Page) => {
+  await search(p, 'World settings');
+  await p.getByRole('button', { name: /Add to it/ }).click();
+  await p.getByRole('button', { name: /The ending$/ }).click();
 };
 /** A new item's name typed, and its description from the keyboard, the name's save not yet answered: that takes 2.5 s. */
 const naming = async (p: Page, name: string, words: string) => {
@@ -304,10 +322,12 @@ for (const width of [1280, 390]) {
         await undo(p).first().click();
         await until(() => !has(words).length, 'Undo takes the words back');
         assert.equal(readFileSync(at, 'utf8'), was.replace(words, '~'), 'and no more');
-        if (place === 'ending') {
-          await quiet(); // an ending gets its words once, and the widths share a world
+        const left = place === 'ending' ? '"~"' : 'ending.afterword'; // each is given once, and the widths share a world
+        while (/end|after/.test(place) && readFileSync(at, 'utf8').includes(left)) {
+          const now = readFileSync(at, 'utf8');
+          await quiet();
           await undo(p).first().click();
-          await until(() => !readFileSync(at, 'utf8').includes('"~"'), 'the step goes too');
+          await until(() => readFileSync(at, 'utf8') !== now, 'what was added goes too');
         }
         await p.close();
         await quiet();

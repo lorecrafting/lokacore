@@ -1279,9 +1279,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   and never into the box just left. A new thing's page stands until a compile has it, so what the page hears in between never takes the
   cursor out of it, and a line of words stays open while its box has the cursor or words not saved. In a box of paragraphs Enter is a new line and only Tab goes on. Before the first letter
   Enter and Space write nothing; Escape stops it, the words typed so far kept for that box. A press made while the box it left is
-  still being written waits for that write. So does a step added with words to show, wherever steps are added (a rule, a behaviour, a
-  cutscene's page, a quest's ending): what is typed is for that step's box, and one with no box leaves the cursor be. Words left by a press elsewhere before their box is
-  drawn are put in it once it is, and saved, with no reload before that; the cursor stays where the author went, and neither the words put in nor a page drawn again moves the caret or what is selected (`build/hold.ts` `redrawn`; loka-mgcff.32, .33). A box pressed as its own save is answered is not made anew until the cursor is in it (`build/formwrite.ts` `still`; loka-mgcff.34). If the page is refused, what is typed is still taken until a pause, and the
+  still being written waits for that write. So does everything added to a page with words to write in it, wherever it is added (a step of a rule, a behaviour or
+  a quest's ending, a cutscene's page, an answer, a line of a list, a part from `Add to it`): what is typed is for its first box of words, whose
+  folds open, and what has none leaves the cursor be (`build/newstep.ts` `setNew`; loka-mgcff.36). A new transport's page opens at its guess instead. Words left by a press elsewhere before their box is
+  drawn are put in it once it is, and saved, with no reload before that; the cursor stays where the author went, and neither the words put in nor a page drawn again moves the caret, a number's too, or what is selected (`build/hold.ts` `redrawn`; loka-mgcff.32, .33, .37). A box pressed as its own save is answered is not made anew until the cursor is in it (`build/formwrite.ts` `still`; loka-mgcff.34). If the page is refused, what is typed is still taken until a pause, and the
   words come back, the cursor after them, at the next press of the same button. A second press of `Add` while the first is
   being made makes nothing and says so.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
@@ -1312,6 +1313,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   a phone. Until it is answered nothing is written and the words stay in the box, over a reload too; the
   box's own last save is not asked about. A cutscene's pages ask it too, each found by its place when its words
   changed. Words such a box could not save, once it is left, are said under it: `Not saved.`, with `Save` and `Discard` (loka-mgcff.32).
+  Words refused because their file changed elsewhere ask Keep mine or Take theirs once the page has read that change, never `Save`, which would write over it unasked (loka-mgcff.37).
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:

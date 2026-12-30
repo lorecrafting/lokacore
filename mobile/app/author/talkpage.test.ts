@@ -246,29 +246,6 @@ test('an answer pressed with every answer shown stays in sight', async () => {
   assert.equal(over.scrollTop, 240);
 });
 
-// Breaks: the cursor left on Add answer, so a new answer's words need a press first; or taken from a box typed in since.
-test('an answer just added has the cursor in its first box', async (t) => {
-  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
-  t.after(() => void delete (globalThis as { document?: unknown }).document);
-  let focused = 0;
-  const part = {
-    getBoundingClientRect: () => ({ top: 0 }),
-    querySelector: () => ({ focus: () => focused++ }),
-  };
-  const { arrive } = await import('./build/arrive.ts');
-  const { spot } = await import('./build/conversation.tsx');
-  const added = async (on: string) => {
-    Object.assign(globalThis, { document: { activeElement: { tagName: on } } });
-    const p = await page();
-    await p.press('Add answer');
-    arrive(spot(FILE, 'answer_1'))(part);
-    await new Promise((r) => setTimeout(r));
-    return focused;
-  };
-  assert.equal(await added('DIV'), 1);
-  assert.equal(await added('TEXTAREA'), 1, 'the author typed on elsewhere');
-});
-
 // Breaks: a line that extends another drawn as if its own file held all of it, its parent's words as empty boxes.
 test('a line that extends another shows the fields it writes', async () => {
   const whole = structuredClone(talk);

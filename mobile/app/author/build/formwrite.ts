@@ -1,4 +1,4 @@
-// size: allow 385, a form's writes and what is typed, open and held on it share one state
+// size: allow 389, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -306,11 +306,15 @@ export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   return run(async () => (await sent(at, o)) ?? then(), busy, what);
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
-export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
+export const sent = async (
+  at: At,
+  o: Ops,
+  told = (_: Write[]) => {}, // the writes as sent
+): Promise<string | undefined> => {
   const all = own(at, o);
   const no = at.gate?.(all);
   if (no !== undefined) return no;
-  await deliver(at, all, (w) => ed.change(...w));
+  await deliver(at, all, async (w) => (await ed.change(...w), told(w)));
   return undefined;
 };
 /** Sends by `go` the writes of `all`, with what was held; held too while it lacks something (held.ts). */

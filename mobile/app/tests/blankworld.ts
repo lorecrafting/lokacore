@@ -40,7 +40,7 @@ const { sheets } = await import('../author/build/sheet.tsx');
 await import('../author/build/Build.tsx');
 const { known } = await import('../author/build/known.ts');
 const { give } = await import('../author/build/given.ts');
-const { opened, drafts, holding, over } = await import('../author/build/formwrite.ts');
+const { cursor, opened, drafts, holding, over } = await import('../author/build/formwrite.ts');
 const { refused, running, unsaid } = await import('../author/build/roomedit.tsx');
 export const { NAMED, undo } = await import('../../../kernel/ts/play/mapedit.ts');
 export const { KINDS, makes } = await import('../../../kernel/ts/play/kinds.ts');
@@ -68,7 +68,7 @@ export const files = (): Files =>
   );
 /** Another program's write to `file`. */
 export const put = (file: string, text: string) => writeFileSync(`${dir}/${file}`, text);
-export { holding, known, nodes, refused, words };
+export { cursor, holding, known, nodes, refused, words };
 
 let w: any, told: any;
 const json = (v: unknown) => JSON.parse(JSON.stringify(v ?? null));
@@ -102,7 +102,7 @@ export const api = async (path: string, body?: any): Promise<[number, any]> => {
 };
 export const settle = async () => {
   await new Promise((r) => setTimeout(r));
-  for (let i = 0; i < 2000 && running() && !slow; i++) await new Promise((r) => setTimeout(r, 2));
+  for (let i = 0; i < 30_000 && running() && !slow; i++) await new Promise((r) => setTimeout(r, 2)); // a minute: a loaded computer took over four seconds
 };
 /** Makes the blank world. */
 export async function blank() {
