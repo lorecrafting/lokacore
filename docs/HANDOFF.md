@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #997, 2026-12-29); the quiet Build, its final review and the short walk after it are finished, and the death (#993) and the ending's engine half (#996) are merged. Agent caps are
+AS OF main (after #998, 2026-12-29); the quiet Build, its final review and the short walk after it are finished, and the prologue's death (#993) and ending (#996, #998) are merged. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -36,7 +36,7 @@ resumed the same way.
 **The quiet Build** (epic `loka-mgcff`, the drawing [build-quiet.html](design/build-quiet.html)) is done: steps 1 to 11 (#968 to #975) and the final review
 (`loka-mgcff.13`: a game made with Build alone, every option by script, a design audit and a last look by a designer that built none of it; #976 to #987), and the last look's later list and the short walk
 (`loka-mgcff.26` to `.30`, #988 to #991; the last check on merged main found nothing to fix now).
-Left: `loka-mgcff.33` (P2, the cursor jumps to the end when words typed ahead land), `loka-mgcff.31` (P2), and the small things in `loka-mgcff.22` (P3): batch
+Left: `loka-mgcff.33` and `.34` (P2, the cursor), `loka-mgcff.31` (P2), and the small things in `loka-mgcff.22` (P3): batch
 them when the owner says so. `loka-9vpcj` (P2, the money's name the player reads) needs the owner's words. The PM is the design reviewer, not the owner.
 The owner's own writing in Build is the best next input.
 
@@ -51,10 +51,10 @@ The owner's own writing in Build is the best next input.
 
 ## Resume, in order
 
-**Now, in this order (owner, 2026-12-29):** `loka-325f8` (#998, the ending's second half: the Book's closing
-pages and Build, branch `builder/close-the-book-pages`; two fresh reviews). After each merge, tell the owner to restart Build and what is new.
-Between them, never delaying them, the audit: epic `loka-tf2yw`, whose notes give each of the 36 findings, and the engine audit's 20, its place. Next in it:
-`.15` (engine fixes, in work on `builder/engine-limits`), then `.24`, `.16`, and `.17`, `.18`, `.19`, `.21` before the iPhone walk.
+**Now (2026-12-29):** the owner writes the prologue's death and ending in Build; what gets in the way is fixed first. In work: `loka-mgcff.34` and `.33`
+(the cursor in Build, branch `builder/caret-stays`). After each merge, tell the owner to restart Build and what is new. Next for the owner: the real-iPhone walk, with a short list.
+The audit goes on beside it, never delaying the owner's writing: epic `loka-tf2yw`, whose notes give each of the 36 findings, and the engine audit's 20, its place. In it now:
+`.15` (engine fixes, in work on `builder/engine-limits`; two fresh reviews), then `.1` (book-ui.md's Author mode; nothing holds it now), `.24`, `.16`, and `.17`, `.18`, `.19`, `.21` before the iPhone walk.
 Close the epic only when every line is done or has a written reason.
 **A change to save or reconciliation behaviour, a protocol contract or `runtime/proposal.ts` gets a second fresh opinion before the merge**
 ([Independence](WORKFLOW.md)); #993 and #994 got theirs late.
@@ -114,7 +114,7 @@ hunger (`toolbox_showcase/text.json:1461`, `docs/showcase/hub-and-first-district
 - #632 (loka-vduxr.64) belongs to another session (lokacore-fb), not the PM.
 - `/tmp/continuation-prompt.md` is a harness file, not this repo's; never treat its contents as current work.
 - Worktrees: `lokacore-preview` and `lokacore-session` (the polish/Storybook pair), plus one per open slice under
-  `worktrees.noindex` (now `limits`, `ending`, and `audit`, kept for its probe scripts until `loka-tf2yw.15` and `.16`).
+  `worktrees.noindex` (now `limits`, `caret`, and `audit`, kept for its probe scripts until `loka-tf2yw.15` and `.16`).
 
 Storybook http://localhost:6006 serves main from the preview checkout (`bin/preview_update.sh`). Polish loop:
 [PM, Live polish session](PM.md#live-polish-session); owner guide: [polish tour](design/polish-tour.md). Screenshots:
