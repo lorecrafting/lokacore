@@ -186,8 +186,8 @@ root and from the others ([decision](../decisions/pm-decision-each-due-job-its-o
 A job's own work, with what the engine adds to its events, is judged piece by piece, each against a whole budget; only
 `query_steps` and `deliveries` add up over the pieces. All that one rule writes and reads in answer to the jobs due at
 one instant counts together, in the rule's own budget, new at the next instant (`operations`, `created_jobs`,
-`events`, `output_bytes`, `query_steps`, `deliveries`). Its `created_jobs` is the lesser of the jobs it added and the
-net new jobs (new less finished) of all due jobs so far in the advance. `reaction_depth` is a chain's own, and
+`events`, `output_bytes`, `query_steps`, `deliveries`). Its `created_jobs` is judged only while the net new jobs (new
+less finished) of all due jobs so far in the advance are above 0. `reaction_depth` is a chain's own, and
 `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole, as above.
 
 When time advances, a rule's answer that passes a limit or overflows an integer (`integer_overflow`, recorded as

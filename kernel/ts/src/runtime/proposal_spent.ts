@@ -56,8 +56,8 @@ export function charge(p: Charged, m: Meter): { meter: Meter; limit: Limit | und
   const read = { query_steps: p.steps.n, deliveries: p.deliveries };
   if (!m.rule) return { meter, limit: over({ ...piece, ...read }) };
   const rule = plus(m.rule, piece);
-  // The due jobs that finished make room for a rule's new ones (mechanics.md, schedule@1).
-  const created_jobs = Math.min(rule.created_jobs, meter.jobs.created_jobs);
+  // While as many due jobs have finished as were added, a rule's new ones only take their place.
+  const created_jobs = meter.jobs.created_jobs > 0 ? rule.created_jobs : 0;
   return { meter: { ...meter, rule }, limit: over({ ...rule, ...read, created_jobs }) };
 }
 

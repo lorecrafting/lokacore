@@ -12,8 +12,8 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 - Each rule has one budget per instant: all it writes and reads in answer to the jobs due then counts together. Past
   a limit, that delivery is dropped with one record and the rule is not tried again at that instant. The job's own
   work, other rules' answers and its next run stay. The tick would only fault on it again.
-- A rule's `created_jobs` is the lesser of the jobs it added and the net new jobs (new less finished) of all due jobs
-  so far: 66 delayed rules that finish together make room for 66 late steps.
+- A rule may add more than 64 jobs at an instant only while the net new jobs (new less finished) of all due jobs so far
+  in the advance are not above 0: 66 delayed rules that finish together make room for 66 late steps.
 - The one other fault dropped so is `integer_overflow`, the only one a rule's own arithmetic can cause (no divisor a
   cartridge gives can be 0). A failed precondition, an unknown step or a missing pool still stops the advance: it is
   the engine's mistake or damaged state, and must be seen.
@@ -37,8 +37,10 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 - What a rule wrote before its dropped delivery stays, so an exchange can be left half done. The worst measured: two
   rules that feed each other turn 100 coins into 1,514 in one hour, 4,414 with 30 jobs due together, and 9,064 over
   eight instants of `after: 60`.
-- Jobs that finish later in the same advance make no room yet. One job whose answers add 80 late steps is cut at about
-  64, also in a long wait where the late steps finish before its end; `main` judged the end of the wait and ran all 80.
+- Jobs that finish later in the same advance make no room yet. One job whose answers add 80 late steps is cut at 64,
+  also in a long wait where the late steps finish before its end; `main` judged the end of the wait and ran all 80. So are
+  jobs that finish and each add more than one late step, once their rule has added over 64: letting them off let two
+  rules that feed each other fill the waiting jobs in a day.
 - A reaction and a scene with the same key share one budget, by reading: if the reaction is dropped, the scene does not
   start at that instant.
 - The rule dropped is the one whose own budget ran out, which need not be the one that is wrong.
