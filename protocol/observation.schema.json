@@ -994,6 +994,64 @@
         }
       ]
     },
+    "DeliveryDropped": {
+      "description": "One rule's answer to a due job that was taken back so that time goes on (docs/system/protocol.md, Budgets): the job, its due time, the rule's key, the fault the answer met, and for budget_exceeded the limit it passed. A rule leaves at most one record per due time, naming the first job whose answer was taken back, since it is not tried again then. Non-authoritative: never read back as decision input or kept as game state.",
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "$ref": "delta.schema.json#/$defs/JobId"
+        },
+        "due_time": {
+          "$ref": "command.schema.json#/$defs/LogicalTime"
+        },
+        "rule": {
+          "$ref": "action.schema.json#/$defs/Key"
+        },
+        "code": {
+          "enum": [
+            "budget_exceeded",
+            "evaluator_error"
+          ]
+        },
+        "limit": {
+          "enum": [
+            "operations",
+            "query_steps",
+            "events",
+            "deliveries",
+            "reaction_depth",
+            "selector_cardinality",
+            "created_jobs",
+            "pending_jobs",
+            "due_jobs_per_advance",
+            "scene_auto_advances",
+            "output_bytes"
+          ]
+        }
+      },
+      "required": [
+        "job_id",
+        "due_time",
+        "rule",
+        "code"
+      ],
+      "additionalProperties": false,
+      "examples": [
+        {
+          "job_id": "66666666-7777-8888-8999-aaaaaaaaaaaa",
+          "due_time": 68400,
+          "rule": "toll",
+          "code": "budget_exceeded",
+          "limit": "operations"
+        },
+        {
+          "job_id": "66666666-7777-8888-8999-aaaaaaaaaaaa",
+          "due_time": 68400,
+          "rule": "toll",
+          "code": "evaluator_error"
+        }
+      ]
+    },
     "AgentWork": {
       "description": "One agent's work on one pull request: its role, model (opus, fable, astra, ...), instance (1, 2, ... among that role's agents on the pull request, so (pull_request, role, instance) is unique), the tokens it used (a required Measure; unknown when not reported, never 0) and the pull request's disposition (merged or closed), which is not a judgment of the agent's work. Evidence for analysis, never an acceptance authority.",
       "type": "object",
@@ -1215,6 +1273,36 @@
             },
             "data": {
               "$ref": "#/$defs/BudgetExceeded"
+            }
+          },
+          "required": [
+            "format",
+            "event",
+            "store",
+            "ids",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "$ref": "#/$defs/ObservationFormat"
+            },
+            "event": {
+              "const": "evaluation.delivery_dropped"
+            },
+            "store": {
+              "enum": [
+                "diagnostics"
+              ]
+            },
+            "ids": {
+              "$ref": "#/$defs/ReplayIds"
+            },
+            "data": {
+              "$ref": "#/$defs/DeliveryDropped"
             }
           },
           "required": [

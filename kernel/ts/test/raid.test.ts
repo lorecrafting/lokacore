@@ -1,4 +1,4 @@
-// size: allow 700, the raid sampler (row 37a) and its delayed reactions (row FD1) share one compiled world with row 38
+// size: allow 750, the raid sampler (row 37a) and its delayed reactions (row FD1) share one compiled world with row 38
 // Toolbox row 37a on the compiled raid sampler (mechanics.md "Phased world events"): the lunar
 // cycle is 2000 units, new at 0, full at 1000; the `raid` rule spawns one `raiders` bundle (cap 2,
 // targets 0, wander every hour) at the first full-moon clock_hour while `raided` is false, and
@@ -18,8 +18,6 @@ import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { cmp } from '../src/foundation/validate.ts';
 import { holds } from '../src/mechanics/policy.ts';
 import { cartridgeOf, reload } from './harness.ts';
-
-const BUDGET = { kind: 'fault', code: 'budget_exceeded' };
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-raid-sampler-'));
 let artifact: Uint8Array;
@@ -385,52 +383,236 @@ test('FD1: a cause at 1600 inside a wait to 1800 runs at 1700, in one wait as in
   assert.deepEqual([fact(long, 'raided_at'), statuses(long)], [1900, [[2500, 'pending']]]);
 });
 
-// One elapsed advance from 1000 to 1700.
-const wait1700 = (w: World) => {
+// One elapsed advance.
+const wait = (w: World, from: number, until: number) => {
   const run_id = 'cccccccc-0000-4000-8000-000000000001' as never;
-  const payload = { type: 'elapsed', actor_id: w.character, run_id, from: 1000, until: 1700 };
-  const id = elapsedCommandId(run_id, w.context, 1000, 1700) as never;
+  const payload = { type: 'elapsed', actor_id: w.character, run_id, from, until };
+  const id = elapsedCommandId(run_id, w.context, from, until) as never;
   return stepElapsed(w, { id, world_context_id: w.context, payload } as never, 1);
 };
+const wait1700 = (w: World) => wait(w, 1000, 1700);
 
-// Breaks: a delayed run's fired `when` is not counted in the advance's query_steps (04 §5.4).
-// `link` (after 1) adds 1 to `aftershocks` below 41: from the 1600 aftershock, 40 links each read
-// `leaves` when scheduled and again when fired. 500 leaves: 40 000 steps, over 32 768 (uncounted
-// fires leave 20 000); 300 leaves: 24 000, under it.
-test('FD1: a delayed chain past the step budget in one wait faults budget_exceeded', () => {
-  const link = (leaves: number) => (c: any) => {
-    const shocks = R('fact', 'aftershocks');
+// The rules an advance dropped, each with its job's due time and the limit it passed.
+const drops = (s: ReturnType<typeof wait1700>) =>
+  (s.dropped ?? []).map(({ rule, due_time, limit }) => [rule, due_time, limit]);
+const changed = (key: string) => ({ event: 'fact_changed', fact: R('fact', key) });
+const shock = changed('aftershocks'); // the aftershock's change, at 1600
+const told = { event: 'custom_event', custom: 'told' };
+const tell = { op: 'event.emit', event: 'told' };
+const count = (key: string) => ({ op: 'fact.adjust', fact: R('fact', key), amount: 1 });
+const put = (c: any, rules: Record<string, [on: object, steps: object[], after?: number]>) => {
+  for (const [key, [on, steps, after]] of Object.entries(rules))
+    c.reactions[`raid_sampler@0.0.1:reaction/${key}`] = { key, on, steps, ...(after && { after }) };
+};
+const tally = (c: any, key: string) => {
+  const zero = c.facts['raid_sampler@0.0.1:fact/aftermaths'];
+  const value_type = { ...zero.value_type, maximum: 1e6 }; // no test counts that far
+  c.facts[`raid_sampler@0.0.1:fact/${key}`] = { ...zero, key, value_type };
+};
+
+// Breaks: a job's fire counts in its rule's answers, a rule's answers at one instant in those at the next, or its
+// steps at one instant are not added up. `link` (after 1) adds 1 to `aftershocks` below 5: each link reads 17,000
+// leaves when it fires and again when it answers with the next. One answer at an instant is under 32,768, two are not.
+test('FD1: a reaction to a delayed fire that passes the step budget is dropped, the fire stays', () => {
+  const link = (second: boolean) => (c: any) => {
     const since = { op: 'time_since', fact: R('fact', 'raided_at'), at_least: 0 };
-    const stop = { op: 'not', item: { op: 'fact_compare', fact: shocks, equals: 41 } };
-    const items = [stop, ...Array(leaves - 1).fill(since)];
-    c.reactions['raid_sampler@0.0.1:reaction/link'] = {
-      key: 'link',
-      on: { event: 'fact_changed', fact: shocks },
-      after: 1,
-      when: { op: 'all', items },
-      steps: [{ op: 'fact.adjust', fact: shocks, amount: 1 }],
-    };
+    const stop = { op: 'not', item: { op: 'fact_compare', fact: shock.fact, equals: 5 } };
+    const when = { op: 'all', items: [stop, ...Array(16_999).fill(since)] };
+    put(c, { link: [shock, [count('aftershocks')]] });
+    Object.assign(c.reactions['raid_sampler@0.0.1:reaction/link'], { after: 1, when });
+    if (second) c.reactions[`${AFTERSHOCK}2`] = { ...c.reactions[AFTERSHOCK], key: 'aftershock2' };
   };
-  const over = wait1700(elapsed(world(link(500)), 1000));
-  assert.deepEqual([over.decision, over.limit], [BUDGET, 'query_steps']);
-  assert.equal(fact(wait1700(elapsed(world(link(300)), 1000)).world, 'aftershocks'), 41);
+  for (const [second, dropped] of [
+    [false, []],
+    [true, [['link', 1600, 'query_steps']]],
+  ] as const) {
+    const s = wait1700(elapsed(world(link(second)), 1000));
+    assert.deepEqual([fact(s.world, 'aftershocks'), drops(s)], [5, dropped]);
+  }
 });
 
-// Breaks: a delayed fire is not counted as a delivery (delayed.ts), or the count is not checked
-// after the fire (proposal.ts), so an advance that ends on a fire commits at 8193 of 8192.
-// In the wait: calm and raid at the crossed hour (2), the aftershock fire (3), `n` empty rules
-// and `late` on its `aftershocks` change (n + 4), then `late`'s fire, last (n + 5): 8187 reaches the 8192 cap, 8188 passes it.
-test('FD1: an advance that ends on a delayed fire past the delivery cap faults budget_exceeded', () => {
-  const crowd = (n: number) => (c: any) => {
-    const on = { event: 'fact_changed', fact: R('fact', 'aftershocks') };
-    for (let i = 0; i < n; i++)
-      c.reactions[`raid_sampler@0.0.1:reaction/e${i}`] = { key: `e${i}`, on, steps: [] };
-    const apply = [{ op: 'fact.adjust', fact: R('fact', 'aftermaths'), amount: 1 }];
-    c.reactions['raid_sampler@0.0.1:reaction/late'] = { key: 'late', on, after: 1, steps: apply };
+// Breaks: a rule's answers are not counted, so one that answers without end stops only at a limit it never writes to;
+// or another rule's answers count in them. Eight rules emit 1,024 `told` each: `echo` may answer 8,192, not one more.
+test('FD1: a rule that passes the delivery cap at one instant is dropped', () => {
+  const crowd = (more: number) => (c: any) => {
+    for (let i = 0; i < 8; i++) put(c, { [`a${i}`]: [shock, Array(1024).fill(tell)] });
+    put(c, { b: [shock, Array(more).fill(tell)] });
+    put(c, { echo: [told, []], heard: [shock, [count('aftermaths')]] });
   };
-  const over = wait1700(elapsed(world(crowd(8188)), 1000));
-  assert.deepEqual([over.decision, over.limit], [BUDGET, 'deliveries']);
-  assert.equal(wait1700(elapsed(world(crowd(8187)), 1000)).decision.kind, 'accepted');
+  for (const [more, dropped] of [
+    [0, []],
+    [1, [['echo', 1600, 'deliveries']]],
+  ] as const) {
+    const s = wait1700(elapsed(world(crowd(more)), 1000));
+    assert.deepEqual([fact(s.world, 'aftermaths'), drops(s)], [1, dropped]);
+  }
+});
+
+// Breaks: each job due at one instant, or each event, gives a rule a fresh budget, so one mistake is paid for again
+// with every timer; a dropped rule is tried again at its instant, or never again; another rule's answers go with it.
+// Three aftershocks at 1600 and two at 1601: `half` spends over half a limit on each, 2,100 operations of 4,096 or 1,000
+// events of over 540 bytes (`output_bytes` is 1,048,576).
+test("a rule's answers to all jobs due at one instant share one budget; the next instant's is new", () => {
+  const same = { op: 'fact.assign', fact: R('fact', 'raided'), value: true };
+  for (const [limit, n, step] of [
+    ['operations', 2099, same],
+    ['output_bytes', 1000, tell],
+  ] as const) {
+    const w = world((c) => {
+      for (const [i, after] of [600, 600, 601, 601].entries())
+        put(c, { [`aftershock${i}`]: [c.reactions[AFTERSHOCK].on, [count('aftershocks')], after] });
+      for (const key of ['halves', 'echoes']) tally(c, key);
+      const half = [count('halves'), ...Array(n).fill(step)];
+      put(c, { half: [shock, half], echo: [shock, [count('echoes')]] });
+    });
+    const s = wait1700(elapsed(w, 1000));
+    const facts = ['aftershocks', 'halves', 'echoes'].map((key) => fact(s.world, key));
+    const dropped = [1600, 1601].map((due) => ['half', due, limit]);
+    assert.deepEqual([facts, drops(s)], [[5, 2, 5], dropped]);
+  }
+});
+
+// Breaks: jobs that finish make no room for the ones a rule adds, so honest late steps are lost for good; or a rule's
+// answers do not add up, so one that adds a job at each never stops. 33 delayed rules start at 1000 and 33 at 1100, all
+// due at 1600: 66 finish there and `echo` answers each with a job at 1700. Told n times by one job, it may add 64.
+test('a rule may add 64 jobs at an instant, and more only while as many finish', () => {
+  const late = (c: any) => {
+    const { on, steps } = c.reactions[AFTERSHOCK];
+    tally(c, 'gongs');
+    put(c, { gong: [on, [count('gongs')], 100] });
+    for (let i = 0; i < 33; i++) {
+      if (i) put(c, { [`aftershock${i}`]: [on, steps, 600] });
+      put(c, { [`second${i}`]: [changed('gongs'), steps, 500] });
+    }
+  };
+  for (const [n, on, ran, dropped] of [
+    [0, shock, 66, []],
+    [64, told, 64, []],
+    [65, told, 64, [['echo', 1600, 'created_jobs']]],
+  ] as const) {
+    const w = world((c) => {
+      if (n) put(c, { loud: [shock, Array(n).fill(tell)] });
+      else late(c);
+      put(c, { echo: [on, [count('aftermaths')], 100] });
+    });
+    const s = wait(elapsed(w, 1500), 1500, 1600);
+    assert.deepEqual([fact(elapsed(s.world, 1700), 'aftermaths'), drops(s)], [ran, dropped]);
+  }
+});
+
+// Breaks: a rule over 64 is let off for each job that finishes, so two that feed each other wait in ever greater numbers
+// until `pending_jobs` stops time. Each run makes one `xa` and one `xb`: 1 of each at 1100, 2, 4, then 64 from 1700 on.
+test('late steps that double each hour stay at 64 a rule, and time goes on', () => {
+  const both = [count('a'), count('b')];
+  const w = world((c) => {
+    ['a', 'b'].forEach((key) => tally(c, key));
+    const start = [c.reactions[AFTERSHOCK].on, both] as [object, object[]];
+    put(c, { start, xa: [changed('a'), both, 100], xb: [changed('b'), both, 100] });
+  });
+  const jobs = Object.values(elapsed(w, 4000).state.jobs!).filter((j) => j.status === 'pending');
+  const waiting = ['xa', 'xb'].map((key) => jobs.filter((j) => j.job.key === key).length);
+  assert.deepEqual(waiting, [64, 64]);
+});
+
+// Breaks: a dropped delivery leaves something behind: its line is told, its event is answered or recorded, or `move`
+// joins the writer group its own move had. `loud` does all that, then passes `output_bytes`; `echo` answers `told`.
+test('a dropped delivery is taken back whole', () => {
+  const move = { op: 'npc.move', plan: R('population', 'raiders'), room: R('room', 'field') };
+  const add = [count('aftermaths')];
+  const loud = [tell, move, { op: 'narrate', text: 'item.knife.short' }];
+  const at = (steps: object[]) => {
+    const rest = { echo: [told, add], mark: [shock, add], move: [shock, [move]] };
+    const all: any = steps.length ? { loud: [shock, steps], ...rest } : rest;
+    const edit = (c: any) => put(c, all);
+    const s = wait1700(elapsed(world(edit), 1000));
+    const { delta, narration = [], events } = s.decision as any;
+    const left = [delta, narration, events.map((e: any) => e.payload), s.world.state];
+    return { left, lines: narration.length, told: fact(s.world, 'aftermaths'), drops: drops(s) };
+  };
+  const [dropped, never] = [at([...loud, ...Array(4000).fill(add[0])]), at([])];
+  assert.deepEqual(dropped.drops, [['loud', 1600, 'output_bytes']]);
+  assert.deepEqual(dropped.left, never.left);
+  const { lines, told: answered } = at(loud); // the same line and event, undropped
+  assert.deepEqual([lines, answered], [1, 2]);
+});
+
+// Breaks: a rule's other faults, returned or thrown, are dropped too, so an engine bug passes for an author's
+// mistake and is never seen. The loader refuses both rules, so they are put in after it.
+test("only a rule's own limit or arithmetic is dropped: a failed precondition stops the advance", () => {
+  const w = elapsed(world(), 1000);
+  for (const step of [
+    { op: 'quest.activate', quest: R('quest', 'hold_the_gate') }, // returned: a fact's change opens no quest
+    { op: 'damage', amount: 1, kind: 'fire' }, // thrown: not a step a rule may take
+  ]) {
+    const reactions = { ...w.cartridge.reactions } as any;
+    put({ reactions }, { bad: [shock, [step]] });
+    const s = wait1700({ ...w, cartridge: { ...w.cartridge, reactions } });
+    const got = [s.decision.kind, s.dropped, s.world.state.clock];
+    assert.deepEqual(got, ['fault', undefined, 1000], step.op);
+  }
+});
+
+// Breaks: a job's or a rule's steps at an instant do not start at 0, so one that reads the whole limit is refused or
+// dropped. The rules' `when` is put in after the loader and the press, which reads it too.
+test('a job, and a rule answering it, may each read 32,768 leaves at one instant, not one more', () => {
+  const w = elapsed(
+    world((c) => put(c, { echo: [shock, [count('aftermaths')]] })),
+    1000,
+  );
+  const at = (key: string, n: number) => {
+    const reactions = structuredClone(w.cartridge.reactions) as any;
+    const leaf = { op: 'fact_compare', fact: R('fact', 'raided'), equals: true };
+    reactions[key].when = { op: 'all', items: Array(n).fill(leaf) };
+    const s = wait1700({ ...w, cartridge: { ...w.cartridge, reactions } });
+    return [s.decision.kind, s.limit, drops(s)];
+  };
+  const echo = 'raid_sampler@0.0.1:reaction/echo';
+  assert.deepEqual(at(AFTERSHOCK, 32_768), ['accepted', undefined, []]);
+  assert.deepEqual(at(AFTERSHOCK, 32_769), ['fault', 'query_steps', []]);
+  assert.deepEqual(at(echo, 32_768), ['accepted', undefined, []]);
+  assert.deepEqual(at(echo, 32_769), ['accepted', undefined, [['echo', 1600, 'query_steps']]]);
+});
+
+// Breaks: a due job's own work over its budget commits when a rule answers it (the charge before the first rule
+// loses its fault), or a bug of the engine inside a rule passes for a dropped delivery.
+test("only a rule's own fault is dropped: a job's own work over its budget and an engine bug are not", () => {
+  const echo = (c: any) => {
+    const on = { event: 'fact_changed', fact: R('fact', 'aftershocks') };
+    c.reactions['raid_sampler@0.0.1:reaction/echo'] = { key: 'echo', on, steps: [] };
+  };
+  const own = world((c) => {
+    echo(c);
+    c.reactions[AFTERSHOCK].steps = Array(4000).fill(c.reactions[AFTERSHOCK].steps[0]);
+  });
+  const { decision, limit, dropped } = wait1700(elapsed(own, 1000));
+  assert.deepEqual([decision.kind, limit, dropped], ['fault', 'output_bytes', undefined]);
+  const w = elapsed(world(echo), 1000);
+  const bug = () => {
+    throw new TypeError('bug');
+  };
+  Object.defineProperty(w.cartridge.reactions!['raid_sampler@0.0.1:reaction/echo'], 'steps', {
+    get: bug,
+  });
+  assert.throws(() => wait1700(w), TypeError);
+});
+
+// Breaks (protocol.md, Budgets): what a dropped delivery wrote is left in the containers the job's other deliveries
+// read. On the 1600 aftershock the raider goes to the field (`m1`); `m2` sends it back but passes `output_bytes`,
+// judged once it is applied; `m3` sends it back too, and moves nothing if it already sees it there.
+test("a dropped reaction's moves are unseen by the next one", () => {
+  const w = world((c) => {
+    const on = { event: 'fact_changed', fact: R('fact', 'aftershocks') };
+    const plan = R('population', 'raiders');
+    const move = (key: string) => ({ op: 'npc.move', plan, room: R('room', key) });
+    const add = { op: 'fact.adjust', fact: R('fact', 'aftermaths'), amount: 1 };
+    const m2 = [move('village'), ...Array(4000).fill(add)];
+    for (const [key, steps] of Object.entries({ m1: [move('field')], m2, m3: [move('village')] }))
+      c.reactions[`raid_sampler@0.0.1:reaction/${key}`] = { key, on, steps };
+  });
+  const s = wait1700(elapsed(w, 1000));
+  assert.deepEqual(drops(s), [['m2', 1600, 'output_bytes']]);
+  const at = raiders(s.world).map((r) => s.world.state.containers[r]);
+  assert.deepEqual(at, [s.world.roomIds[VILLAGE]]);
 });
 
 // Breaks: the job's `when` is not re-read at its due time (a guard cannot cancel it), or a rule

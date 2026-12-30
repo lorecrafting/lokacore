@@ -1,4 +1,4 @@
-// size: allow 516, every reaction step kind shares the green world and delivery harness
+// size: allow 520, every reaction step kind shares the green world and delivery harness
 // reaction@1 (Early R7/R8 R; 21 §3.4, §11; 06 §14; 04 §5.2-§5.4): reaction deliveries in the
 // proposal, their writer groups, causal positions and budgets, and the loader's reaction checks.
 // Worlds are the green known answer (protocol/fixtures/cartridge_green_hash.json: 06:00, the
@@ -325,14 +325,18 @@ test('deliveries and query_steps over at one check name query_steps', () => {
   assert.equal(adopt(w, root, SET, allocator(w, SET), 0, { n: 24576 }).limit, 'query_steps');
 });
 
-// Breaks (04 §5.4: over-limit work discards the whole advance): a job-root reaction overflow
-// ignored or answered with a partial advance (Bram moved, the clock or jobs advanced).
-test("a chain past reaction_depth from Bram's 19:00 arrival discards the whole wait", () => {
+// Breaks (protocol.md, Budgets): a due job's reaction over a limit refuses the whole wait (time would never
+// pass it), is dropped unrecorded, or takes the links before it along. Link 33 (c32) is one too deep.
+test("a chain past reaction_depth from Bram's 19:00 arrival drops its last link, and the wait goes on", () => {
   const w = chain(33, 'village_green');
   const s = step(w, cmd(w, { type: 'wait', until: H(19) + 1800 }), 0);
-  assert.deepEqual(s.decision, { kind: 'fault', code: 'budget_exceeded' });
-  assert.equal(s.limit, 'reaction_depth');
-  assert.equal(s.world, w);
+  assert.equal(s.decision.kind, 'accepted');
+  assert.deepEqual(
+    [s.world.state.clock, facts(s.world).c31, facts(s.world).c32],
+    [H(19) + 1800, true, undefined],
+  );
+  const dropped = { job_id: BRAM_JOB, due_time: H(19), rule: 'k32', code: 'budget_exceeded' };
+  assert.deepEqual(s.dropped, [{ ...dropped, limit: 'reaction_depth' }]);
 });
 
 // Breaks: no events budget at the end of the proposal (a result of 4097 events commits), or an

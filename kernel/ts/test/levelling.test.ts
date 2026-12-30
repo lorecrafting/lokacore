@@ -1,4 +1,4 @@
-// size: allow 681, the levelling sampler walks and the level-up refill share one compiled cartridge and kill helper
+// size: allow 700, the levelling sampler walks and the level-up refill share one compiled cartridge and kill helper
 // Toolbox row 4 on the compiled levelling sampler: rats grant 10 experience each, level 2 at 30
 // grants one point, Raise spends it, and the quest reward grants 20 (mechanics.md row 4).
 import assert from 'node:assert/strict';
@@ -519,7 +519,7 @@ test('level_reached is attributed to the character who levelled, not the doer', 
 
 // Breaks: level_reached, or the line it shares with fact_changed, queues one deeper than its
 // sequence, so a chain of level rules hits the reaction_depth budget at the wrong level.
-test('a chain of level rules runs to reaction_depth 32 and faults one past it', () => {
+test('a chain of level rules runs to reaction_depth 32 and drops one past it', () => {
   const chain = (top: number) => {
     const c = structuredClone(content) as any;
     c.world.levelling.thresholds = Array.from({ length: 40 }, (_, i) => 30 + i);
@@ -540,8 +540,27 @@ test('a chain of level rules runs to reaction_depth 32 and faults one past it', 
   assert.equal(edge.decision.kind, 'accepted', JSON.stringify(edge.decision));
   assert.equal(levels(edge).at(-1), 34);
   const past = chain(34);
-  assert.deepEqual(past.decision, { kind: 'fault', code: 'budget_exceeded' });
-  assert.equal(past.limit, 'reaction_depth');
+  const cut = past.dropped?.map((d) => d.limit); // due to a combat round, so time goes on
+  assert.deepEqual([levels(past).at(-1), cut], [34, ['reaction_depth']]);
+});
+
+// Breaks: a dropped level rule's own line, taken back, still marks where the level lines go, so a later rule's
+// line is told after them, not before.
+test('a dropped level rule does not move the level lines', () => {
+  const c = structuredClone(content) as any;
+  const two = Object.values<any>(c.reactions).find((r) => r.on.level === 2);
+  two.steps = [two.steps[0], ...Array(4097).fill(two.steps[1])];
+  c.reactions.emits = { key: 'emits', on: two.on, steps: [{ op: 'event.emit', event: 'told' }] };
+  const line = { op: 'narrate', text: 'levelling.level_three' };
+  c.reactions.told = { key: 'told', on: { event: 'custom_event', custom: 'told' }, steps: [line] };
+  const w = play(holding(20, c), { type: 'move', direction: 'east' }).world;
+  const target_id = w.entityIds['levelling_sampler@0.0.1:npc/rat_a'];
+  const r = elapse(play(w, { type: 'attack', target_id }).world, 150);
+  assert.deepEqual(
+    r.dropped?.map((d) => d.limit),
+    ['operations'],
+  );
+  assert.deepEqual(narration(r).slice(-3), ['levelling.level_three', GAINED, LEVEL_UP]);
 });
 
 // Breaks: level_reached's subject is its character_id, not the body, so an event.emit in a level

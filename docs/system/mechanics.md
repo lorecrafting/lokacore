@@ -758,7 +758,8 @@ A spawn template carries no schedule: the compiler refuses one (`SCHEMA_VIOLATIO
 `wait {until}`: not later than now `invalid_state` (`:113`); accepted `waited`, one
 `time.advance`, no event. Any explicit advance (a wait or a scripted action's duration) runs every
 pending job due at or before its target, in `(due_time, job_id)` order, each as a `run_job` the
-host builds with the job's CommandId; one that is not accepted is the advance's result
+host builds with the job's CommandId; one that is not accepted is the advance's result, but a rule's answer to its
+events that passes a limit is [dropped alone](protocol.md#budgets)
 (`runtime/proposal.ts:253`). `run_job` is authority-internal: a cartridge action may not name it. It
 runs one job of an NPC's `daily_schedule` (hour of day → room): a job not pending
 `invalid_state` (`:72`); the NPC moves to the room listed for the job's hour (or the room of its
@@ -782,12 +783,11 @@ drain step schedules due by the target runs in the same advance at its own due t
 run it (`runtime/proposal.ts` jobs, loka-kgd.152). A due job's own next run takes its place and does
 not count toward `created_jobs`, which bounds the jobs a proposal adds beyond those it completes
 ([decision](../decisions/pm-decision-due-jobs-always-run-2026-12-29.md)): as many jobs as are due at
-one instant run, up to `due_jobs_per_advance` and `pending_jobs` (1,024 each). _Known limits:_ all the jobs
-due at one instant share `operations` (4,096 rows written, two of them each job's own completion and next
-run): 500 hourly restocks of 7 items are over it, and so are 100 of 45. And they may newly add 64 jobs between
-them: 64 `clock_hour` rules with an `after` run, 65 do not. An instant over a limit faults and stays due, so
-time stops: the compiler refuses a world that starts with
-more than `pending_jobs` timers and warns past half of it ([Timers](cartridge.md#timers)). A long wait
+one instant run, up to `due_jobs_per_advance` and `pending_jobs` (1,024 each). Each due job
+has [its own budget](protocol.md#budgets), so unrelated timers of one instant never add up to a fault
+([decision](../decisions/pm-decision-each-due-job-its-own-budget-2026-12-29.md)): the compiler refuses a world that
+starts with more than `pending_jobs` timers and warns past half of it ([Timers](cartridge.md#timers)). _Known limit:_ no
+total bounds one instant, only the world's size: 1,023 hourly restocks of 7 items take about a second. A long wait
 through a fight is one drain step a round, so it faults `budget_exceeded` past 1,024 steps where shorter
 waits pass; the host ends each elapsed step at the next pending job, except the calendar job and a folding
 [ticking permanent](#permanent-statuses-toolbox-row-w8) (`mobile/authority/local-story/elapsed.ts` boundary), so an offline catch-up stays under it. _Known

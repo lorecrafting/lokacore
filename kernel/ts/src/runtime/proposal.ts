@@ -1,9 +1,9 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 393, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 427, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
-import { apply } from './apply.ts';
+import { apply, type Own } from './apply.ts';
 import { over, type Limit } from '../foundation/compose.ts';
 import {
   type CommandId,
@@ -32,6 +32,8 @@ import { handoffGroup, sightHandoff } from './proposal_sight.ts';
 import { joinEarlier, joinTail, queueHour, queueScheduled, type Due } from './proposal_hours.ts';
 import { merge, statusGroup, unsaid } from '../mechanics/status/job.ts';
 import { moverGroups } from '../mechanics/containment/job.ts';
+import { charge, metered, NOTHING, type Dropped, type Meter } from './proposal_spent.ts';
+import { spared, type Ran, type Share } from './proposal_spared.ts';
 import { closedByOpener, farewell } from './proposal_farewell.ts';
 import { admit, type Admitted } from './proposal_admit.ts';
 export { admit, ownerOf, type Admitted } from './proposal_admit.ts';
@@ -45,10 +47,11 @@ export type Actor = Parameters<typeof event>[1] & { payload: { away?: true } };
 type Assign = Extract<DeltaOp, { op: 'fact.assign' }>;
 type Corr = DomainEvent['correlation_id'];
 
-type Queued = { cause: DomainEvent; depth: number; mint: Mint; earns: QuestInstanceId[] };
+type Rule = ReturnType<typeof triggered>[number];
+export type Queued = { cause: DomainEvent; depth: number; mint: Mint; earns: QuestInstanceId[] };
 // A proposal being built: its ops and events so far, the queue of events awaiting their
 // deliveries, the last writer group and delivery count, and `at`, the world with ops[0, applied).
-type P = {
+export type P = {
   world: World;
   command: Actor;
   ops: DeltaOp[];
@@ -57,7 +60,10 @@ type P = {
   group: number;
   deliveries: number;
   steps: Steps;
+  meter: Meter; // what the due jobs spent; `steps` and `deliveries` too count one job or rule at a time
+  rules: Map<string, Share>; // what each rule's answers spent at the instant now running
   at: World;
+  own: Own; // the sections of `at` this proposal copied, written in place by its next slice
   applied: number;
   rng: World['state']['rng'];
   narration: Text[];
@@ -69,20 +75,21 @@ type P = {
   // not relabel it; pass it to their maps once a root command both moves an item and advances time.
   roots: ReadonlyMap<string, number>;
   limit?: Limit | undefined; // set only just before a budget fault returns
+  dropped: Dropped[];
 };
 export const BUDGET = { kind: 'fault', code: 'budget_exceeded' } as Admitted;
 /** Root, due jobs and their FIFO deliveries compose atomically (docs/system/protocol.md).
  * Each sequence gets one writer group; event positions are global, allocators causal.
  * now() lazily applies the prefix and retains hydration/RNG for real later consumers.
  */
-// size: allow 44, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
+// size: allow 50, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
 export function propose(
   world: World,
   root: Admitted,
   command: Actor,
   mint: Mint,
   steps: Steps,
-): { decision: Admitted; limit?: Limit } {
+): { decision: Admitted; limit?: Limit; jobs?: Meter['jobs']; dropped?: Dropped[] } {
   if (root.kind !== 'accepted') return { decision: root };
   const group = Math.max(0, ...root.delta.ops.map((o) => o.writer_group));
   const p: P = {
@@ -94,13 +101,17 @@ export function propose(
     group,
     deliveries: group,
     steps,
+    meter: { ops: 0, events: 0, lines: 0, jobs: NOTHING },
+    rules: new Map(),
     at: world,
+    own: {},
     applied: 0,
     rng: root.rng,
     narration: [...(root.narration ?? [])],
     lying: wakeDue(world) !== undefined,
     holders: new Map(),
     roots: moverGroups(root.delta.ops),
+    dropped: [],
   };
   const base = { ...cause(p, world.state.clock, command.id), actor_id: command.payload.actor_id };
   let failed = join(p, root.delta.ops, root.events, base, 0, mint) ?? react(p) ?? jobs(p, root);
@@ -118,6 +129,8 @@ export function propose(
       rng: p.rng,
       ...(p.narration.length && { narration: vary(world.cartridge, command.id, p.narration) }),
     },
+    jobs: p.meter.jobs,
+    dropped: p.dropped,
   };
 }
 
@@ -167,15 +180,25 @@ function now(p: P): World | Admitted {
   if (p.applied < p.ops.length) {
     const done = p.ops.slice(0, p.applied).find((o) => o.op === 'time.advance');
     const from = done ? { ...p.at, state: { ...p.at.state, clock: p.world.state.clock } } : p.at;
-    const r = apply(from, [...(done ? [done] : []), ...p.ops.slice(p.applied)], false);
+    const ops = [...(done ? [done] : []), ...p.ops.slice(p.applied)];
+    const r = apply(from, ops, false, p.own, done && { operations: 1, created_jobs: 0 }); // counted once already
     if ('fault' in r) {
       p.limit = r.limit;
       return r.fault as Admitted;
     }
-    [p.at, p.applied] = [r.world, p.ops.length];
+    [p.at, p.own, p.applied] = [r.world, r.own, p.ops.length];
   }
   p.at = { ...p.at, state: { ...p.at.state, rng: p.rng } };
   return p.at;
+}
+
+// What the due job running added since the last call, applied and judged as one piece, or its fault.
+function charged(p: P): Admitted | undefined {
+  const at = now(p);
+  if (!('cartridge' in at)) return at;
+  const { meter, limit } = charge(p, p.meter);
+  [p.meter, p.limit] = [meter, limit];
+  if (limit) return BUDGET;
 }
 
 // One explicit sequence joins: its ops, then its events with its fact_changed placed, numbered
@@ -256,9 +279,8 @@ function earnedExit(p: P, instance_id: QuestInstanceId, at: Parameters<typeof st
   return stamp(p.world, [step], at);
 }
 
-// The queue's deliveries to quiescence, or the fault that ends them.
-// size: allow 41, each delivery names the bodies dead after its cause once (loka-kgd.105)
-function react(p: P, ran = false): Admitted | undefined {
+// The queue's deliveries (due job `ran`'s, if any) to quiescence, or the fault that ends them.
+function react(p: P, ran?: Ran): Admitted | undefined {
   for (let next; (next = p.queue.shift());) {
     const credited = creditDelivery(p, next);
     if (credited) return credited;
@@ -273,42 +295,50 @@ function react(p: P, ran = false): Admitted | undefined {
     if (crow) return crow;
     const events = [...p.events]; // once per delivery
     for (const rule of triggered(p.world, next.cause)) {
-      const at = now(p);
-      if (!('cartridge' in at)) return at;
-      const own = sequence(
-        at,
-        p.command.payload.actor_id,
-        rule,
-        next.cause,
-        p.group + 1,
-        p.steps,
-        next.mint,
-        { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots },
-      );
-      const depth = next.depth + 1;
-      p.limit = over({ deliveries: ++p.deliveries, reaction_depth: depth, query_steps: p.steps.n });
-      if (p.limit) return BUDGET;
-      if (!own) continue;
-      const delivered = admit('reaction', own);
-      if (delivered.kind !== 'accepted') return delivered;
-      say(p, p.command.payload.actor_id, next.cause, delivered.narration);
-      p.group++;
-      const base = cause(p, next.cause.logical_time, next.cause.id);
-      const failed = join(p, delivered.delta.ops, delivered.events, base, depth, next.mint);
+      const own = ran && charged(p); // the job's own work
+      if (own) return own;
+      const answer = () => deliver(p, next, rule, events, !!ran);
+      const failed = ran ? spared(p, ran, rule.key, () => answer() ?? charged(p)) : answer();
       if (failed) return failed;
     }
   }
 }
 
+// One rule answering a queued event: its sequence joins, or its fault.
+function deliver(p: P, next: Queued, rule: Rule, events: DomainEvent[], ran: boolean) {
+  const at = now(p);
+  if (!('cartridge' in at)) return at;
+  const own = sequence(
+    at,
+    p.command.payload.actor_id,
+    rule,
+    next.cause,
+    p.group + 1,
+    p.steps,
+    next.mint,
+    { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots },
+  );
+  const depth = next.depth + 1;
+  p.limit = over({ deliveries: ++p.deliveries, reaction_depth: depth, query_steps: p.steps.n });
+  if (p.limit) return BUDGET;
+  if (!own) return;
+  const delivered = admit('reaction', own);
+  if (delivered.kind !== 'accepted') return delivered;
+  say(p, p.command.payload.actor_id, next.cause, delivered.narration);
+  p.group++;
+  const base = cause(p, next.cause.logical_time, next.cause.id);
+  return join(p, delivered.delta.ops, delivered.events, base, depth, next.mint);
+}
+
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 55, the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
+// size: allow 60, each due job has its own budget (loka-tf2yw.21); the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
   const after = p.world.cartridge.world?.ending ? now(p) : p.world; // composes nothing without one
   if (!('cartridge' in after)) return after;
   if (closed(after, after.character)) {
     // The story ended at the press: its own minutes do not pass, and nothing comes due.
     p.ops = p.ops.filter((o) => o.op !== 'time.advance');
-    [p.at, p.applied] = [p.world, 0];
+    [p.at, p.own, p.applied] = [p.world, {}, 0];
     return;
   }
   const { due, to } = dueJobs(p.world, root);
@@ -316,6 +346,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
   const groups = new Map<string, number>();
   const w = { next: p.ops.length, at: new Map<string, number[]>() };
   let [cut, last] = [w.next, -1];
+  const whole = [p.steps.n, p.deliveries] as const;
   for (const [job_id, { due_time, tick }] of due) {
     const at = now(p);
     if (!('cartridge' in at)) return at;
@@ -328,16 +359,17 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
       payload: { type: 'run_job', job_id: job_id as JobId },
     } as const;
     const m = allocator(at, run);
+    [p.steps.n, p.deliveries] = [0, 0]; // its own budget, with `meter` below
     const ran = admit('schedule', schedule.decideAt(at, run, m, undefined, due_time, tick, p, due));
     if (ran.kind !== 'accepted') return ran;
-    if ((p.limit = queueHour(due, job_id, ran) ?? over({ deliveries: p.deliveries })))
-      return BUDGET;
+    if ((p.limit = queueHour(due, job_id, ran))) return BUDGET;
     p.rng = ran.rng;
     if (p.lying && current.job.kind === WAKE) {
       p.lying = false;
       p.narration = [];
       delete p.levelAt; // it counted the lines dropped here
     }
+    p.meter = metered(p, p.meter.jobs);
     p.narration.push(...unsaid(at, job_id as JobId, p.narration, ran.narration));
     // A population partner's group, or an earlier crossed hour's.
     const fresh = groups.get(populationPairs.get(job_id) ?? job_id) ?? p.group + 1;
@@ -346,16 +378,18 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const group = joined?.group ?? fresh;
     groups.set(job_id, group);
     const handoff = sightHandoff(p.world, p.ops, at, job_id as JobId, due_time, ran.delta.ops);
-    if (due_time !== last) [cut, last] = [p.ops.length, due_time]; // only strictly earlier jobs
+    if (due_time !== last) [cut, last, p.rules] = [p.ops.length, due_time, new Map()]; // only strictly earlier jobs
     const own = ran.delta.ops.map((o) => ({ ...o, writer_group: handoffGroup(o, handoff, group) }));
     joinEarlier(p.ops, [w, cut], own, group, [p.holders, groups]);
     const mark = p.ops.length;
     p.group++;
-    const failed = join(p, own, ran.events, cause(p, due_time, run.id), 0, m) ?? react(p, true);
+    const by = cause(p, due_time, run.id);
+    const failed = join(p, own, ran.events, by, 0, m) ?? react(p, [job_id, due_time]) ?? charged(p);
     if (failed) return failed;
     const tail = joinTail(p.ops, [w, cut, mark], handoff?.group, [p.holders, groups]);
     if ((p.limit = queueScheduled(due, tail, to))) return BUDGET;
   }
+  [p.steps.n, p.deliveries] = whole;
 }
 
 // The root's explicit advance target (-1 without one) and its pending jobs due by then, in

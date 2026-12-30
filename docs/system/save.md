@@ -233,7 +233,8 @@ transaction in its own; a write failure is swallowed and caught up later from th
 (`:124`). A coalesced tick's entry replaces the one it absorbed, in the trace transaction; after a
 death between the two commits, catch-up removes the entry whose receipt is gone. Cap 5000 rows (`:81`): the oldest whole runs other than the current one are deleted;
 a run alone at the cap writes no more and keeps its replayable prefix. `observation` keeps the
-newest 1000 records (`:76`): `evaluation.budget_exceeded` (`save.ts:130`) and, when the
+newest 1000 records (`:76`): `evaluation.budget_exceeded` (`budget` in `save.ts`), `evaluation.delivery_dropped` (`drops` there, after the
+commit; [Budgets](protocol.md#budgets)) and, when the
 host supplies a clock, each NEW decision's `kernel.decision_latency` (`mobile/authority/local-story/invocation.ts:177`).
 
 ## The session controller and the phone
@@ -349,7 +350,7 @@ away recap) sees the capped span only. The dev clock's active pulses are session
 
 Each captured horizon settles at the
 earliest pending job boundary, yielding after 16 commits. Already-due jobs/faults surface
-recovery and retain debt. At load, a changed job row no handler can run (`local-story/job-save.ts`: unknown definition, or an NPC job off its schedule's hours) is `save_corrupt` with the same route. A number canonical JSON refuses is judged by the same rule, not refused for itself: a fractional due time is a refused delivery; past safe integers, a runnable kind never comes due and the save plays. At open, an already-due job or a refused catch-up delivery is `save_corrupt` with the new game in place; the refused step writes nothing, and steps settled before it stay committed. A kernel fault stays a fault with its debt, and a storage failure during catch-up offers no Start over (`open_catch_up.test.ts`). Sampling never extends a reserved input’s finite horizon.
+recovery and retain debt; a rule's answer to a due job that passes a limit or overflows an integer is dropped instead ([Budgets](protocol.md#budgets)). At load, a changed job row no handler can run (`local-story/job-save.ts`: unknown definition, or an NPC job off its schedule's hours) is `save_corrupt` with the same route. A number canonical JSON refuses is judged by the same rule, not refused for itself: a fractional due time is a refused delivery; past safe integers, a runnable kind never comes due and the save plays. At open, an already-due job or a refused catch-up delivery is `save_corrupt` with the new game in place; the refused step writes nothing, and steps settled before it stay committed. A kernel fault stays a fault with its debt, and a storage failure during catch-up offers no Start over (`open_catch_up.test.ts`). Sampling never extends a reserved input’s finite horizon.
 
 The existing managed resume pulse arms a private driver obligation synchronously before a
 retained player attempt can consume that call. Arming samples no clock or storage. A new

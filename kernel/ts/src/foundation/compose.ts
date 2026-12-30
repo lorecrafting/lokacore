@@ -1,4 +1,4 @@
-// size: allow 313, death@1 corpse decay's custody exception sits with the other transfer preconditions (loka-kgd.203)
+// size: allow 321, death@1 corpse decay's custody exception sits with the other transfer preconditions (loka-kgd.203)
 import { recordKnowledge } from './compose_knowledge.ts';
 import { cmp } from './validate.ts';
 import { choice, pendingAtLimit } from './compose_choice.ts';
@@ -52,10 +52,11 @@ export { key, get } from './compose_rows.ts';
 export const same = (a: unknown, b: unknown): boolean => key(a ?? null) === key(b ?? null);
 export { target } from './compose_target.ts';
 export { current, type Stored } from './resource.ts';
-export function compose(state: State, delta: StateDelta, final = true): Result {
+export function compose(state: State, delta: StateDelta, final = true, jobs?: Spent): Result {
   const { ops } = delta;
   if (typeof state.clock !== 'number') return fault('precondition_failed', { kind: 'clock' });
-  if (over(counts(state, ops))) return { fault: { kind: 'fault', code: 'budget_exceeded' } };
+  if (exceeded(state, ops, final, jobs))
+    return { fault: { kind: 'fault', code: 'budget_exceeded' } };
   let horizon = state.clock;
   for (const op of ops) if (op.op === 'time.advance') horizon = op.to;
   const ctx: Ctx = { state, horizon, at: final ? horizon : state.clock, overlay: new Map() };
@@ -86,18 +87,25 @@ export function compose(state: State, delta: StateDelta, final = true): Result {
     return fault('precondition_failed', { kind: 'clock' });
   return { changes: rows.map(([, w]) => ({ target: w.target, value: w.value })) };
 }
-export function counts(state: State, ops: readonly DeltaOp[]) {
+/** What the due jobs of an advance spent, each judged on its own (runtime/proposal_spent.ts). */
+export type Spent = { operations: number; created_jobs: number };
+/** What `ops` spend of the limits beside what the due `jobs` did. */
+export function counts(state: State, ops: readonly DeltaOp[], spent?: Spent) {
   const count = (name: string) => ops.filter((o) => o.op === name).length;
-  const jobs = Object.values(section(state, 'jobs'));
-  const pending = jobs.filter((j) => get(j, 'status') === 'pending').length;
+  const rows = Object.values(section(state, 'jobs'));
+  const pending = rows.filter((j) => get(j, 'status') === 'pending').length;
   return {
-    operations: ops.length,
+    operations: ops.length - (spent?.operations ?? 0),
     // A due job's next run takes its place, so however many are due at once may run (loka-tf2yw.15).
-    created_jobs: count('job.schedule') - count('job.complete'),
+    created_jobs: count('job.schedule') - count('job.complete') - (spent?.created_jobs ?? 0),
     due_jobs_per_advance: count('job.complete'),
     pending_jobs: pending + count('job.schedule') - count('job.complete') - count('job.cancel'),
   };
 }
+
+/** The limit `ops` exceed. A slice of a proposal (not `final`) does not rescan the state's jobs: the whole one does. */
+export const exceeded = (state: State, ops: readonly DeltaOp[], final: boolean, jobs?: Spent) =>
+  over(counts(final ? state : { clock: 0 }, ops, jobs));
 
 export type Limit = keyof typeof LIMITS;
 export const LIMIT_ORDER = (

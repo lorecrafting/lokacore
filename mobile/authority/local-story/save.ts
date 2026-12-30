@@ -2,6 +2,7 @@
 // commit, then adopt, or fence an unknown COMMIT until the store settles it.
 import type { Command, DecisionResult } from '../../../kernel/ts/src/contracts.gen.ts';
 import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
+import type { Stepped } from '../../../kernel/ts/src/runtime/proposal_adopt.ts';
 import type { Host, Release, Reply } from './authority.ts';
 import { commit, type Captured } from './commit.ts';
 import { CartridgeError, load, receipt, reconcile, identityOf } from './store.ts';
@@ -145,6 +146,16 @@ export const budget = (s: Story, command_id: string, limit: string) => ({
   ids: { ...ids(s), command_id, revision: s.revision },
   data: { limit },
 });
+
+/** Each reaction to a due job that `next` took back so that time goes on (docs/system/protocol.md,
+ * Budgets): its evaluation.delivery_dropped, on the revision `command_id` was decided against.
+ */
+export const drops = (s: Story, command_id: string, next: Stepped) =>
+  (next.dropped ?? []).map((data) => ({
+    ...budget(s, command_id, ''),
+    event: 'evaluation.delivery_dropped',
+    data,
+  }));
 
 export function block(s: Story, e: ElapsedRecoveryError): never {
   s.blocked = e;
