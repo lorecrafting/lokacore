@@ -80,3 +80,18 @@ Only `f68168eb6..1db44c78e`, at `1db44c78e`. CI there: `ci`, `book-e2e` and `gra
   that adds 80 late steps: 65 run here, 80 on `main`, as the decision says. The same-key and 45-event sentences were not run again here.
 
 **Verdict at `1db44c78e`: CHANGES REQUIRED** for S2 only (the one line with its row, or the case named as a limit).
+
+## Re-check of the fix for S2
+
+Only `52f52d945c62614658fca80a7f0caa4a9ca0d450` (the merge of `main` before it was not read). CI there when looked at: `graph-diff` succeeded,
+`book-e2e` was running and `ci` was queued.
+
+- **S2** fixed: `proposal_spent.ts` `charge` is the one line tried above.
+- The narrower case (100 finish, two added for each, 895 wait): the hour is accepted, `echo` is dropped once with `created_jobs`, 998 waiting jobs
+  become 961, and time goes on to 2900.
+- `raid`: 32 pass. With `charge` of `1db44c78e` the late-step test and the new two-rule world fail; with that of `f68168eb6` the late-step test
+  fails. The expected 66, 64, 64 and [64, 64] follow by hand from the setup.
+- The three shortened tests keep every expectation; the copied delayed rules only lose a `when` that is true whenever they run.
+- The new sentences in `protocol.md` and the decision are true.
+
+**Verdict at `52f52d945`: APPROVE.** No open finding.
