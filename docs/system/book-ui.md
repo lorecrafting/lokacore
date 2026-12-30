@@ -1270,7 +1270,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   Enter and Space write nothing; Escape stops it, the words typed so far kept for that box. A press made while the box it left is
   still being written waits for that write. So does a step added with words to show, wherever steps are added (a rule, a behaviour, a
   cutscene's page, a quest's ending): what is typed is for that step's box, and one with no box leaves the cursor be. Words left by a press elsewhere before their box is
-  drawn are put in it once it is, and saved, with no reload before that; the cursor stays where the author went (loka-mgcff.32). If the page is refused, what is typed is still taken until a pause, and the
+  drawn are put in it once it is, and saved, with no reload before that; the cursor stays where the author went, and a page drawn again leaves the caret and what is selected as they were (`build/hold.ts` `redrawn`; loka-mgcff.32). If the page is refused, what is typed is still taken until a pause, and the
   words come back, the cursor after them, at the next press of the same button. A second press of `Add` while the first is
   being made makes nothing and says so.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save

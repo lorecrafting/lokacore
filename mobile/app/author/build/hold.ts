@@ -60,6 +60,22 @@ globalThis.document?.addEventListener?.('input', (e) => saves(e.target) && typin
 /** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
  * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
 export const CARET = { secureTextEntry: null } as object;
+type Box = HTMLTextAreaElement;
+const carets = new WeakMap<Box, [string, number, number]>(); // each box's words and caret as a redraw begins
+/** The ref of a box of words: `first` as it is drawn, its caret kept at each redraw. React gives a box its words again at each,
+ * and a browser puts the caret of one not typed in before them: what is typed next would stand in front. */
+export const redrawn = (first?: (box: Box) => void) => {
+  let box: Box | null = null;
+  return (n: unknown) => {
+    if (!n && box) carets.set(box, [box.value, box.selectionStart, box.selectionEnd]);
+    if (!(box = n as Box | null)) return;
+    const was = carets.get(box);
+    if (!was) return first?.(box);
+    const end = box.value.length;
+    const [from, to] = was[0] === box.value ? [was[1], was[2]] : [end, end]; // other words: after them
+    if (box.selectionEnd !== to) box.setSelectionRange(from, to);
+  };
+};
 /** On a search box: it saves nothing, so a compile does not wait for it. */
 export const FINDS = { dataSet: { finds: '' } } as object;
 const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;

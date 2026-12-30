@@ -55,3 +55,28 @@ test('a box drawn anew has its caret where it was, and one that takes the focus 
   back();
   comes('over a reload');
 });
+
+// Breaks: a redraw, which gives the box its words again, leaves the caret before them, or takes a selection away (hold.ts
+// `redrawn`); or words that come to an empty box have it before them, there or in the box drawn anew (back.ts `empty`):
+// what is typed next stands in front.
+test('a redraw keeps the caret, and words that come have it after them', () => {
+  const box = drawn('dull tin');
+  /** React's own order: the old ref let go, the words given again and a browser's caret before them, the new ref. */
+  const redraw = (value: string) => {
+    ref(null);
+    Object.assign(box, { value, selectionStart: 0, selectionEnd: 0 });
+    (ref = focusing('hall health', () => {}).ref)(box);
+    return at(box);
+  };
+  let ref = focusing('hall health', () => {}).ref;
+  ref(box);
+  box.setSelectionRange(4, 4);
+  assert.deepEqual(redraw('dull tin'), [4, 4], 'where the author clicked');
+  box.setSelectionRange(0, 8);
+  assert.deepEqual(redraw('dull tin'), [0, 8], 'all of it selected');
+  redraw('');
+  assert.deepEqual(redraw('dull tin'), [8, 8], 'words come to an empty box');
+
+  say('focusout', { ...box, value: '', selectionStart: 0, selectionEnd: 0 });
+  assert.deepEqual(at(drawn('dull tin')), [8, 8], 'and to the box drawn anew');
+});

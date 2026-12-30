@@ -13,7 +13,7 @@ import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
 import { ahead, finding } from './focus.ts';
-import { CARET } from './hold.ts';
+import { CARET, redrawn } from './hold.ts';
 import { ed, run, typed } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
@@ -159,9 +159,8 @@ export const wrote = (key: string) => {
 /** Where the caret was in a box come back to, over a reload too (back.ts). */
 export const caretIn = { at: (_box?: string): readonly [number, number] | undefined => undefined };
 /** As a box is drawn: its caret where it was, or after its words, where a browser puts it before them. */
-const start = (n: unknown) => {
-  const box = n as Partial<HTMLTextAreaElement> | null;
-  const end = box?.value?.length;
+const start = (box: Partial<HTMLTextAreaElement>) => {
+  const end = box.value?.length;
   if (end) box.setSelectionRange?.(...(caretIn.at(box.dataset?.box) ?? [end, end]));
 };
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. `marks`: `one`, its words
@@ -174,7 +173,7 @@ export const focusing = (
   ...CARET,
   autoFocus: focused === key && !ahead() && !finding(), // `ahead`: that one goes over once nothing is written (ahead.ts)
   dataSet: { box: key, ...marks }, // onward.tsx finds it by it
-  ref: start,
+  ref: redrawn(start),
   onFocus: () => void (focused = key),
   onBlur: () => (uncursor(key), onBlur()),
 });
