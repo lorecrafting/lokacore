@@ -6,11 +6,12 @@ import { counts, over, type Limit, type Spent } from '../foundation/compose.ts';
 import { utf8 } from '../foundation/sha256.ts';
 import type { Steps } from './decision.ts';
 
-type Sum = Spent & { events: number; output_bytes: number };
+export type Sum = Spent & { events: number; output_bytes: number };
 export const NOTHING: Sum = { operations: 0, created_jobs: 0, events: 0, output_bytes: 0 };
 
-/** How much of the proposal is charged, and what every due job has spent. */
-export type Meter = { ops: number; events: number; lines: number; jobs: Sum };
+/** How much of the proposal is charged, what every due job has spent, and what the rule now answering has
+ * (unset for a job's own work, which is judged piece by piece). */
+export type Meter = { ops: number; events: number; lines: number; jobs: Sum; rule?: Sum };
 
 /** A due job's reaction that was taken back so that time goes on: a side value, as `limit` is. */
 export type Dropped = {
@@ -37,27 +38,29 @@ export const metered = (p: Charged, jobs: Sum): Meter => ({
   jobs,
 });
 
-/** The meter once the piece added since the last charge (a job's own work or one delivery) is charged,
- * and the limit that piece passed; `query_steps` and `deliveries` are the job's so far. */
+/** The meter once the piece added since the last charge (a job's own work or one delivery) is charged, and the
+ * limit passed by that piece or, with it, by its rule; `query_steps` and `deliveries` are the job's or the
+ * rule's so far. */
 export function charge(p: Charged, m: Meter): { meter: Meter; limit: Limit | undefined } {
   const [ops, events, lines] = [
     p.ops.slice(m.ops),
     p.events.slice(m.events),
     p.narration.slice(m.lines),
   ];
-  const { operations, created_jobs } = counts({ clock: 0 }, ops);
   const piece = {
-    operations,
-    created_jobs,
+    ...counts({ clock: 0 }, ops),
     events: events.length,
     output_bytes: utf8(encode([ops, events, lines] as never)).length,
   };
-  const jobs = {
-    operations: m.jobs.operations + operations,
-    created_jobs: m.jobs.created_jobs + piece.created_jobs,
-    events: m.jobs.events + piece.events,
-    output_bytes: m.jobs.output_bytes + piece.output_bytes,
-  };
-  const limit = over({ ...piece, query_steps: p.steps.n, deliveries: p.deliveries });
-  return { meter: metered(p, jobs), limit };
+  const spent = m.rule ? plus(m.rule, piece) : piece;
+  const limit = over({ ...spent, query_steps: p.steps.n, deliveries: p.deliveries });
+  const meter = metered(p, plus(m.jobs, piece));
+  return { meter: m.rule ? { ...meter, rule: spent } : meter, limit };
 }
+
+const plus = (a: Sum, b: Sum): Sum => ({
+  operations: a.operations + b.operations,
+  created_jobs: a.created_jobs + b.created_jobs,
+  events: a.events + b.events,
+  output_bytes: a.output_bytes + b.output_bytes,
+});

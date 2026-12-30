@@ -33,7 +33,7 @@ import { joinEarlier, joinTail, queueHour, queueScheduled, type Due } from './pr
 import { merge, statusGroup, unsaid } from '../mechanics/status/job.ts';
 import { moverGroups } from '../mechanics/containment/job.ts';
 import { charge, metered, NOTHING, type Dropped, type Meter } from './proposal_spent.ts';
-import { full, spared, type Ran } from './proposal_spared.ts';
+import { spared, type Ran, type Share } from './proposal_spared.ts';
 import { closedByOpener, farewell } from './proposal_farewell.ts';
 import { admit, type Admitted } from './proposal_admit.ts';
 export { admit, ownerOf, type Admitted } from './proposal_admit.ts';
@@ -60,7 +60,8 @@ export type P = {
   group: number;
   deliveries: number;
   steps: Steps;
-  meter: Meter; // what the due jobs spent; `steps` and `deliveries` too count one job at a time
+  meter: Meter; // what the due jobs spent; `steps` and `deliveries` too count one job or rule at a time
+  rules: Map<string, Share>; // what each rule's answers spent at the instant now running
   at: World;
   own: Own; // the sections of `at` this proposal copied, written in place by its next slice
   applied: number;
@@ -81,7 +82,7 @@ export const BUDGET = { kind: 'fault', code: 'budget_exceeded' } as Admitted;
  * Each sequence gets one writer group; event positions are global, allocators causal.
  * now() lazily applies the prefix and retains hydration/RNG for real later consumers.
  */
-// size: allow 49, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
+// size: allow 50, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
 export function propose(
   world: World,
   root: Admitted,
@@ -101,6 +102,7 @@ export function propose(
     deliveries: group,
     steps,
     meter: { ops: 0, events: 0, lines: 0, jobs: NOTHING },
+    rules: new Map(),
     at: world,
     own: {},
     applied: 0,
@@ -291,7 +293,6 @@ function react(p: P, ran?: Ran): Admitted | undefined {
     }
     const crow = crowDelivery(p, next);
     if (crow) return crow;
-    if (ran && full(p, ran)) continue;
     const events = [...p.events]; // once per delivery
     for (const rule of triggered(p.world, next.cause)) {
       const own = ran && charged(p); // the job's own work
@@ -377,7 +378,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const group = joined?.group ?? fresh;
     groups.set(job_id, group);
     const handoff = sightHandoff(p.world, p.ops, at, job_id as JobId, due_time, ran.delta.ops);
-    if (due_time !== last) [cut, last] = [p.ops.length, due_time]; // only strictly earlier jobs
+    if (due_time !== last) [cut, last, p.rules] = [p.ops.length, due_time, new Map()]; // only strictly earlier jobs
     const own = ran.delta.ops.map((o) => ({ ...o, writer_group: handoffGroup(o, handoff, group) }));
     joinEarlier(p.ops, [w, cut], own, group, [p.holders, groups]);
     const mark = p.ops.length;

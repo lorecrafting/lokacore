@@ -173,9 +173,17 @@ test('a status refreshed on its tick inside one advance matches job-by-job play'
 test('a reaction that faults on two ticks one advance crosses is recorded for each', () => {
   const bad = edited((r) => {
     const on = { event: 'status_ticked', status: ref('status', 'shocked') };
-    r[rule('zz_bad')] = { key: 'zz_bad', on, steps: [{ op: 'damage', amount: 1, kind: 'fire' }] };
+    r[rule('zz_bad')] = {
+      key: 'zz_bad',
+      on,
+      steps: [{ op: 'fact.adjust', fact: ref('fact', 'full'), amount: 1 }],
+    };
   });
-  const { world, dropped = [] } = shockedFor180(-1, bad);
+  // Already the greatest integer: adding to it overflows.
+  const int = { type: 'int', default: 2 ** 53 - 1, minimum: 0, maximum: 2 ** 53 - 1 };
+  const full = { version: 1, key: 'full', meaning: 'full', scopes: ['instance'], value_type: int };
+  const facts = { ...bad.facts, [`${C}:fact/full`]: full } as never;
+  const { world, dropped = [] } = shockedFor180(-1, { ...bad, facts });
   assert.deepEqual(
     dropped.map((d) => [d.rule, world.state.clock - d.due_time]),
     [

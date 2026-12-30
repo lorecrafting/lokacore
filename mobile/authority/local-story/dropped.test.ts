@@ -1,7 +1,7 @@
 // A due job's reaction that faults is dropped alone and recorded (docs/system/protocol.md, Budgets), through the
 // real driver and a reopened save. Each hour on the ferry world: `brim` alone writes the 4,096 operations
 // one reaction may; `toll` counts itself and emits `tolled` twice; `glut` (one operation too many), `heard` and `rotten`
-// (cannot be evaluated) answer each.
+// (its sum overflows) answer each.
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -31,14 +31,18 @@ function troubled(real = true) {
     brim: [hour, [add('brim'), ...Array(4095).fill(same)]],
     glut: [tolled, Array(4097).fill(add('glut'))],
     heard: [tolled, [add('heard')]],
-    rotten: [tolled, [add('rotten'), { op: 'damage', amount: 1, kind: 'fire' }]],
+    rotten: [tolled, [add('rotten'), add('full')]],
     toll: [hour, [add('toll'), emit, emit]],
   };
   c.reactions = {};
-  for (const [key, [on, steps]] of Object.entries(rules)) {
-    const value_type = { type: 'int', default: 0, minimum: 0, maximum: 10_000 };
+  const count = (key: string, value: object) => {
+    const value_type = { type: 'int', default: 0, minimum: 0, maximum: 10_000, ...value };
     const fact = { version: 1, key, meaning: 'a count', scopes: ['instance'], value_type };
     c.facts[`${F}:fact/${key}`] = fact;
+  };
+  count('full', { default: 2 ** 53 - 1, maximum: 2 ** 53 - 1 }); // the greatest integer
+  for (const [key, [on, steps]] of Object.entries(rules)) {
+    count(key, {});
     c.reactions[`${F}:reaction/${key}`] = { key, on, steps };
   }
   return bundled(c);
@@ -46,7 +50,7 @@ function troubled(real = true) {
 
 // Breaks: such a fault stops the tick (time stays at 18:00 for good), or takes along the job's own work, its next
 // run or its other reactions; the job's own work counts against its first reaction; what the dropped one wrote
-// stays; it goes unrecorded, is recorded once per try or without its limit; or a reopened save differs, or drops
+// stays; it is tried again on the hour's second event; it goes unrecorded or without its limit; or a reopened save differs, or drops
 // it again before it is due again.
 test('a reaction that faults at each hour is dropped and recorded, and time goes on after a reopen', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'loka-dropped-'));

@@ -3,13 +3,20 @@ import type { JobId } from '../contracts.gen.ts';
 import { KernelError } from '../foundation/error.ts';
 import type { P } from './proposal.ts';
 import type { Admitted } from './proposal_admit.ts';
+import { NOTHING, type Sum } from './proposal_spent.ts';
 
 const UNEVALUATED = { kind: 'fault', code: 'evaluator_error' } as Admitted;
 
 export type Ran = readonly [job_id: string, due_time: number];
 
-/** One delivery of due job `job_id`'s events, `answer`, to `rule`. The tick would fault on it again for good, so
- * one that passes a limit or cannot be evaluated is taken back whole and noted. Any other fault is returned.
+/** What one rule's answers to the jobs due at one instant have spent, and whether one of them was dropped. */
+export type Share = { spent: Sum; steps: number; deliveries: number; dropped?: boolean };
+
+const ARITHMETIC = ['integer_overflow', 'division_by_zero']; // the two codes an author's numbers can throw
+
+/** One delivery of due job `job_id`'s events, `answer`, to `rule`. The tick would fault on it again for good, so one
+ * that passes a limit, counted with the rule's others at this instant, or whose arithmetic fails is taken back whole
+ * and noted, and the rule is not tried again at this instant. Any other fault is returned.
  */
 export function spared(
   p: P,
@@ -17,11 +24,18 @@ export function spared(
   rule: string,
   answer: () => Admitted | undefined,
 ): Admitted | undefined {
-  const [kept, steps] = [copied(p), p.steps.n];
+  const share = p.rules.get(rule) ?? { spent: NOTHING, steps: 0, deliveries: 0 };
+  if (share.dropped) return;
+  const [kept, steps, deliveries] = [copied(p), p.steps.n, p.deliveries];
   p.own = {}; // so `kept.at` is not written into
+  [p.steps.n, p.deliveries] = [share.steps, share.deliveries];
+  p.meter = { ...p.meter, rule: share.spent };
   const failed = attempted(p, answer);
   const code = failed?.kind === 'fault' ? failed.code : undefined;
   if (code !== 'budget_exceeded' && code !== 'evaluator_error') {
+    const { rule: spent = NOTHING, ...meter } = p.meter;
+    p.rules.set(rule, { spent, steps: p.steps.n, deliveries: p.deliveries });
+    [p.steps.n, p.deliveries, p.meter] = [steps, deliveries, meter];
     const { jobs, containers } = kept.own; // still this proposal's, where the delivery wrote none
     p.own = { jobs: p.own.jobs ?? jobs, containers: p.own.containers ?? containers };
     return failed;
@@ -29,22 +43,15 @@ export function spared(
   const { limit } = p;
   Object.assign(p, kept); // `limit` too: unset, for the job's own work passed
   p.steps.n = steps;
-  const same = p.dropped.filter((d) => d.job_id === job_id && d.due_time === due_time);
-  if (same.some((d) => d.rule === rule && d.code === code && d.limit === limit)) return;
+  p.rules.set(rule, { ...share, dropped: true });
   p.dropped.push({ job_id: job_id as JobId, due_time, rule, code, ...(limit && { limit }) });
-}
-
-/** Whether the run has passed `deliveries`: every delivery it has left would be dropped the same way. */
-export function full(p: P, [job_id, due_time]: Ran): boolean {
-  const last = p.dropped.at(-1);
-  return last?.limit === 'deliveries' && last.job_id === job_id && last.due_time === due_time;
 }
 
 function attempted(p: P, answer: () => Admitted | undefined): Admitted | undefined {
   try {
     return answer();
   } catch (e) {
-    if (!(e instanceof KernelError)) throw e;
+    if (!(e instanceof KernelError) || !ARITHMETIC.includes(e.code)) throw e;
     return UNEVALUATED;
   }
 }
