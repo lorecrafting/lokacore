@@ -1,4 +1,4 @@
-// size: allow 417, its cases share one served world
+// size: allow 448, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -301,6 +301,37 @@ for (const width of [1280, 390]) {
       },
     );
 }
+
+// Break (roomedit.tsx `runNew`): the same Add of another answer taken for the first pressed again: not made, unsaid.
+test("an Add of another answer's is not the first's pressed again", LONG, async () => {
+  const p = await book(1280);
+  await STEPS.answer!(p, 1280);
+  await quiet();
+  await slowed(p, '**/__author/change', 1500);
+  for (const n of [0, 1]) {
+    await sheet(p).getByRole('button', { name: 'More…' }).nth(n).click();
+    await press(p, 'Other replies');
+  }
+  await p.getByText('another change was still saving').filter({ visible: true }).waitFor();
+  await p.close();
+  await quiet();
+});
+// Break (ahead.ts `draftOf`): words for a box on a thing's own page kept as its sheet's: a reload before they land loses them.
+test("words for a box on a person's own page outlast a reload", LONG, async () => {
+  const p = await book(1280);
+  await p.getByRole('button', { name: 'Hob, open' }).click();
+  for (const name of ['Edit who they are', 'Hob, asleep over the bar', 'Add other name'])
+    await p.getByRole('button', { name, exact: true }).last().click();
+  await type(p, 'the smith');
+  await p.mouse.move(1274, BLANK);
+  await p.mouse.down(); // they land once it is up
+  const hob = () => file('areas/hub/npcs/hob.json').name_variants;
+  await until(() => hob().length === 2, 'the other name');
+  await p.reload();
+  await p.locator('textarea', { hasText: 'the smith' }).waitFor();
+  await p.close();
+  await quiet();
+});
 
 /** Each time box `name` is gone into or left, from here on. */
 const moves = (p: Page, type: 'focusin' | 'focusout', name: string) =>

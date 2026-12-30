@@ -128,6 +128,8 @@ function composes(box: HTMLTextAreaElement) {
     box.addEventListener(type, () => void (on = type === 'compositionstart'));
   return () => on;
 }
+/** The draft box `box` shows: its page's copy and its sheet's (form.tsx `box`) have one. */
+const draftOf = (box: string) => box.slice(0, box.lastIndexOf(']') + 1) || box;
 /** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. */
 function keptFor(to: () => string | undefined) {
   let kept: { key: string; typed: string } | undefined;
@@ -137,10 +139,10 @@ function keptFor(to: () => string | undefined) {
   return {
     key,
     had,
-    stands: () => !!kept && had(drafts.get(kept.key)) > 0,
+    stands: () => !!kept && had(drafts.get(draftOf(kept.key))) > 0,
     put: (at: string, typed: string) => {
-      const draft = drafts.get(at) ?? '';
-      drafts.set(at, draft.slice(0, draft.length - had(draft)) + typed);
+      const [its, draft] = [draftOf(at), drafts.get(draftOf(at)) ?? ''];
+      drafts.set(its, draft.slice(0, draft.length - had(draft)) + typed);
       kept = { key: at, typed };
     },
   };
