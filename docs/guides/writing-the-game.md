@@ -2,6 +2,7 @@
 
 The owner's loop for writing a cartridge by hand. Rules: [owner decision](../decisions/owner-decision-handwritten-prose-2026-10-31.md);
 tool behaviour: [author preview](../system/cartridge.md#author-preview).
+Asking an AI to build the rooms, people and quests for you: [Prompting a world](prompting-a-world.md).
 
 ## The short way: a first meeting, then a hub
 
