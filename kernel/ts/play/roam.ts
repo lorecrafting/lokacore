@@ -1,12 +1,12 @@
 // `bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]` (docs/design/story-tooling.md §2b
 // W1): a random player over the real authority, many seeded times, reporting what no run reached,
-// zero-hit first. A report for authors, not a check. A run that breaks an invariant is shrunk to the
-// steps that still break it and written to `checkpoints/roam-<seed>.json`, which `bin/loka check` and
-// R1's post-compile replay then guard on every compile.
+// zero-hit first. A run that breaks (breaks.ts says what does) is shrunk to the steps that still
+// break it and written to `checkpoints/roam-<seed>.json`, which `bin/loka check` and R1's post-compile
+// replay then guard on every compile. CI plays the showcase so (test/sim_roam.test.ts).
 //
 // It drives *intents*, not kernel payloads, because a checkpoint is a `Step[]` of intents
 // (mobile/app/author/place.ts) and this is where a found bug has to be replayable.
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { encode, hash, type Json } from '../src/foundation/canonical.ts';
 import { INSTALLED, loadCartridge, type Cartridge } from '../src/index.ts';
@@ -14,16 +14,21 @@ import type { Step } from '../../../mobile/app/author/place.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
 import { artifactBytes, compiled } from './compiled.ts';
 import { marked } from './coverage.ts';
-import { roamBytes, shrinkSteps } from './walk.ts';
+import { shrinkSteps } from './breaks.ts';
+import { roamBytes } from './walk.ts';
 
-// The CLI and the test both read the walk's verdict rules from here: roam.ts is this tool's public face.
-export { verdictOf } from './walk.ts';
+type Options = { runs: number; steps: number; seed: number };
 
 /** A cartridge directory roamed: the report the CLI prints, with each break's steps (not written to
  * disk — the CLI does that). Exported for kernel/ts/test/roam.test.ts. */
-export function roam(source: string, opts: { runs: number; steps: number; seed: number }) {
+export function roam(source: string, opts: Options) {
   const built = compiled(resolve(source));
   if (typeof built === 'string') throw new Error('not compiled: ' + built);
+  return roamArtifact(built, opts);
+}
+
+/** `roam` on a compiled cartridge: the same seeds walk the same way. */
+export function roamArtifact(built: Bundled, opts: Options) {
   const plain = loadCartridge(artifactBytes(built), INSTALLED);
   if (!plain.ok) throw new Error(JSON.stringify(plain.diagnostic));
   const cartridge = plain.cartridge as Cartridge;
@@ -48,14 +53,14 @@ export function roam(source: string, opts: { runs: number; steps: number; seed: 
 }
 
 /** Writes one checkpoint per break, shrunk, where `bin/loka check` already looks. An existing file of
- * that seed is the author's: kept. Exported so a test can drive the write path without a planted
- * kernel fault (the compiler rejects every malformed rule statically, so one cannot be planted). */
+ * that seed is the author's: kept. */
 export function writeBreaks(source: string, out: ReturnType<typeof roam>): string[] {
   const written: string[] = [];
   for (const b of out.broke) {
     const path = join(source, 'checkpoints', `roam-${b.seed}.json`);
     if (existsSync(path)) continue;
     const steps = shrinkSteps(out.bytes, b.steps as Step[]);
+    mkdirSync(join(source, 'checkpoints'), { recursive: true });
     writeFileSync(path, `${JSON.stringify({ steps }, null, 2)}\n`);
     written.push(path);
   }
@@ -75,7 +80,7 @@ if (import.meta.main) {
   if (!source || !shape) {
     console.error(
       'usage: bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]\n' +
-        '  The defaults (10 x 150) take about 40 s on the showcase; `view()` is most of each step.',
+        '  The defaults (10 x 150) take about 25 s on the showcase; shrinking a break, some minutes.',
     );
     process.exit(2);
   }
