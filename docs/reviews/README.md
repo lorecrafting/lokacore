@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-tf2yw.21: each due job has its own budget, and a rule that faults is dropped, independent review (engine)](2026-12-30-due-job-budgets-review.md): **CHANGES REQUIRED**
 - [loka-mgcff.32: words typed in Build are saved, or their box says they are not, independent review (Build)](2026-12-29-words-unsaved-review.md): **APPROVE WITH NOTES**
 - [loka-325f8: a rule closes the story for good in that save, slice 1, independent review (kernel, host, compiler)](2026-12-29-story-ends-review.md): **APPROVE WITH NOTES**
 - [loka-325f8: the ending's second half, the Book's pages and Build, independent review](2026-12-29-story-ends-pages-review.md): **APPROVE WITH NOTES**
