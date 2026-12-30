@@ -21,7 +21,7 @@ import {
 } from './formwrite.ts';
 import { known } from './known.ts';
 import { newest } from './latest.ts';
-import { asks, conflicts, turn } from './theirs.tsx';
+import { asks, conflicts } from './theirs.tsx';
 import { notTaken } from './numbers.ts';
 import { isMoment, seconds, spelled, type Units } from './lengths.ts';
 import { about } from './madepage.tsx';
@@ -77,7 +77,7 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
   const bad = why(draft);
   return [
     <TextInput
-      key={`${key} ${still(box, shown, key)} ${turn(box)}`}
+      key={`${key} ${still(box, shown, key)}`}
       accessibilityLabel={name}
       defaultValue={draft ?? shown}
       style={INPUT}

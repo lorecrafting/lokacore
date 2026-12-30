@@ -20,7 +20,7 @@ import * as quiet from './quiet.tsx';
 import { landing, line, restructured, source, wrap, type Src } from './scene.tsx';
 import { face } from './act.tsx';
 import { act, greyed, main } from './sheet.tsx';
-import { asks, conflicts, turn } from './theirs.tsx';
+import { asks, conflicts } from './theirs.tsx';
 
 export const WORDS = {
   page: (n: number) => `Page ${n}`,
@@ -168,7 +168,7 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
   };
   return [
     <TextInput
-      key={`${key} ${still(key, shown)} ${turn(key)}`}
+      key={`${key} ${still(key, shown)}`}
       accessibilityLabel={WORDS.page(i + 1)}
       defaultValue={drafts.get(key) ?? shown}
       placeholder={WORDS.unwritten}

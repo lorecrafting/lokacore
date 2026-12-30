@@ -50,7 +50,7 @@ import { setNew } from './newstep.ts';
 import { note, refusal } from './note.tsx';
 import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
-import { asks, conflicts, turn } from './theirs.tsx';
+import { asks, conflicts } from './theirs.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -334,7 +334,7 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   };
   const input = (
     <TextInput
-      key={`${key} ${still(box, shown, key)} ${turn(box)}`} // new words, a new box: a native field keeps its own
+      key={`${key} ${still(box, shown, key)}`} // new words, a new box: a native field keeps its own
       accessibilityLabel={headed(at, path, s, value).name}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it

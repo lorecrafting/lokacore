@@ -9,7 +9,7 @@ import { INPUT } from './form.tsx';
 import { BUSY, drafts, focusing, id, keep, mine, set, still, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
 import { newest } from './latest.ts';
-import { asks, conflicts, turn } from './theirs.tsx';
+import { asks, conflicts } from './theirs.tsx';
 import { refusal } from './note.tsx';
 import { openOnly } from './sentencepick.tsx'; // a cycle: read at render time only
 import type { Leaf } from './sentence.tsx';
@@ -75,7 +75,7 @@ export function factValue(
   return [
     fact ? null : picks(l, path, at, [true, false]),
     <TextInput
-      key={`value ${still(key, shown)} ${turn(key)}`}
+      key={`value ${still(key, shown)}`}
       accessibilityLabel={WORDS.value}
       placeholder={WORDS.value}
       placeholderTextColor={ink('dim')}

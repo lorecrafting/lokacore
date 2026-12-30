@@ -103,7 +103,8 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
   });
 
 // Break (loka-mgcff.37): the page reads the other change before the answer that refuses mine, and takes its words for those I
-// typed over: `Not saved.`, whose Save writes over theirs.
+// typed over: `Not saved.`, whose Save writes over theirs. Or it asks, but the box still shows theirs: the next letter is
+// added to those, and `Keep mine` writes that.
 for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
   test(`${what} changed elsewhere, and read while mine is sent, is asked about`, async () => {
     const key = path.startsWith('[') ? `${file}:${path}` : path;
@@ -116,13 +117,17 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     const doc = json(file);
     change(doc);
     put(file, JSON.stringify(doc, null, 2) + '\n');
+    let read: unknown;
     await meanwhile(onBlur, async () => {
       assert.equal(await compiles(), '');
       await reload();
-      assert.equal((await box(key)).props.defaultValue, shown, 'theirs is read');
+      const its = await box(key);
+      assert.equal(its.props.defaultValue, shown, 'theirs is read');
+      read = its.key;
     });
     assert.equal(await asked(), `Changed on disk since you opened it. ${shown}`);
     assert.equal((await box(key)).props.defaultValue, typed);
+    assert.notEqual((await box(key)).key, read, 'a new box: the one with theirs would keep them');
     assert.deepEqual(has(json(file)), has(doc), 'not written over');
     await go('Keep mine');
     assert.deepEqual(has(json(file)), mine);
