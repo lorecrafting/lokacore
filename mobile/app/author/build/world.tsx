@@ -1,4 +1,4 @@
-// size: allow 402, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 404, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -226,6 +226,8 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
   if (at.kind === 'actions' && own.join() === 'command')
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: runs(v), only: true });
+  if (at.kind === 'reactions' && own.join() === 'on,action' && typeof (v ?? '') === 'string')
+    return ref(read, at, p, (v as string) ?? '', { kind: 'action', keys: choices('action', known.nodes), only: true }); // prettier-ignore
   if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
   const said = talked(read, at, p, v, own);
   if (said) return said;

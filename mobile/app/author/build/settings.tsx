@@ -17,10 +17,12 @@ import {
   type At,
   type Obj,
   type Ops,
+  set,
   type Step,
 } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { timed, waitGoes } from './given.ts';
+import { full } from './held.ts';
 import { heading } from './homes.tsx';
 import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
@@ -35,7 +37,7 @@ import { words } from './saidline.tsx'; // a cycle: read at render time only
 import { SETTINGS } from './settingscaptions.ts';
 import { card, isOpen, openCard, programmerRow, rowOf, valuesRow } from './settingsrows.tsx';
 import { SECTIONS } from './settingssaid.ts';
-import { act, greyed } from './sheet.tsx';
+import { act, greyed, unless } from './sheet.tsx';
 import { naming } from './world.tsx';
 import { worldRows, WORDS as WORLDS } from './worlds.tsx';
 import { files, joined, keeps, leaves } from './worldtab.tsx';
@@ -134,6 +136,18 @@ function adding(at: At, path: string[], s: Fields, doc: Obj, name?: string) {
       return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`, undefined, whole === 'fights' ? waitGoes() : undefined); // prettier-ignore
     });
 }
+/** Adds one more line to the ending's words, as its list's own Add does. */
+function lineMore(at: At, doc: Obj) {
+  const lines = ((doc.world as Obj)?.ending as { afterword?: unknown[] } | undefined)?.afterword;
+  const path = ['world', 'ending', 'afterword'];
+  const add = () => {
+    opened.delete(addsKey(FILE));
+    void set(at, [...path, lines!.length], { prose: '~' });
+  };
+  return lines
+    ? [unless(full(FILE, path), '＋ Another afterword line', add, 'add afterword line')]
+    : [];
+}
 /** What the world plays by, one sentence a section, and the paths those have. */
 function sections(m: Made, doc: Obj) {
   const { named, leads } = calling(m);
@@ -214,7 +228,7 @@ export function settings(
       {chips(name)}
     </View>,
   ];
-  const adds = chips();
+  const adds = [...lineMore(inWorld, doc), ...chips()];
   return [
     ...lines,
     foot(

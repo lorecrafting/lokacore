@@ -244,8 +244,9 @@ const called = (m: Made, k: string) =>
   ((m.f.at.kind === 'reactions' ? (HEADED[k] ?? RULE[k]) : ownCaption(m.f.at.kind, [k])) ?? k)
     .replace(/ \(.*\)$/, ''); // prettier-ignore
 /** What of `m` the page's lines say: `places`, the stop each root field stands in once it is written ('' for a line of its own),
- * and the paths that a line opens. A field a line says whole is not drawn again among the rest, nor is a part of one. */
-export type Lines = { places: Record<string, string>; said: Step[][] };
+ * and the paths that a line opens. A field a line says whole is not drawn again among the rest, nor is a part of one.
+ * `makes`: what else the page's Add makes. */
+export type Lines = { places: Record<string, string>; said: Step[][]; makes?: ReactNode[] }; // prettier-ignore
 /** The paths of the values in `pieces`. */
 export const pathsOf = (pieces: Piece[][]) =>
   pieces.flat().flatMap((p) => (typeof p !== 'string' && 'path' in p ? [p.path] : []));
@@ -254,7 +255,8 @@ const fold = (k: string, body: () => ReactNode) => ({ open: opened.has(k), turn:
 const restOf = ({ at, props, need, doc }: Made['f']) =>
   field({ ...at, rows: true }, [], { type: 'object', properties: props, required: need.filter((k) => k in props) }, doc); // prettier-ignore
 /** The end of the page: what it may also have, and the rest. `drop`: its file and Delete; `first`: what comes before the Add. */
-export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?: ReactNode) {
+export function ending(m: Made, lines: Lines, drop: ReactNode, first?: ReactNode) {
+  const { places, said, makes = [] } = lines;
   const { f, file } = m;
   const [adds, rest] = [addsKey(file), restKey(file)];
   const owed = (k: string) => !has(f.doc, k) && short(file, [k]); // what a thing held still needs is drawn, and open
@@ -272,10 +274,11 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
     else opened.add(rest).add(id(f.at, [k]));
   };
   const shut = (k: string) => Number(!!f.at.mech?.blocked.some((b) => b.field === k)); // those with a module to turn on last
-  const chips = Object.keys(f.props)
+  const fields = Object.keys(f.props)
     .filter((k) => !here(k) && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
     .sort((a, b) => shut(a) - shut(b))
     .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)));
+  const chips = [...makes, ...fields]; // the greyed stand last
   const add = chips.length ? fold(adds, () => <View style={CHIPS}>{chips}</View>) : undefined;
   const hide = [
     ...Object.keys({ ...f.props, ...places })

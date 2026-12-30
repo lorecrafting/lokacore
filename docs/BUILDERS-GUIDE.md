@@ -361,11 +361,17 @@ without the player having to remember to go anywhere.
 The story ends for good in that save. The player reads what the closing act says, then the Chronicle's story points, then
 the afterword ([The closed book](system/book-ui.md#the-closed-book)).
 
-- **In Build:** World settings, `Add to it`, `The ending` starts the afterword with one line to write (more: `Everything
-  else`, `the ending`, `The ending`, `Afterword, a line each`, `Add afterword`). Then a rule whose step is `end the
-  story for good`, and which waits for `the player does anything` (or one action, typed by its key), `the player passes
-  any check`, `the player fails any check` or `the player picks any answer`: a new rule in a room waits for `the player
-  enters`, which cannot end it.
+- **In Build:** three steps.
+  1. World settings, `Add to it`, `The ending` starts the afterword with one line to write; for one more, `Add to it`,
+     `Another afterword line`.
+  2. In the room, `Add`, `More…`, `New action`: what the player does last. Write its `Name` and `What the player reads`.
+     The player gets to it by a word of the room's description: once that is written, Checks offers `Link a word`.
+  3. On that action's page, `Add to it`, `Add rule`: a new rule that waits for the action. Write its `text`, then
+     `Add step`, `end the story for good`.
+
+  A rule made elsewhere can end it too once it waits for `the player does anything` (`anything` picks one action from
+  the list by its name), `the player passes any check`, `the player fails any check` or `the player picks any answer`;
+  a new rule in a room waits for `the player enters`, which cannot end it.
   Checks says so while no rule leads to the ending or the player cannot get to it.
 - **Keys:** `world.ending.afterword`, the text keys of the last page; the reaction step `end_story`, on something the
   player does ([Ending declarations](system/cartridge.md#ending-declarations)).
