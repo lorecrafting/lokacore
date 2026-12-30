@@ -280,7 +280,7 @@ export const still = (box: string, shown: string, key = box) => {
   if (held) setTimeout(() => known.redraw());
   else if (other) (stale.delete(box), t !== undefined && has.set(box, t), remake(box));
   if (free) {
-    if (t === undefined && drawn.get(box) !== shown) has.delete(box);
+    if (t === undefined && (drawn.get(box) ?? shown) !== shown) has.delete(box); // made anew below
     drawn.set(box, shown);
   }
   return `${discards} ${remade.get(box) ?? 0} ${drawn.get(box) ?? shown}`;
