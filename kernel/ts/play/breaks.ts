@@ -26,8 +26,8 @@ export const thrown = (e: unknown) => `threw ${(e as Error).message}`;
 /** One game over a save file of its own; `load` opens the file again, as a new launch does. */
 function saved(bundled: Bundled) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-roam-'));
-  let ids = 0;
-  let moved = 0;
+  let ids = 0; // mutate-skip: any start
+  let moved = 0; // mutate-skip: any start
   let sql: DatabaseSync | undefined;
   const shut = () => sql?.isOpen && sql.close();
   const host = {

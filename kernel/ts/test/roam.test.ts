@@ -7,8 +7,8 @@ import { cpSync, mkdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
-import { opened, shrinkSteps } from '../play/breaks.ts';
-import { walk } from '../play/walk.ts';
+import { opened, shrinkSteps, stuck } from '../play/breaks.ts';
+import { REOPEN_EVERY, walk } from '../play/walk.ts';
 import { roam, roamArtifact, writeBreaks } from '../play/roam.ts';
 import { encode, hash } from '../src/foundation/canonical.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
@@ -95,11 +95,54 @@ for (const [what, after, needed] of [
     assert.match(replayed(out.bytes, steps) ?? 'accepted', /fault/, 'bin/loka check sees it too');
   });
 
-// Break: a page with no button left passes for a run that ended.
+// Breaks: a page with no button left passes for a run that ended; or one with a button waits, or is stuck.
 test('a page with nothing to press, however long the wait, is a break', () => {
   const none = { ...opened(compiled(src) as Bundled), offered: () => [] };
   const { broke } = walk(none, 1, 10);
   assert.deepEqual(broke, { at: 0, why: 'nothing to press, and time changes nothing' });
+  const one = opened(compiled(src) as Bundled);
+  const waited = () => ({ why: 'waited' });
+  assert.equal(stuck({ ...one, offered: () => one.offered().slice(0, 1) }, waited), undefined);
+  one.close();
+});
+
+// Break: a story that ends while time passes gets one more press, which nothing may accept.
+test('a story that ends while time passes ends the run', () => {
+  const game = opened(compiled(src) as Bundled);
+  let ended = false;
+  const view = () => ({ ...game.view(), ...(ended && { closed: 'the end' }) }) as never;
+  const send = () => ((ended = true), {});
+  const run = walk({ ...game, view, send }, 1, 10);
+  assert.deepEqual([run.presses, run.broke], [0, undefined]);
+});
+
+// Breaks: a save that no longer opens, or opens as another game, passes for play; or the walk never
+// reopens it.
+test('a save that does not reopen as it was is a break', () => {
+  const bytes = { ...(compiled(src) as Bundled) };
+  const open = opened(bytes);
+  const entities = open.game().world().entities as Record<string, unknown>;
+  const [first] = Object.keys(entities);
+  const moved = entities[first!];
+  delete entities[first!];
+  entities[first!] = moved;
+  assert.match(open.reopen() ?? 'the same', /^the reopened game differs in .*entity_order$/);
+  assert.equal(open.reopen(), undefined, 'an untouched game reopens as it was');
+  bytes.sha256 = '0'.repeat(64);
+  assert.match(open.reopen() ?? 'opened', /^the save does not reopen: /);
+  open.close();
+  const other = { ...opened(compiled(src) as Bundled), reopen: () => 'another game' };
+  assert.equal(walk(other, 2, REOPEN_EVERY).broke?.why, 'another game');
+});
+
+// Breaks: a throw is no break to the shrinker, so its checkpoint is never written; or a press that is
+// not on its page is judged as one that was.
+test('a step that throws is kept, and one that is not on offer is no break', () => {
+  const bytes = compiled(src) as Bundled;
+  const throws = { intent: null } as never;
+  assert.deepEqual(shrinkSteps(bytes, [{ advance: 1 }, throws]), [throws]);
+  const nowhere = { action_key: 'move', target_ids: [], input: { direction: 'nowhere' } } as never;
+  assert.equal(shrinkSteps(bytes, [{ intent: nowhere }]), undefined);
 });
 
 // Breaks: a path that does not break when replayed is written as a checkpoint that guards nothing; or
