@@ -339,9 +339,9 @@ test('a root over a job budget names its limit, pending_jobs before due_jobs_per
     state: { ...w.state, jobs: Object.fromEntries(ids(n).map((i) => [i, job(H(19))])) },
   });
   const SET = { id: CMD, payload: { actor_id: w.character } } as never;
-  const adopted = (w: World, ops: object[], events: object[] = []) => {
+  const adopted = (w: World, ops: object[], events: object[] = [], n = 0) => {
     const root = admit('scripted_action', accepted(w, 'x', ops as never, events as never) as never);
-    return adopt(w, root, SET, allocator(w, SET), 0);
+    return adopt(w, root, SET, allocator(w, SET), 0, { n });
   };
   const limit = (w: World, ops: object[]) => adopted(w, ops).limit;
   const complete = (n: number) =>
@@ -361,6 +361,8 @@ test('a root over a job budget names its limit, pending_jobs before due_jobs_per
   // The root's own 4,096 events are not the due job's, which adds Bram's arrival.
   assert.equal(adopted(w, [advance], custom(4096)).decision.kind, 'accepted');
   assert.equal(adopted(w, [advance], custom(4097)).limit, 'events');
+  assert.equal(adopted(w, [advance], [], 32_768).decision.kind, 'accepted');
+  assert.equal(adopted(w, [advance], [], 32_769).limit, 'query_steps'); // the root's, not the last job's
   assert.equal(limit(at(1), Array(4097).fill(complete(1)[0])), 'operations');
   const missing = adopted(at(0), complete(1)); // no such job: precondition_failed
   assert.deepEqual([missing.decision.kind, 'limit' in missing], ['fault', false]);
