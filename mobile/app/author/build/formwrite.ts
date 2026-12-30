@@ -226,7 +226,7 @@ export function follow(file: string, moved: [Step[], Step[]][]) {
 const drawn = new Map<string, string>();
 let discards = 0;
 const remade = new Map<string, number>(); // how often each box was made anew, as one keeps what is in it
-const remake = (box: string) => void remade.set(box, (remade.get(box) ?? 0) + 1);
+const remake = (box: string) => void remade.set(box, (remade.get(box) ?? 0) + 1); // mutate-skip: only that the number differs matters
 /** The cursor in the box of a new step's words, `path`, once it is drawn: till then the box there is of the step it goes before. */
 export const nameStep = (file: string, path: Step[], spot?: string) => {
   nameFirst(file, path, spot);

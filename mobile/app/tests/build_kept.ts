@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from 'playwright';
-import { book, cart, file, LONG, quiet, search, sheet, until } from './builder.ts';
-import { press, STEPS, type } from './unsaved.ts';
+import { book, cart, file, LONG, quiet, search, sheet, slowed, until } from './builder.ts';
+import { add, box, has, press, STEPS, type } from './unsaved.ts';
 
 // What Hob is called asleep: on Hob's own page in the Book, and on Hob's Build page over it.
 const asleep = () => file('text.json')['npc.hob.short_asleep'] as string;
@@ -134,6 +134,117 @@ test('a first step added is what the same Add pressed again is for', LONG, async
     await quiet();
   }
   await p.getByText('another change was still saving').filter({ visible: true }).waitFor();
+  await p.close();
+  await quiet();
+});
+
+// The rest: what the box off sight keeps (ahead.ts `typeNew`), each break one no older case fails on.
+const conversation = async () => {
+  const p = await book(1280);
+  await STEPS.answer!(p, 1280);
+  return p;
+};
+const answer = async (p: Page, words: string) => {
+  await type(p, words);
+  await p.mouse.click(...BLANK);
+  await until(() => !!has(words).length, words);
+  await quiet();
+};
+
+// Break (`back`): the same Add, pressed once the first one's box has its words, still taken for the first pressed again.
+test('an Add pressed again once its words are in their box adds another', LONG, async () => {
+  const p = await book(1280);
+  await STEPS.rule!(p, 1280);
+  await type(p, 'gong');
+  await sheet(p).locator('textarea:focus').waitFor(); // they are in their box, and the cursor
+  await press(p, 'Add step');
+  await press(p, 'show text');
+  await answer(p, 'bell');
+  assert.deepEqual(file(has('"bell"')[0]!).steps.map((s: any) => s.text.prose), ['~', 'gong', 'bell']); // prettier-ignore
+  await p.close();
+  await quiet();
+});
+
+// Break (`keptFor`): words typed for a box that has a draft go in short of a letter, theirs or the draft's.
+test('words typed for a box with words not saved go after them', LONG, async () => {
+  const p = await book(1280);
+  await add(p, /^Item (in|here)/);
+  const text = box(p, 'Description');
+  await text.waitFor();
+  await quiet();
+  await p.route('**/__author/change', (r) => r.abort(), { times: 1 });
+  await text.click();
+  await type(p, 'dull');
+  await p.mouse.click(...BLANK);
+  await p.getByText('Not saved.').first().waitFor();
+  await slowed(p, '**/__author/change', 1500);
+  await box(p, 'Name').click();
+  await type(p, 'eta tin');
+  await p.keyboard.press('Enter');
+  await type(p, 'grey');
+  await p.mouse.click(...BLANK); // before the name is written
+  await p.reload();
+  await p.locator('textarea', { hasText: 'dullgrey' }).waitFor();
+  await p.close();
+  await quiet();
+});
+
+// Breaks (`answer`, `onblur`): the cursor not given back to an Add that was refused; or the words typed after it hold every later
+// update back, as if they still had to land.
+test('a refused Add takes the cursor back, and its words hold back no update', LONG, async () => {
+  const p = await conversation();
+  await answer(p, 'iota');
+  await p.route('**/__author/change', (r) => r.abort(), { times: 1 });
+  await press(p, 'Add answer');
+  await type(p, 'kappa');
+  await p.getByRole('alert').first().waitFor();
+  await sheet(p).locator('button:focus, [role=button]:focus').waitFor({ timeout: 5000 });
+  const loaded = p.waitForEvent('load', { timeout: 40_000 });
+  const loaf = join(
+    cart,
+    has('"mass_grams"').find((f) => /loaf/.test(f))!,
+  );
+  writeFileSync(loaf, readFileSync(loaf, 'utf8').replace('"mass_grams": ', '"mass_grams": 1'));
+  await loaded;
+  await p.close();
+  await quiet();
+});
+
+// Break (`onblur`): the page read anew under words still to land, which are then never saved.
+test('words still to land hold the page back, and are saved', LONG, async () => {
+  const p = await conversation();
+  await quiet();
+  await press(p, 'Add answer');
+  await composing(p);
+  const off = await p.evaluateHandle(() => document.activeElement!);
+  await type(p, 'xi');
+  await p.mouse.click(...BLANK);
+  await p.waitForTimeout(6000); // the page would be read anew by then
+  await off.evaluate((b) => b.dispatchEvent(new Event('compositionend')));
+  await until(() => !!has('"xi"').length, 'saved');
+  await p.close();
+  await quiet();
+});
+
+// Break (`land`): words the author has seen to in their box put in it once more.
+test('words typed on in their box before they land are not put in twice', LONG, async () => {
+  const p = await conversation();
+  await quiet();
+  await press(p, 'Add answer');
+  await composing(p);
+  const off = await p.evaluateHandle(() => document.activeElement!);
+  await type(p, 'mu');
+  const answers = sheet(p).getByRole('textbox', { name: 'Words', exact: true });
+  await answers.nth(2).waitFor();
+  await answers.nth(1).click(); // by their keys: the new one
+  await p.keyboard.press('End');
+  await type(p, ' nu');
+  await p.mouse.click(...BLANK);
+  await until(() => !!has('"mu nu"').length, 'both');
+  await p.waitForTimeout(1500); // the update would be here by then
+  await off.evaluate((b) => b.dispatchEvent(new Event('compositionend')));
+  await quiet();
+  assert.ok(has('"mu nu"').length, 'as typed');
   await p.close();
   await quiet();
 });
