@@ -12,6 +12,8 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 - Each rule has one budget per instant: all it writes and reads in answer to the jobs due then counts together. Past
   a limit, that delivery is dropped with one record and the rule is not tried again at that instant. The job's own
   work, other rules' answers and its next run stay. The tick would only fault on it again.
+- A rule's `created_jobs` is the lesser of the jobs it added and the net new jobs (new less finished) of all due jobs
+  so far: 66 delayed rules that finish together make room for 66 late steps.
 - The one other fault dropped so is `integer_overflow`, the only one a rule's own arithmetic can cause (no divisor a
   cartridge gives can be 0). A failed precondition, an unknown step or a missing pool still stops the advance: it is
   the engine's mistake or damaged state, and must be seen.
@@ -35,6 +37,10 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 - What a rule wrote before its dropped delivery stays, so an exchange can be left half done. The worst measured: two
   rules that feed each other turn 100 coins into 1,514 in one hour, 4,414 with 30 jobs due together, and 9,064 over
   eight instants of `after: 60`.
+- Jobs that finish later in the same advance make no room yet. One job whose answers add 80 late steps is cut at about
+  64, also in a long wait where the late steps finish before its end; `main` judged the end of the wait and ran all 80.
+- A reaction and a scene with the same key share one budget, by reading: if the reaction is dropped, the scene does not
+  start at that instant.
 - The rule dropped is the one whose own budget ran out, which need not be the one that is wrong.
 - A number that is not a safe integer reads as an overflow in integer arithmetic. JSON holds no NaN and opening a save
   checks its facts, but not an ordinary pool's value: a fraction in a damaged save's pool can get that far, and a rule
@@ -45,8 +51,12 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
   which is not dropped: an hourly rule with `after: 700` and about 1,400 writes of one fact (`output_bytes`), or 4,096
   writes of any kind (`operations`), faults on every tick from then on. It did before this decision too. Known limit, left as
   an extreme author's mistake.
-- Any other job whose own handler faults, and a fault found only when the whole proposal is composed. Handlers are
-  engine code with tests, and no world is known to reach either, so skipping such a job is left out.
+- Too many waiting jobs (`pending_jobs`, 1,024), judged only when the whole proposal is composed, so the rule that
+  passes it is not dropped. With 45 events an hour and one rule that answers each with a long `after` (about a day is
+  enough), the next hour faults at about 990 waiting jobs, and so does every tick after it. It did before this decision
+  too. No check warns: the compiler counts only the timers a world starts with. Known limit.
+- Any other job whose own handler faults. Handlers are engine code with tests, and no world is known to reach it, so
+  skipping such a job is left out.
 - What the engine itself adds to a job's events (a death's credit, a quest's earned exit, a crow's answer) and faults. The
   last two need an item a player takes or drops, which no due job does today.
 - Any other fault of a rule's answer, such as `precondition_failed`.

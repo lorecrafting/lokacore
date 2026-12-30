@@ -52,10 +52,13 @@ export function charge(p: Charged, m: Meter): { meter: Meter; limit: Limit | und
     events: events.length,
     output_bytes: utf8(encode([ops, events, lines] as never)).length,
   };
-  const spent = m.rule ? plus(m.rule, piece) : piece;
-  const limit = over({ ...spent, query_steps: p.steps.n, deliveries: p.deliveries });
   const meter = metered(p, plus(m.jobs, piece));
-  return { meter: m.rule ? { ...meter, rule: spent } : meter, limit };
+  const read = { query_steps: p.steps.n, deliveries: p.deliveries };
+  if (!m.rule) return { meter, limit: over({ ...piece, ...read }) };
+  const rule = plus(m.rule, piece);
+  // The due jobs that finished make room for a rule's new ones (mechanics.md, schedule@1).
+  const created_jobs = Math.min(rule.created_jobs, meter.jobs.created_jobs);
+  return { meter: { ...meter, rule }, limit: over({ ...rule, ...read, created_jobs }) };
 }
 
 const plus = (a: Sum, b: Sum): Sum => ({

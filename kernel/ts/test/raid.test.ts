@@ -1,4 +1,4 @@
-// size: allow 712, the raid sampler (row 37a) and its delayed reactions (row FD1) share one compiled world with row 38
+// size: allow 748, the raid sampler (row 37a) and its delayed reactions (row FD1) share one compiled world with row 38
 // Toolbox row 37a on the compiled raid sampler (mechanics.md "Phased world events"): the lunar
 // cycle is 2000 units, new at 0, full at 1000; the `raid` rule spawns one `raiders` bundle (cap 2,
 // targets 0, wander every hour) at the first full-moon clock_hour while `raided` is false, and
@@ -383,13 +383,14 @@ test('FD1: a cause at 1600 inside a wait to 1800 runs at 1700, in one wait as in
   assert.deepEqual([fact(long, 'raided_at'), statuses(long)], [1900, [[2500, 'pending']]]);
 });
 
-// One elapsed advance from 1000 to 1700.
-const wait1700 = (w: World) => {
+// One elapsed advance.
+const wait = (w: World, from: number, until: number) => {
   const run_id = 'cccccccc-0000-4000-8000-000000000001' as never;
-  const payload = { type: 'elapsed', actor_id: w.character, run_id, from: 1000, until: 1700 };
-  const id = elapsedCommandId(run_id, w.context, 1000, 1700) as never;
+  const payload = { type: 'elapsed', actor_id: w.character, run_id, from, until };
+  const id = elapsedCommandId(run_id, w.context, from, until) as never;
   return stepElapsed(w, { id, world_context_id: w.context, payload } as never, 1);
 };
+const wait1700 = (w: World) => wait(w, 1000, 1700);
 
 // The rules an advance dropped, each with its job's due time and the limit it passed.
 const drops = (s: ReturnType<typeof wait1700>) =>
@@ -399,9 +400,13 @@ const shock = { event: 'fact_changed', fact: shocks }; // the aftershock's chang
 const told = { event: 'custom_event', custom: 'told' };
 const tell = { op: 'event.emit', event: 'told' };
 const count = (key: string) => ({ op: 'fact.adjust', fact: R('fact', key), amount: 1 });
-const put = (c: any, rules: Record<string, [on: object, steps: object[]]>) => {
-  for (const [key, [on, steps]] of Object.entries(rules))
-    c.reactions[`raid_sampler@0.0.1:reaction/${key}`] = { key, on, steps };
+const put = (c: any, rules: Record<string, [on: object, steps: object[], after?: number]>) => {
+  for (const [key, [on, steps, after]] of Object.entries(rules))
+    c.reactions[`raid_sampler@0.0.1:reaction/${key}`] = { key, on, steps, ...(after && { after }) };
+};
+const tally = (c: any, key: string) => {
+  const zero = c.facts['raid_sampler@0.0.1:fact/aftermaths'];
+  c.facts[`raid_sampler@0.0.1:fact/${key}`] = { ...zero, key };
 };
 
 // Breaks: a job's fire counts in its rule's answers, a rule's answers at one instant in those at the next, or its
@@ -447,33 +452,64 @@ test('FD1: a rule that passes the delivery cap at one instant is dropped', () =>
 
 // Breaks: each job due at one instant, or each event, gives a rule a fresh budget, so one mistake is paid for again
 // with every timer; a dropped rule is tried again at its instant, or never again; another rule's answers go with it.
-// Three aftershocks at 1600 and two at 1601: `half` writes 2,100 operations for each, and one instant's limit is 4,096.
+// Three aftershocks at 1600 and two at 1601: `half` spends over half a limit on each, 2,100 operations of 4,096 or 1,000
+// events of over 540 bytes (`output_bytes` is 1,048,576).
 test("a rule's answers to all jobs due at one instant share one budget; the next instant's is new", () => {
-  const w = world((c) => {
-    for (const [i, after] of [600, 600, 601, 601].entries())
-      c.reactions[`${AFTERSHOCK}${i}`] = {
-        ...c.reactions[AFTERSHOCK],
-        key: `aftershock${i}`,
-        after,
-      };
-    for (const key of ['halves', 'echoes'])
-      c.facts[`raid_sampler@0.0.1:fact/${key}`] = {
-        ...c.facts['raid_sampler@0.0.1:fact/aftermaths'],
-        key,
-      };
-    const same = { op: 'fact.assign', fact: R('fact', 'raided'), value: true };
-    put(c, {
-      half: [shock, [count('halves'), ...Array(2099).fill(same)]],
-      echo: [shock, [count('echoes')]],
+  const same = { op: 'fact.assign', fact: R('fact', 'raided'), value: true };
+  for (const [limit, n, step] of [
+    ['operations', 2099, same],
+    ['output_bytes', 1000, tell],
+  ] as const) {
+    const w = world((c) => {
+      for (const [i, after] of [600, 600, 601, 601].entries())
+        c.reactions[`${AFTERSHOCK}${i}`] = {
+          ...c.reactions[AFTERSHOCK],
+          key: `aftershock${i}`,
+          after,
+        };
+      for (const key of ['halves', 'echoes']) tally(c, key);
+      const half = [count('halves'), ...Array(n).fill(step)];
+      put(c, { half: [shock, half], echo: [shock, [count('echoes')]] });
     });
-  });
-  const s = wait1700(elapsed(w, 1000));
-  const facts = ['aftershocks', 'halves', 'echoes'].map((key) => fact(s.world, key));
-  assert.deepEqual(facts, [5, 2, 5]);
-  assert.deepEqual(drops(s), [
-    ['half', 1600, 'operations'],
-    ['half', 1601, 'operations'],
-  ]);
+    const s = wait1700(elapsed(w, 1000));
+    const facts = ['aftershocks', 'halves', 'echoes'].map((key) => fact(s.world, key));
+    assert.deepEqual(facts, [5, 2, 5]);
+    assert.deepEqual(drops(s), [
+      ['half', 1600, limit],
+      ['half', 1601, limit],
+    ]);
+  }
+});
+
+// Breaks: jobs that finish make no room for the ones a rule adds, so honest late steps are lost for good; or a rule's
+// answers do not add up, so one that adds a job at each never stops. 33 delayed rules start at 1000 and 33 at 1100, all
+// due at 1600: 66 finish there and `echo` answers each with a job at 1700. Told n times by one job, it adds n for that
+// one, so 65 is 64 more and 66 is one over.
+test('a rule may add 64 jobs more than finish at that instant, not one over', () => {
+  const rung = { event: 'fact_changed', fact: R('fact', 'gongs') };
+  const late = (c: any) => {
+    const first = c.reactions[AFTERSHOCK];
+    tally(c, 'gongs');
+    put(c, { gong: [first.on, [count('gongs')], 100] });
+    for (let i = 0; i < 33; i++) {
+      if (i) c.reactions[`${AFTERSHOCK}${i}`] = { ...first, key: `aftershock${i}` };
+      const second = { ...first, key: `second${i}`, on: rung, after: 500 };
+      c.reactions[`raid_sampler@0.0.1:reaction/second${i}`] = second;
+    }
+  };
+  const loud = (n: number) => (c: any) => put(c, { loud: [shock, Array(n).fill(tell)] });
+  for (const [edit, on, ran, dropped] of [
+    [late, shock, 66, []],
+    [loud(65), told, 65, []],
+    [loud(66), told, 65, [['echo', 1600, 'created_jobs']]],
+  ] as const) {
+    const w = world((c) => {
+      edit(c);
+      put(c, { echo: [on, [count('aftermaths')], 100] });
+    });
+    const s = wait(elapsed(w, 1500), 1500, 1600);
+    assert.deepEqual([fact(elapsed(s.world, 1700), 'aftermaths'), drops(s)], [ran, dropped]);
+  }
 });
 
 // Breaks: a dropped delivery leaves something behind: its line is told, its event is answered or recorded, or `move`
