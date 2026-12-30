@@ -1,5 +1,5 @@
 import { hydrate } from './created.ts';
-import { compose, exceeded, type Fault, type Limit } from '../foundation/compose.ts';
+import { compose, exceeded, type Fault, type Limit, type Spent } from '../foundation/compose.ts';
 import type { DeltaOp } from '../contracts.gen.ts';
 import { admitted, row, type State, type World } from './decision.ts';
 import { maxima } from '../mechanics/resource.ts';
@@ -13,16 +13,18 @@ export type Own = { jobs?: State['jobs']; containers?: State['containers'] | und
 // barrier or job keeps its earlier state hash. A budget fault names its limit (compose exceeded).
 // `own` holds the sections an earlier slice of the same proposal copied: they are written in place,
 // so the caller lets go of that slice's state (loka-tf2yw.21). Every other section is copied before it is written.
+// `due` is what the due jobs spent, which the whole proposal does not pay again.
 export function apply(
   world: World,
   ops: readonly DeltaOp[],
   final = true,
   own: Own = {},
+  due?: Spent,
 ): { state: State; world: World; own: Own } | { fault: Fault; limit?: Limit } {
-  const result = compose(base(world), { ops }, final);
+  const result = compose(base(world), { ops }, final, due);
   if ('fault' in result)
     return result.fault.code === 'budget_exceeded'
-      ? { ...result, limit: exceeded(base(world), ops, final)! }
+      ? { ...result, limit: exceeded(base(world), ops, final, due)! }
       : result;
   // ponytail: copies each written section but `own`'s per call (O(rows)); persistent maps when big.
   const written: Record<string, Record<string, unknown>> = {};

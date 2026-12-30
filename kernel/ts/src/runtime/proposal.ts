@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 395, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 420, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply, type Own } from './apply.ts';
@@ -32,6 +32,7 @@ import { handoffGroup, sightHandoff } from './proposal_sight.ts';
 import { joinEarlier, joinTail, queueHour, queueScheduled, type Due } from './proposal_hours.ts';
 import { merge, statusGroup, unsaid } from '../mechanics/status/job.ts';
 import { moverGroups } from '../mechanics/containment/job.ts';
+import { charge, metered, NOTHING, type Meter } from './proposal_spent.ts';
 import { closedByOpener, farewell } from './proposal_farewell.ts';
 import { admit, type Admitted } from './proposal_admit.ts';
 export { admit, ownerOf, type Admitted } from './proposal_admit.ts';
@@ -45,6 +46,7 @@ export type Actor = Parameters<typeof event>[1] & { payload: { away?: true } };
 type Assign = Extract<DeltaOp, { op: 'fact.assign' }>;
 type Corr = DomainEvent['correlation_id'];
 
+type Rule = ReturnType<typeof triggered>[number];
 type Queued = { cause: DomainEvent; depth: number; mint: Mint; earns: QuestInstanceId[] };
 // A proposal being built: its ops and events so far, the queue of events awaiting their
 // deliveries, the last writer group and delivery count, and `at`, the world with ops[0, applied).
@@ -57,6 +59,7 @@ type P = {
   group: number;
   deliveries: number;
   steps: Steps;
+  meter: Meter; // what the due jobs spent; `steps` and `deliveries` too count one job at a time
   at: World;
   own: Own; // the sections of `at` this proposal copied, written in place by its next slice
   applied: number;
@@ -76,14 +79,14 @@ export const BUDGET = { kind: 'fault', code: 'budget_exceeded' } as Admitted;
  * Each sequence gets one writer group; event positions are global, allocators causal.
  * now() lazily applies the prefix and retains hydration/RNG for real later consumers.
  */
-// size: allow 45, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
+// size: allow 47, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
 export function propose(
   world: World,
   root: Admitted,
   command: Actor,
   mint: Mint,
   steps: Steps,
-): { decision: Admitted; limit?: Limit } {
+): { decision: Admitted; limit?: Limit; jobs?: Meter['jobs'] } {
   if (root.kind !== 'accepted') return { decision: root };
   const group = Math.max(0, ...root.delta.ops.map((o) => o.writer_group));
   const p: P = {
@@ -95,6 +98,7 @@ export function propose(
     group,
     deliveries: group,
     steps,
+    meter: { ops: 0, events: 0, lines: 0, jobs: NOTHING },
     at: world,
     own: {},
     applied: 0,
@@ -120,6 +124,7 @@ export function propose(
       rng: p.rng,
       ...(p.narration.length && { narration: vary(world.cartridge, command.id, p.narration) }),
     },
+    jobs: p.meter.jobs,
   };
 }
 
@@ -178,6 +183,15 @@ function now(p: P): World | Admitted {
   }
   p.at = { ...p.at, state: { ...p.at.state, rng: p.rng } };
   return p.at;
+}
+
+// What the due job running added since the last call, applied and judged as one piece, or its fault.
+function charged(p: P): Admitted | undefined {
+  const at = now(p);
+  if (!('cartridge' in at)) return at;
+  const { meter, limit } = charge(p, p.meter);
+  [p.meter, p.limit] = [meter, limit];
+  if (limit) return BUDGET;
 }
 
 // One explicit sequence joins: its ops, then its events with its fact_changed placed, numbered
@@ -259,7 +273,6 @@ function earnedExit(p: P, instance_id: QuestInstanceId, at: Parameters<typeof st
 }
 
 // The queue's deliveries to quiescence, or the fault that ends them.
-// size: allow 41, each delivery names the bodies dead after its cause once (loka-kgd.105)
 function react(p: P, ran = false): Admitted | undefined {
   for (let next; (next = p.queue.shift());) {
     const credited = creditDelivery(p, next);
@@ -275,35 +288,41 @@ function react(p: P, ran = false): Admitted | undefined {
     if (crow) return crow;
     const events = [...p.events]; // once per delivery
     for (const rule of triggered(p.world, next.cause)) {
-      const at = now(p);
-      if (!('cartridge' in at)) return at;
-      const own = sequence(
-        at,
-        p.command.payload.actor_id,
-        rule,
-        next.cause,
-        p.group + 1,
-        p.steps,
-        next.mint,
-        { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots },
-      );
-      const depth = next.depth + 1;
-      p.limit = over({ deliveries: ++p.deliveries, reaction_depth: depth, query_steps: p.steps.n });
-      if (p.limit) return BUDGET;
-      if (!own) continue;
-      const delivered = admit('reaction', own);
-      if (delivered.kind !== 'accepted') return delivered;
-      say(p, p.command.payload.actor_id, next.cause, delivered.narration);
-      p.group++;
-      const base = cause(p, next.cause.logical_time, next.cause.id);
-      const failed = join(p, delivered.delta.ops, delivered.events, base, depth, next.mint);
+      const charging = () => (ran ? charged(p) : undefined); // the job's own work, then this delivery
+      const failed = charging() ?? deliver(p, next, rule, events, ran) ?? charging();
       if (failed) return failed;
     }
   }
 }
 
+// One rule answering a queued event: its sequence joins, or its fault.
+function deliver(p: P, next: Queued, rule: Rule, events: DomainEvent[], ran: boolean) {
+  const at = now(p);
+  if (!('cartridge' in at)) return at;
+  const own = sequence(
+    at,
+    p.command.payload.actor_id,
+    rule,
+    next.cause,
+    p.group + 1,
+    p.steps,
+    next.mint,
+    { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots },
+  );
+  const depth = next.depth + 1;
+  p.limit = over({ deliveries: ++p.deliveries, reaction_depth: depth, query_steps: p.steps.n });
+  if (p.limit) return BUDGET;
+  if (!own) return;
+  const delivered = admit('reaction', own);
+  if (delivered.kind !== 'accepted') return delivered;
+  say(p, p.command.payload.actor_id, next.cause, delivered.narration);
+  p.group++;
+  const base = cause(p, next.cause.logical_time, next.cause.id);
+  return join(p, delivered.delta.ops, delivered.events, base, depth, next.mint);
+}
+
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 55, the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
+// size: allow 60, each due job has its own budget (loka-tf2yw.21); the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
   const after = p.world.cartridge.world?.ending ? now(p) : p.world; // composes nothing without one
   if (!('cartridge' in after)) return after;
@@ -318,6 +337,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
   const groups = new Map<string, number>();
   const w = { next: p.ops.length, at: new Map<string, number[]>() };
   let [cut, last] = [w.next, -1];
+  const whole = [p.steps.n, p.deliveries] as const;
   for (const [job_id, { due_time, tick }] of due) {
     const at = now(p);
     if (!('cartridge' in at)) return at;
@@ -330,14 +350,15 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
       payload: { type: 'run_job', job_id: job_id as JobId },
     } as const;
     const m = allocator(at, run);
+    [p.steps.n, p.deliveries, p.meter] = [0, 0, metered(p, p.meter.jobs)]; // its own budget
     const ran = admit('schedule', schedule.decideAt(at, run, m, undefined, due_time, tick, p, due));
     if (ran.kind !== 'accepted') return ran;
-    if ((p.limit = queueHour(due, job_id, ran) ?? over({ deliveries: p.deliveries })))
-      return BUDGET;
+    if ((p.limit = queueHour(due, job_id, ran))) return BUDGET;
     p.rng = ran.rng;
     if (p.lying && current.job.kind === WAKE) {
       p.lying = false;
       p.narration = [];
+      p.meter.lines = 0;
       delete p.levelAt; // it counted the lines dropped here
     }
     p.narration.push(...unsaid(at, job_id as JobId, p.narration, ran.narration));
@@ -356,8 +377,11 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const failed = join(p, own, ran.events, cause(p, due_time, run.id), 0, m) ?? react(p, true);
     if (failed) return failed;
     const tail = joinTail(p.ops, [w, cut, mark], handoff?.group, [p.holders, groups]);
+    const spent = charged(p);
+    if (spent) return spent;
     if ((p.limit = queueScheduled(due, tail, to))) return BUDGET;
   }
+  [p.steps.n, p.deliveries] = whole;
 }
 
 // The root's explicit advance target (-1 without one) and its pending jobs due by then, in

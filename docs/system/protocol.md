@@ -181,6 +181,13 @@ that order names the fault (`over` and `LIMIT_ORDER` in `foundation/compose.ts`)
 observed as `evaluation.budget_exceeded`, never in the result (`limit` in `runtime/proposal.ts`). Every policy
 leaf evaluated adds one query step (`holds` in `mechanics/policy.ts`).
 
+When time advances (a tick, a wait, coming back), the due jobs are unrelated work, so each is judged apart from the
+root and from the others ([decision](../decisions/pm-decision-each-due-job-its-own-budget-2026-12-29.md), `runtime/proposal_spent.ts`):
+`operations`, `created_jobs`, `events` and `output_bytes` by piece, one piece being the job's own work or one
+delivery of its events; `query_steps` and `deliveries` by the job with all its deliveries. `reaction_depth` is a
+chain's own, and `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole,
+as above.
+
 Carrying admission shares the decision's existing query counter
 ([containment@1](mechanics.md#containment1-kerneltssrcmechanicscontainmentrulets)). A carrying
 budget failure remains an evaluation fault, distinct from gameplay refusals `too_heavy` and `over_load` and

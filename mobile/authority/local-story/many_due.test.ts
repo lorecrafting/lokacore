@@ -16,26 +16,39 @@ const ref = (kind: string, key: string) => ({
 });
 const at = (key: string) => ({ in: 'room', room: ref('room', key) });
 
-function timers(n: number) {
+// Each restock moves `per` things; `rules` rules answer each hour, each with a step an hour later.
+function timers(n: number, per = 1, rules = 0) {
   const c = JSON.parse(elapsedBundle().canonical);
   c.replenish = {};
+  const store = { ...c.rooms[`${F}:room/village_green`], key: 'store', exits: {} };
+  c.rooms[`${F}:room/store`] = store; // away from the player, whose page is slow in a crowded room
   for (let i = 1; i < n; i++) {
-    const key = `sack_${i}`;
-    c.items[`${F}:item/${key}`] = {
-      ...c.items[`${F}:item/lantern`],
-      key,
-      location: at('ferry_landing'),
-    };
-    c.replenish[`${F}:replenish/${key}`] = {
-      key,
-      items: [ref('item', key)],
-      from: at('ferry_landing'),
+    const keys = Array.from({ length: per }, (_, k) => `sack_${i}_${k}`);
+    for (const key of keys)
+      c.items[`${F}:item/${key}`] = {
+        ...c.items[`${F}:item/lantern`],
+        key,
+        location: at('store'),
+      };
+    c.replenish[`${F}:replenish/sack_${i}`] = {
+      key: `sack_${i}`,
+      items: keys.map((key) => ref('item', key)),
+      from: at('store'),
       to: at('village_green'),
-      cap: 1,
-      count: 1,
+      cap: per,
+      count: per,
       every: 3600,
     };
   }
+  c.reactions ??= {};
+  if (rules) c.manifest.requires.capabilities.reaction = c.lock.capabilities.reaction = 1;
+  for (let i = 0; i < rules; i++)
+    c.reactions[`${F}:reaction/toll_${i}`] = {
+      key: `toll_${i}`,
+      on: { event: 'clock_hour' },
+      after: 3600,
+      steps: [{ op: 'event.emit', event: 'tolled' }],
+    };
   return bundled(c);
 }
 
@@ -43,17 +56,21 @@ function timers(n: number) {
 // tick and time never moves again; or the count that does bind (`pending_jobs`, 1,024) is
 // off by one, or a save past it reopens without its timers. Over it time stays, as nothing may run
 // a part of an instant: the compiler refuses such a world (TIMERS_CROWDED).
-for (const [n, moves] of [
-  [65, true],
-  [1023, true],
-  [1024, true],
-  [1025, false],
+// Or the due jobs share one budget: 500 restocks of 7 things pass `operations` together, and 65
+// rules answering one hour pass `created_jobs`.
+for (const [n, moves, per, rules] of [
+  [65, true, 1, 0],
+  [1023, true, 1, 0],
+  [1024, true, 1, 0],
+  [1025, false, 1, 0],
+  [501, true, 7, 0],
+  [1, true, 1, 65],
 ] as const)
-  test(`${n} timers due at one instant ${moves ? 'all run' : 'fault'}, and the save reopens`, (t) => {
+  test(`${n} timers of ${per} and ${rules} rules due at one instant ${moves ? 'all run' : 'fault'}, and the save reopens`, (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'loka-many-due-'));
     t.after(() => rmSync(dir, { recursive: true }));
     const path = join(dir, 'save.db');
-    const bundle = timers(n);
+    const bundle = timers(n, per, rules);
     const p = elapsedHost(path, undefined, bundle);
     p.game.pulse('active');
     p.clock.wall += 80_000; // 4,000 game seconds from 18:00
@@ -61,17 +78,19 @@ for (const [n, moves] of [
     let status = p.game.pulse('active');
     for (let i = 0; i < 5 && status.kind === 'catching_up'; i++) status = p.game.pulse('drain');
     assert.equal(status.kind, moves ? 'ready' : 'fault');
+    const live = p.game.world().state;
     p.sql.close();
 
     const q = elapsedHost(path, p.clock, bundle);
     const { state, roomIds, entityIds } = q.game.world();
+    assert.deepEqual(state, live);
     assert.equal(state.clock, moves ? 68_800 : 64_800);
     const pending = Object.values(state.jobs!).filter((j) => j.status === 'pending');
-    assert.equal(pending.length, n);
+    assert.equal(pending.length, n + (rules && rules + 1)); // and the hour's own job
     const green = roomIds[`${F}:room/village_green`];
     const moved = Object.entries(entityIds).filter(
       ([key, id]) => key.includes('item/sack_') && state.containers[id!] === green,
     );
-    assert.equal(moved.length, moves ? n - 1 : 0);
+    assert.equal(moved.length, moves ? (n - 1) * per : 0);
     q.sql.close();
   });

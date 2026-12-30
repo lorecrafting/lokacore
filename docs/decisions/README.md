@@ -11,6 +11,7 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2026-12-29 [PM decision: each due job has its own budget](pm-decision-each-due-job-its-own-budget-2026-12-29.md): unrelated timers of one instant never add up to a fault; a press keeps its limits
 - 2026-12-29 [PM decision: what is due may always run](pm-decision-due-jobs-always-run-2026-12-29.md): a due job's next run no longer spends `created_jobs`; the compiler warns past 512 starting timers and refuses past 1,024
 - 2026-12-29 [PM decision: how the story ends](pm-decision-story-ends-2026-12-29.md)
 - 2026-12-29 [PM decision: death passes time](pm-decision-death-passes-time-2026-12-29.md)
