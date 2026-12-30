@@ -1,5 +1,6 @@
-// size: allow 557, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 558, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
+// mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

@@ -1,9 +1,10 @@
-// size: allow 598, one page's harness: rules, conditions and steps are read by one sentence
+// size: allow 603, one page's harness: rules, conditions and steps are read by one sentence
 // The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
 // and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
 // mutate-covers: author/build/sentence.tsx
 // mutate-covers: author/build/condition.tsx
 // mutate-covers: author/build/sentencepick.tsx
+// mutate-covers: author/build/world.tsx
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -594,4 +595,9 @@ test('the action a rule waits for is picked by its name, or is any', async () =>
   const of = await opened('reactions', { on: { event: 'action_completed', action: 'ring' }, steps: [] }); // prettier-ignore
   await of.press('Ring the bell');
   assert.deepEqual(await of.press('anything'), [{ path: ['on', 'action'], delete: true }]);
+  // a pattern's is a blank of its own, no action's name
+  const blank = { event: 'action_completed', action: { param: 'action' } };
+  const p = await opened('reactions', { abstract: true, params: ['action'], on: blank, steps: [] });
+  await p.press('…');
+  assert.equal(p.button('Ring the bell'), undefined);
 });

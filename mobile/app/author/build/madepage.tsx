@@ -274,11 +274,11 @@ export function ending(m: Made, lines: Lines, drop: ReactNode, first?: ReactNode
     else opened.add(rest).add(id(f.at, [k]));
   };
   const shut = (k: string) => Number(!!f.at.mech?.blocked.some((b) => b.field === k)); // those with a module to turn on last
-  const chips = Object.keys(f.props)
+  const fields = Object.keys(f.props)
     .filter((k) => !here(k) && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
     .sort((a, b) => shut(a) - shut(b))
-    .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)) as ReactNode[])
-    .concat(makes);
+    .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)));
+  const chips = [...makes, ...fields]; // the greyed stand last
   const add = chips.length ? fold(adds, () => <View style={CHIPS}>{chips}</View>) : undefined;
   const hide = [
     ...Object.keys({ ...f.props, ...places })

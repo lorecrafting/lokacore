@@ -117,7 +117,7 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
   const said = [...pathsOf([...pieces, ...also]), ...written, ...(boxed ? [['name']] : [])];
   // a rule may wait for an action of this world; a pattern has no `ref`, and a command never completes
   const makes =
-    kind === 'actions' && ref && whole.command === undefined
+    kind === 'actions' && ref && !m.unread && whole.command === undefined
       ? [addRule(areaOf(file), { event: 'action_completed', action: refKey(ref)! })]
       : [];
   return [

@@ -84,6 +84,7 @@ type Built = {
   npcs?: Record<string, { resource_starts?: Obj; attack?: unknown; room?: unknown }>;
   items?: Record<string, { location?: { npc?: unknown }; fuel?: Obj }>;
   resources?: Record<string, { gain?: number; regen?: unknown }>;
+  actions?: Obj; // those a command runs; the others are its scripted_actions
 };
 /** The key of a thing named by its key, its whole reference, or a reference object (the build's own). */
 export const refKey = (of: unknown) =>
@@ -91,13 +92,13 @@ export const refKey = (of: unknown) =>
     ? of.slice(of.lastIndexOf('/') + 1)
     : (of as { key?: string } | undefined)?.key;
 const short = new WeakMap<object, Built>();
-/** The last build's people, items, quests and pools, each by its key: the build itself has them by their whole reference. */
+/** The last build's people, items, quests, pools and commands, each by its key: the build itself has them by their whole reference. */
 export function world(): Built {
   const c = given?.canon?.() as Built | undefined;
   if (!c) return {};
   const keyed = (all: object = {}) => Object.fromEntries(Object.entries(all).map(([k, v]) => [refKey(k)!, v])); // prettier-ignore
   if (!short.has(c))
-    short.set(c, { npcs: keyed(c.npcs), items: keyed(c.items), quests: keyed(c.quests), resources: keyed(c.resources) }); // prettier-ignore
+    short.set(c, { npcs: keyed(c.npcs), items: keyed(c.items), quests: keyed(c.quests), resources: keyed(c.resources), actions: keyed(c.actions) }); // prettier-ignore
   return short.get(c)!;
 }
 type Clock = {

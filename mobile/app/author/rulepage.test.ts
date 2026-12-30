@@ -1,4 +1,5 @@
 // size: allow 585, every page and box here is drawn from this file's one stubbed builder api
+// mutate-covers: author/build/abilitypage.tsx
 // A rule's, a spell's, an action's, a skill's and a status's own page (loka-mgcff.8; author/build/rulepage.tsx, abilitypage.tsx,
 // madepage.tsx): each reads as it plays, a pencil opens the one part it stands at, and nothing is said twice.
 import assert from 'node:assert/strict';
@@ -580,4 +581,5 @@ test("an action's Add starts a rule that waits for it, not a command's or a patt
   assert.deepEqual(await waits(own), ['rule {"event":"action_completed","action":"ring"}']);
   assert.deepEqual(await waits({ command: { verb: 'x' } }), []);
   assert.deepEqual(await waits(own, false), []);
+  assert.deepEqual(await waits({ ...own, extends: 'unread' }), []); // it may run a command
 });

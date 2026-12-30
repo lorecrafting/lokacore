@@ -1,5 +1,6 @@
 // What a by-name field offers beyond its kind (docs/system/book-ui.md "Author mode"): the compiler
 // refuses the rest, so each row names a thing of the right kind the field must not offer.
+// mutate-covers: author/build/fits.ts
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { settable } from './build/factrow.ts';
@@ -26,6 +27,7 @@ test('a field that names a thing leaves out those of its kind the compiler refus
       }),
       resources: refs('resource', { coin: { gain: 0 }, shell: { gain: 0 }, calm: { gain: 1 } }),
       quests: refs('quest', { rounds: { patrol: {} }, errand: {} }),
+      actions: refs('action', { buy: { command: 'use_service' } }),
       items: refs('item', {
         oil: { fuel: { kind: 'supply', unit: 'cup' } },
         wax: { fuel: { kind: 'supply', unit: 'stick' } },
@@ -62,6 +64,7 @@ test('a field that names a thing leaves out those of its kind the compiler refus
   assert.deepEqual(all('npc', ['choices', 0, 'lesson_payment', 'to'], people, { npc: 'bram' }), ['bram']); // prettier-ignore
   // a light is refilled in its own measure
   assert.deepEqual(all('item', ['fuel', 'supply'], ['oil', 'wax', 'cup'], { fuel: { unit: 'cup' } }), ['oil']); // prettier-ignore
+  assert.deepEqual(all('action', ['on', 'action'], ['buy', 'ring', 'new'], {}), ['ring', 'new']); // a command's never completes
   // a body drops what its person holds
   assert.deepEqual(
     fitting(['drops', 0] as never, 'item', ['cup', 'fang'], [], {}, 'npcs/wolf.json'),

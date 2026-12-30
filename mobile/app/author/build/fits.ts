@@ -1,4 +1,4 @@
-// size: allow 311, one rule for each field that names a thing, read together
+// size: allow 313, one rule for each field that names a thing, read together
 // What a field that names a thing takes, beyond its kind, and what New writes there so the thing fits
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
@@ -205,6 +205,8 @@ export function fitting(
   }
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(step, doc as Obj));
+  // a command's action never completes, so nothing may wait for it (reactions.ex `awaited`)
+  if (path.join() === 'on,action') return keys.filter((k) => !world().actions?.[k]);
   if (kind === 'npc') keys = funded(path, keys, doc as Obj);
   // a shopkeeper trades in what they have that does not refill (commerce.ex `funded?`)
   if (trade(path, doc)) return keys.filter((k) => fared(holder(file)).includes(k));
