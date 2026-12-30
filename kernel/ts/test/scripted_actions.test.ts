@@ -12,7 +12,7 @@ import { hash } from '../src/foundation/canonical.ts';
 import type { Command } from '../src/contracts.gen.ts';
 import { accepted, allocator } from '../src/runtime/decision.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
-import { describe } from '../src/mechanics/description_variant/rule.ts';
+import { describe } from '../src/mechanics/description_variant/shared.ts';
 import { admit, adopt, gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
 import { read } from './read.ts';
 

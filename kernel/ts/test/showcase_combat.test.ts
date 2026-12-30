@@ -11,7 +11,7 @@ import type { World } from '../src/runtime/decision.ts';
 import { decode } from '../src/foundation/canonical.ts';
 import { pending } from '../src/mechanics/dialogue/shared.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { key } from '../src/foundation/compose.ts';

@@ -14,7 +14,7 @@ import { accepted, type JobRow, type Mint, type World } from '../../runtime/deci
 import { add, mul } from '../../foundation/int.ts';
 import { encode } from '../../foundation/canonical.ts';
 import { level, resourceRef, resourceSpec } from '../resource.ts';
-import { describeEntity } from '../description_variant/rule.ts';
+import { describeEntity } from '../description_variant/shared.ts';
 import { living } from '../death/shared.ts';
 import { standing } from '../position/shared.ts';
 import { ally, allyOf, npcRef, participantsPresent } from './shared.ts';

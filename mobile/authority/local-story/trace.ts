@@ -79,9 +79,10 @@ const CAP = 5000;
 const runOf = (record: string) => JSON.parse(record).ids.run_id as string;
 /** The trace's rows, by rowid span, and the run of its oldest row. */
 function extent(db: Db) {
+  // One lookup each: SQLite reads the whole table for max and min in one SELECT.
   const { n, first } = db.getFirstSync<{ n: number | null; first: string | null }>(
-    `SELECT max(rowid) - min(rowid) + 1 AS n,
-      (SELECT record FROM trace ORDER BY rowid LIMIT 1) AS first FROM trace`,
+    `SELECT (SELECT max(rowid) FROM trace) - (SELECT min(rowid) FROM trace) + 1 AS n,
+      (SELECT record FROM trace ORDER BY rowid LIMIT 1) AS first`,
   )!;
   return { n: n ?? 0, oldest: first && runOf(first) };
 }

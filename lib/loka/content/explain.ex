@@ -1,4 +1,4 @@
-# size: allow 420, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 421, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -69,6 +69,7 @@ defmodule Loka.Content.Explain do
          SITTING_SPENT | Every choice in `{target}` goes away once taken, so the last answer closes the talk until the next Talk. | Nothing to do if that is meant; otherwise add a choice with no `once` that stays.
          HUB_SHUT | `{target}`'s answer here makes its own `when` fail, so the hub reopens with every choice refused and only closing works. | Add `then: end` (or a `then` elsewhere) to the answer.
          ENTRY_UNUSED | `{target}` never opens: its speaker has an `entry` dialogue and no dialogue that opens leads here. | Link to it from one that opens, or remove it.
+         TIMERS_CROWDED | {timers} things here run on a timer from the start (restocks, daily routines, populations), and the game holds {limit} timers at most, counting those play adds. Past that, time in the game could not move. | Join restocks with the same places and time into one, or remove some of the restocks, routines or populations.
          ALLY_ENGAGE_UNUSED | This ally has a `disposition.engage` line, and an ally only strikes the opponent, so the line never plays. | Remove the engage line and the `hostile` rule with it (a hostile attacker needs `engage` unless it is `unattackable: true`), or keep `hostile` and set `unattackable: true` before removing engage.
          HOSTILE_QUEST_SPEAKER | This quest speaker can turn hostile, which refuses the talk. | Choose another speaker or keep the standing up.
          SITE_EXIT_CONFLICT | This site names direction `{field}`, where the room has no exit. | Name a direction the room has an exit in.

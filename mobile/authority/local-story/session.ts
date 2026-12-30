@@ -1,4 +1,4 @@
-// size: allow 320, the dev cartridge_error classification (loka-hcnlh.100.1) sits beside the refusals it splits from
+// size: allow 325, the dev cartridge_error classification (loka-hcnlh.100.1) sits beside the refusals it splits from
 import { ElapsedRecoveryError } from './elapsed-store.ts';
 import type {
   GameSubscription,
@@ -14,7 +14,7 @@ import { CatchUpRefusedError, type Pulse } from './elapsed.ts';
 import type { ContinuationId, Key } from '../../../kernel/ts/src/contracts.gen.ts';
 import { gameView, INSTALLED, loadCartridge, newWorld } from '../../../kernel/ts/src/index.ts';
 export { INSTALLED, KERNEL_ID } from '../../../kernel/ts/src/index.ts'; // the app names its build and dev save with them
-import type { Cartridge } from '../../../kernel/ts/src/index.ts';
+import type { Cartridge, World } from '../../../kernel/ts/src/index.ts';
 import type { Failed, Game, GameSession, Intent, Reply } from '../../packages/game-view/session.ts';
 import { openStory, type Host } from './authority.ts';
 import { corrupt, unreadable, type Db } from './store.ts';
@@ -128,7 +128,13 @@ function managedGame(story: Open, cartridge: Cartridge, db: Db) {
   const held: SessionAttempt = { catching: false, sent: lastId(db) };
   const listeners = new Set<(update: GameSubscription) => void>();
   const emit = (update: GameSubscription) => listeners.forEach((l) => l(update));
-  const projection = (): Projection => ({ view: gameView(story.world()), token: story.token() });
+  // One view a world: a pulse shows the same one twice, as time moves and at its end.
+  let shown: { world: World; view: Projection['view'] } | undefined;
+  const projection = (): Projection => {
+    const world = story.world();
+    if (shown?.world !== world) shown = { world, view: gameView(world) };
+    return { view: shown.view, token: story.token() };
+  };
   let attempting = false;
   const attempt = (): Reply => {
     const outer = attempting; // a listener may re-enter attempt while this one drains

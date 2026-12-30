@@ -13,7 +13,7 @@ import type {
   NoticeBoardView,
 } from '../contracts.gen.ts';
 import type { Steps, World } from '../runtime/decision.ts';
-import * as description_variant from '../mechanics/description_variant/rule.ts';
+import * as description_variant from '../mechanics/description_variant/shared.ts';
 
 export function noticeViews(
   world: World,

@@ -104,3 +104,21 @@ test('resume remains armed after fixed A completes and another intent cannot ste
     a.sql.close();
   }
 });
+
+// Breaks: a pulse that moves time builds its view once for each of its two updates, or a new world
+// is shown with the last one's view.
+test('a pulse says twice that time moved, with one view of the new world', () => {
+  const a = elapsedHost(),
+    updates: GameSubscription[] = [];
+  a.game.subscribe((u) => updates.push(u));
+  a.clock.wall += 20;
+  a.clock.mono += 20;
+  a.game.pulse();
+  const views = updates.map((u) => u.kind === 'state' && u.projection.view);
+  assert.deepEqual(
+    views.map((v) => v && v.time),
+    [64800, 64801, 64801],
+  );
+  assert.equal(views[1], views[2]);
+  a.sql.close();
+});

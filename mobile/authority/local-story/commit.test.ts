@@ -9,8 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { after, test } from 'node:test';
-import type { RngState, WorldContextId } from '../../../kernel/ts/src/contracts.gen.ts';
+import type { DeltaOp, RngState, WorldContextId } from '../../../kernel/ts/src/contracts.gen.ts';
 import { loadCartridge, newWorld, type Cartridge } from '../../../kernel/ts/src/index.ts';
+import { apply } from '../../../kernel/ts/src/runtime/apply.ts';
 import { INSTALLED } from '../../../kernel/ts/src/runtime/world.ts';
 import { read } from '../../../kernel/ts/test/read.ts';
 import { openStory } from './authority.ts';
@@ -81,4 +82,50 @@ test('commit refuses an invalid DecisionResult before writing; the valid one wri
   assert.deepEqual(sql.prepare(RECEIPT).all(), [row]);
   played.sql.close();
   sql.close();
+});
+
+// Breaks: a quest's row written and then retired in one delta throws at its first write, so the
+// decision never commits, or the retired row is kept beside the new instance's.
+test('a quest resolved, retired and taken again in one delta leaves only the new instance', () => {
+  const played = opened(join(dir, 'retired.db'));
+  assert.equal((played.story.invoke(pick) as { kind: string }).kind, 'saved');
+  const [row] = played.sql.prepare(RECEIPT).all() as Record<string, string | number>[];
+  const response = JSON.parse(row!.response as string);
+  const [first, second] = [1, 2].map((n) => `bbbbbbbb-0000-4000-8000-00000000000${n}`);
+  const quest = { quest: { module: 'dusk', id: 'errand' }, scope: { kind: 'world' } };
+  const op = (op: string, instance_id: string, rest: object) =>
+    ({ op, writer_group: 0, instance_id, ...rest }) as unknown as DeltaOp;
+  const settled = apply(played.story.world(), [
+    op('quest.activate', first!, quest),
+    op('quest.transition', first!, { from: 'active', to: 'objectives_complete' }),
+  ]);
+  assert.ok(!('fault' in settled));
+  const ops = [
+    op('quest.transition', first!, {
+      from: 'objectives_complete',
+      to: 'resolved',
+      outcome: 'done',
+    }),
+    op('quest.retire', first!, quest),
+    op('quest.activate', second!, quest),
+  ];
+  const next = apply(settled.world, ops);
+  assert.ok(!('fault' in next), JSON.stringify(next));
+  played.sql
+    .prepare("INSERT INTO state_row (section, key, value) VALUES ('quests', ?, ?)")
+    .run(first!, JSON.stringify(settled.state.quests![first!]));
+  const r = {
+    ...row,
+    invocation_id: 'next',
+    command_id: 'next',
+    command: {},
+    response,
+  } as unknown as Receipt;
+  assert.equal(commit(played.db, next.world, { ...response, delta: { ops } }, r, []), true);
+  const kept = played.sql.prepare("SELECT key FROM state_row WHERE section = 'quests'").all();
+  assert.deepEqual(
+    kept.map((q) => q.key),
+    [second],
+  );
+  played.sql.close();
 });
