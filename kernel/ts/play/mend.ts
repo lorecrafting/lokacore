@@ -1,5 +1,6 @@
 // What Build's Checks says of the reports (docs/system/book-ui.md#author-mode): only what there is to mend, each with
 // the line to press for. The reports themselves (ledger.ts, reach.ts) stay on the command line.
+import { reach } from '../src/content/cartridge_barriers.ts';
 import type { Obj } from '../src/content/cartridge_refs.ts';
 import { ledger } from './ledger.ts';
 import type { contentGraph, reachReport } from './reach.ts';
@@ -12,6 +13,8 @@ type Edge = Story['graph']['edges'][number];
 // a rule that waits for the player to come in, where an item starts) needs the room to be reached.
 const WORKS =
   /^\.(craft|benefit|from|to|destination|recovery_rooms|expedition|patrol|death\.shrine|water|disposition\.arrest)\b|steps\[|\bon\.witness/;
+// Of those, the rooms the player is brought to: the ways out of them are open too.
+const BRINGS = /^\.(destination|death\.shrine|water|disposition\.arrest)\b/;
 const LIVES = /^\.(room|home|daily_schedule|schedule_cases)\b/;
 // The lines the engine and the Book say of themselves (`service.no_funds`, `band.hurt`): no definition names them.
 const ENGINE =
@@ -25,7 +28,9 @@ export function mend(
   const works = new Set(edges.flatMap((e) => (WORKS.test(e.path) ? [e.to] : [])));
   for (const e of edges) if (LIVES.test(e.path) && works.has(e.from)) works.add(e.to);
   const named = new Set(Object.entries(c).flatMap(([k, v]) => (k === 'text' ? [] : keysIn(v))));
-  const rooms = unreachable.rooms.filter((r) => !works.has(r));
+  const brought = edges.filter((e) => BRINGS.test(e.path)).map((e) => e.to);
+  const open = reach(c, true, brought).rooms;
+  const rooms = unreachable.rooms.filter((r) => !works.has(r) && !open.has(r));
   return {
     rooms,
     ...money(c),
@@ -63,7 +68,12 @@ function sites(c: Obj, on: Obj): string[] {
   const those = (all: Obj = {}, mine: (d: Obj) => unknown) =>
     Object.keys(all).filter((ref) => mine(all[ref]));
   if (on.action) return those(c.scripted_actions, (d) => d.key === on.action);
-  if (on.check) return those(c.scripted_actions, (d) => d.check?.key === on.check);
+  const tries = (d: Obj) => d.check?.key === on.check;
+  if (on.check)
+    return [
+      ...those(c.scripted_actions, tries),
+      ...those(c.dialogues, (d) => Object.values((d.choices ?? {}) as Obj).some(tries)),
+    ];
   return on.choice ? those(c.dialogues, (d) => Object.hasOwn(d.choices ?? {}, on.choice)) : [];
 }
 

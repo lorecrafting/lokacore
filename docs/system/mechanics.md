@@ -1099,8 +1099,10 @@ their own); a short payer stays plain `insufficient_resource` (`unpaid`,
 `kernel/ts/src/mechanics/commerce/shared.ts`).
 
 A row is available only while the viewer may buy or sell at all. While their action set holds no
-`buy` or `sell` (they sleep, or a scene is showing), each row carries the code that command is
-refused with (`shop`, `kernel/ts/src/view/services.ts`). A [closed story](#the-storys-end-loka-325f8)
+`buy` or `sell` (they sleep, or a scene is showing), each row carries the code the bare command is
+refused with, `invalid_state` (`shop`, `kernel/ts/src/view/services.ts`); a press on it is refused by
+the host with `unsupported_capability`, as any action out of the set (`resolve`,
+`kernel/ts/src/commands/invocation.ts`). A [closed story](#the-storys-end-loka-325f8)
 has no shop.
 
 ## C1 training and armed defense (selected contract)
