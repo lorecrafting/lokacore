@@ -1,11 +1,11 @@
-// size: allow 308, one harness presses, answers and compiles for every adds_*.test.ts
+// size: allow 326, one harness presses, answers and compiles for every adds_*.test.ts
 // Presses every Add, every New and every Turn on of a page of a blank world, one at a time, answers what each asks
 // with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
 import assert from 'node:assert/strict';
 import { basename } from 'node:path';
 import { test } from 'node:test';
 import {
-  blank, buttons, compiles, draw, files, fold, holding, label, open, page, press, refused, reload, settle, take, words,
+  blank, buttons, compiles, cursor, draw, files, fold, holding, label, open, page, press, refused, reload, settle, take, words,
 } from './blankworld.ts'; // prettier-ignore
 
 type Files = Map<string, string>;
@@ -17,6 +17,7 @@ export type Tried = {
   refused: [string, string][]; // with the compiler's or the page's words
   nothing: string[]; // pressed and answered, and still nothing written
   later: string[]; // greyed, with why
+  astray: string[]; // drew new boxes for words, and the cursor is in none
 };
 const FOLD =
   /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Turn one on|Exits|Edit .*)$/;
@@ -31,6 +32,12 @@ const TYPED: [RegExp, string][] = [
 const typed = (field: string) => TYPED.find(([is]) => is.test(field))?.[1] ?? '1';
 const pressed = async (at?: string) => buttons(await draw(at));
 const isField = (n: any) => !!n?.props?.onChangeText;
+/** The boxes the page draws, by key: each, and those of words not written yet. */
+const boxes = async () => {
+  const all = (await draw()).filter(isField).map((n) => n.props.dataSet ?? {});
+  const keys = (of: any[]): string[] => of.map((d) => d.box);
+  return { all: keys(all), blank: keys(all.filter((d) => d.first === '')) };
+};
 /** One that stands open: a press would shut it, and its name may change with the value it says. */
 const shuts = (n: any) => !!n.props.accessibilityState?.expanded;
 
@@ -189,7 +196,7 @@ const plain = (s: string) => s.replace(/\d+/g, '#').replace(/“[^”]*”/g, '�
 /** Tries every option of `starts` whose name `only` takes, and those of each page one leads to while it is under
  * `depth` presses. An option of the same words on a page of the same kind is tried once. */
 export async function adds(was: Files, starts: string[], depth = 1, only = /./): Promise<Tried> {
-  const out: Tried = { tried: [], refused: [], nothing: [], later: [] };
+  const out: Tried = { tried: [], refused: [], nothing: [], later: [], astray: [] };
   const later = new Set<string>();
   const seen = new Set<string>();
   const states: State[] = starts.map((at) => ({ files: was, at, via: [] }));
@@ -206,7 +213,12 @@ export async function adds(was: Files, starts: string[], depth = 1, only = /./):
       await unfold(s.at, o.path, o.name);
       take();
       writes = [];
+      const [were, before] = [await boxes(), cursor()];
       await choose(s.at, o.name);
+      const now = await boxes();
+      const made = now.blank.filter((b) => !were.blank.includes(b));
+      const lost = cursor() !== before && !now.all.includes(cursor()!); // to a box not drawn
+      if (lost || (made.length && !made.includes(cursor()!))) out.astray.push(said);
       await answer(o.name);
       out.tried.push(said);
       if (!wrote() || holding.length) {
@@ -287,8 +299,11 @@ const WORLDS = {
   'action takes time': () => acting((a) => (a.duration = 60)),
   'nothing can be held': () => kept((c) => delete c.requires.capabilities.containment),
 };
-/** Breaks: an Add, a New or a Turn on that writes what the compiler refuses, so the world stops. `cannot` lists by name
- * what this presses and cannot finish, finds greyed or knows to be refused, each with why: one more or fewer fails. */
+/** Nothing to write in: a transport's page opens at its guess (contents.tsx), the other two at a pick. */
+const BOXLESS = ['contents: New transport', 'contents: New spawn', 'contents: New quest > quest: Rule that starts it']; // prettier-ignore
+/** Breaks: an Add, a New or a Turn on that writes what the compiler refuses, so the world stops; or that draws a box for
+ * words and leaves the cursor on the press, so what is typed next is lost. `cannot` lists by name what this presses and
+ * cannot finish, finds greyed or knows to be refused, each with why: one more or fewer fails. */
 export const guard = (
   world: keyof typeof WORLDS,
   starts: string[],
@@ -299,6 +314,8 @@ export const guard = (
   test(`every Add of ${starts.join(', ')} in a ${world} world leaves a world that runs: ${only}`, async () => {
     const got = await adds(await WORLDS[world](), starts, depth, only);
     assert.ok(got.tried.length, 'nothing was pressed');
+    const astray = got.astray.filter((name) => !BOXLESS.includes(name));
+    assert.deepEqual(astray, []);
     assert.deepEqual(
       got.refused.filter(([name]) => !(name in cannot)),
       [],

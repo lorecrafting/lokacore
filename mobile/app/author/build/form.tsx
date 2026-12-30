@@ -1,4 +1,4 @@
-// size: allow 349, one recursion over a schema: a shape, its fields and its lists
+// size: allow 351, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -46,10 +46,11 @@ import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
 import { newest } from './latest.ts';
+import { setNew } from './newstep.ts';
 import { note, refusal } from './note.tsx';
 import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
-import { asks, conflicts, turn } from './theirs.tsx';
+import { asks, conflicts } from './theirs.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -274,8 +275,8 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
         ofHour
           ? whole(addCase(list))
           : Array.isArray(value)
-            ? set(at, [...path, list.length], least(items, at.defs) ?? '')
-            : set(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
+            ? setNew(at, [...path, list.length], least(items, at.defs) ?? '')
+            : setNew(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
       `item ${id(at, path)}`,
     ),
   ];
@@ -298,7 +299,7 @@ const written = (
   text ? { at: { ...text.at, undo: fieldName(at, path) }, path: [key as string] } : { at, path };
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
-// size: allow 48, one field: its draft, what it says of it, its write and its box read one another
+// size: allow 49, one field: its draft, what it says of it, its write and its box read one another
 function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
   const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, node, s, value);
   if (long) return long;
@@ -327,12 +328,13 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
     if (!words) known.redraw(); // what it said of the last try goes
     if (v !== undefined && v !== '' && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
-        (ok) => (ok ? (mine(box, shown, String(v)), wrote(id(at, path))) : keep(key, t!)), // not written: leaving the field again writes it
+        (ok) =>
+          ok ? (mine(box, shown, String(v)), wrote(id(at, path))) : keep(key, t!, box, shown), // not written: leaving the field again writes it
       );
   };
   const input = (
     <TextInput
-      key={`${key} ${still(box, shown, key)} ${turn(box)}`} // new words, a new box: a native field keeps its own
+      key={`${key} ${still(box, shown, key)}`} // new words, a new box: a native field keeps its own
       accessibilityLabel={headed(at, path, s, value).name}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it

@@ -14,9 +14,10 @@ import { ink } from './build.ts';
 import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
 import { leastPart } from './cast.ts';
 import { block, field as drawn, INPUT, LABEL } from './form.tsx';
-import { BUSY, drafts, drop, id, isSaved, keep, opened, set, toggle } from './formwrite.ts';
+import { drafts, drop, id, isSaved, keep, opened, set, toggle } from './formwrite.ts';
 import type { At, Block, Obj } from './formwrite.ts';
 import { patrols, pays, refKey, world } from './given.ts';
+import { setNew } from './newstep.ts';
 import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
 import { known } from './known.ts';
@@ -91,10 +92,10 @@ const ANSWER = {
   borderColor: ink('line'),
 } as const; // mutate-skip: layout
 
-/** Answer `k`, its least: come to, its first box ready to type in. */
+/** Answer `k`, its least: come to, what is typed next its own. */
 const least = (at: At, path: Path, k: string) => (
-  arriving(spot(at.file, k), true),
-  set(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY)
+  arriving(spot(at.file, k)),
+  setNew(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs))
 );
 /** Add answer, under a key of its own: the author never needs one. */
 export function adding(at: At, path: Path, all: Record<string, Obj>) {
@@ -191,7 +192,11 @@ function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
 
 /** Gives answer `c` part `f`, its least. */
 export const give = (at: At, doc: Obj, path: Path, c: Obj, f: string) =>
-  set(at, [...path, f], leastPart(doc, `${stem(at.file)}/${path.at(-1)}`, c, f, at.defs as Defs));
+  setNew(
+    at,
+    [...path, f],
+    leastPart(doc, `${stem(at.file)}/${path.at(-1)}`, c, f, at.defs as Defs),
+  );
 /** More… (the parts the compiler takes here), Remove (choice.ts `refuseRemove` checks it) and Flow. */
 export function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
   const more = takes.filter((f) => !ALWAYS.includes(f));

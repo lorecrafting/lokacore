@@ -2,9 +2,10 @@
 // are rare.
 import type { ReactNode } from 'react';
 import { deep, type Form } from './first.tsx';
-import { set, type Obj, type Step } from './formwrite.ts';
+import type { Obj, Step } from './formwrite.ts';
 import { known } from './known.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
+import { setNew } from './newstep.ts';
 import { line, lined } from './questwalk.tsx';
 import { madeQuest } from './questways.ts';
 import { refOf } from './refs.ts';
@@ -39,7 +40,7 @@ function adder(f: Form, label: string, what: string[], value: unknown, first?: (
   const held = map.reduce((v: any, k) => v?.[k], f.doc) !== undefined;
   const press = () => {
     first?.(); // before the write: web reloads on it
-    void (held ? set(f.at, [...map, last], value) : set(f.at, map, { [last]: value }));
+    void (held ? setNew(f.at, [...map, last], value) : setNew(f.at, map, { [last]: value }));
   };
   const key = `${label} ${what.join('.')}`;
   return lined(key, act(label, press, undefined, key));

@@ -115,7 +115,10 @@ function backTo(at: HTMLElement) {
   return () => {
     (document.activeElement as HTMLElement).blur();
     box.focus();
-    if (typeof from === 'number') box.setSelectionRange(now(from), now(to)); // a button has none
+    if (typeof from !== 'number') return; // a button has none
+    const select = () => box.setSelectionRange(now(from), now(to));
+    select();
+    setTimeout(() => box.selectionEnd! - box.selectionStart! === box.value.length && select()); // a number selects itself whole a moment after (form.tsx)
   };
 }
 /** Whether a letter is being composed in `box`: é of two presses goes over whole. */
@@ -125,70 +128,103 @@ function composes(box: HTMLTextAreaElement) {
     box.addEventListener(type, () => void (on = type === 'compositionstart'));
   return () => on;
 }
+/** The draft box `box` shows: its page's copy and its sheet's (form.tsx `box`) have one. */
+const draftOf = (box: string) => box.slice(0, box.lastIndexOf(']') + 1) || box;
+/** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. */
+function keptFor(to: () => string | undefined) {
+  let kept: { key: string; typed: string } | undefined;
+  /** How many of the last letters of `text` are these already. */
+  const had = (text = '') => (kept && text.endsWith(kept.typed) ? kept.typed.length : 0);
+  const key = () => kept?.key ?? to();
+  return {
+    key,
+    had,
+    stands: () => !!kept && had(drafts.get(draftOf(kept.key))) > 0,
+    put: (at: string, typed: string) => {
+      const [its, draft] = [draftOf(at), drafts.get(draftOf(at)) ?? ''];
+      drafts.set(its, draft.slice(0, draft.length - had(draft)) + typed);
+      kept = { key: at, typed };
+    },
+  };
+}
+/** The cursor in the box off sight, after its words. */
+function into(box: HTMLTextAreaElement) {
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(box.value.length, box.value.length);
+}
+/** Which press `left` was: its page, its words and its value. */
+const pressOf = (left: HTMLElement | null) =>
+  JSON.stringify([
+    known.sheets(),
+    left?.ariaLabel ?? left?.textContent,
+    (left as HTMLInputElement | null)?.value,
+  ]);
 /** Takes what is typed from a press that opens a page with a box to write in, till that box, `to`, is drawn and nothing is
  * `busy`. The answer is told whether the page was made; what is typed for a `to` given is kept for it, made or not. The
  * Hold is taken at once, as the reload would come between. The author gone from it by then, the box keeps the words as its
- * draft, and once nobody types they are put in it as if typed there, and it is left: each line of them is saved. */
+ * draft, and once nobody types they are put in it as if typed there, and it is left: each line of them is saved. Pressed
+ * again, `back` puts the cursor back in the box off sight and tells whether that has words; undefined once they landed. */
 // size: allow 60, one closure over the box off sight: its keys, its end and where its words go
 export function typeNew(busy: () => boolean, given?: () => string | undefined) {
   const [to, find] = [given ?? newCursor(), drawnBox(given ? [] : boxes())];
   const left = document.activeElement as HTMLElement | null;
-  const label = left?.ariaLabel ?? left?.textContent;
-  const by = JSON.stringify([known.sheets(), label, (left as HTMLInputElement | null)?.value]);
   const box = offSight(AHEAD, 'Words for the new page');
-  box.value = unmade?.by === by ? unmade.typed : '';
+  const early = { by: pressOf(left), typed: '' }; // the author left before the answer, while it is `unmade`
+  box.value = unmade?.by === early.by ? unmade.typed : '';
   unmade = undefined;
-  let made: boolean | undefined;
-  let early: Unmade; // the author left before the answer
-  const keep = (typed: string) => {
-    const key = to();
-    if (!key || (!given && made === false)) return void (early = unmade = { by, typed });
-    drafts.set(key, (drafts.get(key) ?? '') + typed);
-    kept = { key, typed };
+  let [made, ended]: [boolean?, boolean?] = []; // `ended`: the words are in their box, or never will be
+  const its = keptFor(to);
+  const keeps = () => {
+    hiding.delete(keeps);
+    const [key, typed] = [its.key(), words(box.value)];
+    if (!typed) return;
+    if (!key || (!given && made === false)) return void (unmade = Object.assign(early, { typed }));
+    its.put(key, typed);
     if (document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
     known.redraw();
   };
-  let kept: { key: string; typed: string } | undefined; // what box `key` has as its draft
-  const keeps = () => {
-    hiding.delete(keeps);
-    if (words(box.value)) keep(words(box.value));
-  };
   hiding.add(keeps);
-  marks(box);
-  const composing = composes(box);
+  const composing = (marks(box), composes(box));
   box.onblur = () => {
     if (catching()) return; // the window's own blur
     keeps();
     box.remove();
-    if ((kept || early) && made !== false) (landing.add(keeps), typing());
+    if (words(box.value) && made !== false) (landing.add(keeps), typing());
   };
   leaves(left);
-  document.body.append(box);
-  box.focus({ preventScroll: true });
+  into(box);
   typing();
+  const end = () => ((ended = true), void landing.delete(keeps));
   const land = (tries = 160) => {
     const at = document.activeElement as HTMLElement;
     const gone = at !== box;
-    if (gone && !(kept && drafts.get(kept.key)?.endsWith(kept.typed)))
-      return void landing.delete(keeps); // nothing typed, or seen to since
-    const key = gone ? kept!.key : to();
+    if (gone && !pressing() && !its.stands()) return end(); // nothing typed, or seen to since
+    const key = its.key();
     const away = gone && (pressing() || writesIn(at, key));
     const on = away || busy() || composing() ? undefined : find(key);
     if (!on && tries) return void setTimeout(() => land(away ? tries : tries - 1), 50);
-    hiding.delete(keeps);
-    const back = backTo(at);
+    const cursorBack = backTo(at);
     if (!on) box.blur();
-    else over(box.value, on, gone && on.value.endsWith(kept!.typed) ? kept!.typed.length : 0);
-    landing.delete(keeps); // after its blur
-    if (on && gone) back();
+    else over(box.value, on, its.had(on.value));
+    end(); // after its blur
+    if (on && gone) cursorBack();
   };
-  return (ok: boolean) => {
+  const answer = (ok: boolean) => {
     made = ok;
-    if (ok && early && early === unmade) ((unmade = undefined), keep(early.typed));
-    if (ok) return land();
-    landing.delete(keeps);
-    giveBack(box, left);
+    if (!ok) return (end(), giveBack(box, left));
+    if (unmade === early) ((unmade = undefined), keeps());
+    land();
   };
+  return Object.assign(answer, {
+    back: () => {
+      if (ended) return undefined;
+      if (unmade === early) unmade = undefined;
+      hiding.add(keeps);
+      into(box);
+      return !!words(box.value);
+    },
+  });
 }
 /** The cursor goes from `box` back to what was pressed, once nobody types: a Space on that would press it again. */
 function giveBack(box: HTMLTextAreaElement, left: HTMLElement | null): void {

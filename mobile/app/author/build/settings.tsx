@@ -17,7 +17,6 @@ import {
   type At,
   type Obj,
   type Ops,
-  set,
   type Step,
 } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
@@ -28,6 +27,7 @@ import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
 import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
 import { addOne, begin, needsFights } from './mechanic.tsx';
+import { setNew } from './newstep.ts';
 import { numberRows, WORDS as BALANCE } from './numbers.tsx';
 import { foot, words as read } from './quiet.tsx';
 import { reveals } from './reveal.ts';
@@ -142,7 +142,7 @@ function lineMore(at: At, doc: Obj) {
   const path = ['world', 'ending', 'afterword'];
   const add = () => {
     opened.delete(addsKey(FILE));
-    void set(at, [...path, lines!.length], { prose: '~' });
+    void setNew(at, [...path, lines!.length], { prose: '~' });
   };
   return lines
     ? [unless(full(FILE, path), '＋ Another afterword line', add, 'add afterword line')]
