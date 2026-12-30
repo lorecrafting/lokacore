@@ -27,7 +27,7 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 - No total bounds an instant. 1,024 jobs may each write 4,096 rows, so only the world's size bounds it. The largest
   honest instant measured, 1,023 restocks of 7 items each, takes 0.8 s to decide and commit and 1.1 to 1.4 s to reopen.
 - One author's mistake costs about 1 s an instant, but a design can cost more: 90 hourly rules whose 90 reactions each
-  write 5 rows take 17 to 20 s. No rule there passes its budget. A flat cap would also cut large honest instants.
+  write 5 rows take 18 s. No rule there passes its budget. A flat cap would also cut large honest instants.
 - An honest rule can be too busy. About 1,430 writes of one fact at one instant fill `output_bytes`: a rule that
   answered 960 events with two writes each was dropped part-way ([Timers](../system/cartridge.md#timers)).
 - A rule with `after: 60` that feeds itself costs 0.4 to 0.7 s for each game minute. It catches up on that Mac; a
