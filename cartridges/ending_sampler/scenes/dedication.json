@@ -1,0 +1,36 @@
+{
+  "on": {
+    "action": "close_ledger",
+    "room": "landing",
+    "detail": "ledger",
+    "outcome": "success"
+  },
+  "control": "modal",
+  "treatment": "reverie",
+  "steps": [
+    {
+      "type": "narrate",
+      "text": "scene.dedication.one"
+    },
+    {
+      "type": "narrate",
+      "text": "scene.dedication.two"
+    },
+    {
+      "type": "await_ack"
+    },
+    {
+      "type": "end"
+    }
+  ],
+  "on_end": {
+    "story_point": "book_closed",
+    "outcome": "closed",
+    "assign": [
+      {
+        "fact": "shut",
+        "value": true
+      }
+    ]
+  }
+}

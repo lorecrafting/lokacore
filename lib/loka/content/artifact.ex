@@ -8,7 +8,8 @@ defmodule Loka.Content.Artifact do
 
   @doc "The cartridge from its {entry, text}, with cartridge.json's calendar and world."
   @spec cartridge(map(), map(), {term(), map()}, {term(), map()}) :: map()
-  def cartridge(m, defs, v2, {_, settings}), do: Map.merge(cartridge(m, defs, v2), settings)
+  def cartridge(m, defs, v2, {_, settings} = located),
+    do: Map.merge(cartridge(m, Loka.Content.Ending.facts(defs, located), v2), settings)
 
   @optional ~w(
     item

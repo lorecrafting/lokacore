@@ -1094,6 +1094,14 @@ Type: object.
 | {role=item} | variant |  | An item of this cartridge takes this role. |
 | {role=item}.item | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The item definition. |
 
+### EndingSettings
+
+The end of the story. With it, one rule's `end_story` step closes the story for good in that save.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| afterword | list of [TextKey](source-kinds.gen.md#textkey) | yes | The afterword's paragraphs, in order. A web address is written `[words](https://...)`; no other link is allowed. |
+
 ### EscortStatus
 
 The bounded escort lifecycle: following moves with the actor, separated waits for explicit rejoin, completed never follows again.
@@ -1716,6 +1724,7 @@ Settings for the whole world, each optional with a default: what a move costs (m
 | derived.damage | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to the player's damage, by attribute value. |
 | derived.hit_chance | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to the player's chance to hit, by attribute value. |
 | derived.hp_max | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to the player's maximum hit points, by attribute value. |
+| ending | [EndingSettings](source-kinds.gen.md#endingsettings) |  | What the player reads once a rule's `end_story` step has closed the story. |
 | gear_budget | object |  | For balancing only: how much bonus an item in each slot may carry at level 1 (`per_slot`), and how much each level above 1 adds (`per_level`). It does not change play; only the power report reads it. |
 | gear_budget.per_level | integer | yes | What each level above 1 adds to the slot's budget. Read only by the power report. |
 | gear_budget.per_slot | map of integer | yes | The gear budget for each equipment slot, such as head or hands; a slot not listed has no budget. |

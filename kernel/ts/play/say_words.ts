@@ -143,6 +143,7 @@ export const THEN: Record<string, Pattern> = {
   'light.ignite': 'light {item|the target}',
   'event.emit': 'trigger {event}',
   end_talk: 'end the conversation',
+  end_story: 'end the story for good',
   build: 'build {structure} {direction}[ of {site}][, paid with {escrow}][, kept as {fact}]',
   wait: 'later, after {seconds}',
   entitlement: 'a right to use, kept as {fact}[, paid with {escrow}]',
@@ -250,7 +251,7 @@ export const GROUPS = {
       'The player',
       'status.apply status.cure resource.adjust damage experience.grant skill.acquire topic.grant light.ignite',
     ],
-    ['Other', 'event.emit end_talk build wait'],
+    ['Other', 'event.emit end_talk end_story build wait'],
     [
       'What a service gives',
       'entitlement meal drink repair claim cancel deposit withdraw mend raze',

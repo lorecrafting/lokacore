@@ -126,6 +126,8 @@ export const SETTINGS: Record<string, string> = {
   'world.death.narration': 'Words',
   'world.death.narration.player_died': 'As they die outside a fight',
   'world.death.narration.woke': 'As they wake',
+  'world.ending': 'The ending',
+  'world.ending.afterword': 'Afterword, a line each',
   'world.death_credit': 'Facts set by a kill',
   'world.death_credit.npc': 'Who is killed',
   'world.death_credit.room': 'In room',

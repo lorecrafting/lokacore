@@ -1,0 +1,25 @@
+{
+  "name": "actions.close_ledger",
+  "aliases": [
+    "close"
+  ],
+  "target": {
+    "kind": "detail",
+    "room": "landing",
+    "detail": "ledger"
+  },
+  "priority": 10,
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "ledger_shut"
+        }
+      ],
+      "narration": {
+        "actor": "narration.close_ledger"
+      }
+    }
+  }
+}

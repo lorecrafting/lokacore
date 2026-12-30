@@ -1,0 +1,9 @@
+{
+  "keywords": [
+    "orla"
+  ],
+  "name": "npc.orla.short",
+  "room_line": "npc.orla.room",
+  "description": "npc.orla.description",
+  "room": "landing"
+}

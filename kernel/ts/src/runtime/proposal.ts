@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 384, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 393, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply } from './apply.ts';
@@ -23,6 +23,7 @@ import { poolWriters } from '../mechanics/resource.ts';
 import { partings } from '../mechanics/escort/shared.ts';
 import { attackers, metBy } from '../mechanics/disposition.ts';
 import { WAKE, wakeDue } from '../mechanics/death/job.ts';
+import { closed } from '../mechanics/ending.ts';
 import { closing, say } from '../mechanics/death/lines.ts';
 import * as schedule from '../mechanics/schedule/rule.ts';
 import { cmp } from '../foundation/validate.ts';
@@ -126,7 +127,7 @@ function met(p: P, mint: Mint): Admitted | undefined {
   if (!came.length) return; // composes nothing for a world without one
   const at = now(p);
   if (!('cartridge' in at)) return at;
-  if (wakeDue(at) !== undefined) return; // nor one who lies dead
+  if (wakeDue(at) !== undefined || closed(at, at.character)) return; // nor one who lies dead, nor after the end
   const { ops, narration } = metBy(at, p.command, came, p.ops, mint, p.steps, p.group + 1);
   if (ops.length) p.group++;
   p.ops.push(...ops);
@@ -300,8 +301,16 @@ function react(p: P, ran = false): Admitted | undefined {
 }
 
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 47, the waking ends the silence (loka-czoln); a drain step joins its run's writes before its reactions and its tail after
+// size: allow 55, the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
+  const after = p.world.cartridge.world?.ending ? now(p) : p.world; // composes nothing without one
+  if (!('cartridge' in after)) return after;
+  if (closed(after, after.character)) {
+    // The story ended at the press: its own minutes do not pass, and nothing comes due.
+    p.ops = p.ops.filter((o) => o.op !== 'time.advance');
+    [p.at, p.applied] = [p.world, 0];
+    return;
+  }
   const { due, to } = dueJobs(p.world, root);
   const populationPairs = populationDeadlinePairs(p.world, to);
   const groups = new Map<string, number>();

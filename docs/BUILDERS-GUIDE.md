@@ -356,6 +356,16 @@ without the player having to remember to go anywhere.
 - **Check:** die an hour before the healer leaves and an hour before she comes
   ([Waking later](system/mechanics.md#waking-later-loka-czoln)).
 
+### The end of the story
+
+**Not ready to use:** the engine ends the story, but the Book's closing pages are not built, so a player would be left
+in a room with nothing to press (Beads `loka-325f8`). Leave both keys out of a world you play until this line goes.
+
+- **Keys:** `world.ending.afterword`, the text keys of the last page; the reaction step `end_story`, on something the
+  player does ([Ending declarations](system/cartridge.md#ending-declarations)).
+- **Example** ([`ledger_closed.json`](../cartridges/ending_sampler/reactions/ledger_closed.json)): closing the ledger
+  ends the story, and the scene on the same act is its last.
+
 ### One new line per death, once per visit
 
 The shrine keeper says a fresh line for each death the player has died, and stays quiet when they

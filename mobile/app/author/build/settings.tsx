@@ -118,8 +118,11 @@ function adding(at: At, path: string[], s: Fields, doc: Obj, name?: string) {
     opened.add(id(at, [...path, k]));
     turnTo(partOf([...path, k]));
   };
+  // The ending waits for the pages it opens (loka-325f8, slice 2).
   return Object.keys(s.props)
-    .filter((k) => k !== 'world' && !has(k) && (!name || partOf([...path, k]) === name))
+    .filter(
+      (k) => k !== 'world' && k !== 'ending' && !has(k) && (!name || partOf([...path, k]) === name),
+    )
     .flatMap((k) => {
       const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
       const wait = path.length ? waits(k, doc) : undefined;

@@ -1,4 +1,4 @@
-// size: allow 515, the settings parts share one mocked world and page (loka-czoln)
+// size: allow 524, the settings parts share one mocked world and page (loka-czoln)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -92,7 +92,7 @@ test('each part shows its own fields, one part at a time', async () => {
   assert.equal(partOf(['a_new_field']), 'The game');
   const world = Object.keys(defs['source.cartridge'].properties.world.properties ?? defs.WorldSettings.properties); // prettier-ignore
   const rest = world.filter((k) => partOf(['world', k]) === 'The game');
-  assert.deepEqual(rest.sort(), ['construction', 'identity'], 'a new one needs its part');
+  assert.deepEqual(rest.sort(), ['construction', 'ending', 'identity'], 'a new one needs its part');
 });
 // Breaks (review of #983): `Also set` naming what a sentence above says, whose card has no field for it.
 test('the row of the rest names what its card has a field for, and nothing a sentence says', async () => {
@@ -459,6 +459,15 @@ test('Everything else draws no box with nothing to do, and leads straight to Fac
   assert.deepEqual(opens, ['facts']);
   s = await page({ ...CART, world: { death: { shrine: 'hall', restore: { hp: 5 } } } });
   assert.ok(s.has(['world', 'death', 'restore']), 'one pool is still to give');
+});
+
+// Breaks: Add offers the ending before the Book has the pages it opens, so a player ends on a room with no way on.
+test('Add does not offer the ending yet', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest').add('cartridge.json adds');
+  const adds = (await page({ ...CART, world: {} })).drawn().flatMap((n) => (/^add /.test(n?.key) ? [n.key.split(' ')[1]] : [])); // prettier-ignore
+  assert.ok(adds.includes('identity'), adds.join());
+  assert.ok(!adds.includes('ending'), adds.join());
 });
 
 // Breaks: a wait after dying offered in a world with no clock, or its clock taken away from under it: neither world runs

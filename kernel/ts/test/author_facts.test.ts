@@ -21,7 +21,8 @@ const to = (r: string) => {
 
 // gold: default 2, +5 twice and a -3 (ignored) in a `once` rule, +4 in a scene, so 16; a repeating
 // rule adds 7, which L2a leaves out; read by a compare. seen: written, never read. mood: read, never written.
-// ghost: nothing names it. position: the engine's, reserved by the lock.
+// ghost: nothing names it. position and story_ended: the engine's, by the lock and by
+// world.ending.
 const planted = {
   manifest: { id: 'demo', version: 1 },
   lock: { capabilities: { position: true } },
@@ -34,7 +35,7 @@ const planted = {
   story_points: {},
   skills: {},
   scripted_actions: {},
-  world: {},
+  world: { ending: {} },
   topics: {},
   facts: {
     [gold]: {
@@ -49,6 +50,10 @@ const planted = {
     [mood]: { value_type: { type: 'int', default: 1, minimum: -5, maximum: 5 }, scopes: ['scene'] },
     [ghost]: { value_type: { type: 'int', default: 0 }, scopes: ['story'] },
     [ref('fact', 'position')]: { value_type: { type: 'int', default: 0 }, scopes: ['story'] },
+    [ref('fact', 'story_ended')]: {
+      value_type: { type: 'bool', default: false },
+      scopes: ['player'],
+    },
   },
   reactions: {
     [ref('reaction', 'ring')]: {
@@ -76,7 +81,8 @@ const planted = {
 const rows = factUsage(planted);
 const by = Object.fromEntries(rows.map((r) => [r.key, r]));
 
-// Break: the sort puts a both-sides fact above an orphan, hiding the gap the table exists to show.
+// Break: the sort puts a both-sides fact above an orphan, hiding the gap the table exists to show; or the
+// engine's own story_ended is shown to the author as an unused fact.
 test('worst first: read only, write only, unused, then the rest by key', () => {
   assert.deepEqual(
     rows.map((r) => `${r.key} ${r.status} ${r.read}/${r.write}`),

@@ -1,4 +1,4 @@
-# size: allow 412, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 419, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -146,12 +146,16 @@ defmodule Loka.Content.Explain do
          story_point_repeats | This choice has no quest to end it, so the player could reach the story point again on every Talk. | Add `once` under the choice in a scene; in JSON, `"once": true`, or a policy `equals false` on a fact the choice's steps set to true.
          story_point_two_outcomes | This story point has two outcomes on choices with no quest, so taking one leaves the other open and the point could come twice. | Give the dialogue a `quest` that ends it, give every outcome's choice a policy `equals false` on one fact its steps set to true and no step of the dialogue sets back, or give the point one outcome.
          end_talk_event | `end_talk` closes the talk of the player who acted, and this event may have no such player: it may be about an NPC or come with the clock. | React to `choice_resolved`, `choice_opened`, `check_passed`, `check_failed`, `action_completed` or `story_point_reached`.
+         end_story_event | `end_story` ends the story when the player does something, and this event may come without them: from an NPC, a rule or the clock. | React to `action_completed`, `check_passed`, `check_failed` or `choice_resolved`.
+         end_story_no_ending | `end_story` closes the story, and this cartridge has no ending for it to open. | Add `"ending": {"afterword": ["your.text.key"]}` under `world` in cartridge.json, or remove the step.
+         afterword_link | Only a web address can be a link here, written `[words](https://...)`. | Write the full `https://` address, or remove the square brackets.
          story_point_then | An answer that reaches a story point ends the talk, so it cannot also have a `then` or lead to nested choices. | Remove the `then`, or put the story point on a choice that has none.
          gift_repeats | Picking this choice gives or starts something, and the dialogue can come back to it, so the player could take it again. | Add `once` under the choice in a scene; in JSON, gate it on a fact its steps set.
          then_into | A `then` cannot lead to `{target}`, which has a `{part}`: that dialogue only opens its own way. | Remove the `then`, or remove `{part}` from `{target}`.
          then_out_of | A `then` cannot leave from here: `{part}` already decides where this goes next. | Remove the `then`, or remove the `{part}`.
          stray_file | This file is in no folder the compiler reads. | Move it into a kind's folder (docs/system/cartridge.md), or out of the cartridge.
          unknown_fact | Nothing defines the fact `{target}`. | Add it to facts.json or fix the spelling.
+         story_ended | Only the engine reads and writes the fact `story_ended`. | Remove this, and react to what the player does to end the story.
          unknown_kind | Nothing defines the {kind} `{target}`. | Create it or fix the spelling.
          not_carried | `{npc}` does not carry `{item}`, so their shop cannot sell it. | Start `{item}` with `{npc}`, or offer something they start with.
          unheld | Nobody carries `{unheld}`, so it cannot be sold here as stolen. | Start `{unheld}` with a person, or offer something a person starts with.
@@ -322,6 +326,9 @@ defmodule Loka.Content.Explain do
 
   defp entry("UNRESOLVED_REFERENCE", %{"path" => path, "data" => %{"target" => t}}) do
     case target(t) do
+      %{"kind" => "fact", "target" => "story_ended"} ->
+        @words["story_ended"]
+
       %{"kind" => "fact"} ->
         @words["unknown_fact"]
 

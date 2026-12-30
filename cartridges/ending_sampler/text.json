@@ -1,0 +1,19 @@
+{
+  "room.landing.title": "~",
+  "room.landing.description": "~",
+  "room.lane.title": "~",
+  "room.lane.description": "~",
+  "detail.ledger": "~",
+  "npc.orla.short": "~",
+  "npc.orla.room": "~",
+  "npc.orla.description": "~",
+  "item.token.short": "~",
+  "item.token.room": "~",
+  "item.token.description": "~",
+  "actions.close_ledger": "~",
+  "narration.close_ledger": "~",
+  "scene.dedication.one": "~",
+  "scene.dedication.two": "~",
+  "afterword.one": "~",
+  "afterword.two": "[~](https://example.com/)"
+}

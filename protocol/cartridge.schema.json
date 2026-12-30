@@ -1216,6 +1216,9 @@
         "death": {"description":"What happens when a player or NPC dies: corpses, how long they last and how the player comes back.",
           "$ref": "cartridge.schema.json#/$defs/DeathSettings"
         },
+        "ending": {"description":"What the player reads once a rule's `end_story` step has closed the story.",
+          "$ref": "cartridge.schema.json#/$defs/EndingSettings"
+        },
         "combat": {"description":"How fights run: the player's own attack, time between rounds and the lines told.",
           "$ref": "cartridge.schema.json#/$defs/CombatSettings"
         },
@@ -1557,6 +1560,25 @@
       ],
       "additionalProperties": false,
       "examples": [{"lines": ["death.revival.1", "death.revival.2"], "seconds": 10}]
+    },
+    "EndingSettings": {
+      "type": "object",
+      "description": "The end of the story. With it, one rule's `end_story` step closes the story for good in that save.",
+      "properties": {
+        "afterword": {"description":"The afterword's paragraphs, in order. A web address is written `[words](https://...)`; no other link is allowed.",
+          "type": "array",
+          "items": {
+            "$ref": "text.schema.json#/$defs/TextKey"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "afterword"
+      ],
+      "additionalProperties": false,
+      "examples": [{"afterword": ["ending.afterword.1", "ending.afterword.2"]}]
     },
     "DeathSettings": {
       "type": "object",

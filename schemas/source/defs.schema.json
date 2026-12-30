@@ -1691,6 +1691,23 @@
       ],
       "description": "Who plays this role in the conversation: an NPC or item of this game."
     },
+    "EndingSettings": {
+      "additionalProperties": false,
+      "description": "The end of the story. With it, one rule's `end_story` step closes the story for good in that save.",
+      "properties": {
+        "afterword": {
+          "description": "The afterword's paragraphs, in order. A web address is written `[words](https://...)`; no other link is allowed.",
+          "items": { "$ref": "#/$defs/TextKey" },
+          "maxItems": 16,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "afterword"
+      ],
+      "type": "object"
+    },
     "EscortStatus": {
       "description": "The bounded escort lifecycle: following moves with the actor, separated waits for explicit rejoin, completed never follows again.",
       "enum": [
@@ -4457,6 +4474,17 @@
         },
         {
           "additionalProperties": false,
+          "description": "The story ends for good in this save: after any cutscene the same act starts, no action is offered and time stands still. Only on the player's own act, and only in a cartridge with `world.ending`.",
+          "properties": {
+            "op": { "const": "end_story" }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "For decay rules: moves the event's item into room, unless it is already there or used up. Nothing is checked and nothing is told; any other subject is left alone.",
           "properties": {
             "op": { "const": "item.move" },
@@ -5568,6 +5596,10 @@
             }
           },
           "type": "object"
+        },
+        "ending": {
+          "$ref": "#/$defs/EndingSettings",
+          "description": "What the player reads once a rule's `end_story` step has closed the story."
         },
         "gear_budget": {
           "additionalProperties": false,
@@ -8053,6 +8085,14 @@
           "description": "End the acting character's open conversation as Leave would (one choice.close, no event, no line); with none open, nothing.",
           "properties": {
             "op": { "const": "end_talk" }
+          },
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The story ends for good in this save: after any cutscene the same act starts, no action is offered and time stands still. Only on the player's own act, and only in a cartridge with `world.ending`.",
+          "properties": {
+            "op": { "const": "end_story" }
           },
           "type": "object"
         },

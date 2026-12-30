@@ -292,6 +292,19 @@
           "additionalProperties": false
         },
         {
+          "description": "The story ends for good in this save: after any cutscene the same act starts, no action is offered and time stands still. Only on the player's own act, and only in a cartridge with `world.ending`.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "end_story"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
           "description": "For decay rules: moves the event's item into room, unless it is already there or used up. Nothing is checked and nothing is told; any other subject is left alone.",
           "type": "object",
           "properties": {
