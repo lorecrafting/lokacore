@@ -53,3 +53,44 @@ A trade and a sleep under way at the close; a receipt-by-receipt comparison of w
 a browser or a phone; any full suite. The accepted limit (a paid bed's dream) was not run.
 
 Verdict: **APPROVE WITH NOTES** (merge once `ci` and `book-e2e` are green on the head)
+
+# Second opinion
+
+- By a second reviewer who wrote none of it, at `3078c008c62e87f2960d3038f13a8cd28caa047f`. My own list and probes came before I read the review above.
+- CI at that commit: `ci` (run 52639195185), `book-e2e` (run 52639195179) and `graph-diff` succeeded.
+
+## Findings
+
+- **S1 (should-fix)** `kernel/ts/src/view/view.ts:258`, `kernel/ts/src/mechanics/commerce/shared.ts:119` (`shelf`): a closed story still offers
+  its shop. `shelf` asks only `exchange`, never `closed`. Case, run through the host on the property sampler with the block: close the
+  story beside the shopkeeper and read the scene out. `closed.afterword` is there and `actions` is empty, yet the shop row says
+  `available: true`, the Book's own button builder draws "Buy item.lamp.short, 5p", and the press saves a receipt rejected with
+  `unsupported_capability`. The spec and the PR text both say no action is offered. No test pins it. Leaving the shop out of a closed
+  view, with one assertion, closes it. Services and transports are clean: they ask `refusal`. The PR says the
+  block is not ready for authors before slice 2, so it may land there, but not later.
+- **N2 (nit)** `docs/system/mechanics.md:2274`: "every command is `invalid_state`". Through the host a press whose action is no longer in
+  the view is `unsupported_capability` (`commands/invocation.ts:119`); `invalid_state` is the kernel's own answer.
+
+The missing guard in `target()` (above) is no finding here either: `end_story` is admitted only on four events, and only commands emit them.
+
+## What was run
+
+1. **Random play through the real host**, the recap sampler with the ending and a three-hour wait: 169 seeds, 57 deaths, 1,508 cold
+   reopens, 616 ended stories, 227 of them reopened under another kernel version; absences of hours and of three days, the wall clock set
+   back. The view was equal across every reopen and the save always `ready`. The showcase with both features: 15 seeds, 10 ends, no
+   death; equal.
+2. **A failed and a lost commit at the closing press**, with and without a pulse in between, then five hours away: closed once, the
+   clock where it stood.
+3. **A trade, a sleep, a rest, a fight, an open choice at the close**: the closed fact put into 2,400 played showcase states (206
+   asleep, 420 resting, 16 fighting, 152 with an open choice) and eight more samplers. Only shop rows are still offered (S1), and the
+   crafting sampler's ancestry choice when none was made yet. For sleep this is the injected fact, not a real closing press.
+4. **Worlds without the block**: the showcase, 12 seeds of 60 presses with clock steps, 689 accepted. Receipts, state and views have the
+   same hash at this commit and at `ea9abaca3`.
+5. **Start over from a closed save**, in the scene, after it and nine days later: a fresh game whose hours pass and which can end again.
+6. **Twelve faults planted**, one at a time: each turned an ending test red.
+
+## Not checked
+
+The ending in a browser or on a phone; the compiler's mutants; any full suite; `end_story` on a rest dream (the accepted limit).
+
+Verdict: **APPROVE WITH NOTES** (S1 in this PR, or in slice 2 before authors can use the block)
