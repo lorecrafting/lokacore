@@ -88,11 +88,16 @@ export function opened(bundled: Bundled) {
   };
 }
 
-/** Why a player who has waited is stuck here: the story goes on and the page has no button. */
-export const stuck = (open: Opened) =>
-  open.view().closed || open.offered().length
-    ? undefined
-    : 'nothing to press, and time changes nothing';
+/** The long wait of a player, in real milliseconds. */
+export const LONG = 600_000;
+
+/** Why a player is stuck here: the story goes on, and even after a long wait the page has no button. */
+export function stuck(open: Opened, send: Opened['send'] = open.send): string | undefined {
+  const pressable = () => open.view().closed || open.offered().length > 0;
+  if (pressable()) return undefined;
+  const { why } = send({ advance: LONG });
+  return why ?? (pressable() ? undefined : 'nothing to press, and time changes nothing');
+}
 
 function differs(before: GameView, after: GameView) {
   const [a, b] = [before, after] as unknown as Record<string, Json>[];
@@ -125,16 +130,16 @@ function breakOf(open: Opened, steps: Step[]): string | undefined {
 }
 
 /** `steps` with every part taken out that the same break does not need: halves first, then smaller
- * parts, at last every pair (sit and stand go only together) and every step. Steps that do not break
- * on their own are returned whole. */
-export function shrinkSteps(bytes: Bundled, steps: Step[]): Step[] {
+ * parts, at last every pair (sit and stand go only together) and every step. Nothing when the steps
+ * do not break in one sitting: the walk also reopened the save on its way. */
+export function shrinkSteps(bytes: Bundled, steps: Step[]): Step[] | undefined {
   const why = breakOf(opened(bytes), steps);
-  if (!why) return steps;
+  if (!why) return undefined;
   let kept = steps;
-  for (let size = steps.length >> 1; size; size >>= 1)
+  for (let size = steps.length >> 1; size; size = size === 3 ? 2 : size >> 1)
     for (let end = kept.length; end >= size; end -= size > 2 ? size : 1) {
       const without = kept.filter((_, n) => n < end - size || n >= end);
-      if (breakOf(opened(bytes), without) === why) kept = without;
+      if (without.length && breakOf(opened(bytes), without) === why) kept = without;
     }
   return kept;
 }

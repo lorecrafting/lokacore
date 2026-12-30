@@ -6,7 +6,7 @@ import { gen, type Gen } from '../test/sim.ts';
 import type { Step } from '../../../mobile/app/author/place.ts';
 import type { Intent } from '../../../mobile/packages/game-view/session.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
-import { opened, stuck, thrown, type Opened, type Sent } from './breaks.ts';
+import { LONG, opened, stuck, thrown, type Opened, type Sent } from './breaks.ts';
 
 const MARK = /^coverage\.m(\d+)$/;
 
@@ -23,9 +23,8 @@ export type Run = {
   broke?: { at: number; why: string };
 };
 
-/** The host clock between two presses, in real milliseconds: a moment, or once in a while a long wait. */
+/** The host clock between two presses, in real milliseconds: a moment, or once in a while LONG. */
 const MOMENT = 3_000;
-const LONG = 600_000;
 const LONG_ODDS = 50;
 const MOVE_ODDS = 5;
 /** The save is closed and opened again after this many presses. */
@@ -76,7 +75,7 @@ function oneStep(run: Run, open: Opened, seen: Record<string, Set<string>>, g: G
   if (view.closed) return undefined;
   if (view.scene) seen.scenes!.add(refString(view.scene.scene));
   const offered = open.offered();
-  if (!offered.length) return send({ advance: LONG }).why ?? stuck(open);
+  if (!offered.length) return stuck(open, send);
   run.presses++;
   const { why, decision } = send({ intent: chosen(offered, run, g) });
   if (why) return why;

@@ -3,7 +3,7 @@ import { createdKind, creationValid } from '../foundation/creation.ts';
 import { key, same } from '../foundation/compose.ts';
 import type { DefinitionRef, EntityId, Key, RoomDefinition } from '../contracts.gen.ts';
 import { OPPOSITE } from '../content/cartridge_barriers.ts';
-import { cmp, validate } from '../foundation/validate.ts';
+import { validate } from '../foundation/validate.ts';
 import { refString, type Entity, type State, type World } from './decision.ts';
 
 type Identity = NonNullable<State['created']>[string];
@@ -51,13 +51,6 @@ export function hydrate(world: World, state: State, loading = false): World | un
   for (const id of Object.keys(state.built ?? {}))
     if (!same(state.built![id], world.state.built?.[id]) && !raze(world, state, id, draft))
       return undefined;
-  if (draft.entities)
-    for (const [id] of ordered(state)) {
-      const entity = draft.entities[id];
-      if (!entity) continue; // a built room
-      delete draft.entities[id];
-      draft.entities[id] = entity;
-    }
   if ((draft.rooms || loading) && !builtValid(world, state)) return undefined;
   const next = { ...world, state, ...draft };
   if (
@@ -68,8 +61,17 @@ export function hydrate(world: World, state: State, loading = false): World | un
   return next;
 }
 
-// The one order of what play created, whoever holds the rows: a save gives them back by id, so
-// the order they were made in would not survive a reopen, and the page lists them in this order.
+/** `world` with what play created listed by id. In play it stands in the order it was made, and a save
+ * gives it back by id: a page that read either as it stands would change with a reopen. */
+export function listed(world: World): World {
+  const made = Object.keys(world.state.created ?? {}).filter((id) => world.entities[id]);
+  if (!made.length) return world;
+  const entities = { ...world.entities };
+  for (const id of made) delete entities[id];
+  for (const id of made.sort()) entities[id] = world.entities[id]!;
+  return { ...world, entities };
+}
+
 function ordered(state: State) {
   const rank = (i: Identity) =>
     !i?.origin
@@ -79,9 +81,7 @@ function ordered(state: State) {
           ? 0
           : 1
         : 2;
-  return Object.entries(state.created ?? {}).sort(
-    ([a, x], [b, y]) => rank(x) - rank(y) || cmp(a, b),
-  );
+  return Object.entries(state.created ?? {}).sort(([, a], [, b]) => rank(a) - rank(b));
 }
 
 function derive(world: World, state: State, id: string, identity: Identity, draft: Draft): boolean {

@@ -1005,8 +1005,9 @@ build. The author tools below are reachable only in that bundle (a production ex
   every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), an
   error thrown, a save that does not reopen to the same page, or a page with nothing to press however
   long the player waits. Rows drawn unavailable, and Say, Shout, Whisper and Cast without a word the player
-  knows, are not on offer. A break writes `checkpoints/roam-<seed>.json` holding that run's steps,
-  shrunk by deletion, which `bin/loka check` then replays; a checkpoint of that seed already in
+  knows, are not on offer. The first run that breaks for a
+  reason writes `checkpoints/roam-<seed>.json` holding that run's steps, shrunk by deletion (none when it breaks
+  only in a save reopened on the way), which `bin/loka check` then replays; a checkpoint of that seed already in
   the cartridge is the author's and is kept. `check` neither reopens the save nor looks for buttons, so those two
   breaks are `roam`'s alone to see. Nothing else is written to the source tree. It defaults to
   10 runs of 150 presses because `view()` dominates the cost. [CI plays the toolbox showcase](../CHECKS.md)

@@ -52,14 +52,19 @@ export function roamArtifact(built: Bundled, opts: Options) {
   };
 }
 
-/** Writes one checkpoint per break, shrunk, where `bin/loka check` already looks. An existing file of
- * that seed is the author's: kept. */
+/** Writes one checkpoint per reason a run broke, shrunk, where `bin/loka check` already looks. An
+ * existing file of that seed is the author's: kept. */
 export function writeBreaks(source: string, out: ReturnType<typeof roam>): string[] {
   const written: string[] = [];
-  for (const b of out.broke) {
+  for (const [i, b] of out.broke.entries()) {
+    if (out.broke.findIndex((first) => first.why === b.why) < i) continue;
     const path = join(source, 'checkpoints', `roam-${b.seed}.json`);
     if (existsSync(path)) continue;
     const steps = shrinkSteps(out.bytes, b.steps as Step[]);
+    if (!steps) {
+      console.error(`seed ${b.seed}: breaks only in a save reopened on the way, so no checkpoint`);
+      continue;
+    }
     mkdirSync(join(source, 'checkpoints'), { recursive: true });
     writeFileSync(path, `${JSON.stringify({ steps }, null, 2)}\n`);
     written.push(path);
@@ -92,7 +97,6 @@ if (import.meta.main) {
     console.error((e as Error).message);
     process.exit(1);
   }
-  writeBreaks(at, out);
   console.log(
     encode({
       cartridge: out.cartridge,
@@ -105,4 +109,5 @@ if (import.meta.main) {
       broke: out.broke.map(({ steps: _s, ...rest }) => rest),
     } as unknown as Json),
   );
+  writeBreaks(at, out); // after the report: shrinking takes minutes
 }

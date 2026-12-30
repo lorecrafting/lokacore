@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { opened, shrinkSteps } from '../play/breaks.ts';
 import { walk } from '../play/walk.ts';
@@ -87,7 +87,7 @@ for (const [what, after, needed] of [
     const out = roamArtifact(flooded(after), { runs: 1, steps: 60, seed: 2 });
     const [broke] = out.broke;
     assert.ok(broke, 'the run breaks');
-    const steps = shrinkSteps(out.bytes, broke.steps);
+    const steps = shrinkSteps(out.bytes, broke.steps)!;
     const words = steps.map((s) =>
       'intent' in s ? `${s.intent.action_key} ${s.intent.input.direction ?? ''}` : 'time',
     );
@@ -100,6 +100,20 @@ test('a page with nothing to press, however long the wait, is a break', () => {
   const none = { ...opened(compiled(src) as Bundled), offered: () => [] };
   const { broke } = walk(none, 1, 10);
   assert.deepEqual(broke, { at: 0, why: 'nothing to press, and time changes nothing' });
+});
+
+// Breaks: a path that does not break when replayed is written as a checkpoint that guards nothing; or
+// every run that broke for one reason is shrunk and written.
+test('a break writes one checkpoint for its reason, and none when its steps do not break', () => {
+  const out = roamArtifact(flooded(), { runs: 1, steps: 60, seed: 2 });
+  const [broke] = out.broke;
+  const broken = (seed: number, more = {}) => ({ ...broke!, seed, ...more });
+  const unbroken = broken(903, { why: 'another reason', steps: [{ advance: 1 }] });
+  const written = writeBreaks(src, { ...out, broke: [broken(901), broken(902), unbroken] });
+  assert.deepEqual(
+    written.map((path) => basename(path)),
+    ['roam-901.json'],
+  );
 });
 
 test('a break of a seed an author already checkpointed does not overwrite that file', () => {

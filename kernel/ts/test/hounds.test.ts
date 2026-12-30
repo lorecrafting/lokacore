@@ -212,17 +212,19 @@ test('deliberate attack leaves the same pelt in a goblin corpse and delays repla
   );
 });
 
-// Break: what play created stands on the page in the order its rows are held: as born while playing, by
-// id once the save is opened again, so two goblins of a kind change places.
-test('the order of the created rows does not order what stands in the world', () => {
-  const { state } = advance(fresh(), 108000);
-  const held = (rows: [string, unknown][]) =>
-    Object.keys(
-      hydrate(fresh(), { ...state, created: Object.fromEntries(rows) } as World['state'], true)!
-        .entities,
-    );
-  const rows = Object.entries(state.created!);
-  assert.deepEqual(held([...rows].reverse()), held(rows));
+// Break: the page lists what play created in the order the rows are held: as born while playing, by id
+// once the save is opened again, so two goblins of a kind change places.
+test('the order of the created rows does not order the page', () => {
+  let w = advance(fresh(), 108000);
+  for (const [i, direction] of ['west', 'south'].entries())
+    w = command(w, 'move', direction, i + 1);
+  const page = (rows: [string, unknown][]) => {
+    const state = { ...w.state, created: Object.fromEntries(rows) } as World['state'];
+    return gameView(hydrate(fresh(), state, true)!);
+  };
+  const rows = Object.entries(w.state.created!);
+  assert.ok(page(rows).entities.length > 1);
+  assert.deepEqual(page([...rows].reverse()), page(rows));
 });
 
 // Breaks: a due extra slot is replaced at the first daytime wander after a kill, bypassing the
