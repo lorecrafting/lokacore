@@ -328,7 +328,8 @@ test('an advance over a job budget faults whole, in a wait and in a scripted act
 // end of a proposal named in check order (compose's job limits, due_jobs_per_advance first, then
 // events), not 04 §5.4's. A root of
 // job.complete ops (one per job) or one job.schedule over `n` pending jobs; pending counts the
-// state's pending jobs plus those scheduled minus those completed.
+// state's pending jobs plus those scheduled minus those completed. Or: what a root spends is charged to the
+// job it crosses, or the jobs' spending makes room for the root's.
 test('a root over a job budget names its limit, pending_jobs before due_jobs_per_advance', () => {
   const w = world();
   const ids = (n: number) =>
@@ -352,9 +353,15 @@ test('a root over a job budget names its limit, pending_jobs before due_jobs_per
   assert.equal(limit(at(2050), complete(1025)), 'pending_jobs'); // 1025 pending, 1025 due
   const next = ids(65).map((id) => ({ ...schedule, job_id: id.replace('0', 'f') }));
   assert.equal(limit(at(65), [...complete(65), ...next]), undefined); // 65 next runs, none new
+  assert.equal(limit(at(0), next), 'created_jobs'); // 65 new
   const custom = (n: number) =>
     Array.from({ length: n }, (_, i) => ({ position: i + 1, payload: { type: 'custom_event' } }));
   assert.equal(adopted(at(1024), [schedule], custom(4097)).limit, 'events'); // before pending_jobs
+  const advance = { op: 'time.advance', writer_group: 0, from: w.state.clock, to: H(19) };
+  // The root's own 4,096 events are not the due job's, which adds Bram's arrival.
+  assert.equal(adopted(w, [advance], custom(4096)).decision.kind, 'accepted');
+  assert.equal(adopted(w, [advance], custom(4097)).limit, 'events');
+  assert.equal(limit(at(1), Array(4097).fill(complete(1)[0])), 'operations');
   const missing = adopted(at(0), complete(1)); // no such job: precondition_failed
   assert.deepEqual([missing.decision.kind, 'limit' in missing], ['fault', false]);
 });

@@ -276,7 +276,7 @@ Views, controls, history, return destinations and modal priority are specified o
 One record format `loka-obs-v1` with a registered event name and store
 (`protocol/observation.schema.json`, `protocol/event_registry.json`: `trace.run`,
 `trace.command`, `content.diagnostic`, `simulation.invariant_failed`, `target.unresolved`,
-`evaluation.budget_exceeded`, `kernel.decision_latency`, `agent.work`). Producers: `loka play`
+`evaluation.budget_exceeded`, `evaluation.delivery_dropped`, `kernel.decision_latency`, `agent.work`). Producers: `loka play`
 and the simulator (`kernel/ts/play/obs.ts`, player words redacted, `:60`), the local authority
 (the save's `trace` and `observation` tables, [save.md](save.md#the-game-trace)), and the PM's
 `docs/dev-evidence.jsonl` (one `agent.work` line per role per PR; checked in

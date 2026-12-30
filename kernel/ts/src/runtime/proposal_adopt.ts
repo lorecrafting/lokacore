@@ -8,8 +8,13 @@ import { utf8 } from '../foundation/sha256.ts';
 import { recoveryFault } from '../mechanics/resource.ts';
 import { propose, BUDGET, type Actor } from './proposal.ts';
 import type { Admitted } from './proposal_admit.ts';
-import { NOTHING } from './proposal_spent.ts';
-export type Stepped = { decision: DecisionResult; world: World; limit?: Limit };
+import { NOTHING, type Dropped } from './proposal_spent.ts';
+export type Stepped = {
+  decision: DecisionResult;
+  world: World;
+  limit?: Limit;
+  dropped?: Dropped[];
+};
 type Assign = Extract<DeltaOp, { op: 'fact.assign' }>;
 /** Compose one admitted proposal atomically. Validate typed facts, whole-proposal budgets,
  * recovery metadata and choice revision stamps before adopting state and hydrated maps.
@@ -23,7 +28,8 @@ export function adopt(
   revision: number,
   steps: Steps = { n: 0 },
 ): Stepped {
-  const { decision: out, limit, jobs = NOTHING } = propose(world, decision, command, mint, steps);
+  const proposed = propose(world, decision, command, mint, steps);
+  const { decision: out, limit, jobs = NOTHING, dropped } = proposed;
   if (out.kind !== 'accepted') return faulted(out, world, limit);
   const assigns = out.delta.ops.filter((o) => o.op === 'fact.assign') as Assign[];
   const bad = assigns.find((o) => !typedFact(world, o, o.value));
@@ -50,7 +56,7 @@ export function adopt(
       choices = { ...choices, [o.continuation_id]: row };
     }
   const state = { ...applied.state, ...(choices && { choices }), rng: out.rng } as World['state'];
-  return { decision: out, world: { ...applied.world, state } };
+  return { decision: out, world: { ...applied.world, state }, ...(dropped?.length && { dropped }) };
 }
 
 const faulted = (decision: DecisionResult, world: World, limit?: Limit): Stepped => ({

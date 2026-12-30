@@ -12,7 +12,7 @@ import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import type { Reply } from './authority.ts';
 import type { ClockDriver } from './elapsed.ts';
 import { fenced, traceAfter, reached } from './delivery.ts';
-import { budget, ids, save, scope, stale, token, type Story, type Trace } from './save.ts';
+import { budget, drops, ids, save, scope, stale, token, type Story, type Trace } from './save.ts';
 import { receipt } from './store.ts';
 import { observe } from './trace.ts';
 import type { ActionInvocation } from '../../../kernel/ts/src/contracts.gen.ts';
@@ -161,6 +161,7 @@ function finish(s: Story, id: Identified): Reply {
   // ponytail: no rule emits effects yet; the outbox (03 §16) comes with the first that does.
   if (d.kind === 'accepted' && d.effects.length) throw new Error('effect outbox not built');
   const r = { scope: scope(s), invocation_id: i.invocation_id, command_id, actor_id: i.actor_id };
+  const dropped = drops(s, command_id, next); // before the save moves the revision
   const reply = save(s, next, trace, reached(s, d, s.revision + 1), {
     ...r,
     intent_digest_version: INTENT_DIGEST_VERSION,
@@ -170,6 +171,7 @@ function finish(s: Story, id: Identified): Reply {
     response: d as never,
   });
   if (reply.kind !== 'pending') reservations.delete(s);
+  if (reply.kind === 'saved') for (const record of dropped) observe(s.db, record);
   return timed(reply); // not if pending: the sink's transaction would roll back the open COMMIT
 }
 

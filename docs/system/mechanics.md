@@ -757,7 +757,8 @@ A spawn template carries no schedule: the compiler refuses one (`SCHEMA_VIOLATIO
 `wait {until}`: not later than now `invalid_state` (`:113`); accepted `waited`, one
 `time.advance`, no event. Any explicit advance (a wait or a scripted action's duration) runs every
 pending job due at or before its target, in `(due_time, job_id)` order, each as a `run_job` the
-host builds with the job's CommandId; one that is not accepted is the advance's result
+host builds with the job's CommandId; one that is not accepted is the advance's result, but a rule's answer to its
+events that passes a limit is [dropped alone](protocol.md#budgets)
 (`runtime/proposal.ts:253`). `run_job` is authority-internal: a cartridge action may not name it. It
 runs one job of an NPC's `daily_schedule` (hour of day → room): a job not pending
 `invalid_state` (`:72`); the NPC moves to the room listed for the job's hour (or the room of its

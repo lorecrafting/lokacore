@@ -188,6 +188,14 @@ delivery of its events; `query_steps` and `deliveries` by the job with all its d
 chain's own, and `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole,
 as above.
 
+When time advances, a due job's delivery that faults `budget_exceeded` or `evaluator_error` is dropped alone
+(`runtime/proposal_spared.ts`): what it wrote, emitted, narrated and queued is taken back, while the job's own work,
+its other deliveries and its next run stay, so the advance goes on. It is observed as `evaluation.delivery_dropped`
+(once per job, due time, rule, code and limit), beside the decision and never in it.
+Deliveries already made earlier in the same chain stay. Once a job is past `deliveries`, no later event of it is answered or recorded. Any
+other fault, and any fault of the root's, of the job's own work or of what the engine adds to its events (a death's
+credit, an earned exit, a crow's answer), still refuses the whole advance.
+
 Carrying admission shares the decision's existing query counter
 ([containment@1](mechanics.md#containment1-kerneltssrcmechanicscontainmentrulets)). A carrying
 budget failure remains an evaluation fault, distinct from gameplay refusals `too_heavy` and `over_load` and

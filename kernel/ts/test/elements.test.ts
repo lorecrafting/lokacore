@@ -81,7 +81,7 @@ function drop(w: World, item: string): World {
       : [];
   return r.world;
 }
-function wait(w: World, seconds: number): World {
+function advance(w: World, seconds: number) {
   n += 1;
   const run_id = 'aaaaaaaa-0000-4000-8000-000000000010';
   const until = w.state.clock + seconds;
@@ -95,8 +95,9 @@ function wait(w: World, seconds: number): World {
     n,
   );
   assert.equal(r.decision.kind, 'accepted', JSON.stringify(r.decision));
-  return r.world;
+  return r;
 }
+const wait = (w: World, seconds: number) => advance(w, seconds).world;
 
 // Breaks: status_active subject reading the action's target (none in a reaction, so false), no
 // status_applied on a first application, a reaction status.cure that writes nothing, or a cure
@@ -119,20 +120,20 @@ test('lightning landing on a wet golem stuns it and ends shocked and wet', () =>
 // the shocked row), or a crossed sub-step reads the row's stale next tick (the advance faults), or
 // ticks at the end it shares with the last tick. Job by job: ticks at 60 and 120, ends at 180.
 // The golem shocked for 180 s at `per_tick`, then one advance of 180 s.
-function shockedFor180(per_tick: number) {
+function shockedFor180(per_tick: number, c = content) {
   const statuses = structuredClone(content.statuses!) as Record<string, any>;
   Object.assign(statuses[`${C}:status/shocked`], { duration: 180, per_tick });
-  return wait(drop(fresh({ ...content, statuses } as Cartridge), 'jar'), 180);
+  return advance(drop(fresh({ ...c, statuses } as Cartridge), 'jar'), 180);
 }
 test('one advance across every tick and the end of a status matches job-by-job play', () => {
-  const w = shockedFor180(-1);
+  const w = shockedFor180(-1).world;
   assert.deepEqual([hp(w), on(w, 'shocked')], [18, false]);
 });
 
 // Breaks (loka-6ztc): a fatal tick on a crossed sub-step (no job.complete before its hp loss)
 // hands the death sequence the wrong op. Job by job: 20 - 10 at 60, 0 at 120, dead.
 test('a fatal tick on a crossed sub-step kills the golem as job-by-job play does', () => {
-  const w = shockedFor180(-10);
+  const w = shockedFor180(-10).world;
   assert.deepEqual([hp(w), on(w, 'shocked'), living(w, golem(w))], [0, false, false]);
 });
 
@@ -166,6 +167,22 @@ test('a status refreshed on its tick inside one advance matches job-by-job play'
     assert.deepEqual(row(stepped), expected);
     assert.deepEqual(row(wait(start, seconds)), expected);
   }
+});
+
+// Break: a status's ticks are one job, so a reaction that faults at each in one advance is recorded only once.
+test('a reaction that faults on two ticks one advance crosses is recorded for each', () => {
+  const bad = edited((r) => {
+    const on = { event: 'status_ticked', status: ref('status', 'shocked') };
+    r[rule('zz_bad')] = { key: 'zz_bad', on, steps: [{ op: 'damage', amount: 1, kind: 'fire' }] };
+  });
+  const { world, dropped = [] } = shockedFor180(-1, bad);
+  assert.deepEqual(
+    dropped.map((d) => [d.rule, world.state.clock - d.due_time]),
+    [
+      ['zz_bad', 120],
+      ['zz_bad', 60],
+    ],
+  );
 });
 
 // Breaks: status_applied emitted with no reaction listening, so every cartridge applying a status

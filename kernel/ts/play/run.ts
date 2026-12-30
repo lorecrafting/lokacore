@@ -60,9 +60,9 @@ export const header = (r: Run) =>
  */
 export function decide(r: Run, command: Command, measured = true) {
   const t0 = performance.now();
-  const { decision, world, limit } = step(r.world, command, r.revision + 1);
+  const next = step(r.world, command, r.revision + 1);
   const micros = Math.round((performance.now() - t0) * 1000);
-  return evaluated(r, command, { decision, world, limit }, micros, measured);
+  return evaluated(r, command, next, micros, measured);
 }
 
 /**
@@ -110,6 +110,20 @@ export function replayEntry(
   return out;
 }
 
+// The limit a decision ran out of, and each reaction to a due job it took back.
+function diagnosed(r: Run, ids: object, { limit, dropped = [] }: ReturnType<typeof step>) {
+  const found = [
+    ...(limit ? [{ event: 'evaluation.budget_exceeded', data: { limit } }] : []),
+    ...dropped.map((data) => ({ event: 'evaluation.delivery_dropped', data })),
+  ];
+  for (const one of found) {
+    const text = line({ format: 'loka-obs-v1', ids, store: 'diagnostics', ...one }); // invalid: throws
+    try {
+      append('diagnostics', r.ids.run_id, text);
+    } catch {} // 04 §5.4: a failed write never changes the decision
+  }
+}
+
 function evaluated(
   r: Run,
   command: Command,
@@ -117,15 +131,9 @@ function evaluated(
   micros: number,
   measured: boolean,
 ) {
-  const { decision, world, limit } = next;
+  const { decision, world } = next;
   const ids = { ...r.ids, command_id: command.id, revision: r.revision };
-  if (limit && measured) {
-    const record = { format: 'loka-obs-v1', event: 'evaluation.budget_exceeded', ids };
-    const text = line({ ...record, store: 'diagnostics', data: { limit } }); // invalid: throws
-    try {
-      append('diagnostics', r.ids.run_id, text);
-    } catch {} // 04 §5.4: a failed write never changes the decision
-  }
+  if (measured) diagnosed(r, ids, next);
   r.world = world;
   r.ordinal += 1;
   const [traced, commit] = outcome(decision, r);

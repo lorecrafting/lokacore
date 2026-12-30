@@ -519,7 +519,7 @@ test('level_reached is attributed to the character who levelled, not the doer', 
 
 // Breaks: level_reached, or the line it shares with fact_changed, queues one deeper than its
 // sequence, so a chain of level rules hits the reaction_depth budget at the wrong level.
-test('a chain of level rules runs to reaction_depth 32 and faults one past it', () => {
+test('a chain of level rules runs to reaction_depth 32 and drops one past it', () => {
   const chain = (top: number) => {
     const c = structuredClone(content) as any;
     c.world.levelling.thresholds = Array.from({ length: 40 }, (_, i) => 30 + i);
@@ -540,8 +540,8 @@ test('a chain of level rules runs to reaction_depth 32 and faults one past it', 
   assert.equal(edge.decision.kind, 'accepted', JSON.stringify(edge.decision));
   assert.equal(levels(edge).at(-1), 34);
   const past = chain(34);
-  assert.deepEqual(past.decision, { kind: 'fault', code: 'budget_exceeded' });
-  assert.equal(past.limit, 'reaction_depth');
+  const cut = past.dropped?.map((d) => d.limit); // due to a combat round, so time goes on
+  assert.deepEqual([levels(past).at(-1), cut], [34, ['reaction_depth']]);
 });
 
 // Breaks: level_reached's subject is its character_id, not the body, so an event.emit in a level

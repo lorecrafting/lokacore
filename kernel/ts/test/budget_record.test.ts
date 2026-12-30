@@ -24,9 +24,10 @@ const KERNEL = `loka-kernel@${'0123456789'.repeat(4)}`;
 const OBS = (process.env.LOKA_OBS_DIR = mkdtempSync(join(tmpdir(), 'loka-obs-'))); // this run's
 after(() => rmSync(OBS, { recursive: true, force: true }));
 
-const world = (): World => {
+const world = (change = (_: any) => {}): World => {
   const c = structuredClone(read('protocol/fixtures/cartridge_green_hash.json').value);
   c.manifest.requires.capabilities.policy = c.lock.capabilities.policy = 1;
+  change(c);
   const TRUE = { op: 'time_window', from: 0, to: 12 }; // true at 06:00
   c.actions[`${G}:action/move`] = {
     key: 'move',
@@ -50,8 +51,8 @@ const world = (): World => {
 // Breaks: no record of a budget fault, one with the wrong ids (not the run's plus the command and
 // the revision it was decided against) or limit, a second one from a replay (measured false), or
 // a producer whose invalid record is written instead of failing the run.
-const run = () => {
-  const w = world();
+const run = (change?: (c: any) => void) => {
+  const w = world(change);
   const run_id = randomUUID(); // this test's own file
   const ids = { content_hash: HASH, kernel_version: KERNEL, seed: [1, 2, 3, 4], run_id };
   const r = { ids, world: w, ordinal: 0, revision: 3 };
@@ -91,4 +92,27 @@ test('a failed diagnostics write leaves the budget fault, and the run goes on', 
   const { r, command, path } = run();
   mkdirSync(path, { recursive: true });
   for (let i = 0; i < 2; i++) assert.equal(decide(r, command).decision.kind, 'fault');
+});
+
+// Breaks (docs/system/protocol.md, Budgets): a reaction to a due job dropped in a run leaves no diagnostics
+// record, so an author never learns of it. Bram enters the green at 19:00; lamps_lit answers him past query_steps.
+test('a dropped reaction in a run is one valid diagnostics record', () => {
+  const { r, ids, command, path } = run((c) => {
+    const when = { op: 'all', items: Array(32769).fill({ op: 'time_window', from: 19, to: 20 }) };
+    c.reactions[`${G}:reaction/lamps_lit`].when = when;
+  });
+  const payload = { type: 'wait', until: 70_000, actor_id: r.world.character };
+  assert.equal(decide(r, { ...command, payload } as Command).decision.kind, 'accepted');
+  const record = JSON.parse(readFileSync(path, 'utf8'));
+  const { job_id } = record.data;
+  assert.equal(r.world.state.jobs![job_id as never]!.due_time, 68_400);
+  const rule = { rule: 'lamps_lit', code: 'budget_exceeded', limit: 'query_steps' };
+  assert.deepEqual(record, {
+    format: 'loka-obs-v1',
+    event: 'evaluation.delivery_dropped',
+    store: 'diagnostics',
+    ids: { ...ids, command_id: CID, revision: 3 },
+    data: { job_id, due_time: 68_400, ...rule },
+  });
+  assert.deepEqual(validate('ObservationRecord', record), []);
 });

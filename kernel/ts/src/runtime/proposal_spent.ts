@@ -1,6 +1,6 @@
 // What each job due as time advances spends of the budgets, apart from the root's and the others'
 // (docs/system/protocol.md, Budgets): a big world has many jobs due together, not one runaway rule.
-import type { DeltaOp, DomainEvent, Text } from '../contracts.gen.ts';
+import type { DeltaOp, DomainEvent, ErrorCode, JobId, Text } from '../contracts.gen.ts';
 import { encode } from '../foundation/canonical.ts';
 import { counts, over, type Limit, type Spent } from '../foundation/compose.ts';
 import { utf8 } from '../foundation/sha256.ts';
@@ -11,6 +11,15 @@ export const NOTHING: Sum = { operations: 0, created_jobs: 0, events: 0, output_
 
 /** How much of the proposal is charged, and what every due job has spent. */
 export type Meter = { ops: number; events: number; lines: number; jobs: Sum };
+
+/** A due job's reaction that was taken back so that time goes on: a side value, as `limit` is. */
+export type Dropped = {
+  job_id: JobId;
+  due_time: number;
+  rule: string;
+  code: ErrorCode;
+  limit?: Limit;
+};
 
 type Charged = {
   ops: readonly DeltaOp[];
@@ -39,7 +48,7 @@ export function charge(p: Charged, m: Meter): { meter: Meter; limit: Limit | und
   const { operations, created_jobs } = counts({ clock: 0 }, ops);
   const piece = {
     operations,
-    created_jobs: Math.max(0, created_jobs),
+    created_jobs,
     events: events.length,
     output_bytes: utf8(encode([ops, events, lines] as never)).length,
   };

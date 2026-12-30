@@ -6,7 +6,7 @@ import type { Command, DecisionResult } from '../../../kernel/ts/src/contracts.g
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { stepElapsed } from '../../../kernel/ts/src/runtime/world.ts';
 import type { Reply } from './authority.ts';
-import { block, budget, ids, save, scope, settle, type Story, type Trace } from './save.ts';
+import { block, budget, drops, ids, save, scope, settle, type Story, type Trace } from './save.ts';
 import type { Captured } from './commit.ts';
 import { receipt, identityOf } from './store.ts';
 import { ElapsedRecoveryError, changedRun, type Checkpoint } from './elapsed-store.ts';
@@ -100,6 +100,7 @@ function commitElapsed(s: Story, tick: Command, checkpoint?: Checkpoint, driver 
     return { kind: 'fault', code: d.code };
   }
   if (d.kind === 'accepted' && d.effects.length) throw new Error('effect outbox not built');
+  const dropped = drops(s, command.id, next); // before the save moves the revision
   const reply = save(
     s,
     next,
@@ -119,6 +120,7 @@ function commitElapsed(s: Story, tick: Command, checkpoint?: Checkpoint, driver 
     d.kind === 'accepted' ? checkpoint : undefined,
     replaces,
   );
+  if (reply.kind === 'saved') for (const record of dropped) observe(s.db, record);
   if (driver && onlyClock(d)) s.idle = { command, rng: encode(d.rng as never) };
   return reply;
 }

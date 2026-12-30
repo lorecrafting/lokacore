@@ -601,6 +601,7 @@ The one observation record format, its stores and correlation ids, and the game-
   - `failed`
   - `unknown`
   - `unavailable`
+- **DeliveryDropped**: One rule's answer to a due job that was taken back so that time goes on (docs/system/protocol.md, Budgets): the job, its due time, the rule's key, the fault the answer met, and for budget_exceeded the limit it passed. One record per due time of a job, rule and code. Non-authoritative: never read back as decision input or kept as game state.
 - **EventName**: An event or metric name (11 §12): two or three lowercase snake_case segments joined by dots, area first. The registered names are protocol/event_registry.json, which must equal the ObservationRecord branches.
 - **EventRegistryEntry**: One entry of protocol/event_registry.json: a name, its store, whether it is an event or a metric (a metric's data is a Measure; the description gives its unit), and a description citing the spec and naming its producers.
 - **HostIds**: The correlation ids of an operations record: the code revision, the host kind, and the run and command the measure joins (the trace carries the rest).
@@ -622,6 +623,7 @@ The one observation record format, its stores and correlation ids, and the game-
   - `simulation.invariant_failed`
   - `target.unresolved`
   - `evaluation.budget_exceeded`
+  - `evaluation.delivery_dropped`
   - `kernel.decision_latency`
   - `agent.work`
 - **ObservationStore**: The store a record belongs to (ADR-075 §2): game_trace (per-command decisions, host-independent, 11 §15), diagnostics (things to fix: 08 §6 diagnostics and simulator failures), operations (host timings, 11 §13), dev_evidence (agent work cost and outcome).
