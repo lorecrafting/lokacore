@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import type { Command } from '../src/contracts.gen.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
-import { describe } from '../src/mechanics/description_variant/rule.ts';
+import { describe } from '../src/mechanics/description_variant/shared.ts';
 import { doors } from '../src/commands/target.ts';
 import { gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
 import { read } from './read.ts';

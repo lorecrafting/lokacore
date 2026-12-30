@@ -5,7 +5,7 @@ import { same } from '../../foundation/compose.ts';
 import { KernelError } from '../../foundation/error.ts';
 import { level, resourceRef, resourceSpec, recoveryAdjustments, adjust } from '../resource.ts';
 import { fact, positionOf } from '../position/shared.ts';
-import { wornIn } from '../equipment/rule.ts';
+import { wornIn } from '../equipment/shared.ts';
 import { fail } from '../patrol/sequence.ts';
 import { fail as failExpedition } from '../expedition/sequence.ts';
 import { separate } from '../escort/shared.ts';

@@ -17,13 +17,10 @@ import { movable } from '../../runtime/created.ts';
 import { actorLine } from '../line.ts';
 import { settleMaxima } from '../resource.ts';
 import { statusAllows } from '../status/bars.ts';
+import { wornIn } from './shared.ts';
 
 /** equipment@1's commands, shared by the GameView and its invariant. */
 export const VERBS: readonly string[] = ['wear', 'remove'];
-
-/** True when `at` is one of `body`'s slot holders: what it contains is worn. */
-export const wornIn = (world: World, at: EntityId | undefined, body: EntityId | undefined) =>
-  values(world.slots).some((h) => h === at && world.state.containers[h] === body);
 
 export const decide: Rule<'equipment'> = (world, command, _mint, steps = { n: 0 }) => {
   const { type, actor_id, item_id } = command.payload;

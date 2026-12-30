@@ -6,7 +6,7 @@ import { definition } from '../mechanics/dialogue/shared.ts';
 import { questOf } from '../mechanics/lookups.ts';
 import { value } from '../mechanics/fact.ts';
 import { holds } from '../mechanics/policy.ts';
-import { describeEntity } from '../mechanics/description_variant/rule.ts';
+import { describeEntity } from '../mechanics/description_variant/shared.ts';
 import { holdsNow } from '../mechanics/quest/lifecycle.ts';
 import { cmp } from '../foundation/validate.ts';
 

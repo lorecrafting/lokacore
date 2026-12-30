@@ -1,6 +1,6 @@
 import type { CharacterId, EntityId, TextKey } from '../contracts.gen.ts';
 import { bodyOf, type Steps, type World } from '../runtime/decision.ts';
-import { describeEntity } from './description_variant/rule.ts';
+import { describeEntity } from './description_variant/shared.ts';
 
 /** A line still to write (`~`, cartridge.md Still to write): the one rule the Write tab, the lines
  * sheet and a shop's unwritten bought/sold fallback all go by. */

@@ -14,7 +14,7 @@ import { decide as containment } from '../src/mechanics/containment/rule.ts';
 import { resolved } from '../src/commands/actions.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
-import { describe } from '../src/mechanics/description_variant/rule.ts';
+import { describe } from '../src/mechanics/description_variant/shared.ts';
 import { sight } from '../src/mechanics/movement/rule.ts';
 import { resolve } from '../src/commands/target.ts';
 import { admit, adopt, gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';

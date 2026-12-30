@@ -6,7 +6,7 @@ import { key } from '../src/foundation/compose.ts';
 import { COMPASS, refString } from '../src/runtime/decision.ts';
 import { exitOf } from '../src/mechanics/lookups.ts';
 import { blank } from '../src/mechanics/line.ts';
-import { describe, describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describe, describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { sight } from '../src/mechanics/movement/rule.ts';
 import { normalize } from '../src/commands/target.ts';
 import { folded } from '../src/mechanics/speech/shared.ts';

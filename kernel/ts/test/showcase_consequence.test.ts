@@ -4,7 +4,7 @@ import { gameView } from '../src/index.ts';
 import type { World } from '../src/runtime/decision.ts';
 import { decode } from '../src/foundation/canonical.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { barrierState } from '../src/mechanics/lookups.ts';
 import {
   choose,

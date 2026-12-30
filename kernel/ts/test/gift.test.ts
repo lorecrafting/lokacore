@@ -18,7 +18,7 @@ import type { EntityId } from '../src/contracts.gen.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { spokenBy } from '../src/mechanics/dialogue/shared.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { ctx } from './harness.ts';
 

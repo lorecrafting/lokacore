@@ -16,7 +16,7 @@ import type { EntityId, Policy } from '../src/contracts.gen.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { key } from '../src/foundation/compose.ts';
 import { holds } from '../src/mechanics/policy.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { ctx } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-pair-facts-'));

@@ -11,7 +11,7 @@ import { pending } from '../src/mechanics/dialogue/shared.ts';
 import { shelf } from '../src/mechanics/commerce/shared.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
 import { barrierState } from '../src/mechanics/lookups.ts';
-import { describeEntity } from '../src/mechanics/description_variant/rule.ts';
+import { describeEntity } from '../src/mechanics/description_variant/shared.ts';
 import { level } from '../src/mechanics/skills.ts';
 import { validate } from '../src/foundation/validate.ts';
 import {

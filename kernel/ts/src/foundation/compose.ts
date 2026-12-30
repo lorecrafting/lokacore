@@ -92,7 +92,8 @@ export function counts(state: State, ops: readonly DeltaOp[]) {
   const pending = jobs.filter((j) => get(j, 'status') === 'pending').length;
   return {
     operations: ops.length,
-    created_jobs: count('job.schedule'),
+    // A due job's next run takes its place, so however many are due at once may run (loka-tf2yw.15).
+    created_jobs: count('job.schedule') - count('job.complete'),
     due_jobs_per_advance: count('job.complete'),
     pending_jobs: pending + count('job.schedule') - count('job.complete') - count('job.cancel'),
   };

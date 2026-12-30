@@ -6,7 +6,13 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Key } from '../../../kernel/ts/src/contracts.gen.ts';
 import { compiled } from './__tests__/compiled.ts';
-import { bundled, checkpoint, coldReopen, elapsedHost } from './__tests__/elapsed-host.test.ts';
+import {
+  bundled,
+  checkpoint,
+  coldReopen,
+  elapsedHost,
+  receipts,
+} from './__tests__/elapsed-host.test.ts';
 
 const source = compiled('cartridges/recap_sampler').canonical;
 const AT = 'recap_sampler@0.0.1';
@@ -222,6 +228,42 @@ test('a held press is not played after a wait whose every step lost its answer',
   assert.equal(steps.filter((kind) => kind === 'pending').length, 2);
   assert.deepEqual(answers, ['stale_view']);
   assert.deepEqual(at(a), [died + LAIN, HALL]);
+});
+
+// Breaks: a press the wait has dropped is answered before the run is checked, so the old connection
+// reads as still open, or as a damaged save, and not as replaced.
+test('a new game on a second connection ends a press held while the player lies dead', (t) => {
+  for (const mode of ['active', 'drain', 'resume'] as const) {
+    const bundle = world(long);
+    const path = save(t);
+    const a = poisoned(bundle, path);
+    a.fault.kind = 'lost';
+    const off = a.game.subscribe(() => (a.fault.armed = at(a)[0] === NOON + 60));
+    assert.equal(a.game.invoke(move('west')).kind, 'pending'); // the wait's first step lost its answer
+    off();
+    a.fault.reads = false;
+    const b = reopened(path, bundle, a.clock);
+    assert.ok(b.game.view().view.time > NOON + 60, 'the control: b opens the save in the wait');
+    b.host.newId = a.host.newId; // no id twice, as in the app
+    assert.equal(b.game.newGame().kind, 'replaced');
+    b.sql.close();
+    const saved = () => {
+      const c = reopened(path, bundle, a.clock);
+      assert.equal(c.game.pulse().kind, 'ready');
+      const now = [...at(c), receipts(c.sql), checkpoint(c.sql)];
+      c.sql.close();
+      return now;
+    };
+    const kept = saved();
+    assert.equal(kept[0], NOON);
+    const answers: string[] = [];
+    a.game.subscribe((n) => n.kind === 'completion' && answers.push(n.reply.kind));
+    assert.equal(a.game.pulse(mode).kind, 'replaced');
+    assert.deepEqual(answers, ['stale_view']);
+    assert.equal(a.game.pulse(mode).kind, 'replaced');
+    assert.deepEqual(saved(), kept);
+    a.sql.close();
+  }
 });
 
 // Breaks: the away cap cuts the wait short, or an absence is added to it instead of passing with it.
