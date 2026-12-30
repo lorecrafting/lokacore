@@ -1,72 +1,14 @@
-// size: allow 450, its cases share one served world
+// size: allow 417, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
 import { book, cart, file, LONG, quiet, search, sheet, slowed, undo, until } from './builder.ts';
+import { STEPS, add, box, described, has, press, type } from './unsaved.ts';
 
-/** The files of the world whose text has `words`. */
-const has = (words: string) =>
-  readdirSync(cart, { recursive: true, encoding: 'utf8' })
-    .filter((f) => /\.(?!tmp$)\w+$/.test(f) && !f.startsWith('checkpoints')) // .tmp: one being written, gone once it is
-    .filter((f) => readFileSync(join(cart, f), 'utf8').includes(words));
-/** Presses `name` under the page's Add. */
-const add = async (p: Page, name: RegExp) => {
-  await p.getByRole('button', { name: 'Add', exact: true }).first().click();
-  await p.getByRole('button', { name }).last().click();
-};
-const type = (p: Page, words: string) => p.keyboard.type(words, { delay: 30 });
-const press = (p: Page, name: string) =>
-  sheet(p).getByRole('button', { name, exact: true }).last().click();
-/** `Add step`, then `show text`, on the page open. */
-const showText = async (p: Page) => {
-  await press(p, 'Add step');
-  await press(p, 'show text');
-};
-/** Each place a step with words is added, up to the press that adds it. */
-const STEPS: Record<string, (p: Page, width: number) => Promise<void>> = {
-  rule: async (p) => {
-    await search(p, 'New rule');
-    await showText(p);
-  },
-  behaviour: async (p, width) => {
-    await search(p, 'New behaviour');
-    await type(p, width === 390 ? 'bells' : 'chimes'); // the widths share a world
-    await p.keyboard.press('Enter');
-    await showText(p);
-  },
-  ending: async (p) => {
-    await search(p, 'bounty', /quest/i);
-    await press(p, 'Edit “done”');
-    await press(p, 'Words when it ends this way');
-  },
-  cutscene: async (p) => {
-    await add(p, /^Cutscene/);
-    await type(p, 'first page');
-    await p.getByRole('button', { name: 'Add a page', exact: true }).click(); // beside Add at 1280
-  },
-  answer: async (p) => {
-    await search(p, 'New conversation');
-    await press(p, 'Add answer');
-  },
-  'the ending': (p) => theEnding(p),
-  'afterword line': async (p) => {
-    await theEnding(p);
-    await box(p, 'Afterword 1').waitFor();
-    await quiet();
-    await p.getByRole('button', { name: /Add to it/ }).click();
-    await p.getByRole('button', { name: /Another afterword line/ }).click();
-  },
-};
-/** The world given an ending, in its settings. */
-const theEnding = async (p: Page) => {
-  await search(p, 'World settings');
-  await p.getByRole('button', { name: /Add to it/ }).click();
-  await p.getByRole('button', { name: /The ending$/ }).click();
-};
 /** A new item's name typed, and its description from the keyboard, the name's save not yet answered: that takes 2.5 s. */
 const naming = async (p: Page, name: string, words: string) => {
   await slowed(p, '**/__author/change', 2500);
@@ -92,7 +34,6 @@ const slowAnswer = (p: Page) =>
       return Object.assign(r, { json: async () => v });
     };
   });
-const box = (p: Page, name: string) => p.getByRole('textbox', { name, exact: true }).last();
 /** The item named `name`, as its file has it. */
 const item = (name: string) => file(has(name).find((f) => f.endsWith('.json'))!);
 const BLANK = 400; // px from the top, at the window's right edge: nothing to press there
@@ -269,17 +210,14 @@ for (const width of [1280, 390]) {
     await quiet();
   });
 
-  // Break (loka-mgcff.37): the page reads another's words before mine are refused, and Save writes over them unasked.
+  // Breaks (loka-mgcff.37): the page reads another's words before mine are refused, and Save writes over them unasked; or it
+  // asks, the box still showing theirs: a letter more, and Keep mine writes that.
   test(`words refused once another's are read ask: ${width}`, LONG, async () => {
     const p = await book(width);
-    await add(p, /^Item (in|here)/);
-    await type(p, `kettle ${width}`);
-    await p.keyboard.press('Enter');
-    await until(() => !!has(`kettle ${width}`).length, 'the item');
-    await quiet();
-    const at = join(cart, has(`kettle ${width}`)[0]!);
+    const at = join(cart, await described(p, `kettle ${width}`));
     const text = box(p, 'Description');
-    await text.and(p.locator(':focus')).waitFor();
+    await text.click();
+    await p.keyboard.press('ControlOrMeta+a');
     await type(p, `sooty ${width}`);
     await p.route(
       '**/__author/change',
@@ -288,7 +226,7 @@ for (const width of [1280, 390]) {
         now.description = { prose: `gilt ${width}` };
         writeFileSync(at, JSON.stringify(now, null, 2));
         const refused = await r.fetch();
-        await p.getByText(`gilt ${width}`, { exact: true }).waitFor();
+        while ((await text.inputValue()) !== `gilt ${width}`) await p.waitForTimeout(20); // theirs is read
         await r.fulfill({ response: refused });
       },
       { times: 1 },
@@ -298,11 +236,40 @@ for (const width of [1280, 390]) {
     await asks.waitFor();
     assert.equal(await text.inputValue(), `sooty ${width}`);
     assert.ok(has(`gilt ${width}`).length, 'not written over');
+    await text.click();
+    await p.keyboard.press('End');
+    await type(p, '!');
     await asks.getByRole('button', { name: 'Keep mine' }).click();
-    await until(() => !!has(`sooty ${width}`).length, 'mine, once asked for');
+    await until(() => !!has(`"sooty ${width}!"`).length, 'mine, once asked for');
     await p.close();
     await quiet();
   });
+
+  // Breaks (roomedit.tsx `runNew`, ahead.ts `back`): an Add pressed again before its box has the words: the letters after it
+  // go nowhere, or are cut short; or nothing is said, or a second is added; or a double-tap is told off.
+  for (const [how, one, delay] of [
+    ['typed fast round a second press', 'A1 words', 5],
+    ['typed slowly round a second press', 'A1 words', 200],
+    ['after a double-tap', '', 5],
+  ] as const)
+    test(`words ${how} of an Add are the first's: ${width}`, LONG, async () => {
+      const p = await book(width);
+      await slowed(p, '**/__author/change', 1500);
+      await STEPS.answer!(p, width);
+      await p.keyboard.type(one, { delay: 5 });
+      await press(p, 'Add answer');
+      const told = p.getByText('another change was still saving').filter({ visible: true });
+      if (one) await told.waitFor();
+      const words = `B1 ${how} ${width}`;
+      await p.keyboard.type(words, { delay });
+      assert.equal(await told.count(), one ? 1 : 0);
+      await p.mouse.click(width - 6, BLANK);
+      await until(() => !!has(`"${one}${words}"`).length, 'every letter');
+      const { choices } = file(has(words)[0]!);
+      assert.deepEqual(Object.values<any>(choices).map((c) => c.label), [{ prose: '~' }, { prose: one + words }]); // prettier-ignore
+      await p.close();
+      await quiet();
+    });
 
   // Break: the cursor stays on what was pressed, the letters go nowhere and the step is saved with no words.
   for (const [place, adds] of Object.entries(STEPS))
