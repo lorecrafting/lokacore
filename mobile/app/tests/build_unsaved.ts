@@ -11,7 +11,7 @@ import { book, cart, file, LONG, quiet, search, sheet, slowed, undo, until } fro
 /** The files of the world whose text has `words`. */
 const has = (words: string) =>
   readdirSync(cart, { recursive: true, encoding: 'utf8' })
-    .filter((f) => /\.\w+$/.test(f) && !f.startsWith('checkpoints'))
+    .filter((f) => /\.(?!tmp$)\w+$/.test(f) && !f.startsWith('checkpoints')) // .tmp: one being written, gone once it is
     .filter((f) => readFileSync(join(cart, f), 'utf8').includes(words));
 /** Presses `name` under the page's Add. */
 const add = async (p: Page, name: RegExp) => {
