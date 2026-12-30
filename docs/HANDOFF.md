@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #1001, 2026-12-29); the quiet Build, its final review and the short walk after it are finished, and the prologue's death (#993) and ending (#996, #998) are merged. Agent caps are
+AS OF main (after #1001, 2026-12-30); the quiet Build, its final review and the short walk after it are finished, and the prologue's death (#993) and ending (#996, #998) are merged. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -51,13 +51,24 @@ The owner's own writing in Build is the best next input.
 
 ## Resume, in order
 
-**Now (2026-12-29):** the owner writes the prologue's death and ending in Build; what gets in the way is fixed first. In work: `loka-mgcff.36` and `.37`, with `loka-tf2yw.25`
-(words typed straight after an Add, and an outside change written over unasked; branch `builder/lines-kept`). After each merge, tell the owner to restart Build and what is new. Next for the owner: the real-iPhone walk, with a short list.
+**Now (2026-12-30):** the computer restarted and every agent stopped. Two pull requests are open and their exact state is in the last note of each bead; start a fresh
+agent for each, as the old ones cannot be resumed from a new session.
+- **#1003** (`loka-mgcff.36`, `.37`, `loka-tf2yw.25`; worktree `lines`): words typed after an Add. The review's two fixes are written but **not committed**, with debug lines to take out.
+- **#1002** (`loka-tf2yw.21`; worktree `skip`): time never stops for good. Five commits are **not pushed**; both reviews are in, three small points are left, then a re-check of both halves.
+
+The owner writes the prologue's death and ending in Build; what gets in the way is fixed first. After each merge, tell the owner to restart Build and what is new
+(last told after #1000). Next for the owner: the real-iPhone walk, with a short list.
+
+**Asked of the owner, not answered** (the PM recommends yes to each; do none before a yes): 1. build the phone app again, free on GitHub (`loka-zdq12.1`); 2. release on iPhone first, five
+strangers by web link before it, Apple's yearly fee as an exception to "nothing paid" (`.2`); 3. saves survive an update, always for changes of words (`loka-tf2yw.22`); 4. the online
+server waits until the release; 5. a setting to hold the page light or dark (`loka-zdq12.6`); 6. a daily spare copy of the save (`.10`); 7. the prologue's source stays private at release,
+built on the owner's computer (`.13`); 8. new commits use GitHub's private address. An outside disk for Time Machine is the owner's to get.
+
 **The way to a release** is epic `loka-zdq12` (Fable's wide scan, 2026-12-29; its notes and `loka-ilzby` place every finding; report in `tmp/scan/`), and `br list -l release`.
 It waits first for the owner: lift the phone pause for one build (`.1`; the last native build was on 2026-10-05), and where the release goes (`.2`). Nothing for a phone is built before the yes.
 The tracker was cleaned on 2026-12-29: 153 issues closed with the label `archived` and a reason each; reopen one when its fault is met again.
 The audit goes on beside it, never delaying the owner's writing: epic `loka-tf2yw`, whose notes give each of the 36 findings, and the engine audit's 20, its place. In it now:
-`.21` (a tick that still faults no longer stops time; in work on `builder/time-goes-on`, two fresh reviews), then `.1` (book-ui.md's Author mode), `.24`, `.16`, and `.17`, `.18`, `.19` before the iPhone walk.
+`.21` (#1002), then `.1` (book-ui.md's Author mode), `.24`, `.16`, and `.17`, `.18`, `.19` before the iPhone walk.
 Close the epic only when every line is done or has a written reason.
 **A change to save or reconciliation behaviour, a protocol contract or `runtime/proposal.ts` gets a second fresh opinion before the merge**
 ([Independence](WORKFLOW.md)); #993 and #994 got theirs late.
