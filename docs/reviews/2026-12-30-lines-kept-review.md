@@ -43,6 +43,55 @@
 
 Safari, Firefox, a touch screen; most of the 43 Adds by hand (the `adds_*` tests hold them); a fact's value at 390; a failing CI leg.
 
-## Verdict
+## Verdict at `39d085694`
 
 **CHANGES REQUIRED**: S1 and S2.
+
+# Second review, by a fresh reviewer, at `e2dccdcd7b58c8d434a53c79438df2876b57a984`
+
+`graph-diff`, `ci` and `book-e2e` succeeded at this head. What follows was pressed with real keys on a scratch copy of the showcase, at 1280,
+unless marked by reading.
+
+## Settled
+
+- **S1**: a file changed while a box is typed in, or just before its write is refused: the box shows the author's words, with `Keep mine` and
+  `Take theirs`, and the disk keeps the other's (a person's description and sleeping name, an item's description). The browser case is red
+  without `remake`; a cutscene page's unit case is red when `keep` is not given the old words.
+- **S2**: as ruled; its cases pass in CI at both widths. The case of another answer's Add is red with `place` ignored, the reload on a
+  person's page with `draftOf` returning the box's own key.
+- **N1, N2**: left, as ruled.
+
+## Open
+
+- **S3 (should-fix, the same on main)** `formwrite.ts:253` (`keep`), `:244` (`still`), `theirs.tsx:21`: a field drawn both on a thing's own page
+  in the Book and on its Build page has one draft, but what it was typed over is kept for each copy. `Hob`'s sleeping name, changed outside:
+  in 4 of 8 orders the other copy says `Not saved.` with `Save`, and `Save` wrote over the outside words unasked. One needs no race: type in
+  the Book, the file changes, then open the Build page for the first time. The other three follow a late refusal. After one on the Build page
+  the Book's copy also shows the outside words; a letter typed there was saved, and the author's own words were gone with no message. The
+  copy typed in asked each time. Main writes over them in the same four; the head was worse in none. `book-ui.md:1317` says "never `Save`".
+- **N3 (nit)** `ahead.ts:208`: `Add answer`, words, then another page opened just as the save is answered: the words are neither saved nor
+  spoken of until that conversation is opened again; then they go in their box and are saved (1 s and 11 s later).
+- **N4 (nit)** `ahead.ts:183`: `Add step`, words, the page left before the box is drawn, the step undone, the same Add again: the undone words
+  stand in the new step's box, with the cursor in it.
+- **N5 (nit, the same on main)** `conversation.tsx:93` (`making`): `A new line` in a conversation just made: the page does not draw the line,
+  and what is typed is not saved. It is kept, as `Not saved.`, behind `Show that line`; the page itself does not say so.
+- **Question, by reading** `roomedit.tsx:209`: places match when one begins with the other, so a step added inside `later, after` straight after
+  one added in the list around it would pass for the same Add pressed again. Not reached by hand.
+
+## The developer's open points
+
+- **a.** Yes: S3. Main does the same, and words are lost without a question.
+- **b.** The author is told and keeps their words, whether the change came 3 s before leaving or just before. An item's description asks in its
+  box; a room's is a line of the Book, and asks under it, `Changed on disk since you opened it.` with both choices.
+
+## Tests
+
+CI ran 26 and 19 cases: 45 names, none twice. None of the 37 at `39d085694` was dropped.
+
+## Not checked
+
+390 by hand; Safari, Firefox, a touch screen; S3 in a number, a fact or a cutscene page; the developer's mutation run, still going.
+
+## Verdict
+
+**APPROVE WITH NOTES**: S3 to be filed, and until it is fixed `book-ui.md:1317` to say this of the box typed in only.
