@@ -1,4 +1,4 @@
-// size: allow 700, the raid sampler (row 37a) and its delayed reactions (row FD1) share one compiled world with row 38
+// size: allow 712, the raid sampler (row 37a) and its delayed reactions (row FD1) share one compiled world with row 38
 // Toolbox row 37a on the compiled raid sampler (mechanics.md "Phased world events"): the lunar
 // cycle is 2000 units, new at 0, full at 1000; the `raid` rule spawns one `raiders` bundle (cap 2,
 // targets 0, wander every hour) at the first full-moon clock_hour while `raided` is false, and
@@ -512,6 +512,27 @@ test("only a rule's own limit or arithmetic is dropped: a failed precondition st
     const got = [s.decision.kind, s.dropped, s.world.state.clock];
     assert.deepEqual(got, ['fault', undefined, 1000], step.op);
   }
+});
+
+// Breaks: a job's or a rule's steps at an instant do not start at 0, so one that reads the whole limit is refused or
+// dropped. The rules' `when` is put in after the loader and the press, which reads it too.
+test('a job, and a rule answering it, may each read 32,768 leaves at one instant, not one more', () => {
+  const w = elapsed(
+    world((c) => put(c, { echo: [shock, [count('aftermaths')]] })),
+    1000,
+  );
+  const at = (key: string, n: number) => {
+    const reactions = structuredClone(w.cartridge.reactions) as any;
+    const leaf = { op: 'fact_compare', fact: R('fact', 'raided'), equals: true };
+    reactions[key].when = { op: 'all', items: Array(n).fill(leaf) };
+    const s = wait1700({ ...w, cartridge: { ...w.cartridge, reactions } });
+    return [s.decision.kind, s.limit, drops(s)];
+  };
+  const echo = 'raid_sampler@0.0.1:reaction/echo';
+  assert.deepEqual(at(AFTERSHOCK, 32_768), ['accepted', undefined, []]);
+  assert.deepEqual(at(AFTERSHOCK, 32_769), ['fault', 'query_steps', []]);
+  assert.deepEqual(at(echo, 32_768), ['accepted', undefined, []]);
+  assert.deepEqual(at(echo, 32_769), ['accepted', undefined, [['echo', 1600, 'query_steps']]]);
 });
 
 // Breaks: a due job's own work over its budget commits when a rule answers it (the charge before the first rule
