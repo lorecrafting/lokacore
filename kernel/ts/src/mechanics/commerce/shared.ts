@@ -1,7 +1,9 @@
 import {
   LIMITS,
   type CharacterId,
+  type CommandPayload,
   type EntityId,
+  type ErrorCode,
   type ShopItemView,
   type ShopOffer,
   type TextKey,
@@ -116,10 +118,12 @@ export const refusal = (r: Exclude<ReturnType<typeof exchange>, object>) =>
       ? { code: 'insufficient_resource' as const, cause: r }
       : { code: r };
 
+/** `barred`: why the viewer may not `buy` or `sell` at all now, whatever the row (view/services.ts). */
 export function shelf(
   world: World,
   viewer: CharacterId,
   provider: EntityId,
+  barred: (command: CommandPayload, steps: Steps) => ErrorCode | undefined,
 ): ShopItemView[] | undefined {
   const npc = world.entities[provider];
   if (npc?.kind !== 'npc' || !npc.shop) return;
@@ -129,8 +133,12 @@ export function shelf(
     const action = (verb: 'buy' | 'sell') => {
       const quoted = verb === 'buy' ? buyPrice(world, viewer, provider, o, steps) : o.sell;
       const price = typeof quoted === 'number' ? quoted : o.buy; // past the budget exchange refuses
-      const result = exchange(world, viewer, provider, item_id, verb, price, steps);
-      const why = typeof result === 'string' ? refusal(result) : undefined;
+      const command = { type: verb, actor_id: viewer, provider_id: provider, item_id };
+      const bar = barred({ ...command, quoted_price: price }, steps);
+      const result = bar
+        ? undefined
+        : exchange(world, viewer, provider, item_id, verb, price, steps);
+      const why = bar ? { code: bar } : typeof result === 'string' ? refusal(result) : undefined;
       return {
         price,
         available: !why,

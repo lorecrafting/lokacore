@@ -1,4 +1,4 @@
-// size: allow 310, the condition line names one tick or several (loka-kgd.209); bleeding's parts
+// size: allow 313, the condition line names one tick or several (loka-kgd.209); bleeding's parts
 import { dreamPages, dreamAt } from './dreams.ts';
 import type {
   ActionInput,
@@ -59,6 +59,7 @@ export type Page =
         | 'map'
         | 'settings'
         | 'credits'
+        | 'afterword'
         | 'chapter'
         | 'combat';
     }
@@ -71,7 +72,7 @@ export const npcPage = (page: Page | undefined, view: GameView) =>
 
 // A detail page (owner pick mvlrlvappy4w), Contents and its sections (loka-8lpm) draw no status line.
 const DETAIL =
-  'thing board notice dialogue shelf sale inside contents character skills carrying map journal settings credits';
+  'thing board notice dialogue shelf sale inside contents character skills carrying map journal settings credits afterword';
 export const detailPage = (page: Page | undefined) => DETAIL.split(' ').includes(page?.kind ?? '');
 
 export { nextPosition, POSITION_ACTIONS } from './positions.ts';
@@ -80,6 +81,8 @@ export function pagesAfter(stack: Page[], before: GameView, after: GameView): Pa
   if (after.combat) return stack.at(-1)?.kind === 'combat' ? stack : [{ kind: 'combat' }];
   if (before.combat || stack.some((page) => page.kind === 'combat')) return [];
   if (after.chapter && before.chapter?.index !== after.chapter.index) return titled(after);
+  // The book closes over whatever was open; a chapter's title page is still read first.
+  if (after.closed) return before.closed ? stack : stack.filter((p) => p.kind === 'chapter');
   if (before.place.id !== after.place.id) return [];
   const dreaming = dreamPages(stack, before, after);
   if (dreaming) return dreaming;

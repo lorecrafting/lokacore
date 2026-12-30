@@ -122,6 +122,14 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 - Enforcement: `mobile/app/catalogue.test.ts` (every component listed); `mobile/app/book/polish.test.ts`
   (the fixed Contents list).
 
+### Closed book
+
+- Order: the closing Chronicle (title; days, all open; Afterword); the afterword (title; paragraphs;
+  Chronicle, Settings, Start over). Both keep the Notice shape.
+- Never appears: World, Contents, a status line, a running head, or a control that leads to one.
+- Source: [The closed book](../system/book-ui.md#the-closed-book).
+- Enforcement: `mobile/app/book/closed.test.ts`.
+
 ### Author chrome over the Book (dev only)
 
 - What: the in-game builder's Build strip, a bar above the Book, outside its page and chrome row,

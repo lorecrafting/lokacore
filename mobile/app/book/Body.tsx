@@ -4,12 +4,12 @@ import { Text, underList } from './Text.tsx';
 import { DreamPage } from './DreamPage.tsx';
 import { JournalPage } from './journal.tsx';
 // Page dispatch for the current Book view and local detail stack, and the room page it renders.
-import { group, LINK, npcPage, type Page } from './model.ts';
+import { group, npcPage, type Page } from './model.ts';
 import { presenter, type Button } from './presenter.ts';
 import { ContentsPage, InsidePage, Item, type Section } from './Menu.tsx';
 import { NpcDetail } from './Npc.tsx';
 import { ShelfPage } from './Shelf.tsx';
-import { NoticePage, proseLinks } from './notices.tsx';
+import { NoticePage, paragraphs, proseLinks } from './notices.tsx';
 import { ActionCard, VerbLine } from './actions.tsx';
 import type { Wait } from './Unavailable.tsx';
 import { LABEL } from './labels.ts';
@@ -36,6 +36,8 @@ import {
 import { ScenePage } from './ScenePage.tsx';
 import { SkillsPage } from './skills.tsx';
 import { CreditsPage } from './CreditsPage.tsx';
+import { AfterwordPage, ChroniclePage } from './ClosedPages.tsx';
+import type { Shell } from './Book.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import type { DetailLine } from './logs.ts';
 type Say = (key: string) => string;
@@ -56,6 +58,7 @@ type BodyProps = {
   stack: Page[];
   reading?: Reading;
   effects?: Effects;
+  shell: Pick<Shell, 'openLink'>;
 };
 // The NPC page (this visit, by identity) in conversation; BookView holds it outside PageTurn's remount.
 type Talk = { talkingOn?: Page; talkOn: (page?: Page) => void };
@@ -73,9 +76,10 @@ export function Body(p: BodyProps & Talk) {
   if (p.screen.dead) return <DeadPage {...p.screen} dead={p.screen.dead} letGo={p.world} />;
   return (
     <View style={{ flex: 1 }}>
-      {p.page?.kind !== 'journal' && !p.screen.spirit && !p.screen.treatment && (
-        <RunningHead view={p.screen.view} text={p.screen.text} />
-      )}
+      {p.page?.kind !== 'journal' &&
+        !p.screen.spirit &&
+        !p.screen.treatment &&
+        !p.screen.view.closed && <RunningHead view={p.screen.view} text={p.screen.text} />}
       {water && (
         <View style={{ paddingHorizontal: space.page }}>
           <Text style={note(c, t)}>{water.remaining_seconds} seconds to surface</Text>
@@ -110,6 +114,7 @@ function PageBody(p: BodyProps & Talk) {
         done={p.chapterDone}
       />
     );
+  if (view.closed) return <ClosedRoute {...p} closed={view.closed} />;
   if (!page) return <WorldPage {...p} />;
   if (page.kind === 'dialogue' || npcPage(page, view)) {
     const speaker =
@@ -125,13 +130,35 @@ function PageBody(p: BodyProps & Talk) {
   return sectionPage(p, page);
 }
 
+// The closed book's own pages (book-ui.md, The closed book); any other route is its Chronicle, so
+// none leads into the world.
+function ClosedRoute(p: BodyProps & { closed: NonNullable<GameView['closed']> }) {
+  const kind = p.page?.kind;
+  if (kind === 'credits') return <CreditsPage back={p.back} />;
+  if (kind === 'settings') return <SettingsRoute {...p} close={p.back} />;
+  if (kind === 'afterword')
+    return (
+      <AfterwordPage
+        lines={p.closed.afterword.map(p.screen.text)}
+        openLink={(url) => p.shell.openLink?.(url)}
+        back={p.back}
+        settings={() => p.open({ kind: 'settings' })}
+        startOver={p.startOver}
+      />
+    );
+  return (
+    <ChroniclePage days={p.screen.chronicle} afterword={() => p.open({ kind: 'afterword' })} />
+  );
+}
+
 // A Contents section's page; Carrying is the last.
-const SettingsRoute = (p: BodyProps & { contents?: () => void }) => (
+const SettingsRoute = (p: BodyProps & { contents?: () => void; close?: () => void }) => (
   <SettingsPage
     startOver={p.startOver}
     credits={() => p.open({ kind: 'credits' })}
     world={p.world}
     contents={p.contents}
+    close={p.close}
     reading={p.reading}
     effects={p.effects}
   />
@@ -267,26 +294,3 @@ function Rise(p: { wait: Wait; rise: () => void }) {
     </View>
   );
 }
-
-// The room prose as one block; a blank line in the authored text is a paragraph break. A touch
-// link draws as a name link when `links` has its target, else as its words.
-const paragraphs = (
-  c: Palette,
-  t: Type,
-  description: string,
-  links: ReadonlyMap<string, () => void> = new Map(),
-) => (
-  <View style={{ gap: space.lg }}>
-    {description
-      .trim()
-      .split(/\s*\n\s*\n\s*/)
-      .map((paragraph, i) => (
-        <Text key={i} style={prose(c, t)}>
-          {paragraph.split(LINK).map((part, j, parts) => {
-            const press = j % 3 === 1 && links.get(parts[j + 1]);
-            return press ? nameLink(part, press, j) : j % 3 < 2 && part;
-          })}
-        </Text>
-      ))}
-  </View>
-);

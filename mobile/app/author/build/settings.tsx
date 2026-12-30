@@ -27,10 +27,11 @@ import { known } from './known.ts';
 import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
 import { addOne, begin, needsFights } from './mechanic.tsx';
 import { numberRows, WORDS as BALANCE } from './numbers.tsx';
-import { foot } from './quiet.tsx';
+import { foot, words as read } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { leftSaid } from './rowsaid.ts';
+import { words } from './saidline.tsx'; // a cycle: read at render time only
 import { SETTINGS } from './settingscaptions.ts';
 import { card, isOpen, openCard, programmerRow, rowOf, valuesRow } from './settingsrows.tsx';
 import { SECTIONS } from './settingssaid.ts';
@@ -118,11 +119,8 @@ function adding(at: At, path: string[], s: Fields, doc: Obj, name?: string) {
     opened.add(id(at, [...path, k]));
     turnTo(partOf([...path, k]));
   };
-  // The ending waits for the pages it opens (loka-325f8, slice 2).
   return Object.keys(s.props)
-    .filter(
-      (k) => k !== 'world' && k !== 'ending' && !has(k) && (!name || partOf([...path, k]) === name),
-    )
+    .filter((k) => k !== 'world' && !has(k) && (!name || partOf([...path, k]) === name))
     .flatMap((k) => {
       const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
       const wait = path.length ? waits(k, doc) : undefined;
@@ -146,8 +144,25 @@ function sections(m: Made, doc: Obj) {
     <View key={n}>{heading(n)}</View>,
     saying(m, n, `Edit ${n.toLowerCase()}`, p, { leads }).line,
   ]);
-  return { lines, said: pathsOf(parts.flatMap(([, p]) => p)) };
+  return { lines: [...lines, ...afterword(m, doc)], said: pathsOf(parts.flatMap(([, p]) => p)) };
 }
+/** The words the ending leaves the player with, each line under its own pencil. */
+const afterword = ({ f }: Made, doc: Obj): ReactNode[] =>
+  ((doc.world as Obj)?.ending as { afterword?: unknown[] } | undefined)?.afterword?.flatMap(
+    (_, i) => [
+      !i && <View key="Ending">{heading('Ending')}</View>,
+      <View key={`afterword ${i}`}>
+        {
+          words(
+            { file: FILE, f },
+            ['world', 'ending', 'afterword', i],
+            `Edit afterword line ${i + 1}`,
+            read,
+          ).line
+        }
+      </View>,
+    ],
+  ) ?? [];
 const POOLS = ['world', 'death', 'restore'];
 /** What would be drawn with nothing to do there: a clock with no other to pick, and a group whose every field is `said`. */
 const idle = (doc: Obj, said: (string | number)[][]) => [

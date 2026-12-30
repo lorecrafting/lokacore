@@ -180,6 +180,8 @@ a new component needs a real consumer, its comment and its line here in the same
 | `Row` | `book/Chip.tsx` | Chip |
 | `ReadingSize` | `book/Chip.tsx` | Chip |
 | `EffectSettings` | `book/Chip.tsx` | Chip |
+| `ChroniclePage` | `book/ClosedPages.tsx` | ClosedPages |
+| `AfterwordPage` | `book/ClosedPages.tsx` | ClosedPages |
 | `Foot` | `book/Combat.tsx` | CombatPage |
 | `Combat` | `book/Combat.tsx` | CombatPage |
 | `CreditsPage` | `book/CreditsPage.tsx` | SectionPages |

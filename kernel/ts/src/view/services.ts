@@ -6,10 +6,25 @@ import type {
   ServiceOffer,
   UnavailableReason,
 } from '../contracts.gen.ts';
-import { resolved } from '../commands/actions.ts';
+import { refusal, resolved } from '../commands/actions.ts';
 import { KernelError } from '../foundation/error.ts';
 import { refString, type World, type Steps } from '../runtime/decision.ts';
+import { shelf } from '../mechanics/commerce/shared.ts';
+import { closed } from '../mechanics/ending.ts';
 import { availability } from '../mechanics/service/shared.ts';
+
+/** A shopkeeper's shelf, barred as a whole while no `buy` or `sell` is in the viewer's action set. */
+export function shop(world: World, actor: CharacterId, provider: EntityId) {
+  const npc = world.entities[provider];
+  if (npc?.kind !== 'npc' || !npc.shop || closed(world, actor)) return;
+  const set = resolved(world, actor);
+  const offered = (verb: string) => Object.values(set).some((a) => a.command === verb);
+  return {
+    shop: shelf(world, actor, provider, (p, steps) =>
+      offered(p.type) ? undefined : refusal(world, p, steps, undefined, set),
+    ),
+  };
+}
 
 export function services(
   world: World,
