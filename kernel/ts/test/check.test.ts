@@ -254,13 +254,76 @@ test('a recorded Read replays in the check and in another preview session', asyn
   assert.deepEqual(await run(dir), { code: 0, out: 'read: ok\n' });
 });
 
+const lay = (dir: string, files: Record<string, string>) => {
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(join(dir, file, '..'), { recursive: true });
+    writeFileSync(join(dir, file), content);
+  }
+};
+
+// Break: a path reads the words, so writing a line breaks it; a refusal on the way fails it; or a choice no path takes
+// goes unnamed.
+test('a path file passes on keys whatever the words, and what no path takes is listed', async () => {
+  const dir = sampler('walked', 'errand_sampler');
+  lay(dir, {
+    'paths/found.txt':
+      '# the lantern before the job\nexpect room.ferry_landing.title\neast\nnorth\ntake lantern\nsouth\naccept\n' +
+      'journal\nexpect quest.lantern.title\nexpect (active)\n',
+    'paths/idle.txt': 'look\n',
+  });
+  const text = JSON.parse(readFileSync(join(dir, 'text.json'), 'utf8')) as Record<string, string>;
+  text['quest.lantern.title'] = 'Another name';
+  writeFileSync(join(dir, 'text.json'), JSON.stringify(text));
+  assert.deepEqual(await run(dir), {
+    code: 0,
+    out:
+      'paths/found.txt: ok\npaths/idle.txt: ok, but it expects nothing\n' +
+      'no path takes quest/lantern\n',
+  });
+});
+
+// Break: a line that never came, a mistyped command or a fault passes. The fault is a real one: the hand-over takes what
+// the quest's objective still looks for (docs/guides/dialogue-cookbook.md, turn-in).
+test('a path file fails at the line that was not printed, not understood or faulted', async () => {
+  const dir = sampler('strayed', 'errand_sampler');
+  const manifest = JSON.parse(readFileSync(join(dir, 'cartridge.json'), 'utf8'));
+  Object.assign(manifest.requires.capabilities, { dialogue: 1, reaction: 1 });
+  const line = { prose: 'Words.' };
+  lay(dir, {
+    'cartridge.json': JSON.stringify(manifest),
+    'dialogues/bram_takes.json': JSON.stringify({
+      npc: 'bram',
+      name: line,
+      prompt: line,
+      roles: { bram: { role: 'npc', npc: 'bram' }, lantern: { role: 'item', item: 'lantern' } },
+      choices: {
+        hand_in: { label: line, narration: line, hand_over: { item: 'lantern', to: 'bram' } },
+      },
+    }),
+    'reactions/handed_in.json': JSON.stringify({
+      on: { event: 'choice_resolved', choice: 'hand_in' },
+      steps: [{ op: 'quest.resolve', quest: 'lantern', outcome: 'handed_in' }],
+    }),
+    'paths/a_not_printed.txt': 'accept\njournal\nexpect (resolved)\n',
+    'paths/b_mistyped.txt': 'look\ntke lantern\n',
+    'paths/c_fault.txt': 'accept\nnorth\ntake lantern\nsouth\ntalk bram\nchoose hand_in\n',
+  });
+  assert.deepEqual(await run(dir), {
+    code: 1,
+    out:
+      'paths/a_not_printed.txt: line 3: not printed: (resolved)\n' +
+      "paths/b_mistyped.txt: line 2: I don't understand that.\n" +
+      'paths/c_fault.txt: line 6: fault: precondition_failed\n',
+  });
+});
+
 // Break: a gate with nothing to replay passes, or a broken cartridge replays anyway.
 test('no checkpoints and a failed compile each exit 1', async () => {
   const none = sampler('none');
   rmSync(join(none, 'checkpoints'), { recursive: true });
   assert.deepEqual(await run(none), {
     code: 1,
-    out: `no checkpoints in ${join(none, 'checkpoints')}\n`,
+    out: `no checkpoints/*.json or paths/*.txt in ${none}\n`,
   });
   const broken = sampler('broken');
   writeFileSync(join(broken, 'cartridge.json'), '{');

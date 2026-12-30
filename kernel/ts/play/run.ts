@@ -10,9 +10,11 @@ import {
   type TargetResolution,
 } from '../src/contracts.gen.ts';
 import { newWorld, step, stepElapsed, stepDev, type Cartridge, type World } from '../src/index.ts';
+import { detailAt, resolved } from '../src/commands/actions.ts';
 import { resolve } from '../src/commands/target.ts';
+import { holds } from '../src/mechanics/policy.ts';
 import { append, line, lookupWords } from './obs.ts';
-import { which } from './text.ts';
+import { say, which } from './text.ts';
 
 /** A run in progress: its ids, current world, last ordinal and authority revision. */
 export type Run = {
@@ -196,4 +198,18 @@ export function found(r: Run, words: string, mode?: 'where'): EntityId | undefin
   };
   const record = { format: 'loka-obs-v1', event: 'target.unresolved', store: 'diagnostics' };
   append('diagnostics', r.ids.run_id, line({ ...record, ids: r.ids, data }));
+}
+
+/** The authored reason of a scripted action whose policy does not hold, as the page shows it. */
+export function unmet(
+  r: Run,
+  p: { type: string; action?: string; target_id?: EntityId },
+  cartridge: Cartridge,
+) {
+  if (p.type !== 'perform') return;
+  const { world } = r;
+  const a = Object.values(resolved(world, world.character)).find((o) => o.key === p.action);
+  if (!a?.scripted?.reason) return;
+  const on = { target: detailAt(world, a) ?? p.target_id, steps: { n: 0 } };
+  if (!holds(world, world.character, a.policy, on)) return say(cartridge, a.scripted.reason);
 }

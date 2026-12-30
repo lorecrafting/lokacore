@@ -33,13 +33,16 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 4. **Compare with the card:** `bin/loka story <dir> > $T/s.json`, then `jq .outline,.report $T/s.json`. No beat `missing`,
    nothing in `unpaid`, `unseeded` or `unreachable` that you cannot explain (`~` means built, words missing). The map:
    `jq -r '.map[]|"\(.key) \(.at.x),\(.at.y),\(.at.z) \([.exits[]|"\(.dir)>\(.to)"]|join(" "))"' $T/s.json`
-5. **Play every path:** one command file each for the intended way, the wrong order, refusing, coming back later, and every
-   "must never" line. `bin/loka play $T/w.json <file>` (the compiled file, not `<dir>`). Read the output to the end
-   state: a quest that cannot finish prints no error, so end each file with `journal`. One command a line: a direction,
-   `look`, `take X`, `drop X`, `give X to Y`, `talk Y`, `choose <choice id>`, `bye`, `inventory`, `journal`, or an action's alias
-   and its target. To tell `~` lines apart, compile and play a scratch copy that shows each line's place:
+5. **Play every path:** one file each in `<dir>/paths/<name>.txt` for the intended way, the wrong order, refusing, coming
+   back later, and every "must never" line. One command a line: a direction, `look`, `take X`, `drop X`, `give X to Y`,
+   `talk Y`, `choose <choice id>`, `bye`, `inventory`, `journal`, or an action's alias and its target. `bin/loka play $T/w.json
+   --path <file>` (the compiled file, not `<dir>`) prints each line's key, so `~` lines can be told apart. Read it to the end
+   state: a quest that cannot finish prints no error, so end each file with `journal` and `expect <what it must print>`,
+   such as `expect quest.bell_rope.name (resolved)`. Then `bin/loka check <dir>`: every path `ok`, and no `no path takes ...`
+   you cannot explain. Keep the files: they are the tests for the next change
+   ([form](../../../docs/guides/writing-the-game.md#keep-the-paths-you-play)).
+   To see the links the words must hold, which `~` hides, compile a scratch copy:
    `cp -R <dir> $T/keyed && cd $T/keyed && find . -name '*.json' -exec perl -pi -e 's/"~"/"<$ARGV:$.>"/g; close ARGV if eof' {} +`.
-   Compiling that copy also prints the links the words must hold, which `~` hides.
 6. **Roam:** `bin/loka roam <dir> --runs 40 --steps 400`. The defaults are too short to finish a quest. It finds faults, not
    dead ends, so it never replaces step 5.
 
@@ -49,8 +52,8 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
   `"give_allowed": false` on the quest's item (`hand_over` still works), then play giving it early.
 - **An empty talk stays open** after the player accepts or refuses, when both choices then disappear. Put `"then": "end"` on
   each.
-- **A refusal with no reason.** An action refused by its `policy` needs a `reason`. `bin/loka play` prints "You can't do that
-  now." instead of it, so look for the reason in Build.
+- **A refusal with no reason.** An action refused by its `policy` needs a `reason`. Without one the player
+  reads only "You can't do that now."
 - **The hand-in breaks itself.** `bin/loka new quests` writes the objective "hold the item". With `hand_over` the item is gone
   before a reaction's `quest.resolve` looks for it, and it faults. Use a dialogue of its own for the hand-in with
   `"quest": "<quest>"` on the dialogue. That resolves on every choice in it, so give it the hand-in choice only.

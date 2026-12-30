@@ -1044,6 +1044,11 @@ build. The author tools below are reachable only in that bundle (a production ex
   and replays one, and a refused step offers dropping it and going on ([Book UI](book-ui.md)). `bin/loka check
   <cartridge>` replays each one headless on a fresh session through the same replay, without the
   browser's advance budget, and exits 1 on any refusal; CI runs it for every cartridge with the directory.
+- **Path files.** `paths/<name>.txt` is a script of typed commands with `expect <text>` lines
+  ([form](../guides/writing-the-game.md#keep-the-paths-you-play)). `bin/loka check` plays each on a fixed seed with
+  `bin/loka play --path`, which prints text keys in place of words, and exits 1 on a missing `expect`, an unread command
+  or a fault; it then lists the choices, scripted actions, quests and reactions no path reached. The compiler reads no
+  `.txt`, and the watcher does not rebuild for the directory; CI checks every cartridge that has it.
 - **Build** (the Book's author mode at `?dev=1`, [`mobile/app/author/`](../../mobile/app/author/); [author mode](book-ui.md#author-mode-dev-only)): the last compile's diagnostics in plain words
   (`severity: file:line message`, which is what `mix loka.compile` prints: one sentence and one fix
   per diagnostic code, from `Loka.Content.Explain`, the path mapped to its line by the source JSON;
