@@ -780,10 +780,12 @@ crossed, the count also includes due jobs the drain skips, so that fault can com
 drain step schedules due by the target runs in the same advance at its own due time, as steps would
 run it (`runtime/proposal.ts` jobs, loka-kgd.152). A due job's own next run takes its place and does
 not count toward `created_jobs`, which bounds the jobs a proposal adds beyond those it completes
-([decision](../decisions/pm-decision-due-jobs-always-run-2026-12-29.md)): however many jobs are due at
-one instant run, up to `due_jobs_per_advance` and `pending_jobs` (1,024 each). _Known limit:_ `operations`
-(4,096) can come first, when about 1,000 jobs due at one instant each write four rows or more. An
-instant over a limit faults and stays due, so time stops: the compiler refuses a world that starts with
+([decision](../decisions/pm-decision-due-jobs-always-run-2026-12-29.md)): as many jobs as are due at
+one instant run, up to `due_jobs_per_advance` and `pending_jobs` (1,024 each). _Known limits:_ all the jobs
+due at one instant share `operations` (4,096 rows written, two of them each job's own completion and next
+run): 500 hourly restocks of 7 items are over it, and so are 100 of 45. And they may newly add 64 jobs between
+them: 64 `clock_hour` rules with an `after` run, 65 do not. An instant over a limit faults and stays due, so
+time stops: the compiler refuses a world that starts with
 more than `pending_jobs` timers and warns past half of it ([Timers](cartridge.md#timers)). A long wait
 through a fight is one drain step a round, so it faults `budget_exceeded` past 1,024 steps where shorter
 waits pass; the host ends each elapsed step at the next pending job, except the calendar job and a folding

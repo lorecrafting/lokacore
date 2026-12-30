@@ -335,6 +335,8 @@ test('a root over a job budget names its limit, pending_jobs before due_jobs_per
   assert.equal(limit(at(1024), [schedule]), 'pending_jobs'); // 1025 pending
   assert.equal(limit(at(1025), complete(1025)), 'due_jobs_per_advance'); // 0 pending, 1025 due
   assert.equal(limit(at(2050), complete(1025)), 'pending_jobs'); // 1025 pending, 1025 due
+  const next = ids(65).map((id) => ({ ...schedule, job_id: id.replace('0', 'f') }));
+  assert.equal(limit(at(65), [...complete(65), ...next]), undefined); // 65 next runs, none new
   const custom = (n: number) =>
     Array.from({ length: n }, (_, i) => ({ position: i + 1, payload: { type: 'custom_event' } }));
   assert.equal(adopted(at(1024), [schedule], custom(4097)).limit, 'events'); // before pending_jobs

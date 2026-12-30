@@ -9,9 +9,10 @@ takes its place. No number in the [composition profile](../spec/conformance/comp
 changes, and one command that sets things burning is still cut at 64
 ([Fire](../system/mechanics.md#fire-toolbox-row-w22)).
 
-- What still bounds an instant: `due_jobs_per_advance` and `pending_jobs` (1,024 each), then
-  `operations` (4,096). Measured on restocks due together: 200 and 500 meet no limit; 1,000 meet none
-  moving two items each and `operations` moving three.
+- What still bounds an instant: `due_jobs_per_advance` and `pending_jobs` (1,024 each), and
+  two limits all its due jobs share, met with far fewer jobs. `operations` (4,096 rows written): 500 hourly
+  restocks of 7 items stop time, and so do 100 of 45. `created_jobs` (64 newly added): 64 `clock_hour`
+  rules with an `after` run, 65 stop time. Such worlds stopped before this change too.
 - A world that starts with more than 1,024 timers could never pass its first hour, so the compiler
   refuses it, and warns past 512 ([Timers](../system/cartridge.md#timers)).
 - No saved shape changes and `kernel_api` stays: a faulted tick wrote nothing, so a save that was
@@ -20,4 +21,4 @@ changes, and one command that sets things burning is still cut at 64
 **Not chosen:** raising 64, which would let one command add as many (the Fire budget rests on it);
 counting only the root command's jobs, which needs a second count carried through every composition.
 
-**Open** (audit finding 2, the owner's): what a tick that still faults should do instead of retrying for good.
+**Open** (audit finding 2, `loka-tf2yw.21`): what a tick that still faults should do instead of retrying for good.

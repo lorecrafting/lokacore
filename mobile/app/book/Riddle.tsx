@@ -39,7 +39,7 @@ function Word({ word }: { word: string }) {
 /**
  * The right riddle answer, gilt where the answer line was, for that view (book-ui.md, Page life).
  * - Use: once, on the NPC page, above the Choice.
- * - Rules: a wrong answer, a redraw or a riddle's last try shows nothing.
+ * - Rules: a wrong answer or a riddle's last try shows nothing; the right word stays until the world changes.
  * - Story: Riddle.stories.tsx
  */
 export function RightWord(p: { view: GameView; choice?: GameView['choice']; pending?: boolean }) {
