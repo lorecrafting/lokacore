@@ -1283,8 +1283,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   a quest's ending, a cutscene's page, an answer, a line of a list, a part from `Add to it`): what is typed is for its first box of words, whose
   folds open, and what has none leaves the cursor be (`build/newstep.ts` `setNew`; loka-mgcff.36). A new transport's page opens at its guess instead. Words left by a press elsewhere before their box is
   drawn are put in it once it is, and saved, with no reload before that; the cursor stays where the author went, and neither the words put in nor a page drawn again moves the caret, a number's too, or what is selected (`build/hold.ts` `redrawn`; loka-mgcff.32, .33, .37). A box pressed as its own save is answered is not made anew until the cursor is in it (`build/formwrite.ts` `still`; loka-mgcff.34). If the page is refused, what is typed is still taken until a pause, and the
-  words come back, the cursor after them, at the next press of the same button. A second press of `Add` while the first is
-  being made makes nothing and says so.
+  words come back, the cursor after them, at the next press of the same button. The same button pressed again before the
+  first one's box has its words makes nothing and says so, and what is typed next goes in that box too; a double-tap, nothing
+  typed between, says nothing.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and says so beside
   itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is told to wait. What
