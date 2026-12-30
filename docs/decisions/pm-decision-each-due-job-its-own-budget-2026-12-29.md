@@ -31,7 +31,7 @@ runaway rule; a sum over unrelated jobs punishes a big world instead.
 - An honest rule can be too busy. About 1,430 writes of one fact at one instant fill `output_bytes`: a rule that
   answered 960 events with two writes each was dropped part-way ([Timers](../system/cartridge.md#timers)).
 - A rule with `after: 60` that feeds itself costs 0.4 to 0.7 s for each game minute. It catches up on that Mac; a
-  phone may not.
+  phone may not (`loka-tf2yw.18`).
 - What a rule wrote before its dropped delivery stays, so an exchange can be left half done. The worst measured: two
   rules that feed each other turn 100 coins into 1,514 in one hour, 4,414 with 30 jobs due together, and 9,064 over
   eight instants of `after: 60`.
