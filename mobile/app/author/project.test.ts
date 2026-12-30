@@ -45,7 +45,9 @@ const at = (key: string, room: string) => ({
   to: R('room', room),
   path: '.room',
 });
+let compiles = 0; // each world is a compile of its own, by its hash
 const world = (more: object = {}, over: object = {}) => ({
+  hash: String(++compiles),
   map: [place('hall', 'The Hall', 'mill'), place('loft', 'The Loft', 'farm')],
   files: { ...files, ...more },
   graph: {

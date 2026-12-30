@@ -41,6 +41,8 @@ export type Mend = {
   dear: MendLine[]; // a price over the most anybody can hold
   ungiven: string[]; // a money the player starts without, that things cost and nothing gives
   loss: MendLine[]; // a thing a shop buys back for more than it asks
+  endless: string[]; // the world's ending, that no rule brings
+  unended: string[]; // the rules that end the story, where the player can get to what none of them waits for
   unsaid: string[]; // text keys nothing names
 };
 export type Story = {

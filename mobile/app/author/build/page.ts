@@ -20,6 +20,10 @@ function heardFrom(note = '') {
   strip.note = note;
   strip.redraw();
 }
+const cut = (cause: unknown): never => {
+  heardFrom(SILENT);
+  throw new TypeError(SILENT, { cause }); // still fetch's own kind: a cut call (roomedit.tsx `lost`)
+};
 /** An author route's status and answer. The server refuses it (421) when `of`, the world asked about, is not the
  * one it has open: the page's for a Book line, else the one it named first, which the sheets are of. */
 export async function api(
@@ -30,16 +34,14 @@ export async function api(
   const r = await fetch(`/__author${path}`, {
     ...(sent && { method: 'POST', body: JSON.stringify(sent) }),
     ...(of && { headers: { 'x-loka-world': of } }),
-  }).catch((cause) => {
-    heardFrom(SILENT);
-    throw new TypeError(SILENT, { cause }); // still fetch's own kind: a cut call (roomedit.tsx `lost`)
-  });
+  }).catch(cut);
   heardFrom(r.status === 502 ? DOWN : '');
   const named = r.headers?.get('x-loka-world');
   if (named) serves(named);
   const folder = r.headers?.get('x-loka-folder');
   if (folder) worldIn(folder);
-  return [r.status, await r.json().catch(() => null)];
+  // no JSON is no answer to read; an answer cut short (hold.ts stops the page's loading) was not heard, and is no empty one
+  return [r.status, await r.json().catch((e) => (e instanceof SyntaxError ? null : cut(e)))];
 }
 let frame = 0; // one reapply a frame: a Book fade rewrites its style every frame
 const later = () => (frame ||= requestAnimationFrame(() => ((frame = 0), reapply())));

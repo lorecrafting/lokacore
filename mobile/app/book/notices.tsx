@@ -5,11 +5,12 @@ import { Text } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { LINK, plain, why, type Page as Route } from './model.ts';
 import { ActionCard, Cards } from './actions.tsx';
-import { EntityLine, LogLines } from './lines.tsx';
+import { EntityLine, LogLines, nameLink } from './lines.tsx';
 import { Control, Page } from './pages.tsx';
 import type { Button, presenter } from './presenter.ts';
 import { note, prose, usePalette, useType, type Palette, type Type } from './palette.ts';
 import { LABEL } from './labels.ts';
+import { space } from './tokens.ts';
 import type { DetailLine } from './logs.ts';
 
 type Screen = ReturnType<ReturnType<typeof presenter>['screen']>;
@@ -95,6 +96,30 @@ export function proseLinks(p: Props): Map<string, () => void> {
     }),
   ]);
 }
+
+// Authored prose as one block; a blank line in the text is a paragraph break. A link draws as a name
+// link when `links` has its target, else as its words; `role` as `nameLink` takes it.
+export const paragraphs = (
+  c: Palette,
+  t: Type,
+  description: string,
+  links: ReadonlyMap<string, () => void> = new Map(),
+  role?: 'link',
+) => (
+  <View style={{ gap: space.lg }}>
+    {description
+      .trim()
+      .split(/\s*\n\s*\n\s*/)
+      .map((paragraph, i) => (
+        <Text key={i} style={prose(c, t)}>
+          {paragraph.split(LINK).map((part, j, parts) => {
+            const press = j % 3 === 1 && links.get(parts[j + 1]);
+            return press ? nameLink(part, press, j, role) : j % 3 < 2 && part;
+          })}
+        </Text>
+      ))}
+  </View>
+);
 
 // A board's notice: it reads when its Read is offered, else it opens its page.
 function NoticeLink(p: Props & { notice: Notice }) {

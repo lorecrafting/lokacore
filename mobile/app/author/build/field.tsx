@@ -13,7 +13,7 @@ import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { BESIDE, BLANK, CAPTION, CHOICE, face, FIELD, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts'; // prettier-ignore
-import { CARET } from './hold.ts';
+import { CARET, redrawn } from './hold.ts';
 import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left, leftFields } from './linedraft.ts';
 import { typeAhead, typeOut } from './ahead.ts';
@@ -381,7 +381,7 @@ function conflict(h: Hooks, f: Field, [got, now]: [number, At | undefined]) {
 }
 
 /** The open field in the line's own Text: the source words, then its caption or notice. */
-// size: allow 41, one box and all it is given
+// size: allow 42, one box and all it is given
 function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
   const breaks = paragraphed(f.key, at.file, at.words); // Enter makes one, and leaving saves
   return [
@@ -390,6 +390,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       id={f.id} // back.ts finds it by it
       autoFocus
       {...CARET}
+      ref={redrawn()}
       multiline // the line wraps as the Book drew it
       {...(!breaks && { blurOnSubmit: true, onSubmitEditing: () => void save(h, keyed(f)) })}
       defaultValue={f.draft}

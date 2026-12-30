@@ -34,7 +34,7 @@ function withEnding(name: string, change: (c: any, own: (k: string) => string) =
   for (const caps of [c.lock, c.manifest.requires])
     caps.capabilities = { ...e.lock.capabilities, ...caps.capabilities };
   c.manifest.requires.kernel_api = e.manifest.requires.kernel_api;
-  c.world.ending = e.world.ending;
+  c.world = { ...c.world, ending: e.world.ending };
   const own = (k: string) => `${name}@0.0.1:${k}`;
   c.rooms[own(`room/${c.entry.key}`)].details = e.rooms[own('room/landing')].details;
   change(c, own);
@@ -312,4 +312,21 @@ test('nobody attacks as the story ends', () => {
   };
   assert.deepEqual(attacked(false), [true, true]);
   assert.deepEqual(attacked(true), [false, false]);
+});
+
+// Breaks: the last view still offers a shop, whose every trade is refused.
+test('a closed story has no shop', (t) => {
+  const a = elapsedHost(
+    file(t),
+    undefined,
+    withEnding('prices_sampler', () => {}),
+  );
+  a.game.pulse();
+  const shops = () => view(a).entities.filter((e) => e.shop).length;
+  assert.equal(shops(), 1);
+  close(a);
+  read(a);
+  read(a);
+  assert.ok(view(a).closed);
+  assert.deepEqual([shops(), validate('GameView', view(a))], [0, []]);
 });

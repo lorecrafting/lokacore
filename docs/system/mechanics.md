@@ -1104,6 +1104,13 @@ ShopAction, so a client does not blame the buyer for a shopkeeper's full purse (
 their own); a short payer stays plain `insufficient_resource` (`unpaid`,
 `kernel/ts/src/mechanics/commerce/shared.ts`).
 
+A row is available only while the viewer may buy or sell at all. While their action set holds no
+`buy` or `sell` (they sleep, or a scene is showing), each row carries the code the bare command is
+refused with, `invalid_state` (`shop`, `kernel/ts/src/view/services.ts`); a press on it is refused by
+the host with `unsupported_capability`, as any action out of the set (`resolve`,
+`kernel/ts/src/commands/invocation.ts`). A [closed story](#the-storys-end-loka-325f8)
+has no shop.
+
 ## C1 training and armed defense (selected contract)
 
 [PM adoption](../decisions/pm-decision-c1-tobin-training-2026-10-05.md)
@@ -2277,10 +2284,10 @@ The player ends the story by their own act, for good in this save ([decision](..
 
 - **The press.** A rule's `end_story` step sets the engine's fact `story_ended` (`sequence`, `mechanics/reaction.ts`). That fact is the only record of the end (`closed`, `mechanics/ending.ts`).
 - **Time stops there.** Minutes the closing act itself would take do not pass, and no job runs after it (`jobs`, `runtime/proposal.ts`); `stepElapsed` refuses, and the host's driver owes nothing, whatever real time has passed ([save](save.md#durable-elapsed-sessions)). Hours owed before the press pass before it, as before any press.
-- **The last scene.** A scene the same act starts is read to its end: Continue is the one action the kernel still takes, and `on_end` lands. After it every command is `invalid_state` (`refusalReason`, `commands/actions.ts`) and no action is offered. Known limit: only a modal scene is read on. An `end_story` on a rest dream's own choice leaves that dream's last page unread and its quest open.
-- **The view.** Once no scene is showing, `closed.afterword` holds the afterword's paragraphs. From the press on, a fight, bleeding, water, conditions at work and an open choice are not shown; their rows stay as they were and never run.
+- **The last scene.** A scene the same act starts is read to its end: Continue is the one action the kernel still takes, and `on_end` lands. After it no action is offered, so the host refuses an invocation with `unsupported_capability` (`resolve`, `commands/invocation.ts`); a bare command is `invalid_state` (`refusalReason`, `commands/actions.ts`). Known limit: only a modal scene is read on. An `end_story` on a rest dream's own choice leaves that dream's last page unread and its quest open.
+- **The view.** Once no scene is showing, `closed.afterword` holds the afterword's paragraphs. From the press on, a fight, bleeding, water, conditions at work and an open choice are not shown, and once it is closed no shop is; their rows stay as they were and never run.
 - **Closed wins** over a fight, a wound, a last breath, a meal still at work or a death that was coming: none of them is owed when the save opens again. An NPC the press itself brings does not attack (`met`, `runtime/proposal.ts`).
-- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the Book's closing pages (not built yet). Reads: `world.ending`, `story_ended`. Writes: that fact. Events: `fact_changed`. Jobs: none. Save rows: none new in kind. Reused: engine-owned facts, reactions, scenes, the elapsed driver. New: the block, the step, the refusal and the view field. Sampler: `cartridges/ending_sampler`.
+- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the Book's closing pages ([The closed book](book-ui.md#the-closed-book)), Build's Checks. Reads: `world.ending`, `story_ended`. Writes: that fact. Events: `fact_changed`. Jobs: none. Save rows: none new in kind. Reused: engine-owned facts, reactions, scenes, the elapsed driver. New: the block, the step, the refusal and the view field. Sampler: `cartridges/ending_sampler`.
 
 ## Property tags and the policy leaf set (toolbox row G1)
 

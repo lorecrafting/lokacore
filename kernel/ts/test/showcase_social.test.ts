@@ -44,7 +44,7 @@ import { noticeAction } from './notice_action.ts';
 
 const WET = '5ca5e000-0000-4000-8000-000000000306';
 const AT_SEVEN = 7 * HOUR;
-const bread = (w: World, who = 'nell') => shelf(w, w.character, npc(w, who))![0];
+const bread = (w: World, who = 'nell') => shelf(w, w.character, npc(w, who), () => undefined)![0];
 const quest = (w: World) => gameView(w).journal[0]!;
 // Nell's entity view (hostile, refusal) and the whole view's schema errors.
 function nell(w: World) {
@@ -69,6 +69,25 @@ test('social 1: the Low Wardle sign reads; bread from a wary Nell costs 4', () =
   const loaf = id(w, 'item', 'bread');
   w = play(w, { type: 'buy', provider_id: npc(w, 'nell'), item_id: loaf, quoted_price: 4 }).world;
   assert.deepEqual([where(w, loaf), pool(w, 'pennies')], [w.body, 6]);
+});
+
+// Breaks: a sleeper is offered a trade the rules refuse, or the rows give another reason than the refusal.
+test('asleep by her stall, no trade is on offer, for the reason a trade is refused', () => {
+  let w = green();
+  const loaf = id(w, 'item', 'bread');
+  const trade = { provider_id: npc(w, 'nell'), item_id: loaf, quoted_price: 4 };
+  w = play(play(w, { type: 'buy', ...trade }).world, { type: 'sleep' }).world;
+  const rows = gameView(w).entities.find((e) => e.id === trade.provider_id)!.shop!;
+  const sell = { ...trade, quoted_price: rows[0]!.sell.price };
+  assert.deepEqual(
+    rows.flatMap((r) => [r.buy, r.sell].map((o) => [o.available, o.reason])),
+    rows.flatMap(() => [
+      [false, refused(w, { type: 'buy', ...trade })],
+      [false, refused(w, { type: 'sell', ...sell })],
+    ]),
+  );
+  const up = gameView(play(w, { type: 'stand' }).world);
+  assert.equal(up.entities.find((e) => e.id === trade.provider_id)!.shop![0]!.sell.available, true);
 });
 
 // Breaks: help or wrong adjusts the wrong fact or amount, the standing does not clamp at -2, the

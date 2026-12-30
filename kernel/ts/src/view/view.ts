@@ -6,7 +6,7 @@ import { edge } from '../mechanics/water/shared.ts';
 import { waterViews } from './water.ts';
 import { chapter, journal } from './quest_journal.ts';
 import { lore } from '../mechanics/topics/shared.ts';
-import { services } from './services.ts';
+import { services, shop } from './services.ts';
 import { liquidView } from './liquid.ts';
 import { bandOf, conditionViews, resources } from './resources.ts';
 import { combatView, named } from './combat.ts';
@@ -44,7 +44,6 @@ import { lockRefused } from '../mechanics/locks.ts';
 import { closed } from '../mechanics/ending.ts';
 import * as scene from '../mechanics/scene/shared.ts';
 import * as position from '../mechanics/position/shared.ts';
-import { shelf } from '../mechanics/commerce/shared.ts';
 import { timeView } from './time.ts';
 import { carrying } from '../mechanics/crow/behavior.ts';
 import { currentBleed } from '../mechanics/bleed/shared.ts';
@@ -255,7 +254,7 @@ const viewOf = (
   ...(e.kind === 'npc' &&
     e.services && { services: services(world, actor, id as EntityId, steps) }),
   ...(fuelView(world, id) && { fuel: fuelView(world, id) }),
-  ...(e.kind === 'npc' && e.shop && { shop: shelf(world, actor, id as EntityId) }),
+  ...shop(world, actor, id as EntityId),
   ...(e.kind === 'npc' &&
     carrying(world, id as EntityId) && { carrying: carrying(world, id as EntityId) }),
   ...victimView(world, actor, id as EntityId, steps),

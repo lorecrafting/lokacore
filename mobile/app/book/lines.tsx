@@ -177,7 +177,8 @@ const DryBlock = ({ children }: { children: ReactNode }) => (
 
 /**
  * A room log entry after an absence (book-ui.md, Away recap).
- * - Use: the room log (LogLines); the Chronicle's day headings (`heading` "Day N").
+ * - Use: the room log (LogLines); the Chronicle's day headings (`heading` "Day N"),
+ *   in the Journal and in the closed book.
  * - Rules: a dim italic Tap heading, named with ", show" or ", hide"; open, one line
  *   per group, " (N times)" after a repeat; `milestone` lines named "<line>, story point".
  *   Wording pending the designer (loka-x6t.14).
@@ -224,12 +225,17 @@ export function AwayRecap({
 // touch box (the inline-link exception, BOOK-UI-COMPONENTS.md), named "<words>, open", Enter or Space
 // presses it on the web. A function, not a component: the Book's test text helpers read Text
 // children only, and a component would need its own story and catalogue line.
-export const nameLink = (name: string, onPress: () => void, key?: string | number) => (
+export const nameLink = (
+  name: string,
+  onPress: () => void,
+  key?: string | number,
+  role?: 'link', // it leaves the book: the role says so, so the name is its words alone
+) => (
   <Text
     key={key}
     style={type.named}
-    accessibilityRole="button"
-    accessibilityLabel={`${name}, open`}
+    accessibilityRole={role ?? 'button'}
+    accessibilityLabel={role ? name : `${name}, open`}
     onPress={onPress}
     {...onKey((k) => (k === 'Enter' || k === ' ') && (onPress(), true))} // web Text has no key press
   >

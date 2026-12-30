@@ -122,3 +122,36 @@ test('place.sound and place.exposed reach the bed and the sky', () => {
   assert.equal(g.sky?.exposed, true);
   assert.equal(g.sky?.room, 'b4e5f6a7-b8c9-4d0e-9f1a-3b4c5d6e7f8a');
 });
+
+// Breaks: over a closed book the room's bed, music, sky, quest line or footer goes on, the footer
+// as a fault is told.
+test('a closed book has no sound, sky, quest line or footer of the world', () => {
+  const { combat: _, ...peace } = view();
+  const q = { quest: { key: 'q', args: {} }, state: 'active', journal: 'seek it' };
+  const open = { ...peace, journal: [q] } as unknown as GameView;
+  const drawn = (current: GameView) => {
+    const screen = { ...presenter(game(current)).screen(), fault: 'a fault', chronicle: () => [] };
+    effects = true;
+    slot = kept.length = 0;
+    useCueSounds(screen as never, 0);
+    effects = false;
+    const shown = nodes(
+      BookView({
+        palette: color.light,
+        screen,
+        stack: [],
+        flip: { turn: 0, dir: 1 },
+        go: () => {},
+        press: () => {},
+        refused: () => {},
+        startOver: () => {},
+        shell: { confirm: (f: () => void) => f(), learned: { get: () => true } },
+      } as never),
+    );
+    const has = (name: string) => shown.some((n: any) => n.type?.name === name);
+    const head = shown.some((n: any) => n.props?.children === 'seek it');
+    return [g.bed[3], g.sky.world, has('Footer'), head];
+  };
+  assert.deepEqual(drawn(open), [false, true, true, true]);
+  assert.deepEqual(drawn({ ...open, closed: { afterword: [] } }), ['silent', false, false, false]);
+});

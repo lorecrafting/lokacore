@@ -29,6 +29,13 @@ export function days(
   return out.map((d): ChronicleDay => ({ ...d, lines: grouped(d.lines) }));
 }
 
+/** The closing Chronicle's days (book-ui.md, The closed book): the story points alone, or where the
+ * story reached none, what the Journal lists. */
+export function lastDays(...[entries, view, text]: Parameters<typeof days>) {
+  const points = days(entries.filter((e) => e.milestone), view, text); // prettier-ignore
+  return points.length ? points : days(entries, view, text);
+}
+
 // Combat lines go by their original index, so they leave before the filter shifts the indexes.
 const story = (r: ChronicleEntry['record']) => ({
   ...r,

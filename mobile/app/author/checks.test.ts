@@ -73,13 +73,13 @@ test('a heard compile keeps the outline while a row refuses its field, and ends 
 });
 
 // Breaks: a report's finding said by a key, said with nothing to mend, or its name opening the wrong page or field
-// (one in an area's one file is under its kind and key there).
+// (one in an area's one file is under its kind and key there), or a line quoted with its link marks.
 test('what the reports find to mend is a sentence each, its names the way to the line', async () => {
   const { nodes } = await import('../book/__tests__/combat-book.test.ts');
   const { checked, mends } = await import('./build/checks.tsx');
   const { aim } = await import('./build/formwrite.ts');
   const { known } = await import('./build/known.ts');
-  const called = { 'room/attic': 'Attic', 'room/cellar': 'Cellar', 'room/loft': 'Loft', 'service/tomb': 'Tomb', 'npc/pell': 'Pell', 'item/rope': 'a rope', 'resource/oboli': 'oboli' }; // prettier-ignore
+  const called = { 'room/attic': 'Attic', 'room/cellar': 'Cellar', 'room/loft': 'Loft', 'service/tomb': 'Tomb', 'npc/pell': 'Pell', 'item/rope': 'a rope', 'reaction/close': 'Close the book', 'resource/oboli': 'oboli' }; // prettier-ignore
   const from = (ref: string) => (/tomb/.test(ref) ? 'areas/town.json' : `areas/town/${ref}.json`);
   const refs = Object.entries(called).map(([k, name]) => [`w@1:${k}`, k, name] as const);
   known.story = {
@@ -99,32 +99,42 @@ test('what the reports find to mend is a sentence each, its names the way to the
     const lines = all.filter((n) => n.key === 'said' || n.props?.children === 'Nothing to check.');
     return [lines.map(words), all.filter((n) => n.props?.accessibilityRole === 'link')];
   };
-  const none = { rooms: [], dear: [], ungiven: [], loss: [], unsaid: [] };
+  const none = { rooms: [], dear: [], ungiven: [], loss: [], endless: [], unended: [], unsaid: [] };
   assert.deepEqual(said(none)[0], ['Nothing to check.']);
   const [lines, links] = said({
     rooms: ['w@1:room/attic', 'w@1:room/cellar', 'w@1:room/loft'],
     dear: [{ at: 'w@1:service/tomb', path: ['price'] }],
     ungiven: ['w@1:resource/oboli'],
     loss: [{ at: 'w@1:npc/pell', path: ['shop', 'offers', 0, 'sell'], of: 'w@1:item/rope' }],
-    unsaid: ['An old line that nobody in the world says now.'], // the test's text is its key
+    endless: ['world.ending'],
+    unended: ['w@1:reaction/close'],
+    unsaid: ['An old line [that nobody](https://a.test) in the world says now.'], // the test's text is its key
   });
   assert.deepEqual(lines, [
     'The player cannot reach Attic, Cellar or Loft.',
     'The player can never hold enough to pay for Tomb.',
     'Some things cost oboli, and nothing gives the player any.',
     'The player makes money by selling a rope back to Pell.',
+    'Nothing ends the story: no rule leads to the ending.',
+    'The ending cannot be reached: the player never gets to what sets off Close the book.',
     'Nothing says “An old line that nobody in the world…”.',
   ]);
   // Breaks: Checks counting none of them, or them beside a refusal, which alone it then tells
-  assert.equal(mends({}), 7);
-  assert.equal(mends({ diagnostics: [{ words: 'no link', severity: 'warning' }] }), 7);
+  assert.equal(mends({}), 9);
+  assert.equal(mends({ diagnostics: [{ words: 'no link', severity: 'warning' }] }), 9);
   assert.equal(mends({ diagnostics: [{ words: 'no such room' }] }), 0);
   const aimed = links.map((l) => (l.props.onPress(), aim.key));
-  assert.deepEqual(opens, ['def:areas/town.json', 'def:areas/town/npc/pell.json', 'def:text.json']);
+  assert.deepEqual(opens, [
+    'def:areas/town.json',
+    'def:areas/town/npc/pell.json',
+    'def:cartridge.json',
+    'def:text.json',
+  ]);
   assert.deepEqual(aimed, [
     'areas/town.json:["services","tomb","price"]',
     'areas/town/npc/pell.json:["shop","offers",0,"sell"]',
-    'text.json:["An old line that nobody in the world says now."]',
+    'cartridge.json:["world","ending"]',
+    'text.json:["An old line [that nobody](https://a.test) in the world says now."]',
   ]);
 });
 

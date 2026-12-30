@@ -184,6 +184,9 @@ test('the first page is the item Build was on, while it can be read and nothing 
     assert.deepEqual(firstPages(s), [{ kind: 'thing', id: sack }]);
     const title = { ...s, view: { ...s.view, chapter: {} as never } };
     assert.deepEqual(firstPages(title), [{ kind: 'chapter' }], "the game's own comes first");
+    // Breaks: a closed save opens on its last chapter's title, not its Chronicle.
+    const closed = { ...s, view: { ...title.view, closed: { afterword: [] } } };
+    assert.deepEqual(firstPages(closed), []);
     authorSeam.reopen = () => 'gone';
     assert.deepEqual(firstPages(s), []);
   } finally {

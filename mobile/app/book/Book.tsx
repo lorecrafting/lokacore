@@ -58,6 +58,7 @@ export type Shell = SettingStores & {
   learned: Hint;
   recovered?: (healthy: boolean) => void;
   subscribed?: (on: boolean) => void; // whether the Book sees every update (the away recap waits)
+  openLink?: (url: string) => void; // opens a web page outside the Book, or does nothing
 };
 
 // Actions retain valid detail pages; leaving a room closes them. A pending retry keeps its
@@ -260,8 +261,8 @@ function Bottom(p: BottomProps) {
   const ruleDrawn = useRef<RuleDrawn['current']>(undefined);
   const { view, text, pending, fault, ended } = p.screen;
   const shut = !!view.combat || !!ended;
-  const nav = !p.page && !view.ancestry_choices && !view.scene && !shut;
-  const detail = !shut && detailPage(p.page);
+  const nav = !p.page && !view.ancestry_choices && !view.scene && !view.closed && !shut;
+  const detail = !shut && (detailPage(p.page) || !!view.closed);
   if (detail && !pending && !p.screen.catchingUp && !fault) return null;
   // Dead, the page shows only Let go (the dead page and the spirit state, Rise, catching up
   // included): no status line (owner 2026-11-04). A fault ends both (spirit.ts haunt, fallen).

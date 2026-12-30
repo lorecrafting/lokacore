@@ -22,16 +22,20 @@ const opens = (c: Obj, r: DefinitionRef | undefined, keys: Set<string>) => {
 };
 
 /**
- * The rooms and placed items in reach: rooms are reached from the entry through exits without a
+ * The rooms and placed items in reach: rooms are reached from the entry (and `also`) through exits without a
  * barrier or whose barrier starts open, closed, or (with `keys`) locked with a key already in
  * reach; an item is in reach when it starts in a reached room, inside an item in reach that
  * passes so, or is receivable from a co-located NPC. Without `keys` every locked barrier stays
  * shut (the content reports, cartridge.md). ponytail: initial states and item locations only, no
  * scripted actions, facts or NPC movement; 05 §17 reachability and the Lab's state-space search replace it.
  */
-export function reach(c: Obj, keys = true): { rooms: Set<string>; items: Set<string> } {
+export function reach(
+  c: Obj,
+  keys = true,
+  also: string[] = [],
+): { rooms: Set<string>; items: Set<string> } {
   const items = Object.entries((c.items ?? {}) as Obj);
-  const rooms = new Set<string>(c.entry ? [refString(c.entry)] : []);
+  const rooms = new Set([...(c.entry ? [refString(c.entry)] : []), ...also]);
   const held = new Set<string>();
   const usable = keys ? held : new Set<string>();
   const open = (r?: DefinitionRef) => opens(c, r, usable);

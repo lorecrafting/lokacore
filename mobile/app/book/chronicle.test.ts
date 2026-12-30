@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
 import { book } from './__tests__/polish-book.test.ts';
 import { CONTENTS } from './__tests__/control.test.ts';
-import { days } from './chronicle.ts';
+import { days, lastDays } from './chronicle.ts';
 import { LABEL } from './labels.ts';
 import { type } from './tokens.ts';
 
@@ -102,6 +102,19 @@ test('a fresh story has no Chronicle and still says Nothing written yet', () => 
   const shown = b.text();
   assert.ok(shown.includes('Nothing written yet.'));
   assert.ok(!shown.includes(LABEL.chronicle));
+});
+
+// Breaks: the closed book lists what the Journal does beside its story points, or an empty page
+// where the story reached none.
+test('the closing Chronicle is the story points alone, or the whole Journal where there are none', () => {
+  const view = { place: { title: { key: 't' } } } as never;
+  const entry = (day: number, key: string, milestone: boolean) =>
+    ({ day, milestone, record: { command_id: key, lines: [{ key }] } }) as never;
+  const said = (entries: never[]) =>
+    lastDays(entries, view, (k) => k).map((d) => [d.day, ...d.lines.map((l) => l.line)]);
+  const [plain, point] = [entry(1, 'a.walk', false), entry(2, 'a.point', true)];
+  assert.deepEqual(said([plain, point]), [[2, 'a.point']]);
+  assert.deepEqual(said([plain]), [[1, 'a.walk']]);
 });
 
 // Breaks: a routine engine line (a take) or a talk prompt enters the Chronicle beside the story's

@@ -11,7 +11,7 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { arrives } from './focus.ts';
-import { pageOne } from './cutdrafts.tsx';
+import { namePage } from './cutdrafts.tsx';
 import { focusing, nameFirst, opened, toggle, type Step } from './formwrite.ts';
 import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
@@ -103,7 +103,7 @@ const making = (kind: string) =>
       files.find((f) => f !== 'cartridge.json');
     if (key && own && kind === 'quests') known.made[key] = own;
     const cut = files.find((f) => f.endsWith('.cut'));
-    if (key && cut) focusing(pageOne(cut), () => {}).onFocus();
+    if (key && cut) namePage(cut);
     else if (key && own && !BOXLESS.includes(kind)) nameFirst(own, FIRST[kind]);
     if (key && ['npcs', 'items', 'quests'].includes(kind))
       known.open((known.born = `${nodeOf(kind)}:${key}`));

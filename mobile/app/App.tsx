@@ -4,7 +4,7 @@
 // authority/local-story/session.ts, the drawing in book/ and SaveError.tsx.
 import { hidePulses, tickPulse } from './clock-tick';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, PixelRatio, Platform, View } from 'react-native';
+import { Alert, AppState, Linking, PixelRatio, Platform, View } from 'react-native';
 import { getRandomValues, randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
 import {
@@ -122,6 +122,7 @@ const shell: Shell = {
       ]);
   },
   learned: hint(Storage, 'hint.learned'),
+  openLink: (url) => void Linking.openURL(url).catch(() => {}), // it cannot open: the page stays
   reading: { ...readingSize(Storage, 'reading.size'), fontScale: () => PixelRatio.getFontScale() },
   effects: effectStores(Storage),
 };

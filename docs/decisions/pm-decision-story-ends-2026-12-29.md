@@ -13,6 +13,5 @@ for this save. A Chronicle of plain events follows, then an afterword; Start ove
 - The closing Chronicle shows story points only, with every day open; a world with none shows the Journal's list.
 - A closed save opens on the Chronicle page. Settings (with Credits) and Start over stay; Contents does not.
 - The afterword links only to `https` addresses.
-- The rules and the save come first; the pages come after, and until then no world should use the step.
 
 Mechanics: [The story's end](../system/mechanics.md#the-storys-end-loka-325f8).

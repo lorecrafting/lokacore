@@ -1,4 +1,4 @@
-// size: allow 505, one mocked world and page serve every case
+// size: allow 508, one mocked world and page serve every case
 // A cutscene's own page in Build (author/build/cutscene.tsx, cutpages.tsx; loka-mgcff.7), against the real scenes schema:
 // its pages as the player turns them, when it plays and what follows, then its rare fields and Advanced. A `.cut`'s page
 // acts: scene.test.ts. It reaches these two or more imports away; bin/mutate_diff.sh follows one:
@@ -373,6 +373,11 @@ test('a cutscene is called by when it plays', async () => {
   give({ canon, game: { text: () => 'Ring it again' } } as never);
   const says = 'When the player says “Ring it again”'; // in the list too, before the answer's file is read
   assert.deepEqual(called(), [says, says]);
+  // Breaks: Build failing whole on a story point that a cutscene brings, which no answer does
+  const scened = { 'w@1:story_point/old_bell': { outcomes: { rung_twice: { scene: { ...dialogue, kind: 'scene' } } } } }; // prettier-ignore
+  give({ canon: () => ({ ...canon(), story_points: scened }) } as never);
+  known.story = { ...known.story! };
+  assert.deepEqual(called(), [when, when]);
   give({ canon: () => ({ scenes: { [at]: { on: {} } } }) } as never);
   known.story = { ...known.story! }; // a new compile's
   assert.deepEqual(called(), ['tale', 'tale'], 'no moment is set');

@@ -10,7 +10,10 @@ import { keepRefusal, takeRefusal } from './refused.tsx';
 const KEY = 'loka-build-caret';
 type Box = HTMLTextAreaElement;
 const boxOf = (t: Box) => t.dataset.box ?? t.id; // a form's, or a line's
-const caret = (t: Box) => ({ box: boxOf(t), at: [t.selectionStart, t.selectionEnd] as const });
+const caret = (t: Box) => ({
+  ...{ box: boxOf(t), at: [t.selectionStart, t.selectionEnd] as const },
+  empty: !t.value, // no place to come back to: in words come since, it is after them
+});
 type At = ReturnType<typeof caret> & { on?: boolean }; // `on`: the author is still to be put back in it
 let was: At | null = null; // the box a reload took the author from, until they go to another
 let left: At | null = null; // the box last typed in or left on this page
@@ -35,7 +38,7 @@ export function back() {
 // A form's box, named by its draft's key and the page it is on, has its caret as it is drawn, each time, as a page still
 // filling in draws its boxes anew: not as it takes the focus, when what the browser is about to select in it (all of a
 // number, that the next letter takes the place of) cannot be read yet, and would be lost.
-caretIn.at = (box) => [was, left].find((w) => w?.box === box)?.at;
+caretIn.at = (box) => [was, left].find((w) => w && w.box === box && !w.empty)?.at;
 // The Book's line opens with the cursor in it: it has its caret then, so that no letter comes before.
 const taken = (t: Box) => {
   const box = boxOf(t);

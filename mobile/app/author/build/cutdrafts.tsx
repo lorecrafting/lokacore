@@ -1,6 +1,6 @@
 // The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx). A page has no key of its own, so
 // its draft is kept under its place and the words it had, and follows it as the pages change.
-import { cursor, drafts, hiding, rekey } from './formwrite.ts';
+import { cursor, drafts, focusing, hiding, over, rekey } from './formwrite.ts';
 import { Text, View } from 'react-native';
 import { buildType } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -18,8 +18,11 @@ const WORDS = {
 
 const under = (file: string) => `${file} page `;
 const keyed = (file: string, i: number, words: string) => `${under(file)}${i} ${words}`;
-/** The key of the first page of `file`, just made. */
-export const pageOne = (file: string) => keyed(file, 0, '~');
+/** The cursor in the box of page `i` of `file`, just made, once it is drawn. */
+export function namePage(file: string, i = 0) {
+  gone = gone.filter((g) => g.file !== file); // written before it was made: they would take it on once more
+  focusing(keyed(file, i, '~'), () => {}).onFocus();
+}
 /** The place and words in key `k`; none for another file's or field's. */
 function placed(file: string, k: string | undefined) {
   const m = k?.startsWith(under(file)) && /^(\d+) ([^]*)$/.exec(k.slice(under(file).length));
@@ -36,17 +39,27 @@ let gone: { file: string; was: string; i: number; over: string; pages: string[] 
 export const went = (file: string, was: string, i: number, over: string, words: string) =>
   void gone.push({ file, was, i, over, pages: words.replace(/^[ \t]+|[ \t]+$/gm, '').split(/\n\n+/).filter(Boolean) }); // prettier-ignore
 /** Takes each draft of a file to its page's new place and words, once write `g` of it shows. */
-function follow({ file, i, over, pages }: (typeof gone)[number]) {
+function follow({ file, i, over: was, pages }: (typeof gone)[number]) {
   const [words, more] = [pages[0] ?? '~', Math.max(0, pages.length - 1)]; // an emptied page is unwritten
   for (const d of all(file))
     if (d.i > i) rekey(d.k, keyed(file, d.i + more, d.words));
-    else if (d.i === i && d.words === over && !more) rekey(d.k, keyed(file, i, words)); // typed in again meanwhile
+    else if (d.i === i && d.words === was && !more) {
+      const to = keyed(file, i, words);
+      rekey(d.k, to); // typed in again meanwhile,
+      over.set(to, unwritten(words) ? '' : words); // over the words just written, which no one else changed
+    }
 }
 hiding.add(() => (gone.forEach(follow), (gone = []))); // web reloads on the write, before the new bytes are drawn
 
-const last = new Map<string, string[]>(); // each file's keys as drawn
+// Each file's keys as drawn, over a reload too: another editor's change is drawn after one.
+const LAST = 'loka-build-pages';
+const last = new Map<string, string[]>(
+  JSON.parse(globalThis.sessionStorage?.getItem(LAST) ?? '[]'),
+);
+hiding.add(() => globalThis.sessionStorage?.setItem(LAST, JSON.stringify([...last])));
 /** The keys of `file`'s pages, reading `said` in bytes `sha`, with each draft taken to its page: by its place, else to
- * another page with the words it was typed over. None given: those last drawn.
+ * another page with the words it was typed over, else to the one now in its place with new words, whose box asks which
+ * to keep (theirs.tsx). None given: those last drawn.
  * ponytail: an unwritten page is known by its place alone; another editor's new page above it takes its draft. */
 export function take(file: string, sha?: string, said: string[] = []) {
   if (sha === undefined) return last.get(file) ?? [];
@@ -54,10 +67,18 @@ export function take(file: string, sha?: string, said: string[] = []) {
   gone = gone.filter((g) => !seen.includes(g));
   seen.forEach(follow);
   const keys = said.map((w, i) => keyed(file, i, w));
+  const was = last.get(file) ?? [];
+  const words = was.map((k) => placed(file, k)!.words);
   for (const d of all(file)) {
-    if (keys.includes(d.k) || unwritten(d.words)) continue;
-    const to = keys.find((k, i) => said[i] === d.words && !drafts.has(k));
-    if (to) rekey(d.k, to);
+    if (keys.includes(d.k)) continue;
+    const free = (i: number) => !drafts.has(keys[i]!);
+    const same = unwritten(d.words) ? -1 : said.findIndex((w, i) => w === d.words && free(i));
+    const theirs = was.length === said.length && was.includes(d.k) && !words.includes(said[d.i]!);
+    const anew = theirs && free(d.i) ? d.i : -1; // not one said to be lost already
+    const to = keys[same < 0 ? anew : same];
+    if (!to) continue;
+    rekey(d.k, to);
+    if (!drafts.has(to)) over.delete(to); // nothing typed yet: what is typed next is over the new words
   }
   last.set(file, keys);
   return keys;

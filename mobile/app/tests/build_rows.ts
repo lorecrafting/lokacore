@@ -126,8 +126,8 @@ test(
         .click(); // beside the page
       const listed = p.getByText('a yard candle: until there are not saved.');
       await listed.waitFor();
-      await p.getByRole('button', { name: 'Discard', exact: true }).click();
-      await listed.waitFor({ state: 'detached' });
+      await listed.locator('xpath=ancestor::*[.//*[@role="button"]][1]').getByRole('button', { name: 'Discard', exact: true }).click(); // prettier-ignore
+      await listed.waitFor({ state: 'detached' }); // by Checks' own: the box has one beside it
       assert.equal(await box.inputValue(), '1', 'the box holds what the file does');
     } finally {
       writeFileSync(join(cart, SHELF), bytes);

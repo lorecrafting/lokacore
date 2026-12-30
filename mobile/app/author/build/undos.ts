@@ -47,6 +47,13 @@ export const journaled = (ask: typeof api, ids: number[]) =>
       return ids.every((id) => mine.includes(id)) && ids.includes(mine[0]!);
     })
     .catch(() => undefined);
+/** The answer of a /new that was `cut`: it may have landed all the same, and pressed again would make a second thing. The
+ * journal's newest row says so. */
+export async function landed(ask: typeof api, sent: { kind: string; name: string }, cut: unknown) {
+  const [, rows] = await ask('/journal').catch(() => [0, null]);
+  if (rows?.[0]?.what !== `new ${sent.kind} ${sent.name}`) throw cut;
+  return [200, rows[0]] as [number, any];
+}
 /** The last write a reload kept, while `journaled` still holds it; those before it are kept either way. */
 export async function restored(ask: typeof api) {
   let w: Done | undefined;
