@@ -178,7 +178,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
   const keeps = () => {
     hiding.delete(keeps);
     const [key, typed] = [its.key(), words(box.value)];
-    if (!typed) return; // mutate-skip: an empty draft of a new, empty box reads as none
+    if (!typed) return;
     if (!key || (!given && made === false)) return void (unmade = Object.assign(early, { typed }));
     its.put(key, typed);
     if (document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
@@ -219,7 +219,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
   return Object.assign(answer, {
     back: () => {
       if (ended) return undefined;
-      if (unmade === early) unmade = undefined; // mutate-skip: matters only for letters deleted again before a refusal
+      if (unmade === early) unmade = undefined;
       hiding.add(keeps);
       into(box);
       return !!words(box.value);

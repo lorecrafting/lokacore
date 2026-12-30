@@ -1,3 +1,4 @@
+// size: allow 316, one case for each way typed words were lost, over one page set-up
 // npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/book-ui.md "Author mode").
 // Real keys.
 import { test } from 'node:test';
@@ -234,6 +235,46 @@ test('a refused Add takes the cursor back, and its words hold back no update', L
   await p.close();
   await quiet();
 });
+
+// Break (`back`): letters typed for an Add and deleted again, once it is refused, are in the next one's box.
+test('letters deleted again are not there on the press after a refusal', LONG, async () => {
+  const p = await conversation();
+  await answer(p, 'iota');
+  const { promise: deleted, resolve: refuse } = Promise.withResolvers<void>();
+  await p.route('**/__author/change', async (r) => (await deleted, await r.abort()), { times: 1 });
+  await press(p, 'Add answer');
+  await type(p, 'gone');
+  await p.mouse.click(...BLANK);
+  await press(p, 'Add answer'); // the cursor back after them
+  for (const _ of 'gone')
+    // The keyboard's key, not the Book's label.
+    // ast-grep-ignore: mobile-book-labels
+    await p.keyboard.press('Backspace');
+  refuse();
+  await p.getByRole('alert').first().waitFor();
+  await p.waitForTimeout(1500); // a pause: the cursor is back on the button
+  await press(p, 'Add answer');
+  await answer(p, 'sigma');
+  assert.equal(has('"sigma"').length, 1, 'these words alone');
+  await p.close();
+});
+
+// Break (`keeps`): an Add left with nothing typed: its new box is called not saved, and has not the cursor.
+test(
+  'an Add left with nothing typed has the cursor in its box, and nothing not saved',
+  LONG,
+  async () => {
+    const p = await conversation();
+    await quiet();
+    await slowed(p, '**/__author/change', 1500);
+    await press(p, 'Add answer');
+    await p.mouse.click(...BLANK);
+    await sheet(p).locator('textarea:focus').waitFor();
+    assert.equal(await p.getByText('Not saved.').count(), 0);
+    await p.close();
+    await quiet();
+  },
+);
 
 // Break (`onblur`): the page read anew under words still to land, which are then never saved.
 test('words still to land hold the page back, and are saved', LONG, async () => {
