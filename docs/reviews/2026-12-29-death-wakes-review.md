@@ -110,3 +110,20 @@ it was not run on the merge base.
 A browser or a phone; any full suite; the author's mutant table beyond three of its rows and the two survivors above; commits after `fbb96365f`.
 
 Verdict: **APPROVE WITH NOTES** (merge once `ci` is green on the head)
+
+# Second opinion, after the merge
+
+- By a second reviewer who wrote none of it, on the merged code as it stands under PR #996 (`3078c008c`), plus the diff of PR #993. My own
+  list and probes came before I read the review above. **No fault found; no fix PR is needed.**
+- **Random play through the real host** (the sampler with a three-hour wait and an ending): 169 seeds, 57 deaths, 1,508 cold reopens,
+  absences of hours and of three days, the wall clock set back. The view was equal across every reopen, the save always `ready`.
+- **A second connection starts a new game while a press is held**, the player lying dead or not, on an active, a drain and a resume pulse
+  (six cases): the held press ends `stale_view`, the old connection then reads `replaced`, and the new game's save, clock and receipts are untouched.
+- **Build in a browser**: World settings, Death, the wait typed from 3 hours to 2; the file and the sentence both change.
+- **The dead page in a browser**, on the player's real clock: the poison kills, the page shows the death's lines and Let go; Let go opens
+  Stone Hall with full HP, two hours later, with the waking line. A reload on the dead page gives the same end. In the author preview
+  time stands still until Playtest advances it, so there the death waits for that.
+- **N2 (nit)** `kernel/ts/test/waking.test.ts` and the host tests have no case for that second connection; the behaviour is right today.
+- **Not checked**: a phone; advancing Playtest across a death in a browser; any full suite.
+
+Verdict: **APPROVE**
