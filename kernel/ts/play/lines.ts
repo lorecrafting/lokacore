@@ -90,7 +90,7 @@ function index(source: string) {
     );
   return (key: string, text: string) => {
     const first = text.split('\n')[0]!.trim();
-    return keys.get(key) ?? (first ? said(first)?.at : undefined) ?? '';
+    return keys.get(key) ?? (first && !blank(first) ? said(first)?.at : undefined) ?? ''; // any `~` matches any `~`
   };
 }
 
