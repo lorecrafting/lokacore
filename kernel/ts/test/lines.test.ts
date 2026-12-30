@@ -127,6 +127,7 @@ put(
   'scenes/wave.scene',
   'npc: fen\n\n* Fen waves you over.\n- Wave back #wave_back\n  * You wave back.\n',
 );
+put('scenes/hush.scene', 'npc: fen\n\n* ~\n- Go #hush_go\n  * ~\n');
 const artifact = join(dir, 'artifact.json');
 execFileSync('mix', ['loka.compile', src, artifact, '--allow-placeholders'], {
   cwd: root,
@@ -153,6 +154,11 @@ test('a line that trims to ~ is flagged; a written one is not', () => {
   // Break: the `~` column skipped, or every row flagged (the flag read from the key, not the words).
   assert.equal(row('narration.mark')?.placeholder, true);
   assert.equal(row('dialogue.fen.prompt')?.placeholder, false);
+});
+
+test('a line still to write is not placed at another one', () => {
+  // Break: `~` looked up by its words, so the reply points at the prompt, the first `~` said.
+  assert.equal(row('dialogue.hush.choices.hush_go.narration')?.at, '');
 });
 
 test("--speaker keeps the speaker's lines, not its definition file's", () => {
@@ -208,7 +214,7 @@ test('CSV: one header and one row per key, quoted where a field holds a comma', 
   // the `.scene` lowers into. Never lines()'s own length: a dropped or duplicated key must fail.
   const sheet = csv(rows).split('\n');
   assert.equal(sheet[0], 'key,words,speaker,at,gate,placeholder,bytes');
-  assert.equal(sheet.length, 18 + 2); // one header, 18 rows, and the final newline's empty string
+  assert.equal(sheet.length, 21 + 2); // one header, 21 rows, and the final newline's empty string
 });
 
 // Break: the command is not wired into bin/loka, --csv prints JSON (or the header is lost), or a

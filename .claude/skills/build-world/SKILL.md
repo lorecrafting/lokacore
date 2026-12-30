@@ -48,17 +48,13 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 
 ## Traps the compiler does not catch
 
-- **Given away too early.** Anyone takes any item by plain Give, before the quest starts too, and it is gone. Put
-  `"give_allowed": false` on the quest's item (`hand_over` still works), then play giving it early.
+- **Bring something and hand it over:** copy [that pattern](../../../docs/guides/dialogue-cookbook.md#bring-something-and-hand-it-over)
+  whole. Written any other way it has made quests no one can finish. `mix loka.lint` names the three known mistakes, so a finding
+  that says "can never finish", "still looks for" or "cannot accept the job" is a broken quest, never noise.
 - **An empty talk stays open** after the player accepts or refuses, when both choices then disappear. Put `"then": "end"` on
   each.
 - **A refusal with no reason.** An action refused by its `policy` needs a `reason`. Without one the player
   reads only "You can't do that now."
-- **The hand-in breaks itself.** `bin/loka new quests` writes the objective "hold the item". With `hand_over` the item is gone
-  before a reaction's `quest.resolve` looks for it, and it faults. Use a dialogue of its own for the hand-in with
-  `"quest": "<quest>"` on the dialogue. That resolves on every choice in it, so give it the hand-in choice only.
-- **The item locks the talk.** An item in a dialogue's `roles` makes every choice in that dialogue need it. Name it only in
-  the hand-in dialogue.
 - **Scene choices change their ids** when the owner writes the words. Wire quests and reactions to a choice in a JSON
   dialogue, never to one in a `.scene`.
 

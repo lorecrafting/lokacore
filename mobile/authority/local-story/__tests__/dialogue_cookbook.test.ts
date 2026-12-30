@@ -234,6 +234,27 @@ test('a quest before, during and after: start, reminder, turn-in, thanks, across
   g.choose('thanks_errand');
 });
 
+// Breaks: the job needs the item first, the item can be given away, or the hand-in leaves the quest open.
+test('the item is brought and handed over, and cannot be given away before', () => {
+  const g = saved().now();
+  const rope = g.fresh.entityIds['dialogue_cookbook@0.0.1:item/bell_rope']!;
+  g.go('take', {}, [rope]);
+  assert.ok(
+    !g
+      .view()
+      .inventory.find((i) => i.id === rope)!
+      .actions.some((a) => a.action_key === 'give' && a.available),
+  );
+  g.go('talk', {}, [g.id('ringer')], 'ringer_ask');
+  assert.deepEqual(g.offered(), ['accept_rope', 'refuse_rope']);
+  g.choose('accept_rope');
+  g.go('talk', {}, [g.id('ringer')], 'ringer_hand_in');
+  assert.deepEqual(g.offered(), ['give_rope']);
+  g.choose('give_rope');
+  assert.equal(g.view().journal?.[0]?.state, 'resolved');
+  assert.equal(g.view().inventory.length, 0);
+});
+
 // Breaks: both labels show together, neither shows, or the reply ignores the variant.
 test('a label and a reply follow the state', () => {
   const s = saved();
