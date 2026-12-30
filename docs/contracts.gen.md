@@ -601,7 +601,7 @@ The one observation record format, its stores and correlation ids, and the game-
   - `failed`
   - `unknown`
   - `unavailable`
-- **DeliveryDropped**: One rule's answer to a due job that was taken back so that time goes on (docs/system/protocol.md, Budgets): the job, its due time, the rule's key, the fault the answer met, and for budget_exceeded the limit it passed. One record per due time of a job, rule and code. Non-authoritative: never read back as decision input or kept as game state.
+- **DeliveryDropped**: One rule's answer to a due job that was taken back so that time goes on (docs/system/protocol.md, Budgets): the job, its due time, the rule's key, the fault the answer met, and for budget_exceeded the limit it passed. A rule leaves at most one record per due time, naming the first job whose answer was taken back, since it is not tried again then. Non-authoritative: never read back as decision input or kept as game state.
 - **EventName**: An event or metric name (11 §12): two or three lowercase snake_case segments joined by dots, area first. The registered names are protocol/event_registry.json, which must equal the ObservationRecord branches.
 - **EventRegistryEntry**: One entry of protocol/event_registry.json: a name, its store, whether it is an event or a metric (a metric's data is a Measure; the description gives its unit), and a description citing the spec and naming its producers.
 - **HostIds**: The correlation ids of an operations record: the code revision, the host kind, and the run and command the measure joins (the trace carries the rest).

@@ -184,11 +184,11 @@ leaf evaluated adds one query step (`holds` in `mechanics/policy.ts`).
 When time advances (a tick, a wait, coming back), the due jobs are unrelated work, so each is judged apart from the
 root and from the others ([decision](../decisions/pm-decision-each-due-job-its-own-budget-2026-12-29.md), `runtime/proposal_spent.ts`).
 A job's own work, with what the engine adds to its events, is judged piece by piece, each against a whole budget; only
-`query_steps` and `deliveries` add up over the pieces. All that one rule writes and reads in
-answer to the jobs due at one instant counts together, in the rule's own budget, new at the next instant
-(`operations`, `created_jobs`, `events`, `output_bytes`, `query_steps`, `deliveries`). Its `created_jobs` is the lesser of
-the jobs it added and the net new jobs (new less finished) of all due jobs so far in the advance. `reaction_depth` is a
-chain's own, and `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole, as above.
+`query_steps` and `deliveries` add up over the pieces. All that one rule writes and reads in answer to the jobs due at
+one instant counts together, in the rule's own budget, new at the next instant (`operations`, `created_jobs`,
+`events`, `output_bytes`, `query_steps`, `deliveries`). Its `created_jobs` is the lesser of the jobs it added and the
+net new jobs (new less finished) of all due jobs so far in the advance. `reaction_depth` is a chain's own, and
+`pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole, as above.
 
 When time advances, a rule's answer that passes a limit or overflows an integer (`integer_overflow`, recorded as
 `evaluator_error`) is dropped alone (`runtime/proposal_spared.ts`): what that delivery wrote, emitted, narrated and
@@ -196,8 +196,10 @@ queued is taken back, and the rule is not tried again at that instant. What it w
 job's own work, other rules' answers and the job's next run, so the advance goes on. The drop is observed once as
 `evaluation.delivery_dropped`, beside the decision and never in it. Any other fault, and any fault of the root's, of
 the job's own work or of what the engine adds to its events (a death's credit, an earned exit, a crow's answer),
-still refuses the whole advance. So does `pending_jobs`, judged only on the finished proposal: a rule whose answers pass
-it is not dropped, and time stops (a known limit, in the decision).
+still refuses the whole advance. One job differs: a delayed rule's own step that faults or throws completes its job
+and writes nothing else, with no record ([Delayed reactions](mechanics.md#delayed-reactions-toolbox-row-fd1)); only a
+limit it passes refuses the advance. `pending_jobs` also refuses it, judged only on the finished proposal: a rule
+whose answers pass it is not dropped, and time stops (a known limit, in the decision).
 
 Carrying admission shares the decision's existing query counter
 ([containment@1](mechanics.md#containment1-kerneltssrcmechanicscontainmentrulets)). A carrying

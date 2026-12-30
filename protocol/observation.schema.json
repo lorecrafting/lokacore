@@ -995,7 +995,7 @@
       ]
     },
     "DeliveryDropped": {
-      "description": "One rule's answer to a due job that was taken back so that time goes on (docs/system/protocol.md, Budgets): the job, its due time, the rule's key, the fault the answer met, and for budget_exceeded the limit it passed. One record per due time of a job, rule and code. Non-authoritative: never read back as decision input or kept as game state.",
+      "description": "One rule's answer to a due job that was taken back so that time goes on (docs/system/protocol.md, Budgets): the job, its due time, the rule's key, the fault the answer met, and for budget_exceeded the limit it passed. A rule leaves at most one record per due time, naming the first job whose answer was taken back, since it is not tried again then. Non-authoritative: never read back as decision input or kept as game state.",
       "type": "object",
       "properties": {
         "job_id": {

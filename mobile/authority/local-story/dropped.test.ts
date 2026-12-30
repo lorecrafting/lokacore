@@ -50,8 +50,8 @@ function troubled(real = true) {
 
 // Breaks: such a fault stops the tick (time stays at 18:00 for good), or takes along the job's own work, its next
 // run or its other reactions; the job's own work counts against its first reaction; what the dropped one wrote
-// stays; it is tried again on the hour's second event; it goes unrecorded or without its limit; or a reopened save differs, or drops
-// it again before it is due again.
+// stays; it is tried again on the hour's second event; it goes unrecorded, without its limit or on the revision it
+// made; or a reopened save differs, or drops it again before it is due again.
 test('a reaction that faults at each hour is dropped and recorded, and time goes on after a reopen', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'loka-dropped-'));
   t.after(() => rmSync(dir, { recursive: true }));
@@ -99,6 +99,8 @@ test('a reaction that faults at each hour is dropped and recorded, and time goes
   for (const r of records) {
     assert.deepEqual(validate('ObservationRecord', r), []);
     assert.equal(p.state().jobs![r.data.job_id as never]!.due_time, 68_400);
+    const own = p.sql.prepare('SELECT revision FROM receipt WHERE invocation_id = ?');
+    assert.equal(own.get(r.ids.command_id)?.revision, r.ids.revision + 1); // decided on the one before
   }
   const live = p.state();
   p.sql.close();
