@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, files, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, cursor, draw, files, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { drafts, focusing, opened } = await import('./build/formwrite.ts');
 const { WORDS, asks } = await import('./build/theirs.tsx');
@@ -148,6 +148,24 @@ test('words typed over the author’s own save are written, before and after its
     assert.equal(json(ITEM).name.prose, text);
     if (compile) (assert.equal(await compiles(), ''), await reload());
   }
+});
+
+// Breaks: an Add in the World settings whose words stand in text.json from before asks about them, as if someone else had
+// just written them (newstep.ts `name`).
+test('words that stood there before an Add are written over, not asked about', async () => {
+  put('text.json', '{\n  "identity.name": "Ash"\n}\n'); // turned off since, its words left
+  assert.equal(await compiles(), '');
+  await reload();
+  page.at = 'def:cartridge.json';
+  await go('＋ Add to it');
+  await go("The player's name");
+  await reload();
+  const key = 'text.json:["identity.name"]';
+  assert.equal((await box(key)).props.defaultValue, 'Ash');
+  assert.equal(cursor(), key);
+  await leaves(key, 'Rowan');
+  assert.equal(await asked(), undefined);
+  assert.equal(json('text.json')['identity.name'], 'Rowan');
 });
 
 // Breaks: a box no one typed in that asks, or that keeps the old words.
