@@ -1,4 +1,4 @@
-// size: allow 570, every page and box here is drawn from this file's one stubbed builder api
+// size: allow 585, every page and box here is drawn from this file's one stubbed builder api
 // A rule's, a spell's, an action's, a skill's and a status's own page (loka-mgcff.8; author/build/rulepage.tsx, abilitypage.tsx,
 // madepage.tsx): each reads as it plays, a pencil opens the one part it stands at, and nothing is said twice.
 import assert from 'node:assert/strict';
@@ -565,4 +565,19 @@ test('a stop after a value that is being changed stands in its box', () => {
   const box = nodes(sentence(['It needs “', value, '”.'], true)).find((x) => x.props?.onPress);
   assert.equal(words(box), '“a long fact”.');
   assert.equal(box.props.accessibilityLabel, 'a long fact');
+});
+
+// Breaks: an action's own page with no way to a rule that waits for it, or with one that never runs: a command's, or a
+// pattern's (loka-mgcff.35).
+test("an action's Add starts a rule that waits for it, not a command's or a pattern's", async () => {
+  const waits = async (doc: object, named = true) => {
+    const p = await page('actions', doc);
+    if (named) known.files = { [ref('action', 'ring')]: p.file };
+    await p.press('＋ Add to it');
+    return p.all().map((x) => String(x.key)).filter((k) => k.startsWith('rule ')); // prettier-ignore
+  };
+  const own = { outcomes: { success: {} } };
+  assert.deepEqual(await waits(own), ['rule {"event":"action_completed","action":"ring"}']);
+  assert.deepEqual(await waits({ command: { verb: 'x' } }), []);
+  assert.deepEqual(await waits(own, false), []);
 });

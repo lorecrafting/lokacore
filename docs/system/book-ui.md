@@ -1384,7 +1384,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   point by the answer that brings it there (`When the player says “Burn it”`); the rules every room of the area runs, dim, `… · in every room of <area>`;
   then `Action:`, `Spawns:`, `Restock:`, `Transport:` and `Detail:` lines. More than five fold under `All N`. A line opens
   the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
-  rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
+  rule that waits for someone to enter this room (an action's own `Add` makes one that waits for that action, but not on
+  a pattern or a built-in command) and `Add action` an action here, both in the room's area, unwritten, and
   open it. Any other thing's own page, and a door's, status's or fact's `def:` sheet, lists its own rules the same way
   under `Rules`, and what restocks it: under `Restock` on its own page, as `Restock:` lines there on a sheet. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
 - **Ghost lines** (Build only, Build's exception to the
@@ -1737,7 +1738,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   area's one file holds has that file's page instead, and one no file of this world holds has no pencil. `facts:<fact>` stands that one first, open. The foot has `＋ Add a fact`.
 - **World settings** (`settings.tsx`, `settingssaid.ts`, `worldcaptions.ts`; loka-mgcff.10). `cartridge.json`'s page: six sections, `Beginning`, `Time`, `Weather and seasons`,
   `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40 kg.`);
-  A seventh, `Ending`, is there once the world has one: the afterword's lines as the player reads them, each with its own pencil, one still to write open in its box. Added here, the ending starts with one such line, and one Undo takes back both (loka-325f8).
+  A seventh, `Ending`, is there once the world has one: the afterword's lines as the player reads them, each with its own pencil, one still to write open in its box. Added here, the ending starts with one such line, and one Undo takes back both (loka-325f8). From then its Add offers `Another afterword line`, unwritten, one Undo each (loka-mgcff.35).
   `Their attributes change how much.` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
   `Fights` or `Death`, added here, sets up all the engine asks for it, as `Turn on` beside `Fights` on a person's page does: the settings, their lines unwritten, two corpses and the pools. What the world has of them is kept.
   `Fights` and `New spawn` also start the clock (`real_elapsed`, 50 game seconds a second) where the world has none, for no round is due while no time passes. Not where an action has a `duration` or is a wait: the compiler refuses the two together, so in Build `How time passes` is dim beside such an action, `Takes` is dim beside a clock, and a built-in action takes no `wait` there.
@@ -1920,7 +1921,8 @@ Every condition, every event a rule waits for and every list of steps is drawn a
 - **The verb's picker** has a search field over groups, each entry as it would read. It offers only what the compiler takes
   in that place (`rules.ts` `offered`; after a wait or `After`, `waits`, with the reason above the list), plus
   the present one. A switch keeps the fields both take; a reference starts at the first the file may name. A
-  rule's event that needs a room (`entity_entered_room`, `rested`) starts at the Book's room.
+  rule's event that needs a room (`entity_entered_room`, `rested`) starts at the Book's room. The action a rule waits for
+  is picked by its name, or is `anything` (loka-mgcff.35).
 - **Conditions** join by `and…` and `or…` after the last line. A group reads `one of these:`, `all of these:`, `none of
   these:` or `not all of these:`, its lines set in; one two groups deep shows its first line and `+N more`. `Not` turns a
   line round, `Remove` takes it away, and a group left with one line is that line.

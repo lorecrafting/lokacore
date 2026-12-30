@@ -1,4 +1,4 @@
-// size: allow 585, one page's harness: rules, conditions and steps are read by one sentence
+// size: allow 598, one page's harness: rules, conditions and steps are read by one sentence
 // The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
 // and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
 // mutate-covers: author/build/sentence.tsx
@@ -40,10 +40,11 @@ const graph = {
     node('npc', 'bram'),
     node('item', 'key'),
     node('barrier', 'gate'),
+    node('action', 'ring'),
   ],
   edges: [],
 };
-const names = { 'w@1:npc/bram': 'Old Bram', 'w@1:room/inn': 'The Inn' };
+const names = { 'w@1:npc/bram': 'Old Bram', 'w@1:room/inn': 'The Inn', 'w@1:action/ring': 'Ring the bell' }; // prettier-ignore
 type Op = { path: unknown[]; value?: any; delete?: true };
 const posts: { file: string; ops: Op[] }[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
@@ -579,4 +580,18 @@ test('a rule for the player goes back to anyone by name', async () => {
     anyone.button('anyone enters any room'),
     'what the rule already waits for, said as the player',
   );
+});
+
+// Breaks: the action a rule waits for typed as its key, with no list and no word when nothing has it (loka-mgcff.35).
+test('the action a rule waits for is picked by its name, or is any', async () => {
+  const s = await opened('reactions', { on: { event: 'action_completed' }, steps: [] });
+  await s.press('anything');
+  const box = () => s.shown().find((x) => x.props?.accessibilityLabel === 'action');
+  (box().props.onChangeText('bell'), await settle());
+  assert.deepEqual(await s.press('Ring the bell'), [{ path: ['on', 'action'], value: 'ring' }]);
+  (box().props.onChangeText('rnig'), box().props.onBlur(), await settle());
+  assert.deepEqual(posts.splice(0), []);
+  const of = await opened('reactions', { on: { event: 'action_completed', action: 'ring' }, steps: [] }); // prettier-ignore
+  await of.press('Ring the bell');
+  assert.deepEqual(await of.press('anything'), [{ path: ['on', 'action'], delete: true }]);
 });

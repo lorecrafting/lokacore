@@ -1,4 +1,4 @@
-// size: allow 540, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 557, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ const { aimAt, drafts, holding, opened } = await import('./build/formwrite.ts');
 const { give } = await import('./build/given.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
-const { refused } = await import('./build/roomedit.tsx');
+const { onSaved, refused } = await import('./build/roomedit.tsx');
 const { NAMES, partOf, show } = await import('./build/settings.tsx');
 const { SECTIONS } = await import('./build/settingssaid.ts');
 const { sheets } = await import('./build/sheet.tsx');
@@ -480,6 +480,26 @@ test('Add starts an ending with one line to write, each line under its own penci
   assert.equal(s.drawn().filter((n) => n?.key === 'Ending').length, 1, 'one heading over them all');
   await s.press('Edit afterword line 2');
   assert.deepEqual([0, 1, 2].map(box), [false, true, true]);
+});
+
+// Breaks: a second afterword line only from the list deep in Everything else, offered with no ending, or
+// as two gestures, so that one Undo leaves the list naming no line (loka-mgcff.35).
+test('Add gives an ending one more line, one Undo takes it back', async () => {
+  const more = async (world: object, text = {}) => {
+    opened.clear();
+    opened.add('cartridge.json adds');
+    const s = await page({ ...CART, world }, { 'text.json': text });
+    return { chip: s.drawn().find((n) => n?.key === 'add afterword line') };
+  };
+  assert.equal((await more({})).chip, undefined);
+  const { chip } = await more({ ending: { afterword: ['a'] } }, { a: 'One.' });
+  const undoes: number[][] = [];
+  onSaved((ids) => undoes.push(ids));
+  posts.length = 0;
+  (chip.props.onPress(), await settle());
+  const line = 'ending.afterword.1';
+  assert.deepEqual(posts.splice(0), [{ path: [line], value: '~' }, { path: ['world', 'ending', 'afterword', 1], value: line }]); // prettier-ignore
+  assert.equal(undoes.at(-1)!.length, 2, 'both are taken back');
 });
 
 // Breaks: a wait after dying offered in a world with no clock, or its clock taken away from under it: neither world runs

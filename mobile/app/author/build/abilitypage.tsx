@@ -15,8 +15,9 @@ import {
   statusSaid,
 } from './abilitysaid.ts';
 import { deep } from './first.tsx';
-import { afterFields } from './homes.tsx'; // a cycle: read at render time only
+import { addRule, afterFields } from './homes.tsx'; // a cycle: read at render time only
 import { opened, type Step } from './formwrite.ts';
+import { refKey } from './given.ts';
 import { restKey } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import { known } from './known.ts';
@@ -39,6 +40,7 @@ import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
 import { both, keyOf, words } from './saidline.tsx';
+import { areaOf } from './thing.tsx'; // a cycle: read at render time only
 import { openTray } from './tray.ts';
 
 const WORDS = {
@@ -113,6 +115,11 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
     (p) => valueAt(m.f.doc, p) !== undefined,
   );
   const said = [...pathsOf([...pieces, ...also]), ...written, ...(boxed ? [['name']] : [])];
+  // a rule may wait for an action of this world; a pattern has no `ref`, and a command never completes
+  const makes =
+    kind === 'actions' && ref && whole.command === undefined
+      ? [addRule(areaOf(file), { event: 'action_completed', action: refKey(ref)! })]
+      : [];
   return [
     saying(m, 'is', WORDS.is, pieces, { go, leads, also }).line,
     about.none && (
@@ -121,7 +128,7 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
       </View>
     ),
     afterFields(m.f.at, m.f.doc, ref),
-    ending(m, { places, said }, [...listsOf(about.from), drop], about.now),
+    ending(m, { places, said, makes }, [...listsOf(about.from), drop], about.now),
   ];
 }
 /** Its name's box over all, while it has none to read. */

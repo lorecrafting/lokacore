@@ -1,4 +1,4 @@
-# size: allow 317, one clause per reaction op; the consequence table reads together
+# size: allow 328, one clause per reaction op; the consequence table reads together
 defmodule Loka.Content.Reactions do
   @moduledoc """
   Reaction rules in a source (reaction.schema.json ReactionRule; 21 §11; 06 §14):
@@ -112,7 +112,18 @@ defmodule Loka.Content.Reactions do
     do:
       Enum.flat_map(Map.take(@filters, Map.keys(on)), fn {f, kind} ->
         reference(rel, ["on"], {f, kind}, on, ctx.m, ctx.defs)
-      end)
+      end) ++ awaited(rel, on, ctx)
+
+  # Only a scripted action completes: a rule that waits for any other key would never run.
+  defp awaited(rel, %{"action" => key}, %{m: m, defs: %{"scripted_action" => %{} = actions}})
+       when not is_map_key(actions, key),
+       do: [
+         diag("UNRESOLVED_REFERENCE", at(rel, ["on", "action"]), %{
+           "target" => "#{m["id"]}@#{m["version"]}:action/#{key}"
+         })
+       ]
+
+  defp awaited(_, _, _), do: []
 
   # One entering is the player or an NPC, never both: the rule would never run.
   defp entrant(rel, %{"npc" => _, "player" => true}),
