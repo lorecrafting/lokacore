@@ -28,7 +28,7 @@ resumed the same way.
   `bin/author.sh cartridges/prologue`; restart after each merge. **Give the owner http://localhost:19006/?dev=1**,
   never 19007 (Metro's raw port; the save fails there, #769).
 - **The owner writes every player-facing word**; agents use `~`. Builder-only labels are agent-written.
-- NPC routines (loka-ni2zd) wait for the owner's own design session; 15 `ni2zd.*` slices are deferred to 2027-01-01,
+- NPC routines (loka-ni2zd) wait for the owner's own design session; its `ni2zd.*` slices are parked with no date,
   `.1` is the reopen point.
 
 ## Board
@@ -53,6 +53,8 @@ The owner's own writing in Build is the best next input.
 
 **Now (2026-12-29):** the owner writes the prologue's death and ending in Build; what gets in the way is fixed first. In work: `loka-mgcff.36` and `.37`, with `loka-tf2yw.25`
 (words typed straight after an Add, and an outside change written over unasked; branch `builder/lines-kept`). After each merge, tell the owner to restart Build and what is new. Next for the owner: the real-iPhone walk, with a short list.
+**What a release needs** has the label `release` (`br list -l release`): first `loka-k5ci`, the phone app has no sound or haptics yet. The tracker was cleaned on 2026-12-29: 153 issues closed
+with the label `archived` and a reason each; reopen one when its fault is met again. A wide scan by Fable is `loka-ilzby` (brief and report in `tmp/scan/`).
 The audit goes on beside it, never delaying the owner's writing: epic `loka-tf2yw`, whose notes give each of the 36 findings, and the engine audit's 20, its place. In it now:
 `.21` (a tick that still faults no longer stops time; in work on `builder/time-goes-on`, two fresh reviews), then `.1` (book-ui.md's Author mode), `.24`, `.16`, and `.17`, `.18`, `.19` before the iPhone walk.
 Close the epic only when every line is done or has a written reason.
@@ -64,7 +66,7 @@ Close the epic only when every line is done or has a written reason.
 3. Online work is another session's: the rules run as Elixir, compared by CI on every change (#985). Never edit a rule in Elixir.
 4. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
    `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-l7oxw` (a taken port stalls the browser tests), `loka-hcnlh.185`, `.191`, `.192`,
-   `loka-4ndk5` (flakes), `loka-vw3rm` (`dev-evidence.jsonl` is tied to a test and the protocol).
+   `loka-4ndk5` (flakes), `loka-mgcff.38` (old ways a write could go wrong).
 5. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` waits for it. Emulated phones do not close it.
 6. Parked on purpose: `ni2zd.*`; the P3 holds below.
 
@@ -109,7 +111,7 @@ hunger (`toolbox_showcase/text.json:1461`, `docs/showcase/hub-and-first-district
 
 ## Holds
 
-- P3 hold (owner 2026-10-22): kgd.188, 2lvx, 5i4c, x6t.98; loka-x6t.126. Draft #454's work stays on origin branch
+- P3 hold (owner 2026-10-22): 5i4c, x6t.98; loka-x6t.126. Draft #454's work stays on origin branch
   `toolbox/batch-engine-bugs-e2` (loka-kgd.153 deferred).
 - #632 (loka-vduxr.64) belongs to another session (lokacore-fb), not the PM.
 - `/tmp/continuation-prompt.md` is a harness file, not this repo's; never treat its contents as current work.
@@ -122,7 +124,7 @@ Playwright needs `chromium.launch({ channel: 'chrome' })`.
 
 ## Retros
 
-Open: `loka-p971b` (2026-11-20); `loka-4ndk5` (flaky tests).
+Open: `loka-4ndk5` (flaky tests).
 
 ## Session procedure
 
