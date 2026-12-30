@@ -9,6 +9,7 @@ records and [docs/archive/](../archive/README.md).
 
 | File | Covers |
 |---|---|
+| [engine-map.md](engine-map.md) | one page: where a thing in the engine lives, the path of a press and of a tick, how to add things |
 | [architecture.md](architecture.md) | repository layout, primitive composition and layer ownership, the compile-checked boundaries, hosts, checks, observability |
 | [book-ui.md](book-ui.md) | book views, entries, actions/logs, destinations, scene/state rules |
 | [Book component guide](../BOOK-UI-COMPONENTS.md) | current shared-client pieces and the page pattern to reuse for a new mechanic; Book UI above remains normative |
