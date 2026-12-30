@@ -10,8 +10,8 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [loka-325f8: a rule closes the story for good in that save, slice 1, independent review (kernel, host, compiler)](2026-12-29-story-ends-review.md): **APPROVE WITH NOTES**
-- [loka-czoln: a player who dies wakes some hours later, independent review (kernel, host, compiler, Book, Build)](2026-12-29-death-wakes-review.md): **APPROVE**
+- [loka-mgcff.32: words typed in Build are saved, or their box says they are not, independent review (Build)](2026-12-29-words-unsaved-review.md): **APPROVE WITH NOTES**
+- [loka-czoln: a player who dies wakes some hours later, independent review (kernel, host, compiler, Book, Build)](2026-12-29-death-wakes-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.29: what is typed straight after a press is never lost, independent review (Build)](2026-12-27-build-typed-ahead-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.27: refusals beside their button, Close everywhere, search words, independent review (Build)](2026-12-27-build-refusals-and-search-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.25: the last raw words, Checks' walk, and a row still named kept, independent review (Build)](2026-12-27-build-raw-words-and-spared-review.md): **APPROVE WITH NOTES**
