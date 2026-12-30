@@ -115,7 +115,10 @@ function backTo(at: HTMLElement) {
   return () => {
     (document.activeElement as HTMLElement).blur();
     box.focus();
-    if (typeof from === 'number') box.setSelectionRange(now(from), now(to)); // a button has none
+    if (typeof from !== 'number') return; // a button has none
+    const select = () => box.setSelectionRange(now(from), now(to));
+    select();
+    setTimeout(() => box.selectionEnd! - box.selectionStart! === box.value.length && select()); // a number selects itself whole a moment after (form.tsx)
   };
 }
 /** Whether a letter is being composed in `box`: é of two presses goes over whole. */

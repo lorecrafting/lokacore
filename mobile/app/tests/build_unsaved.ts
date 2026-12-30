@@ -1,4 +1,4 @@
-// size: allow 408, its cases share one served world
+// size: allow 430, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -149,6 +149,28 @@ for (const width of [1280, 390]) {
       await quiet();
     },
   );
+
+  // Break: the number the author's cursor is in is selected whole once words land elsewhere, and the next digit replaces it.
+  test(`a number keeps its cursor as words land in another box: ${width}`, LONG, async () => {
+    const p = await book(width);
+    await naming(p, `numbered tin ${width}`, 'dull');
+    await p.getByRole('button', { name: 'Edit what it is', exact: true }).last().click();
+    await p.getByRole('button', { name: /^1.g/ }).click();
+    await box(p, 'Weight (grams)').click();
+    await p.keyboard.press('End');
+    await p.evaluate(
+      () =>
+        new Promise((landed) =>
+          document.addEventListener('focusin', (e) => {
+            if ((e.target as HTMLElement).ariaLabel === 'Description') setTimeout(landed, 100);
+          }),
+        ),
+    );
+    await type(p, '7');
+    assert.equal(await box(p, 'Weight (grams)').inputValue(), '17');
+    await p.close();
+    await quiet();
+  });
 
   // Break: a new cutscene's page is a file of another kind, its box named by its place: its words stay a draft.
   test(
