@@ -3,10 +3,11 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Ending, Way } from '../../../../kernel/ts/play/questpath.ts';
-import { set, type Obj } from './formwrite.ts';
+import { ops, type Obj } from './formwrite.ts';
 import { said } from './given.ts';
 import { fileOf, newRule, ruleRows } from './homes.tsx'; // a cycle: read at render time only
 import { madeOf } from './madepage.tsx';
+import { newStep } from './newstep.ts';
 import { kindOf, stepsOf, waitsFor, written } from './questways.ts';
 import { lined } from './questwalk.tsx';
 import * as quiet from './quiet.tsx';
@@ -71,7 +72,11 @@ export function shownWords(
   const add = () =>
     ends < 0
       ? void newRule(areaOf(file), { event, quest: key, outcome }, { steps: [SHOW] })
-      : void set(only!.at, ['steps'], steps.toSpliced(ends + 1, 0, SHOW));
+      : void newStep(
+          only!.at,
+          ['steps', ends + 1, 'text'],
+          ops(['steps'], steps.toSpliced(ends + 1, 0, SHOW)),
+        );
   return lined('shown', act(WORDS.add, add, undefined, `shown ${outcome}`));
 }
 /** Words `text` of the game; `…` for those it has not. */

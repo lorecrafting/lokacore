@@ -1,4 +1,4 @@
-// size: allow 358, one gesture runs at a time, so what tells of it shares its state
+// size: allow 360, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -15,7 +15,7 @@ import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { space } from '../../book/tokens.ts';
 import { typeNew } from './ahead.ts';
 import { ink, inRow } from './build.ts';
-import { journaled } from './undos.ts';
+import { journaled, landed } from './undos.ts';
 import type { Hooks } from './field.tsx';
 import { BUSY, gone, nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
@@ -73,7 +73,9 @@ export const io: Io = {
   post: async (route, sent) => {
     sending++;
     strip.redraw(); // the press shows at once: a slow server's first answer can take seconds
-    const [status, told] = await api!(`/${route}`, sent).finally(() => sending--);
+    const [status, told] = await api!(`/${route}`, sent)
+      .catch((cut) => (route === 'new' ? landed(api!, sent as never, cut) : Promise.reject(cut)))
+      .finally(() => sending--);
     if (status === 502) throw new TypeError(DOWN); // the proxy's 502: unanswered, as a cut call (mapedit.ts)
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it

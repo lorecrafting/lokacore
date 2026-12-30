@@ -149,6 +149,10 @@ test('a reload waits for a pause, five seconds at most', () => {
     hold.commit();
     assert.equal(after(900), 4, 'and the next press is not lost to it either');
     assert.equal(after(200), 5);
+    hold.focus();
+    assert.equal(after(1200), 5, 'a box typed in before the new page answers keeps the old one');
+    hold.commit();
+    assert.equal(after(1200), 6, 'and the reload comes once that is left');
   } finally {
     mock.timers.reset();
   }

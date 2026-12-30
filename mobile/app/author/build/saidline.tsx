@@ -10,7 +10,7 @@ import { told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import type { Leads } from './leads.ts';
 import * as quiet from './quiet.tsx';
-import { openTray, trayKey } from './tray.ts';
+import { inUse, openTray, trayKey } from './tray.ts';
 
 /** `go`: where each part a sentence names, and does not hold, is opened; `leads`: the page of a value that is a thing's name. */
 type Page = { file: string; go?: Record<string, (() => void) | undefined>; leads?: Leads };
@@ -100,7 +100,7 @@ export function words(
   }
   const now = told(f.at, v);
   const [key, blank] = [keyOf(file, path), now === undefined || now === '~'];
-  const open = blank || (also ?? opened.has(key));
+  const open = blank || (also ?? opened.has(key)) || inUse(file, path, v);
   const body = open ? (
     <View key="box" style={OUT}>
       {deep(f, path) ?? block(f.at, path, TEXT, v, false)}

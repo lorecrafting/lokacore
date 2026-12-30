@@ -1,3 +1,4 @@
+// size: allow 550, one small author server serves every case
 // A cutscene's pages while they are being written (author/build/cutpages.tsx): an act pressed straight from the
 // box just typed in, a refused draft, a file that changed or could not be read. The author server is a small one that
 // keeps files, answers each write by their bytes' hash, and refuses a stale one.
@@ -41,7 +42,7 @@ function reshaped(bytes: string, op: any) {
   else all.splice(i, 1);
   return `${all.join('\n\n')}\n---\n`;
 }
-let down = ''; // a file whose read is cut off
+let down = ''; // a file whose read is cut off, and whose write fails
 let writes = 0;
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (path === '/story') return [200, { map: [], graph: { nodes: [] }, files: {} }];
@@ -59,6 +60,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   }
   if (!sent) return [200, []];
   await settle(); // a write takes a moment: the press that left the box comes first
+  if (sent.file === down) return [500, 'disk'];
   if (sent.was !== hash(sent.file)) return [409, 'stale'];
   if (path.startsWith('/restructure')) {
     files.set(sent.file, reshaped(files.get(sent.file)!, sent.op));
@@ -315,14 +317,15 @@ async function twice(cut: string, i: number, first: string, more: string) {
   box.onFocus();
   box.onChangeText(first);
   box.onBlur();
+  box.onFocus();
   box.onChangeText(more);
   await idle();
   await s.reload();
-  const lost = s.words().filter((w) => /Not saved/.test(String(w)));
+  const lost = s.words().filter((w) => /Not saved|Changed on disk/.test(String(w)));
   return { s, shown: s.boxes().map((b) => b.props.defaultValue), lost };
 }
 // Breaks (review of #947): more typed in a page saved empty, or with a line set in, taken from its box; or, in one saved as
-// two, put over the first of them.
+// two, put over the first of them; or asked about, as if another editor had written the author's own words.
 test('more typed as a page saves stays in its box, or is said', async () => {
   const emptied = await twice('A.\n\nB.\n---\n', 0, '', 'New.');
   assert.deepEqual([emptied.shown, emptied.lost], [['New.', 'B.'], []]);
@@ -333,37 +336,109 @@ test('more typed as a page saves stays in its box, or is said', async () => {
   assert.equal(split.lost.length, 1);
 });
 
-// Breaks (review of #947): words said to be not saved put back over what the author then wrote in that page.
+// Breaks (review of #947): words said to be not saved put back over what the author then wrote in the page now there.
 test('words not saved stay out of the page when it is written again', async () => {
   const s = await open(ON, CUT);
-  files.set(s.its, 'A.\n\nBx.\n\nC.\n---\n');
+  files.set(s.its, 'A.\n\nC.\n---\n');
   await s.typeThen(1, 'B2.', 'Add a page');
   await s.reload();
   const box = s.boxes()[1]!.props;
   box.onFocus();
-  box.onChangeText('Bx. B2.');
+  box.onChangeText('C2.');
   box.onBlur();
   await idle();
   await s.reload();
-  assert.equal(s.boxes()[1]!.props.defaultValue, 'Bx. B2.');
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'C2.');
   assert.ok(s.words().some((w) => /Not saved: “B2.”/.test(String(w))));
 });
 
-// Breaks (review of #947): words typed in a page another editor changed shown nowhere, with acts taken as if all were
+// Breaks (review of #947): words typed in a page another editor removed shown nowhere, with acts taken as if all were
 // saved; or no way to be rid of them.
 test('words whose page is gone are said, and hold every act till discarded', async () => {
   const s = await open(ON, CUT);
-  files.set(s.its, 'A.\n\nBx.\n\nC.\n---\n');
+  files.set(s.its, 'A.\n\nC.\n---\n');
   await s.typeThen(1, 'B2.', 'Add a page');
   await s.reload();
-  assert.equal(s.boxes()[1]!.props.defaultValue, 'Bx.');
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'C.');
   assert.ok(s.words().some((w) => /Not saved: “B2.”/.test(String(w))));
   await s.press('Add a page');
-  assert.deepEqual(s.said(), ['A.', 'Bx.', 'C.']);
+  assert.deepEqual(s.said(), ['A.', 'C.']);
   await s.press('Discard');
   assert.ok(!s.words().some((w) => /Not saved/.test(String(w))));
   await s.press('Add a page');
-  assert.deepEqual(s.said(), ['A.', 'Bx.', 'C.', '~']);
+  assert.deepEqual(s.said(), ['A.', 'C.', '~']);
+});
+
+// Breaks (loka-mgcff.32): what is typed in a page another editor changes meanwhile taken out of its box, written over
+// theirs unasked, or put in a page that only stands where its own did.
+for (const [pressed, reads] of [
+  ['Keep mine', 'B2.'],
+  ['Take theirs', 'Bx.'],
+] as const)
+  test(`a page changed elsewhere while typed in asks: ${pressed}`, async () => {
+    const s = await open(ON, CUT);
+    const box = s.boxes()[1]!.props;
+    box.onFocus();
+    box.onChangeText('B2.');
+    files.set(s.its, 'A.\n\nBx.\n\nC.\n---\n');
+    await s.reload();
+    const now = s.boxes()[1]!.props;
+    assert.ok(now.defaultValue === 'B2.' && now.autoFocus, 'still typed in');
+    now.onBlur();
+    await idle();
+    assert.deepEqual(s.said(), ['A.', 'Bx.', 'C.'], 'not written unasked');
+    await s.press(pressed);
+    await s.reload();
+    assert.equal(s.boxes()[1]!.props.defaultValue, reads);
+    assert.deepEqual([s.said(), s.button(pressed)], [['A.', reads, 'C.'], undefined]);
+  });
+// Breaks: words typed after the page showed another editor's are asked about, as if typed over the older ones.
+test('a page changed elsewhere before anything is typed in it is written', async () => {
+  const s = await open(ON, CUT);
+  s.boxes()[1]!.props.onFocus();
+  files.set(s.its, 'A.\n\nBx.\n\nC.\n---\n');
+  await s.reload();
+  const now = s.boxes()[1]!.props;
+  now.onChangeText('Bx. More.');
+  now.onBlur();
+  await idle();
+  assert.deepEqual(s.said(), ['A.', 'Bx. More.', 'C.']);
+});
+test('a page of another place is not asked about', async () => {
+  const s = await open(ON, CUT);
+  s.boxes()[1]!.props.onChangeText('B2.');
+  files.set(s.its, 'New.\n\nA.\n\nC.\n---\n');
+  await s.reload();
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'A.');
+  assert.ok(s.words().some((w) => /Not saved: “B2.”/.test(String(w))));
+});
+
+// Breaks (loka-mgcff.32): words a refused write left in their box said only above the sheet, with no way there to save them.
+test('words that could not be saved are said by their box', async () => {
+  const s = await open(ON, CUT);
+  down = s.its;
+  const box = s.boxes()[1]!.props;
+  box.onFocus();
+  box.onChangeText('B2.');
+  assert.ok(!s.words().includes('Not saved.'), 'not while it is typed in');
+  box.onBlur();
+  await idle();
+  assert.ok(s.words().includes('Not saved.'));
+  down = '';
+  await s.press('Save');
+  await s.reload();
+  assert.deepEqual([s.said()[1], s.words().includes('Not saved.')], ['B2.', false]);
+  // a page emptied is as much typed as any
+  down = s.its;
+  const emptied = s.boxes()[1]!.props;
+  emptied.onFocus();
+  emptied.onChangeText('');
+  emptied.onBlur();
+  await idle();
+  assert.ok(s.words().includes('Not saved.'), 'emptied');
+  down = '';
+  await s.press('Discard');
+  assert.deepEqual([s.said()[1], s.boxes()[1]!.props.defaultValue], ['B2.', 'B2.']);
 });
 
 // Breaks: a page moved, added or removed by its place in a file whose pages another editor changed since.
@@ -391,7 +466,7 @@ test('pages of steps changed elsewhere for as many are not acted on', async () =
   assert.match(refused(), /changed since/);
 });
 
-// Breaks: a page of the file's own steps moved without its row, so Alt-Down twice brings it back; an added page not focused.
+// Breaks: a page of the file's own steps moved without its row, so Alt-Down twice brings it back; the cursor not in an added page's box.
 test('a moved page of steps takes the focus with it', async () => {
   const s = await open(STEPS);
   const row = (k: number) => s.shown().find((x) => x.props?.onKeyDown && x.props.ref && x.props.accessibilityRole && nodes(x)[1]?.props.children === `Page ${k}`)!; // prettier-ignore
@@ -412,7 +487,7 @@ test('a moved page of steps takes the focus with it', async () => {
   assert.deepEqual([s.said(), focused()], [['B.', 'C.', 'A.'], [3]]);
   await s.press('Add a page');
   await s.reload();
-  assert.deepEqual(focused(), [4]);
+  assert.deepEqual(s.boxes().map((b) => b.props.autoFocus), [false, false, false, true]); // prettier-ignore
 });
 
 // Breaks: a `.cut` whose read was cut off taken for none, its sheet offering a first page that replaces it; never asked again.

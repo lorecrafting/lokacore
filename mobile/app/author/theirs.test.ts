@@ -6,7 +6,8 @@ import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
 import { buttons, compiles, draw, files, label, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
-const { opened } = await import('./build/formwrite.ts');
+const { drafts, focusing, opened } = await import('./build/formwrite.ts');
+const { WORDS, asks } = await import('./build/theirs.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const ITEM = 'items/item_1.json';
 const RULE = 'reactions/late.json';
@@ -134,4 +135,19 @@ test('a box not typed in follows the file', async () => {
   (await box(key)).props.onFocus();
   await leaves(key, 'a lantern');
   assert.equal(json(ITEM).name.prose, 'a lantern');
+});
+
+// Breaks: a field typed in on its page is called not saved by its copy on the open sheet, whose Discard drops what is being typed.
+test('neither copy of a field says it is not saved while one is typed in', () => {
+  const key = `${ITEM}:["name"]`;
+  const typedIn = focusing(`${key}page`, () => {});
+  const said = () =>
+    nodes([asks(key, key, 'a cup', () => {})])
+      .map(words)
+      .includes(WORDS.unsaved);
+  typedIn.onFocus();
+  drafts.set(key, 'a c');
+  assert.ok(!said(), 'typed in');
+  typedIn.onBlur();
+  assert.ok(said(), 'left');
 });

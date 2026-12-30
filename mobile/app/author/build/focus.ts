@@ -12,6 +12,8 @@ export const tabbed = (id: string, tab: ReactElement) =>
   cloneElement(tab, { ref: (n: Focus) => void (tabs[id] = n) } as object);
 export const AHEAD = 'loka-ahead'; // the box off sight that takes what is typed while a new page is made (ahead.ts)
 export const ahead = () => (active() as Element | undefined)?.id === AHEAD;
+/** The author looks for something (hold.ts `FINDS`): a page drawn meanwhile leaves the cursor there. */
+export const finding = () => (active() as HTMLElement | undefined)?.dataset?.finds !== undefined;
 let pressed: Focus;
 /** That box takes the focus from `from`, what was pressed. */
 export const leaves = (from: Focus) => void (pressed = from);

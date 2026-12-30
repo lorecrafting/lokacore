@@ -1,4 +1,4 @@
-// size: allow 370, a form's writes and what is typed, open and held on it share one state
+// size: allow 380, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -12,8 +12,8 @@ import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
-import { ahead } from './focus.ts';
-import { CARET } from './hold.ts';
+import { ahead, finding } from './focus.ts';
+import { CARET, redrawn } from './hold.ts';
 import { ed, run, typed } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
@@ -159,9 +159,8 @@ export const wrote = (key: string) => {
 /** Where the caret was in a box come back to, over a reload too (back.ts). */
 export const caretIn = { at: (_box?: string): readonly [number, number] | undefined => undefined };
 /** As a box is drawn: its caret where it was, or after its words, where a browser puts it before them. */
-const start = (n: unknown) => {
-  const box = n as Partial<HTMLTextAreaElement> | null;
-  const end = box?.value?.length;
+const start = (box: Partial<HTMLTextAreaElement>) => {
+  const end = box.value?.length;
   if (end) box.setSelectionRange?.(...(caretIn.at(box.dataset?.box) ?? [end, end]));
 };
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. `marks`: `one`, its words
@@ -172,11 +171,11 @@ export const focusing = (
   marks: { one?: string; first?: string } = {},
 ) => ({
   ...CARET,
-  autoFocus: focused === key && !ahead(), // that one goes over once nothing is written (ahead.ts)
+  autoFocus: focused === key && !ahead() && !finding(), // `ahead`: that one goes over once nothing is written (ahead.ts)
   dataSet: { box: key, ...marks }, // onward.tsx finds it by it
-  ref: start,
+  ref: redrawn(start),
   onFocus: () => void (focused = key),
-  onBlur: () => (focused === key && (focused = undefined), onBlur()),
+  onBlur: () => (uncursor(key), onBlur()),
 });
 /** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's or field `at`, a rule's words, shown by its step `at`. */
 export const nameFirst = (file: string, at: number | string | Step[] = 0) => {
@@ -187,6 +186,8 @@ export const nameFirst = (file: string, at: number | string | Step[] = 0) => {
 };
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;
+/** The author has left field `key`: the page puts the cursor there no more. */
+export const uncursor = (key: string) => void (focused === key && (focused = undefined));
 export function rekey(from: string, to: string) {
   const t = drafts.get(from);
   if (t !== undefined) (drafts.delete(from), drafts.set(to, t));
@@ -211,6 +212,12 @@ export function follow(file: string, moved: [Step[], Step[]][]) {
 }
 const drawn = new Map<string, string>();
 let discards = 0;
+/** The cursor in the box of a new step's words, `path`, once it is drawn: till then the box there is of the step it goes before. */
+export const nameStep = (file: string, path: Step[]) => {
+  nameFirst(file, path);
+  drawn.delete(focused!); // a new box, not the one there
+  mine(focused!, over.get(focused!) ?? '', '~'); // no one else changed either's words
+};
 /** Field `key`'s words discarded (checks.tsx): a new box, as the one drawn keeps what is typed in it. */
 export const discardField = (key: string) => (drafts.delete(key), discards++);
 const before = new Map<string, string>(); // a box's words before its own write, till the page has the new ones

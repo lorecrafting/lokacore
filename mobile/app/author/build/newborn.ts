@@ -1,4 +1,4 @@
-// What is made while the world does not compile: no /story lists it, so it stands with the known things until one does
+// What is made: no /story lists it before the world with it in compiles, so it stands with the known things until one does
 // or its file is taken back.
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { standing } from './build.ts';
@@ -11,6 +11,7 @@ const born = new Map<string, string>(); // each one's file, by ref
 // ponytail: each Move to area by its journal id, and each Undo of one: taken back, the thing is only elsewhere. Not kept
 // over the window's reload, where that Undo closes the page; keep it with the chip's ids if that is ever missed.
 const moves = new Map<number, { from: string; to: string }>();
+const deleted = new Map<number, [ref: string, file: string][]>(); // by each Delete's journal id: its Undo lists them again
 /** Write `id` put what is known to be in file `from` in `to`: no /story says so before it compiles. */
 function shift(id: number, from: string, to: string) {
   moves.set(id, { from, to });
@@ -21,9 +22,10 @@ function shift(id: number, from: string, to: string) {
 const without = (ref: string) =>
   Object.fromEntries(Object.entries(known.files).filter(([r]) => r !== ref));
 
-/** Lists them with what the last /story listed; a world that compiles lists its own, but not under a Hold. */
-export function bear() {
-  if (!standing({ diagnostics: known.said }) && !hold.on()) return born.clear();
+/** Lists them with what the last /story listed. A world `compiled` since lists its own, but not under a Hold; the same one, heard
+ * again as a Hold ends, does not yet. */
+export function bear(compiled = false) {
+  if (compiled && !standing({ diagnostics: known.said }) && !hold.on()) return born.clear();
   for (const [ref, file] of born) {
     if (known.files[ref]) continue;
     known.nodes = [...known.nodes, { kind: ref.split(/[:/]/)[1]!, ref }];
@@ -52,12 +54,18 @@ export function wrote(route: string, sent: unknown, told: unknown, source: Sourc
   const done = told as Done;
   if (route === 'move' && done) shift(done.id, (sent as { file: string }).file, done.file);
   if (route === 'undo') undone(sent as { id: number; ids?: number[] }, done, source);
+  if (route === 'delete' && done) {
+    const its = [...born].filter(([, at]) => at === (sent as { file: string }).file);
+    deleted.set(done.id, its);
+    for (const [ref] of its) born.delete(ref);
+  }
   bear();
 }
 /** What an undo took back is no longer listed, and its page closes, to the page before it. */
 function undone({ id, ids = [id] }: { id: number; ids?: number[] }, done: Done, source: Source) {
   const back = ids.flatMap((n) => moves.get(n) ?? []);
   for (const { from, to } of back) if (done) shift(done.id, to, from);
+  for (const n of ids) for (const [ref, at] of deleted.get(n) ?? []) born.set(ref, at);
   const lacks = (bytes: string, fact?: string) =>
     !!fact && !Object.hasOwn(Object(JSON.parse(bytes).facts), fact);
   // only a clear "not there" is an end: the server down, or in trouble, does not say

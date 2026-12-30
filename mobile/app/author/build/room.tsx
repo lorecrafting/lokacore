@@ -16,6 +16,7 @@ import { given } from './given.ts';
 import { roomPage } from './roompage.tsx'; // a cycle: read at render time only
 
 type Story = {
+  hash?: string;
   map?: Room[];
   graph?: { nodes?: Node[] };
   files?: Record<string, string>;
@@ -45,10 +46,11 @@ export function story(
         known.nodes = told?.graph?.nodes ?? [];
         if (known.nodes.some((n) => `${n.kind}:${n.ref.split('/').at(-1)}` === known.born)) known.born = ''; // prettier-ignore
         known.files = told?.files ?? {};
+        const compiled = told?.hash !== known.story?.hash;
         known.story = (told as Told | null) ?? undefined;
         known.hidden = told?.hidden ?? [];
         known.unlinkable = told?.unlinkable ?? {};
-        bear();
+        bear(compiled);
       }
       redraw(); // a refusal or question still shows when the map does not come (a compile error)
     },
