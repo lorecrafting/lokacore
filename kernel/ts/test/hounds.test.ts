@@ -212,19 +212,21 @@ test('deliberate attack leaves the same pelt in a goblin corpse and delays repla
   );
 });
 
-// Break: the page lists what play created in the order the rows are held: as born while playing, by id
-// once the save is opened again, so two goblins of a kind change places.
-test('the order of the created rows does not order the page', () => {
+// Break: what play created stands in the order it was born while playing and by id once the save is
+// opened again, so the rules pick, and the page lists, two goblins of a kind the other way round.
+test('created things stand by id, in play as after a reopen', () => {
   let w = advance(fresh(), 108000);
   for (const [i, direction] of ['west', 'south'].entries())
     w = command(w, 'move', direction, i + 1);
-  const page = (rows: [string, unknown][]) => {
-    const state = { ...w.state, created: Object.fromEntries(rows) } as World['state'];
-    return gameView(hydrate(fresh(), state, true)!);
-  };
-  const rows = Object.entries(w.state.created!);
-  assert.ok(page(rows).entities.length > 1);
-  assert.deepEqual(page([...rows].reverse()), page(rows));
+  const reopened = (rows: [string, unknown][]) =>
+    hydrate(fresh(), { ...w.state, created: Object.fromEntries(rows) } as World['state'], true)!;
+  const born = Object.entries(w.state.created!);
+  const ids = born.map(([id]) => id).sort();
+  assert.notDeepEqual(Object.keys(w.state.created!), ids, 'born in another order than by id');
+  for (const world of [w, reopened(born), reopened([...born].reverse())]) {
+    assert.deepEqual(Object.keys(world.entities).slice(-ids.length), ids);
+    assert.deepEqual(gameView(world), gameView(w));
+  }
 });
 
 // Breaks: a due extra slot is replaced at the first daytime wander after a kill, bypassing the

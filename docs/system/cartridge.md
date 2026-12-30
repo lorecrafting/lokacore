@@ -1003,8 +1003,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   (`view()` plus the choices and notices it offers), so a button the Book does not show is never pressed.
   The clock runs between presses, now and then for ten minutes, and the save is closed and opened again
   every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), an
-  error thrown, a save that does not reopen to the same page, or a page with nothing to press however
-  long the player waits. Rows drawn unavailable, and Say, Shout, Whisper and Cast without a word the player
+  error thrown, a save that does not reopen to the same page and the same order of people and things, or
+  a page with nothing to press however long the player waits. Rows drawn unavailable, and Say, Shout, Whisper and Cast without a word the player
   knows, are not on offer. The first run that breaks for a
   reason writes `checkpoints/roam-<seed>.json` holding that run's steps, shrunk by deletion (none when it breaks
   only in a save reopened on the way), which `bin/loka check` then replays; a checkpoint of that seed already in

@@ -518,7 +518,9 @@ fixtures stay unchanged; the additive `corpse_creation.json` supplement pins thi
 
 Adoption and intermediate proposal reads hydrate created entities from their pinned
 templates. Only a changed derived entity map is copied; unrelated state changes
-retain it and the existing capacity map. Authored `entityIds` never gains template entries.
+retain it and the existing capacity map. Authored `entityIds` never gains
+template entries. Created entities stand after the authored ones by EntityId, not in the order
+they were made, so rules and views read the same order in play as after a reopen.
 
 ## Encounter and round supplements (M6-A)
 

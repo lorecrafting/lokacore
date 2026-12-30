@@ -1,4 +1,4 @@
-// size: allow 327, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
+// size: allow 325, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
 import { wordViews } from './spells.ts';
 import { knowledgeView } from './knowledge.ts';
 import { movementPlan, planned } from '../mechanics/movement/sequence.ts';
@@ -33,7 +33,6 @@ import type {
 import { lists } from './action_lists.ts';
 import { refusal } from '../commands/actions.ts';
 import { bodyOf, refString, type Entity, type Steps, type World } from '../runtime/decision.ts';
-import { listed } from '../runtime/created.ts';
 import { barrierState, exitOf, opened } from '../mechanics/lookups.ts';
 import { choiceView } from '../mechanics/dialogue/shared.ts';
 import { lineIn } from '../mechanics/description_variant/rule.ts';
@@ -73,9 +72,8 @@ import { bleedingView } from './bleed.ts';
  * as amended), absent when the cartridge has none; and the player's position (position@1), absent
  * without it; and the highest reached chapter marker, absent without chapter declarations.
  */
-// size: allow 46, the viewer's body is derived once for every projection (loka-kgd.150.5); word bar S2
-export function gameView(given: World, actor: CharacterId = given.character): GameView {
-  const world = listed(given);
+// size: allow 45, the viewer's body is derived once for every projection (loka-kgd.150.5); word bar S2
+export function gameView(world: World, actor: CharacterId = world.character): GameView {
   const body = bodyOf(world, actor);
   const over = closed(world, actor);
   const fight = body && !over ? engaged(world, body) : undefined;

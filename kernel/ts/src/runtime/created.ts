@@ -51,6 +51,14 @@ export function hydrate(world: World, state: State, loading = false): World | un
   for (const id of Object.keys(state.built ?? {}))
     if (!same(state.built![id], world.state.built?.[id]) && !raze(world, state, id, draft))
       return undefined;
+  // By id: a save gives its rows back so, and what the rules pick must not change with a reopen.
+  if (draft.entities)
+    for (const id of Object.keys(state.created!).sort()) {
+      const entity = draft.entities[id];
+      if (!entity) continue; // a built room
+      delete draft.entities[id];
+      draft.entities[id] = entity;
+    }
   if ((draft.rooms || loading) && !builtValid(world, state)) return undefined;
   const next = { ...world, state, ...draft };
   if (
@@ -59,17 +67,6 @@ export function hydrate(world: World, state: State, loading = false): World | un
   )
     return undefined;
   return next;
-}
-
-/** `world` with what play created listed by id. In play it stands in the order it was made, and a save
- * gives it back by id: a page that read either as it stands would change with a reopen. */
-export function listed(world: World): World {
-  const made = Object.keys(world.state.created ?? {}).filter((id) => world.entities[id]);
-  if (!made.length) return world;
-  const entities = { ...world.entities };
-  for (const id of made) delete entities[id];
-  for (const id of made.sort()) entities[id] = world.entities[id]!;
-  return { ...world, entities };
 }
 
 function ordered(state: State) {

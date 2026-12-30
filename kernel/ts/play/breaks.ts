@@ -55,6 +55,7 @@ export function opened(bundled: Bundled) {
   const { load, move, close } = saved(bundled);
   let game = load();
   const view = () => game.view().view as GameView;
+  const seen = () => ({ ...view(), entity_order: Object.keys(game.world().entities) });
   return {
     game: () => game,
     view,
@@ -71,15 +72,15 @@ export function opened(bundled: Bundled) {
       const { failed } = replay([step], { ...game, invoke }, move, undefined);
       return failed === undefined ? { decision } : { why: failed.replace(/^step 1 /, '') };
     },
-    /** The save closed and opened again; why the page is not the one it was. */
+    /** The save closed and opened again; why the page, or the order the rules read, is not as it was. */
     reopen(): string | undefined {
-      const before = view();
+      const before = seen();
       try {
         game = load();
       } catch (e) {
         return `the save does not reopen: ${(e as Error).message}`;
       }
-      const why = differs(before, view());
+      const why = differs(before, seen());
       // An open game's clock starts at its first pulse; without it the wait to come counts as time
       // away, which a replay that never reopens would not repeat.
       game.pulse('active');
@@ -99,12 +100,12 @@ export function stuck(open: Opened, send: Opened['send'] = open.send): string | 
   return why ?? (pressable() ? undefined : 'nothing to press, and time changes nothing');
 }
 
-function differs(before: GameView, after: GameView) {
-  const [a, b] = [before, after] as unknown as Record<string, Json>[];
+function differs(before: object, after: object) {
+  const [a, b] = [before, after] as Record<string, Json>[];
   const parts = Object.keys({ ...a, ...b }).filter(
     (k) => encode(a![k] ?? null) !== encode(b![k] ?? null),
   );
-  return parts.length ? `the reopened page differs in ${parts.join(', ')}` : undefined;
+  return parts.length ? `the reopened game differs in ${parts.join(', ')}` : undefined;
 }
 
 /** An intent without the id of the open choice, which each run of a path issues afresh. */
