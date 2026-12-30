@@ -118,7 +118,7 @@ export const moment = (mine: On = {}, all: On = {}): On =>
     : all;
 type Points = Record<
   string,
-  { outcomes: Record<string, { choice: string; dialogue: DefinitionRef }> }
+  { outcomes: Record<string, { choice?: string; dialogue?: DefinitionRef }> } // neither where a cutscene brings it
 >;
 /** The answer that brings story point `point`, a name only its files have, to `outcome`, in the player's words. */
 function saidFor(point: unknown, outcome: unknown) {
@@ -126,9 +126,9 @@ function saidFor(point: unknown, outcome: unknown) {
   const [, of] = Object.entries(all ?? {}).find(([ref]) => ref.endsWith(`/${keyOf(point)}`)) ?? [];
   const by = of?.outcomes[keyOf(outcome)];
   // of the game, not the file, which is read only once its page opens: a list and the page then say the same
-  const line = by && given?.canon().dialogues?.[refString(by.dialogue)];
+  const line = by?.dialogue && given?.canon().dialogues?.[refString(by.dialogue)];
   const answers = line?.choices as Record<string, { label?: string }> | undefined;
-  const label = answers?.[by!.choice]?.label;
+  const label = answers?.[by!.choice!]?.label;
   const words = label ? said(label) : '~';
   return unwritten(words) ? undefined : WORDS.says(firstWords(words)); // none yet: by the point's own name
 }
