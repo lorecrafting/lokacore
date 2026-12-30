@@ -3,7 +3,7 @@ import { createdKind, creationValid } from '../foundation/creation.ts';
 import { key, same } from '../foundation/compose.ts';
 import type { DefinitionRef, EntityId, Key, RoomDefinition } from '../contracts.gen.ts';
 import { OPPOSITE } from '../content/cartridge_barriers.ts';
-import { validate } from '../foundation/validate.ts';
+import { cmp, validate } from '../foundation/validate.ts';
 import { refString, type Entity, type State, type World } from './decision.ts';
 
 type Identity = NonNullable<State['created']>[string];
@@ -51,6 +51,13 @@ export function hydrate(world: World, state: State, loading = false): World | un
   for (const id of Object.keys(state.built ?? {}))
     if (!same(state.built![id], world.state.built?.[id]) && !raze(world, state, id, draft))
       return undefined;
+  if (draft.entities)
+    for (const [id] of ordered(state)) {
+      const entity = draft.entities[id];
+      if (!entity) continue; // a built room
+      delete draft.entities[id];
+      draft.entities[id] = entity;
+    }
   if ((draft.rooms || loading) && !builtValid(world, state)) return undefined;
   const next = { ...world, state, ...draft };
   if (
@@ -61,6 +68,8 @@ export function hydrate(world: World, state: State, loading = false): World | un
   return next;
 }
 
+// The one order of what play created, whoever holds the rows: a save gives them back by id, so
+// the order they were made in would not survive a reopen, and the page lists them in this order.
 function ordered(state: State) {
   const rank = (i: Identity) =>
     !i?.origin
@@ -70,7 +79,9 @@ function ordered(state: State) {
           ? 0
           : 1
         : 2;
-  return Object.entries(state.created ?? {}).sort(([, a], [, b]) => rank(a) - rank(b));
+  return Object.entries(state.created ?? {}).sort(
+    ([a, x], [b, y]) => rank(x) - rank(y) || cmp(a, b),
+  );
 }
 
 function derive(world: World, state: State, id: string, identity: Identity, draft: Draft): boolean {

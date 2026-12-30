@@ -182,6 +182,10 @@ function roleBlocked(
   }
 }
 
+/** Whether the page may offer to leave the talk: a scene playing over it bars that, as it does the answers. */
+const closable = (world: World, close: Parameters<typeof refusal>[1], steps: { n: number }) =>
+  !refusal(world, close, steps, 'close_choice' as Key);
+
 /**
  * `actor`'s PendingChoice for the GameView (04 §14), if it has one: the dialogue's prompt, its
  * speaker's bound EntityId (from the row, never a name lookup), closable (06 §37), and each option
@@ -207,7 +211,7 @@ export function choiceView(
     continuation_id,
     prompt: { key: d.prompt },
     speaker_id: row.roles.find((r) => r.role === speaker)!.entity_id,
-    closable: true,
+    closable: closable(world, { type: 'close_choice', actor_id: actor, continuation_id }, steps),
     ...(d.riddle && {
       riddle: {
         choice_id: d.riddle.choice_id,
