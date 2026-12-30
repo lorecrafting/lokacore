@@ -32,7 +32,7 @@ export function Leaf(p: Props) {
         exposed={!!v.place?.exposed && !p.screen.spirit} // the spirit state: no light (book-ui.md)
         room={v.place?.id}
         turn={p.flip.turn}
-        world={!fight && !p.page && !v.scene && !v.ancestry_choices}
+        world={!fight && !p.page && !v.scene && !v.ancestry_choices && !v.closed}
       />
       {fight ? (
         <Combat screen={p.screen} g={p.g} press={p.press} world={p.world} />

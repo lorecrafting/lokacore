@@ -137,6 +137,17 @@ test('chapter changes queue one title which survives scene lines and acknowledge
   assert.deepEqual(pagesAfter([], ended, ended), []);
 });
 
+// Breaks: the page open as the story ends (here, the thing pressed) stays over the closed book, the
+// title of a chapter not yet read is lost, or the closed book's own page shuts at the next view.
+test('the story ending closes every page but a chapter title', () => {
+  const [open, closed] = [room({}), room({ closed: { afterword: [] } })];
+  assert.deepEqual(pagesAfter([{ kind: 'carrying' }], open, closed), []);
+  assert.deepEqual(pagesAfter([{ kind: 'carrying' }, { kind: 'chapter' }], open, closed), [
+    { kind: 'chapter' },
+  ]);
+  assert.deepEqual(pagesAfter([{ kind: 'afterword' }], closed, closed), [{ kind: 'afterword' }]);
+});
+
 // Breaks: a custom band is displayed as its internal key; the Character accessibility label ignores prose.
 test('band phrases and the hp accessibility label use the cartridge catalog', () => {
   const hp = {

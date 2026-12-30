@@ -358,9 +358,11 @@ without the player having to remember to go anywhere.
 
 ### The end of the story
 
-**Not ready to use:** the engine ends the story, but the Book's closing pages are not built, so a player would be left
-in a room with nothing to press (Beads `loka-325f8`). Leave both keys out of a world you play until this line goes.
+The story ends for good in that save. The player reads what the closing act says, then the Chronicle's story points, then
+the afterword ([The closed book](system/book-ui.md#the-closed-book)).
 
+- **In Build:** World settings, `Add something`, `The ending` starts the afterword with one line to write; then a rule
+  whose step is `end the story for good`. Checks says so while nothing brings the ending or the player cannot get to it.
 - **Keys:** `world.ending.afterword`, the text keys of the last page; the reaction step `end_story`, on something the
   player does ([Ending declarations](system/cartridge.md#ending-declarations)).
 - **Example** ([`ledger_closed.json`](../cartridges/ending_sampler/reactions/ledger_closed.json)): closing the ledger

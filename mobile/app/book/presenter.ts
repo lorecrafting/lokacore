@@ -52,7 +52,7 @@ import {
   type Logs,
 } from './logs.ts';
 import { named, received } from './received.ts';
-import { days } from './chronicle.ts';
+import { days, lastDays } from './chronicle.ts';
 import { holding, pressedAway, settle } from './recap.ts';
 import { drawn, end, fall, fallen, haunt, haunting, letGo, unheard, wake } from './spirit.ts';
 import { heard, type Said } from './heard.ts';
@@ -250,7 +250,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
     log: s.log,
     combatLog: s.combatLog,
     said,
-    chronicle: () => days(game.chronicle(), view, text), // read when the Journal opens
+    chronicle: () => (view.closed ? lastDays : days)(game.chronicle(), view, text), // read when its page opens
     title: keptTitle(s, view.combat, text, game.opener),
     detail: (id: string) => s.details.get(id) ?? [],
     leave: (id: string) => leaveLog(s, id, game.view().view.choice?.speaker_id === id),

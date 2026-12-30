@@ -63,6 +63,7 @@ export function resultPages(next: Page[], screen: ReturnType<Presenter['screen']
   return pagesAfter(corpse, screen.view, screen.view);
 }
 export function firstPages(s: Screen): Page[] {
+  if (s.view.closed) return []; // its Chronicle
   const pages = [
     ...restoredNoticePages(s),
     ...restoredItemPages(s.view, s.detail),

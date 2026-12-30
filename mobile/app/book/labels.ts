@@ -43,6 +43,7 @@ export const LABEL = {
   lore: 'Lore',
   // The Journal's Chronicle and its day headings (toolbox row FD6; wording pending designer).
   chronicle: 'Chronicle',
+  afterword: 'Afterword', // the closed book's last page
   day: 'Day',
   notHere: 'Not here',
   // The away recap's heading (toolbox row W27; wording pending designer, loka-x6t.14).

@@ -116,3 +116,51 @@ test('a line is never said when nothing names its key', () => {
   const rooms = defs('room', { hall: { name: 'room.hall.name' } });
   assert.deepEqual(found({ text, rooms }).unsaid, ['old.song']);
 });
+
+// Breaks: a world with an ending that nothing brings, or that waits where nobody can go, is told nothing; one with no
+// ending, or with one way left to it, is.
+test('an ending is one to mend while no rule the player can set off brings it', () => {
+  const act = (key: string, room: string) => ({
+    key,
+    target: { kind: 'detail', room: R('room', room), detail: 'book' },
+  });
+  const ends = (on: Obj) => ({ on, steps: [{ op: 'end_story' }] });
+  const d = (rules: Obj, ending: Obj = { ending: { afterword: ['one'] } }) => ({
+    world: ending,
+    reactions: defs('reaction', rules),
+    scripted_actions: defs('action', {
+      close: act('close', 'attic'),
+      shut: act('shut', 'hall'),
+      up: act('either', 'attic'),
+      down: act('either', 'hall'),
+      pry: { ...act('pry', 'attic'), check: { key: 'pried' } },
+      poke: { key: 'poke', target: { kind: 'npc', npc: R('npc', 'ghost') } },
+    }),
+    npcs: defs('npc', {
+      ghost: { room: R('room', 'attic') },
+      host: { room: R('room', 'hall') },
+      roamer: { room: R('room', 'attic'), daily_schedule: [{ room: R('room', 'hall') }] },
+    }),
+    dialogues: defs('dialogue', {
+      haunt: { npc: R('npc', 'ghost'), choices: { fade: {} } },
+      greet: { npc: R('npc', 'host'), choices: { leave: {} } },
+      pass: { npc: R('npc', 'roamer'), choices: { nod: {} } },
+    }),
+  });
+  const of = (world: Obj) => {
+    const { endless, unended } = found(world, [S('room', 'attic')]);
+    return [endless.length, unended];
+  };
+  const does = (action: string) => ends({ event: 'action_completed', action });
+  const says = (choice: string) => ends({ event: 'choice_resolved', choice });
+  const other = { on: { event: 'spoken' }, steps: [{ op: 'end_talk' }] };
+  assert.deepEqual(of(d({ other })), [1, []]);
+  assert.deepEqual(of(d({ other }, {})), [0, []]);
+  const [a, b] = ['a', 'b'].map((k) => S('reaction', k));
+  const pried = ends({ event: 'check_resolved', check: 'pried' });
+  for (const no of [says('fade'), does('poke'), pried])
+    assert.deepEqual(of(d({ a: does('close'), b: no })), [0, [a, b]]);
+  const any = ends({ event: 'action_completed' });
+  for (const way of [does('shut'), does('either'), says('leave'), says('nod'), any])
+    assert.deepEqual(of(d({ a: does('close'), b: way })), [0, []]);
+});

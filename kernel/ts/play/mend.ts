@@ -4,7 +4,9 @@ import type { Obj } from '../src/content/cartridge_refs.ts';
 import { ledger } from './ledger.ts';
 import type { contentGraph, reachReport } from './reach.ts';
 import { keysIn } from './story_counts.ts';
-import type { Mend, MendLine } from './storylist.ts';
+import type { Mend, MendLine, Story } from './storylist.ts';
+
+type Edge = Story['graph']['edges'][number];
 
 // The places a definition works from with nobody there: a store, a vault, a shrine, a road travelled. Any other (a way,
 // a rule that waits for the player to come in, where an item starts) needs the room to be reached.
@@ -23,11 +25,46 @@ export function mend(
   const works = new Set(edges.flatMap((e) => (WORKS.test(e.path) ? [e.to] : [])));
   for (const e of edges) if (LIVES.test(e.path) && works.has(e.from)) works.add(e.to);
   const named = new Set(Object.entries(c).flatMap(([k, v]) => (k === 'text' ? [] : keysIn(v))));
+  const rooms = unreachable.rooms.filter((r) => !works.has(r));
   return {
-    rooms: unreachable.rooms.filter((r) => !works.has(r)),
+    rooms,
     ...money(c),
+    ...ending(c, edges, new Set(rooms)),
     unsaid: Object.keys((c.text ?? {}) as Obj).filter((k) => !named.has(k) && !ENGINE.test(k)),
   };
+}
+
+/** What keeps the story from its end (`world.ending`): no rule that brings it, or none whose own act the player can get to.
+ * `shut`: the rooms nobody can. ponytail: a rule's `when` is not weighed, only the room or person its act belongs to. */
+function ending(c: Obj, edges: Edge[], shut: Set<string>): Pick<Mend, 'endless' | 'unended'> {
+  if (!c.world?.ending) return { endless: [], unended: [] };
+  const rules = Object.entries((c.reactions ?? {}) as Obj).filter(([, r]) =>
+    r.steps.some((s: Obj) => s.op === 'end_story'),
+  );
+  const to = (from: string, path: RegExp) =>
+    edges.filter((e) => e.from === from && path.test(e.path)).map((e) => e.to);
+  const gone = (who: string) => {
+    const homes = to(who, LIVES);
+    return homes.length > 0 && homes.every((r) => shut.has(r));
+  };
+  const barred = (site: string) =>
+    to(site, /^\.(target\.(room|npc)|npc)$/).some((x) => shut.has(x) || gone(x));
+  const never = ([, { on }]: [string, Obj]) => {
+    const all = sites(c, on);
+    return all.length > 0 && all.every(barred);
+  };
+  return {
+    endless: rules.length ? [] : ['world.ending'],
+    unended: rules.every(never) ? rules.map(([ref]) => ref) : [],
+  };
+}
+/** The actions or talks whose act `on` waits for; none where it waits for any. */
+function sites(c: Obj, on: Obj): string[] {
+  const those = (all: Obj = {}, mine: (d: Obj) => unknown) =>
+    Object.keys(all).filter((ref) => mine(all[ref]));
+  if (on.action) return those(c.scripted_actions, (d) => d.key === on.action);
+  if (on.check) return those(c.scripted_actions, (d) => d.check?.key === on.check);
+  return on.choice ? those(c.dialogues, (d) => Object.hasOwn(d.choices ?? {}, on.choice)) : [];
 }
 
 function money(c: Obj): Pick<Mend, 'dear' | 'ungiven' | 'loss'> {

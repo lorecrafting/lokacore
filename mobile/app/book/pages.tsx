@@ -258,10 +258,13 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   );
 }
 
-// A Contents section's return: to Contents when opened from it, else to World (book-ui.md, Contents).
-export type Home = { world: () => void; contents?: () => void };
+// A Contents section's return: to Contents when opened from it, else to World (book-ui.md, Contents);
+// `close`, to the page under it in the closed book.
+export type Home = { world: () => void; contents?: () => void; close?: () => void };
 export const home = (p: Home) =>
-  p.contents ? (
+  p.close ? (
+    <Control label={LABEL.back} onPress={p.close} />
+  ) : p.contents ? (
     <Control label={LABEL.backToContents} onPress={p.contents} />
   ) : (
     <Control label={LABEL.backToWorld} onPress={p.world} />

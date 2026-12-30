@@ -50,10 +50,13 @@ const WORDS = {
     dear: ['The player can never hold enough to pay for ', '.'],
     ungiven: ['Some things cost ', ', and nothing gives the player any.'],
     loss: ['The player makes money by selling ', '.'],
+    endless: ['Nothing brings ', '.'],
+    unended: ['The ending cannot be reached: the player never gets to what sets off ', '.'],
     unsaid: ['Nothing says ', '.'],
   } satisfies Record<keyof Mend, string[]>,
   from: (who: string) => ` from ${who}`,
   backTo: (who: string) => ` back to ${who}`,
+  ending: 'the ending',
   unwrittenLine: 'an unwritten line',
   all: (n: number) =>
     n === 2 ? 'Write both, one after another' : `Write all ${n}, one after another`,
@@ -73,11 +76,9 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const left = byThing(files, keys);
   const why = refused(heard);
   const [open, untaken] = [unsaved(), heard.unconfirmed ?? []];
-  const ofKeys = [...open.map((l) => l.id.split('\n')[0]!), ...untaken.map((u) => u.key)].map(
-    keyOf,
-  );
+  const of = [...open.map((l) => l.id.split('\n')[0]!), ...untaken.map((u) => u.key)].map(keyOf);
   const fields = leftFields().map((l) => ({ ...l, ...fieldOf(l.file, l.path) }));
-  const to = { api, close, redraw, name: tellApart([...why, ...ofKeys, ...fields, ...left]) };
+  const to = { api, close, redraw, name: tellApart([...why, ...of, ...fields, ...left]) };
   const said = why.map((r, i) => ({ ...r, i, row: refusalRow(r, rows[i]!, i, to) }));
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
   const typed = [...open.map((l) => typedRow(l, to)), ...fields.map((l) => leftRow(l, to))];
@@ -163,16 +164,17 @@ function mendRows() {
       const name = led(plain(of ?? at), `${at} ${path.join('.')}`, () => openAt(at, path));
       return of ? [name, whose(plain(at))] : [name];
     };
-  const text = (key: string) => {
-    const open = () => (aimAt('text.json', [key]), known.open('def:text.json'));
-    return [led(opening(wordsOf(key)), key, open)];
-  };
+  const at = (file: string, path: string[], words: string) => [
+    led(words, path.join('.'), () => (aimAt(file, path), known.open(`def:${file}`))),
+  ];
   const found: Record<keyof Mend, (string | quiet.Value)[][]> = {
     rooms: all.rooms.map((ref) => [asName(ref)]),
     dear: all.dear.map(line(WORDS.from)),
     ungiven: all.ungiven.map((ref) => [asName(ref)]),
     loss: all.loss.map(line(WORDS.backTo)),
-    unsaid: all.unsaid.map(text),
+    endless: all.endless.map((p) => at('cartridge.json', p.split('.'), WORDS.ending)),
+    unended: all.unended.map((ref) => [asName(ref)]),
+    unsaid: all.unsaid.map((key) => at('text.json', [key], opening(wordsOf(key)))),
   };
   return (Object.keys(found) as (keyof Mend)[]).flatMap((k) => {
     const [n, [before, after]] = [found[k].length, WORDS.mend[k]];

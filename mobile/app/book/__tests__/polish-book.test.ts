@@ -161,6 +161,7 @@ export function book(
   subscribed?: (on: boolean) => void,
   reading?: Shell['reading'],
   chips?: Shell['effects'],
+  openLink?: Shell['openLink'],
 ) {
   const sql = existing?.sql ?? new DatabaseSync(':memory:');
   const clock = existing?.clock ?? { wall: 10000, mono: 0 };
@@ -234,6 +235,7 @@ export function book(
           subscribed,
           reading,
           effects: chips,
+          openLink,
         },
       }),
     );

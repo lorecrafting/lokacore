@@ -1,4 +1,4 @@
-// size: allow 524, the settings parts share one mocked world and page (loka-czoln)
+// size: allow 540, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -63,7 +63,7 @@ async function page(doc: Node, more: Node = {}) {
   const press = async (said: string) => {
     const at = drawn().find((n) => n?.props?.onPress && called(n) === said);
     assert.ok(at, said);
-    at.props.onPress();
+    at.props.onPress({ stopPropagation() {} });
     await settle();
   };
   return { drawn, has, press };
@@ -318,6 +318,7 @@ test('every setting can be reached, written or not', async () => {
       'bell_cue',
       'identity',
       'construction',
+      'ending',
     ],
   ];
   const paths = [...OWN.map((k) => [k]), ...WORLD.map((k) => ['world', k])];
@@ -461,13 +462,24 @@ test('Everything else draws no box with nothing to do, and leads straight to Fac
   assert.ok(s.has(['world', 'death', 'restore']), 'one pool is still to give');
 });
 
-// Breaks: Add offers the ending before the Book has the pages it opens, so a player ends on a room with no way on.
-test('Add does not offer the ending yet', async () => {
+// Breaks: an ending begun with no line, which the compiler refuses, or with words the owner did not write.
+test('Add starts an ending with one line to write, each line under its own pencil', async () => {
   opened.clear();
   opened.add('cartridge.json rest').add('cartridge.json adds');
-  const adds = (await page({ ...CART, world: {} })).drawn().flatMap((n) => (/^add /.test(n?.key) ? [n.key.split(' ')[1]] : [])); // prettier-ignore
-  assert.ok(adds.includes('identity'), adds.join());
-  assert.ok(!adds.includes('ending'), adds.join());
+  let s = await page({ ...CART, world: {} });
+  posts.length = 0;
+  s.drawn().find((n) => n?.key?.match?.(/^add ending /)).props.onPress(); // prettier-ignore
+  await settle();
+  const line = 'ending.afterword.0'; // both in the one change, so that one Undo takes back both
+  assert.deepEqual(posts.splice(0), [{ path: [line], value: '~' }, { path: ['world', 'ending'], value: { afterword: [line] } }]); // prettier-ignore
+  opened.clear();
+  const text = { a: 'One.', b: 'Two.', c: '~' };
+  s = await page({ ...CART, world: { ending: { afterword: ['a', 'b', 'c'] } } }, { 'text.json': text }); // prettier-ignore
+  const box = (i: number) => s.has(['world', 'ending', 'afterword', i as never]);
+  assert.deepEqual([0, 1, 2].map(box), [false, false, true], 'a line still to write stands open');
+  assert.equal(s.drawn().filter((n) => n?.key === 'Ending').length, 1, 'one heading over them all');
+  await s.press('Edit afterword line 2');
+  assert.deepEqual([0, 1, 2].map(box), [false, true, true]);
 });
 
 // Breaks: a wait after dying offered in a world with no clock, or its clock taken away from under it: neither world runs

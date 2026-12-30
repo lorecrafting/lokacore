@@ -761,7 +761,18 @@ sentence. That tab has no Build either: the save is open in another, and Build i
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
 [app](../../mobile/app/App.tsx) and [save error](../../mobile/app/SaveError.tsx).
 
-A cartridge's ending is its last scene, then its last declared chapter's title page; the Book adds no ending page and no words of its own.
+A cartridge that authors no ending ends with its last scene, then its last declared chapter's title page; the Book adds no ending page and no words of its own.
+
+## The closed book
+
+When GameView has `closed` ([The story's end](mechanics.md#the-storys-end-loka-325f8)) the story is over in this save for good. The press that closed it shows its own lines, scene or chapter title first, as any press; the turn after them opens the **closing Chronicle**, and a reopened save opens there too.
+
+- **Closing Chronicle.** Title "Chronicle"; one block per day, every day open, in the [Chronicle's](#chronicle-details) day and line form, holding only the story points; a story with none shows all the Chronicle's lines instead. Its one control is **Afterword**.
+- **Afterword.** Title "Afterword"; the authored paragraphs in order, as prose. A web link (`https` only, refused otherwise by the compiler) is an inline link with the role "link"; the shell opens it outside the app. A link that cannot open leaves the page as it is, with no line. Under them **Chronicle**, **Settings** and **Start over**.
+- **Settings** is the ordinary page with a way back to the afterword; Credits is under it. **Start over** asks first, as in Settings.
+- **Not there.** No World, Contents, status row, running head, footer, combat page, storm, room sound or music. Any page the closed book does not have shows the closing Chronicle, so no press or Back leads into the world.
+
+Both pages have the Notice shape ([Credits](#effects-sound-and-haptics)), an ordinary page turn, and the title takes the focus as on any page. The Book's own words are "Chronicle", "Day N", "Afterword", "Settings", "Start over" and "Back".
 
 ## Book treatments
 
@@ -1028,7 +1039,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   the line's own words stand there as presses, and the one chosen is linked, one write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for.
   `Worth a look`: what the compile warns of, then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has something:
   rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest leads), a price above the most the player can hold, a money that things cost and
-  nothing gives, an item that sells back for more than it costs, and a line that nothing says. It names the things rather than counting them; a name opens its page at the price or the line.
+  nothing gives, an item that sells back for more than it costs, an ending that no rule brings or whose every rule waits on something the player cannot get to, and a line that nothing says. It names the things rather than counting them; a name opens its page at the price or the line.
   These come with `/story`, after the compile; the badge counts each thing they name under `to look at` once they have, but not while a refusal stands; the tables stay on the [command line](cartridge.md). `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
   compile), each a press. What the badge counts and the list does not hold has a row of its own, so the two never disagree.
   A row whose line this page draws as a field closes every open sheet (on a phone one left open would cover the line; beside the page the pane covers
@@ -1721,6 +1732,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   area's one file holds has that file's page instead, and one no file of this world holds has no pencil. `facts:<fact>` stands that one first, open. The foot has `＋ Add a fact`.
 - **World settings** (`settings.tsx`, `settingssaid.ts`, `worldcaptions.ts`; loka-mgcff.10). `cartridge.json`'s page: six sections, `Beginning`, `Time`, `Weather and seasons`,
   `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40 kg.`);
+  A seventh, `Ending`, is there once the world has one: the afterword's lines as the player reads them, each with its own pencil, one still to write open in its box. Added here, the ending starts with one such line, and one Undo takes back both (loka-325f8).
   `Their attributes change how much.` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
   `Fights` or `Death`, added here, sets up all the engine asks for it, as `Turn on` beside `Fights` on a person's page does: the settings, their lines unwritten, two corpses and the pools. What the world has of them is kept.
   `Fights` and `New spawn` also start the clock (`real_elapsed`, 50 game seconds a second) where the world has none, for no round is due while no time passes. Not where an action has a `duration` or is a wait: the compiler refuses the two together, so in Build `How time passes` is dim beside such an action, `Takes` is dim beside a clock, and a built-in action takes no `wait` there.
