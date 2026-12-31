@@ -1,12 +1,14 @@
+// size: allow 520, one box and one change from outside, over one page set-up
 // A box being typed in while the same words change on the disk, as by a second Build on a phone (loka-mgcff.21): the real
 // pages and their writes (theirs.tsx).
 // mutate-covers: author/build/theirs.tsx
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, cursor, draw, files, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, cursor, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
-const { drafts, focusing, opened } = await import('./build/formwrite.ts');
+const { discardField, drafts, focusing, opened, over } = await import('./build/formwrite.ts');
+const { landed } = await import('./build/checks.tsx');
 const { WORDS, asks } = await import('./build/theirs.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
@@ -102,6 +104,54 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     assert.equal(fresh.props.defaultValue, shown);
     assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
   });
+
+// Break (loka-kl6f7): words a box left is saving are in no box and not in the file, if the page goes before the answer, or it is an
+// earlier save's that are kept; or they are called not saved once they landed.
+test('words still being saved as the page goes are kept, and no more once they are read back', async () => {
+  const key = `${ITEM}:["name"]`;
+  const its = String((await box(key)).props.dataSet.box);
+  const saves = async (text: string) => {
+    (await box(key)).props.onFocus();
+    (await box(key)).props.onChangeText(text);
+    (await box(key)).props.onBlur();
+  };
+  let left: unknown[] = [];
+  const goes = async () => {
+    await saves('a lamp');
+    await saves('a lantern');
+    await draw();
+    (hides(), (left = [drafts.get(its), over.get(its)]));
+  };
+  await meanwhile(() => {}, goes);
+  assert.deepEqual(left, ['a lantern', 'a lamp'], 'the last, and what they were typed over');
+  discardField(its); // the page read anew has these alone
+  (drafts.set(its, 'a lantern'), over.set(its, '~'));
+  assert.equal(await compiles(), '');
+  await reload();
+  assert.equal((await box(key)).props.defaultValue, 'a lantern');
+  hides();
+  assert.equal(drafts.has(its), false, 'saved');
+});
+
+// Break (loka-kl6f7, checks.tsx `landed`): words saved as the page went, whose box no page draws, are still called not saved; once
+// undone, a click in their box and out writes them again. Or words that did not land go with them, `undefined` for a field the file has not.
+test('words that landed as the page went are not kept, their box drawn or not', async () => {
+  const [name, none, mass, page1] = [
+    `${ITEM}:["name"]`,
+    `${ITEM}:["extends"]`,
+    `${ITEM}:["mass_grams"]`,
+    'dawn.cut page 0 alpha',
+  ];
+  await theirs(ITEM, (doc) => Object.assign(doc, { name: { prose: 'a lamp' }, mass_grams: 7 }));
+  put('dawn.cut', 'alpha\n');
+  discardField(name);
+  const left = [[name, 'a lamp'], [none, 'undefined'], [mass, '9'], [page1, 'alpha']] as const; // prettier-ignore
+  for (const [k, v] of left) drafts.set(k, v);
+  landed();
+  await settle();
+  landed(); // drawn again, the cutscene read
+  assert.deepEqual([...drafts], [left[1], left[2]]);
+});
 
 // Break (loka-mgcff.37): the page reads the other change before the answer that refuses mine, and takes its words for those I
 // typed over: `Not saved.`, whose Save writes over theirs. Or it asks, but the box still shows theirs: the next letter is

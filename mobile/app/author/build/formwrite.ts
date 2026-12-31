@@ -1,4 +1,4 @@
-// size: allow 434, a form's writes and what is typed, open and held on it share one state
+// size: allow 450, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -74,6 +74,7 @@ type Kept = {
   opened?: string[];
   drafts?: [string, string][];
   over?: [string, string][];
+  before?: [string, string][];
   focused?: string;
   saved?: [string, number][];
   aim?: { key: string; due: boolean };
@@ -122,23 +123,29 @@ export const isSaved = (key: string) => (saved.get(key) ?? 0) > Date.now();
 export const world: { page?: string; sheets?: string } = {};
 const put = (id: string | undefined, now: Kept) =>
   void (id && (kept[id] = { ...kept[id], ...now }));
-const putSheets = () =>
+const putSheets = () => {
+  // a field's last words; its first are under way, the rest wait: the file has what it had, or the first's, neither another's
+  for (const { key, v, was } of new Map([...sending].reverse().map((s) => [s.key, s])).values()) {
+    if (!newer(key)) (drafts.set(key, [...sending].findLast((s) => s.key === key)!.v), over.set(key, was)); // prettier-ignore
+    if (over.get(key) === was) (over.set(key, v), before.set(key, was));
+  }
   put(world.sheets ?? world.page, {
     opened: [...opened],
     drafts: [...drafts],
     over: [...over].filter(([k]) => drafts.has(k)),
+    before: [...before].filter(([k]) => drafts.has(k)),
     focused,
     saved: [...saved].filter(([k]) => isSaved(k)),
     holding,
     aim: aim.due ? { ...aim } : undefined, // a new shop's sheet scrolls to it once the reload draws it
   });
+};
 function take(id: string) {
   const was = kept[id] ?? {};
-  for (const m of [opened, drafts, over, saved]) m.clear(); // in place: the sheets hold them
+  for (const m of [opened, drafts, over, before, saved]) m.clear(); // in place: the sheets hold them
   holding.splice(0, holding.length, ...(was.holding ?? []));
   was.opened?.forEach((k) => opened.add(k));
-  was.drafts?.forEach(([k, v]) => drafts.set(k, v));
-  was.over?.forEach(([k, v]) => over.set(k, v));
+  for (const [m, its] of [[drafts, was.drafts], [over, was.over], [before, was.before]] as const) its?.forEach(([k, v]) => m.set(k, v)); // prettier-ignore
   was.saved?.forEach(([k, v]) => (saved.set(k, v), fade(k))); // a write's reload: the rest of its 2 s
   focused = was.focused;
   Object.assign(aim, was.aim ?? { key: '', due: false });
@@ -216,6 +223,7 @@ export function rekey(from: string, to: string) {
   if (o !== undefined) (over.delete(from), over.set(to, o));
   base.delete(to); // and over the words of now
   if (focused === from) focused = to;
+  for (const s of sending) if (s.key === from) s.key = to;
 }
 /** What is typed and open in the rows of `file` that moved goes with each, from its first place to its second, all at
  * once (held.ts `settle`). */
@@ -258,6 +266,7 @@ export const mine = (box: string, was: string, now: string, key = box) => {
   for (const b of [box, ...others(box, key).filter((b) => has.get(b) === its)]) base.set(b, now);
   const on = its === drafts.get(key) || (its !== undefined && its === from.get(key));
   if (on && over.get(key) === was) over.set(key, now); // typed on since, in it or in one that had the same
+  for (const s of sending) if (s.key === key && s.was === was) s.was = now; // left since, and waiting
 };
 /** Whether field `key`'s draft was typed over words other than `shown`, the file's now; not while its own write is still to be drawn. */
 export const elsewhere = (key: string, shown: string) =>
@@ -266,6 +275,7 @@ export const elsewhere = (key: string, shown: string) =>
  * be about to get it. A draft typed in another box of the field is put in it, the cursor there or not: the next letter goes
  * after that. */
 export const still = (box: string, shown: string, key = box) => {
+  if (!has.has(box) && drafts.get(key) === shown) drafts.delete(key); // written as the page went (`sends`)
   const t = drafts.get(key);
   const other = t === undefined ? stale.has(box) : has.get(box) !== t;
   const held = moving() && (other || (drawn.get(box) ?? shown) !== shown);
@@ -286,16 +296,23 @@ export const still = (box: string, shown: string, key = box) => {
  * `box` over `was`: the page may have read another's words before the answer (theirs.tsx asks). Its own write over `was`,
  * gone through meanwhile, is not another's. */
 export const keep = (key: string, v: string, box = key, was?: string) => {
-  if (drafts.has(key)) return;
+  if (newer(key)) return;
   (drafts.set(key, v), tried.set(key, v));
   const [from, now] = landed.get(box) ?? [];
   if (was !== undefined) over.set(key, was === from ? now! : was);
   known.redraw();
 };
 const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
-const settled = (key: string) => {
-  if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written
-  tried.delete(key);
+const newer = (key: string) => drafts.has(key) && drafts.get(key) !== tried.get(key); // than what is being written
+const settled = (key: string) => void (newer(key) || drafts.delete(key), tried.delete(key)); // a later one waited, and was written
+type Sent = { key: string; v: string; was: string };
+/** Each field's words being written: `v` over `was`, and its `key` by now. */
+export const sending = new Set<Sent>();
+/** `ran` writes `s`: a page gone before the answer keeps it as the field's draft, as the write may go with it (loka-kl6f7). */
+export const sends = (ran: Promise<boolean> | undefined, s: Sent) => {
+  if (ran) sending.add(s);
+  void ran?.finally(() => sending.delete(s));
+  return ran; // not the later one: what comes of the write is done before the next press
 };
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */

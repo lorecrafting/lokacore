@@ -126,3 +126,72 @@ test('typed words come back in the world they were typed in, and in no other', a
   assert.deepEqual(holds(await loaded('world=4')), typed);
   assert.deepEqual(holds(await loaded('world=5', 'well')), none);
 });
+
+// Break (loka-kl6f7): two saves of one field wait as the page goes, the first lands: the author's own words are asked about as
+// another's. Or another's are not. Or the first was refused, and its words are kept as typed over the second's.
+test('of two saves cut off, neither is taken for another program’s words', async () => {
+  const hides: (() => void)[] = [];
+  const stored = new Map<string, string>();
+  Object.assign(globalThis, {
+    sessionStorage: {
+      getItem: (k: string) => stored.get(k) ?? null,
+      setItem: (k: string, v: string) => stored.set(k, v),
+    },
+    addEventListener: (type: string, f: () => void) => type === 'pagehide' && hides.push(f),
+  });
+  const KEY = 'npcs/warden.json:["name"]';
+  const cut = () => new Promise<boolean>(() => {});
+  for (const [n, asked] of [
+    ['left', [false, false, true]],
+    ['typed on', [false, false, true]],
+    ['the first refused', [false, true, true]], // which never was the file's
+  ] as const) {
+    const page = await loaded(`cut=${n}`);
+    page.still(KEY, 'Warden');
+    if (asked[1]) page.keep(KEY, 'Ward', KEY, 'Warden');
+    else void page.sends(cut(), { key: KEY, v: 'Ward', was: 'Warden' });
+    if (n !== 'typed on') void page.sends(cut(), { key: KEY, v: 'Wardress', was: 'Warden' });
+    else page.typeIn(KEY, KEY, 'Wardress');
+    hides.splice(0).forEach((f) => f());
+    const asks = [];
+    for (const now of ['Warden', 'Ward', 'Theirs']) {
+      const after = await loaded(`cut=${n} ${now}`);
+      after.still(KEY, now);
+      assert.equal(after.drafts.get(KEY), 'Wardress');
+      asks.push(after.elsewhere(KEY, now));
+    }
+    assert.deepEqual(asks, asked, n);
+    stored.clear();
+  }
+});
+
+// Break (loka-kl6f7, `keep`): two saves of a field are refused, and the box goes back to the first one's words.
+test('of two saves refused, the later words are kept', async () => {
+  const page = await loaded('refused');
+  const KEY = 'a.json:["name"]';
+  page.still(KEY, 'a');
+  for (const v of ['b', 'c']) page.keep(KEY, v, KEY, 'a');
+  assert.equal(page.drafts.get(KEY), 'c');
+});
+
+// Break (loka-kl6f7): the first of two saves went through as the page read it, and the second, waiting, is still one over the words before.
+test('a save that waits is over the words of the one before it', async () => {
+  const page = await loaded('waits');
+  const [KEY, s] = ['a.json:["name"]', { key: 'a.json:["name"]', v: 'c', was: 'a' }];
+  page.still(KEY, 'a');
+  void page.sends(new Promise<boolean>(() => {}), s);
+  page.mine(KEY, 'a', 'b');
+  assert.equal(s.was, 'b');
+});
+
+// Break (loka-kl6f7, `still`): a field's words typed back in one of its two boxes, the other keeps the letters taken out.
+test('words typed back in one box are back in the field’s other', async () => {
+  const page = await loaded('two boxes');
+  const [KEY, OTHER] = ['a.json:["name"]', 'a.json:["name"] sheet'];
+  const both = () => [KEY, OTHER].map((b) => page.still(b, 'abc', KEY));
+  both();
+  page.typeIn(KEY, KEY, 'abcd');
+  const [, other] = both();
+  page.typeIn(KEY, KEY, 'abc');
+  assert.notEqual(both()[1], other, 'made anew');
+});

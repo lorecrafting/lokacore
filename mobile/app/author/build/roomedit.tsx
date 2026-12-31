@@ -1,4 +1,4 @@
-// size: allow 368, one gesture runs at a time, so what tells of it shares its state
+// size: allow 374, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -204,8 +204,14 @@ let last:
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
  * page's first box. The same pressed again before that has them is not done: said so, but for a double-tap, and what is typed
  * then is for that box too. `adds` is written in `into`, as others may have an Add of that name: a list, with its first line in
- * it, is what the next press adds to. */
-export async function runNew(go: () => Promise<unknown>, what = pressing, into = '', adds = into) {
+ * it, is what the next press adds to. `will`: the box's field, where it is known before the write. */
+export async function runNew(
+  go: () => Promise<unknown>,
+  what = pressing,
+  into = '',
+  adds = into,
+  will?: string,
+) {
   const same = last?.what === what && (into === last.into || into === last.adds);
   const typed = same ? last!.made.back() : undefined;
   if (typed !== undefined) return (typed && tell(BUSY), false);
@@ -215,7 +221,7 @@ export async function runNew(go: () => Promise<unknown>, what = pressing, into =
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {
     if ('createElement' in (globalThis.document ?? {}))
-      last = { what, into, adds, made: (made ??= typeNew(running)) };
+      last = { what, into, adds, made: (made ??= typeNew(running, undefined, will)) };
   };
   if (busy && field) take();
   const ok = await run(() => (take(), go()), '', what).finally(() => (makes = undefined));
