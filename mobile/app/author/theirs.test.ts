@@ -364,6 +364,13 @@ for (const [what, copied, key, was, typed] of [
     '1 hour',
     '12 hours',
   ],
+  [
+    'a fact’s value',
+    () => twice('npc', 'npc_1', NPC, ['Edit who they are', 'odd', '3'], 'value '),
+    'value ',
+    '3',
+    '6',
+  ],
 ] as const)
   test(`${what} taken back are not in the other box either`, async () => {
     const copy = await copied();
@@ -420,3 +427,23 @@ for (const [when, during] of [
     await settle();
     assert.equal(word(), 'mine too');
   });
+
+// Break: words typed in a box that never had the author's own last save are written over that, unasked.
+test('words typed in the other box before it has what is being saved are asked about', async () => {
+  const copy = await wordTwice();
+  const other = (await box(WORD)).props; // as drawn before anything is typed
+  copy().props.onFocus();
+  copy().props.onChangeText('mine');
+  await meanwhile(copy().props.onBlur, async () => {
+    other.onFocus();
+    other.onChangeText('oddly');
+  });
+  assert.equal(await compiles(), '');
+  await reload();
+  (await box(WORD)).props.onBlur();
+  await settle();
+  assert.equal(await asked(), 'Changed on disk since you opened it. mine');
+  assert.equal(word(), 'mine');
+  await go('Keep mine');
+  assert.equal(word(), 'oddly');
+});
