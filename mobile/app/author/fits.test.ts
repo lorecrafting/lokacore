@@ -1,4 +1,4 @@
-// What a by-name field offers beyond its kind (docs/system/book-ui.md "Author mode"): the compiler
+// What a by-name field offers beyond its kind (docs/system/build/README.md): the compiler
 // refuses the rest, so each row names a thing of the right kind the field must not offer.
 // mutate-covers: author/build/fits.ts
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// The areas by name (docs/system/book-ui.md, Author mode): the one a room moves to, and the rooms a rule is for.
+// The areas by name (docs/system/build/README.md): the one a room moves to, and the rooms a rule is for.
 import { Text, View } from 'react-native';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { type } from '../../book/tokens.ts';

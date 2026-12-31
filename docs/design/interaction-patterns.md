@@ -138,7 +138,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
   Build on or off.
 - Never appears: in a release build or the plain dev preview; game actions; player-facing words.
 - Source: [owner decision](../decisions/owner-decision-build-strip-2026-11-20.md),
-  [Author mode](../system/book-ui.md#author-mode-dev-only).
+  [Author mode](../system/build/README.md).
 - Enforcement: `mobile/app/author/seam.test.ts` (absent from a release bundle),
   `mobile/app/author/build.test.ts`.
 
