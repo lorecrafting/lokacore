@@ -1,6 +1,6 @@
 // The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx). A page has no key of its own, so
 // its draft is kept under its place and the words it had, and follows it as the pages change.
-import { cursor, drafts, focusing, hiding, mine, over, rekey } from './formwrite.ts';
+import { cursor, drafts, focusing, hiding, mine, rekey } from './formwrite.ts';
 import { Text, View } from 'react-native';
 import { buildType } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -84,7 +84,6 @@ export function take(file: string, sha?: string, said: string[] = []) {
     const to = keys[same < 0 ? anew : same];
     if (!to) continue;
     move(d.k, to);
-    if (!drafts.has(to)) over.delete(to); // nothing typed yet: what is typed next is over the new words
   }
   last.set(file, keys);
   return keys;

@@ -11,7 +11,7 @@ import { unwritten, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { spoken } from './fieldstyle.ts';
 import { field, INPUT, LABEL } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, nameStep, opened, ops, sent, still, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, nameStep, opened, ops, sent, still, typeIn, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
 import { namePage, sending, strays, take, went } from './cutdrafts.tsx';
 import { newStep } from './newstep.ts';
@@ -149,7 +149,7 @@ function place(file: string, [s, now]: [Src, Src], i: number, grew: number) {
 function typed(file: string, s: Src, n: number, i: number, words: string, key: string) {
   const shown = unwritten(words) ? '' : words;
   const write = () => {
-    if (conflicts(key, key, shown)) return known.redraw(); // kept, and asked below
+    if (conflicts(key, shown)) return known.redraw(); // kept, and asked below
     const t = drafts.get(key);
     drafts.delete(key);
     const said = t === undefined ? shown : withBreaks(t);
@@ -174,7 +174,7 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
       placeholder={WORDS.unwritten}
       placeholderTextColor={ink('dim')}
       {...spoken(INPUT, false)}
-      onChangeText={(t) => void drafts.set(key, t)}
+      onChangeText={(t) => typeIn(key, key, t)}
       {...focusing(key, write, shown ? {} : { first: '' })}
     />,
     asks(key, key, shown, write),

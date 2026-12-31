@@ -13,6 +13,8 @@ import {
   keep,
   set,
   still,
+  takenBack,
+  typeIn,
   wrote,
   type At,
   type Obj,
@@ -61,12 +63,12 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
   const write = (): unknown => {
     const t = drafts.get(key);
     const n = none(t) ? value : seconds(t!, units());
-    if (why(t) || conflicts(box, key, shown)) return known.redraw();
+    if (why(t) || conflicts(key, shown)) return known.redraw();
     drafts.delete(key);
-    if (n === value) return t === undefined || known.redraw(); // what it said of the last try goes
+    if (n === value) return (takenBack(box, key), t === undefined || known.redraw()); // what it said of the last try goes
     void set(at, path, n, BUSY)?.then((ok) =>
       ok
-        ? (mine(box, shown, spelled(n as number, units())), wrote(key))
+        ? (mine(box, shown, spelled(n as number, units()), key), wrote(key))
         : keep(key, t!, box, shown),
     );
   };
@@ -82,7 +84,7 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
       defaultValue={draft ?? shown}
       style={INPUT}
       selectTextOnFocus={draft === undefined}
-      onChangeText={(t) => void drafts.set(key, t)}
+      onChangeText={(t) => typeIn(box, key, t)}
       {...focusing(box, write)}
     />,
     (bad || real) && (

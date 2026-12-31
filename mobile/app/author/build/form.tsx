@@ -1,4 +1,4 @@
-// size: allow 351, one recursion over a schema: a shape, its fields and its lists
+// size: allow 354, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -35,6 +35,8 @@ import {
   isSaved,
   mine,
   still,
+  takenBack,
+  typeIn,
   wrote,
   runs,
 } from './formwrite.ts';
@@ -299,7 +301,7 @@ const written = (
   text ? { at: { ...text.at, undo: fieldName(at, path) }, path: [key as string] } : { at, path };
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
-// size: allow 49, one field: its draft, what it says of it, its write and its box read one another
+// size: allow 50, one field: its draft, what it says of it, its write and its box read one another
 function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
   const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, node, s, value);
   if (long) return long;
@@ -322,15 +324,16 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   const write = () => {
     const t = drafts.get(key);
     const n = said();
-    if (n?.no || conflicts(box, key, shown)) return known.redraw(); // kept, and said below
+    if (n?.no || conflicts(key, shown)) return known.redraw(); // kept, and said below
     const v = words ? t && typedIn(t !== shown ? saidWords(t, one) : t) : n?.v;
     drafts.delete(key);
     if (!words) known.redraw(); // what it said of the last try goes
     if (v !== undefined && v !== '' && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
         (ok) =>
-          ok ? (mine(box, shown, String(v)), wrote(id(at, path))) : keep(key, t!, box, shown), // not written: leaving the field again writes it
+          ok ? (mine(box, shown, String(v), key), wrote(id(at, path))) : keep(key, t!, box, shown), // not written: leaving the field again writes it
       );
+    else takenBack(box, key);
   };
   const input = (
     <TextInput
@@ -341,7 +344,7 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
       placeholderTextColor={ink('dim')}
       {...(words ? spoken(INPUT, one) : { style: INPUT })}
       selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
-      onChangeText={(t) => void drafts.set(key, t)}
+      onChangeText={(t) => typeIn(box, key, t)}
       {...focusing(box, write, { ...(one && { one: '' }), ...(shown === '~' && { first: '' }) })}
     />
   );

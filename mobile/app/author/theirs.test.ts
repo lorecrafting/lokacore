@@ -47,6 +47,7 @@ Object.assign(c.requires.capabilities, { reaction: 1, policy: 1 });
 w.set('cartridge.json', JSON.stringify(c));
 const facts = JSON.parse(w.get('facts.json')!);
 facts.facts.count = { ...facts.facts.fact_1, value_type: { type: 'int', minimum: 0, maximum: 9, default: 0 } }; // prettier-ignore
+facts.facts.seen = { ...facts.facts.fact_1, value_type: { type: 'int', default: 0 }, scopes: ['instance'], per_subject: true }; // prettier-ignore
 w.set('facts.json', JSON.stringify(facts));
 const when = { op: 'fact_compare', fact: 'count', equals: 3 };
 const steps = [{ op: 'fact.assign', fact: 'count', value: 5 }];
@@ -245,3 +246,160 @@ test("an Add on a person's own page has the cursor in that page's box", async ()
   assert.equal(cursor(), key);
   assert.ok((await its()).some((n) => n?.props?.onChangeText && n.props.dataSet?.box === key));
 });
+
+const NPC = 'npcs/npc_1.json';
+const VARIANT = `${NPC}:["name_variants",0`;
+/** Field `key` on the Build page of `file`, and by the presses `via` on the thing's own page too: gives its box there. */
+async function twice(
+  kind: 'npc' | 'item',
+  ref: string,
+  file: string,
+  via: string[],
+  key: string,
+  only: object = when,
+) {
+  await theirs(NPC, (d) => (d.name_variants = [{ when: only, description: { prose: 'odd' } }]));
+  page.at = `def:${file}`;
+  for (const at of ['["name_variants"]', '["name_variants",0]']) opened.add(`${NPC}:${at}`);
+  const own = () => nodes([pageOf(kind, ref, 'its own')]);
+  own(); // read as it is first drawn
+  await settle();
+  for (const name of via)
+    await press(buttons(own()).find((n) => label(n) === name) ?? assert.fail(`no ${name}`));
+  return () => own().find((n) => n?.props?.onChangeText && String(n.key).startsWith(key));
+}
+
+// Breaks (loka-ajh8r): a field typed in on a thing's own page: its box on the Build page has the file's words, or asks nothing once
+// those change elsewhere, and writes over them.
+for (const [what, kind, ref, file, via, key, has, change, shown, typed, mine] of [
+  [
+    'words',
+    'npc',
+    'npc_1',
+    NPC,
+    ['Edit who they are', 'odd'],
+    `${VARIANT},"description"]`,
+    (d) => d.name_variants[0].description.prose,
+    (d) => (d.name_variants[0].description.prose = 'even'),
+    'even',
+    'mine',
+    'mine',
+  ],
+  [
+    'a number',
+    'item',
+    'item_1',
+    ITEM,
+    ['Edit what it is', '1 g'],
+    `${ITEM}:["mass_grams"]`,
+    (d) => d.mass_grams,
+    (d) => (d.mass_grams = 7),
+    '7',
+    '9',
+    9,
+  ],
+  [
+    'a fact’s value',
+    'npc',
+    'npc_1',
+    NPC,
+    ['Edit who they are', 'odd', '3'],
+    'value ',
+    (d) => d.name_variants[0].when.equals,
+    (d) => (d.name_variants[0].when.equals = 4),
+    '4',
+    '6',
+    6,
+  ],
+] as [
+  string,
+  'npc' | 'item',
+  string,
+  string,
+  string[],
+  string,
+  (d: any) => unknown,
+  (d: any) => void,
+  string,
+  string,
+  unknown,
+][])
+  test(`${what} typed on a thing's own page is asked about on its Build page`, async () => {
+    const copy = await twice(kind, ref, file, via, key);
+    const drawn = (await box(key)).key;
+    copy().props.onFocus();
+    copy().props.onChangeText(typed);
+    assert.notEqual((await box(key)).key, drawn, 'a new box: the one drawn would keep its words');
+    await theirs(file, change);
+    const now = has(json(file));
+    copy().props.onBlur();
+    await settle();
+    assert.equal((await box(key)).props.defaultValue, typed);
+    assert.equal(await asked(), `Changed on disk since you opened it. ${shown}`);
+    assert.deepEqual(has(json(file)), now, 'nothing written');
+    await go('Keep mine');
+    assert.deepEqual(has(json(file)), mine);
+  });
+
+const WORD = `${VARIANT},"description"]`;
+const word = () => json(NPC).name_variants[0].description.prose;
+const wordTwice = () => twice('npc', 'npc_1', NPC, ['Edit who they are', 'odd'], WORD);
+
+// Break: words the author took back stay in the field's other box, and a letter typed there saves them.
+const AGO = { op: 'time_since', fact: 'seen', npc: 'npc_1', at_least: 3600 };
+for (const [what, copied, key, was, typed] of [
+  ['words', wordTwice, WORD, 'odd', 'oddly'],
+  [
+    'a length',
+    () =>
+      twice(
+        'npc',
+        'npc_1',
+        NPC,
+        ['Edit who they are', 'odd', '1 hour'],
+        `${VARIANT},"when","at_least"]`,
+        AGO,
+      ),
+    `${VARIANT},"when","at_least"]`,
+    '1 hour',
+    '12 hours',
+  ],
+] as const)
+  test(`${what} taken back are not in the other box either`, async () => {
+    const copy = await copied();
+    copy().props.onFocus();
+    copy().props.onChangeText(typed);
+    const its = await box(key);
+    assert.equal(its.props.defaultValue, typed);
+    copy().props.onChangeText(was);
+    copy().props.onBlur();
+    await settle();
+    assert.equal((await box(key)).props.defaultValue, was);
+    assert.notEqual((await box(key)).key, its.key, 'a new box: the one drawn would keep them');
+  });
+
+// Break: the author's own save from one box asked about in the other, which had the same words and is typed on in.
+for (const [when, during] of [
+  ['before', true],
+  ['once', false],
+] as const)
+  test(`words typed on in the other box ${when} they are saved are not asked about`, async () => {
+    const copy = await wordTwice();
+    copy().props.onFocus();
+    copy().props.onChangeText('mine');
+    const more = async () => (await box(WORD)).props.onChangeText('mine too');
+    const { onBlur } = copy().props;
+    await box(WORD); // has them now
+    await meanwhile(onBlur, async () => {
+      (await box(WORD)).props.onFocus();
+      if (during) await more();
+    });
+    assert.equal(word(), 'mine');
+    assert.equal(await compiles(), '');
+    await reload();
+    if (!during) await more();
+    assert.equal(await asked(), undefined);
+    (await box(WORD)).props.onBlur();
+    await settle();
+    assert.equal(word(), 'mine too');
+  });

@@ -199,23 +199,23 @@ export async function run(
 }
 
 let makes: string | undefined; // the press whose page is being made
-let last: { what: string; place: string; made: ReturnType<typeof typeNew> } | undefined; // the last one's words
+let last:
+  { what: string; into: string; adds: string; made: ReturnType<typeof typeNew> } | undefined; // the last one's words
 /** Runs one that opens a new page, once the box the press left is written: what is typed from the press on is for that
  * page's first box. The same pressed again before that has them is not done: said so, but for a double-tap, and what is typed
- * then is for that box too. `place`: what it adds to, as others may have an Add of that name; a list not there yet, what
- * that will be in. */
-export async function runNew(go: () => Promise<unknown>, what = pressing, place = '') {
-  const same =
-    last?.what === what && (last.place.startsWith(place) || place.startsWith(last.place));
+ * then is for that box too. `adds` is written in `into`, as others may have an Add of that name: a list, with its first line in
+ * it, is what the next press adds to. */
+export async function runNew(go: () => Promise<unknown>, what = pressing, into = '', adds = into) {
+  const same = last?.what === what && (into === last.into || into === last.adds);
   const typed = same ? last!.made.back() : undefined;
   if (typed !== undefined) return (typed && tell(BUSY), false);
   if (makes !== undefined || (busy && !field && !asking))
-    return (what + place !== makes && tell(BUSY), false); // said, but for a double-tap
-  makes = what + place;
+    return (what + into !== makes && tell(BUSY), false); // said, but for a double-tap
+  makes = what + into;
   let made: ReturnType<typeof typeNew> | undefined;
   const take = () => {
     if ('createElement' in (globalThis.document ?? {}))
-      last = { what, place, made: (made ??= typeNew(running)) };
+      last = { what, into, adds, made: (made ??= typeNew(running)) };
   };
   if (busy && field) take();
   const ok = await run(() => (take(), go()), '', what).finally(() => (makes = undefined));
