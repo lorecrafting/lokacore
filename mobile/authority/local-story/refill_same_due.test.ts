@@ -1,5 +1,6 @@
-// A reaction's resource.adjust beside a same-due job, through the real driver and reopen: both job
-// orders save, and the death's authored return outlives a refill (mechanics.md, Level-up refill).
+// A reaction's resource.adjust beside a same-due job, through the real driver and reopen: it saves, in the
+// one order of an instant (protocol.md: round, bleed, status, delayed rule), whatever the job ids, and the
+// death's authored return outlives a refill (mechanics.md, Level-up refill).
 // Hp shows the order: a refill to 10 then a loss of 1 ends at 9, the loss then the refill at 10.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -223,35 +224,39 @@ const delayed = (after: number) => ({
 });
 
 // Each row breaks when the refill neither joins the body's holder nor holds the body itself: the
-// same-due job takes another group, conflicting_write, and the host resends that due for good.
-const ORDERS: [string, Edit, Step[], number][] = [
-  ['a status tick, a kill with no bite (odd round)', edits(sore, rat(4)), fight(1), 2],
-  ['a status tick, a kill after a bite (even round)', edits(sore, rat(8)), fight(2), 2],
-  ['a bleed tick, a kill after a bite', edits(rat(8), wounding), fight(2), 2],
-  ['a bleed tick, a kill with no bite', edits(rat(12), wounding), fight(3), 2],
+// same-due job takes another group, conflicting_write, and the host resends that due for good; or when
+// the order follows the job id. Last: hp.
+const ORDERS: [string, Edit, Step[], number, number][] = [
+  ['a status tick, a kill with no bite (odd round)', edits(sore, rat(4)), fight(1), 2, 9],
+  ['a status tick, a kill after a bite (even round)', edits(sore, rat(8)), fight(2), 2, 9],
+  ['a bleed tick, a kill after a bite', edits(rat(8), wounding), fight(2), 2, 9],
+  ['a bleed tick, a kill with no bite', edits(rat(12), wounding), fight(3), 2, 9],
   [
     'a delayed rule and a bite',
     edits(rat(100), (d) => rule(d, 'later', delayed(300))),
     fight(2),
     1,
+    10,
   ],
   [
     'a delayed rule and a status tick',
     edits(sore, (d) => rule(d, 'later', delayed(150))),
     ['pulse'],
     1,
+    10,
   ],
   [
     'an attack_result rule and a status tick',
     edits(sore, rat(100, { chance: 0 }), (d) => rule(d, 'hit', onAttack)),
     fight(1),
     1,
+    9,
   ],
 ];
-for (const [name, edit, plan, level] of ORDERS)
-  test(`${name}: both orders save and reopen`, () => {
+for (const [name, edit, plan, level, hp] of ORDERS)
+  test(`${name}: saves and reopens, one order for all job ids`, () => {
     const finals = everyPrefix(compiled(edit), plan);
-    assert.deepEqual(hps(finals), [9, 10], JSON.stringify(finals));
+    assert.deepEqual(hps(finals), [hp], JSON.stringify(finals));
     assert.ok(finals.every((f) => f.level === level));
   });
 
@@ -301,5 +306,5 @@ test('a delayed status due with the death still lands on the returned body', () 
   const noEntry: Edit = (d) => rmSync(join(d, 'reactions/sore.json'));
   const low: Edit = (_, json) => json(CAPS, (o) => (o.world.death.restore.hp = 4));
   const finals = everyPrefix(compiled(edits(sore, noEntry, lethal, low, later)), fight(2));
-  assert.deepEqual(hps(finals), [3, 4], JSON.stringify(finals));
+  assert.deepEqual(hps(finals), [3], JSON.stringify(finals));
 });

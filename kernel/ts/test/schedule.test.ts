@@ -141,7 +141,7 @@ test('wait to 19:00 moves Bram to the green through his job; 18:59 does not', ()
 // Breaks: the successor scheduled inside the advance (the wait faults nonfuture_job, loka-qi0r),
 // crossed hours collapsed into one move (Bram never seen at the green), the steps out of hour
 // order, an hour run twice or skipped, the last step not scheduling the job after the target, or a
-// crossed hour queued after later or equal-time jobs instead of in (due_time, job_id) order.
+// crossed hour queued after later or equal-time jobs instead of in the drain's order.
 test('one wait across two or three listed hours runs each hour in order', () => {
   const w = world();
   const arrivals = (d: ReturnType<typeof wait>['decision']) =>
@@ -239,20 +239,26 @@ test('an advance that faults after two jobs leaves its state untouched, and a pr
   assert.deepEqual(wait({ ...w, state }, H(20)), held);
 });
 
-// Breaks: equal due times ordered by row order instead of job id (code-point order), which a
-// store or a canonical reload may change (slice Q's blocker), so writer groups would move.
-test('jobs due at one time run in job-id order whatever the row order', () => {
+// Breaks: equal due times ordered by row order, which a store or a canonical reload may change (slice Q's
+// blocker), or by job id, a hash, instead of by who comes first in the definitions (Ada, then Bram).
+test('jobs due at one time run in the order of their definition keys whatever the row order or ids', () => {
   const w = withAda({ '6': landing, '19': green });
   const reversed = Object.fromEntries(Object.entries(w.state.jobs!).reverse());
   const reloaded = decode(encode(w.state as never)) as unknown as World['state'];
-  for (const state of [{ ...w.state, jobs: reversed }, reloaded]) {
-    const { decision } = wait({ ...w, state }, H(19));
+  const { [ADA_JOB]: ada, [BRAM_JOB]: bram } = w.state.jobs!;
+  const swapped = { [ADA_JOB]: bram!, [BRAM_JOB]: ada! };
+  for (const [jobs, first, second] of [
+    [reversed, ADA_JOB, BRAM_JOB],
+    [reloaded.jobs, ADA_JOB, BRAM_JOB],
+    [swapped, BRAM_JOB, ADA_JOB],
+  ] as const) {
+    const { decision } = wait({ ...w, state: { ...w.state, jobs } }, H(19));
     const ops = decision.kind === 'accepted' ? decision.delta.ops : [];
     assert.deepEqual(
       ops.filter((o) => o.op === 'job.complete').map((o) => [o.writer_group, o.job_id]),
       [
-        [1, ADA_JOB],
-        [2, BRAM_JOB],
+        [1, first],
+        [2, second],
       ],
     );
   }

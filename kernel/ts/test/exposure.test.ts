@@ -77,8 +77,9 @@ const clockJobs = (w: World) =>
 const pendingClock = (w: World) => clockJobs(w).filter((j) => j.status === 'pending');
 
 // Breaks: the job reschedules from its own due time (one firing per elapsed hour across later
-// settlements), loops inside one settlement, stamps its event at the stale due time, or exists
-// in a cartridge with no clock_hour reaction (Chapter 1 would gain a job).
+// settlements), loops inside one settlement, stamps its event at the stale due time or at the
+// settlement's end instead of the last hour in it, or exists in a cartridge with no clock_hour
+// reaction (Chapter 1 would gain a job).
 test('a long absence collapses clock_hour to one firing, and the next is the following hour', () => {
   let w = fresh();
   assert.deepEqual(
@@ -91,7 +92,7 @@ test('a long absence collapses clock_hour to one firing, and the next is the fol
   }[];
   assert.deepEqual(
     fired.map((e) => e.logical_time),
-    [10 * HOUR + 1800],
+    [10 * HOUR],
   );
   w = r.w;
   assert.deepEqual(
@@ -153,15 +154,12 @@ test('an expiry and a re-application in one settlement open the next generation'
     assert.equal(hp(w), 9);
     w = play(w, { type: 'remove', item_id: id(w, 'cloak') });
     w = step(w);
-    // At the 10800 tie either order follows row 1: a refresh (generation 1) or a re-application (2).
-    if (enter === 1000)
-      assert.deepEqual(
-        chilled(w).map((r) => r.generation),
-        [2],
-      );
-    assert.equal(chilled(w).length, 1);
+    // Ended at 10000, or at 10800 just before the hour; the hour 10800 applies it again for 9000.
+    assert.deepEqual(
+      chilled(w).map((r) => [r.generation, r.ends_at]),
+      [[2, 19800]],
+    );
     assert.equal(hp(w), 9);
-    assert.equal(chilled(w)[0]!.ends_at, enter === 1000 ? 20000 : 19800);
   }
 });
 

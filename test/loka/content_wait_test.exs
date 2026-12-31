@@ -172,7 +172,7 @@ defmodule Loka.ContentWaitTest do
 
     @completed %{"event" => "action_completed"}
 
-    # Breaks: waits of 10 and 10 after the action land in one second, in job id order (FD1), so
+    # Breaks: waits of 10 and 10 after the action land in one second (FD1), so
     # the pacing the writer asked for is lost; the first stretch must stay immediate.
     test "a wait on its named completion counts from its end", %{dir: dir} do
       on = Map.put(@completed, "action", "fish")

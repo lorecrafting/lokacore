@@ -1,5 +1,7 @@
 # PM decision: C3 bounded living Fen hounds — 2026-10-05
 
+> Replaced on equal deadlines by the [order of one instant](pm-decision-one-instant-order-2026-12-31.md) (2026-12-31).
+
 Under the [mechanics delegation](owner-decision-autonomous-mechanics-2026-10-03.md),
 the PM adopts [C3 population and deliberate fight](../system/mechanics.md#c3-bounded-living-hounds-selected-contract),
 [chapter parameters](https://github.com/lorecrafting/lokacore/blob/9b94cb5f094175727ff8cd7f7b26db44775c7a4d/docs/system/cartridge.md#c3-hound-population-and-loot),
