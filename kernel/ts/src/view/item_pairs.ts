@@ -33,7 +33,12 @@ export function itemPairs(
     if (!body || world.state.containers[item] !== body) return [];
     if (command === 'put') {
       if (!movable(world, item)) return [];
-      open ??= boxes(world, actor, body, put);
+      if (!open) {
+        open = boxes(world, actor, body, put);
+        // As the press refuses a container the actor does not see (commands/action_input.ts hiddenTarget).
+        if (typeof open !== 'string')
+          for (const id of open.keys()) if (!visible(world, actor, id, steps)) open.delete(id);
+      }
       if (open === 'budget_exceeded') return [spent(shown)];
       const into = [...open].filter(([, holders]) => !holders.has(item)).map(([id]) => id);
       return pairs(item, into, shown, put);

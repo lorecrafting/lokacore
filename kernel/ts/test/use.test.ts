@@ -219,6 +219,17 @@ test('oil on the metal winch, never on the wooden cart; water never oils', () =>
   assert.equal(code(use('quench', 'cart', 'oilcan')), 'invalid_target', 'oil is not water');
 });
 
+// Breaks: in the dark Use on is offered on a cart the player cannot see, and its press answers `not_present`.
+test('in the dark a tool is not offered on what the player cannot see', () => {
+  const w = start();
+  const yard = w.state.containers[w.body]!;
+  const night = { ...w, rooms: { ...w.rooms, [yard]: { ...w.rooms[yard]!, dark: true } } } as World;
+  const ids = { target_id: e(w, 'cart'), item_id: e(w, 'bucket') };
+  assert.equal(pairs(w, 'bucket').length, 1);
+  assert.deepEqual(pairs(night, 'bucket'), []);
+  assert.equal(code(play(night, { type: 'perform', action: 'quench', ...ids })), 'not_present');
+});
+
 // Breaks: a tool on the floor, a tool used on itself or a use without its tool is admitted.
 test('the tool must be held, distinct from the target and named', () => {
   const w = start();

@@ -210,6 +210,22 @@ test('a sack is never offered a Put into itself or into what it holds', () => {
   assert.deepEqual(into(nth(1)), []);
 });
 
+// Breaks: in the dark Put is offered into a sack the player cannot see, and its press answers
+// `not_present`; or the sack in the player's own hands is no longer offered (loka-3zxb5).
+test('in the dark a Put is offered only into what the player can see', () => {
+  const lit = planted(planted(start, sack, here, 1), sack, start.body, 1, 1);
+  const w = planted(lit, loaf, start.body, 1, 2);
+  const night = { ...w, rooms: { ...w.rooms, [here]: { ...w.rooms[here]!, dark: true } } } as World;
+  const into = (w: World) => offers(w, nth(2), 'put').map((a) => a.target_ids?.[1]);
+  assert.deepEqual(into(w), [nth(0), nth(1)]);
+  assert.deepEqual(into(night), [nth(1)]);
+  const put = (container_id: EntityId) =>
+    act(night, { type: 'put', item_id: nth(2), container_id }).decision;
+  assert.equal(put(nth(1)).kind, 'accepted');
+  const refused = put(nth(0));
+  assert.equal(refused.kind === 'rejected' && refused.error.code, 'not_present');
+});
+
 // Breaks: a Put reaches into a body that is another player's, or a ring of sacks hangs the press.
 test("another's body takes no Put, and a sack in a ring is a fault", () => {
   const w = nested();

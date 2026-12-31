@@ -161,7 +161,8 @@ and self/descendant destinations (`containment_cycle`). Put honours the `put` [a
 before transfer/event allocation, charging each inspected row/edge to the decision query counter.
 Accepted `put` is one conserved transfer and `item_acquired` with the destination item as holder.
 Put has no positive acquisition ceiling: overloaded deposits and body-to-own-bag rearrangements work.
-Projection and admission share this pair legality query.
+Projection and admission share this pair legality query, and in the dark neither lists nor admits a destination the
+player cannot see (`not_present`; [visibility](#b4-light-and-darkness-selected-contract)).
 
 <a id="equipment1-kerneltssrcrulesequipmentts"></a>
 

@@ -4,6 +4,7 @@ import { gameView } from '../src/index.ts';
 import { resolved } from '../src/commands/actions.ts';
 import { liquidActions } from '../src/view/liquid.ts';
 import { id, liquidFresh } from './liquid_fixture.ts';
+import { act } from './showcase_fixture.ts';
 
 const fresh = liquidFresh();
 const skin = fresh.entityIds[id('item', 'waterskin')];
@@ -59,4 +60,19 @@ test('past the limit the vessel shows one refused Pour, never a part of its pair
 test('a vessel row no play writes, and a ring of vessels, stop the page', () => {
   assert.throws(() => pours({ n: 0 }, {}, { kind: null, quantity: -1 }), /precondition_failed/);
   assert.throws(() => pours({ n: 0 }, { [skin]: spare, [spare]: skin }), /containment_cycle/);
+});
+
+// Breaks: in the dark Fill is offered at a well the player cannot see, and its press answers `not_present`.
+test('in the dark a skin is not offered a Fill at what the player cannot see', () => {
+  const [well, { room }] = Object.entries(fresh.details).find(([, d]) => d.liquid_source)!;
+  const containers = { ...fresh.state.containers, [fresh.body]: room, [skin]: fresh.body };
+  const at = (dark: boolean) => {
+    const rooms = { ...fresh.rooms, [room]: { ...fresh.rooms[room], dark } };
+    return { ...fresh, rooms, state: { ...fresh.state, containers } } as typeof fresh;
+  };
+  const fills = (w: typeof fresh) =>
+    JSON.stringify(gameView(w)).split('"action_key":"fill"').length - 1;
+  assert.deepEqual([fills(at(false)), fills(at(true))], [1, 0]);
+  const { decision } = act(at(true), { type: 'fill', source_id: well, vessel_id: skin });
+  assert.equal(decision.kind === 'rejected' && decision.error.code, 'not_present');
 });
