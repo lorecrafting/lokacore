@@ -24,7 +24,8 @@ mobile/authority/local-story/   the host: the only code that touches SQLite or a
   invocation.ts one press            elapsed.ts   real time to game time (ClockDriver)
   delivery.ts   one tick             commit.ts    one transaction
   save.ts       commit, adopt, reply store.ts     the tables, and loading
-  *-save.ts, *-receipt*.ts           a loaded save checked against its receipts
+  *-save.ts                          a loaded save's rows checked, no receipt read
+  *-receipt*.ts                      the last shown answer read back from its receipt
   trace.ts      a derived copy of each command and decision
 ```
 

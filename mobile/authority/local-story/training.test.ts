@@ -2,7 +2,7 @@ import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
 import { key } from '../../../kernel/ts/src/foundation/compose.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
@@ -138,113 +138,6 @@ test('real SQLite cold reopen retains both lessons, exact replay, wear, Attack a
   assert.equal(encode(b.world().state as never), before);
 });
 
-// Breaks: a grant is evidenced only by a Boolean, omits exact debit/gift, or trusts forged actor/teacher/skill evidence.
-test('forged lesson receipts and contradictory acquired rows reopen as save_corrupt without rewriting', () => {
-  for (const mutant of [
-    'membership',
-    'debit',
-    'gift',
-    'teacher',
-    'skill',
-    'actor',
-    'correlation',
-    'wrong-command',
-    'foreign-actor-fact',
-  ]) {
-    const a = setup();
-    a.learn();
-    const row = a.sql
-      .prepare(
-        "SELECT invocation_id,response FROM receipt WHERE json_extract(command,'$.payload.type')='choose'",
-      )
-      .get()!;
-    const d = JSON.parse(row.response as string);
-    const grant = d.delta.ops.find((o: any) => o.op === 'fact.assign');
-    const paid = d.delta.ops.filter((o: any) => o.op === 'resource.adjust');
-    if (mutant === 'membership')
-      a.sql
-        .prepare(
-          "UPDATE state_row SET value='false' WHERE section='facts' AND key LIKE '%skill_swords%'",
-        )
-        .run();
-    if (mutant === 'debit') d.delta.ops = d.delta.ops.filter((o: any) => o !== paid[0]);
-    if (mutant === 'gift') d.delta.ops = d.delta.ops.filter((o: any) => o.op !== 'entity.transfer');
-    if (mutant === 'teacher') paid[1].entity_id = a.entity('npc', 'cellar_rat_1');
-    if (mutant === 'skill') grant.fact.key = 'skill_dodge';
-    if (mutant === 'actor') grant.scope.character_id = 'aaaaaaaa-0000-4000-8000-000000000099';
-    if (mutant === 'correlation')
-      d.events.find((e: any) => e.payload.type === 'fact_changed').correlation_id =
-        'aaaaaaaa-0000-4000-8000-000000000099';
-    if (mutant === 'foreign-actor-fact') {
-      a.sql.prepare('INSERT INTO state_row VALUES (?,?,?)').run(
-        'facts',
-        key({
-          kind: 'fact',
-          fact: grant.fact,
-          scope: { kind: 'player', character_id: 'aaaaaaaa-0000-4000-8000-000000000099' },
-        }),
-        'true',
-      );
-    }
-    if (mutant === 'wrong-command') {
-      a.invoke('look');
-      const fake = {
-        ...d,
-        delta: {
-          ...d.delta,
-          ops: d.delta.ops.filter((o: any) => ['fact.assign', 'choice.resolve'].includes(o.op)),
-        },
-      };
-      a.sql
-        .prepare(
-          "UPDATE receipt SET response=? WHERE json_extract(command,'$.payload.type')='look'",
-        )
-        .run(JSON.stringify(fake));
-    }
-    if (mutant !== 'membership')
-      a.sql
-        .prepare('UPDATE receipt SET response=? WHERE invocation_id=?')
-        .run(JSON.stringify(d), row.invocation_id as string);
-    const before = a.sql.prepare('SELECT * FROM state_row ORDER BY 1,2').all();
-    assert.equal(openStory(a.db, a.releases, a.host).kind, 'save_corrupt', mutant);
-    assert.deepEqual(a.sql.prepare('SELECT * FROM state_row ORDER BY 1,2').all(), before);
-    a.sql.close();
-  }
-});
-
-// Breaks: linked choice/gift evidence borrows a foreign world, player scope or root correlation.
-test('each foreign lesson event identity refuses file-backed reopen after lawful later custody', (t) => {
-  const directory = mkdtempSync(join(tmpdir(), 'loka-training-identities-'));
-  t.after(() => rmSync(directory, { recursive: true }));
-  for (const type of ['choice_resolved', 'item_acquired'])
-    for (const field of ['correlation_id', 'world_context_id', 'scope']) {
-      const path = join(directory, `${type}-${field}.db`);
-      const a = setup(path);
-      try {
-        a.learn();
-        a.invoke('wear', [a.entity('item', 'sword')]);
-        a.reopen();
-        const row = a.sql
-          .prepare(
-            "SELECT invocation_id,response FROM receipt WHERE json_extract(command,'$.payload.type')='choose'",
-          )
-          .get()!;
-        const d = JSON.parse(row.response as string);
-        const event = d.events.find((e: any) => e.payload.type === type);
-        const foreign = 'aaaaaaaa-0000-4000-8000-000000000099';
-        event[field] = field === 'scope' ? { kind: 'player', character_id: foreign } : foreign;
-        a.sql
-          .prepare('UPDATE receipt SET response=? WHERE invocation_id=?')
-          .run(JSON.stringify(d), row.invocation_id as string);
-        const before = readFileSync(path);
-        assert.equal(openStory(a.db, a.releases, a.host).kind, 'save_corrupt', `${type}/${field}`);
-        assert.deepEqual(readFileSync(path), before);
-      } finally {
-        a.sql.close();
-      }
-    }
-});
-
 // Breaks: lesson COMMIT adopts partial rows or an uncertain retry pays or grants twice.
 test('real failed and lost-ack COMMIT keep all prior or all next lesson rows and retry once', () => {
   for (const kind of ['failed', 'lost'] as const) {
@@ -274,8 +167,8 @@ test('real failed and lost-ack COMMIT keep all prior or all next lesson rows and
   }
 });
 
-// Breaks: forged prevention is accepted as a landed hit or positive loss at reopen or committed view recovery.
-test('defense hit/loss conjunction is guarded at saved-receipt and narration boundaries', () => {
+// Breaks: forged prevention is told as a landed hit or positive loss by the last narration, which every open reads.
+test('defense hit/loss conjunction is guarded at the narration boundary', () => {
   for (const field of ['hit', 'loss']) {
     const a = setup();
     a.learn();
@@ -297,7 +190,6 @@ test('defense hit/loss conjunction is guarded at saved-receipt and narration bou
       .prepare('UPDATE receipt SET response=? WHERE invocation_id=?')
       .run(JSON.stringify(d), row.invocation_id as string);
     assert.throws(() => a.story().narration(), /inconsistent defense evidence/);
-    assert.equal(openStory(a.db, a.releases, a.host).kind, 'save_corrupt');
     a.sql.close();
   }
 });

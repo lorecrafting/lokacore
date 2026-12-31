@@ -23,7 +23,7 @@ const twoChoices = { a: line, b: line };
 const rule = (event: string, steps: object[] = [{ op: 'end_talk' }]) =>
   adding({ 'reactions/cut.json': { on: { event }, steps } }, {}, { reaction: 1 });
 
-// Breaks: riddle-save refuses a choice_opened reaction's second op or a choice_opened that closes
+// Breaks: opening refuses a choice_opened reaction's second op or a choice_opened that closes
 // its own row, so the next launch is save_corrupt for good.
 test('a save reopens after choice_opened closes or edits the talk it opened', () => {
   reopened(
@@ -152,7 +152,7 @@ function riddle(
   }
 }
 
-// Breaks: riddle-save refuses a riddle row some other act closed, with or without wrong tries on it.
+// Breaks: opening refuses a riddle row some other act closed, with or without wrong tries on it.
 test('a save reopens after a reaction closes a bounded riddle', () => {
   riddle('choice_opened', ({ open }) => open());
   riddle('action_completed', ({ open, miss, coil }) => {
@@ -162,7 +162,7 @@ test('a save reopens after a reaction closes a bounded riddle', () => {
   });
 });
 
-// Breaks: riddle-save requires `attempts` on a closed riddle row, as it may on one with a limit, so
+// Breaks: opening requires `attempts` on a closed riddle row, as it may on one with a limit, so
 // a reaction closing an unbounded riddle leaves a save that is save_corrupt on the next launch.
 test('a save reopens after a reaction closes an unbounded riddle', () => {
   riddle(

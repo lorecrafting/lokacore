@@ -279,9 +279,8 @@ test('real elapsed and fatal return preserve the dormant choice until the actor 
   });
 });
 
-// Breaks (loka-x6t.5 save re-check): riddle-save not counting the dream's Continue that left an
-// open riddle (riddle-save.ts talk/continue branch), so a reachable save (wrong once, walk away,
-// Rest, Continue) cold-opens as save_corrupt.
+// Breaks (loka-x6t.5 save re-check): opening refuses the row of a riddle the dream's Continue left
+// open, so a reachable save (wrong once, walk away, Rest, Continue) cold-opens as save_corrupt.
 test('real SQLite: a riddle left by the dream Continue reopens closed at count one', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'loka-dream-riddle-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

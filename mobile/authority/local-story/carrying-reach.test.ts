@@ -1,4 +1,4 @@
-// Real SQLite-loaded custody must terminate before carrying admission, in both consumers.
+// A holder cycle is refused at open, and the kernel's reach still terminates on one, in both consumers.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type {
   Command,
   DefinitionRef,
+  EntityId,
   WorldContextId,
 } from '../../../kernel/ts/src/contracts.gen.ts';
 import { key } from '../../../kernel/ts/src/foundation/compose.ts';
@@ -60,7 +61,7 @@ const noEvent = () => {
   throw new Error('a reach fault allocated an event');
 };
 
-function savedCycle() {
+function cycle() {
   const sql = new DatabaseSync(':memory:');
   const db = {
     execSync: (q: string) => void sql.exec(q),
@@ -83,16 +84,24 @@ function savedCycle() {
   sql
     .prepare("UPDATE state_row SET value = ? WHERE section = 'containers' AND key = ?")
     .run(JSON.stringify(OIL), SATCHEL);
-  const reopened = load(db, fresh, first);
-  assert.ok(reopened);
-  assert.equal(reopened.world.state.containers[OIL], SATCHEL);
-  assert.equal(reopened.world.state.containers[SATCHEL], OIL);
+  // Breaks: a holder cycle loads, and the first screen's has_item condition never ends.
+  assert.equal(load(db, fresh, first), undefined);
   sql.close();
-  return reopened.world;
+  return {
+    ...fresh,
+    state: {
+      ...fresh.state,
+      containers: {
+        ...fresh.state.containers,
+        [OIL]: SATCHEL as EntityId,
+        [SATCHEL]: OIL as EntityId,
+      },
+    },
+  };
 }
 
 function probe(mode: string) {
-  const w = savedCycle();
+  const w = cycle();
   if (mode === 'step') {
     const result = step(w, command(w), 0);
     assert.deepEqual(result.decision, { kind: 'fault', code: 'containment_cycle' });
@@ -114,10 +123,10 @@ function probe(mode: string) {
 if (process.env.LOKA_CARRY_REACH_PROBE) {
   probe(process.env.LOKA_CARRY_REACH_PROBE);
 } else {
-  // Breaks: either real admission or projection hangs on an open cycle restored from SQLite;
+  // Breaks: either real admission or projection hangs on an open cycle;
   // a truthy reach error also must not make item-barrier admission succeed or mask its fault.
   for (const mode of ['step', 'list', 'barrier'])
-    test(`saved custody cycle faults in ${mode}`, () => {
+    test(`a custody cycle does not load, and faults in ${mode}`, () => {
       const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
         env: { ...process.env, LOKA_CARRY_REACH_PROBE: mode },
         encoding: 'utf8',
@@ -170,7 +179,7 @@ if (process.env.LOKA_CARRY_REACH_PROBE) {
 
   // Breaks: inspecting a cycle beyond a closed lid replaces the existing not_present refusal.
   test('a closed ancestor refuses reach before the hidden cycle', () => {
-    const w = savedCycle();
+    const w = cycle();
     const lid = {
       cartridge_id: 'items_sampler',
       cartridge_version: '0.0.1',

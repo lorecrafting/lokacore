@@ -21,7 +21,7 @@ import { scope, type Story } from './save.ts';
  * while a transaction is open (an unknown COMMIT whose ROLLBACK failed).
  */
 export type NarrationRow = {
-  revision: number;
+  row: number;
   command_id: string;
   command: string;
   response: string;
@@ -29,9 +29,11 @@ export type NarrationRow = {
 
 export function narration(s: Story, command_id?: string): NarrationRecord | undefined {
   if (s.db.isInTransactionSync()) return undefined; // its rows may be uncommitted (03 §15)
-  let before: number | null = null;
+  const own = command_id ? rowOf(s, command_id) : undefined;
+  if (command_id && own === undefined) return undefined;
+  let to = own ?? Number.MAX_SAFE_INTEGER;
   while (true) {
-    const r = latest(s, command_id, before);
+    const r = latest(s, command_id, own ?? 0, to);
     if (!r) return undefined;
     const d = JSON.parse(r.response) as Accepted;
     if (!Array.isArray(d.events) || d.events.some((e) => typeof e?.payload?.type !== 'string'))
@@ -46,7 +48,7 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
     const deed = deedOf(d, r, bodyOf(s.world, s.world.character), !!command_id);
     if (!lines.length && !pickup && !died && !deed) {
       if (command_id) return undefined;
-      before = r.revision;
+      to = r.row - 1;
       continue;
     }
     const detail_id = pickup?.corpse_id ?? receiptDetail(s, r, d);
@@ -65,9 +67,19 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
   }
 }
 
-const latest = (s: Story, command_id: string | undefined, before: number | null) =>
+const rowOf = (s: Story, command_id: string) =>
+  s.db.getFirstSync<{ row: number }>(
+    'SELECT rowid AS row FROM receipt WHERE scope = ? AND command_id = ?',
+    scope(s),
+    command_id,
+  )?.row;
+
+// Newest first by rowid, the order receipts are committed in: SQLite stops at the first that speaks,
+// where by revision, which no index has, it reads them all.
+const latest = (s: Story, command_id: string | undefined, from: number, to: number) =>
   s.db.getFirstSync<NarrationRow>(
-    `SELECT revision, command_id, command, response FROM receipt WHERE scope = ?
+    `SELECT rowid AS row, command_id, command, response FROM receipt NOT INDEXED
+     WHERE scope = ? AND rowid BETWEEN ? AND ?
      AND (json_array_length(response, '$.narration') > 0
        OR json_extract(response, '$.outcome') = 'taken'
        OR (? IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(response, '$.events') e
@@ -76,14 +88,11 @@ const latest = (s: Story, command_id: string | undefined, before: number | null)
        OR EXISTS (SELECT 1 FROM json_each(response, '$.events') e
          WHERE json_extract(e.value, '$.payload.type') = 'entity_died'
            AND json_extract(e.value, '$.payload.victim_definition') IS NULL))
-     AND (? IS NULL OR command_id = ?)
-     AND (? IS NULL OR revision < ?) ORDER BY revision DESC LIMIT 1`,
+     ORDER BY rowid DESC LIMIT 1`,
     scope(s),
+    from,
+    to,
     command_id ?? null,
-    command_id ?? null,
-    command_id ?? null,
-    before,
-    before,
   );
 
 const bleedKeys = (s: Story) =>

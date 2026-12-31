@@ -244,13 +244,6 @@ test('elapsed redraw keeps an unchanged message choice usable', (t) => {
 test('retained delivery evidence corruption is typed even behind an unrelated latest receipt', async (t) => {
   const mutations: [string, boolean, (a: ReturnType<typeof setup>, branch: string) => void][] = [
     [
-      'missing branch row',
-      false,
-      (a, b) => {
-        a.sql.prepare("DELETE FROM state_row WHERE section='choices' AND key=?").run(b);
-      },
-    ],
-    [
       'wrong message role',
       false,
       (a, b) => {

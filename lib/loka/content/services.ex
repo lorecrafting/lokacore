@@ -139,8 +139,7 @@ defmodule Loka.Content.Services do
 
   defp benefit_refs(_, _, _, _), do: []
 
-  # Toolbox row 20a: distinct items held to a room; no shop offer (commerce save reconciles offer
-  # custody by receipt and would refuse a service transfer of one).
+  # Toolbox row 20a: distinct items held to a room; no shop offer (whether still needed: loka-wxnpc).
   defp escrow(_, nil, _, _), do: []
 
   defp escrow(rel, %{"items" => items, "quantity" => quantity, "custody" => custody} = e, m, defs) do

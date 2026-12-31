@@ -207,44 +207,6 @@ test('chosen character and effects survive corpse death and cold reopen', (t) =>
   assert.equal(gameView(reopened.world()).ancestry_choices, undefined);
 });
 
-// Breaks: a valid-looking row with a forged ancestry opens despite contradicting its accepted receipt.
-test('forged ancestry row is save_corrupt without replacing the save', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'd11-corrupt-'));
-  t.after(() => rmSync(dir, { recursive: true }));
-  const a = chapter(join(dir, 'save.db'));
-  t.after(() => a.sql.close());
-  const story = a.open();
-  const result = story.invoke({
-    invocation_id: 'dddddddd-0000-4000-8000-000000000003',
-    actor_id: a.fresh.character,
-    action_key: 'choose_ancestry',
-    target_ids: [],
-    input: { ancestry: 'strong' },
-  });
-  assert.equal(result.kind, 'saved');
-  const row = a.sql.prepare("SELECT key,value FROM state_row WHERE section='characters'").get() as {
-    key: string;
-    value: string;
-  };
-  const value = JSON.parse(row.value);
-  value.ancestry = 'nimble';
-  a.sql
-    .prepare("UPDATE state_row SET value=? WHERE section='characters' AND key=?")
-    .run(JSON.stringify(value), row.key);
-  assert.equal(
-    openStory(a.db, [{ fresh: a.fresh, content_hash: a.bundle.sha256 }], a.host).kind,
-    'save_corrupt',
-  );
-  assert.equal(
-    (
-      a.sql
-        .prepare("SELECT value FROM state_row WHERE section='characters' AND key=?")
-        .get(row.key) as { value: string }
-    ).value,
-    JSON.stringify(value),
-  );
-});
-
 // Breaks: a failed or unknown creation COMMIT exposes a partial selection, or a lost reply writes the choice twice on retry.
 test('creation reconciles failed and lost real SQLite commits atomically', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'd11-commit-'));

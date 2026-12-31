@@ -206,38 +206,6 @@ test('cold open refuses missing, extra and malformed liquid rows without repair'
   }
 });
 
-// Breaks: the liquid loader opens a receipt whose actor or command id no longer binds.
-test('cold open refuses a liquid receipt whose command no longer binds', () => {
-  for (const mutation of ['actor', 'command-id']) {
-    const a = setup();
-    try {
-      buySkins(a);
-      const [original, spare] = skins(a);
-      a.invoke('fill', [a.well, original]);
-      a.invoke('fill', [a.well, spare]);
-      a.invoke('consume', [spare]);
-      a.invoke('pour', [original, spare]);
-      a.invoke('look');
-      const row = a.sql
-        .prepare(
-          "SELECT invocation_id,command,response FROM receipt WHERE json_extract(command,'$.payload.type')=? ORDER BY revision LIMIT 1",
-        )
-        .get('fill')!;
-      const command = JSON.parse(row.command as string);
-      if (mutation === 'actor') command.payload.actor_id = a.fresh.body;
-      if (mutation === 'command-id') command.id = a.fresh.body;
-      a.sql
-        .prepare('UPDATE receipt SET command=? WHERE invocation_id=?')
-        .run(JSON.stringify(command), row.invocation_id as string);
-      const before = disk(a);
-      assert.equal(a.refuse().kind, 'save_corrupt', mutation);
-      assert.deepEqual(disk(a), before);
-    } finally {
-      a.sql.close();
-    }
-  }
-});
-
 // Breaks: unknown Pour adopts early, loses one row or exact retry applies its finite debit twice.
 test('Pour failed COMMIT and lost acknowledgement fence liquid then reconcile and replay once', () => {
   for (const kind of ['failed', 'lost'] as const) {

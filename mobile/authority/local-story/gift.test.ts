@@ -25,8 +25,7 @@ const scratch = mkdtempSync(join(tmpdir(), 'loka-gift-save-'));
 const file = join(scratch, 'artifact.json');
 let artifact;
 try {
-  // The trader also keeps a shop (selling the stone), so commerceSave reconciles every receipt,
-  // the price-0 barter included, on each reopen.
+  // The trader also keeps a shop (selling the stone) beside the price-0 barter.
   const src = join(scratch, 'gift_sampler');
   cpSync(join(root, 'cartridges/gift_sampler'), src, { recursive: true });
   const edit = (f: string, change: (json: any) => void) => {
@@ -80,9 +79,8 @@ const truth = (w: World) => [
   w.state.jobs ?? {},
 ];
 
-// Breaks: save recovery rejects the barter's output transfer out of a room, or commerceSave expects
-// a payment pair from the price-0 barter, a rule's coin on it or none (either makes cold reopen save_corrupt), the receipt not replayed (a retry is refused order_open), or the gift's pair fact
-// not saved.
+// Breaks: a reopen refuses the barter's output transfer out of a room, the receipt is not replayed (a
+// retry is refused order_open), or the gift's pair fact is not saved.
 test('a gift and a barter survive cold reopen; the barter retry replays', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'loka-gift-saves-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

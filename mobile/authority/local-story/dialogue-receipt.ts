@@ -28,7 +28,6 @@ import {
 import { scopeOf } from '../../../kernel/ts/src/mechanics/fact.ts';
 import { questOf } from '../../../kernel/ts/src/mechanics/lookups.ts';
 import type { Story } from './save.ts';
-import type { Db } from './store.ts';
 
 // size: allow 60, one trust boundary checks original command, binding and narration identity
 export function dialogueDetail(
@@ -255,22 +254,4 @@ function eventIdentity(event: DomainEvent, command: Command, actor: ChoiceRow['a
     event.world_context_id === command.world_context_id &&
     same(event.scope, { kind: 'player', character_id: actor })
   );
-}
-
-export function committedDialogue(world: World, db: Db, scope: string, continuation: string) {
-  const receipts = db.getAllSync<{ command_id: string; command: string; response: string }>(
-    `SELECT command_id,command,response FROM receipt WHERE scope=?
-     AND json_extract(command,'$.payload.type')='choose'
-     AND json_extract(command,'$.payload.continuation_id')=?
-     AND json_extract(response,'$.kind')='accepted'
-     AND json_extract(response,'$.outcome')!='riddle_wrong'`,
-    scope,
-    continuation,
-  );
-  if (receipts.length !== 1) throw new SyntaxError('malformed JSON: missing committed dialogue');
-  const r = receipts[0];
-  if (
-    !dialogueDetail({ world } as Story, r.command_id, JSON.parse(r.command), JSON.parse(r.response))
-  )
-    throw new SyntaxError('malformed JSON: missing committed dialogue');
 }

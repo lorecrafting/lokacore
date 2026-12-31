@@ -1,4 +1,4 @@
-// size: allow 570, every reopen case here shares one SQLite setup() and its forged-row table
+// mutate-covers: mobile/authority/local-story/escort-save.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -403,26 +403,23 @@ test('a following escort out of the room reopens, and the next Move leaves it an
   setup(path).sql.close();
 });
 
-// Breaks: escort save validation admits a forged binding, placement or terminal, or an unrelated
-// latest receipt hides a missing/swapped original escort or its evidence. The chapter cases (rescue
-// message removed from Vesper, branch changed to stays) are gone: they pinned chapter story content.
-test('retained escort identity, physical state and own receipts reject corruption behind a later look', async (t) => {
-  const cases: [string, boolean, (a: ReturnType<typeof setup>) => void][] = [
+// Breaks: escort save validation admits a row the kernel faults on at every move: another NPC, quest,
+// choice or start, or a refusal rewrites a row. The chapter cases (rescue message removed from Vesper,
+// branch changed to stays) are gone: they pinned chapter story content.
+test('a forged escort row is refused behind a later look', async (t) => {
+  const cases: [string, (a: ReturnType<typeof setup>) => void][] = [
     [
       'missing escort row',
-      false,
       (a) => {
         a.sql.prepare("DELETE FROM state_row WHERE section='escorts'").run();
       },
     ],
     [
       'substituted bound NPC',
-      false,
       (a) => a.put('escorts', fresh.character, { ...a.escort(), npc_id: id('npc', 'stranger') }),
     ],
     [
       'wrong quest instance',
-      false,
       (a) =>
         a.put('escorts', fresh.character, {
           ...a.escort(),
@@ -431,7 +428,6 @@ test('retained escort identity, physical state and own receipts reject corruptio
     ],
     [
       'wrong originating continuation',
-      false,
       (a) =>
         a.put('escorts', fresh.character, {
           ...a.escort(),
@@ -440,89 +436,16 @@ test('retained escort identity, physical state and own receipts reject corruptio
         }),
     ],
     [
-      'separated row with no committed transition',
-      false,
-      (a) => a.put('escorts', fresh.character, { ...a.escort(), status: 'separated' }),
-    ],
-    [
-      'missing start receipt',
-      true,
-      (a) => {
-        a.sql
-          .prepare("DELETE FROM receipt WHERE json_extract(command,'$.payload.continuation_id')=?")
-          .run(a.escort().continuation_id);
-      },
-    ],
-    [
-      'old start receipt missing escort transition',
-      true,
-      (a) => {
-        const r = a.sql
-          .prepare(
-            "SELECT command_id,response FROM receipt WHERE json_extract(command,'$.payload.continuation_id')=? AND json_extract(response,'$.outcome')='rescue'",
-          )
-          .get(a.escort().continuation_id)!;
-        const response = JSON.parse(r.response as string);
-        response.delta.ops = response.delta.ops.filter((op: any) => op.op !== 'escort.transition');
-        a.sql
-          .prepare('UPDATE receipt SET response=? WHERE command_id=?')
-          .run(JSON.stringify(response), r.command_id);
-      },
-    ],
-    ...(
-      [
-        [
-          'a start whose continuation is another choice',
-          (a) => ({
-            continuation_id: a.rows('choices').find((r) => r.value.source.key === 'keeper_offer')!
-              .key,
-          }),
-        ],
-        ['a start whose choice is another', () => ({ choice_id: 'other' })],
-        ['a start whose NPC is another', () => ({ npc_id: id('npc', 'stranger') })],
-      ] as [string, (a: ReturnType<typeof setup>) => object][]
-    ).map(
-      ([name, patch]) =>
-        [
-          `row and start receipt both forged: ${name}`,
-          false,
-          (a: ReturnType<typeof setup>) => {
-            const value = { ...a.escort(), ...patch(a) };
-            const r = a.sql
-              .prepare(
-                "SELECT command_id,response FROM receipt WHERE json_extract(command,'$.payload.continuation_id')=?",
-              )
-              .get(a.escort().continuation_id)!;
-            const response = JSON.parse(r.response as string);
-            for (const op of response.delta.ops)
-              if (op.op === 'escort.transition') op.value = value;
-            a.sql
-              .prepare('UPDATE receipt SET response=? WHERE command_id=?')
-              .run(JSON.stringify(response), r.command_id);
-            a.put('escorts', fresh.character, value);
-          },
-        ] as [string, boolean, (a: ReturnType<typeof setup>) => void],
-    ),
-    [
-      'forged home terminal without turn-in',
-      false,
-      (a) => {
-        a.put('quests', a.quest().key, {
-          ...a.quest().value,
-          state: 'resolved',
-          outcome: 'home',
-        });
-        a.put('escorts', fresh.character, { ...a.escort(), status: 'completed' });
-      },
+      'another choice',
+      (a) => a.put('escorts', fresh.character, { ...a.escort(), choice_id: 'other' }),
     ],
   ];
-  for (const [name, terminal, mutate] of cases)
+  for (const [name, mutate] of cases)
     await t.test(name, () => {
       const a = setup();
       try {
         a.offer();
         a.choose('rescue');
-        if (terminal) a.end();
         a.ok('look');
         mutate(a);
         const before = a.sql.prepare('SELECT * FROM state_row ORDER BY section,key').all();
