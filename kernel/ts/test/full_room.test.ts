@@ -199,6 +199,17 @@ test('Put and Give are offered on what the hands hold and may move, nothing else
   assert.ok(!keys(fixed, nth(2)).includes('put'));
 });
 
+// Breaks: a held sack is offered a Put into itself, or into the sack that lies in it.
+test('a sack is never offered a Put into itself or into what it holds', () => {
+  const w = { ...nested(), capacities: {} };
+  const into = (item: EntityId) =>
+    lists(w, w.character)
+      .of('inventory', item)
+      .flatMap((a) => (a.action_key === 'put' && a.target_ids ? [a.target_ids[1]] : []));
+  assert.deepEqual(into(nth(2)), [nth(0), nth(1)]);
+  assert.deepEqual(into(nth(1)), []);
+});
+
 // Breaks: a Put reaches into a body that is another player's, or a ring of sacks hangs the press.
 test("another's body takes no Put, and a sack in a ring is a fault", () => {
   const w = nested();
