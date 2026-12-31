@@ -2,7 +2,8 @@ defmodule Mix.Tasks.Loka.Lint do
   @shortdoc "Lints a story cartridge source directory"
   @moduledoc """
   `mix loka.lint <source dir>`: prints each author-time finding (Loka.Content.Lint) as one
-  line on stderr and exits 1 when there is any. `--faults` leaves out the hints, as Build does.
+  line on stderr and exits 1 when there is any. `--faults` leaves out what
+  Build does not show (docs/system/build/strip.md).
   """
   use Mix.Task
   use Boundary, top_level?: true, deps: [Loka.Content, Mix]

@@ -3,16 +3,21 @@
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import type { Message } from '../live.ts';
 import { keyOf, tidy } from './checksaid.ts';
-import { aimAt } from './formwrite.ts';
+import { aimAt, type Step } from './formwrite.ts';
 import { given, refKey, said } from './given.ts';
+import { fileOf } from './homes.tsx';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { stem } from './refs.ts';
+import { unwritten } from '../prose_rules.ts';
 import { asName, fileSaid, led } from './things.ts';
 
 type Part = string | Value;
 /** One finding: the source it is of, by where a thing in a shared file would stand alone; `detail`, of a room. */
-type Finding = { file: string; key: string; detail?: string; words: string };
+export type Finding = { file: string; key: string; detail?: string; words: string };
+/** What opens the line of a text key, wherever its words are kept (checks.tsx). */
+type Opens = (key: string) => () => void;
+type About = Finding & { opens: Opens };
 
 const spaced = (key: string) => key.replaceAll('_', ' ');
 const refIn = (node: string, key: string) =>
@@ -28,24 +33,48 @@ function me({ file, key }: Finding): Part {
   return node && refIn(node, key) ? named(node, key) : fileSaid(file);
 }
 const its = (f: Finding) => (f.detail ? `, “${spaced(f.detail)}”` : '');
+/** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
+export function openAt(ref: string, path: Step[]) {
+  const file = fileOf(ref);
+  const [node, key = ''] = ref.split(':').at(-1)!.split('/');
+  const dir = KINDS.find((k) => k.node === node)?.dir;
+  aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
+  known.open(`def:${file}`);
+}
 type Talk = {
-  choices?: Record<string, { label?: string }>;
+  name?: string;
+  keyword?: string;
+  entry?: boolean;
+  choices?: Record<string, { label?: string; then?: string; then_failed?: string }>;
   roles?: Record<string, { item?: unknown }>;
 };
-const talk = (f: Finding) =>
-  (given?.canon?.() as { dialogues?: Record<string, Talk> } | undefined)?.dialogues?.[
-    refIn('dialogue', f.key) ?? ''
-  ];
+const talks = () =>
+  (given?.canon?.() as { dialogues?: Record<string, Talk> } | undefined)?.dialogues ?? {};
+const talk = (f: Finding) => talks()[refIn('dialogue', f.key) ?? ''];
 /** Answer `key` of the conversation `f` is of, by its words. */
 const answer = (f: Finding, key: string) => {
   const label = talk(f)?.choices?.[key]?.label;
-  return `“${label ? said(label) : spaced(key)}”`;
+  const words = label && said(label);
+  return `“${!words || unwritten(words) ? spaced(key) : words}”`;
 };
 const field = (file: string, path: string[], words: string) =>
   led(words, path.join('.'), () => (aimAt(file, path), known.open(`def:${file}`)));
-const line = (key: string) => {
+const line = (key: string, opens: Opens) => {
   const { name, field: of } = keyOf(key);
-  return field('text.json', [key], `${name}, ${of}`);
+  return led(`${name}, ${of}`, key, opens(key));
+};
+const list = (all: Part[]) => all.flatMap((p, i) => (i ? [', ', p] : [p]));
+/** The conversations the player is offered by no words of their own: not one an answer leads to, nor one opened by a word. */
+const nameless = () => {
+  const all = Object.entries(talks());
+  const next = all.flatMap(([, d]) =>
+    Object.values(d.choices ?? {}).flatMap((c) => [c.then, c.then_failed]),
+  );
+  const bare = all.filter(
+    ([ref, d]) =>
+      !d.name && !d.keyword && d.entry !== false && !next.includes(ref.split('/').at(-1)),
+  );
+  return bare.length ? list(bare.map(([ref]) => asName(ref))) : ['A conversation'];
 };
 const more = (keys: string) => `${keys.split(', ').length} more`;
 const nth = (i: string) => `number ${Number(i) + 1}`;
@@ -53,7 +82,7 @@ const t = (words: TemplateStringsArray, ...parts: Part[]): Part[] =>
   words.flatMap((w, i) => (i ? [parts[i - 1]!, w] : [w]));
 
 /** What Build says of each finding, by the linter's words (lib/loka/content/lint*.ex): the quests no one can finish first. */
-const SAID: [RegExp, (f: Finding, ...m: string[]) => Part[]][] = [
+const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
   [
     /^the player can give this away, and then quest (\S+) can never/,
     (f, quest) =>
@@ -90,8 +119,11 @@ const SAID: [RegExp, (f: Finding, ...m: string[]) => Part[]][] = [
   ],
   [
     /^fact_changed cycle, .*: (.+)$/,
-    (f, rules) =>
-      t`${me(f)}: rules that set each other off without end: ${rules!.split(', ').map(spaced).join(', ')}. Give one an “Only if”.`,
+    (f, rules) => [
+      ...t`${me(f)}: rules that set each other off without end: `,
+      ...list(rules!.split(', ').map((key) => named('reaction', key))),
+      '. Give one an “Only if”.',
+    ],
   ],
   [
     /^every choice is gated/,
@@ -132,22 +164,16 @@ const SAID: [RegExp, (f: Finding, ...m: string[]) => Part[]][] = [
       t`${me(f)}: it reads “${drawn!}”, the same as ${more(others!)} in ${named('room', room!)}.`,
   ],
   [
-    /^no exit or transport reaches this room/,
-    (f) => t`${me(f)}: no way leads here and nothing is kept here. Link it or delete it.`,
-  ],
-  [
-    /^no exit or transport leads into this area/,
-    (f) => t`${asName(f.file.replace('areas/', 'area:'))}: no way leads into it.`,
-  ],
-  [
     /^every exit leads into areas\/(\w+);/,
     (f, area) =>
       t`${me(f)}: every way out leads into ${asName(`area:${area}`)}, so it may belong there.`,
   ],
   [
     /^action\.talk has no text/,
-    () =>
-      t`A conversation has no name of its own, so ${field('text.json', ['action.talk'], 'the button that starts it')} has no words.`,
+    () => [
+      ...nameless(),
+      ': the player is offered it with no words of its own. Fill in “Words the player presses”.',
+    ],
   ],
   [
     /^(?:readable )?details\.(\S+) (?:is a scripted.* and )?has no title/,
@@ -170,12 +196,12 @@ const SAID: [RegExp, (f: Finding, ...m: string[]) => Part[]][] = [
   [/ want it; no vessel/, (f) => t`${me(f)}: something needs it, and the player can find none.`],
   [
     /^label (\S+) (ends in a period|is not lowercase)/,
-    (_, key, how) =>
-      t`${line(key!)}: ${how === 'is not lowercase' ? 'write it with no capital.' : 'a button does not end in a full stop.'}`,
+    (f, key, how) =>
+      t`${line(key!, f.opens)}: ${how === 'is not lowercase' ? 'write it with no capital.' : 'a button does not end in a full stop.'}`,
   ],
   [
     /^(\S+) opens a sentence with a colon label/,
-    (_, key) => t`${line(key!)}: it reads as a form, with a label and a colon.`,
+    (f, key) => t`${line(key!, f.opens)}: it reads as a form, with a label and a colon.`,
   ],
   [
     /^choice (\S+) only leaves/,
@@ -197,8 +223,10 @@ export const findings = ({ lint = [] }: Pick<Message, 'lint'>): Finding[] =>
     })
     .sort((a, b) => place(a) - place(b));
 /** Finding `f` as a sentence, its names the way to their pages. */
-export function findingSaid(f: Finding): Part[] {
+export function findingSaid(f: Finding, opens: Opens): Part[] {
   if (!f.file) return ['The world could not be looked over for warnings this time.'];
   const [is, say] = SAID[place(f)] ?? [];
-  return say ? say(f, ...is!.exec(f.words)!.slice(1)) : t`${me(f)}: ${tidy(f.words)}.`;
+  return say
+    ? say({ ...f, opens }, ...is!.exec(f.words)!.slice(1))
+    : t`${me(f)}: ${tidy(f.words)}.`;
 }

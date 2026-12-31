@@ -16,9 +16,9 @@ defmodule Loka.Content.Lint do
   @spec run(Path.t()) :: [String.t()]
   def run(dir), do: lint(dir, &findings/1, &LintLayout.run/1)
 
-  @doc "`run/1` without the hints: what Build's Checks shows (docs/system/build/strip.md)."
+  @doc "`run/1` without the hints and the rooms no way leads to: what Build's Checks shows (docs/system/build/strip.md)."
   @spec faults(Path.t()) :: [String.t()]
-  def faults(dir), do: lint(dir, &(findings(&1) -- hints(&1)), &LintLayout.run/1)
+  def faults(dir), do: lint(dir, &(findings(&1) -- hints(&1)), &LintLayout.astray/1)
 
   @doc "Only the label findings for the source directory `dir` (samplers are checked for these too)."
   @spec labels(Path.t()) :: [String.t()]
@@ -189,14 +189,14 @@ defmodule Loka.Content.Lint do
   end
 
   # Each room-placed item with the words it draws: a held item draws no room line, so it cannot
-  # collide, and an item whose name is not a text key draws nothing.
+  # collide, and an item whose name is not a text key, or not written yet, draws nothing.
   defp placed(items, files) do
     text = Map.get(files, "text.json", %{})
 
     for {"items/" <> _ = rel, i} <- items,
         room = get_in(i, ["location", "room"]),
         words = text[i["name"]],
-        is_binary(room) and is_binary(words),
+        is_binary(room) and is_binary(words) and String.trim(words) != "~",
         do: {rel, room, words}
   end
 

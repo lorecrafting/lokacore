@@ -26,12 +26,19 @@ defmodule Loka.ContentLintTaskTest do
     assert "actions/flamma.json: policy refuses with no reason" in String.split(said, "\n")
   end
 
-  # Breaks: Build told of an item the player may keep and of a quiet rule, which drown the rest (loka-y2fui), or not told
-  # of an item nothing brings in, or of a finding of another kind.
+  # Breaks: Build told of an item the player may keep and of a quiet rule, which drown the rest (loka-y2fui); told to
+  # delete a room its reports know to be reached (an arrest's); or not told of a finding of another kind.
   @tag :tmp_dir
-  test "--faults leaves out the two hints and nothing else", %{tmp_dir: dir} do
+  test "--faults leaves out the two hints and the rooms no way leads to, and nothing else", %{
+    tmp_dir: dir
+  } do
     for {rel, v} <- %{
-          "cartridge.json" => %{},
+          "cartridge.json" => %{"entry" => "hall"},
+          "rooms/hall.json" => %{"exits" => %{"north" => %{"to" => "ford"}}},
+          "areas/fen/rooms/ford.json" => %{"exits" => %{}},
+          "areas/moor/rooms/tor.json" => %{
+            "exits" => %{"east" => %{"to" => "ford"}, "west" => %{"to" => "ford"}}
+          },
           "items/rock.json" => %{"location" => %{"in" => "template"}},
           "actions/pull.json" => %{"policy" => @refuses},
           "reactions/toll.json" => %{"steps" => [%{"op" => "fact.assign"}]}
@@ -41,6 +48,8 @@ defmodule Loka.ContentLintTaskTest do
     end
 
     assert Enum.sort(Lint.run(dir) -- Lint.faults(dir)) == [
+             "areas/moor/rooms/tor.json: no exit or transport reaches this room and nothing is kept here; link it or delete it",
+             "areas/moor: no exit or transport leads into this area; add an exit from another area's room",
              "items/rock.json: nothing takes it out of play",
              ~s(reactions/toll.json: writes state with no narrate step and no "silent": true)
            ]
@@ -52,6 +61,12 @@ defmodule Loka.ContentLintTaskTest do
 
     lines = String.split(said, "\n")
     assert "items/rock.json: nothing puts it in play" in lines
+
+    assert Enum.any?(
+             lines,
+             &(&1 =~ "areas/moor/rooms/tor.json: every exit leads into areas/fen;")
+           )
+
     assert "actions/pull.json: policy refuses with no reason" in lines
     refute "items/rock.json: nothing takes it out of play" in lines
   end
