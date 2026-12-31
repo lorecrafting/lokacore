@@ -13,11 +13,11 @@ import type { Reply } from './authority.ts';
 import type { ClockDriver } from './elapsed.ts';
 import { fenced, traceAfter, reached } from './delivery.ts';
 import { budget, drops, ids, save, scope, stale, token, type Story, type Trace } from './save.ts';
+import { lastId, pressed, sessionId } from './receipt-keep.ts';
 import { receipt } from './store.ts';
 import { observe } from './trace.ts';
 import type { ActionInvocation } from '../../../kernel/ts/src/contracts.gen.ts';
 import type { Intent, Reply as SharedReply } from '../../packages/game-view/session.ts';
-export const SESSION_ID_PREFIX = '00000000-0000-4000-8000-';
 export type SessionAttempt = { invocation?: ActionInvocation; catching: boolean; sent: number };
 const copied = (i: ActionInvocation) => decode(encode(i as never)) as unknown as ActionInvocation;
 
@@ -34,7 +34,7 @@ export function sessionInvoke(
     actor_id,
     invocation_id:
       held.invocation?.invocation_id ??
-      (`${SESSION_ID_PREFIX}${(++held.sent).toString(16).padStart(12, '0')}` as ActionInvocation['invocation_id']),
+      (sessionId(++held.sent) as ActionInvocation['invocation_id']),
   };
   const errors = validate('ActionInvocation', value);
   if (held.invocation) {
@@ -77,6 +77,9 @@ export function invoke(s: Story, value: unknown, driver?: ClockDriver): Reply {
       ...((old.response as { kind?: string }).kind === 'accepted' && { command_id }),
     };
   }
+  // At or below the newest press, so decided once: its receipt is gone (receipt-keep.ts), or it never got one.
+  if (pressed(i.invocation_id) && i.invocation_id <= sessionId(lastId(s.db, scope(s))))
+    return { kind: 'stale_view' };
   const reply = reserved(s, id, driver);
   return reply.kind === 'saved' && (reply.decision as { kind?: string }).kind === 'accepted'
     ? { ...reply, command_id }

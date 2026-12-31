@@ -144,7 +144,7 @@ test('a tiny world survives a restart with the same state', () => {
     [...saved(give), ((give as Saved).decision as { kind: string }).kind],
     [false, 0, 'rejected'],
   );
-  assert.equal((a.story.invoke(take) as Saved).revision, 1);
+  assert.equal((a.story.invoke(invocation(3, 'take', [SATCHEL])) as Saved).revision, 1);
   const before = state(a);
   assert.ok(before.includes(`"${SATCHEL}":"${BODY}"`));
   a.sql.close();

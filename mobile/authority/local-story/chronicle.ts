@@ -2,7 +2,8 @@
 import { units } from '../../../kernel/ts/src/mechanics/calendar.ts';
 import type { Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { ChronicleEntry, NarrationRecord } from '../../packages/game-view/session.ts';
-import { combatLines, type NarrationRow } from './narration.ts';
+import { combatLines } from './combat-lines.ts';
+import type { NarrationRow } from './narration.ts';
 import { scope, type Story } from './save.ts';
 import { unreadable } from './store.ts';
 
@@ -28,7 +29,7 @@ export function chronicle(s: Story): ChronicleEntry[] {
       if (d.kind !== 'accepted') continue;
       for (const op of d.delta.ops) if (op.op === 'time.advance') clock = op.to;
       const lines = d.narration ?? [];
-      const combat_lines = combatLines(s, d, lines);
+      const combat_lines = combatLines(s.world, d, lines);
       // Only receipts with a World line: combat-only ones belong to the combat log.
       if (lines.length > combat_lines.length)
         entries.push({
