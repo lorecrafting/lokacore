@@ -182,17 +182,24 @@ test('a spawn and the plan wander at one time: the same raiders in both job orde
     }
 });
 
+/** The world the committed deltas give. A finished job's row goes when its decision is adopted. */
+function replayed(receipts: DeltaOp[][]) {
+  let w = world();
+  for (const ops of receipts) {
+    const r = apply(w, ops);
+    assert.ok('world' in r, JSON.stringify(r));
+    const left = Object.entries(r.world.state.jobs ?? {}).filter(([, j]) => j.status === 'pending');
+    w = { ...r.world, state: { ...r.world.state, jobs: Object.fromEntries(left) } };
+  }
+  return w;
+}
+
 // Breaks: the spawn is not in the committed delta (a world rebuilt from the receipts lacks the
 // raider) or the rebuilt world respawns it at a later hour of the same phase.
 test('f: a world rebuilt from the receipts holds the one raider and does not respawn', () => {
   const receipts: DeltaOp[][] = [];
   const live = elapsed(world(), 1000, receipts);
-  let rebuilt = world();
-  for (const ops of receipts) {
-    const r = apply(rebuilt, ops);
-    assert.ok('world' in r, JSON.stringify(r));
-    rebuilt = r.world;
-  }
+  let rebuilt = replayed(receipts);
   assert.deepEqual(rebuilt.state, live.state);
   assert.equal(raiders(elapsed(rebuilt, 1900)).length, 1);
 });
@@ -209,12 +216,7 @@ test('37b: the aftermath applies once per cycle, across new-moon hours and a reb
   assert.equal(aftermaths(w), 0);
   w = elapsed(w, 2100, receipts);
   assert.equal(aftermaths(w), 1);
-  let rebuilt = world();
-  for (const ops of receipts) {
-    const r = apply(rebuilt, ops);
-    assert.ok('world' in r, JSON.stringify(r));
-    rebuilt = r.world;
-  }
+  let rebuilt = replayed(receipts);
   assert.deepEqual(rebuilt.state, w.state);
   rebuilt = elapsed(rebuilt, 2900);
   assert.equal(aftermaths(rebuilt), 1);
@@ -227,6 +229,7 @@ test('37b: the aftermath applies once per cycle, across new-moon hours and a reb
 const AFTERSHOCK = 'raid_sampler@0.0.1:reaction/aftershock';
 const reactionJobs = (w: World) =>
   Object.values(w.state.jobs ?? {}).filter((j) => j.job.kind === 'reaction');
+/** The delayed rules that still wait: one that ran leaves no row. */
 const statuses = (w: World) => reactionJobs(w).map((j) => [j.due_time, j.status]);
 
 // Breaks: the delay is dropped (the step runs at the raid), the job is due early or late, runs
@@ -239,7 +242,7 @@ test('FD1: a raid at 1000 adds its aftershock at 1600, not before, once', () => 
   w = elapsed(w, 1600);
   assert.equal(fact(w, 'aftershocks'), 1);
   w = elapsed(w, 1900);
-  assert.deepEqual([fact(w, 'aftershocks'), statuses(w)], [1, [[1600, 'completed']]]);
+  assert.deepEqual([fact(w, 'aftershocks'), statuses(w)], [1, []]);
 });
 
 // Breaks: two delayed jobs writing one fact in one advance take separate writer groups
@@ -257,10 +260,7 @@ test('FD1: two delayed rules on one fact both apply, in hourly waits or one wait
     const hourly = elapsed(at1000, 1800);
     const once = elapsed(at1000, 1800, [], 100000);
     for (const w of [hourly, once])
-      assert.deepEqual(
-        [fact(w, 'aftershocks'), statuses(w).map(([, s]) => s)],
-        [2, ['completed', 'completed']],
-      );
+      assert.deepEqual([fact(w, 'aftershocks'), statuses(w)], [2, []]);
   }
 });
 
@@ -279,7 +279,7 @@ test('FD1: a reaction to a delayed write adds to the same fact in one advance', 
   };
   const at1000 = elapsed(world(echo), 1000);
   for (const w of [elapsed(at1000, 1800), elapsed(at1000, 1800, [], 100000)])
-    assert.deepEqual([fact(w, 'aftershocks'), statuses(w)], [2, [[1600, 'completed']]]);
+    assert.deepEqual([fact(w, 'aftershocks'), statuses(w)], [2, []]);
 });
 
 // Breaks: two delayed experience.grant jobs for one actor in one advance take separate writer groups
@@ -296,11 +296,8 @@ test('FD1: two delayed experience grants due in one advance both count', () => {
   const at1000 = elapsed(world(xp), 1000);
   for (const w of [elapsed(at1000, 1800), elapsed(at1000, 1800, [], 100000)])
     assert.deepEqual(
-      [
-        Object.values(w.state.levelling ?? {}).map((l) => l.experience),
-        statuses(w).map(([, s]) => s),
-      ],
-      [[10], ['completed', 'completed']],
+      [Object.values(w.state.levelling ?? {}).map((l) => l.experience), statuses(w)],
+      [[10], []],
     );
 });
 
@@ -343,14 +340,8 @@ test('FD1: a delayed status.apply at 1600 and status.cure at 1601 both run, in h
   const at1000 = elapsed(world(pair), 1000);
   for (const w of [elapsed(at1000, 1800), elapsed(at1000, 1800, [], 100000)])
     assert.deepEqual(
-      [Object.values(w.state.statuses ?? {}).map((s) => s.active), statuses(w).sort()],
-      [
-        [false],
-        [
-          [1600, 'completed'],
-          [1601, 'completed'],
-        ],
-      ],
+      [Object.values(w.state.statuses ?? {}).map((s) => s.active), statuses(w)],
+      [[false], []],
     );
 });
 
@@ -372,11 +363,7 @@ test('FD1: a cause at 1600 inside a wait to 1800 runs at 1700, in one wait as in
   const at1000 = elapsed(world(echo), 1000);
   const once = elapsed(at1000, 1800, [], 100000);
   const hourly = elapsed(at1000, 1800);
-  const ran = [
-    [1600, 'completed'],
-    [1700, 'completed'],
-  ];
-  assert.deepEqual([statuses(once), statuses(hourly)], [ran, ran]);
+  assert.deepEqual([statuses(once), statuses(hourly)], [[], []]);
   assert.deepEqual([fact(once, 'raided_at'), fact(hourly, 'raided_at')], [1700, 1700]);
   // Row 37a: one wait to 1900 fires `raid` at its end, so the stamp is 1900 and the job due 2500.
   const long = elapsed(world(), 1900, [], 100000);
@@ -623,12 +610,12 @@ test('FD1: a false `when` at the due time, or a removed rule, only completes the
     world((c) => (c.reactions[AFTERSHOCK].after = 1100)),
     2200,
   );
-  assert.deepEqual([fact(late, 'aftershocks') ?? 0, statuses(late)], [0, [[2100, 'completed']]]);
+  assert.deepEqual([fact(late, 'aftershocks') ?? 0, statuses(late)], [0, []]);
   const w = elapsed(world(), 1000);
   const reactions = { ...w.cartridge.reactions };
   delete reactions[AFTERSHOCK];
   const gone = elapsed({ ...w, cartridge: { ...w.cartridge, reactions } }, 1700);
-  assert.deepEqual([fact(gone, 'aftershocks') ?? 0, statuses(gone)], [0, [[1600, 'completed']]]);
+  assert.deepEqual([fact(gone, 'aftershocks') ?? 0, statuses(gone)], [0, []]);
   // A step that faults at the due time (no such quest to fail) completes the job too.
   const quest = {
     cartridge_id: 'raid_sampler',
@@ -642,7 +629,7 @@ test('FD1: a false `when` at the due time, or a removed rule, only completes the
   };
   const faulting = { ...w.cartridge.reactions, [AFTERSHOCK]: fails } as never;
   const stuck = elapsed({ ...w, cartridge: { ...w.cartridge, reactions: faulting } }, 1700);
-  assert.deepEqual(statuses(stuck), [[1600, 'completed']]);
+  assert.deepEqual(statuses(stuck), []);
 });
 
 // Breaks: a delayed step that throws (an adjust of a weapon's durability fact) leaves its job
@@ -654,10 +641,7 @@ test('FD1: a delayed step that throws completes its job and writes nothing', () 
   const items = { ...w.cartridge.items, 'raid_sampler@0.0.1:item/blade': blade } as never;
   const worn = elapsed({ ...w, cartridge: { ...w.cartridge, items } }, 1700);
   const later = elapsed(worn, 1800);
-  assert.deepEqual(
-    [fact(later, 'aftershocks'), statuses(later)],
-    [undefined, [[1600, 'completed']]],
-  );
+  assert.deepEqual([fact(later, 'aftershocks'), statuses(later)], [undefined, []]);
 });
 
 // Breaks: time_since reads `<` for `>=`, compares the wrong side, or an unset fact reads false.

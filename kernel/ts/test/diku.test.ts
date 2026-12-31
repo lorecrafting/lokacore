@@ -163,30 +163,30 @@ test('a killing first blow closes the fight with no successor and no condition',
   ]);
 });
 
-// Breaks (mechanics.md "First round at Attack"): a save accepts a missing job on a row other than
-// a closed round-1 row, refuses that row once the cartridge drops initiative, refuses a live row's
-// own job, or keeps a closed row whose job still waits.
-test('a save lets only a closed round-1 row lack its job, with or without initiative', () => {
+// Breaks (mechanics.md "First round at Attack"): a save accepts an open encounter with no job,
+// refuses a closed one for it, takes another job for a live row's own, or keeps a closed row whose job
+// still waits.
+test('a save lets only a closed encounter lack its job', () => {
   const fatal = attack(
     sampler((c) => (c.player_attack.damage_min = c.player_attack.damage_max = 10)),
   ).w;
   const live = attack(sampler()).w;
-  const edited = (w: World, edit: (row: any, job: any, w: any) => void) => {
+  const edited = (w: World, edit: (row: any, job: any) => void) => {
     const copy = structuredClone(w);
     const [row] = Object.values(copy.state.encounters!);
-    edit(row, copy.state.jobs?.[row!.job_id], copy);
+    edit(row, copy.state.jobs?.[row!.job_id]);
     return encountersValid(copy);
   };
   assert.deepEqual(
     [
       encountersValid(live),
-      edited(fatal, (row) => (row.round = 2)),
-      edited(fatal, (_row, _job, w) => delete w.cartridge.world.combat.initiative),
+      encountersValid(fatal),
       edited(fatal, (row) => (row.status = 'open')),
       edited(live, (_row, job) => (job.encounter_id = 'ffffffff-1970-4970-8970-000000000001')),
+      edited(live, (_row, job) => delete job.encounter_id), // the NPC's own schedule job
       edited(live, (row) => (row.status = 'closed')),
     ],
-    [true, false, true, false, false, false],
+    [true, true, false, false, false, false],
   );
 });
 

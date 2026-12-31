@@ -15,6 +15,15 @@ import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { encode } from '../src/foundation/canonical.ts';
 import { read } from './read.ts';
 
+/** The op by which a decision finished a job, whose row must then be gone. */
+export function ended({ decision, world }: ReturnType<typeof step>, job_id: string) {
+  assert.ok(!Object.hasOwn(world.state.jobs ?? {}, job_id), 'a finished job kept its row');
+  if (decision.kind !== 'accepted') return decision.kind;
+  return decision.delta.ops.find(
+    (o) => (o.op === 'job.complete' || o.op === 'job.cancel') && o.job_id === job_id,
+  )?.op;
+}
+
 // Typed ids for literals, so a test needs no `as never`.
 export const eid = (s: string) => s as EntityId;
 export const ctx = (s: string) => s as WorldContextId;

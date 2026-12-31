@@ -384,8 +384,8 @@ test('active tick and exact cure reconcile real SQLite COMMIT faults and replay 
         action === 'cure' && next ? fresh.consumed : fresh.body,
       );
       assert.equal(
-        settled.story.world().state.jobs![row.job_id].status,
-        next ? (action === 'tick' ? 'completed' : 'cancelled') : 'pending',
+        settled.story.world().state.jobs?.[row.job_id]?.status,
+        next ? undefined : 'pending',
       );
       if (next && action === 'tick') {
         const continued = settled.story.world().state.bleeds![fresh.body]!;

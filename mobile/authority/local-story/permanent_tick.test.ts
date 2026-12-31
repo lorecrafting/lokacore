@@ -204,10 +204,7 @@ test('a month of catch-up takes 11 steps, then survives a cold reopen', (t) => {
     [...hours, MONTH + 1],
   );
   const after = jobRows(save);
-  assert.deepEqual(
-    { status: after.status - before.status, calendar: after.calendar - before.calendar },
-    { status: 22, calendar: 11 },
-  );
+  assert.deepEqual(after, before); // each job's one next run
   assert.equal(events(save, 'status_ticked').length, 22);
   assert.equal(events(save, 'clock_hour').length, 11);
   const told = (key: string) =>

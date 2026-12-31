@@ -19,6 +19,7 @@ import { accepted, allocator } from '../src/runtime/decision.ts';
 import { admit, adopt, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { read } from './read.ts';
+import { ended } from './harness.ts';
 
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const CMD = 'e5f6a7b8-c9d0-8e1f-8a2b-4c5d6e7f8a9b';
@@ -134,7 +135,7 @@ test('wait to 19:00 moves Bram to the green through his job; 18:59 does not', ()
   ]);
   assert.equal(after.state.clock, H(19) + 1800);
   assert.equal(after.state.containers[BRAM_ID], GREEN);
-  assert.deepEqual(after.state.jobs, { [J0]: job(H(19), 'completed'), [J1]: job(H(30)) });
+  assert.deepEqual(after.state.jobs, { [J1]: job(H(30)) });
 });
 
 // Breaks: the successor scheduled inside the advance (the wait faults nonfuture_job, loka-qi0r),
@@ -166,7 +167,7 @@ test('one wait across two or three listed hours runs each hour in order', () => 
   ]);
   assert.equal(three.world.state.containers[BRAM_ID], GREEN);
   assert.deepEqual(pending(three.world), [H(54)]);
-  assert.equal(three.world.state.jobs?.[J0]?.status, 'completed');
+  assert.equal(ended(three, J0), 'job.complete');
   // Each sub-step runs under the job CommandId of (J0, its hour), Python hashlib over
   // ["loka-job-command-v1", J0, hour]; one CommandId for all would repeat event ids.
   const events = three.decision.kind === 'accepted' ? three.decision.events : [];

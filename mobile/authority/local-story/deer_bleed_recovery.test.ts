@@ -109,8 +109,11 @@ function journey(t: TestContext) {
   assert.equal(before.kind, 'open');
   if (before.kind !== 'open') throw Error('before interleaving');
   story = before;
+  const jobs: Record<string, any> = { ...story.world().state.jobs };
   const result = tick(68400);
-  return { path, sql: () => sql, story, result, reopen, invoke, tick };
+  if (result.kind === 'accepted')
+    for (const op of result.delta.ops) if (op.op === 'job.schedule') jobs[op.job_id] = op;
+  return { path, jobs, sql: () => sql, story, result, reopen, invoke, tick };
 }
 
 // Break: deer recovery mistakes a legal round/bleed group resumed after unrelated population jobs for a sight handoff.
@@ -118,7 +121,7 @@ test('real SQLite reopens a lawful interleaved round, population and bleed recei
   const p = journey(t);
   assert.equal(p.result.kind, 'accepted');
   if (p.result.kind !== 'accepted') return;
-  const jobs = p.story.world().state.jobs!;
+  const { jobs } = p; // before this advance, and those it made
   const completed = p.result.delta.ops
     .filter((op) => op.op === 'job.complete')
     .map((op) => ({
