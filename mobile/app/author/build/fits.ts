@@ -1,6 +1,6 @@
 // size: allow 313, one rule for each field that names a thing, read together
 // What a field that names a thing takes, beyond its kind, and what New writes there so the thing fits
-// (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
+// (docs/system/build/README.md): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';

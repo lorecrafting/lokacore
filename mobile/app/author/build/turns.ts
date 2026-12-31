@@ -1,4 +1,4 @@
-// The writes one gesture in Build makes (docs/system/book-ui.md "Author mode"): the field's own, and with it the
+// The writes one gesture in Build makes (docs/system/build/README.md): the field's own, and with it the
 // modules cartridge.json must turn on for the compiler to take it, and the words of a file that holds no {prose}.
 import { declares, declaring, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';

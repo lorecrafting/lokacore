@@ -1,4 +1,4 @@
-// What Build holds back (docs/system/book-ui.md "Author mode"): a thing an Add starts is drawn on its page at once,
+// What Build holds back (docs/system/build/README.md): a thing an Add starts is drawn on its page at once,
 // and written, with the modules it needs, when it lacks nothing its schema asks (lacks.ts). Until then the
 // file on the disk, and so the world, is as it was.
 import { change } from '../../../../kernel/ts/play/edit_model.ts';

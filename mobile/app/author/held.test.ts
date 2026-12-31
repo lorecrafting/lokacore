@@ -1,4 +1,4 @@
-// What Build holds back in a list whose rows come and go meanwhile (held.ts; docs/system/book-ui.md "Author mode").
+// What Build holds back in a list whose rows come and go meanwhile (held.ts; docs/system/build/README.md).
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { change } from '../../../kernel/ts/play/edit_model.ts';

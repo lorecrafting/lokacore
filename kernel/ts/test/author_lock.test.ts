@@ -1,4 +1,4 @@
-// What a door or a lock asks before it is made (kernel/ts/play/trial.ts `side`; docs/system/book-ui.md "Author mode"),
+// What a door or a lock asks before it is made (kernel/ts/play/trial.ts `side`; docs/system/build/README.md),
 // through the real routes and compiler, on copies of sample worlds. The key's side of a door: author_mapedit.test.ts.
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

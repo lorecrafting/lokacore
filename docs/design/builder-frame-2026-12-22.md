@@ -2,7 +2,7 @@
 
 The owner asked for another play-through and critique of where Build's panels are laid out and how, with a redesign if
 needed. Earlier audits looked at the parts; this one looks at the frame that holds them. The rule it led to is
-[Book UI, Page and pane](../system/book-ui.md#author-mode-dev-only); the work is loka-hcnlh.184.25.
+[Book UI, Page and pane](../system/build/README.md); the work is loka-hcnlh.184.25.
 
 **Superseded in part (2026-12-24, loka-mgcff.4).** The one frame stands; the pane is no longer always there. The page is centred and a pane
 comes when asked for, as the owner found the page still busy beside it. And of what opened there only the lists and tools do now: a thing's own page

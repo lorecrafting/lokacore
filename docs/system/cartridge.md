@@ -1056,14 +1056,14 @@ build. The author tools below are reachable only in that bundle (a production ex
   `bin/loka play --path`, which prints text keys in place of words, and exits 1 on a missing `expect`, an unread command
   or a fault; it then lists the choices, scripted actions, quests and reactions no path reached. The compiler reads no
   `.txt`, and the watcher does not rebuild for the directory; CI checks every cartridge that has it.
-- **Build** (the Book's author mode at `?dev=1`, [`mobile/app/author/`](../../mobile/app/author/); [author mode](book-ui.md#author-mode-dev-only)): the last compile's diagnostics in plain words
+- **Build** (the Book's author mode at `?dev=1`, [`mobile/app/author/`](../../mobile/app/author/); [author mode](build/README.md)): the last compile's diagnostics in plain words
   (`severity: file:line message`, which is what `mix loka.compile` prints: one sentence and one fix
   per diagnostic code, from `Loka.Content.Explain`, the path mapped to its line by the source JSON;
   invalid JSON adds `:column`), and under them the lint findings, folded behind their count (`mix loka.lint`, run after each
   successful compile; a lint that could not run says so); the game state from the view (room, people,
   held items, pools with their bands, statuses, clock, pending choice and quests) and every declared
   fact by its short key, a fact never set at its declared default; whether
-  any condition holds now, each line yes or no, judged on the game the page runs ([why not](book-ui.md#author-mode-dev-only));
+  any condition holds now, each line yes or no, judged on the game the page runs ([why not](build/README.md));
   what the last step did ([rule explainer](#rule-explainer-loka-kgd1943), `POST /why`); find (`GET /__author/find?q=`): a key or
   words to every source `file:line`, and each definition of the compiled artifact whose refs name that
   key; Alt-click on a Book line opens its source `file:line` in the owner's editor by the line's text key, a bound or speaker-joined line too (`POST /__author/open`,
@@ -1129,7 +1129,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   ma and mv, and attributes from their root files) and refuses any other key at the field, before it is
   written; with no keys known yet (no good compile) it takes any text. A new resource or attribute gets a
   lowercase key of at most 64 characters that no entry has, with its required numbers at 0.
-- **Rules** are written as sentences ([Build: the sentence](book-ui.md#author-mode-dev-only)): a condition, a rule's event
+- **Rules** are written as sentences ([Build: the sentence](build/README.md)): a condition, a rule's event
   and its steps. A check, and any other union, is edited by its branch picker
   ([`build/rules.tsx`](../../mobile/app/author/build/rules.tsx)): it draws the branch the value's tag names (`kind`, `type`,
   `in`); picking another writes that tag and keeps only the fields the new branch declares with the same shape (a

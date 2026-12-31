@@ -1,4 +1,4 @@
-// What Build's writes do to files that are not there yet (docs/system/book-ui.md "Author mode"): New for a field to
+// What Build's writes do to files that are not there yet (docs/system/build/README.md): New for a field to
 // name, whose writes may be to a file nobody has written, and a new world's first words.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';

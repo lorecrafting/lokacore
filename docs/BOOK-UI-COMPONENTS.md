@@ -279,7 +279,7 @@ thickness token, since no platform's `Text` sets one); linked, or plain prose wh
 projected.
 
 **Author-mode marks** (no component; laid over the Book from `mobile/app/author/` at `?dev=1`,
-never in `mobile/app/book/`; behaviour: [Book UI](system/book-ui.md#author-mode-dev-only), reasons:
+never in `mobile/app/book/`; behaviour: [Book UI](system/build/README.md), reasons:
 [rulings](design/prose-in-the-book-rulings.md)). Existing tokens only, in the Book's current palette.
 The prose field: the line's own type role at the reading size, its own wrap and width, `fg` on
 `card`, the focus ring (`size.focus`, `action`), caret `action`, browser selection; its caption and
