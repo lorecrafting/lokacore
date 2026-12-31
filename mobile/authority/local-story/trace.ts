@@ -158,10 +158,15 @@ export function catchUp(db: Db, ids: RunIds, context: string, skip = ''): boolea
 function missed(db: Db, ids: RunIds, skip: string): boolean {
   if (full(db, ids.run_id)) return true; // never read the receipts a capped run dropped
   // The entry a coalesced tick absorbed: its receipt is gone, and only a catch-up writes the merge.
+  // It is the trace's last, and the merge starts where it did: any other entry whose receipt is gone
+  // was pruned (receipt-keep.ts) and stays.
   db.runSync(
-    `DELETE FROM trace WHERE command_id IN (SELECT command_id FROM trace WHERE commit_state = 'committed')
+    `DELETE FROM trace WHERE command_id = (SELECT command_id FROM trace
+        WHERE rowid = (SELECT max(rowid) FROM trace) AND commit_state = 'committed')
       AND command_id NOT IN (SELECT command_id FROM receipt)
-      AND json_extract(record, '$.ids.run_id') = ?`,
+      AND json_extract(record, '$.ids.run_id') = ?
+      AND json_extract(record, '$.data.command.payload.from') IN (
+        SELECT json_extract(command, '$.payload.from') FROM receipt)`,
     ids.run_id,
   );
   type Row = { command: string; response: string; revision: number };

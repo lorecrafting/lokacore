@@ -59,9 +59,9 @@ is the way forward (`start_over.test.ts`, "a save with no body row").
 Any other state row or older receipt that parses opens, whoever wrote it: a hand edit, a purse or a
 shop's stock that no trade explains, wrong rows from a kernel or writer bug (they now persist and
 later saves build on them), and a stale page from a bad restore (the next action saves on the wrong
-state). Receipts stay written. `receiptHistory` (`receipt-history.ts`) still replays every accepted
-receipt and compares the result to the rows, in tests only (`coldReopen`): that is the one check of
-rows against receipts, and it runs before ship. The numbers in it are held by the kernel's own tests.
+state). Old receipts [do not all stay](#which-receipts-stay). `receiptHistory` (`receipt-history.ts`) still replays every accepted
+receipt and compares the result to the rows, in tests only (`coldReopen`), on a save short enough to have
+them all: that is the one check of rows against receipts, and it runs before ship. The numbers in it are held by the kernel's own tests.
 
 Three reads at open or just after it touch older receipts:
 
@@ -121,8 +121,8 @@ digest, the resolved Command (null for a rejection before one existed), the revi
 for a rejection) and the DecisionResult. Replay (`mobile/authority/local-story/invocation.ts:50`): a known invocation id
 with the same digest version, a response that validates as a DecisionResult and the same
 intent digest replays `{saved, replay: true}` at its revision without deciding again; any
-other known id is `conflict`. A fault gets no receipt (`:174`). The one exception to a receipt
-staying is a [coalesced tick](#durable-elapsed-sessions)'s clock-only row, which the next such tick replaces: the
+other known id is `conflict`. A fault gets no receipt (`:174`). A receipt leaves the save in two ways: when it is
+[old and no reader needs it](#which-receipts-stay), and as a [coalesced tick](#durable-elapsed-sessions)'s clock-only row, which the next such tick replaces: the
 absorbed id stops being known, so retrying that original span decides anew and stores a refused
 receipt, not a replay. No production caller repeats a driver span (`elapsed.ts:142` starts each
 at the current clock). Known answers: `kernel/ts/test/lantern_proof.test.ts`, `mobile/authority/local-story/lantern.test.ts` (the frozen
@@ -133,12 +133,42 @@ talk Bram's GameView offers now (`bram_offer` before the quest, then `bram`); co
 `offer-choice:offer` and `proof-choice:talk` are the minted ContinuationIds of Bram's `bram_offer`
 and `bram` choices, and narration ids follow them; outcome `accept` is the kernel's.
 
+### Which receipts stay
+
+The newest 1,000 stay whole (`WINDOW`, `receipt-keep.ts`: room to debug a player's report, not derived). Each
+commit that adds a receipt judges, in its own transaction, the one receipt it pushed out of those, and deletes it unless
+a reader still needs it. It stays when it:
+
+- told a line the [Chronicle](mechanics.md#chronicle-toolbox-row-fd6) shows. The engine's routine lines (take, move,
+  doors, the talk prompt) and a fight's own lines are not shown, so they do not keep it;
+- moved the clock into another day. The Chronicle dates an entry by the last `time.advance` it has read, whose `to` is the
+  clock itself and not a sum, so an advance that is gone crossed no day and changes no date;
+- opened a fight that is still on (the Combat page's opener);
+- is an accepted `dev_*` command (the release host's cheat search);
+- is the newest press, the newest accepted receipt, or the newest with narration (what opening reads).
+
+Each receipt is judged as it leaves the newest 1,000 (again while coalesced ticks replace the newest one), and never later, so one kept as then the newest of its kind, or as an open fight's opener, stays for good: a
+small leak. Nothing dropped is needed later: a newer press, accepted receipt or narration only replaces an older one, a
+closed fight does not open again, and what a receipt told, which day it crossed and whether it was a cheat are
+fixed when it is written. A bleed's or bandage's line counts as told even during a fight, because the Chronicle shows
+it once the fight is over.
+
+**A command is never decided twice.** The session numbers its presses, going on from the newest one in the save, and that one always
+stays. So a new press numbered at or below it with no receipt is one whose receipt is gone, and answers `stale_view`
+with nothing decided. A trusted elapsed span whose receipt is gone starts behind the clock and is refused (`invalid_state`).
+
+The file stops growing at the old rate, but it does not shrink: SQLite reuses the freed pages. It still grows
+with what the story tells. A save written before this rule opens as it is and keeps its surplus; only the receipts pushed out from
+then on are judged. What is lost: past the newest 1,000, the full response of a silent or routine press; its command and
+outcome stay in the [trace](#the-game-trace) up to the trace's own cap. Tests: `receipt_keep.test.ts` (each rule),
+`old_receipts.test.ts` (retries, kills and COMMIT faults at the edge), `many_due.test.ts` (days after a long absence).
+
 ## Replies
 
 `Reply` (`authority.ts:31`): `invalid`, `unauthorized`, `conflict`, `fault {code}`,
 `pending` (a COMMIT whose outcome is unknown; retry the same invocation), `stale_view` (a NEW
 invocation whose `view_freshness_token` starts with `view:` and is not the current
-`view:<run_id>:<revision>`, `save.ts:120`; any other token is not checked), or `saved {replay, revision, decision}`. Accepted invocation replies also identify their committed
+`view:<run_id>:<revision>`, `save.ts:120`; any other token is not checked; or a press whose [receipt is gone](#which-receipts-stay)), or `saved {replay, revision, decision}`. Accepted invocation replies also identify their committed
 `command_id` for exact narration recovery, including eventless wrong answers. A failed commit throws with memory and
 storage unchanged.
 
@@ -146,7 +176,8 @@ storage unchanged.
 
 `commit` (`commit.ts:27`) writes in one transaction: pending story point reports, and for an
 accepted decision the head (revision, clock, RNG) and the state rows its delta targets wrote,
-then always the receipt, first deleting the row a coalesced tick replaces (`commit.ts:50`). Before `BEGIN` it validates the receipt's response as a DecisionResult,
+then always the receipt, first deleting the row a coalesced tick replaces (`commit.ts:50`) and last
+[an old receipt no reader needs](#which-receipts-stay). Before `BEGIN` it validates the receipt's response as a DecisionResult,
 the same schema check reopen applies, and throws with nothing written when it is not one
 (loka-kgd.191). `transaction` (`transaction.ts:21`) is `BEGIN IMMEDIATE` … `COMMIT`: true once
 committed; a failed write rolls back and throws; a failed COMMIT, or a ROLLBACK that leaves the
@@ -256,7 +287,9 @@ and one `trace.command` entry per committed command (decision compacted to outco
 digest and RNG state; the commit outcome and committed events), written after the gameplay
 transaction in its own; a write failure is swallowed and caught up later from the receipts
 (`:124`). A coalesced tick's entry replaces the one it absorbed, in the trace transaction; after a
-death between the two commits, catch-up removes the entry whose receipt is gone. Cap 5000 rows (`:81`): the oldest whole runs other than the current one are deleted;
+death between the two commits, catch-up removes the run's last entry if its receipt is gone and a kept receipt of the run starts at
+the same second (the merge of an absorbed tick); any other entry without a receipt is one the save [no longer keeps](#which-receipts-stay),
+and stays. A trace more than 1,000 commits behind lacks the dropped ones it had not written and replays up to the gap. Cap 5000 rows (`:81`): the oldest whole runs other than the current one are deleted;
 a run alone at the cap writes no more and keeps its replayable prefix. `observation` keeps the
 newest 1000 records (`:76`): `evaluation.budget_exceeded` (`budget` in `save.ts`), `evaluation.delivery_dropped` (`drops` there, after the
 commit; [Budgets](protocol.md#budgets)) and, when the
@@ -321,7 +354,7 @@ its `elapsedCommandId`, its digest and op, so an hour of idle costs a row per du
 per tick. Rows that carry anything are never touched, so the Chronicle and the narration read the same
 receipts. The head revision still moves per tick (`opened_revision`, view tokens and redraws depend on
 it), so accepted receipts may skip revisions, only before a clock-only row. A trusted `story.elapsed`
-receipt is never absorbed, so its retry replays. An absorbed tick is one write transaction: it writes
+receipt is never absorbed, so its retry replays while the receipt is [kept](#which-receipts-stay). An absorbed tick is one write transaction: it writes
 no trace entry, and the next trace write, author `trace()` read or reopen catches up (`traceAfter`,
 `trace`, `catchUp`), which drops the absorbed entry and writes the merged one in commit order. Until
 then the stored trace is a replayable prefix.

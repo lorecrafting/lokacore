@@ -1,6 +1,6 @@
 // Toolbox row FD6, the Chronicle (book-ui.md, Chronicle details): the story's committed narration
 // grouped by day, each day's lines as the away recap groups them. Nothing is stored.
-import { LINE_WORDS } from '../../packages/game-view/line_words.ts';
+import { routine } from '../../packages/game-view/line_words.ts';
 import type { ChronicleEntry, GameView } from '../../packages/game-view/session.ts';
 import { rendered } from './logs.ts';
 import { grouped, type RecapLine } from './recap.ts';
@@ -9,10 +9,7 @@ import { lineText } from './words.ts';
 export type ChronicleDay = { day: number; lines: RecapLine[]; milestones: Set<string> };
 
 /** Days in entry order (ascending), each shown line once with its count; a line is a milestone
- * when any receipt that showed it on that day reached a story point. The engine's routine lines
- * (take, drop, give, put, doors, wear, position, move, flight, buy, sell: LINE_WORDS) and the talk
- * prompt (`dialogue.<npc>.prompt`) stay out (PM ruling,
- * loka-kgd.185). */
+ * when any receipt that showed it on that day reached a story point. `routine` lines stay out. */
 export function days(
   entries: readonly ChronicleEntry[],
   view: GameView,
@@ -40,10 +37,5 @@ export function lastDays(...[entries, view, text]: Parameters<typeof days>) {
 const story = (r: ChronicleEntry['record']) => ({
   ...r,
   combat_lines: undefined,
-  lines: r.lines.filter(
-    (l, i) =>
-      !r.combat_lines?.includes(i) &&
-      !LINE_WORDS.has(l.key) &&
-      !/^dialogue\.[^.]+\.prompt$/.test(l.key),
-  ),
+  lines: r.lines.filter((l, i) => !r.combat_lines?.includes(i) && !routine(l.key)),
 });

@@ -9,9 +9,9 @@ import { jobSave } from './job-save.ts';
 import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { Db, Meta } from './store.ts';
 
-// A save holding an accepted cheat opens only on a dev host. Only its receipt says so, so this one read
-// passes over every receipt: SQLite's text search, then a match's JSON alone. JSON.parse, as a replay reads
-// the command: json_extract takes a duplicate key's first; an escape (char 92) may spell the type.
+// A save holding an accepted cheat opens only on a dev host. Only its receipt says so (and it
+// stays: receipt-keep.ts), so this one read passes over them all: SQLite's text search, then a match's
+// JSON alone. JSON.parse, as a replay reads the command: json_extract takes a duplicate key's first; an escape (char 92) may spell the type.
 // ponytail: under 1 ms per 1,000 receipts on the M1; a mark in the save itself would end it.
 const CHEATS = `SELECT command FROM receipt WHERE (instr(command,'dev_') OR instr(command,char(92)))
   AND json_extract(response,'$.kind')='accepted'`;
