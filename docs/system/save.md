@@ -147,7 +147,7 @@ a reader still needs it. It stays when it:
 - is an accepted `dev_*` command (the release host's cheat search);
 - is the newest press, the newest accepted receipt, or the newest with narration (what opening reads).
 
-Each receipt is judged once, so one kept as then the newest of its kind, or as an open fight's opener, stays for good: a
+Each receipt is judged as it leaves the newest 1,000 (again while coalesced ticks replace the newest one), and never later, so one kept as then the newest of its kind, or as an open fight's opener, stays for good: a
 small leak. Nothing dropped is needed later: a newer press, accepted receipt or narration only replaces an older one, a
 closed fight does not open again, and what a receipt told, which day it crossed and whether it was a cheat are
 fixed when it is written. A bleed's or bandage's line counts as told even during a fight, because the Chronicle shows

@@ -31,8 +31,9 @@ type Row = { row: number; invocation_id: string; command: string; response: stri
 
 /**
  * Deletes the receipt that this commit's own pushed out of the window, unless a reader still needs it.
- * Runs in the commit's transaction. Each receipt is judged this once: one kept as then the newest of
- * its kind stays, and nothing dropped is needed later.
+ * Runs in the commit's transaction. Each receipt is judged as it leaves (again while coalesced ticks
+ * replace the newest one), never later: one kept as then the newest of its kind stays, and nothing
+ * dropped is needed later.
  */
 export function prune(db: Db, next: World, scope: string) {
   try {
