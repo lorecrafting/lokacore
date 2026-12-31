@@ -25,6 +25,11 @@ export const OneFoe: StoryObj = {
 export const Pack: StoryObj = {
   ...pageStory(CombatPackView),
   name: 'Pack',
+  // The foe not being fought has an Attack card (book-ui.md, Live combat response).
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('button', { name: /^Attack/ })).toHaveLength(1);
+    await expect(canvas.getByRole('button', { name: 'Attack the goblin' })).toBeVisible();
+  },
 };
 export const Bleeding: StoryObj = {
   ...pageStory(CombatBleedingView),

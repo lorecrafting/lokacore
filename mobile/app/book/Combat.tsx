@@ -15,6 +15,7 @@ import { Blow } from './Blow.tsx';
 import { Reanimated } from './fade.ts';
 import { useDry } from './press.ts';
 import type { presenter, Button } from './presenter.ts';
+import { victimWords } from '../../packages/game-view/line_words.ts';
 import { cardKey } from './presenter.ts';
 
 /**
@@ -61,8 +62,17 @@ const foeLists = (
     k.label === LABEL.castASpell ? { ...k, label: LABEL.castASpellOn(named(o, text)) } : k,
   );
 
+// A foe's Attack while the view offers it, naming the foe as its lists do.
+const attacks = ({ buttons, text }: Props['screen'], o: Foe & { id: string }) =>
+  buttons
+    .filter((b) => commandOf(b) === 'attack' && b.target_ids[0] === o.id)
+    .map((b) => ({
+      b,
+      label: b.label.replace(victimWords(text, o, o.name), () => named(o, text)),
+    }));
+
 // A live fight's response cards, each foe's Cast a spell on it… last. ponytail: two foes of one
-// name read alike (book-ui.md, Aimed spells off the target's page).
+// name read alike, their Attack and their spells (book-ui.md, Aimed spells off the target's page).
 function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) {
   const { view, text } = p.screen;
   const casts = p.screen.buttons.filter((b) => commandOf(b) === 'cast');
@@ -78,6 +88,10 @@ function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) 
       {p.g.bandage.map((b) => (
         <ActionCard key={b.target_ids[0]} b={b} press={p.press} />
       ))}
+      {/* a foe the view offers to turn on (mechanics.md, Target choice) */}
+      {foes.flatMap((o) =>
+        attacks(p.screen, o).map((a) => <ActionCard key={cardKey(a.b)} {...a} press={p.press} />),
+      )}
       {/* a pick keeps the combat page (loka-x6t.109.5) */}
       {foes.map((o) => (
         <PickLists
@@ -100,10 +114,11 @@ function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) 
  * The combat foreground (book-ui.md, Live combat response).
  * - Use: while a fight is on, and its closed page until the foot is pressed.
  * - Rules: the page opens with its log (no foe or band line above it, owner 2026-11-02), then the
- *   response cards, each live foe's Cast a spell on it… last; no PageFoot. The page follows its newest
+ *   response cards (Stand, Flee, Bandage, Attack on each other foe the view offers), each live foe's
+ *   Cast a spell on it… last; no PageFoot. The page follows its newest
  *   line; each round's lines (one receipt) run on as one block, one blank line between rounds. A closed
  *   fight has one foot control: Back to World, or Let go when the player fell in it (Falling).
- * - States: one foe; pack; bleeding; rounds; death (held red, Let go, no countdown).
+ * - States: one foe; pack (Attack on the other foe); bleeding; rounds; death (held red, Let go, no countdown).
  * - Story: CombatPage.stories.tsx
  */
 export function Combat(p: Props) {

@@ -1,4 +1,4 @@
-// size: allow 304, a dead player is told no cue until the waking (loka-czoln)
+// size: allow 314, a dead player is told no cue until the waking (loka-czoln); a death's own lines stay on its page (loka-ui449)
 // Separate committed combat history from ordinary room/detail narration.
 import type { Spirit } from './spirit.ts';
 import type {
@@ -80,7 +80,7 @@ export type Logs = {
   returnDetail?: string;
   visits?: number; // the page visit a quiet line belongs to, counted when the open pages change
   open?: string;
-  merged?: string[]; // quiet lines merged since the last screen, read again by the live region
+  merged?: string[]; // lines the live region reads though the room log gets none new: merged quiet lines, a death's (spirit.ts, tell)
   fault?: string;
   title?: { id: string; said?: string }; // the Combat page's: a page turn remounts the page (combat-title.ts)
   // An open elapsed settlement's held World entries, one per line.
@@ -88,7 +88,7 @@ export type Logs = {
   ended?: GameView['combat']; // a closed encounter's page, until Back to World (book-ui.md, Closure)
   fell?: GameView['combat']; // the encounter the player died in: its page closes on Let go
   closing?: boolean; // this view closed a fight (resetLogs), so a death in it is that fight's
-  woke?: number; // where the last death's return receipt starts in the log (spirit.ts, end): held in the spirit state
+  woke?: number; // where the last death's return starts in the log (spirit.ts, end): held in the spirit state
   spirit?: Spirit; // the spirit state, from Let go to the rise (spirit.ts)
   room?: { title: string; log: DetailLine[] }; // the room this view left, with its log (resetLogs): a death outside a fight keeps it
   down?: Logs['room'] & { to?: number }; // the dead page's (book-ui.md, Dead page): the room died in, until Let go (spirit.ts)
@@ -167,7 +167,6 @@ export const trimLog = (lines: DetailLine[]) => dropLines(lines, lines.length - 
 export function restoredLogs(game: Game, text: Say): Logs {
   const last = game.lastNarration();
   const { view } = game.view();
-  const [narrated, combat] = narrationLines(last && arrived(last), view, text, true);
   const s: Logs = {
     log: [],
     combatLog: [],
@@ -177,6 +176,7 @@ export function restoredLogs(game: Game, text: Say): Logs {
     status: { kind: 'ready' },
     lies: last?.lies,
   };
+  const [narrated, combat] = narrationLines(last && arrived(s, last), view, text, true);
   const speaker = view.choice && (view.choice.speaker_id ?? 'conversation');
   const page = last?.detail_id ?? speaker;
   if (last?.read && page) detailLines(s, page).push(...narrated);
@@ -300,5 +300,15 @@ export function closedLog(s: Logs, accepted: boolean) {
 // A flight's or a death's lines stay with the fight; the room reached opens at its arrival line
 // (book-ui.md Line placement, loka-glj8), cut by record index before any line is worded.
 // No line from the arrival on belongs to the fight left behind.
-export const arrived = (last: NarrationRecord): NarrationRecord =>
-  last.arrival ? { ...last, lines: last.lines.slice(last.arrival), combat_lines: undefined } : last;
+export const arrived = (s: Logs, last: NarrationRecord): NarrationRecord => {
+  const at = arrival(s, last);
+  return at ? { ...last, lines: last.lines.slice(at), combat_lines: undefined } : last;
+};
+// How many of the receipt's lines come before that arrival. A death with no waking line in its receipt
+// has none after: the player lies dead, or fell in a fight that tells no waking. A second death's wait
+// whole (book-ui.md, Dead page). ponytail: a death off a fight that wakes at once names no arrival
+// (combat-receipt.ts), so the return room's log opens with all of its lines.
+export const arrival = (s: Logs, last: NarrationRecord) =>
+  last.died && s.down?.to !== undefined
+    ? 0
+    : (last.arrival ?? (last.died && (last.lies || s.closing) ? last.lines.length : 0));
