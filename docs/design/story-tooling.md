@@ -192,6 +192,9 @@ The reaches the spec asks for were met: the gated-choice case reports the ref un
 kernels cannot be written because the compiler rejects every malformed rule statically, so the break path is
 pinned by `writeBreaks` tests instead of an end-to-end planted fault.
 
+Since `loka-tf2yw.16` it is also a check, and a refused press is a break: what counts, and what CI plays, is in
+[cartridge.md](../system/cartridge.md) (Roam).
+
 ### K2: `once` and `cooldown` on a reaction (survey row 3)
 
 For the owner: a rule that fires once, or rests, without writing the fact, the `not`, the assign and `silent`.

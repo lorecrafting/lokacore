@@ -17,8 +17,8 @@ import type { Db } from '../../../mobile/authority/local-story/store.ts';
  * that refused with its words. `live.Message` carries these; declared here, where they are made. */
 export type Checked = { name: string } & ({ ok: true } | { ok: false; step: number; why: string });
 
-/** A save in memory on the same SQLite the tests' host uses. */
-function memory(sql: DatabaseSync): Db {
+/** A save on the same SQLite the tests' host uses: in memory, or a file (breaks.ts). */
+export function memory(sql: DatabaseSync): Db {
   return {
     execSync: (q) => sql.exec(q),
     runSync: (q, ...p) => sql.prepare(q).run(...p),

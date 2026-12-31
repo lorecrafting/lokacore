@@ -1001,10 +1001,17 @@ build. The author tools below are reachable only in that bundle (a production ex
   authority and reports what no path reached — reactions, choices, quests, scenes and story points —
   then a hit count per node, as one canonical JSON document. It reads the Book's own buttons
   (`view()` plus the choices and notices it offers), so a button the Book does not show is never pressed.
-  A `fault` reply or a crashing step writes `checkpoints/roam-<seed>.json` holding that run's steps,
-  shrunk by greedy deletion, which `bin/loka check` then replays; a checkpoint of that seed already in
-  the cartridge is the author's and is kept. Nothing else is written to the source tree. It defaults to
-  10 runs of 150 presses because `view()` dominates the cost: 50 x 300 took 273 s on the M1.
+  The clock runs between presses, now and then for ten minutes, and the save is closed and opened again
+  every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), an
+  error thrown, a save that does not reopen to the same page and the same order of people and things, or
+  a page with nothing to press however long the player waits. Rows drawn unavailable, and Say, Shout, Whisper and Cast without a word the player
+  knows, are not on offer. The first run that breaks for a
+  reason writes `checkpoints/roam-<seed>.json` holding that run's steps, shrunk by deletion (none when it breaks
+  only in a save reopened on the way), which `bin/loka check` then replays; a checkpoint of that seed already in
+  the cartridge is the author's and is kept. `check` neither reopens the save nor looks for buttons, so those two
+  breaks are `roam`'s alone to see. Nothing else is written to the source tree. It defaults to
+  10 runs of 150 presses because `view()` dominates the cost. [CI plays the toolbox showcase](../CHECKS.md)
+  so with fixed seeds.
 - **Lines sheet.** `bin/loka lines <cartridge dir> [--speaker <key>] [--csv]`
   ([`lines.ts`](../../kernel/ts/play/lines.ts)) lists every text key of the compiled cartridge as
   one row — its words, its speaker (a dialogue's or scene's `npc`) or else the node that owns it, the

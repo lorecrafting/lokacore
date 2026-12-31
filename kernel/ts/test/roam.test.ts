@@ -5,9 +5,15 @@
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
-import { roam, verdictOf, writeBreaks } from '../play/roam.ts';
+import { opened, shrinkSteps, stuck } from '../play/breaks.ts';
+import { REOPEN_EVERY, walk } from '../play/walk.ts';
+import { roam, roamArtifact, writeBreaks } from '../play/roam.ts';
+import type { ActionInput, GameView, Key } from '../src/contracts.gen.ts';
+import { encode, hash } from '../src/foundation/canonical.ts';
+import type { Step } from '../../../mobile/app/author/place.ts';
+import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
 import { compiled } from '../play/compiled.ts';
 import { replayed } from '../play/checkpoints.ts';
 
@@ -55,13 +61,110 @@ test('a reaction no step can reach is reported by name, not passed over', () => 
   );
 });
 
-test('a fault ends the run, a refusal does not, and both differ from an accepted press', () => {
-  // The break path is what turns a found bug into a checkpoint; reading a fault as a refusal would
-  // drop it silently, and reading a refusal as a fault would write a checkpoint for ordinary play.
-  assert.equal(verdictOf({ kind: 'saved', decision: { kind: 'accepted' } }), 'press');
-  assert.equal(verdictOf({ kind: 'saved', decision: { kind: 'rejected' } }), 'skip');
-  assert.equal(verdictOf({ kind: 'saved', decision: { kind: 'fault' } }), 'break');
-  assert.equal(verdictOf({ kind: 'pending' }), 'skip');
+// scene_sampler where coming back to the landing runs a rule that writes more than one proposal may
+// hold, at once or `after` a while on a clock that runs: no compiler can see it, only play faults on it.
+function flooded(after?: number): Bundled {
+  const c = JSON.parse((compiled(src) as Bundled).canonical);
+  const { id: cartridge_id, version: cartridge_version } = c.manifest;
+  const ref = (kind: string, key: string) => ({ cartridge_id, cartridge_version, kind, key });
+  const fact = ref('fact', 'bell_heard');
+  if (after)
+    c.manifest.time_policy = { profile: 'real_elapsed', rate: 50, recap_after_minutes: 30 };
+  c.reactions[`${cartridge_id}@${cartridge_version}:reaction/flood`] = {
+    key: 'flood',
+    on: { event: 'entity_entered_room', room: ref('room', 'ferry_landing') },
+    ...(after && { after }),
+    steps: Array.from({ length: 5000 }, (_, i) => ({ op: 'fact.assign', fact, value: !(i % 2) })),
+  };
+  return { canonical: encode(c), sha256: hash(c) };
+}
+
+// Breaks: a press on offer that faults, or time that stops, is passed over as ordinary play; or the
+// checkpoint loses the steps the break needs, and then guards nothing.
+for (const [what, after, needed] of [
+  ['a press that faults', undefined, ['move north', 'move south']],
+  ['a tick that faults', 1, ['move north', 'move south', 'time']],
+] as const)
+  test(`${what} ends the run, and its checkpoint is the steps that lead to it`, () => {
+    const out = roamArtifact(flooded(after), { runs: 1, steps: 60, seed: 2 });
+    const [broke] = out.broke;
+    assert.ok(broke, 'the run breaks');
+    const steps = shrinkSteps(out.bytes, broke.steps)!;
+    const words = steps.map((s) =>
+      'intent' in s ? `${s.intent.action_key} ${s.intent.input.direction ?? ''}` : 'time',
+    );
+    assert.deepEqual(words, needed);
+    assert.match(replayed(out.bytes, steps) ?? 'accepted', /fault/, 'bin/loka check sees it too');
+  });
+
+// Breaks: a page with no button left passes for a run that ended; or one with a button waits, or is stuck.
+test('a page with nothing to press, however long the wait, is a break', () => {
+  const none = { ...opened(compiled(src) as Bundled), offered: () => [] };
+  const { broke } = walk(none, 1, 10);
+  assert.deepEqual(broke, { at: 0, why: 'nothing to press, and time changes nothing' });
+  const one = opened(compiled(src) as Bundled);
+  const waited = () => ({ why: 'waited' });
+  assert.equal(stuck({ ...one, offered: () => one.offered().slice(0, 1) }, waited), undefined);
+  // Break: the wait is not made, and a page whose button comes with time is called stuck.
+  let late = false;
+  const wait = () => ((late = true), {});
+  assert.equal(stuck({ ...one, offered: () => (late ? one.offered() : []) }, wait), undefined);
+  one.close();
+});
+
+// Break: a story that ends while time passes gets one more press, which nothing may accept.
+test('a story that ends while time passes ends the run', () => {
+  const game = opened(compiled(src) as Bundled);
+  let ended = false;
+  const view = (): GameView => ({ ...game.view(), ...(ended && { closed: { afterword: [] } }) });
+  const send = () => ((ended = true), {});
+  const run = walk({ ...game, view, send }, 1, 10);
+  assert.deepEqual([run.presses, run.broke], [0, undefined]);
+});
+
+// Breaks: a save that no longer opens, or opens as another game, passes for play; or the walk never
+// reopens it.
+test('a save that does not reopen as it was is a break', () => {
+  const bytes = { ...(compiled(src) as Bundled) };
+  const open = opened(bytes);
+  const entities = open.game().world().entities as Record<string, unknown>;
+  const [first] = Object.keys(entities);
+  const moved = entities[first!];
+  delete entities[first!];
+  entities[first!] = moved;
+  assert.match(open.reopen() ?? 'the same', /^the reopened game differs in .*entity_order$/);
+  assert.equal(open.reopen(), undefined, 'an untouched game reopens as it was');
+  bytes.sha256 = '0'.repeat(64);
+  assert.match(open.reopen() ?? 'opened', /^the save does not reopen: /);
+  open.close();
+  const other = { ...opened(compiled(src) as Bundled), reopen: () => 'another game' };
+  assert.equal(walk(other, 2, REOPEN_EVERY).broke?.why, 'another game');
+});
+
+// Breaks: a throw is no break to the shrinker, so its checkpoint is never written; or a press that is
+// not on its page is judged as one that was.
+test('a step that throws is kept, and one that is not on offer is no break', () => {
+  const bytes = compiled(src) as Bundled;
+  const move = (input: ActionInput): Step => ({
+    intent: { action_key: 'move' as Key, target_ids: [], input },
+  });
+  const throws = move({ cursor: NaN }); // no canonical text
+  assert.deepEqual(shrinkSteps(bytes, [{ advance: 1 }, throws]), [throws]);
+  assert.equal(shrinkSteps(bytes, [move({ direction: 'nowhere' as Key })]), undefined);
+});
+
+// Breaks: a path that does not break when replayed is written as a checkpoint that guards nothing; or
+// every run that broke for one reason is shrunk and written.
+test('a break writes one checkpoint for its reason, and none when its steps do not break', () => {
+  const out = roamArtifact(flooded(), { runs: 1, steps: 60, seed: 2 });
+  const [broke] = out.broke;
+  const broken = (seed: number, more = {}) => ({ ...broke!, seed, ...more });
+  const unbroken = broken(903, { why: 'another reason', steps: [{ advance: 1 }] });
+  const written = writeBreaks(src, { ...out, broke: [broken(901), broken(902), unbroken] });
+  assert.deepEqual(
+    written.map((path) => basename(path)),
+    ['roam-901.json'],
+  );
 });
 
 test('a break of a seed an author already checkpointed does not overwrite that file', () => {
