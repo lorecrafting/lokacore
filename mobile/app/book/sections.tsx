@@ -18,8 +18,8 @@ import { cardContext, useCardInk, useCardTurn } from './card.ts';
 import { InkText, Reanimated } from './fade.ts';
 import { note, prose, usePalette, useType, type Palette } from './palette.ts';
 import { DiscoveredMap } from './DiscoveredMap.tsx';
-import { EffectSettings, ReadingSize } from './Chip.tsx';
-import type { Effects, Reading } from './reading.ts';
+import { EffectSettings, PageSetting, ReadingSize } from './Chip.tsx';
+import type { Settings } from './reading.ts';
 import { levelLine, RaiseCards, SkillDetails, xpLine } from './skills.tsx';
 import { size, space } from './tokens.ts';
 import { ActionCard, ContinueButton } from './actions.tsx';
@@ -212,18 +212,17 @@ export function MapPage(p: { view: GameView; text: Say } & Home) {
 }
 
 /**
- * Settings: the Reading size first, then Sound, Music, Haptics and Flashes, then Credits, then
- * Start over.
+ * Settings: the Reading size first, then Page, then Sound, Music, Haptics and Flashes, then Credits,
+ * then Start over.
  * - Use: Contents, and the closed book's afterword.
  * - Rules: `startOver` asks first: it destroys the save (10 §31; the shell's confirm).
  * - Story: SectionPages.stories.tsx
  */
-export function SettingsPage(
-  p: { startOver: () => void; credits?: () => void; reading?: Reading; effects?: Effects } & Home,
-) {
+export function SettingsPage(p: { startOver: () => void; credits?: () => void } & Settings & Home) {
   return (
     <Page title={LABEL.settings} foot={home(p)}>
       {p.reading && <ReadingSize {...p.reading} />}
+      {p.light && <PageSetting {...p.light} />}
       {p.effects && <EffectSettings {...p.effects} />}
       {p.credits && <Control label={LABEL.credits} onPress={p.credits} />}
       <Control label={LABEL.startOver} onPress={p.startOver} />

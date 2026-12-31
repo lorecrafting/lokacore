@@ -69,6 +69,10 @@ export const LABEL = {
   readingStandard: 'Standard',
   readingLarge: 'Large',
   readingLarger: 'Larger',
+  page: 'Page',
+  pageSky: 'As the sky',
+  pageLight: 'Light',
+  pageDark: 'Dark',
   // The Pick list options (book-ui.md, Pick a second thing; owner 2026-10-23).
   useAnItem: 'Use an item…',
   useOn: 'Use on…',

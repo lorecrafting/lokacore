@@ -8,7 +8,7 @@ import { Text } from './Text.tsx';
 import { LABEL } from './labels.ts';
 import { Note } from './lines.tsx';
 import { usePalette, useType } from './palette.ts';
-import { effects, steps, type Effects, type Reading } from './reading.ts';
+import { effects, lights, steps, type Effects, type PageLight, type Reading } from './reading.ts';
 import { opacity, radius, size, space } from './tokens.ts';
 
 const box = {
@@ -22,7 +22,7 @@ const box = {
 /**
  * One word as a pill (book-ui.md, Word bar).
  * - Use: the say field's known words (named by the word; a press fills the field); a radio row
- *   setting (Reading size).
+ *   setting (Reading size, Page).
  * - Rules: a row wraps, never truncates. Unavailable: not pressable; chosen: role radio, checked.
  *   A press lifts; a selection haptic after the choice applies, so turning Haptics off is
  *   silent; chosen holds the pressed colour.
@@ -71,7 +71,7 @@ export function Chip(p: {
 
 /**
  * A titled row of chips, centred and wrapping.
- * - Use: the Reading size setting.
+ * - Use: the Reading size, Page and effect settings.
  * - Story: Chip.stories.tsx
  */
 export function Row(p: { title: string; children: ReactNode[] }) {
@@ -115,9 +115,31 @@ export const ReadingSize = (p: Reading) => (
   </View>
 );
 
+const lightWord = { sky: LABEL.pageSky, light: LABEL.pageLight, dark: LABEL.pageDark };
+/**
+ * The Page setting: one radio Chip each for as the sky, light and dark.
+ * - Use: Settings, after the Reading size.
+ * - Story: Chip.stories.tsx
+ */
+export const PageSetting = (p: PageLight) => (
+  <View accessibilityRole="radiogroup" accessibilityLabel={LABEL.page}>
+    <Row title={LABEL.page}>
+      {lights.map((l) => (
+        <Chip
+          key={l}
+          word={lightWord[l]}
+          label={lightWord[l]}
+          chosen={p.held === l}
+          onPress={() => p.choose(l)}
+        />
+      ))}
+    </Row>
+  </View>
+);
+
 /**
  * The Sound, Music, Haptics and Flashes settings: an On and an Off radio Chip under each name.
- * - Use: Settings, after the Reading size, before Start over.
+ * - Use: Settings, after Page, before Start over.
  * - Story: Chip.stories.tsx
  */
 export const EffectSettings = (p: Effects) => (

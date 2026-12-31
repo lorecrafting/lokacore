@@ -177,6 +177,9 @@ through this factor. Rows that no longer fit wrap, never truncate. Every text ro
 the Reading size, titles and the status line included; the status line may take a second line,
 the pools never split.
 
+**Page** follows it: As the sky, Light or Dark, one chosen, kept as the Reading size is and As the
+sky until changed; what it holds is below.
+
 Resource-band phrases come from cartridge text (`band.<key>`); projected tones map to the paper
 palette without presenter thresholds. Status shows the hp band phrase only on hp. The status line
 shows only the condition pools hp, ma and mv, with their band tones; pennies and any other count
@@ -198,8 +201,12 @@ cartridges without an expanded calendar retain the earthly branch under the
 
 The Book's look follows the confirmed GameView solar phase per the
 [palette rule](../BOOK-UI-COMPONENTS.md#design-tokens); the Book reads the phase label and computes
-no hours. There is no Settings override
-([owner decision](../decisions/owner-decision-design-foundation-2026-10-07.md)).
+no hours. The Page setting holds it: Light always draws the day's palette and Dark the
+night's, so dawn and dusk show only under As the sky
+([owner decision](../decisions/owner-decision-way-to-release-2026-12-30.md)). Only the paper and ink are
+held: the status line's sky and weather, the light in a room and the rules keep the hour. What is
+chosen by night or day (the stars, the lamp's glow, the washes) goes by the palette drawn, never by
+the hour. The save-error screen has no GameView and always draws the day's palette.
 
 Only World's current-position label is a distinct position tap target. Each tap directly invokes
 the next currently offered legal action in standing → sitting → resting → sleeping → standing
@@ -908,7 +915,7 @@ A preview or Storybook build also marks each haptic with a pulse: a ring round t
 outside the page turn, naming the kind, taking no touch or focus and hidden from screen readers. A
 player's build never has it.
 
-**Settings.** Sound, Music, Haptics and Flashes follow the Reading size and precede Start over, in
+**Settings.** Sound, Music, Haptics and Flashes follow Page and precede Start over, in
 that row pattern, each on by default and kept on the device, not in the save. Sound and Haptics
 preview themselves on change; Music and Flashes do not. Music governs every piece of music: the theme cut, fight music and exploration music. Sound governs every other sound, beds and weather included. Turning either off stops what it governs at once; turning Music on again during a fight starts the loop, nothing else. Reduced motion follows the system,
 with no control of its own.
