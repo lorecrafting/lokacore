@@ -36,6 +36,8 @@ These rules hold across every kind:
 - One `steps` list serves reactions, scripted action outcomes and dialogue choices; a service's `benefit`
   is one Step whose `op` the service context runs ([steps and checks](system/cartridge.md#steps-and-checks)).
 - A dialogue choice's terms (`accept`, `hand_over`, `payment`, `patrol`) are fields; its effects are `steps`.
+- An expedition, a patrol or an exchange ends its own quest, so a rule never completes one with `quest.resolve` (the compiler
+  refuses it). For what comes after, use a rule on `quest_resolved`; to end an expedition early, use `quest.fail`.
 - One `Check` serves scripted actions and dialogue choices; a choice runs only `opposed`.
 - Custom events are the one message between rules: an `event.emit` step in a reaction or scripted action emits a `custom_event`,
   and a reaction `on` `custom_event` with `custom: "<key>"` hears it.

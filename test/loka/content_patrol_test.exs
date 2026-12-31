@@ -76,6 +76,12 @@ defmodule Loka.ContentPatrolTest do
        end}
     ]
 
+    # A rule that completes it is told once, and why (loka-7r71v).
+    completes = %{"op" => "quest.resolve", "quest" => "watch_rounds", "outcome" => "done"}
+    rule = %{reaction("watch_rounds") | "steps" => [completes]}
+    assert {:error, [d]} = Loka.ContentSource.compile(dir, reacting(rule))
+    assert d["data"] == %{"why" => "quest_ends_itself"}
+
     # Control: the same reaction activating an ordinary quest compiles.
     assert {:ok, _, _} = Loka.ContentSource.compile(dir, reacting(reaction("mauds_cellar")))
 

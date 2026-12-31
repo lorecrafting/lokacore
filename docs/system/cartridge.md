@@ -282,6 +282,13 @@ field of the op; a list names the only fields run besides `op`.
 
 `end_story` ends the story ([Ending declarations](#ending-declarations)); it takes only `action_completed`, `check_passed`, `check_failed` and `choice_resolved` (`end_story_event`): a story point or an opening choice may come with the clock.
 
+`quest.resolve` on a quest the engine ends itself (one with an `expedition`, a `patrol` or an `exchange`) is `OUTCOME_MISMATCH`
+at the step's `op` (`{"why": "quest_ends_itself"}`, `lib/loka/content/reactions.ex`). An expedition or a patrol resolves its
+quest in the proposal of its last step, so the rule's step would find the quest closed and do nothing, or find it open with its
+goal unmet and fault with whatever set the rule off: the player's move, or on `clock_hour` the world's time. An exchange's
+resolves only while the player holds the goods, and `quest_ready` cannot ask that. `quest.fail` stays allowed on an
+expedition's and an exchange's quest; any quest step on a patrol's is refused (`lib/loka/content/patrol.ex`).
+
 ### Source shortcuts
 
 The compiler rewrites the source before any other stage reads it (`Loka.Content.Source.load/1`,

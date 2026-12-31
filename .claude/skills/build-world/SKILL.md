@@ -49,8 +49,14 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 ## Traps the compiler does not catch
 
 - **Bring something and hand it over:** copy [that pattern](../../../docs/guides/dialogue-cookbook.md#bring-something-and-hand-it-over)
-  whole. Written any other way it has made quests no one can finish. `mix loka.lint` names the three known mistakes, so a finding
-  that says "can never finish", "still looks for" or "cannot accept the job" is a broken quest, never noise.
+  whole. Written any other way it has made quests no one can finish. `mix loka.lint` names the four known mistakes, so a finding
+  that says "can never finish", "still looks for", "cannot accept the job" or "could never be picked" is a broken quest, never
+  noise.
+- **A person with a `capacity` can be filled up.** The player gives them anything, and the hand-in is closed for good. Lint
+  counts only the things lying in rooms, and is silent where a shop, a theft, a talk or a rule could empty them, so give nobody
+  who is handed something a `capacity`.
+- **An expedition, a patrol or an exchange ends its own quest.** The compiler refuses a rule that completes one
+  (`quest.resolve`): wait for `quest_resolved` instead. An expedition may end early with `quest.fail`.
 - **An empty talk stays open** after the player accepts or refuses, when both choices then disappear. Put `"then": "end"` on
   each.
 - **A refusal with no reason.** An action refused by its `policy` needs a `reason`. Without one the player

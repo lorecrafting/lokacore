@@ -264,6 +264,19 @@ defmodule Loka.ContentRefusalsTest do
              quest.(&put_in(&1, ["exchange", "contribution"], "missing"))
            )
 
+    # Breaks: a rule completes an exchange's quest, which faults while the player lacks the goods (loka-7r71v).
+    completes = [
+      {"cartridge.json", &put_in(&1, ["requires", "capabilities", "reaction"], 1)},
+      {"reactions/early.json",
+       %{
+         "on" => %{"event" => "item_dropped"},
+         "steps" => [%{"op" => "quest.resolve", "quest" => "herbs", "outcome" => "done"}]
+       }}
+    ]
+
+    assert {:error, [%{"data" => %{"why" => "quest_ends_itself"}}]} =
+             Source.compile(dir, exchange ++ completes)
+
     # Breaks: an exchange turn-in choice compiles with its own steps, which the kernel's exchange
     # contribution would overwrite (exchanges.ex valid_choice?).
     turn_in = fn choice ->
