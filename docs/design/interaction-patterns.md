@@ -365,7 +365,7 @@ Gaps (no pattern or no check yet):
 - Label-in-name prefix rule: needs filing (one accessibility-name test).
 - Device Back on a pick list: loka-x6t.113. Whisper hidden until loka-x6t.115. Wider sale lists:
   loka-x6t.117. NPC conditions page: loka-x6t.70.
-- Two foes with the same name give two identical Cast options on the Combat page: needs filing.
+- Two foes with the same name give two identical Cast options, and in a pack of three two identical Attack cards, on the Combat page: needs filing.
 - Skill-gated room depth: loka-x6t.126, on hold (owner, quoted: "hold on that for now").
 - Journal's "Nothing written yet." stays the one allowed empty state (owner 2026-10-23 chose
   "Keep it" over removal).

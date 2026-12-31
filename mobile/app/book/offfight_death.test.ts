@@ -183,6 +183,23 @@ test('a death that closes a fight keeps the Combat page', () => {
   }
 });
 
+// Breaks: the return's lines wait unread for Let go, and a new fight on that page is never read out.
+test('a new fight before Let go is read as it goes, the waiting line with it', () => {
+  const rat = { opponent_id: 'rat', name: 'npc.rat', interval: 150 };
+  const fight = (encounter_id: string) => ({ combat: { ...rat, encounter_id } });
+  const shrine = { ...SHRINE, revival: undefined };
+  const h = cellar();
+  try {
+    h.publish(view(fight('first')), 'combat.hit');
+    h.publish(view(shrine), 'combat.death', 'combat.hit');
+    assert.doesNotMatch(h.said(), /You wake/);
+    h.publish(view({ ...shrine, ...fight('second') }), 'combat.hit');
+    assert.equal(h.said(), 'You wake at the shrine. You strike the marsh rat.');
+  } finally {
+    h.close();
+  }
+});
+
 // Breaks (book-ui.md, Dead page: Reopen, A scene): a reopen before Let go shows the dead page or
 // the spirit state, or a fault leaves it up; with a scene open, the dead page is not first, or Let go starts the spirit state or skips the card.
 test('a reopen shows the recovery room solid; a scene shows after Let go', () => {
@@ -284,3 +301,37 @@ test("a press's death that wakes hours later tells no cue until then", () => {
     h.close();
   }
 });
+
+// Breaks: a death in a press's own reply, the waking still to come, is told again in the return room or
+// not on the page of the death, in a fight or out of one. No sampler press kills in its own reply, so
+// the reply is made by hand (__tests__/mounted.ts).
+for (const fight of [true, false])
+  test(`${fight ? 'in a fight' : 'off a fight'}, a press's own death is told on its page alone`, () => {
+    const h = mounted(view(fight ? {} : { combat: undefined }));
+    h.texts(); // mounts the subscription
+    try {
+      const decision = {
+        kind: 'accepted',
+        events: [],
+        outcome: 'stood',
+        narration: [{ key: 'combat.death' }],
+      };
+      h.answer(
+        { kind: 'saved', decision },
+        view({ ...SHRINE, revival: undefined }),
+        'combat.death',
+      );
+      const last = h.game.lastNarration;
+      h.game.lastNarration = () =>
+        last() && { ...last()!, lies: true, combat_lines: fight ? [0] : undefined };
+      h.tap(fight ? /^Flee/ : 'sitting');
+      const count = () => h.texts().filter((t) => t === 'You wake at the shrine.').length;
+      assert.equal(count(), 1);
+      assert.equal(h.said(), 'You wake at the shrine.');
+      h.tap('Let go');
+      assert.ok(h.texts().includes('The shrine'));
+      assert.equal(count(), 0);
+    } finally {
+      h.close();
+    }
+  });
