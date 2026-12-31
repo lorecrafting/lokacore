@@ -22,7 +22,6 @@ import { openEncounter, changeEncounter } from './compose_encounter.ts';
 import { composeJob, unrunJob } from './compose_job.ts';
 import { target } from './compose_target.ts';
 import { completeBirths, creationValid, initialPair, initialPlacement } from './creation.ts';
-import { sightHandoffValid } from './compose_sight.ts';
 import { sightRebindValid } from './compose_sight_rebind.ts';
 import type { Json } from './canonical.ts';
 import { key, get, section, containment, read, rows, occurrence } from './compose_rows.ts';
@@ -83,8 +82,7 @@ export function compose(state: State, delta: StateDelta, final = true, jobs?: Sp
   if (unrun) return fault('nonfuture_job', unrun[1].target);
   const expired = final && rows.find(([, w]) => expiredStatus(w, horizon));
   if (expired) return fault('precondition_failed', expired[1].target);
-  if (final && (!completeBirths(ops, state) || !sightHandoffValid(state, ops)))
-    return fault('precondition_failed', { kind: 'clock' });
+  if (final && !completeBirths(ops, state)) return fault('precondition_failed', { kind: 'clock' });
   return { changes: rows.map(([, w]) => ({ target: w.target, value: w.value })) };
 }
 /** What the due jobs of an advance spent, each judged on its own (runtime/proposal_spent.ts). */

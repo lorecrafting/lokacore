@@ -218,6 +218,15 @@ test('a cornered deer is slain at the instant it sees the player', () => {
   });
 });
 
+// Breaks: a wait over the instant a cornered deer sees the player may not go on with its fight, so time stops.
+test('the fight with a cornered deer goes on after it sees the player', () => {
+  const c = cornered(30);
+  const rounds = (w: World) =>
+    Object.values(w.state.encounters!).map((e: EncounterRow) => [e.status, e.round]);
+  // Round 1 at 64800, the start of the fight; one more each 150.
+  each(c, 65400, rounds, [['open', 5]], hunted, { orders: 1 });
+});
+
 // Breaks: a crow takes a coin at the instant it is struck dead. The blow comes first, so the coin stays where it lay.
 test('a crow slain at the instant it takes a coin leaves it', () => {
   const g = crow.genesis((c) => {
