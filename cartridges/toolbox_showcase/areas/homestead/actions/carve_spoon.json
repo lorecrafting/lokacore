@@ -14,6 +14,7 @@
     "skill": "whittling",
     "at_least": 1
   },
+  "reason": "skill.whittling.requirement",
   "check": {
     "key": "carve_spoon",
     "kind": "opposed",

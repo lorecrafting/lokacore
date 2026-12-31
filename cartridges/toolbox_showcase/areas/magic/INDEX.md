@@ -43,13 +43,11 @@ wizard_done
 wizard_errand
 wizard_lux
 
-## Reactions (12)
+## Reactions (10)
 attic_drench
 attic_kindle
 attic_spark
 drench
-errand_done
-errand_early @loft
 errand_reward
 hush @reading_room
 kindle_golem

@@ -1,0 +1,16 @@
+# Read the second word, go back and tell the hedge-wizard: only then the third word and the points.
+up
+talk wizard
+choose teach
+talk wizard
+choose accept
+north
+take grimoire
+read grimoire
+south
+talk wizard
+expect wizard_awaiting_report.prompt
+choose done
+expect narration.errand_reward
+journal
+expect quest.errand.title (resolved)
