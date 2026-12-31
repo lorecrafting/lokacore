@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 427, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 433, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply, type Own } from './apply.ts';
@@ -55,6 +55,8 @@ export type P = {
   world: World;
   command: Actor;
   ops: DeltaOp[];
+  from: number; // ops[from, cut) are the due jobs' of strictly earlier instants
+  cut: number;
   events: DomainEvent[];
   queue: Queued[];
   group: number;
@@ -82,7 +84,7 @@ export const BUDGET = { kind: 'fault', code: 'budget_exceeded' } as Admitted;
  * Each sequence gets one writer group; event positions are global, allocators causal.
  * now() lazily applies the prefix and retains hydration/RNG for real later consumers.
  */
-// size: allow 50, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
+// size: allow 52, root, jobs and deliveries compose in one place; hs-1 adds the root moves' groups; ambient lines follow the closing
 export function propose(
   world: World,
   root: Admitted,
@@ -96,6 +98,8 @@ export function propose(
     world,
     command,
     ops: [],
+    from: 0,
+    cut: 0,
     events: [],
     queue: [],
     group,
@@ -316,7 +320,7 @@ function deliver(p: P, next: Queued, rule: Rule, events: DomainEvent[], ran: boo
     p.group + 1,
     p.steps,
     next.mint,
-    { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots },
+    { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots, written: p },
   );
   const depth = next.depth + 1;
   p.limit = over({ deliveries: ++p.deliveries, reaction_depth: depth, query_steps: p.steps.n });
@@ -345,7 +349,8 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
   const populationPairs = populationDeadlinePairs(p.world, to);
   const groups = new Map<string, number>();
   const w = { next: p.ops.length, at: new Map<string, number[]>() };
-  let [cut, last] = [w.next, -1];
+  p.from = p.cut = w.next;
+  let last = -1;
   const whole = [p.steps.n, p.deliveries] as const;
   for (const [job_id, { due_time, tick }] of due) {
     const at = now(p);
@@ -359,6 +364,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
       payload: { type: 'run_job', job_id: job_id as JobId },
     } as const;
     const m = allocator(at, run);
+    if (due_time !== last) [p.cut, last, p.rules] = [p.ops.length, due_time, new Map()]; // only strictly earlier jobs
     [p.steps.n, p.deliveries] = [0, 0]; // its own budget, with `meter` below
     const ran = admit('schedule', schedule.decideAt(at, run, m, undefined, due_time, tick, p, due));
     if (ran.kind !== 'accepted') return ran;
@@ -378,15 +384,14 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const group = joined?.group ?? fresh;
     groups.set(job_id, group);
     const handoff = sightHandoff(p.world, p.ops, at, job_id as JobId, due_time, ran.delta.ops);
-    if (due_time !== last) [cut, last, p.rules] = [p.ops.length, due_time, new Map()]; // only strictly earlier jobs
     const own = ran.delta.ops.map((o) => ({ ...o, writer_group: handoffGroup(o, handoff, group) }));
-    joinEarlier(p.ops, [w, cut], own, group, [p.holders, groups]);
+    joinEarlier(p.ops, [w, p.cut], own, group, [p.holders, groups]);
     const mark = p.ops.length;
     p.group++;
     const by = cause(p, due_time, run.id);
     const failed = join(p, own, ran.events, by, 0, m) ?? react(p, [job_id, due_time]) ?? charged(p);
     if (failed) return failed;
-    const tail = joinTail(p.ops, [w, cut, mark], handoff?.group, [p.holders, groups]);
+    const tail = joinTail(p.ops, [w, p.cut, mark], handoff?.group, [p.holders, groups]);
     if ((p.limit = queueScheduled(due, tail, to))) return BUDGET;
   }
   [p.steps.n, p.deliveries] = whole;

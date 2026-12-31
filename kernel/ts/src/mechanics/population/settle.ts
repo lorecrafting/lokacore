@@ -1,4 +1,4 @@
-// size: allow 309, population jobs bind sight for the admitted character in the room (seerIn, loka-kgd.150.4)
+// size: allow 312, population jobs bind sight for the admitted character in the room (seerIn, loka-kgd.150.4)
 import type {
   CharacterId,
   CommandId,
@@ -21,6 +21,7 @@ import { moves } from '../status/bars.ts';
 import { chase, left, once } from '../trail.ts';
 import { birth } from './birth.ts';
 import { bindSight } from './behavior.ts';
+import { open, type Written } from './open.ts';
 
 export type Plan = World['populationSpecs'][string]['plan'];
 type Changed = Extract<DomainEvent['payload'], { type: 'barrier_changed' }>;
@@ -38,13 +39,19 @@ export function births(
   target: number,
   slots: Slots,
   mint: Mint,
+  written?: Written,
 ) {
   const plan = world.populationSpecs[key(job.job)]!.plan;
   const floor = gate(world, plan.birth_when, job.due_time) ? target : (plan.floor ?? 0);
   const ops: DeltaOp[] = [];
   const ids = new Set<string>();
-  for (const { slot, row } of slots) {
-    if (slot > floor || !eligible(slot, row, target, job.due_time)) continue;
+  for (const { slot, row } of open(
+    slots,
+    job.job,
+    Math.min(target, floor),
+    job.due_time,
+    written,
+  )) {
     const born = birthSlot(world, occurrence_id, job, slot, row, mint);
     ops.push(...born.ops);
     ids.add(born.member_id);
@@ -54,12 +61,6 @@ export function births(
 /** A plan gate (row W12), absent or holding at the occurrence's time `due`; it reads no actor. */
 const gate = (world: World, when: Policy | undefined, due: number) =>
   !when || holds({ ...world, state: { ...world.state, clock: due } }, '' as CharacterId, when);
-
-/** A slot within the target with no living member whose replacement is due by `due`. */
-export const eligible = (slot: number, row: Slots[number]['row'], target: number, due: number) =>
-  slot <= target &&
-  (row.member_id === null || row.replacement_due !== null) &&
-  (row.replacement_due === null || row.replacement_due <= due);
 
 /**
  * Births at one plan occurrence with the RNG after it. An encounter plan (toolbox row 9) draws one
@@ -74,13 +75,13 @@ export function encounter(
   slots: Slots,
   mint: Mint,
   boundary: boolean,
+  written?: Written,
 ) {
   const plan = world.populationSpecs[key(job.job)]!.plan;
   const rng = world.state.rng;
-  if (!plan.chance) return { ...births(world, occurrence_id, job, target, slots, mint), rng };
-  const first = slots.find(
-    ({ slot, row }) => boundary && eligible(slot, row, target, job.due_time),
-  );
+  if (!plan.chance)
+    return { ...births(world, occurrence_id, job, target, slots, mint, written), rng };
+  const [first] = boundary ? open(slots, job.job, target, job.due_time, written) : [];
   if (!first) return { ops: [] as DeltaOp[], ids: new Set<string>(), rng };
   const [roll, after] = uniform(rng, 100, 8);
   const born = births(world, occurrence_id, job, target, roll < plan.chance ? [first] : [], mint);

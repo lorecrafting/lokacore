@@ -129,20 +129,50 @@ test('a pack kept off attacks no one, and hides no one who does', () => {
   assert.equal(act(beside, { type: 'move', direction: 'south' }).row?.npc_id, last);
 });
 
-// Breaks: a damage spell on one of a pack opens a fight without the others, which the engine rejects as a fault.
-test('a pack fights back against a spell', () => {
-  const w = world((c) => {
+/** A spell that burns `amount` hp of the one it is cast at. */
+const flames =
+  (amount: number, more: object = {}) =>
+  (c: any) => {
     const flamma = `${prefix}:action/flamma`;
     c.scripted_actions[flamma] = {
       ...c.scripted_actions[`${prefix}:action/ward`],
       ...{ key: 'flamma', policy: { op: 'level_compare', at_least: 1 } },
       target: { kind: 'spell', word: 'flamma', learned: ref('fact', 'ward_taught'), aimed: { scopes: ['room_occupants'] } }, // prettier-ignore
-      outcomes: { success: { steps: [{ op: 'damage', kind: 'fire', amount: 2 }], narration: { actor: 'narration.ward' } } }, // prettier-ignore
+      outcomes: { success: { steps: [{ op: 'damage', kind: 'fire', amount }], narration: { actor: 'narration.ward' } } }, // prettier-ignore
+      ...more,
     };
     c.facts[`${prefix}:fact/ward_taught`].value_type.default = true;
-  }, home);
+  };
+
+// Breaks: a damage spell on one of a pack opens a fight without the others, which the engine rejects as a fault.
+test('a pack fights back against a spell', () => {
+  const w = world(flames(2), home);
   const cast = act(w, { type: 'cast', word: 'flamma', target_id: h1 }); // not the first in order: the round is against it
   assert.equal(level(cast.world, h1, resourceRef(cast.world, 'hp')), 6);
   assert.deepEqual([cast.row?.npc_id, cast.row?.active_ids], [h1, here(cast.world, home)]);
   assert.ok(cast.said.includes('combat.goblin_joined'));
+});
+
+// Breaks (loka-kgd.229): a plan's births write the slot this very command's kill wrote, a fault. The goblins' delay and
+// wander are an hour here, and the spell's hour ends at their next occurrence: 18:00 to 19:00.
+test('a kill that takes as long as the replacement waits is accepted', () => {
+  const GOBLINS = `${prefix}:population/goblins`;
+  const slot1 = (w: World) =>
+    w.state.population_slots![key({ kind: 'population_slot', plan: ref('population', 'goblins'), slot: 1 })]!; // prettier-ignore
+  for (const [duration, reborn] of [
+    [3599, 68400],
+    [3600, 72000],
+  ] as const) {
+    const w = world((c) => {
+      flames(8, { duration })(c);
+      c.populations[GOBLINS].replacement_delay = 3600;
+    }, home);
+    const cast = act(w, { type: 'cast', word: 'flamma', target_id: h1 }).world;
+    assert.equal(cast.state.clock, 64800 + duration);
+    assert.deepEqual([slot1(cast).member_id, slot1(cast).replacement_due], [h1, 68400]);
+    if (reborn - 1 > cast.state.clock)
+      assert.equal(slot1(pass(cast, reborn - 1).world).member_id, h1);
+    const after = slot1(pass(cast, reborn).world);
+    assert.deepEqual([after.member_id !== h1, after.replacement_due], [true, null]);
+  }
 });

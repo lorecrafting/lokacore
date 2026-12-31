@@ -172,3 +172,41 @@ test('one long elapsed command reads birth_when at each occurrence time', () => 
   ])
     assert.ok(alive(w, DEER, 2));
 });
+
+// Breaks (loka-kgd.229): the plan's births, or a rule's population.spawn, write the slot a death of the same instant
+// wrote (conflicting_write, and time never moves again), or that slot is not born at the next occurrence. A deer struck
+// at 50 falls in the round due at 200, with the plan's own occurrence; job ids, by world context, order the two.
+test('a floor deer slain at the very instant its plan is due is reborn at the next one', () => {
+  const spawns = (c: any) => {
+    const plan = { cartridge_id: 'fen_sampler', cartridge_version: '0.0.1', kind: 'population' };
+    (c.reactions ??= {})['fen_sampler@0.0.1:reaction/spawn'] = {
+      key: 'spawn',
+      on: { event: 'clock_hour' },
+      when: { op: 'time_window', from: 2, to: 3 },
+      steps: [{ op: 'population.spawn', plan: { ...plan, key: 'deer' } }],
+    };
+  };
+  const seen = new Set<string>();
+  for (const k of '0123456789')
+    for (const edit of [undefined, spawns]) {
+      let w = elapsed(world(edit, `${k.repeat(8)}-0000-4000-8000-000000000001`), 50);
+      const prey = born(w, DEER, 1);
+      w = elapsed(act(w, { type: 'attack', target_id: prey }), 150, [], 50);
+      const due = Object.entries(w.state.jobs!)
+        .filter(([, j]) => j.status === 'pending' && j.due_time === 200 && j.job.key === 'deer')
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([, j]) => j.job.kind);
+      seen.add(due.join());
+      const slain = elapsed(w, 200);
+      assert.deepEqual([born(slain, DEER, 1), alive(slain, DEER, 1)], [prey, false]);
+      for (const later of [elapsed(slain, 300), elapsed(w, 300, [], 300)]) {
+        assert.ok(alive(later, DEER, 1), `context ${k}`);
+        assert.notEqual(born(later, DEER, 1), prey);
+      }
+    }
+  assert.deepEqual(
+    [...seen].sort(),
+    ['npc,population', 'population,npc'],
+    'round first, plan first',
+  );
+});

@@ -1,4 +1,4 @@
-// size: allow 700, the levelling sampler walks and the level-up refill share one compiled cartridge and kill helper
+// size: allow 702, the levelling sampler walks and the level-up refill share one compiled cartridge and kill helper
 // Toolbox row 4 on the compiled levelling sampler: rats grant 10 experience each, level 2 at 30
 // grants one point, Raise spends it, and the quest reward grants 20 (mechanics.md row 4).
 import assert from 'node:assert/strict';
@@ -612,6 +612,8 @@ test('a delayed refill joins the group that wrote its pool earlier in the batch'
     deliveries: 0,
     steps,
     ops: [earlier],
+    from: 0,
+    cut: 0,
     events: [],
   };
   const row = { job, actor_id: w.character, due_time: w.state.clock };

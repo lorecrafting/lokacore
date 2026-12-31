@@ -18,6 +18,7 @@ import {
 } from '../runtime/decision.ts';
 import { sequence } from './reaction.ts';
 import { poolWriters } from './resource.ts';
+import type { Written } from './population/open.ts';
 
 /** The advance's writer group of each row written so far (proposal.ts holders) and its latest
  * group; the run takes the next one. Its fire counts in the advance's delivery and step budget. */
@@ -26,9 +27,8 @@ export type Joins = {
   group: number;
   deliveries: number;
   steps: Steps;
-  ops: readonly DeltaOp[];
   events: readonly DomainEvent[];
-};
+} & Written;
 
 /** The job completes; then its rule runs for the stored actor at the due time, as a delivery whose
  * event has no subject. A rule gone from the cartridge, a `when` that fails then, or a step that
@@ -41,7 +41,16 @@ export function runDelayed(
   row: { job: DefinitionRef; actor_id?: CharacterId; due_time: number },
   mint: Mint,
   steps: Steps,
-  joins: Joins = { holders: new Map(), group: -1, deliveries: 0, steps, ops: [], events: [] },
+  joins: Joins = {
+    holders: new Map(),
+    group: -1,
+    deliveries: 0,
+    steps,
+    ops: [],
+    from: 0,
+    cut: 0,
+    events: [],
+  },
 ): Decision<never> {
   const { holders, group: last } = joins;
   joins.deliveries++;
@@ -58,6 +67,7 @@ export function runDelayed(
         holders: poolWriters(joins.ops, holders),
         events: joins.events,
         fired: true,
+        written: joins,
       }),
     );
   const ok = ran?.kind === 'accepted' ? ran : undefined;
