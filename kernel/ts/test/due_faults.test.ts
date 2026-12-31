@@ -3,9 +3,13 @@
 // test starts from what a stuck save holds, the state just before that tick, and time goes on from there.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { newWorld, step } from '../src/index.ts';
+import type { DeltaOp, StoryRunId } from '../src/contracts.gen.ts';
+import { newWorld, step, stepElapsed } from '../src/index.ts';
 import type { World } from '../src/runtime/decision.ts';
-import { key } from '../src/foundation/compose.ts';
+import { elapsedCommandId } from '../src/foundation/id_source.ts';
+import { compose, key, type State } from '../src/foundation/compose.ts';
+import { base } from '../src/runtime/apply.ts';
+import { check } from '../src/runtime/invariants.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import * as bell from './bell_fixture.ts';
 import * as deer from './deer_fixture.ts';
@@ -150,6 +154,35 @@ test('a deer that flees twice in one wait ends where it does in short ones', () 
   assert.deepEqual(one, steps);
   // It wanders back to the player each hour and flees 300 later; the last hour that ends inside the wait is 75600.
   assert.ok((one![1] as unknown[]).includes(75900));
+});
+
+// Breaks: the independent guard, which only the simulator runs, refuses the second flight of one wait, or either guard
+// lets a deer have fled that never moved.
+test('both guards admit a second flight in one wait, and no flight without a move', () => {
+  const s = fresh();
+  const w = walk(s, begin(deer.content), 'south', 'south', 'west');
+  const run_id = 'cccccccc-0000-4000-8000-000000000001' as StoryRunId;
+  const state = base(w) as unknown as State;
+  const guard = (ops: readonly DeltaOp[], result: object) =>
+    check('delta_preconditions_hold', { state, delta: { ops }, result });
+  const fled = (until: number) => {
+    const payload = { type: 'elapsed', actor_id: w.character, run_id, from: 64800, until };
+    const id = elapsedCommandId(run_id, w.context, 64800, until);
+    const { decision } = stepElapsed(w, cmd({ id, world_context_id: w.context, payload }), s.n);
+    assert.ok(decision.kind === 'accepted');
+    const { ops } = decision.delta;
+    const result = compose(state, { ops }) as { changes: { target: { kind: string } }[] };
+    assert.deepEqual(['fault' in result, guard(ops, result)], [false, true]);
+    return { ops, result };
+  };
+  fled(79200);
+  const { ops, result } = fled(65100); // the first flight alone
+  const still = ops.filter((o) => o.op !== 'entity.transfer');
+  assert.equal(still.length, ops.length - 1);
+  assert.ok('fault' in compose(state, { ops: still }));
+  const stayed = result.changes.filter((c) => c.target.kind !== 'containment');
+  assert.equal(stayed.length, result.changes.length - 1);
+  assert.equal(guard(still, { ...result, changes: stayed }), false);
 });
 
 // Breaks: an hour a person's wage and a rule both write one pool is refused in one wait, for good.

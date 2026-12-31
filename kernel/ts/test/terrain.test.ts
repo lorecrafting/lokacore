@@ -9,6 +9,7 @@ import { type Cartridge, type World } from '../src/runtime/decision.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { ctx, reload } from './harness.ts';
+import { rule, typed } from './one_instant_fixture.ts';
 
 const kat = JSON.parse(
   readFileSync(
@@ -79,6 +80,18 @@ test('case 1: road halves, marsh triples, the fen is refused and shown unavailab
     [false, 'insufficient_resource'],
   );
   assert.equal(exits.find((e) => e.direction === 'west')!.available, true);
+});
+
+// Breaks: a rule that answers the step writes mv apart from the move that paid it, so the player cannot go there.
+test('a rule that tires the player on entering takes its mv after the fare', () => {
+  const mv = {
+    op: 'resource.adjust',
+    resource: typed('terrain_sampler')('resource', 'mv'),
+    by: -1,
+  };
+  const on = { event: 'entity_entered_room', room: typed('terrain_sampler')('room', 'road') };
+  const w = yard((c) => rule(c, 'terrain_sampler@0.0.1', on, mv));
+  assert.deepEqual(walk(w, ['north'])[1], [2]); // the road's fare of 1, and the rule's
 });
 
 // Breaks: the origin's tags scale the fare (yard is untagged, so road to yard costs 3).

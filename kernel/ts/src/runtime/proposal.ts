@@ -399,10 +399,8 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const mark = p.ops.length;
     p.group++;
     const by = cause(p, due_time, run.id);
-    const unjoined = join(p, own, ran.events, by, 0, m);
-    if (unjoined) return unjoined;
-    p.queue.push(...lateRule(p.world, run.id, current, m));
-    const failed = react(p, [job_id, due_time]) ?? charged(p);
+    p.queue.push(...lateRule(p.world, run.id, current, m)); // its run has no events to go before it
+    const failed = join(p, own, ran.events, by, 0, m) ?? react(p, [job_id, due_time]) ?? charged(p);
     if (failed) return failed;
     const tail = joinTail(p.ops, w, mark, [p.holders, groups]);
     if ((p.limit = queueScheduled(due, tail, to))) return BUDGET;

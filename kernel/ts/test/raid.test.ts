@@ -402,6 +402,16 @@ test('FD1: a reaction to a delayed fire that passes the step budget is dropped, 
   }
 });
 
+// Breaks: a delayed rule at its own time counts as a link of the chain it starts, so that chain is one link short.
+test('FD1: what answers a delayed rule may go on for 32 links', () => {
+  const links = (c: any) => {
+    tally(c, 'links');
+    put(c, { first: [shock, [count('links')]], next: [changed('links'), [count('links')]] });
+  };
+  const s = wait1700(elapsed(world(links), 1000));
+  assert.deepEqual([fact(s.world, 'links'), drops(s)], [32, [['next', 1600, 'reaction_depth']]]);
+});
+
 // Breaks: a rule's answers are not counted, so one that answers without end stops only at a limit it never writes to;
 // or another rule's answers count in them. Eight rules emit 1,024 `told` each: `echo` may answer 8,192, not one more.
 test('FD1: a rule that passes the delivery cap at one instant is dropped', () => {

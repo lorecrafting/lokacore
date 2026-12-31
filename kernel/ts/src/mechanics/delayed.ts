@@ -6,7 +6,7 @@ export type Late = { rule: ReactionRule; actor_id: CharacterId };
 
 /** The run of a reaction job only completes it; `lateRule` queues its rule. */
 export const runDelayed = (world: World, job_id: JobId) =>
-  accepted<never>(world, 'job_ran', [{ op: 'job.complete', writer_group: 0, job_id }], []);
+  accepted<never>(world, 'job_ran', [{ op: 'job.complete', writer_group: 0, job_id }], []); // mutate-skip: the drain sets the group
 
 /** What the run `id` of a reaction job queues: its rule for the stored actor at the due time, as a delivery whose event
  * has no subject; nothing for another job, or for a rule gone from the cartridge. The job is completed by then, and a
