@@ -147,6 +147,7 @@ test('with any part of its count left, a walk says what a whole one says, or tha
       'budget_exceeded',
     ],
     ['give, nothing kept', (n) => giveRefused(free, item, n), undefined, 'budget_exceeded'],
+    ['boxes', (n) => spread(boxes(w, w.character, w.body, n)), [inner, nth(1)], 'budget_exceeded'],
     [
       'boxes, one of them last of all',
       (n) => spread(boxes(sacks, w.character, w.body, n)),
