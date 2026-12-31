@@ -1,3 +1,4 @@
+// mutate-covers: mobile/authority/local-story/receipt-history.ts
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -112,6 +113,16 @@ test('coldReopen refuses saved rows its replay does not produce', (t) => {
   assert.ok(Number(gone.changes) > 0);
   assert.throws(() => coldReopen(path, bundle), /malformed JSON/);
   a.sql.close();
+});
+
+// Breaks: open takes the last row for the newest receipt, so an honest save whose file holds its
+// receipts in another order (written again by a tool) is refused.
+test('a save whose receipts lie in another order opens', (t) => {
+  const { a, receipts, session } = played(t);
+  a.sql
+    .prepare('UPDATE receipt SET rowid=(SELECT max(rowid) FROM receipt)+1 WHERE command_id=?')
+    .run(receipts[0].command_id);
+  assert.ok(session().game());
 });
 
 // Breaks: open stops comparing the head with the newest receipt, so a save missing its newest receipt

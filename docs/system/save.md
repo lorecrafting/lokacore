@@ -73,8 +73,8 @@ comparison in tests, or the check of the one narration shown.
 
 The session controller adds `save_corrupt` causes with the new game in place after a story
 opens: a world whose first screen cannot be built
-(`mobile/authority/local-story/session.ts:60`), or a receipt response in the story's scope
-that is not valid JSON or has a narration line without a key (`:71`). A stored Read command
+(`checked`, `mobile/authority/local-story/session.ts`), or a receipt response in the story's scope
+that is not valid JSON or has a narration line without a key. A stored Read command
 that is invalid JSON or has no valid target also follows this corruption path. A
 successful readable-scripted action receipt also requires a valid committed Command bound to
 `receipt.command_id`, the pinned scripted action's action, and exactly one root-caused
@@ -1173,7 +1173,7 @@ Persist the `statuses` row, the resource, the job and the receipt with the norma
 
 ## Quest deadline recovery
 
-A [generic quest deadline](mechanics.md#quest-deadlines-toolbox-row-w24-engine-half) persists its job row, the instance row and the receipt with the normal changed-row transaction before adoption and reply; the countdown is derived from the job on reopen, nothing else is stored. Load checks each job row with a quest instance (`mobile/authority/local-story/job-save.ts`): its quest must declare a deadline; a generic deadline's row must belong to the save's character and, while its instance row exists, to that instance's quest and player scope (the row may outlive a retired instance). Any other row is typed `save_corrupt` (Start over), not a load whose next elapsed run faults. A failed expiry COMMIT adopts nothing; a lost acknowledgement replays the committed failure once (`mobile/authority/local-story/quest_deadline.test.ts`).
+A [generic quest deadline](mechanics.md#quest-deadlines-toolbox-row-w24-engine-half) persists its job row, the instance row and the receipt with the normal changed-row transaction before adoption and reply; the countdown is derived from the job on reopen, nothing else is stored. Load checks each job row with a quest instance (`mobile/authority/local-story/job-save.ts`): its quest must declare a deadline and the row must belong to the save's character and, while its instance row exists, to that instance's quest and player scope. A generic deadline's row may outlive a retired instance; a legacy one's (it has a `fact`) needs its instance and the authored due time. Any other row is typed `save_corrupt` (Start over), not a load whose next elapsed run faults. A failed expiry COMMIT adopts nothing; a lost acknowledgement replays the committed failure once (`mobile/authority/local-story/quest_deadline.test.ts`).
 
 ## Levelling recovery
 
