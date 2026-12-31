@@ -99,7 +99,8 @@
   write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for. `Worth a look`: what the compile warns of,
   then what the lint finds (`mix loka.lint <dir> --faults`, run after each good compile and pushed as `lint`;
   `lintsaid.ts`; loka-y2fui), one row each, its names the ways to their pages: a quest, scene or line that can never
-  come about first, a finding with no sentence of its own last, in the linter's words. They stop neither playing nor
+  come about first, a finding with no sentence of its own last, in the linter's words. One that asks for words
+  names the field by its caption. They stop neither playing nor
   saving, count under `to look at`, and go when a compile is refused or the next lint no longer finds them; a lint that
   could not run is one row (`The world could not be looked over for warnings this time.`). `--faults` leaves out what
   stays in plain `mix loka.lint`: two hints, an item nothing takes out of play (the player may keep it) and a rule that

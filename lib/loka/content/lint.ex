@@ -6,7 +6,7 @@ defmodule Loka.Content.Lint do
   these: a sampler may break them on purpose.
   """
 
-  alias Loka.Content.{LintLabels, LintLayout, Source}
+  alias Loka.Content.{DialogueLinks, LintLabels, LintLayout, LintSource, Source}
 
   @writes ~w(status.apply status.cure fact.assign fact.adjust fact.stamp resource.adjust)
   @always %{"op" => "all", "items" => []}
@@ -279,17 +279,15 @@ defmodule Loka.Content.Lint do
 
   defp wants(_, _), do: []
 
-  # A dialogue with no name of its own is offered as the kernel's default action.talk (UH);
-  # a keyword dialogue (speech@1) is spoken, not offered.
+  # A dialogue with no name of its own is offered as the kernel's default action.talk (UH); a keyword dialogue
+  # (speech@1) is spoken, and one an answer leads to is not offered.
   defp talk(files, text) do
-    bare? =
-      Enum.any?(files, fn {rel, d} ->
-        match?(["dialogues", _], LintLabels.parts(rel)) and !is_map_key(d, "name") and
-          !is_map_key(d, "keyword")
-      end)
+    all =
+      for {key, rel, d} <- LintSource.units(files, "dialogues"),
+          do: {rel, Map.merge(%{"choices" => %{}}, Map.put(d, "key", key))}
 
-    if bare? and text["action.talk"] in [nil, ""],
-      do: ["text.json: action.talk has no text, yet a dialogue has no name of its own"],
-      else: []
+    for {rel, d} <- DialogueLinks.entries(all),
+        !d["name"] and !d["keyword"] and text["action.talk"] in [nil, ""],
+        do: "#{rel}: has no name, and text.json has no action.talk to offer it by"
   end
 end

@@ -219,7 +219,7 @@ test('what the check of a good compile finds is a sentence each under Worth a lo
     names: Object.fromEntries(Object.entries(called).map(([k, name]) => [`w@1:${k}`, name])),
   } as never;
   const label = 'dialogue.ysa_hand_in.give';
-  const canon = { dialogues: { 'w@1:dialogue/ysa_hand_in': { choices: { give: { label, then: 'hal_more' }, pay: { label: 'new' } } }, 'w@1:dialogue/hal_more': {} } }; // prettier-ignore
+  const canon = { dialogues: { 'w@1:dialogue/ysa_hand_in': { choices: { give: { label }, pay: { label: 'new' } } }, 'w@1:dialogue/hal_more': {} } }; // prettier-ignore
   give({ canon: () => canon, game: { text: (k: string) => (k === label ? 'Here it is' : k === 'new' ? '~' : k) } } as never); // prettier-ignore
   const opens: string[] = [];
   known.open = (id) => void opens.push(id);
@@ -255,8 +255,8 @@ test('what the check of a good compile finds is a sentence each under Worth a lo
   links.slice(0, 2).forEach((l) => l.props.onPress());
   assert.deepEqual(opens, ['item:rope', 'quest:bell']);
   // Breaks: a line's row that opens the code editor though its thing has a page, or nothing where it has none; an answer
-  // not written yet shown as its mark; a conversation or a rule told of by no name, or not the way to it; one only an
-  // answer leads to told of; a label told of the other fault
+  // not written yet shown as its mark; a rule told of by no name, or not the way to it; a yes/no fact by the source's word; a page's missing title sent to
+  // the other kind's field; a label told of the other fault
   const { findings, findingSaid } = await import('./build/lintsaid.ts');
   const say = (one: string) =>
     findingSaid(findings({ lint: [one] })[0]!, (key) => () => void opens.push(key));
@@ -277,9 +277,14 @@ test('what the check of a good compile finds is a sentence each under Worth a lo
     / so “pay” could never be picked/,
   );
   assert.equal(
-    line('text.json: action.talk has no text, yet a dialogue has no name of its own'),
-    'Ysa takes it: the player is offered it with no words of its own. Fill in “Words the player presses”.',
+    line('reactions/toll.json: fact_compare lit tests true; nothing writes that value'),
+    'when the bell tolls: it looks for lit at yes, which the game never reaches.',
   );
+  const readable = line('rooms/hall.json: readable details.slate has no title');
+  assert.match(readable, /Fill in “Title” under “Can be read”\.$/);
+  const aimed =
+    'rooms/hall.json: details.slate is a scripted action target (rake) and has no title';
+  assert.match(line(aimed), /Fill in “Title of its page”\.$/);
   assert.equal(
     ways('reactions/toll.json: fact_changed cycle, no when to break it: toll, x').length,
     2,

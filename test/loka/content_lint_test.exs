@@ -60,9 +60,14 @@ defmodule Loka.ContentLintTest do
     titled = put_in(room, ["details", "slate", "readable", "title"], "detail.slate.title")
     assert lint(%{"rooms/lever_hall.json" => titled, "text.json" => linked}) == []
 
-    talk = "text.json: action.talk has no text, yet a dialogue has no name of its own"
+    said = "has no name, and text.json has no action.talk to offer it by"
+    talk = "dialogues/bram.json: " <> said
     assert lint(%{"dialogues/bram.json" => %{}, "text.json" => %{}}) == [talk]
-    assert lint(%{"scenes/bram.scene" => %{}, "text.json" => %{}}) == [talk]
+
+    assert lint(%{"scenes/bram.scene" => %{}, "text.json" => %{}}) == [
+             "scenes/bram.scene: " <> said
+           ]
+
     assert lint(%{"dialogues/bram.json" => %{}, "text.json" => %{"action.talk" => ""}}) == [talk]
 
     assert lint(%{"dialogues/bram.json" => %{}, "text.json" => %{"action.talk" => "Talk to"}}) ==
@@ -70,6 +75,20 @@ defmodule Loka.ContentLintTest do
 
     assert lint(%{"dialogues/bram.json" => %{"name" => "action.bram"}, "text.json" => %{}}) == []
     assert lint(%{"dialogues/bram.json" => %{"keyword" => "ember"}, "text.json" => %{}}) == []
+  end
+
+  # Break: a dialogue the player is never offered told of as one with no name (loka-y2fui).
+  test "check 5: only a dialogue the player is offered needs a name; a closed loop offers one of its own" do
+    offered = fn a, b ->
+      found = lint(%{"dialogues/a.json" => a, "dialogues/b.json" => b})
+      for f <- found, f =~ "has no name", do: hd(String.split(f, ": "))
+    end
+
+    to = &%{"choices" => %{"on" => %{"then" => &1}}}
+    assert offered.(Map.put(to.("b"), "name", "action.a"), %{}) == []
+    assert offered.(to.("b"), to.("a")) == ["dialogues/a.json"]
+    entry = Map.merge(to.("a"), %{"name" => "action.b", "entry" => true})
+    assert offered.(Map.put(to.("b"), "npc", "ysa"), entry) == []
   end
 
   # loka-x6t.120 (book-ui.md fixture rule): a detail with a page is linked from its room's prose,
