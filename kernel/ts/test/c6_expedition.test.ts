@@ -71,7 +71,8 @@ test('five ordered post-start entries alone resolve S27 and lower faction once',
   assert.equal(a.view().time, 64800);
 });
 
-// Breaks: an outside-footprint exit retains old credit, or a stale prior attempt can use shelter after retry.
+// Breaks: an outside-footprint exit retains old credit, a stale prior attempt can use shelter after
+// retry, or the journal loses the way on while the route runs or the failed words after it.
 test('departure fails only the attempt and Restart immediately binds a new identity', () => {
   const a = setup(23);
   const start = a.command({
@@ -81,10 +82,13 @@ test('departure fails only the attempt and Restart immediately binds a new ident
   });
   assert.equal(start.kind, 'accepted');
   const first = a.attempt()!.attempt_id;
+  const entry = () => a.view().journal.find((q) => q.quest.key === 'night_walk')!;
   assert.equal(a.command({ type: 'flee' }).kind, 'accepted');
   assert.equal(a.attempt()?.cursor, 1);
+  assert.equal(entry().expedition?.next_room?.key, 'glade');
   assert.equal(a.command({ type: 'move', direction: 'north' }).kind, 'accepted');
   assert.equal(a.attempt()?.status, 'failed');
+  assert.equal(entry().journal, 'walk.journal.failed');
   assert.equal(a.attempt()?.cursor, 0);
   // Use ordinary exits to regain the trailhead; no clock or hound replacement gate applies.
   assert.equal(a.command({ type: 'move', direction: 'south' }).kind, 'accepted');
