@@ -197,6 +197,25 @@ test('a dig event moves one ore from the store at once, up to the cap; the job s
   assert.deepEqual(ore(w), [2, 1]);
 });
 
+// Breaks: a rule's later replenish.run reads the containers as they stood before its earlier ones:
+// the second picks the ore the first took (precondition_failed), or the third counts the crate's
+// places as the first found them (capacity_exceeded). Either faults the player's dig.
+test('three refills in one rule fill the two places a crate has left, then stop', () => {
+  const keys = ['first', 'second', 'third'];
+  const loaded = edited((c) => {
+    digging(keys.map((key) => ({ ...RUN, replenish: ref('replenish', key) })))(c);
+    c.items[`${S}item/crate`].capacity = 3; // the apple and two more
+    const entry = c.replenish[`${S}replenish/seam_regrowth`];
+    const to = { in: 'item', item: ref('item', 'crate') };
+    for (const key of keys) c.replenish[`${S}replenish/${key}`] = { ...entry, key, to, cap: 5 };
+  });
+  assert.ok(loaded.ok, JSON.stringify(loaded));
+  const w = dig(fresh(loaded.cartridge as Cartridge));
+  assert.deepEqual(ore(w), [2, 1]); // the store had three
+  const crate = id(w, 'item', 'crate');
+  assert.equal(Object.values(w.state.containers).filter((c) => c === crate).length, 3);
+});
+
 // Break: replenish.run ignores the root command's write of the item (hs-1 fix round 1): the drop
 // and the same-command sweep write the ore in two groups, and the drop faults conflicting_write.
 test('a sweep rule on item_dropped moves the dropped ore on in the same command', () => {

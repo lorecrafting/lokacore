@@ -187,5 +187,7 @@ export function exchangeTransfers(
       holder_id: op.destination_id,
     }),
   );
-  return { ops, events };
+  // The NPC gives first, so an even swap never passes a full NPC's capacity (the body has none).
+  const from = (id: EntityId) => ops.filter((op) => op.source_id === id);
+  return { ops: [...from(npc), ...from(body)], events };
 }

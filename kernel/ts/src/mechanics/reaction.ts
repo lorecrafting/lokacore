@@ -182,7 +182,7 @@ export function sequence(
     } else if (step.op === 'population.spawn')
       ops.push(...spawn(then, step, group, ops, mint, holders));
     else if (step.op === 'replenish.run') {
-      const refill = replenishStep(then, step.replenish, group, steps, holders, roots); // hs-1
+      const refill = replenishStep(then, step.replenish, group, steps, ops, holders, roots); // hs-1
       if (typeof refill === 'string') return { kind: 'fault', code: refill };
       ops.push(...refill);
     } else if (step.op === 'end_talk') ops.push(...leave(then, actor, group));
