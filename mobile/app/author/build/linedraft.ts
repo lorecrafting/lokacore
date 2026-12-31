@@ -5,7 +5,7 @@
 // up on its neighbour, with that question, and a page's one line's words stay in Checks alone once it has several;
 // find a page's line by its words if authors meet it.
 import { saving } from '../prose_rules.ts';
-import { cursor, drafts, lines, type Step } from './formwrite.ts';
+import { cursor, drafts, lines, unmade, type Step } from './formwrite.ts';
 
 /** What Discard took, for Restore: until the line's next edit or a reload. */
 const dropped = new Map<string, string>();
@@ -47,3 +47,5 @@ export const leftFields = () =>
     const its = path.length && !String(path.at(-1)).startsWith('+') && !cursor()?.startsWith(key);
     return its ? [{ key, file, path, typed }] : [];
   });
+/** How many of those there are, with what is typed for an Add that made nothing. */
+export const leftTyped = () => leftFields().length + unmade.size;

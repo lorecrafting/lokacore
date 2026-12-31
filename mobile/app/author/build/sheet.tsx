@@ -151,7 +151,7 @@ type Framed = {
   close: () => void;
   foot?: ReactNode; // under the sheet, out of its scroll
 };
-const called = (id: string) => TABS[id] ?? titled(id);
+export const called = (id: string) => TABS[id] ?? titled(id);
 /** The one way back, and `Close`, straight to the page. */
 const way = (under: string, back: () => void, close: () => void) => (
   <View style={{ ...HEAD, flexWrap: 'nowrap' }} /* mutate-skip: layout */>

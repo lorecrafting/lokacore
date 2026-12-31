@@ -1,0 +1,36 @@
+// Words that were being saved as the page went (formwrite.ts `sends`), and are in the file by now: no draft is left of them.
+import { pickKind } from '../../../../kernel/ts/play/card.ts';
+import { nameOf } from './captions.ts';
+import { cutPages } from './cutpages.tsx';
+import { drafts, type Step } from './formwrite.ts';
+import { known } from './known.ts';
+import { timed } from './lasting.tsx';
+import { leftFields } from './linedraft.ts';
+import { io } from './roomedit.tsx';
+
+let read: unknown; // the /story the files were last read under
+/** `v` at `path` as its box may have it: a length and a thing named are not typed as the file has them. */
+const saidOf = (path: Step[], v: any) =>
+  v === undefined // a field the file has not
+    ? []
+    : [
+        String(v?.prose ?? v),
+        typeof v === 'number' ? timed(v) : typeof v === 'string' && nameOf(pickKind(path), v),
+      ];
+/** Reads the files with words not saved, once under each /story: those they have by now were saved after all, the page gone
+ * before its answer, and are not to come back once undone (loka-kl6f7). */
+export function landed() {
+  for (const at of drafts.keys()) if (at.includes('.cut page ')) cutPages(at.split(' page ')[0]!); // each box drops its own
+  if (read === known.files) return;
+  read = known.files;
+  for (const file of new Set(leftFields().map((l) => l.file)))
+    void io
+      .source(file)
+      .then(({ bytes }) => {
+        const has = (path: Step[]) => path.reduce((v: any, s) => v?.[s], JSON.parse(bytes));
+        for (const { key, path, typed, ...l } of leftFields())
+          if (l.file === file && saidOf(path, has(path)).includes(typed)) drafts.delete(key);
+        known.redraw();
+      })
+      .catch(() => {}); // gone, not reached or no JSON: read again under the next
+}

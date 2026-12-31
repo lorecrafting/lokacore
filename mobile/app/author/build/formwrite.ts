@@ -3,7 +3,7 @@
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
-import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
+import type { Defs, Shape } from '../../../../kernel/ts/play/generic.ts';
 import { caption, HEADED, RULE } from './order.ts';
 import { fitted, inside } from './fits.ts';
 import type { Kind } from '../../../../kernel/ts/play/kinds.ts';
@@ -80,6 +80,7 @@ type Kept = {
   aim?: { key: string; due: boolean };
   lines?: [string, string][];
   holding?: Held[];
+  unmade?: [string, Unmade][];
 };
 const kept: Record<string, Kept> = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
 export const opened = new Set<string>(); // the folded blocks and Add… menus open, by file and path
@@ -105,6 +106,9 @@ export const typeIn = (box: string, key: string, t: string) => {
 export const takenBack = (box: string, key: string) =>
   others(box, key).forEach((b) => has.delete(b) && stale.add(b));
 export const lines = new Map<string, string>(); // each Book line's unsaved words (linedraft.ts)
+type Unmade = { typed: string };
+/** What was typed for an Add that was refused, or not answered before the page went, and has no box: by its press (ahead.ts). */
+export const unmade = new Map<string, Unmade>();
 /** A thing begun and not yet whole (held.ts): where it stands in its file, its writes so far, those with what they bring
  * along as the page draws them, what it lacks, and the document it stands in; `lost` once it has no place there. */
 export type Held = { file: string; at: Step[]; ops: Ops; drawn?: Ops; lacks: Lack[]; was?: unknown; lost?: true; gone?: true }; // prettier-ignore
@@ -137,15 +141,17 @@ const putSheets = () => {
     focused,
     saved: [...saved].filter(([k]) => isSaved(k)),
     holding,
+    unmade: [...unmade],
     aim: aim.due ? { ...aim } : undefined, // a new shop's sheet scrolls to it once the reload draws it
   });
 };
 function take(id: string) {
   const was = kept[id] ?? {};
-  for (const m of [opened, drafts, over, before, saved]) m.clear(); // in place: the sheets hold them
+  for (const m of [opened, drafts, over, before, saved, unmade]) m.clear(); // in place: the sheets hold them
   holding.splice(0, holding.length, ...(was.holding ?? []));
   was.opened?.forEach((k) => opened.add(k));
   for (const [m, its] of [[drafts, was.drafts], [over, was.over], [before, was.before]] as const) its?.forEach(([k, v]) => m.set(k, v)); // prettier-ignore
+  was.unmade?.forEach(([k, v]) => unmade.set(k, v));
   was.saved?.forEach(([k, v]) => (saved.set(k, v), fade(k))); // a write's reload: the rest of its 2 s
   focused = was.focused;
   Object.assign(aim, was.aim ?? { key: '', due: false });
@@ -314,6 +320,12 @@ export const sends = (ran: Promise<boolean> | undefined, s: Sent) => {
   void ran?.finally(() => sending.delete(s));
   return ran; // not the later one: what comes of the write is done before the next press
 };
+/** The draft of `key`, no box of which tells what it was typed over: none once the file `has` it, if the page went as it was sent. */
+export const unsent = (key: string, has: (t: string) => boolean) => {
+  const t = drafts.get(key);
+  if (t !== undefined && over.get(key) === t && has(t)) (drafts.delete(key), over.delete(key));
+  return drafts.get(key);
+};
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
 export const aim: { key: string; due: boolean } = { key: '', due: false };
@@ -436,13 +448,3 @@ export type Block = (
   value: unknown,
   removable: boolean,
 ) => ReactNode;
-const SAME = /^The words for its ((display )?name|title|(short )?description)\.$/; // says no more than the field's name
-/** Written for whoever reads the schema: its marks, its keys, what the engine does. */
-const TECHNICAL =
-  /[`{}[\]_@§]|\d to \d+ of|\b(keys?|cartridge|entity|authored|policy|time units?|clock units?|canonical|conserved|artifact|escrow|integer|schema|alias|null|iff|target|definition|instance|actor|engine|mv|id)\b|\w\.[a-z]/i;
-/** A field's schema description, when it adds to its name in an author's words: beside its `$ref`, else its definition's. */
-export function about(at: At, node: Obj | undefined) {
-  if (!at.notes) return undefined;
-  const d = node?.description ?? resolve(node, at.defs, at.seen)?.[0].description;
-  return typeof d === 'string' && !SAME.test(d) && !TECHNICAL.test(d) ? d : undefined;
-}

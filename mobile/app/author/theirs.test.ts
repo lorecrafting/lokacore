@@ -8,7 +8,7 @@ import { peopled } from '../tests/adding.ts';
 import { buttons, compiles, cursor, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { discardField, drafts, focusing, opened, over } = await import('./build/formwrite.ts');
-const { landed } = await import('./build/checks.tsx');
+const { landed } = await import('./build/landed.ts');
 const { WORDS, asks } = await import('./build/theirs.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
@@ -133,7 +133,7 @@ test('words still being saved as the page goes are kept, and no more once they a
   assert.equal(drafts.has(its), false, 'saved');
 });
 
-// Break (loka-kl6f7, checks.tsx `landed`): words saved as the page went, whose box no page draws, are still called not saved; once
+// Break (loka-kl6f7, landed.ts): words saved as the page went, whose box no page draws, are still called not saved; once
 // undone, a click in their box and out writes them again. Or words that did not land go with them, `undefined` for a field the file has not.
 test('words that landed as the page went are not kept, their box drawn or not', async () => {
   const [name, none, mass, page1] = [

@@ -1,4 +1,4 @@
-// size: allow 404, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 407, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -40,6 +40,8 @@ import {
   id,
   makes as newFor,
   keep,
+  sends,
+  unsent,
   set,
   type At,
   type Block,
@@ -299,7 +301,7 @@ export function field(
   pick: Pick,
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
-  const text = drafts.get(key);
+  const text = unsent(key, (t) => keyed(pick, t) === value);
   const none = text ? refused(pick, keyed(pick, text)) : undefined;
   const no = none && (pick.left?.(text!) ?? none);
   const write = (k: string, busy = BUSY) => {
@@ -308,7 +310,8 @@ export function field(
     told.delete(key);
     if (k === value) return known.redraw();
     // not written: a typed key is kept to write on leaving unless newer typing replaced it; a press says and keeps nothing
-    void send(k, busy)?.then((ok) => ok || !busy || keep(key, pick.name?.(k) ?? k));
+    const v = pick.name?.(k) ?? k;
+    void sends(send(k, busy), { key, v, was: value })?.then((ok) => ok || !busy || keep(key, v));
   };
   const small = (tone: 'danger' | 'dim') => ({ ...buildType.note, color: ink(tone) });
   return [

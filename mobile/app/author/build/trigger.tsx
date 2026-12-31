@@ -16,7 +16,7 @@ import { firstWords } from '../../../../kernel/ts/play/script.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
-import { BUSY, drafts, id, keep, opened, ops, send, toggle, type At, type Step } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, id, keep, opened, ops, send, sends, toggle, unsent, type At, type Step } from './formwrite.ts'; // prettier-ignore
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
 import { given, said } from './given.ts';
 import { areaName } from './homes.tsx'; // a cycle: read at render time only
@@ -250,22 +250,22 @@ function ending(at: At, path: Step[], on: On, points: On[], put: Put) {
 
 /** A quest trigger's outcome, typed; written on blur unless outcomeRefused refuses it. */
 function questOutcome(at: At, path: Step[], on: On) {
-  const k = `outcome ${id(at, path)} ${on.quest} ${on.outcome}`;
+  const k = id(at, [...path, 'outcome']);
+  const was = String(on.outcome ?? '');
+  const text = unsent(k, (t) => t === was);
   const write = () => {
     const o = drafts.get(k)?.trim();
+    if (o === undefined || o === was) return void drafts.delete(k); // untyped or unchanged
+    if (outcomeRefused(known.story!.triggers, sceneOf(at), on, o)) return tell(WORDS.badOutcome); // kept
     drafts.delete(k);
-    if (o === undefined || o === on.outcome) return; // untyped or unchanged
-    if (outcomeRefused(known.story!.triggers, sceneOf(at), on, o)) tell(WORDS.badOutcome);
-    else
-      void send(at, ops(path, { quest: on.quest, outcome: o }), undefined, BUSY).then(
-        (ok) => ok || keep(k, o), // not written: leaving again writes it
-      );
+    const ran = send(at, ops(path, { quest: on.quest, outcome: o }), undefined, BUSY);
+    void sends(ran, { key: k, v: o, was })!.then((ok) => ok || keep(k, o)); // not written: leaving again writes it
   };
   return (
     <TextInput
-      key={k}
+      key={`${k} ${on.quest} ${was}`}
       accessibilityLabel={WORDS.outcome}
-      defaultValue={drafts.get(k) ?? String(on.outcome ?? '')}
+      defaultValue={text ?? was}
       style={INPUT}
       onChangeText={(v) => void drafts.set(k, v)}
       onBlur={write}

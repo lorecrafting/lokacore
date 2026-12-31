@@ -30,7 +30,6 @@ import {
   type Step,
   BUSY,
   fieldName,
-  about,
   folds,
   isSaved,
   mine,
@@ -50,7 +49,7 @@ import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
 import { newest } from './latest.ts';
 import { setNew } from './newstep.ts';
-import { note, refusal } from './note.tsx';
+import { about, note, refusal } from './note.tsx';
 import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
 import { asks, conflicts } from './theirs.tsx';

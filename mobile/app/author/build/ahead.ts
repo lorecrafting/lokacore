@@ -5,7 +5,7 @@
 // a slow save ever meets one.
 import { asSaved, paragraphed, unwritten } from '../prose_rules.ts';
 import { ahead as catching, AHEAD, leaves } from './focus.ts';
-import { cursor, drafts, hiding, over, typeIn, uncursor } from './formwrite.ts';
+import { cursor, drafts, hiding, over, typeIn, uncursor, unmade } from './formwrite.ts';
 import { isBox, landing, typing } from './hold.ts';
 import { paused, pressing } from './press.ts';
 import { known } from './known.ts';
@@ -70,8 +70,6 @@ export function typeOut(id: string) {
 
 const [ENTER, TAB] = ['\u2028', '\u2029']; // as pressed in the box below; a pasted line break is none
 const words = (typed: string) => typed.replace(/[\u2028\u2029]/g, ' ').trim();
-type Unmade = { by: string; typed: string } | undefined;
-let unmade: Unmade; // typed for what was then refused: for the next press of the same
 /** The boxes of the page that can be typed in, in their order. */
 export const boxes = () =>
   [...document.querySelectorAll<HTMLTextAreaElement>('[data-box]')].filter(
@@ -135,8 +133,9 @@ const draftOf = (box: string) => box.slice(0, box.lastIndexOf(']') + 1) || box;
 const between = (text: string, typed: string, will?: string) =>
   will && /\S$/.test(text) && /^\S/.test(typed) ? ' ' : '';
 /** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. A page gone before the
- * Add went through keeps what is in `box`, or `waits` for the Add pressed again, as field `will`'s, where it would stand, typed
- * over nothing: a line another program made there is asked about (theirs.tsx; loka-kl6f7). */
+ * Add went through keeps what is in `box`, or `waits` for the Add pressed again, as field `will`'s, where it would stand. Kept
+ * for what is not known to be made, it is typed over nothing: a line another program made there is asked about (theirs.tsx;
+ * loka-kl6f7). */
 function keptFor(
   to: () => string | undefined,
   box: HTMLTextAreaElement,
@@ -150,14 +149,14 @@ function keptFor(
   const cut = () => {
     const typed = words(box.value);
     if (!will || !typed || !(waits() || (box.isConnected && !key()))) return;
-    const had = drafts.has(will);
-    put(will, typed);
-    if (!had) over.set(will, '~');
+    put(will, typed, true);
   };
-  const put = (at: string, typed: string) => {
-    const [its, draft] = [draftOf(at), drafts.get(draftOf(at)) ?? ''];
+  const put = (at: string, typed: string, anew = false) => {
+    const its = draftOf(at);
+    const [is, draft] = [drafts.has(its), drafts.get(its) ?? ''];
     const first = draft.slice(0, draft.length - had(draft));
     typeIn(at, its, first + between(first, typed, will) + typed);
+    if (anew && !is) over.set(its, '~');
     kept = { key: at, typed };
   };
   hiding.add(cut);
@@ -174,10 +173,10 @@ function into(box: HTMLTextAreaElement) {
   box.focus({ preventScroll: true });
   box.setSelectionRange(box.value.length, box.value.length);
 }
-/** Which press `left` was: its page, its words and its value. */
+/** Which press `left` was: its page (sheet.tsx `spot`), its words and its value. */
 const pressOf = (left: HTMLElement | null) =>
   JSON.stringify([
-    known.sheets(),
+    left?.closest<HTMLElement>('[data-spot]')?.dataset.spot,
     left?.ariaLabel ?? left?.textContent,
     (left as HTMLInputElement | null)?.value,
   ]);
@@ -191,22 +190,23 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
   const [to, find] = [given ?? newCursor(), drawnBox(given ? [] : boxes())];
   const left = document.activeElement as HTMLElement | null;
   const box = offSight(AHEAD, 'Words for the new page');
-  const early = { by: pressOf(left), typed: '' }; // the author left before the answer, while it is `unmade`
-  box.value = unmade?.by === early.by ? unmade.typed : '';
-  unmade = undefined;
+  const [by, early] = [pressOf(left), { typed: '' }]; // the author left before the answer, while it is `unmade`
+  box.value = unmade.get(by)?.typed ?? '';
+  unmade.delete(by);
+  const takes = () => unmade.get(by) === early && unmade.delete(by);
   let [made, ended]: [boolean?, boolean?] = []; // `ended`: the words are in their box, or never will be
-  const its = keptFor(to, box, () => unmade === early, will);
+  const its = keptFor(to, box, takes, will);
   const keeps = () => {
     hiding.delete(keeps);
     const [key, typed] = [its.key(), words(box.value)];
     if (!typed) return;
-    if (!key || (!given && made === false)) return void (unmade = Object.assign(early, { typed }));
-    its.put(key, typed);
-    if (document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
+    const waits = !key || (!given && made === false);
+    if (waits) unmade.set(by, Object.assign(early, { typed }));
+    else its.put(key, typed, !given && !made);
+    if (!waits && document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
     known.redraw();
   };
-  hiding.add(keeps);
-  const composing = (marks(box), composes(box));
+  const composing = (hiding.add(keeps), marks(box), composes(box));
   box.onblur = () => {
     if (catching()) return; // the window's own blur
     keeps();
@@ -234,14 +234,13 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
   const answer = (ok: boolean) => {
     made = ok;
     if (!ok) return (end(), giveBack(box, left));
-    if (unmade === early) ((unmade = undefined), keeps());
+    if (takes()) keeps();
     land();
   };
   return Object.assign(answer, {
     back: () => {
       if (ended) return undefined;
-      if (unmade === early) unmade = undefined;
-      hiding.add(keeps);
+      (takes(), hiding.add(keeps));
       into(box);
       return !!words(box.value);
     },
