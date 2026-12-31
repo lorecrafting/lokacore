@@ -10,7 +10,9 @@ import { after, test } from 'node:test';
 import { opened, shrinkSteps, stuck } from '../play/breaks.ts';
 import { REOPEN_EVERY, walk } from '../play/walk.ts';
 import { roam, roamArtifact, writeBreaks } from '../play/roam.ts';
+import type { ActionInput, GameView, Key } from '../src/contracts.gen.ts';
 import { encode, hash } from '../src/foundation/canonical.ts';
+import type { Step } from '../../../mobile/app/author/place.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
 import { compiled } from '../play/compiled.ts';
 import { replayed } from '../play/checkpoints.ts';
@@ -103,6 +105,10 @@ test('a page with nothing to press, however long the wait, is a break', () => {
   const one = opened(compiled(src) as Bundled);
   const waited = () => ({ why: 'waited' });
   assert.equal(stuck({ ...one, offered: () => one.offered().slice(0, 1) }, waited), undefined);
+  // Break: the wait is not made, and a page whose button comes with time is called stuck.
+  let late = false;
+  const wait = () => ((late = true), {});
+  assert.equal(stuck({ ...one, offered: () => (late ? one.offered() : []) }, wait), undefined);
   one.close();
 });
 
@@ -110,7 +116,7 @@ test('a page with nothing to press, however long the wait, is a break', () => {
 test('a story that ends while time passes ends the run', () => {
   const game = opened(compiled(src) as Bundled);
   let ended = false;
-  const view = () => ({ ...game.view(), ...(ended && { closed: 'the end' }) }) as never;
+  const view = (): GameView => ({ ...game.view(), ...(ended && { closed: { afterword: [] } }) });
   const send = () => ((ended = true), {});
   const run = walk({ ...game, view, send }, 1, 10);
   assert.deepEqual([run.presses, run.broke], [0, undefined]);
@@ -139,10 +145,12 @@ test('a save that does not reopen as it was is a break', () => {
 // not on its page is judged as one that was.
 test('a step that throws is kept, and one that is not on offer is no break', () => {
   const bytes = compiled(src) as Bundled;
-  const throws = { intent: null } as never;
+  const move = (input: ActionInput): Step => ({
+    intent: { action_key: 'move' as Key, target_ids: [], input },
+  });
+  const throws = move({ cursor: NaN }); // no canonical text
   assert.deepEqual(shrinkSteps(bytes, [{ advance: 1 }, throws]), [throws]);
-  const nowhere = { action_key: 'move', target_ids: [], input: { direction: 'nowhere' } } as never;
-  assert.equal(shrinkSteps(bytes, [{ intent: nowhere }]), undefined);
+  assert.equal(shrinkSteps(bytes, [move({ direction: 'nowhere' as Key })]), undefined);
 });
 
 // Breaks: a path that does not break when replayed is written as a checkpoint that guards nothing; or
