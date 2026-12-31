@@ -3,6 +3,7 @@
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import type { Message } from '../live.ts';
 import { keyOf, tidy } from './checksaid.ts';
+import { toName } from './conversation.tsx';
 import { aimAt, type Step } from './formwrite.ts';
 import { given, refKey, said } from './given.ts';
 import { fileOf } from './homes.tsx';
@@ -24,9 +25,9 @@ type About = Finding & { opens: Opens };
 const spaced = (key: string) => key.replaceAll('_', ' ');
 const refIn = (node: string, key: string) =>
   known.nodes.find((n) => n.ref.endsWith(`:${node}/${key}`))?.ref;
-const named = (node: string, key: string): Part => {
+const named = (node: string, key: string, to?: (ref: string) => void): Part => {
   const ref = refIn(node, key);
-  return ref ? asName(ref) : spaced(key);
+  return ref ? asName(ref, to && (() => to(ref))) : spaced(key);
 };
 /** The thing finding `f` is of, by its name. */
 function me({ file, key }: Finding): Part {
@@ -160,7 +161,7 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
   [
     /^has no name, and text\.json/,
     (f) =>
-      t`${me(f)}: the player is offered it with no words of its own. Fill in “Words the player presses”.`,
+      t`${named('dialogue', f.key, toName)}: the player is offered it with no words of its own. Fill in “Words the player presses”.`,
   ],
   [
     /^(readable )?details\.(\S+) (?:is a scripted.* and )?has no title/,

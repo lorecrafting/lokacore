@@ -13,7 +13,7 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
-import { focusing, id, opened, type At } from './formwrite.ts';
+import { focusing, id, nameFirst, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
@@ -137,6 +137,11 @@ export function toLine(ref: string, answer = '') {
   if (answer) play(file, answer);
   talkingTo(npc);
   ask(spot(file, answer)); // the last asked for is scrolled to
+}
+/** To the words the player presses to open line `ref`, the cursor in their box. */
+export function toName(ref: string) {
+  if (known.files[ref]) nameFirst(known.files[ref]);
+  toLine(ref);
 }
 /** Where a press on the page asks for: a line, or an answer in it. */
 export const spot = (file: string, answer: string) => `line ${file} ${answer}`;
