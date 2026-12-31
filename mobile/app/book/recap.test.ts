@@ -36,13 +36,13 @@ function wait(b: Book, ms: number) {
 // Poisoned in the dart room (duration 720 s, a tick every 60 s strictly before the end: eleven
 // ticks, mechanics.md row 1) and chilled (120 s: one tick, sharing a receipt with the first poison
 // tick; it passes with the second), back in the hall with Maud.
-// Status instance ids order a receipt's lines, so they are fixed here.
+// Ticks of one instant run by their status's key: chill, then poison (protocol.md, Order of one instant).
 const ids =
   (n = 0) =>
   () =>
     `00000000-0000-4000-8000-${String(n++).padStart(12, '0')}`;
 function poisoned() {
-  const b = book(bundle as never, undefined, ids());
+  const b = book(bundle as never);
   for (const d of ['east', 'west']) b.go(d);
   return b;
 }
@@ -69,8 +69,8 @@ test('a three-hour absence logs one collapsed recap entry at the end, counts by 
   const at = shown.indexOf(LABEL.awayRecap);
   assert.deepEqual(shown.slice(at, at + 7), [
     LABEL.awayRecap,
-    `${TICK} (11 times)`,
     'You shiver.',
+    `${TICK} (11 times)`,
     'The chill passes.',
     'The poison fades from your blood.',
     'Maud leaves. (6 times)',
@@ -102,11 +102,10 @@ test('a two-minute absence shows no recap: its log is as without the field', () 
   );
   assert.deepEqual(log, [
     'You arrive from the east.',
-    TICK,
     'You shiver.',
     TICK,
     'The chill passes.',
-    ...Array<string>(9).fill(TICK),
+    ...Array<string>(10).fill(TICK),
   ]);
 });
 
@@ -158,13 +157,12 @@ test('a press in place during catch-up logs the held lines, in order, before its
   b.tap('Take a pebble');
   const shown = wait(b, 0).text();
   assert.equal(count(shown, LABEL.awayRecap), 0);
-  const log = shown.slice(shown.indexOf('You shiver.') - 1);
+  const log = shown.slice(shown.indexOf('You shiver.'));
   assert.deepEqual(log.slice(0, 17), [
-    TICK,
     'You shiver.',
     TICK,
     'The chill passes.',
-    ...Array<string>(9).fill(TICK),
+    ...Array<string>(10).fill(TICK),
     'The poison fades from your blood.',
     'Maud leaves.',
     'Maud arrives.',

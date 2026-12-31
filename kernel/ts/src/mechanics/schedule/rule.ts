@@ -54,6 +54,28 @@ import { runSight } from '../population/behavior.ts';
 import { runDelayed, type Joins } from '../delayed.ts';
 import { built } from '../service/shared.ts';
 
+/** The order in which jobs of one instant run (protocol.md, Composition step 6): bodies and fights, the
+ * world's routines, the story's rules, quest deadlines. Every job kind stands here: `jobRoute` answers no other. */
+export const RUN_ORDER = [
+  'wake',
+  'water',
+  'round',
+  'bleed',
+  'status',
+  'sight',
+  'crow',
+  'npc',
+  'order',
+  'decay',
+  'replenish',
+  'wage',
+  'population',
+  CLOCK_JOB,
+  'reaction',
+  'quest',
+] as const;
+type Route = (typeof RUN_ORDER)[number];
+
 // `at`: the drain's hour for this run; a later listed hour the advance crosses is a sub-step of the
 // row's one run_job, which its first hour completed (scheduledJob, loka-qi0r; runPopulation, loka-6ql4;
 // runStatus, loka-6ztc).
@@ -67,7 +89,7 @@ const KIND_ROUTES = [
   'wake',
 ] as const;
 /** Which handler runs a job row; load's refusal (local-story/job-save.ts) reads the same answer. */
-export function jobRoute(row: JobRow) {
+export function jobRoute(row: Omit<JobRow, 'status'>): Route {
   if (row.water_generation !== undefined) return 'water';
   if (row.encounter_id) return 'round';
   if (row.bleed_body_id) return 'bleed';
@@ -112,7 +134,7 @@ export const decideAt = (
     if (route === 'sight') return runSight(world, payload.job_id, row, steps);
     if (route === 'decay') return runDecay(world, payload.job_id, row);
     if (route === 'wake') return runWake(world, command, payload.job_id, row, mint);
-    if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint);
+    if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint, at);
     if (route === 'population')
       return runPopulation(world, command, payload.job_id, row, mint, at, joins);
     if (route === 'replenish')

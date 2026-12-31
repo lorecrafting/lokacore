@@ -1,3 +1,4 @@
+// mutate-covers: src/runtime/proposal_hours.ts
 // Property (loka-mm5v): for every compiled cartridge with an entry room, three game days advanced
 // as one long wait end in the same state as the same span advanced hour by hour. Breaks: a job,
 // reaction or schedule that runs at the wait's end instead of its due time, or reads the wait-end

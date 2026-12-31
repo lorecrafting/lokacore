@@ -152,8 +152,8 @@ test('the guard fights beside the player; its blow kills the raider and credits 
   assert.equal(value(after, after.character, fact), true);
 });
 
-// loka-2s48. Breaks: the round reads its ally before the guard's poison tick, due at the same time
-// and sorting first in the same advance, so the dead guard still strikes and kills the raider.
+// loka-2s48. Breaks: the round reads its ally as the advance began, not after the guard's poison tick
+// a second before, so the dead guard still strikes and kills the raider.
 test('a guard killed by a poison tick earlier in the advance does not strike', () => {
   stream.n = 0;
   let w = newWorld(content, ctx('3d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f'), [1, 2, 3, 4]);
@@ -164,7 +164,7 @@ test('a guard killed by a poison tick earlier in the advance does not strike', (
   const spec = {
     key: 'poison',
     duration: 300,
-    tick_every: 150,
+    tick_every: 149,
     resource: resourceRef(w, 'hp'),
     per_tick: -1,
     name: 'combat.goblin_targeted',

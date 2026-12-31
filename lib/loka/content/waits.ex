@@ -137,7 +137,7 @@ defmodule Loka.Content.Waits do
   end
 
   # The action's events carry its start, and a job due inside its advance lands 1 s after it (FD1),
-  # in job id order: without its duration every wait shorter than the action lands in one second.
+  # in rule key order: without its duration every wait shorter than the action lands in one second.
   defp lead(%{"event" => "action_completed", "action" => action}, timed) do
     Enum.find_value(timed, 0, fn {key, d, _} -> if key == action, do: d end)
   end
