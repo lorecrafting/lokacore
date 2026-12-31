@@ -12,6 +12,7 @@ What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new 
 dated line below, newest first.
 
 - 2026-12-31 [PM decision: no fault of a rule stops time](pm-decision-no-rule-stops-time-2026-12-31.md): any fault of a rule's answer to a due job drops that answer with its record; the engine's own jobs are mended, never skipped
+- 2026-12-31 [Owner decision: combat closer to LegendMUD](owner-decision-combat-legend-2026-12-31.md): every set-aside combat idea is worked on, with a queue of skills; one design of the round first, after the save work.
 - 2026-12-31 [PM decision: what falls due at one instant runs in a fixed order](pm-decision-one-instant-order-2026-12-31.md): bodies and fights, the world's routines, the story's rules, quest deadlines last; the later one has the last word
 - 2026-12-29 [PM decision: each due job has its own budget](pm-decision-each-due-job-its-own-budget-2026-12-29.md): unrelated timers of one instant never add up to a fault; a press keeps its limits
 - 2026-12-30 [Owner decision: the way to the first release](owner-decision-way-to-release-2026-12-30.md): the phone app is built again on GitHub; iPhone first, after five strangers by web link; saves survive an update; the online server waits; a light or dark page; a daily spare save; the prologue's source stays private

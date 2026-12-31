@@ -45,7 +45,7 @@ import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, left, onSaved, onWrite, run, running, working } from './roomedit.tsx';
-import { checked, mends, missing, reheard, unrefuse } from './checks.tsx';
+import { checked, landed, mends, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
 import { ASIDE, COLUMN, roomy, useWide } from './pane.tsx';
@@ -198,7 +198,7 @@ export function install(
   });
   builder = restored(localStorage);
   void restoredUndo(book.api).then((w) => w && builder.on && !undo && showUndo(w));
-  mapped = () => (redrawStrip(), book.redraw());
+  mapped = () => (landed(), redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);
   // a page over the Book's: its walk keys (book/Footer.tsx, on the window) would move a player no one sees

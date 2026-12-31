@@ -11,9 +11,9 @@ import { unwritten, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { spoken } from './fieldstyle.ts';
 import { field, INPUT, LABEL } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, nameStep, opened, ops, sent, still, typeIn, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, nameStep, opened, ops, sends, sent, still, typeIn, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
-import { namePage, sending, strays, take, went } from './cutdrafts.tsx';
+import { namePage, strays, take, went } from './cutdrafts.tsx';
 import { newStep } from './newstep.ts';
 import { ed, io, leaving, refused, row, run, runNew, tell } from './roomedit.tsx';
 import * as quiet from './quiet.tsx';
@@ -156,15 +156,12 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
     if (said === shown) return;
     left = { file, was: s.sha256, i };
     const op: Op = { reword: { line: n, words: said } };
-    sending.set(op, key);
-    void run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY).then(
-      (ok) => {
-        const now = sending.get(op)!;
-        sending.delete(op);
-        if (ok) (went(file, s.sha256, i, words, said), wrote(key));
-        else keep(now, t!, now, shown); // not written: leaving it again writes it
-      },
-    );
+    const its = { key, v: said, was: shown };
+    const ran = run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY);
+    void sends(ran, its)!.then((ok) => {
+      if (ok) (went(file, s.sha256, i, words, said), wrote(key));
+      else keep(its.key, t!, its.key, shown); // not written: leaving it again writes it
+    });
   };
   return [
     <TextInput
