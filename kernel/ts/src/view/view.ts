@@ -1,4 +1,4 @@
-// size: allow 325, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
+// size: allow 335, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
 import { wordViews } from './spells.ts';
 import { knowledgeView } from './knowledge.ts';
 import { movementPlan, planned } from '../mechanics/movement/sequence.ts';
@@ -10,8 +10,6 @@ import { services, shop } from './services.ts';
 import { liquidView } from './liquid.ts';
 import { bandOf, conditionViews, resources } from './resources.ts';
 import { combatView, named } from './combat.ts';
-import { KernelError } from '../foundation/error.ts';
-import { LIMITS } from '../contracts.gen.ts';
 import { dark, visible, fuelView } from '../mechanics/light/shared.ts';
 import { skillViews, freeLessons } from './skills.ts';
 import { noticeViews } from './notice_boards.ts';
@@ -31,8 +29,16 @@ import type {
   TextKey,
 } from '../contracts.gen.ts';
 import { lists } from './action_lists.ts';
+import { unmetered } from './item_pairs.ts';
 import { refusal } from '../commands/actions.ts';
-import { bodyOf, refString, type Entity, type Steps, type World } from '../runtime/decision.ts';
+import {
+  bodyOf,
+  has,
+  refString,
+  type Entity,
+  type Steps,
+  type World,
+} from '../runtime/decision.ts';
 import { barrierState, exitOf, opened } from '../mechanics/lookups.ts';
 import { choiceView } from '../mechanics/dialogue/shared.ts';
 import { lineIn } from '../mechanics/description_variant/rule.ts';
@@ -78,8 +84,8 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
   const over = closed(world, actor);
   const fight = body && !over ? engaged(world, body) : undefined;
   const here = body ? world.state.containers[body] : undefined;
-  const steps = { n: 0 };
-  const actions = lists(world, actor, steps);
+  const steps = unmetered();
+  const actions = { ...lists(world, actor, steps), packed: packed(world) };
   const equipment = equipmentViews(world, actor, actions, steps);
   const choice = fight || over ? undefined : choiceView(world, actor, steps);
   const pools = resources(world, body);
@@ -87,7 +93,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
   const showing = scene.running(world, actor);
   const at = position.positionOf(world, actor) as Key | undefined;
   const bleed = body && !over ? currentBleed(world, body) : undefined;
-  const view: GameView = {
+  return {
     actor_id: actor,
     ...knowledgeView(world, actor, steps, actions.set),
     ...(!over && waterViews(world, actor, steps)),
@@ -115,8 +121,6 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
     ...(pools.length > 0 && { resources: pools }),
     ...(world.cartridge.world?.death?.revival && { revival: world.cartridge.world.death.revival }),
   };
-  if (steps.n > LIMITS.query_steps) throw new KernelError('budget_exceeded');
-  return view;
 }
 
 function placeView(world: World, actor: CharacterId, here: EntityId | undefined, steps: Steps) {
@@ -193,6 +197,10 @@ function within(
 
 const SCOPE = { item: 'room_contents', npc: 'room_occupants' } as const;
 
+// What lies in another thing, looked up once a drawing for all that may hold it.
+const packed = (world: World) =>
+  Object.entries(world.entities).filter(([id]) => has(world.entities, world.state.containers[id]));
+
 // What item `box` holds in reach (all containers up to `box` opened), at any depth, in ref order,
 // each with its container, take and container verbs (ContentView; c1-locks); `direct`: box's own.
 function inside(
@@ -211,7 +219,7 @@ function inside(
       if (c === box) return true;
     return false;
   };
-  return Object.entries(world.entities)
+  return actions.packed
     .filter(([id]) => under(id) && visible(world, actor, id, steps))
     .map(([id, e]) => ({
       ...viewOf(world, actor, id, e, actions.of(scope, id, true), steps),
@@ -268,7 +276,7 @@ function victimView(world: World, actor: CharacterId, id: EntityId, steps: Steps
   return { victim: describeEntity(world, actor, origin.victim_id, 'short', steps) };
 }
 
-type Lists = ReturnType<typeof lists>;
+type Lists = ReturnType<typeof lists> & { packed: ReturnType<typeof packed> };
 
 // The exits of the body's room in compass order (movement.sight's): each unavailable with the
 // code movement would refuse it with, with its barrier's door, and with what is seen through it

@@ -21,8 +21,8 @@ import {
   type World,
 } from '../../runtime/decision.ts';
 import { reach } from '../lookups.ts';
-import { chainRefused } from '../locks.ts';
-import { carrying, giveRefused, putRefused, recipient } from './shared.ts';
+import { chainRefused, putRefused } from '../locks.ts';
+import { carrying, giveRefused, recipient } from './shared.ts';
 import { itemLine } from './line.ts';
 import { stolen, theftRefused } from './theft.ts';
 import { movable, terminal } from '../../runtime/created.ts';
