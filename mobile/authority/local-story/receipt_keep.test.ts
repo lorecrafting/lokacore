@@ -2,9 +2,10 @@
 // older receipt, and the receipt it would miss. Real presses and faults are in old_receipts.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
+import type { Accepted, World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { sqliteHost } from './__tests__/elapsed-host.test.ts';
 import { chronicle } from './chronicle.ts';
+import { combatLines } from './combat-lines.ts';
 import { prune, sessionId } from './receipt-keep.ts';
 import type { Story } from './save.ts';
 
@@ -102,6 +103,15 @@ const cases: [string, boolean, Row, Row[]?][] = [
 ];
 for (const [name, kept, row, after] of cases)
   test(`${name} ${kept ? 'stays' : 'goes'}`, () => assert.equal(stays(row, after), kept));
+
+// Breaks: a bandage tied in the fight now on speaks in the room's log, or one from an earlier fight in this one's.
+test("a bandage's line is the fight's while that fight is on", () => {
+  const tied = (encounter_id: string, ever?: boolean) => {
+    const d = says(['wrapped'], { outcome: 'bandaged', encounter_id }) as never as Accepted;
+    return combatLines(world, d, d.narration!, ever);
+  };
+  assert.deepEqual([tied('on'), tied('over'), tied('on', true)], [[0], [], []]);
+});
 
 // Breaks: a storage error while judging the old receipt is taken for a damaged one, and the press commits.
 test('a storage error stops the commit', () => {
