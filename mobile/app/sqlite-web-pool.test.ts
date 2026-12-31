@@ -41,7 +41,7 @@ cpSync(join(import.meta.dirname, 'patch-sqlite-web.cjs'), join(fixture, 'patch.c
 execFileSync(process.execPath, [join(fixture, 'patch.cjs')]);
 writeFileSync(
   join(moduleRoot, 'package.json'),
-  JSON.stringify({ type: 'module', version: '57.0.3' }),
+  JSON.stringify({ type: 'module', version: '57.0.7' }),
 );
 
 // WebKit's sync handle: a write past its granted capacity needs the page's main thread, free only

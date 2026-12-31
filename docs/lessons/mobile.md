@@ -16,6 +16,7 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   app-container UUIDs. Every capture script has a `redact()` covering them.
 
 **expo-sqlite and React Native**
+- The web notes below were found on 57.0.3; 57.0.7 ships the same `web/` files byte for byte, so they and the patch stand.
 - `expo-sqlite` 57.0.3 on web: first-open WASM/OPFS initialization can outlast a synchronous
   worker request, so open asynchronously before the existing synchronous authority calls.
   Its worker also writes a sync result's byte length through `Uint8Array.set(Uint32Array)`,
