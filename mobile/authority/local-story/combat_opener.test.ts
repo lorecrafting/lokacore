@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { bundle, fresh, rat, room } from '../../../kernel/ts/test/combat_fixture.ts';
@@ -98,6 +98,48 @@ test('the opener of a fight comes from its receipt, survives a cold reopen and i
   assert.equal(r.story.opener(fight), undefined);
   r.sql.close();
 });
+
+// Breaks: the Combat page throws on every draw of a fight whose opening receipt is damaged, so the
+// save opens to no page and Start over is never reached.
+for (const damage of ['its JSON', 'a page of it'])
+  test(`a fight whose opening receipt is damaged (${damage}) has no known opener, and plays on`, (t) => {
+    const directory = mkdtempSync(join(tmpdir(), 'loka-opener-'));
+    t.after(() => rmSync(directory, { recursive: true }));
+    const path = join(directory, 'save.db');
+    const p = at(path);
+    const press = (n: number, action_key: string, target_ids: string[]) => ({
+      ...{ invocation_id: `bbbbbbbb-0000-4000-8000-00000000000${n}`, actor_id: fresh.character },
+      ...{ action_key, target_ids, input: {} },
+    });
+    p.story.invoke(press(1, 'look', [])); // open reads a save's first receipt whole
+    assert.equal(p.story.invoke(press(2, 'attack', [rat(fresh)])).kind, 'saved');
+    p.clock.mono += 5000;
+    p.clock.wall += 5000;
+    p.story.pulse('active', p.story.runId()); // a round, so the newest receipt that speaks is whole
+    const fight = engaged(p.story.world(), fresh.body)!.id;
+    if (damage === 'its JSON')
+      p.sql.exec(`UPDATE receipt SET response = substr(response, 1, length(response) - 1)
+        WHERE instr(response, 'encounter.open')`);
+    p.sql.close();
+    if (damage === 'a page of it') {
+      const file = readFileSync(path);
+      const link = Buffer.alloc(4);
+      link.writeUInt32BE(Math.floor(file.indexOf('"encounter.open"') / 512) + 1);
+      assert.equal(file.indexOf(link), file.lastIndexOf(link)); // the one that leads to its page
+      writeFileSync(path, file.fill(0xff, file.indexOf(link), file.indexOf(link) + 4));
+    }
+    const q = at(path);
+    assert.throws(
+      () => q.sql.prepare("SELECT json_extract(response, '$.kind') FROM receipt").all(),
+      /malformed/,
+    );
+    assert.equal(q.story.opener(fight), undefined);
+    assert.equal(q.story.invoke(press(3, 'look', [])).kind, 'saved');
+    // Breaks: a read that fails for another reason is kept as no opener for the whole fight.
+    q.fault.reads = true;
+    assert.throws(() => q.story.opener('another-fight'), /unavailable/);
+    q.sql.close();
+  });
 
 // Breaks: the Combat page reads the opener while a lost COMMIT holds the press unsettled, when the
 // save's reads fail, so drawing the page throws (session.ts, as lastNarration).

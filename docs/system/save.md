@@ -65,6 +65,10 @@ Three reads at open or just after it touch older receipts:
 - The last shown narration: receipts newest first, until one has lines the Book can show.
 - The [game trace](#the-game-trace) catch-up, bounded by its own cap.
 
+Once open, the Combat page looks up the receipt that opened its fight, once a fight. One it cannot read (bad JSON
+or a damaged page) counts as no known opener: a throw there would leave the player no page and so no start over
+(`combat_opener.test.ts`, "a fight whose opening receipt is damaged").
+
 The newest receipt is found by its rowid and then read by its command id, and the next invocation id is one
 step on the receipts' other key: a few steps on each index however many receipts there are, and an index
 damaged on that path refuses here, with start over, not at every press (`smoke.test.ts`, "a damaged receipt index").
