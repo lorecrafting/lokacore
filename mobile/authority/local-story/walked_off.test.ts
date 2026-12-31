@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import type { EntityId } from '../../../kernel/ts/src/contracts.gen.ts';
+import { hydrate } from '../../../kernel/ts/src/runtime/created.ts';
 import { living } from '../../../kernel/ts/src/mechanics/death/shared.ts';
 import { trailFacts } from '../../../kernel/ts/src/content/cartridge_trails.ts';
 import { fragment } from '../../../kernel/ts/test/fragment.ts';
@@ -109,34 +110,37 @@ test('a hunter in a room the player built opens again', (t) => {
   g.reopen();
 });
 
-/** `c` with one rule: who comes to `room` calls someone there. */
-function called(c: any, room: object, step: object) {
+/** `c` with one rule: who comes to `room` calls `who` there. */
+function called(c: any, room: object, who: object) {
   c.lock.capabilities.reaction = c.manifest.requires.capabilities.reaction = 1;
   c.reactions = {
     [`${c.manifest.id}@${c.manifest.version}:reaction/called`]: {
       key: 'called',
       on: { event: 'entity_entered_room', room },
-      steps: [{ op: 'npc.move', ...step }],
+      steps: [{ op: 'npc.move', room, ...who }],
     },
   };
 }
 
-// Break (loka-t8yic): the load refuses prey a rule moved, with no room named, to where the event was.
-test('prey a rule calls to the player opens again', (t) => {
-  const { bundle, ref } = fragment('protocol/fixtures/shoo_sampler_hash.json');
-  const plan = ref('population', 'orchard_deer');
-  const g = play(
-    t,
-    bundle((c) => called(c, ref('room', 'reed_path'), { plan })),
-  );
-  g.go('south');
-  assert.equal(g.at(g.members('orchard_deer')[0]!), g.room('reed_path'));
-  g.reopen();
-  g.go('north');
+// Break (loka-t8yic): the load asks a member born with the world for no room, or asks a hunter only,
+// so a damaged row puts it in the player's pack, where no page and no job can move it again.
+test('a hunter or a deer born with the world does not open inside the player', (t) => {
+  for (const [name, plan] of [
+    ['tracks_sampler', 'hunters'],
+    ['shoo_sampler', 'orchard_deer'],
+  ] as const) {
+    const g = play(t, compiled(`cartridges/${name}`));
+    const { state, body } = g.world();
+    const loads = (at: string) => {
+      const containers = { ...state.containers, [g.members(plan)[0]!]: at };
+      return !!hydrate(g.world(), { ...state, containers }, true);
+    };
+    assert.deepEqual([body!, g.at(body!)!].map(loads), [false, true], plan);
+  }
 });
 
-// Breaks (loka-t8yic): the load refuses a crow a rule took off its corridor in mid-errand; or it opens,
-// and the crow's next job faults, so no time ever passes again.
+// Break (loka-t8yic): the next job of a crow a rule took off its corridor in mid-errand faults, so no
+// time ever passes again.
 for (const [last, ways, end] of [
   ['ferry_landing', ['east'], 'in the nest'],
   ['reed_path', ['east', 'south'], 'on the ground there'],
@@ -184,9 +188,7 @@ function patrolling(t: TestContext, change: (c: any) => void) {
 
 // Break (loka-t8yic): the load refuses a patrol whose leader a rule moved off the room its route is at.
 test('a patrol whose leader a rule moved opens again', (t) => {
-  const g = patrolling(t, (c) =>
-    called(c, on('east_gate'), { npc: watch.ref('npc', 'tobin'), room: on('east_gate') }),
-  );
+  const g = patrolling(t, (c) => called(c, on('east_gate'), { npc: watch.ref('npc', 'tobin') }));
   g.go('west', 'south', 'east');
   assert.deepEqual([g.status(), g.tobin()], ['paused', g.room('east_gate')]);
   g.reopen();

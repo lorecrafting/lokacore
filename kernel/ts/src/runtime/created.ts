@@ -40,7 +40,7 @@ export function hydrate(world: World, state: State, loading = false): World | un
       if (
         loading &&
         identity.origin.kind === 'spawned' &&
-        identity.origin.role === 'hunter' &&
+        identity.origin.role !== 'loot' &&
         !houndValid(world, state, id, identity, draft)
       )
         return undefined;
