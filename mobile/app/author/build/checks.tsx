@@ -25,8 +25,9 @@ import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { linkWord } from './linkword.tsx';
+import { findings, findingSaid } from './lintsaid.ts';
 import { openSource } from './source.ts';
-import { asName, plain, thingIn, visit } from './things.ts';
+import { asName, led, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
 import { PROSE } from './sentence.tsx';
@@ -84,10 +85,11 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
   const typed = [...open.map((l) => typedRow(l, to)), ...fields.map((l) => leftRow(l, to))];
   const odd = untaken.map(({ key }) => keyRow(key, to));
+  const found = findings(heard).map((f, i) => row(`found ${i}`, findingSaid(f)));
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
   const all = [
     ...under(WORDS.fix, [...typed, ...together(wrong), ...odd]),
-    ...under(WORDS.look, [...together(look), ...mendRows()]),
+    ...under(WORDS.look, [...together(look), ...found, ...mendRows()]),
     ...under(
       WORDS.write,
       left.map((m) => missingRow(m, to)),
@@ -107,9 +109,6 @@ const together = (all: (Refused & { row: ReactNode })[]) => {
   const refs = [...new Set(all.map((r) => r.ref))];
   return refs.flatMap((ref) => all.filter((r) => r.ref === ref).map((r) => r.row));
 };
-const led = (text: string, key: string, run: () => void): quiet.Value => ({
-  ...{ text, key, open: false, press: run, leads: run },
-});
 const row = (key: string, said: (string | quiet.Value)[], more?: ReactNode) => (
   <View key={key} style={ROW}>
     {quiet.sentence(said, false)}
@@ -152,9 +151,11 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
     r.link && linkWord(key, r.link, to.redraw, why),
   );
 }
-/** How many things the reports find to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
+/** How many things are found to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
 export const mends = (heard: Message) =>
-  standing(heard) ? 0 : Object.values(known.story?.mend ?? {}).flat().length;
+  standing(heard)
+    ? 0
+    : findings(heard).length + Object.values(known.story?.mend ?? {}).flat().length;
 /** What the reports find to mend (kernel/ts/play/mend.ts), a sentence each; a name in it is the way to its line. */
 function mendRows() {
   const all = known.story?.mend;

@@ -1066,8 +1066,8 @@ build. The author tools below are reachable only in that bundle (a production ex
 - **Build** (the Book's author mode at `?dev=1`, [`mobile/app/author/`](../../mobile/app/author/); [author mode](build/README.md)): the last compile's diagnostics in plain words
   (`severity: file:line message`, which is what `mix loka.compile` prints: one sentence and one fix
   per diagnostic code, from `Loka.Content.Explain`, the path mapped to its line by the source JSON;
-  invalid JSON adds `:column`), and under them the lint findings, folded behind their count (`mix loka.lint`, run after each
-  successful compile; a lint that could not run says so); the game state from the view (room, people,
+  invalid JSON adds `:column`), and after what must be fixed the lint findings
+  (`mix loka.lint <dir> --faults`, run after each successful compile; [Checks](build/strip.md)); the game state from the view (room, people,
   held items, pools with their bands, statuses, clock, pending choice and quests) and every declared
   fact by its short key, a fact never set at its declared default; whether
   any condition holds now, each line yes or no, judged on the game the page runs ([why not](build/README.md));

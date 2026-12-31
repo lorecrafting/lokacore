@@ -10,10 +10,15 @@ defmodule Loka.Content.Lint do
 
   @writes ~w(status.apply status.cure fact.assign fact.adjust fact.stamp resource.adjust)
   @always %{"op" => "all", "items" => []}
+  @play [source: "nothing puts it in play", sink: "nothing takes it out of play"]
 
   @doc "The findings for the source directory `dir`."
   @spec run(Path.t()) :: [String.t()]
   def run(dir), do: lint(dir, &findings/1, &LintLayout.run/1)
+
+  @doc "`run/1` without the hints: what Build's Checks shows (docs/system/build/strip.md)."
+  @spec faults(Path.t()) :: [String.t()]
+  def faults(dir), do: lint(dir, &(findings(&1) -- hints(&1)), &LintLayout.run/1)
 
   @doc "Only the label findings for the source directory `dir` (samplers are checked for these too)."
   @spec labels(Path.t()) :: [String.t()]
@@ -48,11 +53,20 @@ defmodule Loka.Content.Lint do
     |> Enum.flat_map(fn {rel, v} -> file(LintLabels.parts(rel), rel, v) ++ always(rel, v, []) end)
     |> Kernel.++(talk(files, text))
     |> Kernel.++(LintLabels.run(files, text))
-    |> Kernel.++(items(files))
+    |> Kernel.++(items(files, @play))
     |> Kernel.++(same_words(files))
     |> Kernel.++(fills(files))
     |> Kernel.++(Loka.Content.LintPages.run(files, text))
     |> Kernel.++(Loka.Content.LintStory.run(files))
+  end
+
+  # Common, and often meant: an item the player may keep, and a rule that says nothing.
+  defp hints(files) do
+    items(files, Keyword.take(@play, [:sink])) ++
+      for {rel, r} <- files,
+          ["reactions", _] = parts <- [LintLabels.parts(rel)],
+          f <- file(parts, rel, r),
+          do: f
   end
 
   defp file(["actions", _], rel, %{"policy" => p} = r)
@@ -137,12 +151,12 @@ defmodule Loka.Content.Lint do
   # Row 7 (M8c): an item nothing places, stocks, drops or yields never enters play; one nothing
   # eats, consumes, buys back, takes in escrow or asks for never leaves it. Read by field: an id
   # named elsewhere (a guard, a key) is neither.
-  defp items(files) do
+  defp items(files, kinds) do
     refs = Enum.flat_map(files, fn {rel, v} -> refs(LintLabels.parts(rel), v) end)
 
     for {"items/" <> name, _} <- Enum.sort(files),
         id = Path.rootname(name),
-        {kind, text} <- [source: "nothing puts it in play", sink: "nothing takes it out of play"],
+        {kind, text} <- kinds,
         {kind, id} not in refs,
         do: "items/#{name}: #{text}"
   end

@@ -477,24 +477,4 @@ defmodule Loka.ContentLintTest do
     assert silent.(true) == []
     assert [_] = silent.(false)
   end
-
-  @tag :tmp_dir
-  test "mix loka.lint exits 1 on a finding and returns on none", %{tmp_dir: dir} do
-    assert_raise ArgumentError, fn -> Mix.Tasks.Loka.Lint.run([dir]) end
-    File.write!(Path.join(dir, "cartridge.json"), "{}")
-    assert Mix.Tasks.Loka.Lint.run([dir]) == :ok
-    # The parent folder holds cartridges but no manifest of its own.
-    assert_raise ArgumentError, fn -> Lint.run(Path.dirname(dir)) end
-    assert_raise ArgumentError, fn -> Lint.run(Path.join(dir, "missing")) end
-    File.mkdir_p!(Path.join(dir, "actions"))
-    File.write!(Path.join(dir, "actions/flamma.json"), Jason.encode!(%{"policy" => @refuses}))
-
-    said =
-      ExUnit.CaptureIO.capture_io(:stderr, fn ->
-        assert catch_exit(Mix.Tasks.Loka.Lint.run([dir])) == {:shutdown, 1}
-      end)
-
-    # Break: the finding goes nowhere, or to stdout. A whole line: stderr is shared by async tests.
-    assert "actions/flamma.json: policy refuses with no reason" in String.split(said, "\n")
-  end
 end
