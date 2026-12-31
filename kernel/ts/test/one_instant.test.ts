@@ -1,3 +1,4 @@
+// mutate-covers: src/runtime/proposal_hours.ts
 // Two jobs of one instant that change one thing (loka-6tddw): they run one after the other in a fixed order,
 // never by job id. Each test walks 16 world contexts, so both id orders occur. Literals by hand from the samplers.
 import assert from 'node:assert/strict';

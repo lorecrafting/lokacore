@@ -10,7 +10,7 @@ import { cmp } from '../foundation/validate.ts';
 import type { World } from './decision.ts';
 
 // A drain entry; a crossed status sub-step carries its true next tick (status/job.ts runStatus).
-type Row = Parameters<typeof jobRoute>[0];
+type Row = Parameters<typeof jobRoute>[0]; // mutate-skip: a type
 export type Due = [string, { due_time: number; row: Row; tick?: number }][];
 
 const rank = (row: Row) => RUN_ORDER.indexOf(jobRoute(row));
