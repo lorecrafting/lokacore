@@ -62,12 +62,12 @@ test('words for two Adds cut off are joined, and ask before a line made there', 
 
 // Break (loka-utsro, formwrite.ts `unmade`): the first words of a new thing, or of a page added to a cutscene, whose box is not known
 // before the answer, are gone if the page is read anew before it, or once it was refused; or nothing says they wait.
-const FIRST: Record<string, [(p: Page) => Promise<void>, (p: Page) => Promise<void>, RegExp]> = {
-  'a new person': [async () => {}, (p) => add(p, /^Person/), /^Person.*: not saved/],
+const FIRST: Record<string, [(p: Page) => Promise<unknown>, (p: Page) => Promise<void>, RegExp]> = {
+  'a new person': [async () => {}, (p) => add(p, /^Person/), /(Person here|name) not saved/],
   "a cutscene's page": [
-    async (p) => (await add(p, /^Cutscene/), answer(p, 'chi')),
-    (p) => press(p, 'Add a page after'),
-    /: Add a page after not saved/,
+    async (p) => (await add(p, /^Cutscene/), await answer(p, 'psi page')),
+    (p) => p.getByRole('button', { name: 'Add a page', exact: true }).click(), // beside Add at 1280
+    /: Add a page not saved/,
   ],
 };
 for (const [what, [begin, adds, row]] of Object.entries(FIRST))
@@ -81,13 +81,18 @@ for (const [what, [begin, adds, row]] of Object.entries(FIRST))
       await type(p, words);
       if (refused) await p.getByRole('alert').first().waitFor();
       await p.reload();
-      await p.getByRole('button', { name: /^Checks/ }).click();
-      const said = p.getByRole('dialog').getByText(row).first();
+      const [said, checks] = [p.getByText(row).first(), p.getByRole('button', { name: /^Checks/ })];
+      await checks.last().waitFor();
+      for (let i = 0; i < 3 && !(await said.isVisible()); i++) {
+        await checks.last().click(); // it is a switch, and open still if it was before
+        await said.waitFor({ timeout: 5000 }).catch(() => {});
+      }
       await said.waitFor();
       await p.getByText(words).filter({ visible: true }).first().waitFor();
-      await p.keyboard.press('Escape');
       assert.deepEqual(has(words), [], 'nothing made yet');
       await adds(p);
+      await p.locator('textarea', { hasText: words }).waitFor();
+      await p.mouse.click(...BLANK); // as any box left
       await until(() => !!has(words).length, words);
       await quiet();
     }

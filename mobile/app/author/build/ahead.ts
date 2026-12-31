@@ -200,7 +200,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
     hiding.delete(keeps);
     const [key, typed] = [its.key(), words(box.value)];
     if (!typed) return;
-    const waits = !key || (!given && made === false);
+    const waits = !key || (!given && made === false && !its.stands());
     if (waits) unmade.set(by, Object.assign(early, { typed }));
     else its.put(key, typed, !given && !made);
     if (!waits && document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again

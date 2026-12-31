@@ -175,7 +175,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   writes. Rule: [Book UI, people and things in place](../system/build/README.md).
 
 - `checks.tsx` (loka-hcnlh.178): `<name>: … not saved.` with its act `Discard`, then `discarded.`
-  with `Restore`, on the Checks row of a line whose field closed with its typed words unsaved; `build.ts`
+  with `Restore`, on the Checks row of a line whose field closed with its typed words unsaved; `<page>: <button> not
+  saved.` with `Discard`, on that of what was typed for an Add that made nothing (loka-utsro); `build.ts`
   `badge`: `N not saved`. Rule: [Book UI,
   The strip, Checks](../system/build/README.md).
 - `theirs.tsx` (loka-mgcff.32): `Not saved.` under a box left with words it could not save, with `Save` and `Discard`.

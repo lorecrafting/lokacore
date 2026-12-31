@@ -58,7 +58,8 @@
   Words kept so from two Adds are joined, a space between. If another program made a line there meanwhile, its box asks as
   under Changed on disk. Where the first box is not known before the answer (a new person or
   conversation, a cutscene's `Add a page`), the words wait for the same button on the same page instead, and in Checks,
-  over a page read anew too (`formwrite.ts` `unmade`; loka-utsro).
+  over a page read anew too (`formwrite.ts` `unmade`; loka-utsro). Where a new thing's file was named already and never
+  made, Checks says its first field not saved, and the thing added again has the words in its box.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is
@@ -87,8 +88,11 @@
   reload too; the box's own last save is not asked about. A cutscene's pages ask it too, each found by its place when
   its words changed. Words such a box could not save, once it is left, are said under it: `Not saved.`, with `Save` and
   `Discard` (loka-mgcff.32). So are words still being saved when the page is read anew, as that may cut the save off;
-  those saved after all are not, whether or not a page draws their box (`build/formwrite.ts` `sends`, `build/checks.tsx`
-  `landed`), and of two saves of one field cut off, the first is not asked about (loka-kl6f7). Words refused because their file changed
+  those saved after all are not, whether or not a page draws their box (`build/formwrite.ts` `sends`, `build/landed.ts`),
+  and of two saves of one field cut off, the first is not asked about (loka-kl6f7). A fact's value and a length are kept
+  the same way; a name or key typed for its Add, an ending or a place's name stands in its box again, to be added
+  (`unsent`; loka-utsro). A row of Checks for words not saved opens the page with the field drawn, or its Add open where
+  the file has not that part yet (`build/lintsaid.ts` `openLeft`; loka-utsro). Words refused because their file changed
   elsewhere ask Keep mine or Take theirs in the box typed in, once the page has read that change, never `Save`, which
   would write over it unasked (loka-mgcff.37). A field open on two pages, a thing's own and its Build page, has one
   draft: each shows it and asks the same.
