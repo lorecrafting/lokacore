@@ -60,6 +60,7 @@ async function moves(at: At, path: Step[], sched: Obj, h: string, perDay?: numbe
     const to = { path: [...path, t], value: moved[t] };
     const no = await sent(at, [{ path: [...path, h], delete: true }, to]);
     if (no) return no;
+    discardField(hourKey(at, path, t)); // refused in an hour there that an Undo took away
     went.set(hourKey(at, path, t), key);
   }
   if (drafts.get(key) === typed) drafts.delete(key); // not what was typed while it was written
@@ -121,6 +122,7 @@ export const schedule =
             () => {
               const h = added(sched, next); // the one hour: what the page draws of the others may not be written yet
               opened.add(hourKey(at, path, h));
+              discardField(hourKey(at, path, h)); // refused in an hour there that an Undo took away
               void set(at, [...path, h], next[h]);
             },
             undefined,
