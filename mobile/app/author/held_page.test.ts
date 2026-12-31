@@ -354,7 +354,7 @@ test('the last word that names a thing is not taken out', async () => {
 });
 
 // Break (loka-a9kyz): an hour's box still has what Checks discarded, and a letter typed there saves it.
-test('an hour discarded in Checks is not in its box, and typing on in the box does not make it anew', async () => {
+test('an hour discarded is not in its box, and typing on in the box does not make it anew', async () => {
   await days({ 0: 'start', 6: 'start' });
   const hour = async () => (await draw()).find((n) => n?.props?.accessibilityLabel === 'hour 6');
   const was = (await hour()).key;

@@ -1,4 +1,4 @@
-// size: allow 354, one case for each way typed words were lost, over one page set-up
+// size: allow 355, one case for each way typed words were lost, over one page set-up
 // npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/book-ui.md "Author mode").
 // Real keys.
 import { test } from 'node:test';
@@ -160,6 +160,7 @@ test("words of an Add wait for the box typed in on a thing's own page", LONG, as
   await p.mouse.click(...BLANK);
   await until(() => /and dreaming of the sea$/.test(asleep()), 'every letter');
   await until(() => !!has('the smith').length, "and the Add's");
+  await quiet(); // the page's reload for it
   await p.getByRole('button', { name: 'Add other name', exact: true }).last().click();
   await type(p, 'the tinker');
   await text.click(); // and types nothing there
