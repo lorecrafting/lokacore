@@ -24,7 +24,7 @@ import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { linkWord } from './linkword.tsx';
-import { type Finding, findings, findingSaid, openAt } from './lintsaid.ts';
+import { type Finding, findings, findingSaid, openAt, openLeft } from './lintsaid.ts';
 import { openSource } from './source.ts';
 import { asName, led, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -238,8 +238,7 @@ function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fi
   const at = `typed ${l.key}`;
   const press = pressed(at, to, () => {
     to.close();
-    aimAt(l.file, l.path);
-    known.open(`def:${l.file}`);
+    openLeft(l);
   });
   const drop = () => (discardField(l.key), known.redraw(), to.redraw());
   return row(

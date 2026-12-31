@@ -11,7 +11,8 @@ engine's own order).
   sentence counts these. One line stands open at a time, kept over a reload; a person's only conversation opens by
   itself. The conversation of the open line shows its other lines set in under the first, each after `after “<the answer
   that leads to it>”`; a line two conversations lead to is drawn under the first.
-- **A line open reads as the talk** (`talkpage.tsx`, `talksaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.5): what
+- **A line open reads as the talk** (`talkpage.tsx`, `talksaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.5): the
+  words the player presses to open it, where a press offers it (not where a word or an answer opens it), what
   they say, then each answer in the player's order (`order`, then key). A press on an answer plays it: its reply, set
   in, and one dim line for what it does, part by part, ending with where it leads (`It can be picked once. What happens:
   add 1 to Reputation. Then back to the answers.`). One is played at a time; `Show every answer` plays them all, `One
@@ -25,9 +26,13 @@ engine's own order).
   in the order a page says them (`Only if`, `Only once`, `Test`, `Starts a quest`; a part the compiler asks at play is
   revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`,
   which says why it refuses a line's last answer or its riddle's.
+- **Checks**' row for a talk with no words to press opens its line with the cursor in their box (loka-okt2r), as does the
+  row for words left there not saved. A box already on the page keeps what is typed in it. One held in an area's file opens
+  that file; a `.scene`'s opens the `Talking to …` page, which has a link to its file. Left empty, the game offers it by its own `action.talk`;
+  once written, it is a press of its own beside the others.
 - **Under the answers**, `Add answer`, then when the conversation opens (`It opens when the player talks to them,
   whenever they like.`, `It opens on the word “ale”, only if …`), the quest it settles and that it is a riddle, with a
-  pencil; a line only an answer opens says its condition alone. `Everything else` has its name, how it opens and `All
+  pencil; a line only an answer opens says its condition alone. `Everything else` has how it opens, words to press that are written where no press offers them, and `All
   settings` (its `def:` sheet, with the foot, which draws every field of the line and its answers as a form). One held
   in an area's file has `All settings` alone, which opens that file.
 - **Words** are in the Book's face, in a box as tall as they are. Leaving it saves. Enter starts a new line and a blank

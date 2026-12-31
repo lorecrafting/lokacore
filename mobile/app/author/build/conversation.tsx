@@ -11,17 +11,20 @@ import {
 } from '../../../../kernel/ts/play/script.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
+import { boxes } from './ahead.ts';
 import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
-import { focusing, id, opened, type At } from './formwrite.ts';
+import { focusing, id, nameFirst, opened, remake, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
+import { reveal } from './reveal.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
 import { lost, refusal, row, run, runNew } from './roomedit.tsx';
 import { talk } from './person.tsx'; // a cycle: read at render time only
 import { act, sheets } from './sheet.tsx';
-import { linePage, play } from './talkpage.tsx'; // a cycle: read at render time only
+import { linePage, offered, play } from './talkpage.tsx'; // a cycle: read at render time only
 import { compiledOf, doc, heldIn, named } from './thing.tsx'; // a cycle: read at render time only
+import { leads } from './things.ts'; // a cycle: read at render time only
 import { unplaced } from './unplaced.tsx';
 
 const WORDS = {
@@ -137,6 +140,25 @@ export function toLine(ref: string, answer = '') {
   if (answer) play(file, answer);
   talkingTo(npc);
   ask(spot(file, answer)); // the last asked for is scrolled to
+}
+/** To the words the player presses to open line `ref`, the cursor in their box. */
+export function toName(ref: string) {
+  const file = known.files[ref];
+  if (file) {
+    const box = id({ file } as At, ['name']);
+    reveal(box, true); // a line that extends another draws only what it writes
+    nameFirst(file);
+    const drawn = globalThis.document && boxes().find((b) => b.dataset.box === box);
+    if (drawn)
+      drawn.focus(); // not made anew: what it has may be on its way to the file
+    else remake(box);
+  }
+  (leads(ref) ?? (() => toLine(ref)))();
+}
+/** Whether they stand on its speaker's page: a press offers it, and it has a file of its own. */
+export function hasName(ref: string) {
+  const l = known.files[ref] && beside(ref).find((o) => o.ref === ref);
+  return !!l && offered(compiled()[ref] as Doc, !l.from && !l.shut);
 }
 /** Where a press on the page asks for: a line, or an answer in it. */
 export const spot = (file: string, answer: string) => `line ${file} ${answer}`;

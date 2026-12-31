@@ -28,6 +28,7 @@ import { act } from './sheet.tsx';
 import { answerSaid, type Way } from './talksaid.ts';
 
 const WORDS = {
+  name: 'Edit what the player presses',
   says: 'Edit what they say',
   opens: 'Edit when it opens',
   answer: 'Edit the answer',
@@ -187,11 +188,15 @@ function opening(doc: Obj, named: Named, opener: boolean): Piece[][] {
   ];
 }
 
+/** Whether line `d` is offered as a press (selection.ts `talks`); `opener`: no answer alone leads to it. */
+export const offered = (d: Obj, opener: boolean) =>
+  !!(d.entry ?? opener) && d.keyword === undefined;
+
 /** What is rare of a line, and its own file; before it, whether its answers all stand played. */
-function lineFoot({ file, f }: Line, several: boolean) {
+function lineFoot({ file, f }: Line, several: boolean, pressed: boolean) {
   const [rest, all] = [`rest ${file}`, every(file)];
   const shown = opened.has(all);
-  const more = ['name', 'entry', 'keyword'].filter((p) => f.doc[p] !== undefined);
+  const more = [pressed ? '' : 'name', 'entry', 'keyword'].filter((p) => f.doc[p] !== undefined);
   const body = () => [
     ...(known.first(file, more) ?? []),
     <View key="fields" style={row}>
@@ -215,6 +220,7 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
   const all = answers.inOrder((doc.choices ?? {}) as Record<string, Obj>);
   const to = leading(naming(doc));
   const said = opening(doc, to.named, opener);
+  const pressed = offered(doc, opener);
   const field = ([p]: Step[]) => block(at, [p!], props[p!], doc[p!], doc[p!] !== undefined);
   const add = doc.quest === undefined ? answers.adding : answers.keyed;
   return (
@@ -224,11 +230,12 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
           {answers.WORDS.turned}
         </Text>
       )}
+      {pressed && words(l, ['name'], WORDS.name, quiet.words).line}
       {words(l, ['prompt'], WORDS.says, quiet.words).line}
       {all.map(([k, c]) => answer(l, k, c))}
       <View style={INSET}>{add(at, ['choices'], Object.fromEntries(all))}</View>
       {said.length > 0 && sentence({ ...l, leads: to.leads }, said, WORDS.opens, [], field).line}
-      {lineFoot(l, all.length > 1)}
+      {lineFoot(l, all.length > 1, pressed)}
     </View>
   );
 }
