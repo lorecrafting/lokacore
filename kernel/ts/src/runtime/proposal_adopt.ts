@@ -66,7 +66,7 @@ function unfinished(state: State, ops: readonly DeltaOp[]): State {
   const done = ops.flatMap((o) =>
     o.op === 'job.complete' || o.op === 'job.cancel' ? [o.job_id] : [],
   );
-  if (!done.length) return state;
+  if (!done.length) return state; // mutate-skip: only saves the copy
   const { jobs, ...rest } = state;
   const left = { ...jobs };
   for (const id of done) delete left[id];

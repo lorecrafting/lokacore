@@ -164,7 +164,7 @@ test('a killing first blow closes the fight with no successor and no condition',
 });
 
 // Breaks (mechanics.md "First round at Attack"): a save accepts an open encounter with no job,
-// refuses a closed one for it, refuses a live row's own job, or keeps a closed row whose job
+// refuses a closed one for it, takes another job for a live row's own, or keeps a closed row whose job
 // still waits.
 test('a save lets only a closed encounter lack its job', () => {
   const fatal = attack(
@@ -183,9 +183,10 @@ test('a save lets only a closed encounter lack its job', () => {
       encountersValid(fatal),
       edited(fatal, (row) => (row.status = 'open')),
       edited(live, (_row, job) => (job.encounter_id = 'ffffffff-1970-4970-8970-000000000001')),
+      edited(live, (_row, job) => delete job.encounter_id), // the NPC's own schedule job
       edited(live, (row) => (row.status = 'closed')),
     ],
-    [true, true, false, false, false],
+    [true, true, false, false, false, false],
   );
 });
 
