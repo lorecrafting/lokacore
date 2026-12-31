@@ -255,7 +255,8 @@ test('what the check of a good compile finds is a sentence each under Worth a lo
   links.slice(0, 2).forEach((l) => l.props.onPress());
   assert.deepEqual(opens, ['item:rope', 'quest:bell']);
   // Breaks: a line's row that opens the texts' own file, where a scene's line is not; an answer not written yet shown as
-  // its mark; a conversation or a rule told of by no name, or not the way to it; one only an answer leads to told of
+  // its mark; a conversation or a rule told of by no name, or not the way to it; one only an answer leads to told of;
+  // a label told of the other fault
   const { findings, findingSaid } = await import('./build/lintsaid.ts');
   const say = (one: string) =>
     findingSaid(findings({ lint: [one] })[0]!, (key) => () => void opens.push(key));
@@ -263,6 +264,8 @@ test('what the check of a good compile finds is a sentence each under Worth a lo
   ways(`text.json: label ${label} ends in a period; drop it`)[0].leads();
   assert.equal(opens.at(-1), label);
   const line = (one: string) => say(one).map((p) => (typeof p === 'string' ? p : p.text)).join(''); // prettier-ignore
+  assert.match(line(`text.json: label ${label} ends in a period; drop it`), /full stop\.$/);
+  assert.match(line(`text.json: label ${label} is not lowercase`), /no capital\.$/);
   assert.match(
     line(
       "dialogues/ysa_hand_in.json: ysa's capacity is 1, and so on, so choice pay could never be picked",

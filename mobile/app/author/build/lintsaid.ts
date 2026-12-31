@@ -30,7 +30,8 @@ const named = (node: string, key: string): Part => {
 function me({ file, key }: Finding): Part {
   const dir = file.endsWith('.scene') ? 'dialogues' : file.split('/').at(-2);
   const node = dir === 'scenes' ? 'scene' : KINDS.find((k) => k.dir === dir)?.node;
-  return node && refIn(node, key) ? named(node, key) : fileSaid(file);
+  const ref = node && refIn(node, key);
+  return ref ? asName(ref) : fileSaid(file);
 }
 const its = (f: Finding) => (f.detail ? `, “${spaced(f.detail)}”` : '');
 /** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
