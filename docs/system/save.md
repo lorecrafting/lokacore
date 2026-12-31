@@ -41,8 +41,9 @@ Refusals, nothing written:
 
 Opening reads the head, the rows and the newest receipt, not the receipts before it (owner decision, [fast cold open](../decisions/owner-decision-fast-cold-open-2026-11-01.md)).
 It refuses a row that does not parse or validate, a newest receipt whose id, actor or revision does
-not bind to the head, a head clock behind the newest receipt, and a row the kernel would throw or
-hang on at the next command ([reopen principle](../lessons/storage.md)). Each row check
+not bind to the head, a head clock behind the newest receipt, and a row that a listed check knows the
+kernel would throw or hang on at the next command ([reopen principle](../lessons/storage.md)). Not
+checked: a damaged population row or job time, which opens and then faults. Each row check
 (`mobile/authority/local-story/*-save.ts`, listed in `receiptRecovery`, `receipt-save.ts`) reads rows and the cartridge,
 never a receipt. A `TypeError` at a row a loader reads is never a bad save: a bug of ours must not
 offer to wipe one, so a malformed shape only edits reach is a plain fault with the save kept. The
