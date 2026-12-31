@@ -33,7 +33,7 @@ the Book on a free port and screenshots every page into `mobile/app/.walkthrough
 mise exec -- bin/loka dev cartridges/toolbox_showcase && cd mobile/app && LOKA_WALK=toolbox_showcase mise exec -- npm run walkthrough
 ```
 
-`expo-sqlite` 57.0.3's browser worker needs an asynchronous first open before synchronous
+`expo-sqlite` 57.0.7's browser worker needs an asynchronous first open before synchronous
 session calls, plus the narrow install-time length, error-message and elapsed-time fixes in
 `mobile/app/patch-sqlite-web.cjs`. On WebKit the same patch gives each OPFS pool file 32 MB of
 write headroom during the async open (loka-hcnlh.19.2): Safari grants a file's growth through the

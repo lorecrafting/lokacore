@@ -1,4 +1,4 @@
-// expo-sqlite 57.0.3 truncates sync lengths, loses Error messages, times out by CPU speed and
+// expo-sqlite 57.0.7 truncates sync lengths, loses Error messages, times out by CPU speed and
 // allocates a 1 MB SharedArrayBuffer per sync call (Chrome runs out of array-buffer memory in play).
 // Keep these exact guards until the installed SDK fixes them upstream.
 const fs = require('node:fs');
@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const moduleRoot = path.dirname(require.resolve('expo-sqlite/package.json'));
 const version = JSON.parse(fs.readFileSync(path.join(moduleRoot, 'package.json'), 'utf8')).version;
-if (version !== '57.0.3') throw new Error(`Review the SQLite web patch for version ${version}`);
+if (version !== '57.0.7') throw new Error(`Review the SQLite web patch for version ${version}`);
 const file = path.join(moduleRoot, 'web/WorkerChannel.ts');
 const source = fs.readFileSync(file, 'utf8');
 let patched = source;
