@@ -5,7 +5,7 @@ import { gameView } from '../src/index.ts';
 import { LIMITS, type AdvertisedAction, type EntityId } from '../src/contracts.gen.ts';
 import { giveRefused } from '../src/mechanics/containment/shared.ts';
 import { boxes, putRefused } from '../src/mechanics/locks.ts';
-import type { Entity, Steps, World } from '../src/runtime/decision.ts';
+import { refString, type Entity, type Steps, type World } from '../src/runtime/decision.ts';
 import { lists } from '../src/view/action_lists.ts';
 import { itemPairs, unmetered } from '../src/view/item_pairs.ts';
 import { validate } from '../src/foundation/validate.ts';
@@ -83,7 +83,7 @@ test('twenty thousand things in another room change nothing on the page', () => 
     assert.deepEqual(gameView(planted(w, loaf, away, 20000, 1)), gameView(w));
 });
 
-// A pack: 0 a closed-in sack inside 1, a sack; 2 a loaf held; 3 a ring that holds itself through 4.
+// A pack: 0 a sack for one thing inside 1, a sack; 2 a loaf held.
 const nested = () => {
   const w = planted(planted(start, sack, start.body, 2), loaf, start.body, 1, 2);
   const at = { ...w.state.containers, [nth(0)]: nth(1) };
@@ -103,6 +103,8 @@ const kept = (w: World, item: EntityId): World => ({
 test('with any part of its count left, a walk says what a whole one says, or that the count is spent', () => {
   const w = nested();
   const [inner, , item] = [nth(0), nth(1), nth(2)];
+  const sacks = planted(w, sack, start.body, 1, 5);
+  const free = { ...w, entities: { [item]: w.entities[item] } } as World;
   const shown = { action_key: 'put', available: true } as AdvertisedAction;
   const pair = (command: string) => (n: Steps) =>
     itemPairs(
@@ -120,6 +122,18 @@ test('with any part of its count left, a walk says what a whole one says, or tha
       undefined,
       'budget_exceeded',
     ],
+    [
+      'put, a sack in its own',
+      (n) => putRefused(w, w.character, w.body, nth(1), inner, n),
+      'containment_cycle',
+      'budget_exceeded',
+    ],
+    [
+      'put, in a loaf',
+      (n) => putRefused(w, w.character, w.body, item, item, n),
+      'invalid_target',
+      'budget_exceeded',
+    ],
     ['give', (n) => giveRefused(kept(w, inner), nth(1), n), 'invalid_state', 'budget_exceeded'],
     [
       'give, none kept in it',
@@ -127,7 +141,13 @@ test('with any part of its count left, a walk says what a whole one says, or tha
       undefined,
       'budget_exceeded',
     ],
-    ['boxes', (n) => spread(boxes(w, w.character, w.body, n)), [inner, nth(1)], 'budget_exceeded'],
+    ['give, nothing kept', (n) => giveRefused(free, item, n), undefined, 'budget_exceeded'],
+    [
+      'boxes, one of them last of all',
+      (n) => spread(boxes(sacks, w.character, w.body, n)),
+      [inner, nth(1), nth(5)],
+      'budget_exceeded',
+    ],
     [
       'Put pairs',
       pair('put'),
@@ -188,4 +208,19 @@ test("another's body takes no Put, and a sack in a ring is a fault", () => {
   const ring = { ...w, state: { ...w.state, containers: at } };
   assert.equal(put(ring, nth(0)), 'containment_cycle');
   assert.equal(giveRefused(kept(ring, nth(0)), nth(2)), 'containment_cycle');
+});
+
+// Breaks: the thing an active quest with a deadline waits for is given away, and the quest is lost.
+test('what an active quest with a deadline is bound to is not given', () => {
+  const w = nested();
+  const quest = { cartridge_id: 'c', cartridge_version: '1', kind: 'quest', key: 'letter' };
+  const bound = (state: string, deadline?: object) =>
+    ({
+      ...w,
+      cartridge: { ...w.cartridge, quests: { [refString(quest as never)]: { deadline } } },
+      state: { ...w.state, quests: { q: { quest, state, bindings: [{ entity_id: nth(2) }] } } },
+    }) as unknown as World;
+  assert.equal(giveRefused(bound('active', {}), nth(2)), 'invalid_state');
+  assert.equal(giveRefused(bound('active'), nth(2)), undefined);
+  assert.equal(giveRefused(bound('completed', {}), nth(2)), undefined);
 });
