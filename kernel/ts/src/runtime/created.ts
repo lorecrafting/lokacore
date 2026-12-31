@@ -40,7 +40,7 @@ export function hydrate(world: World, state: State, loading = false): World | un
       if (
         loading &&
         identity.origin.kind === 'spawned' &&
-        identity.origin.role === 'hunter' &&
+        identity.origin.role !== 'loot' &&
         !houndValid(world, state, id, identity, draft)
       )
         return undefined;
@@ -118,38 +118,17 @@ function derive(world: World, state: State, id: string, identity: Identity, draf
   return true;
 }
 
-// The plan's area, or a room a plan or event-subject move names: a move may take a member out (loka-kgd.159).
-export function homeRoom(world: World, plan: DefinitionRef, room: EntityId | undefined) {
-  return (
-    world.populationSpecs[key(plan)]!.plan.area.some((r) => world.roomIds[refString(r)] === room) ||
-    Object.values(world.cartridge.reactions ?? {}).some((rule) =>
-      rule.steps.some(
-        (s) =>
-          s.op === 'npc.move' &&
-          s.room &&
-          (s.plan ? key(s.plan) === key(plan) : !s.npc) &&
-          world.roomIds[refString(s.room)] === room,
-      ),
-    )
-  );
-}
+// A member stands in a room of this world, whichever the rules took it to: where it may walk is
+// theirs to say, not the open's (save.md, What reopen proves). A built room may derive after it.
+const inRoom = (world: World, state: State, id: string) => {
+  const room = state.containers[id];
+  return !!world.rooms[room] || state.created?.[room]?.origin?.kind === 'built';
+};
 
 function houndValid(world: World, state: State, id: string, identity: Identity, draft: Draft) {
   if (identity.origin.kind !== 'spawned') return false;
   const spec = world.populationSpecs[key(identity.origin.by)];
-  const room = state.containers[id];
-  if (!spec) return false;
-  const ordinary = homeRoom(world, identity.origin.by, room);
-  const crow =
-    state.crows?.[key({ kind: 'crow', plan: identity.origin.by, slot: identity.origin.slot })];
-  const excursion =
-    spec.plan.scavenge &&
-    crow &&
-    crow.phase !== 'idle' &&
-    crow.member_id === id &&
-    crow.generation === identity.origin.generation &&
-    spec.plan.scavenge.corridor.some((r) => world.roomIds[refString(r)] === room);
-  const historical = spec.plan.scavenge?.corridor.some((r) => world.roomIds[refString(r)] === room);
+  if (!spec || !inRoom(world, state, id)) return false;
   const hpTarget = key({
     kind: 'resource',
     resource: {
@@ -169,7 +148,6 @@ function houndValid(world: World, state: State, id: string, identity: Identity, 
     hp.value > spec.hp.maximum
   )
     return false;
-  if (!ordinary && !excursion && !(historical && hp.value === 0)) return false;
   draft.entityResourceSpecs ??= { ...world.entityResourceSpecs };
   draft.entityResourceSpecs[hpTarget] = spec.hp;
   return true;
