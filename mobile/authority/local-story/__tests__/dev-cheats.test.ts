@@ -1,4 +1,5 @@
 // A release refuses the cheats; a dev host's are receipts a reopen re-decides (cartridge.md#author-preview).
+// mutate-covers: mobile/authority/local-story/receipt-save.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { read } from '../../../../kernel/ts/test/read.ts';

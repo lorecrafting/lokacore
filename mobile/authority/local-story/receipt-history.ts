@@ -73,13 +73,13 @@ export function newestReceipt(world: World, db: Db, meta: Meta, revision: number
   const id = newest(by, 'accepted')?.command_id;
   if (!id) return;
   // By its key, as a retry finds it: a damaged index fails here, with start over, not at every press.
-  const row = db.getFirstSync<Row>(
-    `SELECT invocation_id,command_id,actor_id,command,response,revision FROM receipt
+  const row =
+    db.getFirstSync<Row>(
+      `SELECT invocation_id,command_id,actor_id,command,response,revision FROM receipt
      WHERE scope=? AND command_id=?`,
-    scope,
-    id,
-  );
-  if (!row) return invalid();
+      scope,
+      id,
+    ) ?? invalid();
   boundCommand(row, world, meta);
   const decision: DecisionResult = JSON.parse(row.response);
   if (validate('DecisionResult', decision).length) invalid();

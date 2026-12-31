@@ -193,14 +193,18 @@ test('a legacy deadline job row that does not match its quest is refused', (t) =
     deadline: { at: row.due_time, outcome: 'late', fact: { ...ref, key: 'found' } },
   };
   const cartridge = { ...w.cartridge, quests: { ...w.cartridge.quests, [quest]: legacy } };
-  const load = (change: object, quests = w.state.quests) =>
+  const other = '00000000-0000-4000-8000-0000000000ff';
+  const load = (change: object, quests = w.state.quests, c: object = cartridge) =>
     jobSave(initial, {
       ...w,
-      cartridge,
+      cartridge: c,
       state: { ...w.state, quests, jobs: { [id]: { ...row, ...change } } },
     } as never);
   load({});
   assert.throws(() => load({ due_time: row.due_time + 1 }), SyntaxError);
-  assert.throws(() => load({ actor_id: '00000000-0000-4000-8000-0000000000ff' }), SyntaxError);
+  assert.throws(() => load({ actor_id: other }), SyntaxError);
   assert.throws(() => load({}, {}), SyntaxError);
+  // Neither has an instance row to compare: another actor's, and one no quest deadline ends.
+  assert.throws(() => load({ actor_id: other }, {}, w.cartridge), SyntaxError);
+  assert.throws(() => load({ job: { ...row.job, key: 'none' } }, {}), SyntaxError);
 });

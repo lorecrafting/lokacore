@@ -125,6 +125,25 @@ test('a save whose receipts lie in another order opens', (t) => {
   assert.ok(session().game());
 });
 
+// Breaks: a reopen passes over the receipt just before a silent one, or answers a press that has no
+// receipt with another's lines.
+test('the last narration is the newest that speaks, and a press without a receipt has none', (t) => {
+  const { a, receipts, edit, session } = played(t);
+  const [first, second] = receipts.map((r) => a.game.lastNarration(r.command_id));
+  assert.ok(first?.lines.length && second?.lines.length);
+  // silent, though its outcome is one the lookup stops at
+  edit(1, (d) => ({ ...d, outcome: 'taken', narration: undefined }));
+  a.sql
+    .prepare(
+      `UPDATE receipt SET command=json_set(command,'$.payload',
+        json_object('type','take','actor_id',actor_id,'item_id',actor_id)) WHERE command_id=?`,
+    )
+    .run(receipts[1].command_id);
+  const game = session().game()!;
+  assert.deepEqual(game.lastNarration(), first);
+  assert.equal(game.lastNarration('00000000-0000-4000-8000-0000000000ff'), undefined);
+});
+
 // Breaks: open stops comparing the head with the newest receipt, so a save missing its newest receipt
 // (or with one the head never counted) opens and retries that command under a used revision.
 test('open refuses a head that is not the newest receipt, and offers Start over', (t) => {
