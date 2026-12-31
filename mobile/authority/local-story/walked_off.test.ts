@@ -131,7 +131,7 @@ test('a hunter or a deer born with the world does not open inside the player', (
   ] as const) {
     const g = play(t, compiled(`cartridges/${name}`));
     const { state, body } = g.world();
-    const loads = (at: string) => {
+    const loads = (at: EntityId) => {
       const containers = { ...state.containers, [g.members(plan)[0]!]: at };
       return !!hydrate(g.world(), { ...state, containers }, true);
     };
