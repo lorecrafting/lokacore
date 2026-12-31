@@ -11,7 +11,6 @@ import {
   focusing,
   id,
   keep,
-  sends,
   set,
   still,
   takenBack,
@@ -67,9 +66,10 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
     if (why(t) || conflicts(key, shown)) return known.redraw();
     drafts.delete(key);
     if (n === value) return (takenBack(box, key), t === undefined || known.redraw()); // what it said of the last try goes
-    const now = spelled(n as number, units());
-    void sends(set(at, path, n, BUSY), { key, v: now, was: shown })?.then((ok) =>
-      ok ? (mine(box, shown, now, key), wrote(key)) : keep(key, t!, box, shown),
+    void set(at, path, n, BUSY)?.then((ok) =>
+      ok
+        ? (mine(box, shown, spelled(n as number, units()), key), wrote(key))
+        : keep(key, t!, box, shown),
     );
   };
   const by = rate();

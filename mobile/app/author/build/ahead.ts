@@ -5,7 +5,7 @@
 // a slow save ever meets one.
 import { asSaved, paragraphed, unwritten } from '../prose_rules.ts';
 import { ahead as catching, AHEAD, leaves } from './focus.ts';
-import { cursor, drafts, hiding, over as typedOver, typeIn, uncursor } from './formwrite.ts';
+import { cursor, drafts, hiding, typeIn, uncursor } from './formwrite.ts';
 import { isBox, landing, typing } from './hold.ts';
 import { paused, pressing } from './press.ts';
 import { known } from './known.ts';
@@ -145,7 +145,7 @@ function keptFor(
   const key = () => kept?.key ?? to();
   const cut = () => {
     const typed = (box.isConnected || waits()) && words(box.value);
-    if (will && !key() && typed) (drafts.set(will, typed), typedOver.set(will, '~'));
+    if (will && !key() && typed) drafts.set(will, typed);
   };
   hiding.add(cut);
   return {
