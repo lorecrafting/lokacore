@@ -181,6 +181,17 @@ index =
       n != 1,
       do: "#{readme}: #{name} has #{n} index lines, want 1"
 
+# builder-words.md merges by union too: a row both branches added or changed stays in it twice.
+doubled =
+  for f <- docs ++ extra,
+      Path.basename(f) == "builder-words.md",
+      {[row], n} <-
+        ~r/^(?:\|[^|]*\||- .*)/m
+        |> Regex.scan(File.read!(Path.expand(f, root)))
+        |> Enum.frequencies(),
+      n > 1,
+      do: "#{f}: #{n} lines for #{row}"
+
 # A bin/*.sh that runs git init sources bin/lib/clean_git_env.sh: a hook's GIT_DIR would
 # otherwise send the throwaway repo's writes into the real one.
 git_env =
@@ -210,7 +221,7 @@ looks =
 problems =
   Enum.sort(broken) ++
     Enum.sort(anchors) ++
-    Enum.sort(orphans) ++ over ++ pointers ++ names ++ index ++ git_env ++ looks
+    Enum.sort(orphans) ++ over ++ pointers ++ names ++ index ++ doubled ++ git_env ++ looks
 
 Enum.each(problems, &IO.puts/1)
 

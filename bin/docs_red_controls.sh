@@ -39,6 +39,13 @@ if [ "$(echo "$out" | grep -c 'names a look')" != 2 ] || ! echo "$out" | grep -q
   ! echo "$out" | grep -qF "book-ui.md:$((n - 2)) names a look (#2b2b2b)"; then echo "FAIL: look word report\n$out"; exit 1; fi
 echo "ok   docs: book-ui.md names no look"
 
+# A row that a union merge left twice in builder-words.md, changed on one side, fails.
+cp docs/design/builder-words.md "$D/builder-words.md"
+printf '| Back to before | Step back |\n' >> "$D/builder-words.md"
+if out=$(elixir bin/check_docs.exs AGENTS.md "$D/builder-words.md" 2>&1); then echo "FAIL: check_docs passed a doubled line"; exit 1; fi
+echo "$out" | grep -qF 'builder-words.md: 2 lines for | Back to before |' || { echo "FAIL: no doubled-line message\n$out"; exit 1; }
+echo "ok   docs: no doubled line in builder-words.md"
+
 # Review records: a throwaway repo with the real generator. A record the README does not list
 # (stale index) must fail; after bin/review_index.sh it passes; a badly named record fails.
 R=$(mktemp -d "${TMPDIR:-/tmp}/reviews.XXXXXX")
