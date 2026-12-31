@@ -996,9 +996,8 @@ Validate full pinned plan/bundle/template refs, slot/generation/member/role and
 creation occurrence, paired initial parent, actual HP rows and current job/due
 binding. Require exactly the declared ordinal slot keys; control stores no duplicate
 membership index. A fatal receipt changes only its bound slot, while a plan-job
-receipt advances control and actual birth/replacement slots. Equal-time combined
-receipts keep their canonical job-ID order and distinct writer groups; cold reopen
-and uncertain-COMMIT reconciliation accept both legal orders with the same conserved
+receipt advances control and actual birth/replacement slots. Cold reopen
+and uncertain-COMMIT reconciliation accept a fight and a plan job of one time with the same conserved
 fatal slot/corpse/pelt and one current plan successor. No-op rewrites of other slots
 are not valid transition evidence. Later ordinary pelt custody may be its hound,
 public corpse, room, player, bag or other legal owner; validate revision-ordered transfer/death evidence rather
@@ -1060,13 +1059,13 @@ reload remains separate from real SQLite transaction/fault evidence.
 
 ### Deer recovery
 
-Persist each of the three plan controls and one-slot rows, immutable deer/hide origins, current sight binding/job, ordinary location/HP/encounter/corpse/custody, last-flight clock, head and receipt with changed rows in one transaction. The kernel checks the current generation, role, parent and sight job against each other (`kernel/ts/src/mechanics/population/saved.ts`); do not require a historically fled deer to remain in its departure room. Reopen every lawful committed prefix, including pending sight while combat is open, an expired sight job's successor still pending, a surviving round's checked equal-due handoff to flight, death canceling sight, a living fled member, dead slot before/at replacement and old owned hides after replacement.
+Persist each of the three plan controls and one-slot rows, immutable deer/hide origins, current sight binding/job, ordinary location/HP/encounter/corpse/custody, last-flight clock, head and receipt with changed rows in one transaction. The kernel checks the current generation, role, parent and sight job against each other (`kernel/ts/src/mechanics/population/saved.ts`); do not require a historically fled deer to remain in its departure room. Reopen every lawful committed prefix, including pending sight while combat is open, an expired sight job's successor still pending, a flight at the very time of a survived round, death canceling sight, a living fled member, dead slot before/at replacement and old owned hides after replacement.
 
 Row checks that do not need history stay `save_corrupt` without rewriting bytes; evidence only a replay could compare is [not checked at open](#what-reopen-proves). Genuine failed COMMIT, unknown committed and absent COMMIT, lost acknowledgement and same-invocation replay resolve the complete prior or next state with no duplicate animal, hide, transfer or job. Preserve explicit release-pin refusal and in-place Start over; do not migrate or delete an owner save silently. Browser refresh is separate evidence from real SQLite fault proof.
 
 Cross-mechanic writer-group authorization is not proved at open
 ([no replay at open](#what-reopen-proves)). A decreasing group number is
-not itself a deer handoff: the C5 same-body/equal-due round-and-bleed pair may resume
+not itself damage: the C5 same-body/equal-due round-and-bleed pair may resume
 its group after unrelated population work, which keeps its own group. Reopen that
 legal committed prefix.
 [Reproduction and developer evidence](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/evidence/2026-10-06-deer-bleed-recovery/README.md).
