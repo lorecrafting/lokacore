@@ -2,19 +2,12 @@ import type { CharacterId, GameView, EntityId, Key, CorpseRecoveryView } from '.
 import { refString, type World, type Steps } from '../runtime/decision.ts';
 import { recovery } from '../mechanics/containment/recovery.ts';
 import { refusal } from '../commands/actions.ts';
-import { LIMITS } from '../contracts.gen.ts';
-import { KernelError } from '../foundation/error.ts';
 
 function corpseViews(world: World, actor: CharacterId, steps: Steps): CorpseRecoveryView[] {
   const corpse_recovery: CorpseRecoveryView[] = [];
   // Empty corpse history needs only one holder scan; shared admission still validates each offer.
-  const nonempty = new Set<string>();
-  for (const holder of Object.values(world.state.containers)) {
-    if (++steps.n > LIMITS.query_steps) throw new KernelError('budget_exceeded');
-    nonempty.add(holder);
-  }
+  const nonempty = new Set<string>(Object.values(world.state.containers));
   for (const id of Object.keys(world.state.created ?? {})) {
-    if (++steps.n > LIMITS.query_steps) throw new KernelError('budget_exceeded');
     if (!nonempty.has(id)) continue;
     const corpse_id = id as EntityId;
     const plan = recovery(world, actor, corpse_id, steps);

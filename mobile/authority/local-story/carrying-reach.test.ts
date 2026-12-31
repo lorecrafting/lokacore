@@ -147,8 +147,10 @@ if (process.env.LOKA_CARRY_REACH_PROBE) {
         code: 'budget_exceeded',
       });
     }
-    // Each take offer charges at least two query steps (its reach edge and its get-walk edge, row
-    // G7), so 16384 offers spend all 32768 and the 16385th faults; ids[0]'s verdict stays cached.
+  });
+
+  // Breaks: the page's Take offers count together, so in a full room the later ones are refused.
+  test('every one of 16385 things in the room is offered for the taking', () => {
     const ids = Array.from(
       { length: 16385 },
       (_, n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
@@ -168,13 +170,8 @@ if (process.env.LOKA_CARRY_REACH_PROBE) {
       },
     };
     const projected = lists(many, many.character);
-    for (const id of ids.slice(0, 16384)) projected.of('room_contents', id);
-    const offer = projected.of('room_contents', ids[16384]).find((a) => a.action_key === 'take');
-    assert.ok(offer && !offer.available);
-    assert.deepEqual(offer.reason, { code: 'budget_exceeded' });
-    assert.ok(
-      projected.of('room_contents', ids[0]).find((a) => a.action_key === 'take')?.available,
-    );
+    for (const id of ids)
+      assert.ok(projected.of('room_contents', id).find((a) => a.action_key === 'take')?.available);
   });
 
   // Breaks: inspecting a cycle beyond a closed lid replaces the existing not_present refusal.
