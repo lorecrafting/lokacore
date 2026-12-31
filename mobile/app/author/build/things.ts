@@ -226,6 +226,10 @@ export const thingIn = (file: string) =>
 /** What source file `file` is called: its thing's name, else what it holds; never a path or a key. */
 export const fileSaid = (file: string) =>
   thingIn(file)?.name ?? fileName(file, known.files, known.story, known.rooms).replaceAll('_', ' ');
+/** `text` in a sentence that is only read, as the way `run` opens. */
+export const led = (text: string, key: string, run: () => void): Value => ({
+  ...{ text, key, open: false, press: run, leads: run },
+});
 const WORLD = 'World settings'; // cartridge.json, by its page's name
 /** What `f` (`npcs/bram.json:11`, or `npcs/bram` where the server knows no line) holds, by its name: a way to its page. */
 function wayTo(f: string): string | Value {
@@ -234,8 +238,7 @@ function wayTo(f: string): string | Value {
   const file = Object.values(known.files).find((v) => `/${v}`.endsWith(`/${at}.json`)) ?? at;
   const t = world ? { name: WORLD, page: 'def:cartridge.json', ref: undefined } : thingIn(file);
   if (!t) return fileSaid(file);
-  const go = () => visit(t.page, t.ref);
-  return { text: t.name, key: file, open: false, press: go, leads: go };
+  return led(t.name, file, () => visit(t.page, t.ref));
 }
 /** A write's refusal `why` in the page's words: each file it names by its thing's name, once. */
 export function inParts(why: string): (string | Value)[] {
@@ -281,7 +284,7 @@ export const leads = (ref: string) => {
 /** The name of thing `ref` in a sentence: a way to it, where it has a page. */
 export const asName = (ref: string): string | Value => {
   const go = leads(ref);
-  return go ? { text: plain(ref), key: ref, open: false, press: go, leads: go } : plain(ref);
+  return go ? led(plain(ref), ref, go) : plain(ref);
 };
 const LATELY = 'loka-build-lately';
 const stored = (): string[] => JSON.parse(globalThis.localStorage?.getItem(LATELY) ?? '[]');

@@ -29,7 +29,7 @@ writeFileSync(good, `{"cartridge":${kat.canonical},"content_hash":"${kat.sha256}
 // resident) records its pid in $STUB_WHICH.serve and compiles each tab-separated stdin line.
 writeFileSync(
   join(dir, 'mise'),
-  '#!/bin/sh\n[ "$4" = loka.lint ] && { [ -f "$STUB_WHICH.slow" ] && sleep 1; echo "items/x.json: lint of $(basename "$(cat "$STUB_WHICH")")" >&2; exit 1; }\n[ -n "$STUB_ERR" ] && { echo "$STUB_ERR" >&2; exit 1; }\n' +
+  '#!/bin/sh\n[ "$4" = loka.lint ] && { [ -f "$STUB_WHICH.slow" ] && sleep 1; echo "items/x.json: lint of $(basename "$(cat "$STUB_WHICH")") $6" >&2; exit 1; }\n[ -n "$STUB_ERR" ] && { echo "$STUB_ERR" >&2; exit 1; }\n' +
     // a compile logs its start and end, and waits while $STUB_WHICH.block exists
     'c() { [ -n "$STUB_WHICH" ] && STUB_ART=$(cat "$STUB_WHICH")\n' +
     'L="$STUB_WHICH.log"; [ -n "$STUB_WHICH" ] || L=/dev/null; echo "start $(basename "$STUB_ART")" >> "$L"\n' +
@@ -135,10 +135,10 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
   writeFileSync(which, join(dir, 'edited.json'));
   writeFileSync(join(src, 'text.json'), '{"room.boathouse.description":"line one"}');
   await until(() => messages.some((m) => m.text['room.boathouse.description'] === 'line one'));
-  // Break: the watcher never lints, or only at its start: this line arrives after the edit's compile
+  // Break: the watcher never lints, or with the hints too, or only at its start: this line arrives after the edit's compile
   await until(() =>
     messages.some(
-      (m) => (m as { lint?: string[] }).lint?.[0] === 'items/x.json: lint of edited.json',
+      (m) => (m as { lint?: string[] }).lint?.[0] === 'items/x.json: lint of edited.json --faults',
     ),
   );
   await settle(400); // the compile that follows the quick push
@@ -173,8 +173,16 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
   );
 
   await until(
-    () => (messages.at(-1) as { lint?: string[] }).lint?.[0] === 'items/x.json: lint of rest.json',
+    () =>
+      (messages.at(-1) as { lint?: string[] }).lint?.[0] ===
+      'items/x.json: lint of rest.json --faults',
   );
+
+  // Break: a page opened after the lint ran is never told of it.
+  const late = (await fetch(`http://127.0.0.1:${port}/events`)).body!.getReader();
+  const hello = new TextDecoder().decode((await late.read()).value);
+  assert.match(hello, /"lint":\["items\/x\.json: lint of rest\.json --faults"\]/);
+  await late.cancel();
 
   // Break: a kernel refusal has no `error:` line, so a reader of the lines badges it compiled.
   writeFileSync(join(dir, 'refused.json'), '{"cartridge":{},"content_hash":"00"}');

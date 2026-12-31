@@ -2,7 +2,6 @@
 // refused), what is worth a look, then what is still to write (GET /todo), each thing by its name.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import { firstWords } from '../../../../kernel/ts/play/script.ts';
 import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
@@ -19,14 +18,15 @@ import {
 } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, discardField, id, unaim, type At, type Step } from './formwrite.ts';
-import { fileOf, heading } from './homes.tsx';
+import { heading } from './homes.tsx';
 import { onward, sheetOf, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { linkWord } from './linkword.tsx';
+import { type Finding, findings, findingSaid, openAt } from './lintsaid.ts';
 import { openSource } from './source.ts';
-import { asName, plain, thingIn, visit } from './things.ts';
+import { asName, led, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
 import { PROSE } from './sentence.tsx';
@@ -84,10 +84,11 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
   const typed = [...open.map((l) => typedRow(l, to)), ...fields.map((l) => leftRow(l, to))];
   const odd = untaken.map(({ key }) => keyRow(key, to));
+  const found = findings(heard).map((f, i) => foundRow(f, `found ${i}`, to));
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
   const all = [
     ...under(WORDS.fix, [...typed, ...together(wrong), ...odd]),
-    ...under(WORDS.look, [...together(look), ...mendRows()]),
+    ...under(WORDS.look, [...together(look), ...found, ...mendRows()]),
     ...under(
       WORDS.write,
       left.map((m) => missingRow(m, to)),
@@ -107,9 +108,6 @@ const together = (all: (Refused & { row: ReactNode })[]) => {
   const refs = [...new Set(all.map((r) => r.ref))];
   return refs.flatMap((ref) => all.filter((r) => r.ref === ref).map((r) => r.row));
 };
-const led = (text: string, key: string, run: () => void): quiet.Value => ({
-  ...{ text, key, open: false, press: run, leads: run },
-});
 const row = (key: string, said: (string | quiet.Value)[], more?: ReactNode) => (
   <View key={key} style={ROW}>
     {quiet.sentence(said, false)}
@@ -152,9 +150,13 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
     r.link && linkWord(key, r.link, to.redraw, why),
   );
 }
-/** How many things the reports find to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
+const foundRow = (f: Finding, at: string, to: Act) =>
+  row(at, findingSaid(f, (key) => pressed(at, to, (why) => go(key, why)))); // prettier-ignore
+/** How many things are found to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
 export const mends = (heard: Message) =>
-  standing(heard) ? 0 : Object.values(known.story?.mend ?? {}).flat().length;
+  standing(heard)
+    ? 0
+    : findings(heard).length + Object.values(known.story?.mend ?? {}).flat().length;
 /** What the reports find to mend (kernel/ts/play/mend.ts), a sentence each; a name in it is the way to its line. */
 function mendRows() {
   const all = known.story?.mend;
@@ -182,14 +184,6 @@ function mendRows() {
     const named = found[k].flatMap((p, i) => (i ? [i < n - 1 ? ', ' : ' or ', ...p] : p));
     return n ? row(`mend ${k}`, [before!, ...named, after!]) : [];
   });
-}
-/** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
-function openAt(ref: string, path: Step[]) {
-  const file = fileOf(ref);
-  const [node, key = ''] = ref.split(':').at(-1)!.split('/');
-  const dir = KINDS.find((k) => k.node === node)?.dir;
-  aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
-  known.open(`def:${file}`);
 }
 /** The first words of a line, by which its author knows it. */
 const opening = (words: string) =>

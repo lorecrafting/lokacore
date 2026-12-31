@@ -97,7 +97,17 @@
   to its thing says so (`Attic: No word of its description leads to “iron stove”, so the player cannot press it.`), and
   `Link a word` under it asks which: the line's own words stand there as presses, and the one chosen is linked, one
   write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for. `Worth a look`: what the compile warns of,
-  then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has
+  then what the lint finds (`mix loka.lint <dir> --faults`, run after each good compile and pushed as `lint`;
+  `lintsaid.ts`; loka-y2fui), one row each, its names the ways to their pages: a quest, scene or line that can never
+  come about first, a finding with no sentence of its own last, in the linter's words. One that asks for words
+  names the field by its caption. They stop neither playing nor
+  saving, count under `to look at`, and go when a compile is refused or the next lint no longer finds them; a lint that
+  could not run is one row (`The world could not be looked over for warnings this time.`). `--faults` leaves out what
+  stays in plain `mix loka.lint`: two hints, an item nothing takes out of play (the player may keep it) and a rule that
+  writes state and tells nothing (often meant; its page says so, [a room's rules](room.md)), which were two in three of
+  the sample worlds' findings and would bury the rest; and a room or an area no way leads to, which the reports name
+  below, and know better (the lint would have a jail deleted that only an arrest leads to). Then
+  what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has
   something: rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest
   leads; nor one open from where a ride, a dive, an arrest or a death brings them), a price above the most the player
   can hold, a money that things cost and nothing gives, an item that sells back for more than it costs, an ending that

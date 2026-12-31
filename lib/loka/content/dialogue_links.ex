@@ -62,7 +62,7 @@ defmodule Loka.Content.DialogueLinks do
   def loops(all) do
     {sorted, next} = graph(all)
     # a keyword dialogue is spoken, so it is no way for Talk to reach its speaker
-    speakers = for({_, d} <- entries(sorted, next), !d["keyword"], do: d["npc"]) |> MapSet.new()
+    speakers = for({_, d} <- entries(all), !d["keyword"], do: d["npc"]) |> MapSet.new()
 
     sorted
     |> Enum.filter(&unreachable?(elem(&1, 1), speakers, next))
@@ -81,7 +81,7 @@ defmodule Loka.Content.DialogueLinks do
   @spec entry_checks([{String.t(), map()}], (term() -> boolean())) :: [map()]
   def entry_checks(all, hidden?) do
     {sorted, next} = graph(all)
-    open = entries(sorted, next)
+    open = entries(all)
 
     refused(sorted) ++
       guessed(open, next, live_keys(sorted)) ++
@@ -353,15 +353,14 @@ defmodule Loka.Content.DialogueLinks do
     d["npc"] not in speakers and d["key"] in walk(next[d["key"]], next, MapSet.new())
   end
 
-  # selection.ts entries: the dialogues nothing links to or marked `entry`, then the head of each
-  # loop with no way in: the member leading to the most other dialogues, first by key on a tie.
-  # A shut-out dialogue never opens, so it is no way into what it links to.
-  defp entries(sorted, next) do
+  @doc "The dialogues a talk or a word opens, as selection.ts entries: none leads to it, or marked `entry`, or a closed loop's head."
+  @spec entries([{String.t(), map()}]) :: [{String.t(), map()}]
+  # A head leads to the most other dialogues, first by key on a tie. A shut-out dialogue is no way into what it links to.
+  def entries(all) do
+    {sorted, next} = graph(all)
     live = for {_, d} <- live(sorted), do: d
     roots = roots(live, next)
-    reached = walk(roots, next, MapSet.new())
-    rest = for d <- live, d["key"] not in reached, do: d["key"]
-    wanted = MapSet.new(roots ++ heads(rest, next))
+    wanted = MapSet.new(roots ++ heads(live, roots, next))
     for {_, d} = e <- sorted, d["key"] in wanted, do: e
   end
 
@@ -379,7 +378,9 @@ defmodule Loka.Content.DialogueLinks do
     end)
   end
 
-  defp heads(rest, next) do
+  defp heads(live, roots, next) do
+    reached = walk(roots, next, MapSet.new())
+    rest = for d <- live, d["key"] not in reached, do: d["key"]
     from = Map.new(rest, &{&1, walk([&1], next, MapSet.new())})
 
     Enum.filter(rest, fn k ->

@@ -6,14 +6,19 @@ defmodule Loka.Content.Lint do
   these: a sampler may break them on purpose.
   """
 
-  alias Loka.Content.{LintLabels, LintLayout, Source}
+  alias Loka.Content.{DialogueLinks, LintLabels, LintLayout, LintSource, Source}
 
   @writes ~w(status.apply status.cure fact.assign fact.adjust fact.stamp resource.adjust)
   @always %{"op" => "all", "items" => []}
+  @play [source: "nothing puts it in play", sink: "nothing takes it out of play"]
 
   @doc "The findings for the source directory `dir`."
   @spec run(Path.t()) :: [String.t()]
   def run(dir), do: lint(dir, &findings/1, &LintLayout.run/1)
+
+  @doc "`run/1` without the hints and the rooms no way leads to: what Build's Checks shows (docs/system/build/strip.md)."
+  @spec faults(Path.t()) :: [String.t()]
+  def faults(dir), do: lint(dir, &(findings(&1) -- hints(&1)), &LintLayout.astray/1)
 
   @doc "Only the label findings for the source directory `dir` (samplers are checked for these too)."
   @spec labels(Path.t()) :: [String.t()]
@@ -48,11 +53,20 @@ defmodule Loka.Content.Lint do
     |> Enum.flat_map(fn {rel, v} -> file(LintLabels.parts(rel), rel, v) ++ always(rel, v, []) end)
     |> Kernel.++(talk(files, text))
     |> Kernel.++(LintLabels.run(files, text))
-    |> Kernel.++(items(files))
+    |> Kernel.++(items(files, @play))
     |> Kernel.++(same_words(files))
     |> Kernel.++(fills(files))
     |> Kernel.++(Loka.Content.LintPages.run(files, text))
     |> Kernel.++(Loka.Content.LintStory.run(files))
+  end
+
+  # Common, and often meant: an item the player may keep, and a rule that says nothing.
+  defp hints(files) do
+    items(files, Keyword.take(@play, [:sink])) ++
+      for {rel, r} <- files,
+          ["reactions", _] = parts <- [LintLabels.parts(rel)],
+          f <- file(parts, rel, r),
+          do: f
   end
 
   defp file(["actions", _], rel, %{"policy" => p} = r)
@@ -137,12 +151,12 @@ defmodule Loka.Content.Lint do
   # Row 7 (M8c): an item nothing places, stocks, drops or yields never enters play; one nothing
   # eats, consumes, buys back, takes in escrow or asks for never leaves it. Read by field: an id
   # named elsewhere (a guard, a key) is neither.
-  defp items(files) do
+  defp items(files, kinds) do
     refs = Enum.flat_map(files, fn {rel, v} -> refs(LintLabels.parts(rel), v) end)
 
     for {"items/" <> name, _} <- Enum.sort(files),
         id = Path.rootname(name),
-        {kind, text} <- [source: "nothing puts it in play", sink: "nothing takes it out of play"],
+        {kind, text} <- kinds,
         {kind, id} not in refs,
         do: "items/#{name}: #{text}"
   end
@@ -175,14 +189,14 @@ defmodule Loka.Content.Lint do
   end
 
   # Each room-placed item with the words it draws: a held item draws no room line, so it cannot
-  # collide, and an item whose name is not a text key draws nothing.
+  # collide, and an item whose name is not a text key, or not written yet, draws nothing.
   defp placed(items, files) do
     text = Map.get(files, "text.json", %{})
 
     for {"items/" <> _ = rel, i} <- items,
         room = get_in(i, ["location", "room"]),
         words = text[i["name"]],
-        is_binary(room) and is_binary(words),
+        is_binary(room) and is_binary(words) and String.trim(words) != "~",
         do: {rel, room, words}
   end
 
@@ -265,17 +279,15 @@ defmodule Loka.Content.Lint do
 
   defp wants(_, _), do: []
 
-  # A dialogue with no name of its own is offered as the kernel's default action.talk (UH);
-  # a keyword dialogue (speech@1) is spoken, not offered.
+  # A dialogue with no name of its own is offered as the kernel's default action.talk (UH); a keyword dialogue
+  # (speech@1) is spoken, and one an answer leads to is not offered.
   defp talk(files, text) do
-    bare? =
-      Enum.any?(files, fn {rel, d} ->
-        match?(["dialogues", _], LintLabels.parts(rel)) and !is_map_key(d, "name") and
-          !is_map_key(d, "keyword")
-      end)
+    all =
+      for {key, rel, d} <- LintSource.units(files, "dialogues"),
+          do: {rel, Map.merge(%{"choices" => %{}}, Map.put(d, "key", key))}
 
-    if bare? and text["action.talk"] in [nil, ""],
-      do: ["text.json: action.talk has no text, yet a dialogue has no name of its own"],
-      else: []
+    for {rel, d} <- DialogueLinks.entries(all),
+        !d["name"] and !d["keyword"] and text["action.talk"] in [nil, ""],
+        do: "#{rel}: has no name, and text.json has no action.talk to offer it by"
   end
 end
