@@ -23,6 +23,13 @@
         "op": "all",
         "items": []
       }
+    },
+    "put": {
+      "op": "not",
+      "item": {
+        "op": "all",
+        "items": []
+      }
     }
   },
   "words": {

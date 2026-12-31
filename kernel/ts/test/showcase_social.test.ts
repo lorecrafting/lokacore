@@ -58,7 +58,8 @@ function intimidate(w: World) {
   return [fact(w, 'uses_intimidate'), level(w, w.character, skill)];
 }
 
-// Breaks: the sign is missing, the shop's price or currency is wrong, or Nell starts friendly.
+// Breaks: the sign is missing, the shop's price or currency is wrong, Nell starts friendly, or
+// her bread cannot be eaten.
 test('social 1: the Low Wardle sign reads; bread from a wary Nell costs 4', () => {
   let w = green();
   assert.deepEqual(play(w, { type: 'read', target_id: detail(w, 'sign_social') }).lines, [
@@ -69,6 +70,10 @@ test('social 1: the Low Wardle sign reads; bread from a wary Nell costs 4', () =
   const loaf = id(w, 'item', 'bread');
   w = play(w, { type: 'buy', provider_id: npc(w, 'nell'), item_id: loaf, quoted_price: 4 }).world;
   assert.deepEqual([where(w, loaf), pool(w, 'pennies')], [w.body, 6]);
+  assert.deepEqual(play(w, { type: 'consume', item_id: loaf }).lines, [
+    'narration.eat_loaf',
+    'narration.well_fed.applied',
+  ]);
 });
 
 // Breaks: a sleeper is offered a trade the rules refuse, or the rows give another reason than the refusal.

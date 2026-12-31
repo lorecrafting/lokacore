@@ -1,12 +1,6 @@
 {
   "on": {
-    "event": "entity_died"
-  },
-  "when": {
-    "op": "resource_compare",
-    "resource": "hp",
-    "subject": "subject",
-    "at_least": 1
+    "event": "player_woke"
   },
   "steps": [
     {

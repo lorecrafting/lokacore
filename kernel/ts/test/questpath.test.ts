@@ -25,11 +25,7 @@ test('what starts, ends, fails and answers each quest', () => {
   assert.deepEqual(path('errand')!.endings, [
     {
       outcome: 'done',
-      by: [
-        { ref: at('dialogue', 'wizard_awaiting_report'), answer: 'done' },
-        { ref: at('reaction', 'errand_done') },
-        { ref: at('reaction', 'errand_early') },
-      ],
+      by: [{ ref: at('dialogue', 'wizard_awaiting_report'), answer: 'done' }],
     },
   ]);
   assert.equal(path('none'), undefined);

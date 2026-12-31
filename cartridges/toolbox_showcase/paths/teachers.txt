@@ -1,0 +1,11 @@
+# A craft not yet learned says who teaches it.
+north
+west
+west
+carve bench
+expect skill.whittling.requirement
+east
+south
+south
+stew hearth
+expect skill.cooking.requirement

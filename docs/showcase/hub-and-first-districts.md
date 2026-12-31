@@ -10,7 +10,7 @@ out to need engine code is a finding against the toolbox row, not showcase work.
 
 Conventions. Room, item, NPC and fact ids are the snake_case names below. Text keys and the words
 themselves are the developer's, except the four signpost texts, given in full. The player's hp pool
-runs 1 to 10 with no regeneration (exposure sampler: a drain alone never kills; the combat district
+runs 1 to 10; rest mends 1 in six hours and sleep 2, less than the weather takes (`loka-jc23s`) (exposure sampler: a drain alone never kills; the combat district
 lowers the minimum to 0 when death arrives). Times are the game clock; one game hour is 3600
 logical units and 72 real seconds (`real_elapsed`, rate 50), so one real minute is 3000 units.
 
@@ -47,7 +47,7 @@ of world id and day, [row 31](../system/mechanics.md#derived-sky-weather-season-
   (`exposure_sampler`; `drought` is the showcase's own); `season` period 345600 (four days, so winter is day 4): `spring` 0,
   `summer` 86400, `autumn` 172800, `winter` 259200; `tide` period 43200: `low` 0, `high` 21600;
   `lunar` period 345600: `new` 0, `full` 172800 (`sky_sampler`, `time_sampler`).
-- Pools: `hp` 1..10 start 10 gain 0; `mv` 0..100 start 100; `pennies` 0..100 start 10, the
+- Pools: `hp` 1..10 start 10 gain 0, `regen` every 21600: 1 resting, 2 sleeping; `mv` 0..100 start 100; `pennies` 0..100 start 10, the
   shop currency (`standing_sampler/resources.json`).
 - Attributes: `str` 10, `dex` 10, `cha` 6 (`persuade_sampler/attributes.json`).
 - `world.derived.carry_grams`: base `carry.max_grams` 5000, term `str` per_point 1000, pivot 10
@@ -304,9 +304,8 @@ track climbs `up` from the green. The `hall_cupboard` exit is east of `moot_hall
   `fact_changed warden_lets_pass` (when true) opens it with `barrier.set` (row W22), so the pass
   opens the gate (loka-y6yg.13).
   The manifest's `world.combat.player_attack` was `chance 0`, so waiting it out never killed the
-  Warden. Diku rounds (Beads `loka-kgd.197`) raised it to 50: the unarmed blow can now kill him, so
-  social 2-3 seeds each round to a miss and the talk path to `toll_gate` (flee, mend the standing,
-  talk) holds only if the player flees in time ([combat district](combat-district.md#the-worldcombat-constraint)).
+  Warden; it was 50 for a time and is 0 again (`loka-jc23s`), so the talk path to `toll_gate` (flee,
+  mend the standing, talk) always holds ([combat district](combat-district.md#the-worldcombat-constraint)).
 - **Tam**: `room: warden_gate`; `daily_schedule` 10 `mill`, 11 `[{when: sky {weather: rain},
   room: church, goal: "Tam makes for the church porch out of the rain."}, village_green]`,
   15 `warden_gate` (`schedule_sampler/npcs/maud.json`).

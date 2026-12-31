@@ -1,0 +1,15 @@
+# The letter cannot be given away on the side: Wat still takes it in the talk. Dropped, it can be picked up again.
+south
+take letter
+talk reeve
+choose accept
+north
+north
+north
+east
+give letter to wat
+drop letter
+take letter
+talk wat
+choose deliver
+expect narration.wat_letter.deliver

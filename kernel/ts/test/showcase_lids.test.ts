@@ -51,7 +51,8 @@ test('homestead sandbox: the seed sack starts tied, opens once, stays open and r
   assert.ok(keys(open).includes('close'));
 });
 
-// Breaks: a lid missing on a chest or crate (contents shown before Open). The shelf restock from
+// Breaks: a lid missing on a chest or crate (contents shown before Open), the hoard opening to
+// anyone, or the yard crate taking a thing (the Reeve's letter) it never gives back. The shelf restock from
 // the closed storeroom crate is pinned by economy 5 above, which never opens it.
 test('economy yard: the crate and the hoard chest start closed, hiding what is in them', () => {
   const y = walk(fresh(WORLD), 'down', 'down');
@@ -60,6 +61,19 @@ test('economy yard: the crate and the hoard chest start closed, hiding what is i
     assert.equal(shown(k).state, 'closed', k);
     assert.equal(shown(k).contents, undefined, k);
   }
+  // The hoard opens to the strongroom's owner alone; nobody leaves a thing in the chandler's crate.
+  const hoard = { type: 'open', target_id: id(y, 'item', 'hoard_chest') };
+  assert.equal(refused(y, hoard), 'invalid_state');
+  const crate = id(y, 'item', 'yard_crate');
+  const held = play(take(walk(fresh(WORLD), 'south'), 'letter'), {
+    type: 'move',
+    direction: 'north',
+  });
+  const open = play(walk(held.world, 'down', 'down'), { type: 'open', target_id: crate }).world;
+  assert.equal(
+    refused(open, { type: 'put', item_id: id(open, 'item', 'letter'), container_id: crate }),
+    'permission_denied',
+  );
   // the sealed storeroom crate is out of reach: its lid is read from the compiled cartridge
   assert.equal(y.cartridge.barriers!['toolbox_showcase@0.0.1:barrier/crate_lid'].initial, 'closed');
 });
