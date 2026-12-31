@@ -28,9 +28,9 @@ export function itemPairs(
   let open: ReturnType<typeof boxes> | undefined;
   let people: EntityId[] | undefined;
   return (id: string | undefined, command: string, shown: AdvertisedAction) => {
-    if (!id || !body || (command !== 'put' && command !== 'give')) return [shown];
+    if (command !== 'put' && command !== 'give') return [shown];
     const item = id as EntityId;
-    if (world.state.containers[item] !== body) return [];
+    if (!body || world.state.containers[item] !== body) return [];
     if (command === 'put') {
       if (!movable(world, item)) return [];
       open ??= boxes(world, actor, body, put);

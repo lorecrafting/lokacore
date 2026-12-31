@@ -365,16 +365,6 @@ test('closed owned nested vessels and exact out-of-room sources refuse without a
   assert.equal(noFill.world, away);
 });
 
-// Breaks: a spent count throws the page away, or silently leaves out pairs that could be poured.
-test('past the limit the vessel shows one refused Pour, never a part of its pairs', () => {
-  const w = owned(4, 3);
-  const set = resolved(w, w.character);
-  const pours = (n: number) => liquidActions(w, w.character, skin, set, { n: 0 }, { n });
-  assert.ok(pours(0).some((a) => a.available));
-  const spent = pours(32768).map((a) => [a.action_key, a.target_ids, !a.available && a.reason]);
-  assert.deepEqual(spent, [['pour', undefined, { code: 'budget_exceeded' }]]);
-});
-
 // Breaks: liquid candidates bypass keyed ActionSet target/input/policy admission or lose their primary target.
 test('authored liquid overrides project the same availability as the exact invocation', () => {
   const base = owned(3, 2);

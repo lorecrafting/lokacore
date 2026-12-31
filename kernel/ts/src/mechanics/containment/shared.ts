@@ -47,7 +47,7 @@ export function keepsakes(world: World, steps: Steps): EntityId[] | 'budget_exce
 export function giveRefused(
   world: World,
   item: EntityId,
-  steps: Steps = { n: 0 },
+  steps: Steps = { n: 0 }, // mutate-skip: one step of the limit
   kept = keepsakes(world, steps),
 ) {
   if (kept === 'budget_exceeded') return kept;

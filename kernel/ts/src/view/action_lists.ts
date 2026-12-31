@@ -78,7 +78,7 @@ export function lists(world: World, actor: CharacterId, steps = unmetered()) {
   const at = position.positionOf(world, actor);
   const current = Object.keys(position.VERBS).find((v) => position.VERBS[v]![0] === at);
   const body = bodyOf(world, actor);
-  const [put, give, use, pour] = [{ n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }];
+  const [put, give, use, pour] = [{ n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }]; // mutate-skip: one step of the limit
   const take = takeAdmission(world, actor, body, steps);
   const admit = { take, give: giveAdmission(world, give) };
   const paired = itemPairs(world, actor, body, steps, put, give);

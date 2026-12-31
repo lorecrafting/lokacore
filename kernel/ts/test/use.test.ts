@@ -17,6 +17,7 @@ import { value } from '../src/mechanics/fact.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { resolved } from '../src/commands/actions.ts';
 import { validate } from '../src/foundation/validate.ts';
+import { useActions } from '../src/view/use.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { commands, ctx } from './harness.ts';
 
@@ -230,4 +231,18 @@ test('the tool must be held, distinct from the target and named', () => {
   );
   assert.equal(quench(w, { target_id: e(w, 'bucket'), item_id: e(w, 'bucket') }), 'invalid_target');
   assert.equal(quench(w, { target_id: e(w, 'cart') }), 'invalid_target');
+});
+
+// Breaks: the walk over the room stops one short of its limit, or shows the pairs found before it.
+test('with its count spent a tool shows one refused offer per action, never a part of its pairs', () => {
+  const w = start();
+  const last = { ...w, entities: { ...w.entities, zz: { kind: 'npc' } } } as unknown as World;
+  const cost = { n: 0 };
+  const use = (n: { n: number }) =>
+    useActions(last, w.character, e(w, 'bucket'), resolved(w, w.character), { n: 0 }, n);
+  const all = use(cost);
+  assert.ok(all.some((a) => a.available));
+  assert.deepEqual(use({ n: 32768 - cost.n }), all);
+  const [spent, ...more] = use({ n: 32769 - cost.n });
+  assert.deepEqual([spent.target_ids, spent.available, more], [undefined, false, []]);
 });
