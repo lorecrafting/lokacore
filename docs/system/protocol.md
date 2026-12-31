@@ -219,8 +219,21 @@ as `containment_cycle`. Item-barrier reach uses its decision counter too.
 
 The page always draws. What it reads to draw itself (light, talk, exits, prices, Take, writings) is not counted
 (`unmetered`, `kernel/ts/src/view/item_pairs.ts`): a spent counter would answer such a question falsely, or take the
-whole page. Its work is one pass over what the room and the pack hold, and the command counts again when it is pressed.
-So in a world of more rows than `query_steps` an offer can show available and its press still fault `budget_exceeded`.
+whole page. The command counts again when it is pressed, and one press can read the world's rows more than once. So in a
+very large world an offer can show available and its press still fault `budget_exceeded`, from below `query_steps` rows:
+the Escrow sampler's `commission` is accepted with 16,000 things in another room and faults with 20,000.
+
+So the limits bound how many offers a page has, not its time. That grows with the things held times the things there,
+with the things shown times the things that lie inside others, and with the rows of the world, read a few times a
+drawing and by Use on once more for each tool held, up to its limit. One drawing of the showcase on the Mac, things of no weight:
+
+| World | Time | Page |
+|---|---|---|
+| 200 open sacks in the room, 200 things held | 0.1 s | 7.0 MB |
+| 800 and 800 | 0.4 s | 7.1 MB |
+| 1,600 and 1,600 | 0.6 s | 7.5 MB |
+| 200 and 200, with ten things in each sack | 0.2 s | 7.3 MB |
+| 100 and 100, with 20,000 things in another room | 0.15 s | 2.3 MB |
 
 Only the offers that multiply have a limit. Put, Give, Use on and Fill or Pour each count their own work in one
 drawing against `query_steps` (32768): what is looked up once (the open containers; the things no one may be given), and
