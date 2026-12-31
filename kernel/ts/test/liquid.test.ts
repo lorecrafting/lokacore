@@ -365,13 +365,14 @@ test('closed owned nested vessels and exact out-of-room sources refuse without a
   assert.equal(noFill.world, away);
 });
 
-// Breaks: projection swallows a shared query fault and silently removes legal pair controls.
-test('liquid pair projection fails at the same exhausted budget as direct admission', () => {
+// Breaks: a spent count throws the page away, or silently leaves out pairs that could be poured.
+test('past the limit the vessel shows one refused Pour, never a part of its pairs', () => {
   const w = owned(4, 3);
-  assert.throws(
-    () => liquidActions(w, w.character, skin, resolved(w, w.character), { n: 100000 }),
-    /budget_exceeded/,
-  );
+  const set = resolved(w, w.character);
+  const pours = (n: number) => liquidActions(w, w.character, skin, set, { n: 0 }, { n });
+  assert.ok(pours(0).some((a) => a.available));
+  const spent = pours(32768).map((a) => [a.action_key, a.target_ids, !a.available && a.reason]);
+  assert.deepEqual(spent, [['pour', undefined, { code: 'budget_exceeded' }]]);
 });
 
 // Breaks: liquid candidates bypass keyed ActionSet target/input/policy admission or lose their primary target.
@@ -419,9 +420,8 @@ test('authored liquid overrides project the same availability as the exact invoc
             },
           },
         };
-        const shown = project(w, w.character, targets[0], resolved(w, w.character), {
-          n: 0,
-        }).find(
+        const set = resolved(w, w.character);
+        const shown = project(w, w.character, targets[0], set, { n: 0 }, { n: 0 }).find(
           (a) =>
             a.action_key === actionKey && JSON.stringify(a.target_ids) === JSON.stringify(targets),
         )!;

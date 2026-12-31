@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ready, run, ok, entity, choose, moveTo } from './reward_storage_fixture.ts';
 import { gameView } from '../src/runtime/world.ts';
-import { putRefused } from '../src/mechanics/containment/shared.ts';
+import { putRefused } from '../src/mechanics/locks.ts';
 import { apply } from '../src/runtime/apply.ts';
 import { holds } from '../src/runtime/invariants_world.ts';
 import { lists } from '../src/view/action_lists.ts';

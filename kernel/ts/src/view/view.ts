@@ -10,8 +10,6 @@ import { services, shop } from './services.ts';
 import { liquidView } from './liquid.ts';
 import { bandOf, conditionViews, resources } from './resources.ts';
 import { combatView, named } from './combat.ts';
-import { KernelError } from '../foundation/error.ts';
-import { LIMITS } from '../contracts.gen.ts';
 import { dark, visible, fuelView } from '../mechanics/light/shared.ts';
 import { skillViews, freeLessons } from './skills.ts';
 import { noticeViews } from './notice_boards.ts';
@@ -31,6 +29,7 @@ import type {
   TextKey,
 } from '../contracts.gen.ts';
 import { lists } from './action_lists.ts';
+import { unmetered } from './item_pairs.ts';
 import { refusal } from '../commands/actions.ts';
 import { bodyOf, refString, type Entity, type Steps, type World } from '../runtime/decision.ts';
 import { barrierState, exitOf, opened } from '../mechanics/lookups.ts';
@@ -78,7 +77,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
   const over = closed(world, actor);
   const fight = body && !over ? engaged(world, body) : undefined;
   const here = body ? world.state.containers[body] : undefined;
-  const steps = { n: 0 };
+  const steps = unmetered();
   const actions = lists(world, actor, steps);
   const equipment = equipmentViews(world, actor, actions, steps);
   const choice = fight || over ? undefined : choiceView(world, actor, steps);
@@ -87,7 +86,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
   const showing = scene.running(world, actor);
   const at = position.positionOf(world, actor) as Key | undefined;
   const bleed = body && !over ? currentBleed(world, body) : undefined;
-  const view: GameView = {
+  return {
     actor_id: actor,
     ...knowledgeView(world, actor, steps, actions.set),
     ...(!over && waterViews(world, actor, steps)),
@@ -115,8 +114,6 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
     ...(pools.length > 0 && { resources: pools }),
     ...(world.cartridge.world?.death?.revival && { revival: world.cartridge.world.death.revival }),
   };
-  if (steps.n > LIMITS.query_steps) throw new KernelError('budget_exceeded');
-  return view;
 }
 
 function placeView(world: World, actor: CharacterId, here: EntityId | undefined, steps: Steps) {

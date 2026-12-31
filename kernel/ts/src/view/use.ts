@@ -16,6 +16,7 @@ export function useActions(
   tool: string,
   set: ActionSet,
   steps: Steps,
+  cost: Steps, // this drawing's count of [target, tool] pairs
 ): AdvertisedAction[] {
   const body = bodyOf(world, actor);
   if (!body || toolHeld(world, body, tool as EntityId, steps) !== true) return [];
@@ -31,12 +32,12 @@ export function useActions(
       const cooled = admitted === 'cooldown' && cooling(world, a.scripted!, actor);
       const pairs: AdvertisedAction[] = [];
       for (const id of Object.keys(world.entities)) {
-        if (++steps.n > LIMITS.query_steps)
+        if (++cost.n > LIMITS.query_steps)
           return [{ ...shown, available: false, reason: { code: 'budget_exceeded' } }];
         if (id === tool || world.entities[id]!.kind !== 'item') continue;
         const ids = { target_id: id as EntityId, item_id: tool as EntityId };
         const payload = { type: 'perform', actor_id: actor, action: a.key as Key, ...ids } as const;
-        const code = refusal(world, payload, steps, a.key, set);
+        const code = refusal(world, payload, cost, a.key, set);
         if (code === 'budget_exceeded') return [{ ...shown, available: false, reason: { code } }];
         if (code) continue;
         const listed = { ...shown, target_ids: [ids.target_id, ids.item_id] };

@@ -117,10 +117,10 @@ export function shelf(
 ): ShopItemView[] | undefined {
   const npc = world.entities[provider];
   if (npc?.kind !== 'npc' || !npc.shop) return;
-  const steps = { n: 0 };
   return npc.shop.offers.map((o) => {
     const item_id = world.entityIds[refString(o.item)];
     const action = (verb: 'buy' | 'sell') => {
+      const steps = { n: 0 }; // its own, as the press has: one row never spends the next one's
       const quoted = verb === 'buy' ? buyPrice(world, viewer, provider, o, steps) : o.sell;
       const price = typeof quoted === 'number' ? quoted : o.buy; // past the budget exchange refuses
       const command = { type: verb, actor_id: viewer, provider_id: provider, item_id };

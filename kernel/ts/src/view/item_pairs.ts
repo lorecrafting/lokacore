@@ -2,54 +2,69 @@
 // "Item details"); every other action keeps its one offer.
 import { LIMITS } from '../contracts.gen.ts';
 import type { AdvertisedAction, CharacterId, EntityId } from '../contracts.gen.ts';
-import { putRefused, recipient } from '../mechanics/containment/shared.ts';
+import { giveRefused, keepsakes, recipient } from '../mechanics/containment/shared.ts';
 import { visible } from '../mechanics/light/shared.ts';
-import type { World } from '../runtime/decision.ts';
+import { boxes } from '../mechanics/locks.ts';
+import { movable } from '../runtime/created.ts';
+import type { Steps, World } from '../runtime/decision.ts';
 
+/** The page's own count: never past the limit, so nothing on the page is false for its cost (protocol.md "Budgets"). */
+export const unmetered = (): Steps => ({ n: -Infinity });
+
+/**
+ * One drawing's pairs. Who and what is in reach is looked up once, for all the items; `put` and
+ * `give` count each family's own work, and one past its limit replaces the whole offer of each item
+ * still to come, never a part of its pairs, and never another offer of the page. Use on and Fill or
+ * Pour count theirs the same way.
+ */
 export function itemPairs(
   world: World,
   actor: CharacterId,
-  body: EntityId,
-  item: EntityId,
-  command: string,
-  shown: AdvertisedAction,
-  steps: { n: number },
-): AdvertisedAction[] {
-  if (command === 'put')
-    return pairs(world, body, item, shown, steps, 'item', (t) =>
-      putRefused(world, actor, body, item, t, steps),
+  body: EntityId | undefined,
+  steps: Steps, // the page's own
+  put: Steps,
+  give: Steps,
+) {
+  let open: ReturnType<typeof boxes> | undefined;
+  let people: EntityId[] | undefined;
+  return (id: string | undefined, command: string, shown: AdvertisedAction) => {
+    if (!id || !body || (command !== 'put' && command !== 'give')) return [shown];
+    const item = id as EntityId;
+    if (world.state.containers[item] !== body) return [];
+    if (command === 'put') {
+      if (!movable(world, item)) return [];
+      open ??= boxes(world, actor, body, put);
+      if (open === 'budget_exceeded') return [spent(shown)];
+      const into = [...open].filter(([, holders]) => !holders.has(item)).map(([id]) => id);
+      return pairs(item, into, shown, put);
+    }
+    // A refused item lists no Give pair; exhaustion still replaces the offer.
+    if (!shown.available) return shown.reason.code === 'budget_exceeded' ? [shown] : [];
+    // The view offers only a recipient the actor sees (dark, concealed); the rule stays as is.
+    people ??= (Object.keys(world.entities) as EntityId[]).filter(
+      (id) =>
+        world.entities[id].kind === 'npc' &&
+        visible(world, actor, id, steps) &&
+        !recipient(world, id, world.state.containers[body]!),
     );
-  if (command !== 'give') return [shown];
-  // A refused item lists no Give pair; exhaustion still replaces the offer.
-  if (!shown.available && shown.reason.code !== 'budget_exceeded') return [];
-  const here = world.state.containers[body]!;
-  // The view offers only a recipient the actor sees (dark, concealed); the rule stays as is.
-  return pairs(world, body, item, shown, steps, 'npc', (t) =>
-    visible(world, actor, t, steps) ? recipient(world, t, here) : 'not_found',
-  );
+    return pairs(item, people, shown, give);
+  };
 }
 
-// Enumerate bounded concrete pairs (Put: [item, container]; Give: [item, recipient]) under the
-// command's own refusal; exhaustion replaces the whole source offer, never a prefix.
-function pairs(
-  world: World,
-  body: EntityId,
-  item: EntityId,
-  shown: AdvertisedAction,
-  steps: { n: number },
-  kind: 'item' | 'npc',
-  refused: (target: EntityId) => string | undefined,
-): AdvertisedAction[] {
-  if (world.state.containers[item] !== body) return [];
-  const found: AdvertisedAction[] = [];
-  for (const id in world.entities) {
-    if (!Object.hasOwn(world.entities, id)) continue;
-    if (++steps.n > LIMITS.query_steps)
-      return [{ ...shown, available: false, reason: { code: 'budget_exceeded' } }];
-    if (world.entities[id].kind !== kind || id === item) continue;
-    const code = refused(id as EntityId);
-    if (code === 'budget_exceeded') return [{ ...shown, available: false, reason: { code } }];
-    if (!code) found.push({ ...shown, target_ids: [item, id as EntityId] });
-  }
-  return found;
+/** What may be given at all, item by item; the things no one may give are looked up once. */
+export function giveAdmission(world: World, give: Steps) {
+  let kept: ReturnType<typeof keepsakes> | undefined;
+  return (item: EntityId) => giveRefused(world, item, give, (kept ??= keepsakes(world, give)));
+}
+
+const spent = (shown: AdvertisedAction): AdvertisedAction => ({
+  ...shown,
+  available: false,
+  reason: { code: 'budget_exceeded' },
+});
+
+function pairs(item: EntityId, targets: EntityId[], shown: AdvertisedAction, cost: Steps) {
+  cost.n += targets.length;
+  if (cost.n > LIMITS.query_steps) return [spent(shown)];
+  return targets.map((id) => ({ ...shown, target_ids: [item, id] }));
 }

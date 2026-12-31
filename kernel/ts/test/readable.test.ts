@@ -234,12 +234,12 @@ test('a running scene suppresses Read even with readable content present', () =>
   });
 });
 
-// Breaks: broad authored detail catalogs exceed query/selector safety budgets silently.
-test('Read projection fails closed at query and concrete-target budgets', () => {
+// Breaks: a limit on what a drawing reads takes the page, or leaves out a writing that is here.
+test('a room of many writings offers each, and those of another room cost the page nothing', () => {
   const w = fresh();
-  for (const [count, room] of [
-    [1025, w.state.containers[w.body]],
-    [32769, w.details[desk].room],
+  for (const [count, room, offered] of [
+    [1025, w.state.containers[w.body], 1025],
+    [32769, w.details[desk].room, 0],
   ] as const) {
     const details = Object.fromEntries(
       Array.from({ length: count }, (_, n) => [
@@ -247,6 +247,7 @@ test('Read projection fails closed at query and concrete-target budgets', () => 
         { ...w.details[plaque], room },
       ]),
     );
-    assert.throws(() => gameView({ ...w, details }), { message: 'budget_exceeded' });
+    const reads = gameView({ ...w, details }).actions.filter((a) => a.action_key === 'read');
+    assert.equal(reads.filter((a) => a.available).length, offered);
   }
 });

@@ -216,22 +216,16 @@ item-count fault `capacity_exceeded`. Malformed relevant item mass faults
 Custody reach uses that same counter before carrying admission, and reports relevant cycles
 as `containment_cycle`. Item-barrier reach uses its decision counter too.
 
-Each `lists()` projection uses one separate carry-local counter/context, with the registered
-`query_steps` limit, reused across its item offers. This is a narrow carrying budget, not an
-aggregate GameView budget. Exhaustion marks a Take needing further carrying inspection
-unavailable with `budget_exceeded`, including an as-yet unestablished neutral acquisition; other lists remain.
-Cached, genuinely established owned-child or zero-subtree admission remains legal after later
-exhaustion. Neutrality is checked before current load, but uncached custody/node reads remain
-charged. No second counter or unmetered scan establishes neutrality, and an unknown load never
-becomes zero, `too_heavy` or `over_load`.
-Take's reach prerequisite shares this projection counter; it cannot hang before carrying is evaluated.
-Boolean reach results are cached per item within the same projection, preserving established reach
-after later exhaustion without establishing an unknown result.
+The page always draws. What it reads to draw itself (light, talk, exits, prices, Take, writings) is not counted
+(`unmetered`, `kernel/ts/src/view/item_pairs.ts`): a spent counter would answer such a question falsely, or take the
+whole page. Its work is one pass over what the room and the pack hold, and the command counts again when it is pressed.
+So in a world of more rows than `query_steps` an offer can show available and its press still fault `budget_exceeded`.
 
-Put pair projection shares that projection counter. Charge destination enumeration and each
-pair inspection before work against `query_steps` (32768). If enumeration cannot finish,
-show the source Put unavailable with `budget_exceeded`, never a partial set of destinations.
-Admission independently revalidates its pair under the decision counter.
+Only the offers that multiply have a limit. Put, Give, Use on and Fill or Pour each count their own work in one
+drawing against `query_steps` (32768): what is looked up once (the open containers; the things no one may be given), and
+every pair. A family past its limit shows, for each item still to come, one offer of the action, unavailable with
+`budget_exceeded`, never a part of its pairs. The other families and the rest of the page stay as they are. Admission
+judges its own pair again under the decision counter.
 
 ## Invariants
 
