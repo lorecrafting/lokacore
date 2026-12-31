@@ -7,6 +7,7 @@ import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { finishedJobs } from '../../../kernel/ts/src/runtime/proposal_adopt.ts';
 import { row } from '../../../kernel/ts/src/runtime/world.ts';
 import type { Checkpoint } from './elapsed-store.ts';
+import { prune } from './receipt-keep.ts';
 import { HEAD, UPSERT, persistElapsed, transaction, type Db, type Receipt } from './store.ts';
 
 /**
@@ -62,6 +63,7 @@ export function commit(
       r.revision,
       encode(r.response),
     );
+    prune(db, next, r.scope);
   });
 }
 

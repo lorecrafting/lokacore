@@ -3,11 +3,10 @@ import type { Command } from '../../../kernel/ts/src/contracts.gen.ts';
 import { detailOf } from '../../../kernel/ts/src/commands/actions.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { bellCue } from '../../../kernel/ts/src/mechanics/bell/cue.ts';
-import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
 import { wakeDue } from '../../../kernel/ts/src/mechanics/death/job.ts';
-import { fallLine } from '../../../kernel/ts/src/mechanics/death/lines.ts';
 import { bodyOf, refString, type Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { NarrationRecord } from '../../packages/game-view/session.ts';
+import { combatLines } from './combat-lines.ts';
 import { arrival, defenseEvidence } from './combat-receipt.ts';
 import { deedOf } from './deed-receipt.ts';
 import { dialogueDetail } from './dialogue-receipt.ts';
@@ -40,7 +39,7 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
       throw new Error('malformed JSON: invalid committed event evidence');
     defenseEvidence(d.events);
     const lines = d.narration ?? [];
-    const combat_lines = combatLines(s, d, lines);
+    const combat_lines = combatLines(s.world, d, lines);
     const pickup = corpsePickup(s, r, d);
     const died = d.events.some(
       (e) => e.payload.type === 'entity_died' && !e.payload.victim_definition,
@@ -94,56 +93,6 @@ const latest = (s: Story, command_id: string | undefined, from: number, to: numb
     to,
     command_id ?? null,
   );
-
-const bleedKeys = (s: Story) =>
-  Object.values(s.world.cartridge.bleeds ?? {}).flatMap((bleed) => Object.values(bleed.narration));
-// A player's death that closes no encounter is the dead page's, whose log is the room's (book-ui.md,
-// Dead page); its key is the room's even on a receipt that also ran rounds (loka-kgd.222).
-const offFightFall = (s: Story, d: Accepted) =>
-  d.events.some((e) => e.payload.type === 'entity_died' && !e.payload.victim_definition) &&
-  !d.delta.ops.some((o) => o.op === 'encounter.close')
-    ? fallLine(s.world)[0]?.key
-    : undefined;
-
-// Combat lines: a receipt opening an encounter (book-ui.md, Opening), attack, pack, skip, bleed.
-export function combatLines(s: Story, d: Accepted, lines: NonNullable<Accepted['narration']>) {
-  const root = d.delta.ops.some(
-    (o) =>
-      o.op === 'encounter.open' ||
-      (o.writer_group === 0 &&
-        o.op === 'encounter.close' &&
-        ['engaged', 'fled'].includes(d.outcome)),
-  );
-  const combat = s.world.cartridge.world?.combat;
-  // Every key a round can say: its strike words, its tiers and its foe's condition (loka-kgd.202).
-  const keys = d.events.some((e) => e.payload.type === 'attack_result')
-    ? [
-        ...Object.values(combat?.narration ?? {}),
-        ...(combat?.tiers ?? []).flatMap((t) =>
-          Object.values(t).filter((v) => typeof v === 'string'),
-        ),
-        ...(combat?.conditions ?? []).map((c) => c.text),
-      ]
-    : [];
-  const packKeys = Object.values(s.world.cartridge.populations ?? {}).flatMap((plan) => {
-    const n = plan.pack?.narration;
-    return n
-      ? [n.helper_joined, n.primary_changed, n.pack_withdrew, ...Object.values(n.enemy_fled)]
-      : [];
-  });
-  const fall = offFightFall(s, d);
-  return lines.flatMap((line, i) =>
-    (root ||
-      keys.includes(line?.key) ||
-      packKeys.includes(line?.key) ||
-      line?.bindings?.status !== undefined || // only a status-skipped blow binds status (x6t.30)
-      (bleedKeys(s).includes(line?.key) && !!engaged(s.world, s.world.body)) ||
-      (d.outcome === 'bandaged' && d.encounter_id === engaged(s.world, s.world.body)?.id)) &&
-    line?.key !== fall
-      ? [i]
-      : [],
-  );
-}
 
 function receiptBellCue(s: Story, r: { command_id: string; command: string }, d: Accepted) {
   if (!s.world.cartridge.world?.bell_cue) return;

@@ -19,11 +19,7 @@ import type { Failed, Game, GameSession, Intent, Reply } from '../../packages/ga
 import { openStory, type Host } from './authority.ts';
 import { damaged } from './shape-save.ts';
 import { corrupt, unreadable, type Db } from './store.ts';
-import {
-  sessionInvoke,
-  SESSION_ID_PREFIX as ID_PREFIX,
-  type SessionAttempt,
-} from './invocation.ts';
+import { sessionInvoke, type SessionAttempt } from './invocation.ts';
 
 /** A cartridge fixture: its canonical JSON text and content hash. */
 export type Bundled = { canonical: string; sha256: string };
@@ -42,18 +38,6 @@ export function cartridgeOf(bundled: Bundled): Cartridge {
   const loaded = loadCartridge(new TextEncoder().encode(artifact), INSTALLED);
   if (!loaded.ok) throw new Error(`cartridge did not load: ${JSON.stringify(loaded)}`);
   return loaded.cartridge as Cartridge;
-}
-
-// Ids continue from the highest receipt in this allocator's own namespace (replies without a
-// receipt leave no trace; a new game deletes the receipts, and its new scope starts again at 1).
-// ponytail: reads the receipt table directly, one step by its key; openStory exposes none.
-function lastId(db: Db, character: string): number {
-  const last = db.getFirstSync<{ id: string | null }>(
-    `SELECT max(invocation_id) AS id FROM receipt WHERE invocation_id BETWEEN ? AND ? || 'ffffffffffff'
-     AND scope = (SELECT 'story/' || lineage_id || '/' || ? FROM save)`,
-    ...[ID_PREFIX, ID_PREFIX, character],
-  )!.id;
-  return last ? parseInt(last.slice(-12), 16) : 0;
 }
 
 // The save does not open (and offers start over) on a corrupt file (untyped: replaced), or, as
@@ -112,7 +96,7 @@ export function openGame(db: Db, bundled: Bundled, host: HostPart) {
   const why = story.kind === 'cartridge_error' ? story.message : story.kind;
   if (story.kind !== 'open') throw Object.assign(new Error(why), { cause: story });
   checked(story, host.dev);
-  return managedGame(story, cartridge, db);
+  return managedGame(story, cartridge);
 }
 const terminal = (reply: Reply) => reply.kind !== 'pending' && reply.kind !== 'catching_up';
 type Open = Extract<ReturnType<typeof openStory>, { kind: 'open' }>;
@@ -125,8 +109,8 @@ const authorTools = (story: Open) => ({
     story.world().state.choices?.[continuation as ContinuationId]?.source.key, // a replay note names it
   trace: () => story.trace(), // the author column replays these
 });
-function managedGame(story: Open, cartridge: Cartridge, db: Db) {
-  const held: SessionAttempt = { catching: false, sent: lastId(db, story.world().character) };
+function managedGame(story: Open, cartridge: Cartridge) {
+  const held: SessionAttempt = { catching: false, sent: story.lastPress() };
   const listeners = new Set<(update: GameSubscription) => void>();
   const emit = (update: GameSubscription) => listeners.forEach((l) => l(update));
   // One view a world: a pulse shows the same one twice, as time moves and at its end.

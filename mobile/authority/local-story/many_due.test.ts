@@ -161,3 +161,32 @@ test('a save that still holds finished rows opens and its timers go on', (t) => 
   assert.deepEqual(status.sort(), ['cancelled', 'completed', 'pending', 'pending', 'pending']);
   q.sql.close();
 });
+
+// Breaks: the save keeps every silent hour of a long absence, or drops the hour a day began in, so a
+// line told on that day reads as told days before. By hand, from 18:00 of day 1 (64,800 of 86,400):
+// 20 hours on is 136,800, day 2; 1,200 more is 4,456,800, 51.6 days, day 52.
+test('after 1,200 silent hours each line of the Chronicle is still on its day', (t) => {
+  const path = folder(t);
+  const bundle = timers(3);
+  const p = elapsedHost(path, undefined, bundle);
+  tick(p, 0);
+  const coil = () =>
+    assert.equal(
+      p.game.invoke({ action_key: 'coil_rope', target_ids: [], input: {} } as never).kind,
+      'saved',
+    );
+  coil();
+  assert.equal(tick(p, 20 * HOUR), 'ready');
+  coil();
+  assert.equal(tick(p, 1200 * HOUR), 'ready');
+  coil();
+  const days = (q: Host) => q.game.chronicle().map((e) => e.day);
+  assert.deepEqual(days(p), [1, 2, 52]);
+  // Two lines and the hour of midnight of day 2, then some of the 50 later midnights.
+  const { n } = p.sql.prepare('SELECT count(*) AS n FROM receipt').get()!;
+  assert.ok((n as number) > 1002 && (n as number) < 1060, `${n} receipts`);
+  p.sql.close();
+  const q = elapsedHost(path, p.clock, bundle);
+  assert.deepEqual(days(q), [1, 2, 52]);
+  q.sql.close();
+});

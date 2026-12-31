@@ -12,7 +12,8 @@ import type { Db, Meta } from './store.ts';
 import { chronicle } from './chronicle.ts';
 import { narration } from './narration.ts';
 import { opener } from './combat-receipt.ts';
-import { adopt, ids, token } from './save.ts';
+import { lastId } from './receipt-keep.ts';
+import { adopt, ids, scope, token } from './save.ts';
 import type { Story } from './save.ts';
 import type { ElapsedStatus } from '../../packages/game-view/session.ts';
 import { CatchUpRefusedError, ClockDriver, type Clocks, type Pulse } from './elapsed.ts';
@@ -157,6 +158,7 @@ function opened(s: Story) {
     narration: (command_id?: string) => narration(s, command_id),
     chronicle: () => chronicle(s),
     opener: (encounter_id: string) => opener(s, encounter_id),
+    lastPress: () => lastId(s.db, scope(s)), // the session numbers its next press from it
     token: () => token(s), // the view freshness token of the world() now shown
   };
 }

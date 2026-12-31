@@ -35,6 +35,11 @@ export const LINE_WORDS = new Map<
   ],
 ]);
 
+/** The engine's routine lines (take, drop, doors, position, move: LINE_WORDS) and the talk prompt
+ * (`dialogue.<npc>.prompt`): the Chronicle leaves them out (PM ruling, loka-kgd.185). */
+export const routine = (key: string) =>
+  LINE_WORDS.has(key) || /^dialogue\.[^.]+\.prompt$/.test(key);
+
 /** Where one arrives from, by the exit back: below for a way down, above for a way up, else "the south". */
 const FROM: Readonly<Record<string, string>> = { down: 'below', up: 'above' };
 
