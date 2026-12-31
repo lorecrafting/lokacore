@@ -1,4 +1,4 @@
-// size: allow 420, one case for each way typed words were lost, over one page set-up
+// size: allow 450, one case for each way typed words were lost, over one page set-up
 // npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/build/README.md).
 // Real keys.
 import { test } from 'node:test';
@@ -396,6 +396,7 @@ test("a cutscene page's words still being saved outlast a reload", LONG, async (
   await quiet();
 });
 
+const adds = (p: Page) => sheet(p).getByRole('button', { name: 'Add answer', exact: true }).last();
 // Break (loka-kl6f7, ahead.ts `keptFor`): words typed after an Add are gone if the page is read anew before it is answered, or once
 // it was refused.
 test('words for an Add not made yet outlast a reload', LONG, async () => {
@@ -403,6 +404,7 @@ test('words for an Add not made yet outlast a reload', LONG, async () => {
   await answer(p, 'iota');
   for (const refused of [false, true]) {
     const words = refused ? 'tau' : 'rho';
+    await adds(p).waitFor(); // the page says Loading… till its file has come, which `unanswered` would cut off
     await unanswered(p, refused);
     await press(p, 'Add answer');
     await type(p, words);
@@ -416,5 +418,33 @@ test('words for an Add not made yet outlast a reload', LONG, async () => {
     await until(() => !!has(words).length, words);
     await quiet();
   }
+  await p.close();
+});
+
+// Break (loka-kl6f7, ahead.ts `cut`): the words for an Add cut off take the place of those kept for one before, unsaid; or, where
+// another program made that line meanwhile, are written over its words by a click in the box and out.
+test('words for two Adds cut off are joined, and ask before a line made there', LONG, async () => {
+  const p = await conversation();
+  await answer(p, 'kappa');
+  const [talk] = has('kappa');
+  for (const words of ['rho', 'tau']) {
+    await adds(p).waitFor();
+    await unanswered(p, true);
+    await press(p, 'Add answer');
+    await type(p, words);
+    await p.getByRole('alert').first().waitFor();
+    if (words === 'tau') {
+      const doc = file(talk!);
+      doc.choices.answer_2 = { ...doc.choices.answer_1, label: { prose: 'their words' } }; // where the Add would have made it
+      writeFileSync(join(cart, talk!), JSON.stringify(doc, null, 2) + '\n');
+      await quiet();
+    }
+    await p.reload();
+  }
+  await p.locator('textarea', { hasText: 'rho tau' }).click();
+  await p.mouse.click(...BLANK);
+  await p.getByText(/^Changed on disk.*their words/).waitFor();
+  await quiet();
+  assert.ok(has('their words').length, 'not written over');
   await p.close();
 });

@@ -1,3 +1,4 @@
+// size: allow 315, one sheet: each kind of row, and what drops one, read the same drafts and refusals
 // The Checks sheet (docs/system/book-ui.md#author-mode): what is wrong (the Book lines not saved, what the last compile
 // refused), what is worth a look, then what is still to write (GET /todo), each thing by its name.
 import type { ReactNode } from 'react';
@@ -17,10 +18,11 @@ import {
   type Refused,
 } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
-import { aim, aimAt, discardField, id, unaim, type At, type Step } from './formwrite.ts';
+import { aim, aimAt, discardField, drafts, id, unaim, type At, type Step } from './formwrite.ts';
 import { heading } from './homes.tsx';
 import { onward, sheetOf, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
+import { cutPages } from './cutpages.tsx';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { linkWord } from './linkword.tsx';
@@ -29,6 +31,7 @@ import { openSource } from './source.ts';
 import { asName, led, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
+import { io } from './roomedit.tsx';
 import { PROSE } from './sentence.tsx';
 import { act, rare } from './sheet.tsx';
 import type { Said } from './play.tsx';
@@ -247,6 +250,25 @@ function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fi
     [led(to.name(l.ref, l.name), l.key, press), `: ${l.field} ${WORDS.unsaved}`],
     typedWords(l.typed, rare(WORDS.discard, drop, 'discard')),
   );
+}
+let read: unknown; // the /story the files were last read under
+/** Reads the files with words not saved, once under each /story: those they have by now were saved after all, the page gone
+ * before its answer, and are not to come back once undone (loka-kl6f7). */
+export function landed() {
+  for (const at of drafts.keys()) if (at.includes('.cut page ')) cutPages(at.split(' page ')[0]!); // each box drops its own
+  if (read === known.files) return;
+  read = known.files;
+  for (const file of new Set(leftFields().map((l) => l.file)))
+    void io
+      .source(file)
+      .then(({ bytes }) => {
+        const has = (path: Step[]) => path.reduce((v: any, s) => v?.[s], JSON.parse(bytes));
+        for (const { key, path, typed, ...l } of leftFields())
+          if (l.file === file && String(has(path)?.prose ?? has(path)) === typed)
+            drafts.delete(key);
+        known.redraw();
+      })
+      .catch(() => {}); // gone, not reached or no JSON: read again under the next
 }
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */
 let refusal = { at: '', note: '' };

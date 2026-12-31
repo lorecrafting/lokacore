@@ -1,4 +1,4 @@
-// size: allow 446, a form's writes and what is typed, open and held on it share one state
+// size: allow 450, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -74,6 +74,7 @@ type Kept = {
   opened?: string[];
   drafts?: [string, string][];
   over?: [string, string][];
+  before?: [string, string][];
   focused?: string;
   saved?: [string, number][];
   aim?: { key: string; due: boolean };
@@ -123,13 +124,16 @@ export const world: { page?: string; sheets?: string } = {};
 const put = (id: string | undefined, now: Kept) =>
   void (id && (kept[id] = { ...kept[id], ...now }));
 const putSheets = () => {
-  for (const s of [...sending].reverse())
-    // a field's last words, not an earlier write's
-    if (!drafts.has(s.key)) (drafts.set(s.key, s.v), over.set(s.key, s.was));
+  // a field's last words; its first are under way, the rest wait: the file has what it had, or the first's, neither another's
+  for (const { key, v, was } of new Map([...sending].reverse().map((s) => [s.key, s])).values()) {
+    if (!drafts.has(key)) (drafts.set(key, [...sending].findLast((s) => s.key === key)!.v), over.set(key, was)); // prettier-ignore
+    if (over.get(key) === was) (over.set(key, v), before.set(key, was));
+  }
   put(world.sheets ?? world.page, {
     opened: [...opened],
     drafts: [...drafts],
     over: [...over].filter(([k]) => drafts.has(k)),
+    before: [...before].filter(([k]) => drafts.has(k)),
     focused,
     saved: [...saved].filter(([k]) => isSaved(k)),
     holding,
@@ -138,11 +142,10 @@ const putSheets = () => {
 };
 function take(id: string) {
   const was = kept[id] ?? {};
-  for (const m of [opened, drafts, over, saved]) m.clear(); // in place: the sheets hold them
+  for (const m of [opened, drafts, over, before, saved]) m.clear(); // in place: the sheets hold them
   holding.splice(0, holding.length, ...(was.holding ?? []));
   was.opened?.forEach((k) => opened.add(k));
-  was.drafts?.forEach(([k, v]) => drafts.set(k, v));
-  was.over?.forEach(([k, v]) => over.set(k, v));
+  for (const [m, its] of [[drafts, was.drafts], [over, was.over], [before, was.before]] as const) its?.forEach(([k, v]) => m.set(k, v)); // prettier-ignore
   was.saved?.forEach(([k, v]) => (saved.set(k, v), fade(k))); // a write's reload: the rest of its 2 s
   focused = was.focused;
   Object.assign(aim, was.aim ?? { key: '', due: false });
@@ -263,6 +266,7 @@ export const mine = (box: string, was: string, now: string, key = box) => {
   for (const b of [box, ...others(box, key).filter((b) => has.get(b) === its)]) base.set(b, now);
   const on = its === drafts.get(key) || (its !== undefined && its === from.get(key));
   if (on && over.get(key) === was) over.set(key, now); // typed on since, in it or in one that had the same
+  for (const s of sending) if (s.key === key && s.was === was) s.was = now; // left since, and waiting
 };
 /** Whether field `key`'s draft was typed over words other than `shown`, the file's now; not while its own write is still to be drawn. */
 export const elsewhere = (key: string, shown: string) =>

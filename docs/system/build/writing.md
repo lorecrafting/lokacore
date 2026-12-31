@@ -55,6 +55,8 @@
   double-tap, nothing typed between, says nothing. A page read anew before what was added has its answer, or once that
   is refused, has the words in the box where it would stand: at once if it was made, else when the same thing is added
   again, and until then in Checks as not saved (a line of `cartridge.json` in Checks alone; `build/ahead.ts` `keptFor`; loka-kl6f7).
+  Words kept so from two Adds are joined, a space between. If another program made a line there meanwhile, its box asks as
+  under Changed on disk. Words for `Add a page` in a cutscene do not outlast a page read anew (loka-utsro).
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is
@@ -83,7 +85,8 @@
   reload too; the box's own last save is not asked about. A cutscene's pages ask it too, each found by its place when
   its words changed. Words such a box could not save, once it is left, are said under it: `Not saved.`, with `Save` and
   `Discard` (loka-mgcff.32). So are words still being saved when the page is read anew, as that may cut the save off;
-  those saved after all are not (`build/formwrite.ts` `sends`; loka-kl6f7). Words refused because their file changed
+  those saved after all are not, whether or not a page draws their box (`build/formwrite.ts` `sends`, `build/checks.tsx`
+  `landed`), and of two saves of one field cut off, the first is not asked about (loka-kl6f7). Words refused because their file changed
   elsewhere ask Keep mine or Take theirs in the box typed in, once the page has read that change, never `Save`, which
   would write over it unasked (loka-mgcff.37). A field open on two pages, a thing's own and its Build page, has one
   draft: each shows it and asks the same.

@@ -1,3 +1,4 @@
+// size: allow 520, one box and one change from outside, over one page set-up
 // A box being typed in while the same words change on the disk, as by a second Build on a phone (loka-mgcff.21): the real
 // pages and their writes (theirs.tsx).
 // mutate-covers: author/build/theirs.tsx
@@ -7,6 +8,7 @@ import { peopled } from '../tests/adding.ts';
 import { buttons, compiles, cursor, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { discardField, drafts, focusing, opened, over } = await import('./build/formwrite.ts');
+const { landed } = await import('./build/checks.tsx');
 const { WORDS, asks } = await import('./build/theirs.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
@@ -121,7 +123,7 @@ test('words still being saved as the page goes are kept, and no more once they a
     (hides(), (left = [drafts.get(its), over.get(its)]));
   };
   await meanwhile(() => {}, goes);
-  assert.deepEqual(left, ['a lantern', '~'], 'the last, and what they were typed over');
+  assert.deepEqual(left, ['a lantern', 'a lamp'], 'the last, and what they were typed over');
   discardField(its); // the page read anew has these alone
   (drafts.set(its, 'a lantern'), over.set(its, '~'));
   assert.equal(await compiles(), '');
@@ -129,6 +131,24 @@ test('words still being saved as the page goes are kept, and no more once they a
   assert.equal((await box(key)).props.defaultValue, 'a lantern');
   hides();
   assert.equal(drafts.has(its), false, 'saved');
+});
+
+// Break (loka-kl6f7, checks.tsx `landed`): words saved as the page went, whose box no page draws, are still called not saved; once
+// undone, a click in their box and out writes them again. Or words that did not land go with them.
+test('words that landed as the page went are not kept, their box drawn or not', async () => {
+  const [name, mass, page1] = [
+    `${ITEM}:["name"]`,
+    `${ITEM}:["mass_grams"]`,
+    'dawn.cut page 0 alpha',
+  ];
+  await theirs(ITEM, (doc) => Object.assign(doc, { name: { prose: 'a lamp' }, mass_grams: 7 }));
+  put('dawn.cut', 'alpha\n');
+  discardField(name);
+  for (const [k, v] of [[name, 'a lamp'], [mass, '9'], [page1, 'alpha']] as const) drafts.set(k, v); // prettier-ignore
+  landed();
+  await settle();
+  landed(); // drawn again, the cutscene read
+  assert.deepEqual([...drafts], [[mass, '9']]);
 });
 
 // Break (loka-mgcff.37): the page reads the other change before the answer that refuses mine, and takes its words for those I
