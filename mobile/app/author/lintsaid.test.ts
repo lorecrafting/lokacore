@@ -116,10 +116,11 @@ const world = {
 };
 
 // Break: a finding reworded in lib/loka/content/lint*.ex, so its row here is the linter's own words, and a quest no one
-// can finish comes last.
+// can finish comes last; or an hourly rule's quest shown to the author without its name.
 test('Build has its own words for what the linter prints, the quests no one can finish first', async () => {
   await import('../book/__tests__/combat-book.test.ts');
   const { tidy } = await import('./build/checksaid.ts');
+  const { known } = await import('./build/known.ts');
   const { findings, findingSaid } = await import('./build/lintsaid.ts');
   const dir = mkdtempSync(join(tmpdir(), 'loka-lintsaid-'));
   try {
@@ -144,6 +145,14 @@ test('Build has its own words for what the linter prints, the quests no one can 
       all.filter((f) => said(f).endsWith(`${tidy(f.words)}.`)),
       [],
     );
+    const ref = 'w@1:quest/chime';
+    Object.assign(known, {
+      nodes: [{ kind: 'quest', ref }],
+      story: { names: { [ref]: 'The Lost Chime' } },
+    });
+    const dawn = all.map(said).find((x) => x.includes('finishes the quest'));
+    Object.assign(known, { nodes: [], story: undefined });
+    assert.match(dawn!, /quest “The Lost Chime”\. .* “the goal of The Lost Chime is met”\.$/);
     assert.equal(all.length, 37, stderr); // no kind planted above went unfound
   } finally {
     rmSync(dir, { recursive: true });
