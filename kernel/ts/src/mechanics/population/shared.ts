@@ -1,3 +1,4 @@
+// size: allow 306, one plan job: its births, wander, suppression and resume
 import type {
   CharacterId,
   Command,
@@ -24,6 +25,7 @@ import { add } from '../../foundation/int.ts';
 import { birth } from './birth.ts';
 import { planRef } from './refs.ts';
 import { hourOf } from '../calendar.ts';
+import type { Written } from './open.ts';
 import { births, encounter, wanders, type Plan, type Slots, type Walked } from './settle.ts';
 
 export function suppressed(world: World, plan: DefinitionRef, at = world.state.clock) {
@@ -174,6 +176,7 @@ function nightBoundary(world: World, plan: World['populationSpecs'][string]['pla
  * due time is a crossed-hour sub-step (loka-6ql4, as loka-qi0r): the row ran and completed at its
  * own time, and plan control is written only by the last step, which schedules after the target.
  */
+// size: allow 41, one job row in, its written slots with it (loka-kgd.229)
 export function runPopulation(
   world: World,
   command: Pick<Command, 'id'>,
@@ -181,12 +184,13 @@ export function runPopulation(
   row: JobRow,
   mint: Mint,
   at = row.due_time,
+  written?: Written,
 ) {
   const plan = world.cartridge.populations?.[refString(row.job)];
   const control = world.state.population_plans?.[key(row.job)];
   if (!plan || !control) throw new KernelError('precondition_failed');
   if (control.suppression?.job_id === job_id)
-    return resumePopulation(world, command, job_id, row, control, plan, mint);
+    return resumePopulation(world, command, job_id, row, control, plan, mint, written);
   if (control.job_id !== job_id)
     return accepted<never>(world, 'job_ran', [{ op: 'job.complete', writer_group: 0, job_id }], []);
   const job = { ...row, due_time: at };
@@ -200,7 +204,7 @@ export function runPopulation(
   const quiet = suppressed(world, job.job, at);
   const born = quiet
     ? { ops: [] as DeltaOp[], ids: new Set<string>(), rng: world.state.rng }
-    : encounter(world, command.id, job, target, slots, mint, at === wanderDue);
+    : encounter(world, command.id, job, target, slots, mint, at === wanderDue, written);
   const walked: Walked = [];
   const ops: DeltaOp[] = [
     ...(row.status === 'pending' ? [{ op: 'job.complete', writer_group: 0, job_id } as const] : []),
@@ -223,6 +227,7 @@ function resumePopulation(
   control: NonNullable<World['state']['population_plans']>[string],
   plan: World['populationSpecs'][string]['plan'],
   mint: Mint,
+  written?: Written,
 ) {
   const suppression = control.suppression!;
   if (suppression.ends_at !== job.due_time) throw new KernelError('precondition_failed');
@@ -234,6 +239,7 @@ function resumePopulation(
     plan.chance ? 0 : targetAt(world, plan, job.due_time),
     slotRows(world, job.job, plan.cap),
     mint,
+    written,
   );
   return accepted<never>(
     world,

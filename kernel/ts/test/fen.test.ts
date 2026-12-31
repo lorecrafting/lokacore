@@ -1,3 +1,6 @@
+// mutate-covers: src/mechanics/population/open.ts
+// mutate-covers: src/runtime/proposal.ts
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -6,8 +9,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { newWorld, step, stepElapsed } from '../src/index.ts';
-import type { DeltaOp } from '../src/contracts.gen.ts';
+import type { DefinitionRef, DeltaOp, PopulationSlot } from '../src/contracts.gen.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
+import { open } from '../src/mechanics/population/open.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { cartridgeOf, reload } from './harness.ts';
 
@@ -171,4 +175,69 @@ test('one long elapsed command reads birth_when at each occurrence time', () => 
     elapsed(elapsed(at5, 499), 600, [], 600),
   ])
     assert.ok(alive(w, DEER, 2));
+});
+
+// Breaks (loka-kgd.229): the plan's births, or a rule's population.spawn, at once or `after`, write the slot a death of
+// the same instant wrote (conflicting_write, and time never moves again), or that slot is not born at the next
+// occurrence. A deer struck at 50 falls in the round due at 200, with the plan's own occurrence; job ids, by world
+// context, order the two.
+test('a floor deer slain at the very instant its plan is due is reborn at the next one', () => {
+  const spawns = (more: object) => (c: any) => {
+    const plan = { cartridge_id: 'fen_sampler', cartridge_version: '0.0.1', kind: 'population' };
+    (c.reactions ??= {})['fen_sampler@0.0.1:reaction/spawn'] = {
+      key: 'spawn',
+      on: { event: 'clock_hour' },
+      steps: [{ op: 'population.spawn', plan: { ...plan, key: 'deer' } }],
+      ...more,
+    };
+  };
+  const at2 = { when: { op: 'time_window', from: 2, to: 3 } };
+  const seen = new Set<string>();
+  for (const k of '0123456789')
+    for (const edit of [undefined, spawns(at2), spawns({ after: 100 })]) {
+      let w = elapsed(world(edit, `${k.repeat(8)}-0000-4000-8000-000000000001`), 50);
+      const prey = born(w, DEER, 1);
+      w = elapsed(act(w, { type: 'attack', target_id: prey }), 150, [], 50);
+      const due = Object.entries(w.state.jobs!)
+        .filter(([, j]) => j.status === 'pending' && j.due_time === 200 && j.job.key === 'deer')
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([, j]) => j.job.kind);
+      seen.add(due.join());
+      const slain = elapsed(w, 200);
+      assert.deepEqual([born(slain, DEER, 1), alive(slain, DEER, 1)], [prey, false]);
+      for (const later of [elapsed(slain, 300), elapsed(w, 300, [], 300)]) {
+        assert.ok(alive(later, DEER, 1), `context ${k}`);
+        assert.notEqual(born(later, DEER, 1), prey);
+      }
+    }
+  assert.deepEqual(
+    [...seen].sort(),
+    ['npc,population', 'population,npc'],
+    'round first, plan first',
+  );
+});
+
+// Breaks: a slot the root command wrote (before `from`), or one of this instant (at `cut`), is open to a birth; or one
+// that a strictly earlier due job wrote is not, so one long wait differs from the same wait in steps; or another plan's
+// slot of the same number closes this one.
+test('a birth passes over what the command or this instant wrote, not what an earlier one did', () => {
+  const planOf = (k: string) =>
+    Object.values(world().state.jobs!).find(({ job }) => job.key === k)!.job;
+  const plan = planOf('deer');
+  const row: PopulationSlot = { generation: 0, member_id: null, replacement_due: null };
+  const slots = [1, 2, 3].map((slot) => ({ slot, row }));
+  const wrote = (plan: DefinitionRef, slot: number): DeltaOp => ({
+    op: 'population.slot',
+    writer_group: 0,
+    plan,
+    slot,
+    expected: row,
+    value: row,
+  });
+  const ops = [...slots.map((s) => wrote(plan, s.slot)), wrote(planOf('hounds'), 2)];
+  const free = open(slots, plan, 3, 0, { ops, from: 1, cut: 2 });
+  assert.deepEqual(
+    free.map((s) => s.slot),
+    [2],
+  );
 });

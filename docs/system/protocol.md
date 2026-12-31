@@ -1128,8 +1128,8 @@ writer group. A fatal combat group writes only its victim's slot, with the ordin
 HP/encounter/corpse/loot ops; it never writes plan control. The plan-job group advances
 control and only newly filled/replaced slots. No-op transitions of other slots are
 forbidden. If population is first at an equal deadline, the still-engaged victim is
-not moved or rewritten; if combat is first, that newly dead slot's future eligibility
-prevents a replacement or rewrite. Other eligible slots use different mutation
+not moved or rewritten; if combat is first, the plan
+[passes over the slot it wrote](mechanics.md#slot-written). Other eligible slots use different mutation
 targets. Control still binds one current pending successor; the plan's declared
 ordinal range and all unchanged slot identities agree in either order. Wander <= replacement
 delay ensures fatal eligibility cannot require an earlier plan-control write.
