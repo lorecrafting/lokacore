@@ -79,6 +79,9 @@ defmodule Loka.ContentLintDeadQuestTest do
     assert rest =~ "choice give_rope could never be picked"
     assert rest =~ "raise it above 1"
 
+    assert [more] = filled(%{"items/bowl.json" => @cup})
+    assert more =~ "raise it above 2"
+
     # What they hold at the start takes a place too.
     ring = %{"location" => %{"in" => "npc", "npc" => "ysa"}}
     two = %{"npcs/ysa.json" => %{@ysa | "capacity" => 2}, "items/ring.json" => ring}
