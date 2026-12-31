@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, cursor, draw, files, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, cursor, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { drafts, focusing, opened } = await import('./build/formwrite.ts');
 const { WORDS, asks } = await import('./build/theirs.tsx');
@@ -101,6 +101,30 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     const fresh = await box(key);
     assert.equal(fresh.props.defaultValue, shown);
     assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
+  });
+
+// Break (loka-kl6f7): what a box left is saving is in no box and not in the file, if the page goes before the answer; or it is kept
+// other than as the file will have it, and called not saved once it lands.
+for (const [what, file, via, path, , , , typed] of BOXES)
+  test(`${what} still being saved as the page goes is kept, and no more once it is read back`, async () => {
+    const key = path.startsWith('[') ? `${file}:${path}` : path;
+    page.at = `def:${file}`;
+    rows();
+    for (const name of via) await go(name);
+    const its = String((await box(key)).props.dataSet.box);
+    (await box(key)).props.onFocus();
+    (await box(key)).props.onChangeText(typed.replace('3 hours', '180 minutes'));
+    const { onBlur } = (await box(key)).props;
+    const were = [...opened];
+    let left: string | undefined;
+    await meanwhile(onBlur, async () => (hides(), (left = drafts.get(its))));
+    assert.equal(left, typed);
+    were.forEach((k) => opened.add(k)); // kept with it
+    assert.equal(await compiles(), '');
+    await reload();
+    assert.equal((await box(key)).props.defaultValue, typed);
+    hides();
+    assert.equal(drafts.has(its), false, 'saved');
   });
 
 // Break (loka-mgcff.37): the page reads the other change before the answer that refuses mine, and takes its words for those I

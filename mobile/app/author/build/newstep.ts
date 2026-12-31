@@ -30,6 +30,7 @@ export const newStep = (at: At, path: Step[], o: Ops) =>
     at.undo ?? fieldName(at, o[0]!.path),
     id(at, o[0]!.path.slice(0, -1)),
     id(at, o[0]!.path),
+    id(at, path),
   );
 /** Where the first words still to be written stand in `value`. */
 function blank(value: unknown): Step[] | undefined {

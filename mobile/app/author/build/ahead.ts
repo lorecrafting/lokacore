@@ -5,7 +5,7 @@
 // a slow save ever meets one.
 import { asSaved, paragraphed, unwritten } from '../prose_rules.ts';
 import { ahead as catching, AHEAD, leaves } from './focus.ts';
-import { cursor, drafts, hiding, typeIn, uncursor } from './formwrite.ts';
+import { cursor, drafts, hiding, over as typedOver, typeIn, uncursor } from './formwrite.ts';
 import { isBox, landing, typing } from './hold.ts';
 import { paused, pressing } from './press.ts';
 import { known } from './known.ts';
@@ -130,12 +130,24 @@ function composes(box: HTMLTextAreaElement) {
 }
 /** The draft box `box` shows: its page's copy and its sheet's (form.tsx `box`) have one. */
 const draftOf = (box: string) => box.slice(0, box.lastIndexOf(']') + 1) || box;
-/** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. */
-function keptFor(to: () => string | undefined) {
+/** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. A page gone before the
+ * Add went through keeps what is in `box`, or `waits` for the Add pressed again, as field `will`'s, where it would stand
+ * (loka-kl6f7). */
+function keptFor(
+  to: () => string | undefined,
+  box: HTMLTextAreaElement,
+  waits: () => boolean,
+  will?: string,
+) {
   let kept: { key: string; typed: string } | undefined;
   /** How many of the last letters of `text` are these already. */
   const had = (text = '') => (kept && text.endsWith(kept.typed) ? kept.typed.length : 0);
   const key = () => kept?.key ?? to();
+  const cut = () => {
+    const typed = (box.isConnected || waits()) && words(box.value);
+    if (will && !key() && typed) (drafts.set(will, typed), typedOver.set(will, '~'));
+  };
+  hiding.add(cut);
   return {
     key,
     had,
@@ -166,7 +178,7 @@ const pressOf = (left: HTMLElement | null) =>
  * draft, and once nobody types they are put in it as if typed there, and it is left: each line of them is saved. Pressed
  * again, `back` puts the cursor back in the box off sight and tells whether that has words; undefined once they landed. */
 // size: allow 60, one closure over the box off sight: its keys, its end and where its words go
-export function typeNew(busy: () => boolean, given?: () => string | undefined) {
+export function typeNew(busy: () => boolean, given?: () => string | undefined, will?: string) {
   const [to, find] = [given ?? newCursor(), drawnBox(given ? [] : boxes())];
   const left = document.activeElement as HTMLElement | null;
   const box = offSight(AHEAD, 'Words for the new page');
@@ -174,7 +186,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined) {
   box.value = unmade?.by === early.by ? unmade.typed : '';
   unmade = undefined;
   let [made, ended]: [boolean?, boolean?] = []; // `ended`: the words are in their box, or never will be
-  const its = keptFor(to);
+  const its = keptFor(to, box, () => unmade === early, will);
   const keeps = () => {
     hiding.delete(keeps);
     const [key, typed] = [its.key(), words(box.value)];

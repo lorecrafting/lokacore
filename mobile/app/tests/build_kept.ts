@@ -1,4 +1,4 @@
-// size: allow 355, one case for each way typed words were lost, over one page set-up
+// size: allow 420, one case for each way typed words were lost, over one page set-up
 // npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/build/README.md).
 // Real keys.
 import { test } from 'node:test';
@@ -92,6 +92,29 @@ test("words refused on a thing's Build page are in the Book's box too", LONG, as
   assert.equal(await text.inputValue(), 'Hob, dozing!');
   await asks(p.getByTestId('loka-book')).getByRole('button', { name: 'Keep mine' }).click();
   await until(() => asleep() === 'Hob, dozing!', 'mine, once asked for');
+  await p.close();
+  await quiet();
+});
+
+/** The author server answers this page no more, till it is read anew. A route would not do: a reload refuses what waits there. */
+const unanswered = (p: Page, refused = false) =>
+  p.evaluate((no) => {
+    globalThis.fetch = () => (no ? Promise.reject(new TypeError('cut')) : new Promise(() => {}));
+  }, refused);
+// Break (loka-kl6f7, formwrite.ts `sends`): words left and still being saved are in no box and not in the file once the page is read
+// anew.
+test('words still being saved outlast a reload', LONG, async () => {
+  const p = await book(1280);
+  const text = await inBook(p);
+  await p.keyboard.press('End');
+  await type(p, ', cut off');
+  const words = `${asleep()}, cut off`;
+  await unanswered(p);
+  await p.mouse.click(...BLANK);
+  await p.reload();
+  await text.filter({ hasText: words }).waitFor();
+  await p.getByRole('button', { name: 'Save', exact: true }).click();
+  await until(() => asleep() === words, words);
   await p.close();
   await quiet();
 });
@@ -352,4 +375,46 @@ test('words typed on in their box before they land are not put in twice', LONG, 
   assert.ok(has('"mu nu"').length, 'as typed');
   await p.close();
   await quiet();
+});
+
+// Break (loka-kl6f7, cutpages.tsx): the same for a cutscene's page, whose words are its place's.
+test("a cutscene page's words still being saved outlast a reload", LONG, async () => {
+  const p = await book(1280);
+  await add(p, /^Cutscene/);
+  await answer(p, 'omega');
+  const page = box(p, 'Page 1');
+  await page.click();
+  await p.keyboard.press('End');
+  await type(p, ' and psi');
+  await unanswered(p);
+  await p.mouse.click(...BLANK);
+  await p.reload();
+  await page.filter({ hasText: 'omega and psi' }).waitFor();
+  await p.getByRole('button', { name: 'Save', exact: true }).click();
+  await until(() => !!has('omega and psi').length, 'saved');
+  await p.close();
+  await quiet();
+});
+
+// Break (loka-kl6f7, ahead.ts `keptFor`): words typed after an Add are gone if the page is read anew before it is answered, or once
+// it was refused.
+test('words for an Add not made yet outlast a reload', LONG, async () => {
+  const p = await conversation();
+  await answer(p, 'iota');
+  for (const refused of [false, true]) {
+    const words = refused ? 'tau' : 'rho';
+    await unanswered(p, refused);
+    await press(p, 'Add answer');
+    await type(p, words);
+    if (refused) await p.getByRole('alert').first().waitFor();
+    else await p.mouse.click(...BLANK); // its box off sight left, or not
+    await p.reload();
+    await press(p, 'Add answer');
+    await p.locator('textarea', { hasText: words }).waitFor();
+    await quiet();
+    await p.mouse.click(...BLANK); // as any box left
+    await until(() => !!has(words).length, words);
+    await quiet();
+  }
+  await p.close();
 });

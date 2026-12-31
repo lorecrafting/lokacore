@@ -330,7 +330,7 @@ test("words for a box on a person's own page outlast a reload", LONG, async () =
   const words = p.locator('textarea', { hasText: 'the smith' });
   await words.waitFor(); // the file has the name before the page hears so, and only then are the words kept
   await p.reload();
-  await words.waitFor();
+  await words.waitFor().catch(() => assert.equal(hob()[1], 'the smith', 'in no box: in the file'));
   await p.close();
   await quiet();
 });

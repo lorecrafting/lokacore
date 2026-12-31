@@ -1,4 +1,4 @@
-// size: allow 434, a form's writes and what is typed, open and held on it share one state
+// size: allow 444, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -122,7 +122,8 @@ export const isSaved = (key: string) => (saved.get(key) ?? 0) > Date.now();
 export const world: { page?: string; sheets?: string } = {};
 const put = (id: string | undefined, now: Kept) =>
   void (id && (kept[id] = { ...kept[id], ...now }));
-const putSheets = () =>
+const putSheets = () => {
+  for (const s of sending) if (!drafts.has(s.key)) (drafts.set(s.key, s.v), over.set(s.key, s.was));
   put(world.sheets ?? world.page, {
     opened: [...opened],
     drafts: [...drafts],
@@ -132,6 +133,7 @@ const putSheets = () =>
     holding,
     aim: aim.due ? { ...aim } : undefined, // a new shop's sheet scrolls to it once the reload draws it
   });
+};
 function take(id: string) {
   const was = kept[id] ?? {};
   for (const m of [opened, drafts, over, saved]) m.clear(); // in place: the sheets hold them
@@ -216,6 +218,7 @@ export function rekey(from: string, to: string) {
   if (o !== undefined) (over.delete(from), over.set(to, o));
   base.delete(to); // and over the words of now
   if (focused === from) focused = to;
+  for (const s of sending) if (s.key === from) s.key = to;
 }
 /** What is typed and open in the rows of `file` that moved goes with each, from its first place to its second, all at
  * once (held.ts `settle`). */
@@ -266,6 +269,7 @@ export const elsewhere = (key: string, shown: string) =>
  * be about to get it. A draft typed in another box of the field is put in it, the cursor there or not: the next letter goes
  * after that. */
 export const still = (box: string, shown: string, key = box) => {
+  if (drafts.get(key) === shown && !focused?.startsWith(key)) drafts.delete(key); // written as the page went (`sends`)
   const t = drafts.get(key);
   const other = t === undefined ? stale.has(box) : has.get(box) !== t;
   const held = moving() && (other || (drawn.get(box) ?? shown) !== shown);
@@ -296,6 +300,15 @@ const tried = new Map<string, string>(); // the refused text kept, until a write
 const settled = (key: string) => {
   if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written
   tried.delete(key);
+};
+type Sent = { key: string; v: string; was: string };
+/** Each field's words being written: `v` over `was`, and its `key` by now. */
+export const sending = new Set<Sent>();
+/** `ran` writes `s`: a page gone before the answer keeps it as the field's draft, as the write may go with it (loka-kl6f7). */
+export const sends = (ran: Promise<boolean> | undefined, s: Sent) => {
+  if (ran) sending.add(s);
+  void ran?.finally(() => sending.delete(s));
+  return ran; // not the later one: what comes of the write is done before the next press
 };
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */

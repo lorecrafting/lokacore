@@ -27,10 +27,13 @@ const store = {
   removeItem: (k: string) => void kept.delete(k),
 };
 const none = () => {};
+const hidden: (() => void)[] = [];
+/** The page goes, as for a reload: its drafts are what the next one has (formkeep.test.ts). */
+export const hides = () => hidden.forEach((f) => f());
 Object.assign(globalThis, {
   localStorage: store,
   sessionStorage: store,
-  addEventListener: none,
+  addEventListener: (type: string, f: () => void) => type === 'pagehide' && hidden.push(f),
   removeEventListener: none,
   requestAnimationFrame: (f: () => void) => setTimeout(f),
   fetch: async () => new Response('{}'),

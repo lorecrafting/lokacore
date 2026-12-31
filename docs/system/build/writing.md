@@ -52,7 +52,9 @@
   (`build/formwrite.ts` `still`; loka-mgcff.34). If the page is refused, what is typed is still taken until a pause, and
   the words come back, the cursor after them, at the next press of the same button. The same button pressed again before
   the first one's box has its words makes nothing and says so, and what is typed next goes in that box too; a
-  double-tap, nothing typed between, says nothing.
+  double-tap, nothing typed between, says nothing. A page read anew before what was added has its answer, or once that
+  is refused, has the words in the box where it would stand: at once if it was made, else when the same thing is added
+  again, and until then in Checks as not saved (`build/ahead.ts` `keptFor`; loka-kl6f7).
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is
@@ -80,9 +82,11 @@
   open at another address, as on a phone. Until it is answered nothing is written and the words stay in the box, over a
   reload too; the box's own last save is not asked about. A cutscene's pages ask it too, each found by its place when
   its words changed. Words such a box could not save, once it is left, are said under it: `Not saved.`, with `Save` and
-  `Discard` (loka-mgcff.32). Words refused because their file changed elsewhere ask Keep mine or Take theirs in the box
-  typed in, once the page has read that change, never `Save`, which would write over it unasked (loka-mgcff.37). A field
-  open on two pages, a thing's own and its Build page, has one draft: each shows it and asks the same.
+  `Discard` (loka-mgcff.32). So are words still being saved when the page is read anew, as that may cut the save off;
+  those saved after all are not (`build/formwrite.ts` `sends`; loka-kl6f7). Words refused because their file changed
+  elsewhere ask Keep mine or Take theirs in the box typed in, once the page has read that change, never `Save`, which
+  would write over it unasked (loka-mgcff.37). A field open on two pages, a thing's own and its Build page, has one
+  draft: each shows it and asks the same.
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
