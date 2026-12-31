@@ -134,7 +134,7 @@ export const decideAt = (
     if (route === 'sight') return runSight(world, payload.job_id, row, steps);
     if (route === 'decay') return runDecay(world, payload.job_id, row);
     if (route === 'wake') return runWake(world, command, payload.job_id, row, mint);
-    if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint);
+    if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint, at);
     if (route === 'population')
       return runPopulation(world, command, payload.job_id, row, mint, at, joins);
     if (route === 'replenish')

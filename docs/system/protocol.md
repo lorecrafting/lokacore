@@ -134,8 +134,8 @@ Within a kind the definition key decides, then the job id. Ids are hashes, so be
 key (two crows of one definition and one coin) either may come first; a save always gives the same answer.
 Each job reads the state the ones before it left, and its answers settle before the next runs. So the later job has
 the last word on what both change, and a job whose reason is gone does nothing (a dead opponent, a resolved quest).
-An advance has one clock job, which tells the last hour it crosses; it sorts at that hour, as in steps
-(`runtime/proposal_hours.ts` `dueJobs`). See the [decision](../decisions/pm-decision-one-instant-order-2026-12-31.md).
+An advance has one clock job, which tells the last hour it crosses; it sorts at that hour, and its answers read and write
+at that hour, not at the advance's end, as in steps (`runtime/proposal_hours.ts` `dueJobs`). See the [decision](../decisions/pm-decision-one-instant-order-2026-12-31.md).
 
 ## Composition
 

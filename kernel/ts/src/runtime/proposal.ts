@@ -26,7 +26,7 @@ import { closed } from '../mechanics/ending.ts';
 import { closing, say } from '../mechanics/death/lines.ts';
 import * as schedule from '../mechanics/schedule/rule.ts';
 import { currentRound } from '../mechanics/combat/round.ts';
-import { dueJobs, joinEarlier, joinTail, queueHour, queueScheduled } from './proposal_hours.ts';
+import { dueJobs, joinTail, queueHour, queueScheduled } from './proposal_hours.ts';
 import { merge, statusGroup, unsaid } from '../mechanics/status/job.ts';
 import { moverGroups } from '../mechanics/containment/job.ts';
 import { charge, metered, NOTHING, type Dropped, type Meter } from './proposal_spent.ts';
@@ -332,7 +332,7 @@ function deliver(p: P, next: Queued, rule: Rule, events: DomainEvent[], ran: boo
 }
 
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 60, each due job has its own budget (loka-tf2yw.21); the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
+// size: allow 60, each due job has its own budget (loka-tf2yw.21); the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8)
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
   const after = p.world.cartridge.world?.ending ? now(p) : p.world; // composes nothing without one
   if (!('cartridge' in after)) return after;
@@ -379,7 +379,6 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const group = joined?.group ?? fresh;
     groups.set(job_id, group);
     const own = ran.delta.ops.map((o) => ({ ...o, writer_group: group }));
-    joinEarlier(p.ops, w, own, group, [p.holders, groups]);
     const mark = p.ops.length;
     p.group++;
     const by = cause(p, due_time, run.id);

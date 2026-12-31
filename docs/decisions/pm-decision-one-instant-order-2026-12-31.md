@@ -18,7 +18,9 @@ the same thing, the later one has the last word."
 - The story's rule beats a person's schedule, a wage and a door a walker locks: it is what the author wrote for that hour.
 - Deadlines come last, so a quest resolved at that very moment counts.
 - Within a kind the definition key decides. Between two jobs of one kind and one key the job id does; either may win.
-- An advance's one clock job sorts at the last hour it tells, so one long wait equals the same wait in steps.
+- An advance's one clock job sorts and writes at the last hour it tells, not at the advance's end, so one long wait equals
+  the same wait with a stop at that hour. Written at the end, a later job of the same wait found a pool changed in its
+  future, and the press was refused.
 - `compose` keeps its refusal: two writer groups on one row still fault. Only the host's due jobs join.
 - A birth still passes over a slot its own instant wrote ([record](../system/mechanics.md#slot-written)).
 - Gone: the check that a deer's sight handed over the group of its fight. It refused every wait in which a cornered

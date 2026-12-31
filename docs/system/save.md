@@ -1049,8 +1049,9 @@ round prunes it without remote attack, repairs selection and closes when empty.
 Unknown/malformed membership, forged flight/primary/cursor/slot/job or missing
 receipt linkage is typed `save_corrupt` without rewriting bytes.
 
-At equal flight/population deadlines, retain and reopen either lawful allocated
-job-ID order, including the same-clock wander suppression. Real failed COMMIT,
+At equal flight/population deadlines the flight runs first, whatever the job ids
+([order of one instant](protocol.md#order-of-one-instant)), including the same-clock
+wander suppression. Real failed COMMIT,
 unknown-not-committed, unknown-committed and lost acknowledgement reconcile the
 complete prior or next encounter, flight clock, custody, slots/control, HP/RNG,
 jobs, head and receipt. Fence input and elapsed until resolved. Pin mismatch is

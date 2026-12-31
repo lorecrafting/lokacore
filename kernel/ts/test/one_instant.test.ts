@@ -44,12 +44,14 @@ const typed =
   (name: string, version = '0.0.1') =>
   (kind: string, k: string) =>
     ({ cartridge_id: name, cartridge_version: version, kind, key: k }) as DefinitionRef;
-/** One more rule of `prefix` on `on`, open for the one hour `from`. */
-const rule = (c: any, prefix: string, on: object, step: object, from?: number) => {
+/** One more rule of `prefix` on `on`, open for the one hour `from`; `after` it so many seconds. */
+const rule = (c: any, prefix: string, on: object, step: object, from?: number, after?: number) => {
   for (const cap of ['reaction', 'fact'])
     c.lock.capabilities[cap] = c.manifest.requires.capabilities[cap] = 1;
   const when = from === undefined ? {} : { when: { op: 'time_window', from, to: from + 1 } };
-  (c.reactions ??= {})[`${prefix}:reaction/meets`] = { key: 'meets', on, ...when, steps: [step] };
+  const key = after ? 'later' : 'meets';
+  const late = after && { after };
+  (c.reactions ??= {})[`${prefix}:reaction/${key}`] = { key, on, ...when, ...late, steps: [step] };
 };
 const HOURLY = { event: 'clock_hour' };
 const waited = (w: World, s: Send, until: number): World => {
@@ -64,7 +66,7 @@ const settled = ({ state: s, entities }: World) => ({
   facts: s.facts,
   barriers: s.barriers,
   resources: s.resources,
-  jobs: Object.keys(s.jobs!).length,
+  jobs: Object.keys(s.jobs ?? {}).length,
   places: Object.fromEntries(
     Object.entries(s.containers).filter(
       ([id, at]) => entities[id] && !s.created?.[id] && !s.created?.[at],
@@ -138,6 +140,42 @@ test('one wait from five to eight tells the clock at eight, after her schedule',
   const s = commands('bbbbbbbb-0000-4000-8000');
   const w = newWorld(c, ctx('aaaaaaaa-0000-4000-8000-000000000001'), [1, 2, 3, 4]);
   assert.equal(maudIn(waited(w, s, 28800)), `${S}:room/green`);
+});
+
+// Breaks: a delayed rule due at an hour runs before the clock's rules of that hour, which then have the last word.
+test('a delayed rule due at eight sends Maud home after the rule of eight sent her to the green', () => {
+  const home = { ...sends, room: typed('schedule_sampler')('room', 'cottage') };
+  each(
+    loaded(schedule, (c) => {
+      rule(c, S, HOURLY, sends, 8);
+      rule(c, S, HOURLY, home, undefined, 3600);
+      c.calendar.start = 21600;
+    }),
+    28800,
+    maudIn,
+    `${S}:room/cottage`,
+    (w, s) => waited(w, s, 25200),
+    { orders: 5 },
+  );
+});
+
+// Breaks: a wait that ends past the hour runs the clock's rules at its end, so what falls due later in it, or at that
+// hour, writes the same pool in the past: the press is refused.
+test('a rope coiled from half past to half past pays what each hour and a delayed rule take', () => {
+  const P = 'scene_sampler';
+  const tires = { op: 'resource.adjust', resource: typed(P)('resource', 'ma'), by: -1 };
+  const c = loaded(compiled(P), (c) => {
+    rule(c, `${P}@0.0.1`, HOURLY, tires);
+    rule(c, `${P}@0.0.1`, HOURLY, tires, undefined, 3600);
+  });
+  const s = commands('bbbbbbbb-0000-4000-8000');
+  const w = waited(
+    waited(newWorld(c, ctx('aaaaaaaa-0000-4000-8000-000000000001'), [1, 2, 3, 4]), s, 25200),
+    s,
+    27000,
+  );
+  const coiled = s.play(w, { type: 'perform', action: 'coil_rope' });
+  assert.deepEqual(coiled.state.resources, waited(waited(w, s, 28800), s, 30600).state.resources);
 });
 
 // Breaks: the rule that answers a job's own event may not write what the job wrote: one job alone stops time.
@@ -288,8 +326,9 @@ test('a rule hires Hal at the hour his unpaid wage ends his service', () => {
     );
   });
   const hired = (w: World) => {
-    const scope = { kind: 'pair', character_id: w.character, npc_id: w.entityIds[`${H}:npc/hal`]! };
-    return key({ kind: 'fact', fact: as('fact', 'hired'), scope });
+    const scope = { kind: 'player', character_id: w.character };
+    const subject_id = w.entityIds[`${H}:npc/hal`]!;
+    return key({ kind: 'fact', fact: as('fact', 'hired'), scope, subject_id });
   };
   each(
     c,
@@ -311,18 +350,22 @@ test('a rule hires Hal at the hour his unpaid wage ends his service', () => {
 });
 
 // Breaks: a quest's deadline runs before the rule that finishes the quest at that very hour, so it fails as late.
+// So does a delayed rule due then.
 test('a quest a rule resolves at the hour of its deadline is resolved', () => {
   const Q = 'quest_sampler';
   const quest = typed(Q)('quest', 'find_key');
-  const c = loaded(compiled(Q), (c) => {
-    c.calendar = { ...deer.content.calendar, start: 25200 };
-    c.lock.capabilities.calendar = c.manifest.requires.capabilities.calendar = 1;
-    c.quests[`${Q}@0.0.1:quest/find_key`].deadline.after = 3600;
-    rule(c, `${Q}@0.0.1`, HOURLY, { op: 'quest.resolve', quest, outcome: 'done' }, 8);
-  });
+  const sampler = compiled(Q);
+  const world = (on: object, from?: number, after?: number) =>
+    loaded(sampler, (c) => {
+      c.calendar = { ...deer.content.calendar, start: 25200 };
+      c.lock.capabilities.calendar = c.manifest.requires.capabilities.calendar = 1;
+      c.quests[`${Q}@0.0.1:quest/find_key`].deadline.after = 3600;
+      rule(c, `${Q}@0.0.1`, on, { op: 'quest.resolve', quest, outcome: 'done' }, from, after);
+    });
   const ends = (w: World) => Object.values(w.state.quests!).map((q) => [q.state, q.outcome]);
-  each(c, 28800, ends, [['resolved', 'done']], (w, s) => {
-    const item_id = w.entityIds[`${Q}@0.0.1:item/key`]!;
-    return s.play(s.play(w, { type: 'accept_quest', quest }), { type: 'take', item_id });
-  });
+  for (const c of [world(HOURLY, 8), world({ event: 'quest_activated' }, undefined, 3600)])
+    each(c, 28800, ends, [['resolved', 'done']], (w, s) => {
+      const item_id = w.entityIds[`${Q}@0.0.1:item/key`]!;
+      return s.play(s.play(w, { type: 'accept_quest', quest }), { type: 'take', item_id });
+    });
 });

@@ -112,8 +112,8 @@ export const happened = <P extends DomainEvent['payload']>(
 
 // schedule@1's calendar job (toolbox row W25; docs/system/mechanics.md exposure): one pending job
 // per world, only while the cartridge has a clock_hour reaction. A run emits one clock_hour at the
-// committed clock and schedules the next at the first hour boundary strictly after it, so a
-// settlement crossing many hours fires once (catch-up collapses) and reads nothing but the clock.
+// last hour the advance crosses (the drain's `now`, proposal_hours.ts dueJobs) and schedules the
+// next, so a settlement crossing many hours fires once (catch-up collapses) and reads nothing but the clock.
 // The host never stops an elapsed step at this job (mobile/authority/local-story/elapsed.ts).
 export const CLOCK_JOB = 'calendar';
 
@@ -134,15 +134,15 @@ export function firstClock(
   return { [mint()]: { job, due_time: hourAfter(cartridge, clock), status: 'pending' } };
 }
 
-/** One due calendar job: clock_hour now, then the next hour boundary after the committed clock. */
+/** One due calendar job: clock_hour at `now`, then the next hour boundary after it. */
 export function runClock(
   world: World,
   run: Pick<Command, 'id'>,
   job_id: JobId,
   row: JobRow,
   mint: Mint,
+  now = world.state.clock,
 ) {
-  const now = world.state.clock;
   const due_time = hourAfter(world.cartridge, now);
   const next = mint() as JobId;
   const clockHour = {
