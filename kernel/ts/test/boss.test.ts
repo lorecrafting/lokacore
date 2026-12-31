@@ -191,7 +191,7 @@ test('one wait through nine rounds equals the same wait in steps of 50', () => {
   for (const v of [one, steps]) {
     assert.deepEqual(
       rows(v, (enc) => enc),
-      [...rounds.map((t) => `${t} completed warlord round`), '1500 pending warlord round'],
+      ['1500 pending warlord round'],
     );
     assert.deepEqual(
       rows(v, (_, s) => s === 'pending'),

@@ -8,6 +8,7 @@ import { base } from '../src/runtime/apply.ts';
 import { runSight } from '../src/mechanics/population/behavior.ts';
 import { sightsValid } from '../src/mechanics/population/saved.ts';
 import { fresh, ref, shoo } from './deer_fixture.ts';
+import { ended } from './harness.ts';
 const run = 'bbbbbbbb-0000-4000-8000-000000000001' as never;
 // Every player swing misses, so the deer survives the rounds a test needs.
 const missing = () => shoo.genesis((c) => void (c.world.combat.player_attack.chance = 0));
@@ -287,8 +288,8 @@ test('two missed rounds hand off only the matching encounter and successor at +3
     r.decision.kind === 'accepted' &&
     r.decision.delta.ops.find((o) => o.op === 'job.schedule' && o.encounter_id);
   assert.equal(
-    successor && successor.op === 'job.schedule' && r.world.state.jobs?.[successor.job_id]?.status,
-    'cancelled',
+    successor && successor.op === 'job.schedule' && ended(r, successor.job_id),
+    'job.cancel',
   );
 });
 
@@ -306,7 +307,7 @@ test('sight-first +300 cancels the pending round before any off-room hit', () =>
     r.decision.events.filter((e) => e.payload.type === 'attack_result'),
     [],
   );
-  assert.equal(r.world.state.jobs?.[round]?.status, 'cancelled');
+  assert.equal(ended(r, round), 'job.cancel');
   assert.equal(r.world.state.containers[id], r.world.roomIds[ref('room', 'drowned_oak')]);
   assert.equal(Object.values(r.world.state.encounters ?? {})[0]?.status, 'closed');
   const close = r.decision.delta.ops.find((o) => o.op === 'encounter.close');
@@ -342,7 +343,7 @@ test('re-entry replaces the pending generation sight occurrence', () => {
   w = command(w, 'move', 'east', 4);
   w = elapsed(w, 64900).world;
   w = command(w, 'move', 'west', 6);
-  assert.equal(w.state.jobs?.[old]?.status, 'cancelled');
+  assert.equal(w.state.jobs?.[old], undefined);
   const next = Object.entries(w.state.jobs ?? {}).find(
     ([, j]) => j.status === 'pending' && j.sight,
   )!;

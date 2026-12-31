@@ -25,6 +25,7 @@ import { accepted, allocator, type Event } from '../src/runtime/decision.ts';
 import { admit, adopt, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
 import { FILTERS } from '../src/mechanics/reaction.ts';
 import { read } from './read.ts';
+import { ended } from './harness.ts';
 
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const CMD = 'e5f6a7b8-c9d0-8e1f-8a2b-4c5d6e7f8a9b';
@@ -154,8 +155,7 @@ test("a wait runs Bram's arrival's reactions to quiescence before Maud's job", (
       [5, H(20), { type: 'entity_entered_room', entity_id: MAUD, room_id: LANDING }, RUN_MAUD, CMD],
     ]);
     assert.deepEqual(facts(s.world), { green_busy: true, lamps_lit: true, gossip_spread: true });
-    const done = s.world.state.jobs!;
-    assert.deepEqual([done[BRAM_JOB].status, done[MAUD_JOB].status], ['completed', 'completed']);
+    assert.deepEqual([ended(s, BRAM_JOB), ended(s, MAUD_JOB)], ['job.complete', 'job.complete']);
   }
 });
 

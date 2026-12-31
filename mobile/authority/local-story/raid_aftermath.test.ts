@@ -60,6 +60,6 @@ test('a save closed mid-raid cold-reopens; the new moon counts the aftermath onc
   assert.equal(b.game.view().view.time, 2100);
   assert.deepEqual(changes(b.sql, 'aftermaths'), [[2000, 1]]);
   assert.deepEqual(changes(b.sql, 'aftershocks'), [[1600, 1]]);
-  assert.deepEqual(shock(), [[1600, 'completed', actor]]);
+  assert.deepEqual(shock(), []);
   coldReopen(path, bundle);
 });

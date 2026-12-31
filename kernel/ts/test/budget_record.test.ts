@@ -102,10 +102,11 @@ test('a dropped reaction in a run is one valid diagnostics record', () => {
     c.reactions[`${G}:reaction/lamps_lit`].when = when;
   });
   const payload = { type: 'wait', until: 70_000, actor_id: r.world.character };
+  const due = Object.entries(r.world.state.jobs!).find(([, j]) => j.due_time === 68_400)?.[0];
   assert.equal(decide(r, { ...command, payload } as Command).decision.kind, 'accepted');
   const record = JSON.parse(readFileSync(path, 'utf8'));
   const { job_id } = record.data;
-  assert.equal(r.world.state.jobs![job_id]!.due_time, 68_400);
+  assert.equal(due, job_id);
   const rule = { rule: 'lamps_lit', code: 'budget_exceeded', limit: 'query_steps' };
   assert.deepEqual(record, {
     format: 'loka-obs-v1',

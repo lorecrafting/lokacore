@@ -91,6 +91,8 @@ test('a reaction that faults at each hour is dropped and recorded, and time goes
 
   const p = open();
   p.game.pulse('active');
+  const isHour = ([, j]: [string, any]) => j.job.key === 'clock_hour';
+  const due = Object.entries(p.state().jobs!).find(isHour)![0];
   p.advance(); // 18:00 to 19:06:40
   assert.deepEqual([p.state().clock, p.facts()], [68_800, { brim: 1, toll: 1, heard: 2 }]);
   assert.deepEqual(p.hours().at(-1), [72_000, 'pending']);
@@ -98,7 +100,7 @@ test('a reaction that faults at each hour is dropped and recorded, and time goes
   assert.deepEqual(said(records), at(68_400));
   for (const r of records) {
     assert.deepEqual(validate('ObservationRecord', r), []);
-    assert.equal(p.state().jobs![r.data.job_id as never]!.due_time, 68_400);
+    assert.equal(r.data.job_id, due);
     const own = p.sql.prepare('SELECT revision FROM receipt WHERE invocation_id = ?');
     assert.equal(own.get(r.ids.command_id)?.revision, r.ids.revision + 1); // decided on the one before
   }

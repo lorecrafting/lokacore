@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
-import { bundled, elapsedBundle, elapsedHost } from './__tests__/elapsed-host.test.ts';
+import { test, type TestContext } from 'node:test';
+import { bundled, coldReopen, elapsedBundle, elapsedHost } from './__tests__/elapsed-host.test.ts';
 
 const F = 'ferry_sampler@0.0.1';
 const ref = (kind: string, key: string) => ({
@@ -99,3 +99,65 @@ for (const [n, moves, per, rules] of [
     assert.equal(moved.length, moves ? (n - 1) * per : 0);
     q.sql.close();
   });
+
+const HOUR = 72_000; // one game hour in real milliseconds, at rate 50
+type Host = ReturnType<typeof elapsedHost>;
+function tick(p: Host, ms = HOUR) {
+  p.clock.wall += ms;
+  p.clock.mono += ms;
+  let { kind } = p.game.pulse('active');
+  while (kind === 'catching_up') kind = p.game.pulse('drain').kind;
+  return kind;
+}
+const saved = (p: Host): Record<string, any> =>
+  Object.fromEntries(
+    p.sql
+      .prepare("SELECT key, value FROM state_row WHERE section = 'jobs'")
+      .all()
+      .map((r) => [r.key, JSON.parse(r.value as string)]),
+  );
+const folder = (t: TestContext) => {
+  const dir = mkdtempSync(join(tmpdir(), 'loka-finished-jobs-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  return join(dir, 'save.db');
+};
+
+// Breaks: a finished job's row stays in memory or in the file, one more every hour; the file keeps
+// other rows than the memory; or a replay of the receipts gives another state than the rows.
+test('a week of hourly timers saves only the three that wait', (t) => {
+  const path = folder(t);
+  const bundle = timers(3); // one routine and two restocks, each with one next run
+  const p = elapsedHost(path, undefined, bundle);
+  tick(p, 0);
+  for (let hour = 1; hour <= 168; hour++) {
+    assert.equal(tick(p), 'ready');
+    assert.equal(Object.keys(saved(p)).length, 3, `hour ${hour}`);
+    assert.deepEqual(p.game.world().state.jobs, saved(p), `hour ${hour}`);
+  }
+  assert.equal(p.game.world().state.clock, 64_800 + 168 * 3600);
+  p.sql.close();
+  coldReopen(path, bundle);
+});
+
+// Breaks: load refuses the finished rows that a save from before this rule holds, or the next
+// decision faults on them.
+test('a save that still holds finished rows opens and its timers go on', (t) => {
+  const path = folder(t);
+  const bundle = timers(3);
+  const p = elapsedHost(path, undefined, bundle);
+  tick(p, 0);
+  const [row] = Object.values(saved(p)).filter((j) => j.job.kind === 'replenish');
+  for (const [i, status] of ['completed', 'cancelled'].entries())
+    p.sql
+      .prepare("INSERT INTO state_row VALUES ('jobs', ?, ?)")
+      .run(
+        `00000000-0000-4000-8000-00000000000${i}`,
+        JSON.stringify({ ...row, status, due_time: 60_000 }),
+      );
+  p.sql.close();
+  const q = elapsedHost(path, p.clock, bundle);
+  assert.equal(tick(q), 'ready');
+  const status = Object.values(saved(q)).map((j) => j.status);
+  assert.deepEqual(status.sort(), ['cancelled', 'completed', 'pending', 'pending', 'pending']);
+  q.sql.close();
+});

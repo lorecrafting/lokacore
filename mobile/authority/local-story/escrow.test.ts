@@ -158,7 +158,7 @@ test('the order job survives cold reopen and the sword is claimed once', (t) => 
   p.sql.close();
 
   ({ p, story } = reopen());
-  assert.deepEqual(pending(story.world()), ['completed']);
+  assert.deepEqual(pending(story.world()), []);
   const take = invocation('claim', [smith], { service: ref('service', 'claim'), quoted_price: 1 });
   run(story, take);
   const again = run(story, take);

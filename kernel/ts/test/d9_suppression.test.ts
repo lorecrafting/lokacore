@@ -313,7 +313,7 @@ test('stale population occurrence completes without changing the suppressed plan
     },
   };
   const after = advance(stale, 65000);
-  assert.equal(after.state.jobs?.[stale_id]?.status, 'completed');
+  assert.equal(after.state.jobs?.[stale_id], undefined);
   assert.equal(
     Object.values(after.state.population_slots ?? {}).filter((s) => s.member_id).length,
     before,
