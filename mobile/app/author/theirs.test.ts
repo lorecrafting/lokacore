@@ -378,6 +378,23 @@ for (const [what, copied, key, was, typed] of [
     assert.notEqual((await box(key)).key, its.key, 'a new box: the one drawn would keep them');
   });
 
+// Break: words discarded stay in the field's other box, and a letter typed there saves them.
+test("words discarded on the Build page are not in the box on the thing's own page", async () => {
+  const copy = await wordTwice();
+  copy().props.onFocus();
+  copy().props.onChangeText('mine');
+  const doc = json(NPC);
+  doc.name_variants[0].when.equals = 4;
+  put(NPC, JSON.stringify(doc, null, 2) + '\n'); // another field's: the write is refused as stale
+  copy().props.onBlur();
+  await settle();
+  const its = copy();
+  assert.equal(its.props.defaultValue, 'mine');
+  await go('Discard');
+  assert.equal(copy().props.defaultValue, 'odd');
+  assert.notEqual(copy().key, its.key, 'a new box: the one drawn would keep them');
+});
+
 // Break: the author's own save from one box asked about in the other, which had the same words and is typed on in.
 for (const [when, during] of [
   ['before', true],
