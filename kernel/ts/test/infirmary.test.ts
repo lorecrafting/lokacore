@@ -91,6 +91,19 @@ test('exchange final load allows reducing overload and positive-net equality, re
   }
 });
 
+// Breaks: the ore reaches a healer at their capacity before the bandages leave, so the even swap the
+// offer shows as available faults capacity_exceeded in composition.
+test('a healer whose hands are full of the bandages still trades them for ore', () => {
+  const start = standing(herbs.slice(0, 2));
+  const a = driver({ ...start, capacities: { ...start.capacities, [wick]: 6 } }); // the six bandages
+  a.accept();
+  a.exchange();
+  assert.deepEqual(
+    [herbs[0], herbs[1], bandages[0], bandages[1]].map((i) => a.world().state.containers[i]),
+    [wick, wick, fresh.body, fresh.body],
+  );
+});
+
 // Breaks: an old bound continuation resolves a replacement occurrence or silently substitutes a dropped herb.
 test('bound turn-in refuses stale exact custody and older occurrence without effects', () => {
   const a = driver(standing(herbs));

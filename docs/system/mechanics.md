@@ -447,7 +447,8 @@ dialogue's roles bound to EntityIds in role-name order, the choice ids by `order
 actor's or not offering the choice `invalid_state`; the pinned dialogue policy is
 re-evaluated for that actor at Choose and pending-option projection, refusing
 `invalid_state` when no longer true; a bound NPC not in the room `not_present`;
-a bound item not held `not_owned` (`kernel/ts/src/mechanics/dialogue/shared.ts:85`; the GameView shows the same); then the
+a bound item not held `not_owned`; a `hand_over` to an NPC already at its declared `capacity`
+`invalid_state`, as Give refuses it (`blocked`, `kernel/ts/src/mechanics/dialogue/shared.ts`; the GameView shows the same); then the
 dialogue's quest resolves (above), or the choice's `accept` activates its quest as
 `accept_quest` does, `invalid_state` when `accept_quest` would be: the actor already has an
 instance, or the quest's offer, if declared, has a policy that fails (the talk-time policy may be
@@ -1220,7 +1221,8 @@ is introduced. The three-for-three numbers and faction increment/cap are content
 Check the final actor load after outgoing herbs and incoming bandages using the
 shared carry query: equality fits; a positive net acquisition over the ceiling
 refuses, while a neutral or load-reducing exchange follows ordinary carrying
-semantics. Check recipient capacity, custody, distinct IDs and all participating
+semantics. The NPC's items leave first, so an even exchange fits an NPC at its
+capacity. Check recipient capacity, custody, distinct IDs and all participating
 facts before effects. Every transfer, fact, quest, choice, event and narration
 commits together or none does; no partial herbs-first delivery is possible.
 
@@ -3063,7 +3065,7 @@ Several blows in one opportunity, as a Diku MUD's extra attacks: each is rolled 
 - **Step.** The [reaction@1](#reaction1-kerneltssrcmechanicsreactionts) step `{op: "replenish.run", key}`, `key` a `replenish` entry (DefinitionRef). It runs one move of the entry's body (`replenishStep`, `kernel/ts/src/mechanics/containment/job.ts`, sharing `runReplenish`'s `transfers`): `min(count, cap - held, free)` of its items from `from` to `to`, lowest EntityId first, by `entity.transfer` in the root command's group for an item the root command moved (`moverGroups`, `runtime/proposal.ts`), else in the group an earlier write of the same advance gave the item (the [row 41](#decay-toolbox-row-41) holders join; a status holder's group is no container write, so the root's comes first), else in the delivery's writer group. Known limit: `merge` and `joinEarlier` do not relabel the root's groups, which matters only once a root command both moves an item and advances time (`ponytail:` note at `P.roots`). It completes and schedules no job (the entry's own job keeps its due time), emits no event, and does nothing when nothing fits (target at cap, full, or reserve empty).
 - **Opt-in.** `replenish.run` is optional. An unknown `key` is UNRESOLVED_REFERENCE at the step's `key`; a rule with `after` refuses it (SCHEMA_VIOLATION at the step's `op`, [FD1](#delayed-reactions-toolbox-row-fd1)); a second step with the same `key` in one rule is DUPLICATE_DEFINITION at that step's `key` (both from the compiler). Chapter 1 declares none.
 - **Book.** No new element and no line; the holder's contents list shows the refill.
-- **Known limits.** Steps read world state, not the writes of earlier steps in the same rule: an `item.move` and a `replenish.run` of the same items in one rule select the same items (`ponytail:` note at `replenishStep`).
+- **Earlier steps.** The step reads the containers as the rule's earlier steps leave them: it never picks an item one of them moved away, nor overfills a holder one of them filled.
 - **Traps.** [Trap 1](../MECHANICS-TOOLBOX.md#traps) holds: the step reads no clock. No new op, event, job kind or save row.
 - **Realm seams.** 1 Actor met (the step reads no actor; the delivery's actor is [RS-4](#reaction1-kerneltssrcmechanicsreactionts)'s). 2 Reactions met (no subject read: the entry names both holders). 3 Credit n/a. 4 Time met (no clock). 5 Scope met (world state, public audience). 6 to 9 n/a. This row adds no new single-player assumption.
 - **Sampler.** `cartridges/replenish_sampler` is unchanged; the tests add a `dig` scripted action and a `custom_event` reaction running `replenish.run seam_regrowth`. Harvested twice at 0, the first dig leaves mine 1 and store 2, the second 2 and 1, the third nothing; the timed job at 3600 then moves nothing.

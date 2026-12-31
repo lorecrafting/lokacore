@@ -50,6 +50,13 @@ export function free(world: World, to: EntityId, steps: Steps): number | 'budget
   return left;
 }
 
+/** Sell's and a dialogue hand_over's admission: a holder at its capacity takes no more, as Give and Put refuse. */
+export function fullRefused(world: World, to: EntityId, steps: Steps) {
+  const left = free(world, to, steps);
+  if (typeof left === 'string') return left;
+  return left > 0 ? undefined : ('invalid_state' as const);
+}
+
 /**
  * One run at `at` (the due time, or a crossed step's): move up to `count` of the entry's items
  * from `from` to `to` until `to` holds `cap`, complete the job and schedule the next at
@@ -78,19 +85,22 @@ export function runReplenish(
 /**
  * Homestead hs-1: a reaction's replenish.run step, one run of the entry's move body and no job,
  * each item in the root command's group if the root moved it (`roots`; a status holder's group
- * is no container write), else an earlier write's group (row 41's join), else `group`. ponytail:
- * it reads world state, not the rule's earlier `ops`, so an item.move of the same items in one
- * rule picks the same items; upgrade if needed.
+ * is no container write), else an earlier write's group (row 41's join), else `group`. It reads
+ * the containers as the rule's earlier `ops` leave them, so two refills never overfill a holder.
  */
 export function replenishStep(
   world: World,
   key: DefinitionRef,
   group: number,
   steps: Steps,
+  ops: readonly DeltaOp[],
   holders: Map<string, number>,
   roots?: ReadonlyMap<string, number>,
 ) {
-  return transfers(world, key, steps, (item) => {
+  const containers = { ...world.state.containers };
+  for (const o of ops) if (o.op === 'entity.transfer') containers[o.entity_id] = o.destination_id;
+  const now = { ...world, state: { ...world.state, containers } };
+  return transfers(now, key, steps, (item) => {
     const writer_group = roots?.get(item) ?? holders.get(item) ?? group;
     holders.set(item, writer_group);
     return writer_group;
