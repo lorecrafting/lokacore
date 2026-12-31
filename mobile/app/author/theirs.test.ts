@@ -400,6 +400,23 @@ test("words discarded on the Build page are not in the box on the thing's own pa
   await go('Discard');
   assert.equal(copy().props.defaultValue, 'odd');
   assert.notEqual(copy().key, its.key, 'a new box: the one drawn would keep them');
+  const other = (await box(WORD)).key;
+  copy().props.onChangeText('mine');
+  assert.notEqual((await box(WORD)).key, other, 'the same words typed again are in the other box');
+});
+
+// Break: the cursor still in the box, as on a phone, what is typed after Take theirs asks about the same change again.
+test('words typed after Take theirs are not asked about, the cursor still in the box', async () => {
+  const key = `${ITEM}:["name"]`;
+  (await box(key)).props.onFocus();
+  (await box(key)).props.onChangeText('mine');
+  await theirs(ITEM, (d) => (d.name.prose = 'a lamp'));
+  await go('Take theirs');
+  (await box(key)).props.onChangeText('a lamp post');
+  assert.equal(await asked(), undefined);
+  (await box(key)).props.onBlur();
+  await settle();
+  assert.equal(json(ITEM).name.prose, 'a lamp post');
 });
 
 // Break: the author's own save from one box asked about in the other, which had the same words and is typed on in.
