@@ -68,7 +68,7 @@ export function runCrow(
   if (b.row.phase === 'acquire') return acquire(world, command, mint, job, b, done, room);
   if (b.row.phase === 'leg') return leg(world, command, mint, job, b, done, room, route, index);
   // A rule may take it off its route (npc.move): it has no way home to walk, so its errand ends there.
-  if (index < 0) return accepted<never>(world, 'job_ran', [done, changed(b, empty(b.row))], []);
+  if (index === -1) return accepted<never>(world, 'job_ran', [done, changed(b, empty(b.row))], []);
   if (room === b.spec.home || moves(world, b.row.member_id))
     return returning(world, command, mint, job, b, done, room, route, index);
   // A rooted crow stays put and tries again next interval.
