@@ -29,6 +29,7 @@ const panel = {
   useAuthorPanel() {},
 };
 
+const stores = { readingSize: () => ({}), pageLight: () => ({}), effectStores: () => ({}) };
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const adapt = (sql: DatabaseSync): Db => ({
@@ -118,7 +119,7 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
     './clock-tick': { hidePulses, tickPulse },
     './book/Book.tsx': {},
     './book/model.ts': { hint: () => ({}) },
-    './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
+    './book/reading.ts': stores,
     './book/labels.ts': { LABEL },
     './book/words.ts': { locked },
     './SaveError': {},
@@ -309,7 +310,7 @@ function appHost() {
     './clock-tick': { hidePulses, tickPulse },
     './book/Book.tsx': { default: 'Book' },
     './book/model.ts': { hint: () => ({}) },
-    './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
+    './book/reading.ts': stores,
     './book/labels.ts': { LABEL },
     './book/words.ts': { locked },
     './SaveError': {},
@@ -517,7 +518,7 @@ test('Build stands over a save that does not open, but not over one open in anot
       'expo-font': { useFonts: () => [true] },
       '../authority/local-story/session': { localSession: () => session, INSTALLED: {} },
       './book/model.ts': { hint: () => ({}) },
-      './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
+      './book/reading.ts': stores,
       './book/words.ts': { locked },
       './SaveError': { SaveError: 'the error alone' },
       './author/panel.tsx': { ...panel, Building: 'Build over it' },

@@ -1,5 +1,5 @@
 // size: allow 448, its cases share one served world
-// npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/book-ui.md "Author mode";
+// npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/build/README.md;
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

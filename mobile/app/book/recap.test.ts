@@ -384,10 +384,10 @@ for (const revival of [undefined, { lines: ['death.dark'], seconds: 10 }])
       const again = book(world, closed as never);
       woken(wait(again, 0), []); // nothing is stored: solid, no dead page or spirit state
     }
-    // Dead in the recovery room itself: the two ticks before the fatal one are its log, never held.
+    // Dead in the recovery room itself: its three ticks, the fatal one too, are its log, never held.
     const home = wait(death(false, ['east', 'west']), 0);
     letGo(home, ['Damp.']);
-    assert.equal(count(home.text(), TICK), revival ? 2 : 3);
+    assert.equal(count(home.text(), TICK), 3);
     rise(home, ['Damp.']);
     woken(home, ['Damp.', ...(revival ? ['Dark.'] : [])], []);
   });

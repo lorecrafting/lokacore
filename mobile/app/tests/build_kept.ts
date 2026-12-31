@@ -1,5 +1,5 @@
-// size: allow 350, one case for each way typed words were lost, over one page set-up
-// npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/book-ui.md "Author mode").
+// size: allow 355, one case for each way typed words were lost, over one page set-up
+// npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/build/README.md).
 // Real keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -140,7 +140,7 @@ test('a first step added is what the same Add pressed again is for', LONG, async
 });
 
 // Break (ahead.ts `writesIn`): on a thing's own page a box typed in is not seen to have words not saved: those of an Add land,
-// and the box is left half typed.
+// and the box is left half typed. Or a box the cursor only rests in holds them back.
 test("words of an Add wait for the box typed in on a thing's own page", LONG, async () => {
   const p = await book(1280);
   const text = (await inBook(p)).first();
@@ -160,6 +160,11 @@ test("words of an Add wait for the box typed in on a thing's own page", LONG, as
   await p.mouse.click(...BLANK);
   await until(() => /and dreaming of the sea$/.test(asleep()), 'every letter');
   await until(() => !!has('the smith').length, "and the Add's");
+  await quiet(); // the page's reload for it
+  await p.getByRole('button', { name: 'Add other name', exact: true }).last().click();
+  await type(p, 'the tinker');
+  await text.click(); // and types nothing there
+  await until(() => !!has('the tinker').length, 'saved, the cursor only resting in another box');
   await p.close();
   await quiet();
 });

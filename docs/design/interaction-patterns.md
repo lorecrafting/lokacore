@@ -111,7 +111,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 
 - Order: Contents lists exactly Character, Skills, Inventory, Map, Journal, Settings; each section
   ends with Back to Contents when opened from Contents, else "Back to World". Character: resources, levelling and Raise cards. Skills: skills and
-  professions, Spells (refused words with reasons). Journal: quests, then Lore. Settings: Reading size,
+  professions, Spells (refused words with reasons). Journal: quests, then Lore. Settings: Reading size, Page,
   Sound, Music, Haptics, Flashes, Credits, Start over. Credits opens a child page of Settings listing
   each non-null `credit` in `mobile/app/book/sounds/manifest.json`; it is not a Contents section.
 - Never appears: a further section without an owner decision; game actions other than Raise and
@@ -138,7 +138,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
   Build on or off.
 - Never appears: in a release build or the plain dev preview; game actions; player-facing words.
 - Source: [owner decision](../decisions/owner-decision-build-strip-2026-11-20.md),
-  [Author mode](../system/book-ui.md#author-mode-dev-only).
+  [Author mode](../system/build/README.md).
 - Enforcement: `mobile/app/author/seam.test.ts` (absent from a release bundle),
   `mobile/app/author/build.test.ts`.
 
@@ -365,7 +365,7 @@ Gaps (no pattern or no check yet):
 - Label-in-name prefix rule: needs filing (one accessibility-name test).
 - Device Back on a pick list: loka-x6t.113. Whisper hidden until loka-x6t.115. Wider sale lists:
   loka-x6t.117. NPC conditions page: loka-x6t.70.
-- Two foes with the same name give two identical Cast options on the Combat page: needs filing.
+- Two foes with the same name give two identical Cast options, and in a pack of three two identical Attack cards, on the Combat page: needs filing.
 - Skill-gated room depth: loka-x6t.126, on hold (owner, quoted: "hold on that for now").
 - Journal's "Nothing written yet." stays the one allowed empty state (owner 2026-10-23 chose
   "Keep it" over removal).

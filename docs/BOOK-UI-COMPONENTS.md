@@ -90,8 +90,8 @@ off, consolidated; the [Tokens story](../mobile/app/stories/Tokens.stories.tsx) 
   `card` in every palette; `line` is a hairline, not text. Which palette shows follows the
   in-game solar phase, per the [day and night rule](system/book-ui.md#world-and-status-entry):
   phase `day` shows `light`, `dawn` `dawn`, `dusk` `dusk`, `night` `dark`; any other phase, a
-  cartridge without a calendar, or no GameView (the save-error screen) shows `light`; never the
-  device's light or dark setting.
+  cartridge without a calendar, or no GameView (the save-error screen) shows `light`. The Page
+  setting may hold it `light` or `dark`; never the device's light or dark setting.
 - **Type.** IM Fell English for titles and letter tiles, EB Garamond for prose, logs and status,
   IM Fell English SC (bundled) for small-caps controls, section titles,
   status labels, tags, speakers and the running head. Use a named style
@@ -179,6 +179,7 @@ a new component needs a real consumer, its comment and its line here in the same
 | `Chip` | `book/Chip.tsx` | Chip |
 | `Row` | `book/Chip.tsx` | Chip |
 | `ReadingSize` | `book/Chip.tsx` | Chip |
+| `PageSetting` | `book/Chip.tsx` | Chip |
 | `EffectSettings` | `book/Chip.tsx` | Chip |
 | `ChroniclePage` | `book/ClosedPages.tsx` | ClosedPages |
 | `AfterwordPage` | `book/ClosedPages.tsx` | ClosedPages |
@@ -279,7 +280,7 @@ thickness token, since no platform's `Text` sets one); linked, or plain prose wh
 projected.
 
 **Author-mode marks** (no component; laid over the Book from `mobile/app/author/` at `?dev=1`,
-never in `mobile/app/book/`; behaviour: [Book UI](system/book-ui.md#author-mode-dev-only), reasons:
+never in `mobile/app/book/`; behaviour: [Book UI](system/build/README.md), reasons:
 [rulings](design/prose-in-the-book-rulings.md)). Existing tokens only, in the Book's current palette.
 The prose field: the line's own type role at the reading size, its own wrap and width, `fg` on
 `card`, the focus ring (`size.focus`, `action`), caret `action`, browser selection; its caption and

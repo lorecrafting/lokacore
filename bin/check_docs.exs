@@ -116,7 +116,7 @@ tracked = String.split(tracked, "\n", trim: true)
 by_base = Enum.group_by(tracked, &Path.basename/1)
 
 live_re =
-  ~r{\A(AGENTS\.md|docs/(system/[^/]+|ROADMAP|world-parameters|CHECKS|WORKFLOW|PM|lessons/[^/]+)\.md)\z}
+  ~r{\A(AGENTS\.md|docs/(system/(build/)?[^/]+|ROADMAP|world-parameters|CHECKS|WORKFLOW|PM|lessons/[^/]+)\.md)\z}
 
 live = Enum.filter(docs, &String.match?(&1, live_re)) ++ extra
 
@@ -181,6 +181,17 @@ index =
       n != 1,
       do: "#{readme}: #{name} has #{n} index lines, want 1"
 
+# builder-words.md merges by union too: a row both branches added or changed stays in it twice.
+doubled =
+  for f <- docs ++ extra,
+      Path.basename(f) == "builder-words.md",
+      {[row], n} <-
+        ~r/^(?:\|[^|]*\||- .*)/m
+        |> Regex.scan(File.read!(Path.expand(f, root)))
+        |> Enum.frequencies(),
+      n > 1,
+      do: "#{f}: #{n} lines for #{row}"
+
 # A bin/*.sh that runs git init sources bin/lib/clean_git_env.sh: a hook's GIT_DIR would
 # otherwise send the throwaway repo's writes into the real one.
 git_env =
@@ -199,7 +210,9 @@ look_re =
   ~r/\b(type|space|size|radius|motion|opacity|color|font|sound)\.[a-z]|(?<!\]\(|\.md)#[0-9a-fA-F]{6}\b|\b\d+ ?px\b|`(light|dawn|dusk|dark|fg|bg|dim|line|card|action|danger|warning)`/
 
 looks =
-  for file <- ["docs/system/book-ui.md" | extra],
+  for file <-
+        Enum.filter(docs, &String.match?(&1, ~r{^docs/system/(book-ui|build/[^/]+)\.md$})) ++
+          extra,
       abs = Path.expand(file, root),
       {text, n} <- abs |> File.read!() |> String.split("\n") |> Enum.with_index(1),
       [hit | _] <- [Regex.run(look_re, text)],
@@ -208,7 +221,7 @@ looks =
 problems =
   Enum.sort(broken) ++
     Enum.sort(anchors) ++
-    Enum.sort(orphans) ++ over ++ pointers ++ names ++ index ++ git_env ++ looks
+    Enum.sort(orphans) ++ over ++ pointers ++ names ++ index ++ doubled ++ git_env ++ looks
 
 Enum.each(problems, &IO.puts/1)
 

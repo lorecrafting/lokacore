@@ -1,4 +1,4 @@
-// The writes one gesture in Build makes beside its own (build/turns.ts; docs/system/book-ui.md "Author mode").
+// The writes one gesture in Build makes beside its own (build/turns.ts; docs/system/build/README.md).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { At, Obj, Ops } from './build/formwrite.ts';

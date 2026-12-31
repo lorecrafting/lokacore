@@ -156,13 +156,16 @@ export const ContentsEntries: StoryObj<{ open: Mock; world: Mock }> = {
     );
   },
 };
-// Opened from Contents: no status line, and the foot goes Back to Contents (loka-8lpm).
+// Opened from Contents: no status line, and the foot goes Back to Contents (loka-8lpm). The Page row
+// follows the Reading size.
 export const Settings: StoryObj = {
   ...pageStory(SettingsView),
   name: 'Settings',
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText('Back to Contents')).toBeVisible();
     await expect(canvas.queryByLabelText(/opens Contents$/)).toBeNull();
+    const rows = canvas.getAllByRole('radiogroup').map((r) => r.getAttribute('aria-label'));
+    await expect(rows).toEqual(['Reading size', 'Page']);
   },
 };
 // Toolbox row 46: the codex sampler's lore (kernel/ts/test/codex.test.ts) on the Journal page, its

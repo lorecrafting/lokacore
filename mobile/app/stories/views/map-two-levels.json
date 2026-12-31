@@ -521,7 +521,7 @@
     "id": "5ce172d0-4fa9-8ded-bde5-0f32bc984fcc",
     "key": "hearth",
     "title": "detail.hearth.title",
-    "description": "detail.hearth.description",
+    "description": "detail.attic_hearth.description",
     "actions": [
      {
       "available": true,

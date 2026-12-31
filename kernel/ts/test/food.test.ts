@@ -161,7 +161,10 @@ test('Eat alias binds advertised item and refuses full, foreign, nested, spent a
   const hp = key({ kind: 'resource', entity_id: held.body, resource: ref('resource', 'hp') });
   const dead = {
     ...held,
-    state: { ...held.state, resources: { ...held.state.resources, [hp]: { value: 0, at: 0 } } },
+    state: {
+      ...held.state,
+      resources: { ...held.state.resources, [hp]: { value: 0, at: 0, rate: 0, remainder: 0 } },
+    },
   };
   assert.deepEqual(transition(dead, { type: 'consume', actor_id: w.character, item_id: apple }), {
     code: 'invalid_state',

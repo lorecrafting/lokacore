@@ -56,7 +56,11 @@ async function load(dir: string, chapter: unknown, dev: boolean, opened: string[
     './clock-tick': {},
     './book/Book.tsx': {},
     './book/model.ts': { hint: () => ({}) },
-    './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
+    './book/reading.ts': {
+      readingSize: () => ({}),
+      pageLight: () => ({}),
+      effectStores: () => ({}),
+    },
     './book/labels.ts': { LABEL: {} },
     './SaveError': {},
     './author/panel.tsx': {

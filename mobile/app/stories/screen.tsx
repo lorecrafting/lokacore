@@ -136,6 +136,7 @@ export const pageStory = (
           startOver={fn()}
           rise={fn()}
           reading={readingOf(globals.reading)}
+          light={{ held: 'sky', choose: fn() }}
           shell={{ confirm: (go) => go(), learned: { seen: () => true, see: () => {} } }}
         />
       </View>

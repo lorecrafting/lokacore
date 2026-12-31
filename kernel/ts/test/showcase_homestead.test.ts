@@ -724,7 +724,7 @@ test('homestead sandbox: the croft site, cot, pool and hearth', () => {
   shop = play(shop, hire(shop, 'raze_croft_hut', 2)).world;
   assert.equal(pennies(shop), 3);
   assert.deepEqual(shop.state.built, { [hut!]: { razed_at: shop.state.clock } });
-  assert.deepEqual(offer(c, 'cook_stew_croft').reason, { code: 'invalid_state' });
+  assert.deepEqual(offer(c, 'cook_stew_croft').reason, reason('skill.cooking.requirement'));
   const taught = choose(talk(walk(c, 'down', 'south', 'south'), 'cook').world, 'cooking').world;
   const cook = walk(taught, 'north', 'north', 'up');
   assert.deepEqual(offer(cook, 'cook_stew_croft').reason, reason('craft.cook_stew_croft.needs'));

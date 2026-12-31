@@ -99,7 +99,8 @@ export function keyOf(key: string) {
 /** The field at `path` of `file`: the thing it is of, and what it is called there. */
 export function fieldOf(file: string, path: Step[]) {
   if (file === 'text.json' && path.length === 1) return keyOf(String(path[0]));
-  const { ref, name, kind, own } = placeOf(file, path);
+  const hour = path.at(-1) === '#'; // an hour's own number (schedule.tsx): told of as the hour
+  const { ref, name, kind, own } = placeOf(file, hour ? path.slice(0, -1) : path);
   return { ref, name, field: low(fieldIn(kind, own, true)) };
 }
 

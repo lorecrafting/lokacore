@@ -1,6 +1,6 @@
 {
   "on": {
-    "event": "entity_died"
+    "event": "player_woke"
   },
   "when": {
     "op": "all",
@@ -8,12 +8,6 @@
       {
         "op": "npc_present",
         "npc": "keeper"
-      },
-      {
-        "op": "resource_compare",
-        "resource": "hp",
-        "subject": "subject",
-        "at_least": 1
       },
       {
         "op": "fact_compare",

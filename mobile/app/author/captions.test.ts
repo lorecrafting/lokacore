@@ -1,4 +1,4 @@
-// Every field an author can write has a plain name (captions.ts and the files it reads; docs/system/book-ui.md, The plain form).
+// Every field an author can write has a plain name (captions.ts and the files it reads; docs/system/build/plain-form.md).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

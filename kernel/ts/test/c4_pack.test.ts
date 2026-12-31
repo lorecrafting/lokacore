@@ -321,7 +321,10 @@ test('even-round player death closes every pack member before shrine return', ()
     ...first.world,
     state: {
       ...first.world.state,
-      resources: { ...first.world.state.resources, [bodyHp]: { value: 1, at: 64805 } },
+      resources: {
+        ...first.world.state.resources,
+        [bodyHp]: { value: 1, at: 64805, rate: 0, remainder: 0 },
+      },
     },
   };
   const result = stepElapsed(

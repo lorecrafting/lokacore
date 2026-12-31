@@ -31,7 +31,7 @@ import {
   skew,
   useAuthorPanel,
 } from './author/panel.tsx';
-import { effectStores, readingSize } from './book/reading.ts';
+import { effectStores, pageLight, readingSize } from './book/reading.ts';
 import { LABEL } from './book/labels.ts';
 import { locked } from './book/words.ts';
 import chapter from '../../protocol/fixtures/toolbox_showcase_hash.json';
@@ -109,8 +109,7 @@ const createSession = (open: () => Db) =>
 let session = g.loka_session;
 if (Platform.OS !== 'web') session ??= createSession(() => (db = openDatabaseSync(NAME)));
 
-// Start over destroys the save, so the player confirms it first (10 §31). The hints and the Reading
-// size live here, not in the book, so a fresh book keeps what the player has already seen and chose.
+// Start over destroys the save: it asks first (10 §31). A fresh book keeps the hints and settings held here.
 const shell: Shell = {
   confirm: (go) => {
     if (Platform.OS === 'web') {
@@ -124,6 +123,7 @@ const shell: Shell = {
   learned: hint(Storage, 'hint.learned'),
   openLink: (url) => void Linking.openURL(url).catch(() => {}), // it cannot open: the page stays
   reading: { ...readingSize(Storage, 'reading.size'), fontScale: () => PixelRatio.getFontScale() },
+  light: pageLight(Storage, 'page.light'),
   effects: effectStores(Storage),
 };
 
