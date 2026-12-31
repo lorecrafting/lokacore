@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type {
   Command,
   DefinitionRef,
+  EntityId,
   WorldContextId,
 } from '../../../kernel/ts/src/contracts.gen.ts';
 import { key } from '../../../kernel/ts/src/foundation/compose.ts';
@@ -90,7 +91,11 @@ function cycle() {
     ...fresh,
     state: {
       ...fresh.state,
-      containers: { ...fresh.state.containers, [OIL]: SATCHEL, [SATCHEL]: OIL },
+      containers: {
+        ...fresh.state.containers,
+        [OIL]: SATCHEL as EntityId,
+        [SATCHEL]: OIL as EntityId,
+      },
     },
   };
 }
