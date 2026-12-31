@@ -16,7 +16,9 @@ import {
   opened,
   sent,
   set,
+  still,
   toggle,
+  typeIn,
   type At,
   type Block,
   type Obj,
@@ -74,11 +76,12 @@ function hour(at: At, path: Step[], sched: Obj, h: string, each: Obj | undefined
       <View style={{ ...row, paddingHorizontal: 0 /* mutate-skip: layout */ }}>
         <Text style={LABEL}>{WORDS.from}</Text>
         <TextInput
+          key={still(key, h)} // made anew once Checks discards what is typed
           accessibilityLabel={WORDS.hour(h)}
           defaultValue={drafts.get(key) ?? h}
           inputMode="numeric"
           style={box()}
-          onChangeText={(t) => void drafts.set(key, t)}
+          onChangeText={(t) => typeIn(key, key, t)}
           onBlur={move}
         />
         {rare(FORM.remove, () => drop(at, [...path, h], sched[h]), `remove ${key}`)}

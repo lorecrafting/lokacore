@@ -8,6 +8,7 @@ import { buttons, compiles, draw, files, holding, label, open, page, press, put,
 const { io } = await import('./build/roomedit.tsx');
 const say = (prose: string) => ({ op: 'narrate', text: { prose } });
 const unsaid = () => ({ label: { prose: '~' }, narration: { prose: '~' } });
+const { discardField } = await import('./build/formwrite.ts');
 const steps = [say('one'), say('two'), say('three')];
 const CHAT = 'dialogues/chat.json';
 const STEPS = '["choices","a","steps"';
@@ -350,4 +351,18 @@ test('the last word that names a thing is not taken out', async () => {
   assert.equal(refused(), 'At least one is needed here.');
   assert.equal(json('items/item_1.json').keywords.length, 1);
   assert.equal(await compiles(), '');
+});
+
+// Break (loka-a9kyz): an hour's box still has what Checks discarded, and a letter typed there saves it.
+test('an hour discarded in Checks is not in its box, and typing on in the box does not make it anew', async () => {
+  await days({ 0: 'start', 6: 'start' });
+  const hour = async () => (await draw()).find((n) => n?.props?.accessibilityLabel === 'hour 6');
+  const was = (await hour()).key;
+  (await hour()).props.onChangeText('99');
+  assert.equal((await hour()).key, was, 'the box typed in');
+  (await hour()).props.onBlur();
+  await settle();
+  discardField(`${NPC}:["daily_schedule","6","#"]`);
+  assert.equal((await hour()).props.defaultValue, '6');
+  assert.notEqual((await hour()).key, was, 'a new box: the one drawn would keep it');
 });
