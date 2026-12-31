@@ -19,6 +19,7 @@ import { living } from '../death/shared.ts';
 import { engaged } from '../combat/shared.ts';
 import { transfer } from '../resource.ts';
 import { carrying, giveRefused } from '../containment/shared.ts';
+import { fullRefused } from '../containment/job.ts';
 import { selected } from '../containment/stock.ts';
 import { status } from '../skills.ts';
 import { disposition } from '../disposition.ts';
@@ -45,17 +46,6 @@ const unpaid = (world: World, payer: EntityId, payee: EntityId, npc: NpcEntity, 
   transfer(world, payer, payee, npc.shop!.resource, price, {}, false)
     ? ('purse_full' as const)
     : ('insufficient_resource' as const);
-
-// A destination with a capacity refuses one more item when full.
-function room(world: World, destination: EntityId, steps: Steps) {
-  if (world.capacities[destination] === undefined) return undefined;
-  let held = 0;
-  for (const at of Object.values(world.state.containers)) {
-    if (++steps.n > LIMITS.query_steps) return 'budget_exceeded' as const;
-    if (at === destination) held++;
-  }
-  return held >= world.capacities[destination] ? ('invalid_state' as const) : undefined;
-}
 
 /**
  * One current offer query serves both the rule and Peg's page; no stock reservation. A hostile
@@ -102,7 +92,7 @@ export function exchange(
   const custody =
     verb === 'buy' ? carrying(world, body, steps)(moved) : giveRefused(world, moved, steps);
   if (custody) return custody;
-  const full = room(world, destination, steps);
+  const full = fullRefused(world, destination, steps);
   if (full) return full;
   const paid = transfer(world, destination, source, npc.shop.resource, price);
   return paid

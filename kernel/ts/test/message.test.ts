@@ -14,7 +14,8 @@ const id = (kind: string, name: string) => fresh.entityIds[`${prefix}:${kind}/${
 const message = id('item', 'message'),
   satchel = id('item', 'satchel'),
   courier = id('npc', 'courier'),
-  bram = id('npc', 'bram');
+  bram = id('npc', 'bram'),
+  lantern = id('item', 'lantern');
 
 function setup() {
   let world = fresh;
@@ -166,6 +167,29 @@ test('capacity refusal preserves the pending receive and retries after ordinary 
   assert.equal(gameView(a.world()).choice!.continuation_id, pending);
   a.choose('carry');
   assert.equal(a.world().state.containers[message], a.world().body);
+});
+
+// Breaks: a hand_over offered to, or chosen for, a person already at their authored capacity (Bram's
+// is 1, cartridges/errand_sampler/npcs/bram.json): the transfer faults capacity_exceeded in composition.
+test('a turn-in to a person with full hands is refused, not faulted, and stays pending', () => {
+  const a = setup();
+  a.ready();
+  a.choose('carry');
+  a.run({ type: 'take', item_id: lantern });
+  a.run({ type: 'move', direction: 'south' });
+  a.run({ type: 'give', item_id: lantern, recipient_id: bram });
+  a.run({ type: 'talk', target_id: bram });
+  const pending = gameView(a.world()).choice!.continuation_id;
+  unavailable(a.world(), 'invalid_state');
+  a.choose('deliver', 'invalid_state');
+  assert.deepEqual(
+    [quest(a.world()).state, a.world().state.containers[message]],
+    ['active', a.world().body],
+  );
+  a.custody({ [lantern]: a.world().body }); // Bram's one place is free again
+  assert.equal(gameView(a.world()).choice!.continuation_id, pending);
+  a.choose('deliver');
+  assert.equal(a.world().state.containers[message], bram);
 });
 
 // Breaks: transitive custody (the message in a held satchel) satisfies terminal hand_over, or the

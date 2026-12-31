@@ -9,8 +9,7 @@ import { refused as escortRefused } from '../escort/shared.ts';
 // definition, its talk's bound roles, the actor's pending choice, and why a choice of it cannot be
 // made now. A choice's durable occurrence is a row of State.choices (runtime/decision.ts ChoiceRow), keyed
 // by the ContinuationId its talk minted.
-import { refusal } from '../../commands/actions.ts';
-import type { ActionSet, Offered } from '../../commands/actions.ts';
+import { refusal, type ActionSet, type Offered } from '../../commands/actions.ts';
 import type {
   ActionInputParameter,
   CharacterId,
@@ -36,6 +35,7 @@ import {
 } from '../../runtime/decision.ts';
 import { holds } from '../policy.ts';
 import { carrying } from '../containment/shared.ts';
+import { fullRefused } from '../containment/job.ts';
 import { acceptRefused, resolution } from '../quest/lifecycle.ts';
 import { cmp } from '../../foundation/validate.ts';
 import { questOf } from '../lookups.ts';
@@ -131,6 +131,7 @@ export function blocked(
     if (!body || !item) return 'not_owned' as const;
     return carrying(world, body, steps)(item);
   }
+  if (option.hand_over) return fullRefused(world, bound(option.hand_over.to)!, steps);
 }
 
 function boundSitting(world: World, row: ChoiceRow, d: DialogueDefinition, option: DialogueChoice) {
