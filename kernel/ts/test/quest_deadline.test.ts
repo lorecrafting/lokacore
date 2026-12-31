@@ -134,10 +134,8 @@ test('a deadline job of a quest resolved earlier only completes', () => {
   const r = wait(w, 41);
   assert.deepEqual([row(r.w).state, failedEvents(r.events), trust(r.w)], ['resolved', [], 2]);
   assert.deepEqual(
-    Object.values(r.w.state.jobs ?? {})
-      .filter((j) => j.quest_instance_id)
-      .map((j) => j.status),
-    ['completed'],
+    Object.values(r.w.state.jobs ?? {}).filter((j) => j.quest_instance_id),
+    [],
   );
 });
 
@@ -163,7 +161,7 @@ test('a deadline job whose instance is gone only completes', () => {
   const quests = { ...w.state.quests };
   delete quests[job.quest_instance_id!];
   const r = wait({ ...w, state: { ...w.state, quests } } as World, 41);
-  assert.deepEqual([r.w.state.jobs?.[id]?.status, failedEvents(r.events)], ['completed', []]);
+  assert.deepEqual([r.w.state.jobs?.[id], failedEvents(r.events)], [undefined, []]);
 });
 
 // Break: a job whose instance belongs to another actor fails that instance instead of faulting.

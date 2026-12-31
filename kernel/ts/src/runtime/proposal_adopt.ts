@@ -2,7 +2,7 @@ import { encode } from '../foundation/canonical.ts';
 import { apply, base } from './apply.ts';
 import { counts, over, target, type Limit } from '../foundation/compose.ts';
 import type { DecisionResult, DeltaOp } from '../contracts.gen.ts';
-import type { Mint, Steps, World } from './decision.ts';
+import type { Mint, State, Steps, World } from './decision.ts';
 import { typedFact } from '../mechanics/fact_typed.ts';
 import { utf8 } from '../foundation/sha256.ts';
 import { recoveryFault } from '../mechanics/resource.ts';
@@ -49,14 +49,30 @@ export function adopt(
   const resource = recoveryFault({ ...world, state: applied.state }, out.delta.ops);
   if (resource)
     return { decision: { kind: 'fault', code: 'precondition_failed', target: resource }, world };
-  let choices = applied.state.choices;
+  const settled = unfinished(applied.state, out.delta.ops);
+  let choices = settled.choices;
   for (const o of out.delta.ops)
     if (o.op === 'choice.open') {
       const row = { ...choices![o.continuation_id]!, opened_revision: revision };
       choices = { ...choices, [o.continuation_id]: row };
     }
-  const state = { ...applied.state, ...(choices && { choices }), rng: out.rng } as World['state'];
+  const state = { ...settled, ...(choices && { choices }), rng: out.rng } as World['state'];
   return { decision: out, world: { ...applied.world, state }, ...(dropped?.length && { dropped }) };
+}
+
+/** The jobs `ops` complete or cancel. */
+export const finishedJobs = (ops: readonly DeltaOp[]) =>
+  ops.flatMap((o) => (o.op === 'job.complete' || o.op === 'job.cancel' ? [o.job_id] : []));
+
+/** The state without the jobs `ops` finish: no later decision reads one (docs/system/protocol.md, Composition).
+ * Not in `apply`, whose callers read a finished job while its own decision is still being made. */
+function unfinished(state: State, ops: readonly DeltaOp[]): State {
+  const done = finishedJobs(ops);
+  if (!done.length) return state; // mutate-skip: only saves the copy
+  const { jobs, ...rest } = state;
+  const left = { ...jobs };
+  for (const id of done) delete left[id];
+  return Object.keys(left).length ? { ...rest, jobs: left } : rest;
 }
 
 const faulted = (decision: DecisionResult, world: World, limit?: Limit): Stepped => ({

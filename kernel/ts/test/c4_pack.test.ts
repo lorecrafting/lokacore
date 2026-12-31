@@ -22,6 +22,7 @@ import {
   due,
   spawned,
 } from './c4_pack_fixture.ts';
+import { ended } from './harness.ts';
 
 // Breaks: admission scans only the day target or cap minus one and silently omits a sixth live helper.
 test('night admission visits each of six fixed slots once', () => {
@@ -278,7 +279,7 @@ test('player Flee closes the whole roster and cancels its sole future round', ()
   assert.equal(row.status, 'closed');
   assert.deepEqual(row.active_ids, []);
   assert.equal(row.next_opponent_id, null);
-  assert.equal(result.world.state.jobs![before.job_id].status, 'cancelled');
+  assert.equal(ended(result, before.job_id), 'job.cancel');
 });
 
 // Breaks: a killed selected primary gets a helper's strike in its lost opportunity or ends the pack.

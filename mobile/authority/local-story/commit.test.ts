@@ -129,3 +129,31 @@ test('a quest resolved, retired and taken again in one delta leaves only the new
   );
   played.sql.close();
 });
+
+// Breaks: a job scheduled but not finished by the delta, and missing from `next`, loses its saved
+// row without a word, so its timer never runs.
+test('a missing job the delta does not finish is refused and its row stays', () => {
+  const played = opened(join(dir, 'job.db'));
+  assert.equal((played.story.invoke(pick) as { kind: string }).kind, 'saved');
+  const [row] = played.sql.prepare(RECEIPT).all() as Record<string, string | number>[];
+  const response = JSON.parse(row!.response as string);
+  const job_id = 'bbbbbbbb-0000-4000-8000-000000000001';
+  played.sql
+    .prepare("INSERT INTO state_row (section, key, value) VALUES ('jobs', ?, '{}')")
+    .run(job_id);
+  const ops = [{ op: 'job.schedule', writer_group: 0, job_id }] as unknown as DeltaOp[];
+  const r = {
+    ...row,
+    invocation_id: 'next',
+    command_id: 'next',
+    command: {},
+    response,
+  } as unknown as Receipt;
+  const before = played.sql.prepare('SELECT * FROM state_row').all();
+  assert.throws(
+    () => commit(played.db, played.story.world(), { ...response, delta: { ops } }, r, []),
+    /invalid_canonical/,
+  );
+  assert.deepEqual(played.sql.prepare('SELECT * FROM state_row').all(), before);
+  played.sql.close();
+});

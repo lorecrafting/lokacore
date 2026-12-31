@@ -7,24 +7,27 @@ import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { runPopulation } from '../src/mechanics/population/shared.ts';
 import { rooted } from './combat_fixture.ts';
+import { ended } from './harness.ts';
 
 const run = 'bbbbbbbb-0000-4000-8000-000000000008' as never;
 const initial = () => genesis();
 const entity = (w: World, kind: string, name: string) => w.entityIds[`${prefix}:${kind}/${name}`];
 
-function act(world: World, type: 'take' | 'drop', item_id: string, ordinal: number) {
+function command(world: World, payload: object, ordinal: number) {
   const result = step(
     world,
     {
       id: `aaaaaaaa-0000-4000-8000-${String(ordinal).padStart(12, '0')}` as never,
       world_context_id: world.context,
-      payload: { type, actor_id: world.character, item_id: item_id as never },
+      payload: { ...payload, actor_id: world.character } as never,
     },
     ordinal,
   );
   assert.equal(result.decision.kind, 'accepted', JSON.stringify(result.decision));
   return result.world;
 }
+const act = (world: World, type: 'take' | 'drop', item_id: string, ordinal: number) =>
+  command(world, { type, item_id }, ordinal);
 const elapse = (world: World, until: number, ordinal: number) =>
   stepElapsed(
     world,
@@ -138,8 +141,8 @@ test('Attack releases carried coin and pauses the crow return', () => {
   );
   assert.equal(attack.decision.kind, 'accepted', JSON.stringify(attack.decision));
   world = attack.world;
+  assert.equal(ended(attack, oldJob), 'job.cancel');
   assert.equal(world.state.containers[coin], world.roomIds[`${prefix}:room/burrow`]);
-  assert.equal(world.state.jobs?.[oldJob]?.status, 'cancelled');
   assert.equal(
     gameView(world)
       .entities.find((e) => e.id === carrier.member_id)
@@ -226,6 +229,11 @@ test('a same-time return home suppresses the ordinary wander for that member', (
   if (origin?.kind !== 'spawned') return;
   const control = world.state.population_plans?.[key(origin.by)]!;
   const popJob = world.state.jobs?.[control.job_id]!;
+  const home = Object.values(world.state.crows ?? {}).find(
+    (row) => row.member_id === member,
+  )!.job_id!;
+  // The return as this instant's decision sees it: run, its row not yet gone.
+  const returned = { ...world.state.jobs![home]!, status: 'completed' as const };
   world = advance(world, START + 3600);
   assert.equal(world.state.containers[member], world.roomIds[`${prefix}:room/burrow`]);
   assert.equal(
@@ -237,7 +245,7 @@ test('a same-time return home suppresses the ordinary wander for that member', (
     state: {
       ...world.state,
       population_plans: { ...world.state.population_plans, [key(origin.by)]: control },
-      jobs: { ...world.state.jobs, [control.job_id]: popJob },
+      jobs: { ...world.state.jobs, [control.job_id]: popJob, [home]: returned },
     },
   };
   const population = runPopulation(
@@ -255,6 +263,31 @@ test('a same-time return home suppresses the ordinary wander for that member', (
     );
 });
 
+// Breaks: the leg that Shoo, or Attack then Flee, cancelled at the crow's home still suppresses the
+// wander due at that leg's own instant.
+test('a crow made idle at home wanders at the instant its cancelled leg was due', () => {
+  for (const how of ['shoo', 'attack']) {
+    let world = initial();
+    const coin = entity(world, 'item', 'old_coin');
+    world = act(world, 'take', coin, 71);
+    world = advance(world, START + 3300);
+    world = act(world, 'drop', coin, 72);
+    world = advance(world, START + 3450);
+    const crow = Object.values(world.state.crows ?? {}).find((r) => r.phase === 'leg')!;
+    assert.equal(world.state.jobs?.[crow.job_id!]?.due_time, START + 3600);
+    if (how === 'shoo') world = command(world, { type: 'shoo', crow_id: crow.member_id }, 73);
+    else {
+      world = command(world, { type: 'attack', target_id: crow.member_id }, 73);
+      world = command(world, { type: 'flee' }, 74);
+    }
+    const idle = Object.values(world.state.crows ?? {}).find((r) => r.member_id === crow.member_id);
+    assert.equal(idle?.phase, 'idle', how);
+    assert.equal(world.state.containers[crow.member_id], world.roomIds[`${prefix}:room/burrow`]);
+    world = advance(world, START + 3600);
+    assert.equal(world.state.containers[crow.member_id], world.roomIds[`${prefix}:room/den`], how);
+  }
+});
+
 // Breaks: a stale acquisition after Take suppresses an otherwise due ordinary wander.
 test('same-time stale acquire permits the ordinary crow wander', () => {
   let world = initial();
@@ -269,9 +302,10 @@ test('same-time stale acquire permits the ordinary crow wander', () => {
   const control = world.state.population_plans?.[key(origin.by)]!;
   const popJob = world.state.jobs?.[control.job_id]!;
   const oldJob = row.job_id!;
+  const stale = { ...world.state.jobs![oldJob]!, status: 'completed' as const };
   world = act(world, 'take', coin, 63);
   world = advance(world, START + 3600);
-  assert.equal(world.state.jobs?.[oldJob]?.status, 'completed');
+  assert.equal(world.state.jobs?.[oldJob], undefined);
   const crowFirst = {
     ...world,
     state: {
@@ -281,7 +315,7 @@ test('same-time stale acquire permits the ordinary crow wander', () => {
         [row.member_id]: world.roomIds[`${prefix}:room/burrow`],
       },
       population_plans: { ...world.state.population_plans, [key(origin.by)]: control },
-      jobs: { ...world.state.jobs, [control.job_id]: popJob },
+      jobs: { ...world.state.jobs, [control.job_id]: popJob, [oldJob]: stale },
     },
   };
   const population = runPopulation(
@@ -380,8 +414,8 @@ test('Shoo releases the exact carried coin and cancels its pending transport leg
   );
   assert.equal(shoo.decision.kind, 'accepted', JSON.stringify(shoo.decision));
   world = shoo.world;
+  assert.equal(ended(shoo, oldJob), 'job.cancel');
   assert.equal(world.state.containers[coin], world.roomIds[`${prefix}:room/burrow`]);
-  assert.equal(world.state.jobs?.[oldJob]?.status, 'cancelled');
   assert.equal(
     Object.values(world.state.crows ?? {}).find((row) => row.member_id === carrier.member_id)
       ?.phase,
@@ -408,20 +442,7 @@ test('a second home crow may bind a later Drop while the first returns', () => {
   world = advance(world, START + 300);
   const first = Object.values(world.state.crows ?? {}).find((r) => r.phase === 'leg')!;
   assert.equal(world.state.containers[first.member_id], world.roomIds[`${prefix}:room/den`]);
-  const move = (w: World, direction: string, ordinal: number) => {
-    const result = step(
-      w,
-      {
-        id: `aaaaaaaa-0000-4000-8000-${String(ordinal).padStart(12, '0')}` as never,
-        world_context_id: w.context,
-        payload: { type: 'move', actor_id: w.character, direction: direction as never },
-      },
-      ordinal,
-    );
-    assert.equal(result.decision.kind, 'accepted', JSON.stringify(result.decision));
-    return result.world;
-  };
-  world = move(world, 'west', 83);
+  world = command(world, { type: 'move', direction: 'west' }, 83);
   const shoo = step(
     world,
     {
@@ -433,7 +454,7 @@ test('a second home crow may bind a later Drop while the first returns', () => {
   );
   assert.equal(shoo.decision.kind, 'accepted', JSON.stringify(shoo.decision));
   world = act(shoo.world, 'take', coin, 85);
-  world = move(world, 'east', 86);
+  world = command(world, { type: 'move', direction: 'east' }, 86);
   world = act(world, 'drop', coin, 87);
   const rows = Object.values(world.state.crows ?? {});
   assert.equal(rows.find((r) => r.member_id === first.member_id)?.phase, 'return');
@@ -457,7 +478,7 @@ test('crow acquisition harmlessly completes when another transfer moved the exac
   };
   world = advance(world, START + 150);
   assert.equal(world.state.containers[coin], moved);
-  assert.equal(world.state.jobs![job].status, 'completed');
+  assert.equal(world.state.jobs?.[job], undefined);
   assert.equal(
     Object.values(world.state.crows!).find((row) => row.job_id === job),
     undefined,
@@ -472,26 +493,13 @@ test('Flee resumes the same surviving crow and preserves its released coin', () 
   world = act(world, 'drop', coin, 92);
   world = advance(world, START + 300);
   const carrier = Object.values(world.state.crows ?? {}).find((r) => r.phase === 'leg')!;
-  const command = (payload: any, ordinal: number) => {
-    const result = step(
-      world,
-      {
-        id: `aaaaaaaa-0000-4000-8000-${String(ordinal).padStart(12, '0')}` as never,
-        world_context_id: world.context,
-        payload: { ...payload, actor_id: world.character },
-      },
-      ordinal,
-    );
-    assert.equal(result.decision.kind, 'accepted', JSON.stringify(result.decision));
-    world = result.world;
-  };
-  command({ type: 'move', direction: 'west' }, 93);
-  command({ type: 'attack', target_id: carrier.member_id }, 94);
+  world = command(world, { type: 'move', direction: 'west' }, 93);
+  world = command(world, { type: 'attack', target_id: carrier.member_id }, 94);
   assert.equal(
     Object.values(world.state.crows ?? {}).find((r) => r.member_id === carrier.member_id)?.phase,
     'paused_return',
   );
-  command({ type: 'flee' }, 95);
+  world = command(world, { type: 'flee' }, 95);
   const resumed = Object.values(world.state.crows ?? {}).find(
     (r) => r.member_id === carrier.member_id,
   )!;

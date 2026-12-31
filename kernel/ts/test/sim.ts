@@ -299,10 +299,11 @@ function adopted(before: World, decision: Accepted, after: World, revision: numb
     if (target.kind === 'clock') want.clock = value;
     const at = row(target);
     if (at) {
-      const rows = { ...(want[at[0]] as Record<string, unknown>) };
-      if (target.kind === 'quest' && value === null) delete rows[at[1]];
-      else rows[at[1]] = value;
-      want[at[0]] = rows;
+      const { [at[1]]: _old, ...rows } = (want[at[0]] ?? {}) as Record<string, unknown>;
+      const finished = target.kind === 'job' && (value as any).status !== 'pending';
+      if (!finished && (target.kind !== 'quest' || value !== null)) rows[at[1]] = value;
+      if (finished && !Object.keys(rows).length) delete want[at[0]];
+      else want[at[0]] = rows;
     }
   }
   // A continuation opened here carries the revision its commit takes (runtime/proposal.ts adopt).

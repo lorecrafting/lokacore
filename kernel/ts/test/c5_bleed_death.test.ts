@@ -5,6 +5,7 @@ import type { World } from '../src/index.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { acquisition } from '../src/mechanics/skills.ts';
 import { command, elapsed, fixture, sampler } from './c5_bleed_fixture.ts';
+import { ended } from './harness.ts';
 
 const { prefix, ref } = sampler;
 
@@ -84,7 +85,7 @@ test('short water expiry clears active bleed before shrine return', () => {
   const died = elapsed(entered.world, 65000, 5);
   assert.equal(died.decision.kind, 'accepted', JSON.stringify(died.decision));
   assert.equal(died.world.state.bleeds![world.body]!.active, false);
-  assert.equal(died.world.state.jobs![bleed.job_id!].status, 'cancelled');
+  assert.equal(ended(died, bleed.job_id!), 'job.cancel');
   assert.equal(level(died.world, world.body, hp), 10);
   assert.equal(died.world.state.containers[world.body], world.roomIds[`${prefix}:room/shrine`]);
   const later = elapsed(died.world, 65050, 6);

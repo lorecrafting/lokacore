@@ -4,6 +4,7 @@ import { target } from '../../../kernel/ts/src/foundation/compose.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import type { DecisionResult, StoryPointReport } from '../../../kernel/ts/src/contracts.gen.ts';
 import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
+import { finishedJobs } from '../../../kernel/ts/src/runtime/proposal_adopt.ts';
 import { row } from '../../../kernel/ts/src/runtime/world.ts';
 import type { Checkpoint } from './elapsed-store.ts';
 import { HEAD, UPSERT, persistElapsed, transaction, type Db, type Receipt } from './store.ts';
@@ -64,8 +65,9 @@ export function commit(
   });
 }
 
-// The head and exactly the state rows the accepted delta wrote. A quest's row that `next` lacks was
-// retired: deleted, at any earlier write of it in the same delta too.
+// The head and exactly the state rows the accepted delta wrote. A retired quest's row, which `next`
+// lacks, and the row of a job this delta finishes are deleted, at any earlier write of them in the
+// same delta too. Any other row `next` lacks throws in `encode`: nothing is saved.
 function writeDelta(
   db: Db,
   next: World,
@@ -73,11 +75,13 @@ function writeDelta(
   revision: number,
 ) {
   db.runSync(HEAD, revision, next.state.clock, encode(next.state.rng as Json));
+  const finished = new Set<string>(finishedJobs(decision.delta.ops));
   for (const op of decision.delta.ops) {
     const [section, key] = row(target(op)) ?? [];
     if (!section) continue;
-    const value = next.state[section]![key!];
-    if (section === 'quests' && value === undefined)
+    const value = next.state[section]?.[key!];
+    const goes = section === 'quests' || (section === 'jobs' && finished.has(key!));
+    if (goes && value === undefined)
       db.runSync('DELETE FROM state_row WHERE section=? AND key=?', section, key!);
     else db.runSync(UPSERT, section, key!, encode(value as Json));
   }

@@ -14,6 +14,7 @@ import { waterValid } from '../src/mechanics/water/saved.ts';
 import { allocator } from '../src/runtime/decision.ts';
 import { recover } from '../src/mechanics/containment/recovery.ts';
 import { LIMITS, type Command, type Key } from '../src/contracts.gen.ts';
+import { ended } from './harness.ts';
 
 const scoped = (w: World, fact: object) =>
   key({ kind: 'fact', fact, scope: { kind: 'player', character_id: w.character } });
@@ -162,10 +163,11 @@ test('captured free Up survives changed eligibility and old generations cannot d
     },
   };
   assert.equal(typeof movementPlan(below, below.character, 'up' as Key), 'object');
-  const surface = green(run(below, { type: 'move', direction: 'up' }, 2));
+  const rose = run(below, { type: 'move', direction: 'up' }, 2);
+  const surface = green(rose);
   assert.equal(resource(surface, 'mv'), 0);
   assert.equal(surface.state.water![surface.character].deadline, null);
-  assert.equal(surface.state.jobs![saved.job_id!].status, 'cancelled');
+  assert.equal(ended(rose, saved.job_id!), 'job.cancel');
   const ready = learned(fresh());
   const next = green(
     run(
@@ -448,7 +450,7 @@ test('ordinary combat death below also invalidates the original water occurrence
     dead = green(result);
   assert.equal(dead.state.containers[dead.body], room(dead, 'chapel_nave'));
   assert.equal(dead.state.water![dead.character].deadline, null);
-  assert.equal(dead.state.jobs![job].status, 'cancelled');
+  assert.equal(ended(result, job), 'job.cancel');
   assert.equal(result.decision.kind, 'accepted');
   if (result.decision.kind === 'accepted') {
     const died = result.decision.events.find((e) => e.payload.type === 'entity_died')!;
