@@ -1,55 +1,19 @@
 // What one seeded random walk reaches and whether it breaks (docs/design/story-tooling.md §2b W1),
 // split from roam.ts to keep both files under the size limit.
-import type { GameView } from '../src/contracts.gen.ts';
-import { INSTALLED, loadCartridge, type Cartridge } from '../src/index.ts';
+import type { Cartridge } from '../src/index.ts';
 import { refString } from '../src/runtime/decision.ts';
 import { gen, type Gen } from '../test/sim.ts';
-import {
-  frozenClock,
-  replay,
-  type Replayable,
-  type Step,
-} from '../../../mobile/app/author/place.ts';
-import { DatabaseSync } from 'node:sqlite';
-import {
-  KERNEL_ID,
-  openGame,
-  type Bundled,
-} from '../../../mobile/authority/local-story/session.ts';
-import type { Db } from '../../../mobile/authority/local-story/store.ts';
-import { presses } from './press.ts';
-
-/** A save in memory on the same SQLite the host uses (as check.ts). */
-function memory(sql: DatabaseSync): Db {
-  return {
-    execSync: (q) => sql.exec(q),
-    runSync: (q, ...p) => sql.prepare(q).run(...p),
-    getFirstSync: <T>(q: string, ...p: (string | number | null)[]) =>
-      (sql.prepare(q).get(...p) ?? null) as T | null,
-    getAllSync: <T>(q: string, ...p: (string | number | null)[]) => sql.prepare(q).all(...p) as T[],
-    isInTransactionSync: () => sql.isTransaction,
-  };
-}
-
-/** One game over a private in-memory save, closed by the caller. */
-export function opened(bundled: Bundled) {
-  const sql = new DatabaseSync(':memory:');
-  let ids = 0;
-  let moved = 0;
-  const game = openGame(memory(sql), bundled, {
-    kernel_version: `${KERNEL_ID}@${'0'.repeat(40)}`,
-    newId: () => `aaaaaaaa-0000-4000-8000-${(++ids).toString().padStart(12, '0')}`, // mutate-skip: any unique id
-    time: frozenClock(() => moved),
-    dev: true,
-  });
-  return { game: game as Replayable & typeof game, move: (ms: number) => (moved += ms), sql };
-}
+import type { Step } from '../../../mobile/app/author/place.ts';
+import type { Intent } from '../../../mobile/packages/game-view/session.ts';
+import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
+import { LONG, opened, stuck, thrown, type Opened, type Sent } from './breaks.ts';
 
 const MARK = /^coverage\.m(\d+)$/;
 
-/** What one seeded walk reached, and whether it broke. */
+/** What one seeded walk reached, and whether it broke: `at` is the press, counted from 1. */
 export type Run = {
   seed: number;
+  presses: number;
   steps: Step[];
   reactions: string[];
   choices: string[];
@@ -59,28 +23,19 @@ export type Run = {
   broke?: { at: number; why: string };
 };
 
-/** What a reply means to a random player: keep pressing (accepted), try another button (a refusal
- * costs nothing), or stop and keep the path (a fault or a crash is a bug found, and the steps up to it
- * are what `bin/loka check` then replays). */
-export type Verdict = 'press' | 'skip' | 'break';
-export function verdictOf(reply: { kind: string; decision?: { kind: string } }): Verdict {
-  if (reply.kind !== 'saved') return 'skip'; // pending, refused, or a write that threw
-  const kind = reply.decision?.kind;
-  if (kind === 'accepted') return 'press';
-  if (kind === 'fault') return 'break';
-  return 'skip'; // rejected: the authority said no, which is not a bug
-}
+/** The host clock between two presses, in real milliseconds: a moment, or once in a while LONG. */
+const MOMENT = 3_000;
+const LONG_ODDS = 50;
+const MOVE_ODDS = 5;
+/** The save is closed and opened again after this many presses. */
+export const REOPEN_EVERY = 25;
 
-/** A fault's own words for the report, with the code the kernel named. */
-function faultWhy(reply: { decision?: { code?: string } }): string {
-  return `fault ${reply.decision?.code ?? 'unnamed'}`;
-}
-
-/** One seeded walk of `steps` presses; the marker keys and rows it reached, or the step it broke at. */
-function walk(bundled: Bundled, seed: number, steps: number): Run {
+/** One seeded walk of `presses` presses; the marker keys and rows it reached, or the press it broke at. */
+export function walk(open: Opened, seed: number, presses: number): Run {
   const g = gen(seed);
   const run: Run = {
     seed,
+    presses: 0,
     steps: [],
     reactions: [],
     choices: [],
@@ -88,7 +43,6 @@ function walk(bundled: Bundled, seed: number, steps: number): Run {
     scenes: [],
     points: [],
   };
-  const open = opened(bundled);
   const seen = {
     reactions: new Set<string>(),
     choices: new Set<string>(),
@@ -96,64 +50,67 @@ function walk(bundled: Bundled, seed: number, steps: number): Run {
     scenes: new Set<string>(),
     points: new Set<string>(),
   };
+  let why: string | undefined;
   try {
-    for (let n = 0; n < steps; n++) if (!oneStep(run, open, seen, g)) break;
+    while (!why && run.presses < presses && !open.view().closed) why = oneStep(run, open, seen, g);
   } catch (e) {
-    run.broke = { at: run.steps.length, why: (e as Error).message };
+    why = thrown(e);
   } finally {
-    open.sql.close();
+    open.close();
   }
+  if (why) run.broke = { at: run.presses, why };
   return done(run, seen);
 }
 
-/** One step of the walk: press the first button the authority accepts, recording what it reached.
- * Returns false when the page offers nothing admitted, which ends the run. */
-function oneStep(
-  run: Run,
-  open: ReturnType<typeof opened>,
-  seen: Record<string, Set<string>>,
-  g: Gen,
-) {
-  const page = open.game.view();
-  const view = page.view as unknown as GameView;
+/** One turn of the walk: time passes, one button is pressed, and now and then the save is reopened.
+ * Returns why the walk breaks here. */
+function oneStep(run: Run, open: Opened, seen: Record<string, Set<string>>, g: Gen) {
+  const send = (step: Step) => {
+    run.steps.push(step); // before it is sent: a step that throws is the path's last
+    return open.send(step);
+  };
+  const waited = send({ advance: g.int(LONG_ODDS) ? g.int(MOMENT) : LONG });
+  if (waited.why) return waited.why;
+  const view = open.view();
+  if (view.closed) return undefined;
   if (view.scene) seen.scenes!.add(refString(view.scene.scene));
-  const row = view.choice;
-  for (const intent of presses(view, open.game, g)) {
-    run.steps.push({ intent: intent as never });
-    const reply = open.game.invoke(intent as never) as {
-      decision?: { narration?: { key: string }[]; events: { payload: Record<string, unknown> }[] };
-    };
-    const verdict = verdictOf(reply as never);
-    if (verdict === 'break') {
-      run.broke = { at: run.steps.length - 1, why: faultWhy(reply as never) };
-      return false;
-    }
-    if (verdict === 'skip') {
-      run.steps.pop();
-      continue;
-    }
-    record(open, seen, reply, row);
-    return true;
-  }
-  return false;
+  const offered = open.offered();
+  if (!offered.length) return stuck(open, send);
+  run.presses++;
+  const { why, decision } = send({ intent: chosen(offered, run, g) });
+  if (why) return why;
+  record(open, seen, decision, view.choice);
+  return run.presses % REOPEN_EVERY ? undefined : open.reopen();
+}
+
+/** A button of one kind of action: often a way out, else as often the kind pressed least as any. By
+ * kind, because a page has a Look and an Ask where for everyone, and one way to start a quest. */
+function chosen(offered: Intent[], run: Run, g: Gen): Intent {
+  const times = (kind: string) =>
+    run.steps.filter((s) => 'intent' in s && s.intent.action_key === kind).length;
+  const all: string[] = [...new Set(offered.map((o) => o.action_key))];
+  const least = Math.min(...all.map(times));
+  const kind =
+    all.includes('move') && !g.int(MOVE_ODDS)
+      ? 'move'
+      : g.pick(g.int(2) ? all.filter((k) => times(k) === least) : all);
+  return g.pick(offered.filter((o) => o.action_key === kind));
 }
 
 /** What an accepted step reached, folded into the sets the report counts. */
 function record(
-  open: ReturnType<typeof opened>,
+  open: Opened,
   seen: Record<string, Set<string>>,
-  reply: {
-    decision?: { narration?: { key: string }[]; events: { payload: Record<string, any> }[] };
-  },
+  decision: Sent['decision'],
   row: { continuation_id: string } | undefined,
 ) {
-  for (const said of reply.decision?.narration ?? [])
+  for (const said of decision?.narration ?? [])
     if (MARK.test(said.key)) seen.reactions!.add(said.key);
-  for (const { payload: p } of reply.decision?.events ?? []) {
+  for (const { payload: p } of decision?.events ?? []) {
     if (p.type === 'quest_resolved') seen.quests!.add(refString(p.quest));
     if (p.type === 'story_point_reached') seen.points!.add(refString(p.story_point));
     if (p.type !== 'choice_resolved' || row === undefined) continue;
-    const dialogue = open.game.dialogueOf(row.continuation_id);
+    const dialogue = open.game().dialogueOf(row.continuation_id);
     if (dialogue !== undefined) seen.choices!.add(`${dialogue}#${p.choice_id}`);
   }
 }
@@ -170,27 +127,6 @@ function done(run: Run, seen: Record<string, Set<string>>) {
   };
 }
 
-/** `steps` again, keeping only those that still break it (greedy deletion, as sim.ts shrinks). A
- * refusal is not a break: replay reports one as `failed` with `refused` set, and a random player
- * meets refusals constantly — only a crash, a `fault` reply or a broken invariant is worth saving. */
-export function shrinkSteps(bytes: Bundled, steps: Step[]): Step[] {
-  const fails = (s: Step[]) => {
-    const open = opened(bytes);
-    try {
-      const out = replay(s, open.game, open.move, undefined);
-      return out !== undefined;
-    } finally {
-      open.sql.close();
-    }
-  };
-  let kept = [...steps];
-  for (let i = kept.length - 1; i >= 0; i--) {
-    const without = kept.filter((_, n) => n !== i);
-    if (fails(without)) kept = without;
-  }
-  return kept;
-}
-
 /** Every seeded walk of one compiled cartridge, seeded `seed .. seed + runs - 1`. */
 export function roamBytes(
   bytes: Bundled,
@@ -200,7 +136,7 @@ export function roamBytes(
   steps: number,
 ) {
   const started = Date.now();
-  const walked = Array.from({ length: runs }, (_, i) => walk(bytes, seed + i, steps));
+  const walked = Array.from({ length: runs }, (_, i) => walk(opened(bytes), seed + i, steps));
   const { never, choices, everyChoice } = gathered(walked, content);
   return {
     milliseconds: Date.now() - started,

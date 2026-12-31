@@ -125,7 +125,8 @@ jobs:
       - run: sh bin/beads_sync_red_controls.sh
 
   # sim.test.ts (CI is set: 10,000 fresh sequences), in parallel with the kernel job, which skips it:
-  # two legs, the fresh sequences and the showcase test, each under the timeout on a slow runner.
+  # two legs, the fresh sequences and the showcase test, each under the timeout on a slow runner. A third,
+  # `roam`, is the random player on the real authority (sim_roam.test.ts).
   sim:
     needs: changes
     if: needs.changes.outputs.sim_walk != 'false'
@@ -134,7 +135,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [fresh, showcase]
+        part: [fresh, showcase, roam]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -151,7 +152,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
       # A renamed showcase test would leave a leg green with no test run (only the file line passes).
-      - run: grep '^✔ ' "$RUNNER_TEMP/sim.log" | grep -qv '^✔ test/sim.test.ts '
+      - run: grep '^✔ ' "$RUNNER_TEMP/sim.log" | grep -qv '^✔ test/sim[a-z_]*.test.ts '
       - if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

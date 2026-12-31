@@ -126,6 +126,17 @@ test('every modal Continue requires its shown scene and line', () => {
   }
 });
 
+// Break: a scene that starts while a talk is open leaves its Leave on the page, and the press is refused.
+test('a scene over an open talk offers no way to leave the talk until it ends', () => {
+  const talking = ready();
+  assert.equal(gameView(talking).choice!.closable, true);
+  let w = invoke(talking, 'coil_rope').world;
+  assert.equal(gameView(w).choice!.closable, false);
+  while (gameView(w).scene) w = invoke(w, 'continue').world;
+  assert.equal(gameView(w).choice!.closable, true);
+  assert.equal(gameView(invoke(w, 'close_choice').world).choice, undefined);
+});
+
 // Breaks: declaring scenes allocates a new initial row/id or leaks a scene before its trigger.
 test('fresh scenes keep the same state as their scene-free variant', () => {
   const w = fresh();

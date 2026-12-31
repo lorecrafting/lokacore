@@ -43,8 +43,8 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
    ([form](../../../docs/guides/writing-the-game.md#keep-the-paths-you-play)).
    To see the links the words must hold, which `~` hides, compile a scratch copy:
    `cp -R <dir> $T/keyed && cd $T/keyed && find . -name '*.json' -exec perl -pi -e 's/"~"/"<$ARGV:$.>"/g; close ARGV if eof' {} +`.
-6. **Roam:** `bin/loka roam <dir> --runs 40 --steps 400`. The defaults are too short to finish a quest. It finds faults, not
-   dead ends, so it never replaces step 5.
+6. **Roam:** `bin/loka roam <dir> --runs 40 --steps 400`. The defaults are too short to finish a quest. It finds faults,
+   buttons that are refused and a page with nothing to press, not a quest that can no longer end, so it never replaces step 5.
 
 ## Traps the compiler does not catch
 
