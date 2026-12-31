@@ -134,21 +134,23 @@ test('words still being saved as the page goes are kept, and no more once they a
 });
 
 // Break (loka-kl6f7, checks.tsx `landed`): words saved as the page went, whose box no page draws, are still called not saved; once
-// undone, a click in their box and out writes them again. Or words that did not land go with them.
+// undone, a click in their box and out writes them again. Or words that did not land go with them, `undefined` for a field the file has not.
 test('words that landed as the page went are not kept, their box drawn or not', async () => {
-  const [name, mass, page1] = [
+  const [name, none, mass, page1] = [
     `${ITEM}:["name"]`,
+    `${ITEM}:["extends"]`,
     `${ITEM}:["mass_grams"]`,
     'dawn.cut page 0 alpha',
   ];
   await theirs(ITEM, (doc) => Object.assign(doc, { name: { prose: 'a lamp' }, mass_grams: 7 }));
   put('dawn.cut', 'alpha\n');
   discardField(name);
-  for (const [k, v] of [[name, 'a lamp'], [mass, '9'], [page1, 'alpha']] as const) drafts.set(k, v); // prettier-ignore
+  const left = [[name, 'a lamp'], [none, 'undefined'], [mass, '9'], [page1, 'alpha']] as const; // prettier-ignore
+  for (const [k, v] of left) drafts.set(k, v);
   landed();
   await settle();
   landed(); // drawn again, the cutscene read
-  assert.deepEqual([...drafts], [[mass, '9']]);
+  assert.deepEqual([...drafts], [left[1], left[2]]);
 });
 
 // Break (loka-mgcff.37): the page reads the other change before the answer that refuses mine, and takes its words for those I

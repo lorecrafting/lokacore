@@ -128,7 +128,7 @@ test('typed words come back in the world they were typed in, and in no other', a
 });
 
 // Break (loka-kl6f7): two saves of one field wait as the page goes, the first lands: the author's own words are asked about as
-// another's. Or another's are not.
+// another's. Or another's are not. Or the first was refused, and its words are kept as typed over the second's.
 test('of two saves cut off, neither is taken for another program’s words', async () => {
   const hides: (() => void)[] = [];
   const stored = new Map<string, string>();
@@ -141,14 +141,16 @@ test('of two saves cut off, neither is taken for another program’s words', asy
   });
   const KEY = 'npcs/warden.json:["name"]';
   const cut = () => new Promise<boolean>(() => {});
-  for (const [n, left] of [
-    ['left', true],
-    ['typed on', false],
+  for (const [n, asked] of [
+    ['left', [false, false, true]],
+    ['typed on', [false, false, true]],
+    ['the first refused', [false, true, true]], // which never was the file's
   ] as const) {
     const page = await loaded(`cut=${n}`);
     page.still(KEY, 'Warden');
-    void page.sends(cut(), { key: KEY, v: 'Ward', was: 'Warden' });
-    if (left) void page.sends(cut(), { key: KEY, v: 'Wardress', was: 'Warden' });
+    if (asked[1]) page.keep(KEY, 'Ward', KEY, 'Warden');
+    else void page.sends(cut(), { key: KEY, v: 'Ward', was: 'Warden' });
+    if (n !== 'typed on') void page.sends(cut(), { key: KEY, v: 'Wardress', was: 'Warden' });
     else page.typeIn(KEY, KEY, 'Wardress');
     hides.splice(0).forEach((f) => f());
     const asks = [];
@@ -158,9 +160,18 @@ test('of two saves cut off, neither is taken for another program’s words', asy
       assert.equal(after.drafts.get(KEY), 'Wardress');
       asks.push(after.elsewhere(KEY, now));
     }
-    assert.deepEqual(asks, [false, false, true], n);
+    assert.deepEqual(asks, asked, n);
     stored.clear();
   }
+});
+
+// Break (loka-kl6f7, `keep`): two saves of a field are refused, and the box goes back to the first one's words.
+test('of two saves refused, the later words are kept', async () => {
+  const page = await loaded('refused');
+  const KEY = 'a.json:["name"]';
+  page.still(KEY, 'a');
+  for (const v of ['b', 'c']) page.keep(KEY, v, KEY, 'a');
+  assert.equal(page.drafts.get(KEY), 'c');
 });
 
 // Break (loka-kl6f7): the first of two saves went through as the page read it, and the second, waiting, is still one over the words before.

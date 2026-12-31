@@ -261,10 +261,11 @@ export function landed() {
     void io
       .source(file)
       .then(({ bytes }) => {
-        const has = (path: Step[]) => path.reduce((v: any, s) => v?.[s], JSON.parse(bytes));
-        for (const { key, path, typed, ...l } of leftFields())
-          if (l.file === file && String(has(path)?.prose ?? has(path)) === typed)
-            drafts.delete(key);
+        for (const { key, path, typed, ...l } of leftFields()) {
+          if (l.file !== file) continue;
+          const has = path.reduce((v: any, s) => v?.[s], JSON.parse(bytes));
+          if (has !== undefined && String(has?.prose ?? has) === typed) drafts.delete(key);
+        }
         known.redraw();
       })
       .catch(() => {}); // gone, not reached or no JSON: read again under the next
