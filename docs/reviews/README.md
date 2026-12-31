@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-xe308: a full room and a full pack always draw, independent review](2026-12-31-full-room-review.md): **CHANGES REQUIRED**
 - [loka-ajh8r: a field open on two pages has one draft, independent review (Build)](2026-12-30-two-copies-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.16, loka-xqxqr: a random player as a CI check, and created things by id, independent review (engine)](2026-12-30-roam-check-review.md): **APPROVE**
 - [loka-mgcff.36, .37, loka-tf2yw.25: words typed after an Add, outside changes, `unsaved` split, independent review (Build, CI)](2026-12-30-lines-kept-review.md): **APPROVE WITH NOTES**
