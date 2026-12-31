@@ -176,3 +176,25 @@ test('a wage and a clock rule on one purse, over hours in one wait', () => {
     [6, 6],
   ]);
 });
+
+// Breaks: a lasting drain on an empty pool passes over the clock's hour in one long wait, so what a rule gives then stays.
+test('what an hourly rule gives is drained again in one long wait as in short ones', () => {
+  const as = typed('scars_sampler');
+  const mv = as('resource', 'mv');
+  const c = loaded(compiled('scars_sampler'), (c) => {
+    const pool = c.resources['scars_sampler@0.0.1:resource/mv'];
+    Object.assign(pool, { start: 9, gain: 0 });
+    delete pool.regen;
+    Object.assign(c.statuses['scars_sampler@0.0.1:status/scar'], { resource: mv, per_tick: -1 });
+    rule(c, 'scars_sampler@0.0.1', HOURLY, { op: 'resource.adjust', resource: mv, by: 50 });
+    const [key, on] = ['scarred', { event: 'entity_entered_room', room: as('room', 'den') }];
+    const steps = [{ op: 'status.apply', status: as('status', 'scar') }];
+    c.reactions['scars_sampler@0.0.1:reaction/scarred'] = { key, on, steps };
+  });
+  const s = fresh();
+  const w = walk(s, begin(c), 'east');
+  const hour = w.state.clock - (w.state.clock % 3600) + 3600;
+  const short = waited(waited(w, s, hour), s, hour + 1200);
+  // A tick a minute, 20 of them after the hour.
+  for (const v of [waited(w, s, hour + 1200), short]) assert.equal(level(v, v.body, mv), 30);
+});
