@@ -77,16 +77,12 @@ defmodule Loka.ContentLintDeadQuestTest do
   test "a person whose places the player can use up before the hand-in is a finding" do
     assert ["dialogues/ysa_hand_in.json: ysa's capacity is 1" <> rest] = filled(%{})
     assert rest =~ "choice give_rope could never be picked"
-    assert rest =~ "raise it above 1"
-
-    assert [more] = filled(%{"items/bowl.json" => @cup})
-    assert more =~ "raise it above 2"
+    assert rest =~ "out of npcs/ysa.json"
 
     # What they hold at the start takes a place too.
     ring = %{"location" => %{"in" => "npc", "npc" => "ysa"}}
     two = %{"npcs/ysa.json" => %{@ysa | "capacity" => 2}, "items/ring.json" => ring}
-    assert ["dialogues/ysa_hand_in.json: ysa's capacity is 2" <> rest] = filled(two)
-    assert rest =~ "raise it above 2"
+    assert ["dialogues/ysa_hand_in.json: ysa's capacity is 2" <> _] = filled(two)
   end
 
   test "a person the player cannot fill is no finding" do

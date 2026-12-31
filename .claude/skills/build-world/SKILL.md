@@ -53,7 +53,7 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
   that says "can never finish", "still looks for", "cannot accept the job" or "could never be picked" is a broken quest, never
   noise.
 - **A person with a `capacity` can be filled up.** The player gives them anything, and the hand-in is closed for good. Lint
-  counts only the things lying in rooms, and is silent where a shop, a theft, a talk or a rule could empty them, so give nobody
+  counts only the things lying in rooms and free to take, not what other hand-ins bring, and is silent where a shop, a theft, a talk or a rule could empty them, so give nobody
   who is handed something a `capacity`.
 - **An expedition, a patrol or an exchange ends its own quest.** The compiler refuses a rule that completes one
   (`quest.resolve`): wait for `quest_resolved` instead. An expedition may end early with `quest.fail`.

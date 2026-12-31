@@ -55,7 +55,8 @@ defmodule Loka.Content.LintDeadQuest do
   end
 
   # Anyone takes a plain Give until their `capacity` is reached, and a hand_over needs a place too. Counts only the things
-  # that start loose in a room; what a talk, rule, craft or restock may bring first is a guess, so it is left out.
+  # that start loose in a room, free to take; what a lock, a talk, a rule, a craft, a restock or a stronger player may allow is
+  # a guess, so it is left out.
   defp filled(files) do
     world = files["cartridge.json"]["world"] || %{}
     all = Enum.flat_map(files, fn {_, v} -> walk(v) end)
@@ -71,11 +72,10 @@ defmodule Loka.Content.LintDeadQuest do
         npc = bound(d, h["to"], "npc"),
         %{"capacity" => n} <- [files["npcs/#{npc}.json"]],
         not emptied?(files, all, npc),
-        most_held = holdable(files, npc, bound(d, h["item"], "item"), most),
-        most_held >= n,
+        holdable(files, npc, bound(d, h["item"], "item"), most) >= n,
         do:
           "#{rel}: #{npc}'s capacity is #{n}, and the player can give them other things first, so choice #{choice} " <>
-            "could never be picked; take \"capacity\" out of npcs/#{npc}.json, or raise it above #{most_held}"
+            "could never be picked; take \"capacity\" out of npcs/#{npc}.json"
   end
 
   defp bound(dialogue, role, kind), do: named(dialogue["roles"][role] || %{}, kind)
