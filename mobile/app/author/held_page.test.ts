@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, files, holding, label, open, page, press, put, refused, reload, settle, take, undo, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, cursor, draw, files, holding, label, meanwhile, open, page, press, put, refused, reload, settle, take, undo, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { io } = await import('./build/roomedit.tsx');
 const say = (prose: string) => ({ op: 'narrate', text: { prose } });
 const unsaid = () => ({ label: { prose: '~' }, narration: { prose: '~' } });
-const { discardField } = await import('./build/formwrite.ts');
+const { discardField, drafts } = await import('./build/formwrite.ts');
+const { leftFields } = await import('./build/linedraft.ts');
 const steps = [say('one'), say('two'), say('three')];
 const CHAT = 'dialogues/chat.json';
 const STEPS = '["choices","a","steps"';
@@ -365,4 +366,65 @@ test('an hour discarded is not in its box, and typing on in the box does not mak
   discardField(`${NPC}:["daily_schedule","6","#"]`);
   assert.equal((await hour()).props.defaultValue, '6');
   assert.notEqual((await hour()).key, was, 'a new box: the one drawn would keep it');
+});
+
+const HOUR = (h: string) => `${NPC}:["daily_schedule","${h}","#"]`;
+const hourNode = async (h: string) =>
+  (await draw()).find((n) => n?.props?.accessibilityLabel === `hour ${h}`);
+const hourBox = async (h: string) => (await hourNode(h))?.props;
+/** `t` typed in `box`, which is left. */
+const leave = (box: any, t: string) => (box.onFocus?.(), box.onChangeText(t), box.onBlur());
+
+// Breaks (loka-45q2l): an hour typed again while its first number is saving is gone with nothing said, or stays with an hour
+// that is no more, in no box; or the cursor does; or the box is made anew at each drawing.
+test('an hour typed again while its first number is saving stays in its box', async () => {
+  await days({ 0: 'start', 6: 'start' });
+  const box = await hourBox('6');
+  await meanwhile(
+    () => leave(box, '7'),
+    async () => leave(box, '8'),
+  );
+  assert.deepEqual(json(NPC).daily_schedule, { 0: 'start', 7: 'start' });
+  const next = await hourBox('7');
+  assert.equal(next.defaultValue, '8');
+  assert.deepEqual(leftFields().map((l) => l.key), [HOUR('7')]); // prettier-ignore
+  await meanwhile(
+    () => next.onBlur(),
+    async () => (next.onFocus(), next.onChangeText('1')),
+  );
+  assert.deepEqual(json(NPC).daily_schedule, { 0: 'start', 8: 'start' });
+  assert.equal((await hourBox('8')).defaultValue, '1');
+  assert.equal(cursor(), HOUR('8'));
+  const was = (await hourNode('8'))!.key;
+  (await hourBox('8')).onChangeText('10');
+  assert.equal((await hourNode('8'))!.key, was);
+});
+
+// Break (loka-45q2l): the number refused in an hour is in the box of the next one made at that hour, or of it put back.
+test('a number refused in an hour goes with it', async () => {
+  await days({ 0: 'start', 6: 'start' });
+  leave(await hourBox('6'), '99');
+  await settle();
+  assert.equal(drafts.get(HOUR('6')), '99');
+  take();
+  await go(`remove ${HOUR('6')}`);
+  assert.deepEqual(json(NPC).daily_schedule, { 0: 'start' });
+  await undo(
+    io,
+    take().map(([, , told]) => told.id),
+  );
+  assert.deepEqual(json(NPC).daily_schedule, { 0: 'start', 6: 'start' });
+  assert.equal((await hourBox('6')).defaultValue, '6');
+  assert.deepEqual(leftFields(), []);
+});
+
+// Break (loka-45q2l): Checks tells of the hour still being typed as not saved, as it does of no other box.
+test('an hour being typed is not told of as not saved', async () => {
+  await days({ 0: 'start', 6: 'start' });
+  const box = await hourBox('6');
+  (box.onFocus?.(), box.onChangeText('1'));
+  assert.deepEqual(leftFields(), []);
+  (box.onChangeText('99'), box.onBlur());
+  await settle();
+  assert.equal(leftFields().length, 1);
 });
