@@ -22,4 +22,33 @@ defmodule Loka.ContentExpeditionTest do
              &{&1["code"], &1["path"]}
            )
   end
+
+  # Breaks: a rule completes the quest its last step ends: the rule's step faults, and with it the player's move or the
+  # world's clock. Failing it is an ending of the author's own.
+  test "a rule cannot complete an expedition's quest, and can fail it" do
+    dir = Loka.ContentSource.copy(@dir)
+
+    ends = fn op, on ->
+      Loka.ContentSource.compile(dir, [
+        {"cartridge.json", &put_in(&1, ["requires", "capabilities", "reaction"], 1)},
+        {"reactions/early.json",
+         %{"on" => on, "steps" => [%{"op" => op, "quest" => "night_walk", "outcome" => "done"}]}}
+      ])
+    end
+
+    for on <- [
+          %{"event" => "entity_entered_room", "room" => "glade"},
+          %{"event" => "clock_hour"}
+        ] do
+      assert {:error, [d]} = ends.("quest.resolve", on)
+
+      assert {d["code"], d["path"], d["data"]} ==
+               {"OUTCOME_MISMATCH", "reactions/early.steps[0].op",
+                %{"why" => "quest_ends_itself"}}
+
+      assert [line] = Loka.Content.Explain.lines([d], dir)
+      assert line =~ "ends this quest itself" and line =~ "Remove this step"
+      assert {:ok, _, _} = ends.("quest.fail", on)
+    end
+  end
 end

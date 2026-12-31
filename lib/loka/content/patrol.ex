@@ -143,7 +143,7 @@ defmodule Loka.Content.Patrol do
     reactions =
       for {_, {rrel, _, r}} <- ctx.defs["reaction"],
           {s, i} <- Enum.with_index(r["steps"]),
-          s["quest"] && s["quest"]["key"] == q["key"],
+          (s["op"] != "quest.resolve" and s["quest"]) && s["quest"]["key"] == q["key"],
           do: diag("OUTCOME_MISMATCH", at(rrel, ["steps", i]))
 
     other ++ escorts ++ accepts ++ dialogue ++ reactions

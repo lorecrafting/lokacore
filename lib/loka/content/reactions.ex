@@ -1,4 +1,4 @@
-# size: allow 332, one clause per reaction op; the consequence table reads together
+# size: allow 345, one clause per reaction op; the consequence table reads together
 defmodule Loka.Content.Reactions do
   @moduledoc """
   Reaction rules in a source (reaction.schema.json ReactionRule; 21 §11; 06 §14):
@@ -174,6 +174,17 @@ defmodule Loka.Content.Reactions do
     if on["event"] in ["quest_resolved", "rested", "entity_entered_room"],
       do: [],
       else: [diag("OUTCOME_MISMATCH", at(rel, ["steps", i, "op"]))]
+  end
+
+  # The engine ends these at their last step or swap; sooner, the step faults with whatever set the rule off.
+  defp consequence(rel, {%{"op" => "quest.resolve"} = s, i}, _, ctx) do
+    with {_, _, q} <- resolve(s["quest"], "quest", ctx.m, ctx.defs),
+         true <- Enum.any?(~w(expedition patrol exchange), &q[&1]) do
+      why = %{"why" => "quest_ends_itself"}
+      [diag("OUTCOME_MISMATCH", at(rel, ["steps", i, "op"]), why)]
+    else
+      _ -> []
+    end
   end
 
   defp consequence(rel, {%{"op" => "population.suppress"} = s, i}, on, ctx) do

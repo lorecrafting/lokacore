@@ -1,4 +1,4 @@
-# size: allow 421, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 422, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -51,6 +51,7 @@ defmodule Loka.Content.Explain do
          CLIENT_FEATURE_UNSUPPORTED | This app does not support a feature the cartridge requires. | Remove it from requires.client_features in cartridge.json.
          EMPTY_TIME_WINDOW | This time window can never be open. | Widen its hours or days.
          quest_ready | This waits for the goal of a quest whose goal is not set, or which ends by itself. | Set the quest's goal, or remove this condition.
+         quest_ends_itself | The game ends this quest itself, when its expedition, patrol or exchange is done. A rule that completes it sooner stops the player's move, or the clock. | Remove this step. For what comes after the quest, use a rule on `quest_resolved`; to end an expedition early, use `quest.fail`.
          OUTCOME_MISMATCH | This outcome does not fit the choice or story point it belongs to. | Keep one effect on the choice and name an outcome its story point declares.
          RESOURCE_SPEC_INVALID | A resource must have minimum <= start <= maximum. | Fix these numbers.
          BODY_BELOW_ZERO | A body with hp below 0 could never die from a blow. | Set this hp's `minimum` and `start` to 0 or more.

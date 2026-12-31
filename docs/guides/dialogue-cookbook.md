@@ -179,7 +179,8 @@ until it resolves. A dialogue-level `quest` would resolve on every choice.
 Two dialogues, because an item in a dialogue's `roles` is needed by every choice in it, the one that accepts the job too. The
 hand-in has a dialogue of its own that names the `quest`: its one choice resolves the quest and gives the item in one step. Do
 not resolve it from a `choice_resolved` reaction: the objective is read again there, the item is gone, and the step faults.
-`"give_allowed": false` stops the player giving the item away first; `hand_over` still works. `mix loka.lint` names all three.
+`"give_allowed": false` stops the player giving the item away first; `hand_over` still works. Give the
+person no `capacity`: Give takes up their places too, and a full person can never be handed the item. `mix loka.lint` names all four.
 
 ```json areas/bring_and_hand_over.json
 {
@@ -189,8 +190,7 @@ not resolve it from a `choice_resolved` reaction: the objective is read again th
       "name": { "prose": "NPC" },
       "room_line": { "prose": "A [NPC](ringer)." },
       "description": { "prose": "NPC_TEXT" },
-      "room": "yard",
-      "capacity": 1
+      "room": "yard"
     }
   },
   "items": {
