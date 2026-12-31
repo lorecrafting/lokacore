@@ -2,7 +2,6 @@ import type { DefinitionRef, PopulationSlot } from '../../contracts.gen.ts';
 import { validate } from '../../foundation/validate.ts';
 import { key, same } from '../../foundation/compose.ts';
 import { bodyOf, type JobRow, type World } from '../../runtime/decision.ts';
-import { homeRoom } from '../../runtime/created.ts';
 import { planRef } from './refs.ts';
 
 /** Cold-load the current sight bindings without trusting a job row on its own. */
@@ -64,7 +63,7 @@ function originValid(
     origin.slot === index &&
     origin.generation === slot.generation &&
     same(origin.by, ref) &&
-    homeRoom(world, ref, world.state.containers[slot.member_id!])
+    !!world.rooms[world.state.containers[slot.member_id!]]
   );
 }
 
