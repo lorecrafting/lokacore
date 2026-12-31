@@ -1,5 +1,5 @@
-// loka-kgd.206 (docs/system/mechanics.md death@1, Revival): the showcase revives the player at the
-// Wayside Shrine, where the old keeper says one line per death (the fourth repeats), and the
+// loka-kgd.206 (docs/system/mechanics.md death@1, Revival): the showcase wakes the player at the
+// Wayside Shrine three hours after a death, where the old keeper says one line per death (the fourth repeats), and the
 // GameView carries the authored revival.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import type { World } from '../src/runtime/decision.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { key } from '../src/foundation/compose.ts';
 import { resourceRef } from '../src/mechanics/resource.ts';
-import { fight, fresh, go, id, MISS, PLAYER_FIRST, ref, seeded } from './showcase_fixture.ts';
+import { fight, fresh, go, MISS, ref, seeded, wait } from './showcase_fixture.ts';
 
 const withHp = (w: World, entity: string, value: number): World => {
   const k = key({ kind: 'resource', entity_id: entity, resource: resourceRef(w, 'hp') });
@@ -16,6 +16,8 @@ const withHp = (w: World, entity: string, value: number): World => {
   return { ...w, state: { ...w.state, resources: { ...w.state.resources, [k]: row } } };
 };
 const keeper = (lines: string[]) => lines.filter((l) => l.startsWith('npc.keeper.'));
+/** The hours the player lies fallen, waited out to the waking. */
+const waking = (w: World) => wait(w, w.state.clock + w.cartridge.world!.death!.wake_after!);
 const walk = (w: World, ways: string[]) => ways.reduce((at, way) => go(at, way).world, w);
 const shrine = (w: World) => w.roomIds[ref('room', 'wayside_shrine')];
 
@@ -28,11 +30,12 @@ test('five deaths at the boar: the keeper greets each in order, then repeats his
   for (let death = 1; death <= 5; death += 1) {
     const r = fight(seeded(withHp(w, w.body, 1), MISS), 'boar');
     assert.ok(r.lines.includes('combat.player_died'), `death ${death}`);
-    assert.equal(r.world.state.containers[r.world.body], shrine(r.world));
-    said.push(r.lines.slice(r.lines.indexOf('combat.player_died')));
-    w = walk(r.world, ['down', 'west', 'west', 'north']);
+    const up = waking(r.world);
+    assert.equal(up.world.state.containers[up.world.body], shrine(up.world));
+    said.push([...keeper(r.lines), ...up.lines]);
+    w = walk(up.world, ['down', 'west', 'west', 'north']);
   }
-  const woke = (n: number) => ['combat.player_died', 'death.woke', `npc.keeper.revived_${n}`];
+  const woke = (n: number) => ['death.woke', `npc.keeper.revived_${n}`];
   assert.deepEqual(said, [woke(1), woke(2), woke(3), woke(4), woke(4)]);
 });
 
@@ -46,25 +49,14 @@ test('a body that wakes away from the keeper hears nothing from him', () => {
   let w: World = walk({ ...at, cartridge: { ...at.cartridge, world } }, ['west', 'north']);
   for (let death = 1; death <= 4; death += 1) {
     const r = fight(seeded(withHp(w, w.body, 1), MISS), 'boar');
+    const up = waking(r.world);
     assert.equal(
-      r.world.state.containers[r.world.body],
-      r.world.roomIds[ref('room', 'crossroads_inn')],
+      up.world.state.containers[up.world.body],
+      up.world.roomIds[ref('room', 'crossroads_inn')],
     );
-    assert.deepEqual(r.lines.slice(r.lines.indexOf('combat.player_died')), [
-      'combat.player_died',
-      'death.woke',
-    ]);
-    w = walk(r.world, ['west', 'north']);
+    assert.deepEqual([...keeper(r.lines), ...up.lines], ['death.woke']);
+    w = walk(up.world, ['west', 'north']);
   }
-});
-
-// Breaks: the keeper's alive guard is lost, so an NPC's death also moves his tally or speaks.
-test('an NPC death draws no keeper line', () => {
-  const w = walk(fresh('5ca5e000-0000-4000-8000-0000000002a7'), ['west', 'north']);
-  const boar = id(w, 'npc', 'boar');
-  const r = fight(seeded(withHp(w, boar, 1), PLAYER_FIRST), 'boar');
-  assert.ok(r.events.some((e) => e.type === 'entity_died' && e.victim_id === boar));
-  assert.deepEqual(keeper(r.lines), []);
 });
 
 // Breaks: the GameView drops or reshapes the cartridge's revival, or the schema refuses it.

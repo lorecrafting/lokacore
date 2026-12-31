@@ -197,6 +197,7 @@ const loft = async (r: Walk, { tap, take, held, moves, fixture }: Steps) => {
   // The item leaves to Inventory (x6t.23), Inventory to Contents (loka-8lpm), then World.
   for (const l of [LABEL.leave, LABEL.backToContents, LABEL.backToWorld]) await tap(l);
   await moves('south');
+  await wizard('Tell her the word you read');
   await tap(/opens Contents$/);
   await tap(/^Character/);
   // a section opened from Contents goes back to it (loka-8lpm)

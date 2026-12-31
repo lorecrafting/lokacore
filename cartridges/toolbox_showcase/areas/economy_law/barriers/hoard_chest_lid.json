@@ -3,5 +3,10 @@
     "hoard_chest_lid"
   ],
   "name": "barrier.hoard_chest_lid.short",
-  "initial": "closed"
+  "initial": "closed",
+  "opens_when": {
+    "op": "fact_compare",
+    "fact": "owns_strongroom",
+    "equals": true
+  }
 }

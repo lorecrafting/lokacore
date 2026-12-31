@@ -155,6 +155,23 @@ test('body 7: Wat arrives at 08:00, is chilled, leaves at 09:00, ticks at 10:00,
   assert.equal(line(x), 'npc.wat.description');
 });
 
+// Breaks: hp never comes back, comes back on one's feet, or no faster asleep than at rest.
+test('body 7b: an hour of rest mends 1 hp, of sleep 2, on your feet none', () => {
+  const inn = fresh(BODY);
+  const at = key({ kind: 'resource', resource: resourceRef(inn, 'hp'), entity_id: inn.body });
+  const row = { ...inn.state.resources![at]!, value: 3 };
+  const hurt = {
+    ...inn,
+    state: { ...inn.state, resources: { ...inn.state.resources, [at]: row } },
+  };
+  const after = (w: World) => pool(wait(w, w.state.clock + HOUR).world, 'hp');
+  const lie = (type: string) => play(hurt, { type }).world;
+  assert.deepEqual(
+    [after(hurt), after(lie('sit')), after(lie('rest')), after(lie('sleep'))],
+    [3, 3, 4, 5],
+  );
+});
+
 // Breaks: bread applies no well fed or it ticks one pool only, water applies no refreshed, or
 // either buff lasts the wrong span (statuses/well_fed.json: hp +1 and mv +5 every 1800 for 3600,
 // the loaf restores mv 5; refreshed.json: mv +5 every 900 for 1800), or a receipt's events skip

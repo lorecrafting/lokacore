@@ -215,6 +215,7 @@
       "npc_corpse": "npc_corpse",
       "npc_corpse_decay": 15000,
       "player_corpse_decay": 90000,
+      "wake_after": 10800,
       "shrine": "wayside_shrine",
       "narration": {
         "woke": "death.woke"
@@ -236,7 +237,7 @@
     },
     "combat": {
       "player_attack": {
-        "chance": 50,
+        "chance": 0,
         "damage_min": 1,
         "damage_max": 1,
         "attacks": 2
@@ -358,7 +359,7 @@
     "levelling": {
       "thresholds": [
         30,
-        100
+        60
       ],
       "points_per_level": 1,
       "kills": [

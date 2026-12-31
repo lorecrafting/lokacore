@@ -4,7 +4,16 @@
       "minimum": 0,
       "maximum": 10,
       "start": 10,
-      "gain": 0
+      "gain": 0,
+      "regen": {
+        "every": 3600,
+        "by_position": {
+          "standing": 0,
+          "sitting": 0,
+          "resting": 1,
+          "sleeping": 2
+        }
+      }
     },
     "mv": {
       "minimum": 0,

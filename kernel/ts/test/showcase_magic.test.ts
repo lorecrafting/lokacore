@@ -1,7 +1,7 @@
 // The magic district (docs/showcase/magic-district.md steps 1-9; Beads loka-y6yg.35): the Loft's
 // spells cost ma and ash, lux lights the held lantern, the reading room hushes the voice for
-// 120 s, the grimoire teaches flamma and resolves the hedge-wizard's errand, whose 30 experience
-// and one cha point unlock ward; the oiled winch opens the crypt, flamma burns the wight and the
+// 120 s, the grimoire teaches flamma, and the hedge-wizard ends the errand, whose 30
+// experience and one cha point unlock ward; the oiled winch opens the crypt, flamma burns the wight and the
 // bier, the bucket quenches it, and the golem yard chains wet, shocked, stunned and warm. Steps
 // 1-8 share one world, in order.
 import assert from 'node:assert/strict';
@@ -31,6 +31,7 @@ import {
   pool,
   ref,
   refused,
+  say,
   take,
   talk,
   wait,
@@ -44,7 +45,7 @@ const view = (w: World) => {
   assert.deepEqual(validate('GameView', v), []);
   return v;
 };
-const two = { level: 2, from: 30, next: 100, level_up: 'levelling.level_up' };
+const two = { level: 2, from: 30, next: 60, level_up: 'levelling.level_up' };
 const words = (w: World) => view(w).spell_words;
 const chip = (w: World, key: string) => view(w).actions.find((a) => a.action_key === key);
 const pools = (w: World) =>
@@ -67,15 +68,13 @@ const raise = (w: World, key: string) =>
 /** Up the ladder, lux taught and the errand accepted. */
 function taught(c: Cartridge = content) {
   let w = go(newWorld(c, ctx(CTX), [1, 2, 3, 4]), 'up').world;
-  w = choose(talk(w, 'hedge_wizard').world, 'teach').world;
-  w = choose(talk(w, 'hedge_wizard').world, 'accept').world;
-  return w;
+  w = say(w, 'hedge_wizard', 'teach').world;
+  return say(w, 'hedge_wizard', 'accept').world;
 }
 /** Through the reading room: the grimoire read after the hush, back in the loft. */
 function read(w: World) {
   w = go(w, 'north').world;
-  w = wait(w, w.state.clock + 120).world;
-  w = take(w, 'grimoire');
+  w = take(wait(w, w.state.clock + 120).world, 'grimoire');
   w = play(w, { type: 'read', target_id: id(w, 'item', 'grimoire') }).world;
   return go(w, 'south').world;
 }
@@ -93,7 +92,7 @@ test('magic 1: up the ladder; the sign reads and the Word bar holds only mend', 
 
 // Breaks: the wizard opens the errand before teaching lux, the errand is not accepted, lux casts
 // without ash or spends the wrong pools, the gather adds no ash, the cast leaves the held lantern
-// unlit or writes no lit line, an untargeted lux casts, the climb back to the loft closes the errand before flamma is known, or the
+// unlit or writes no lit line, an untargeted lux casts, or the
 // errand dialogue (its accept refused) still opens while the errand is active, or the accept
 // reopens the errand's page with "Fetch the second word: not now" (M10c).
 test('magic 2: taught lux; it needs ash; the cast spends 2 ma and 1 ash and lights the lantern', () => {
@@ -128,14 +127,12 @@ test('magic 2: taught lux; it needs ash; the cast spends 2 ma and 1 ash and ligh
   w = r.world;
   assert.deepEqual(pools(w), { ma: 3, ash: 0 });
   assert.equal(lit(w), true);
-  w = go(go(w, 'down').world, 'up').world; // the loft climb closes only a met errand
-  assert.equal(view(w).journal[0]?.state, 'active');
 });
 
 // Breaks: the hush is not applied on entry or ends early or late, it leaves the cast, the say or
 // the shout open, the grimoire does not teach flamma, an aimed spell is listed in spell_words, the
-// level-up or handover line is missing or doubled (M6), or the errand does not resolve in the read.
-test('magic 3: the reading room hushes for 120 s; the grimoire teaches flamma and ends the errand', () => {
+// errand ends at the book or on the way back, or the level-up or handover line is missing or doubled (M6).
+test('magic 3: the reading room hushes for 120 s; the grimoire teaches flamma; the wizard ends the errand', () => {
   w = go(perform(w, 'gather_ash').world, 'north').world; // ash in hand: the hush, not the cost, refuses
   const entered = w.state.clock;
   assert.ok(labels(w).includes('condition.hushed'));
@@ -160,15 +157,18 @@ test('magic 3: the reading room hushes for 120 s; the grimoire teaches flamma an
     (words(w) ?? []).filter((s) => ['flamma', 'lux'].includes(s.word)),
     [],
   );
-  for (const line of ['levelling.level_up', 'narration.errand_reward'])
-    assert.equal(r.lines.filter((l) => l === line).length, 1, line);
   assert.equal(fact(w, 'flamma_known'), true);
+  w = go(w, 'south').world;
+  assert.equal(view(w).journal[0]?.state, 'active');
+  const told = say(w, 'hedge_wizard', 'done');
+  w = told.world;
+  for (const line of ['levelling.level_up', 'narration.errand_reward'])
+    assert.equal(told.lines.filter((l) => l === line).length, 1, line);
   assert.equal(view(w).journal[0]?.state, 'resolved');
 });
 
 // Breaks: the errand pays no ward_taught or experience, or ward's policy passes at cha 6 or fails at cha 7 (the cha boundary).
 test('magic 4: level 2 from the errand; ward needs cha 7, one raise', () => {
-  w = go(w, 'south').world;
   assert.equal(offer(w, npc(w, 'hedge_wizard'), 'flamma'), undefined); // flamma's policy is npc_present wight
   assert.equal(fact(w, 'ward_taught'), true);
   assert.deepEqual(view(w).levelling, { ...two, experience: 30, unspent: 1 });
@@ -198,7 +198,7 @@ test('magic 4b: ward needs level 2 at the exact threshold', () => {
     c.reactions[ref('reaction', 'errand_reward')].steps.find(
       (s: any) => s.op === 'experience.grant',
     ).amount = grant;
-    const v = read(taught(c));
+    const v = say(read(taught(c)), 'hedge_wizard', 'done').world;
     return words(v)?.find((s) => s.word === 'ward')?.available;
   };
   assert.deepEqual([at(29), at(30)], [false, true]);
