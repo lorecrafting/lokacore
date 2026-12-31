@@ -1016,8 +1016,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   then a hit count per node, as one canonical JSON document. It reads the Book's own buttons
   (`view()` plus the choices and notices it offers), so a button the Book does not show is never pressed.
   The clock runs between presses, now and then for ten minutes, and the save is closed and opened again
-  every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), an
-  error thrown, a save that does not reopen to the same page and the same order of people and things, or
+  every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), a
+  rule whose answer was [dropped](#when-a-rule-cannot-do-its-step), an error thrown, a save that does not reopen to the same page and the same order of people and things, or
   a page with nothing to press however long the player waits. Rows drawn unavailable, and Say, Shout, Whisper and Cast without a word the player
   knows, are not on offer. The first run that breaks for a
   reason writes `checkpoints/roam-<seed>.json` holding that run's steps, shrunk by deletion (none when it breaks
@@ -1064,7 +1064,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   watcher's rebuild skip the directory. The playtest's page lists them; `Play from <name>` starts the game over
   and replays one, and a refused step offers dropping it and going on ([Book UI](book-ui.md)). `bin/loka check
   <cartridge>` replays each one headless on a fresh session through the same replay, without the
-  browser's advance budget, and exits 1 on any refusal; CI runs it for every cartridge with the directory.
+  browser's advance budget, and exits 1 on any refusal or [dropped answer](#when-a-rule-cannot-do-its-step); CI runs it for every cartridge with the directory.
 - **Path files.** `paths/<name>.txt` is a script of typed commands with `expect <text>` lines
   ([form](../guides/writing-the-game.md#keep-the-paths-you-play)). `bin/loka check` plays each on a fixed seed with
   `bin/loka play --path`, which prints text keys in place of words, and exits 1 on a missing `expect`, an unread command
