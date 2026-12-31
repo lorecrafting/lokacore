@@ -128,7 +128,7 @@ test('corpse decay survives failed COMMIT, lost ack, reopen and replay', (t) => 
     const w = reopened.world();
     assert.equal(w.state.containers[ear], room);
     assert.equal(w.state.containers[corpse], w.consumed);
-    assert.equal(w.state.jobs![job_id]!.status, 'completed');
+    assert.equal(w.state.jobs?.[job_id], undefined);
     const committed = encode(w.state as never);
     if (kind === 'lost') assert.equal(encode(durable as never), committed);
     outcomes[kind] = committed;

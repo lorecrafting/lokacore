@@ -518,7 +518,8 @@ and initiative. A living NPC may have lawfully left the encounter room through i
 schedule while the current combat job remains pending. Reopen accepts that intermediate
 state when the NPC is in a valid room; the player body must still occupy the encounter room.
 The due round revalidates presence and closes the encounter without attacks or RNG when
-the NPC remains absent. Closed/cancelled occurrences cannot attack after reopen. Unknown COMMIT
+the NPC remains absent. A closed encounter still names its last job, whose row is
+[gone](protocol.md#composition); an open one without its pending job is `save_corrupt`. Unknown COMMIT
 fences both input and elapsed work until complete prior/next state is reconciled;
 replay allocates and credits nothing. This uses save-v2 without a table/format migration;
 exact release-pin refusal prevents opening a mismatched save, without promising old development
@@ -719,7 +720,7 @@ Attack, defended round, opponent death, player death and possession recovery.
 
 A saved skill fact is a fact row like any other: load checks its type and target
 ([facts](#entity-and-pair-fact-recovery)), not which lesson granted it or what was paid.
-Closed/replaced encounter jobs remain harmless after reopen. Do not cache weapon
+Closed/replaced encounter jobs leave no row; one in an older save stays harmless after reopen. Do not cache weapon
 or defense eligibility in an encounter: the later due consumer re-reads saved custody,
 membership, qualification, life and posture.
 
@@ -1021,7 +1022,7 @@ reload remains separate from real SQLite transaction/fault evidence.
 
 ### Deer recovery
 
-Persist each of the three plan controls and one-slot rows, immutable deer/hide origins, current sight binding/job, ordinary location/HP/encounter/corpse/custody, last-flight clock, head and receipt with changed rows in one transaction. The kernel checks the current generation, role, parent and sight job against each other (`kernel/ts/src/mechanics/population/saved.ts`); do not require a historically fled deer to remain in its departure room. Reopen every lawful committed prefix, including pending sight while combat is open, an expired harmless sight job with successor still pending, a surviving round's checked equal-due handoff to flight, death canceling sight, a living fled member, dead slot before/at replacement and old owned hides after replacement.
+Persist each of the three plan controls and one-slot rows, immutable deer/hide origins, current sight binding/job, ordinary location/HP/encounter/corpse/custody, last-flight clock, head and receipt with changed rows in one transaction. The kernel checks the current generation, role, parent and sight job against each other (`kernel/ts/src/mechanics/population/saved.ts`); do not require a historically fled deer to remain in its departure room. Reopen every lawful committed prefix, including pending sight while combat is open, an expired sight job's successor still pending, a surviving round's checked equal-due handoff to flight, death canceling sight, a living fled member, dead slot before/at replacement and old owned hides after replacement.
 
 Row checks that do not need history stay `save_corrupt` without rewriting bytes; evidence only a replay could compare is [not checked at open](#what-reopen-proves). Genuine failed COMMIT, unknown committed and absent COMMIT, lost acknowledgement and same-invocation replay resolve the complete prior or next state with no duplicate animal, hide, transfer or job. Preserve explicit release-pin refusal and in-place Start over; do not migrate or delete an owner save silently. Browser refresh is separate evidence from real SQLite fault proof.
 

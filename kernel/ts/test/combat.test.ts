@@ -18,6 +18,7 @@ import { positionOf } from '../src/mechanics/position/shared.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
 import { living } from '../src/mechanics/death/shared.ts';
 import { value } from '../src/mechanics/fact.ts';
+import { ended } from './harness.ts';
 
 const pools = (w: ReturnType<typeof combatWorld>) => [
   level(w, w.body, resourceRef(w, 'hp')),
@@ -84,7 +85,7 @@ test('one-exit Flee pays once and cancels its future round without drawing', () 
   assert.equal(next.decision.kind, 'accepted', JSON.stringify(next.decision));
   assert.equal(level(next.world, w.body, resourceRef(w, 'mv')), 98);
   assert.equal(next.world.state.containers[w.body], room(w, 'drowned_lantern'));
-  assert.equal(next.world.state.jobs![before.row.job_id].status, 'cancelled');
+  assert.equal(ended(next, before.row.job_id), 'job.cancel');
   const later = elapsed(next.world, 150, 3);
   assert.equal(later.decision.kind, 'accepted');
   assert.deepEqual(later.world.state.rng, [1, 2, 3, 4]);

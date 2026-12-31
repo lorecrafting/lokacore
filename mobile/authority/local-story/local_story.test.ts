@@ -512,7 +512,7 @@ test('jobs survive a restart: waiting to 19:00 after it moves Bram as without it
   assert.equal(state(b), state(c));
   const after = b.story.world().state as { containers: Record<string, string>; jobs: object };
   assert.equal(after.containers[BRAM], GREEN);
-  assert.deepEqual(Object.keys(after.jobs).sort(), [J1, J0]);
+  assert.deepEqual(Object.keys(after.jobs), [J1]);
 });
 
 // Breaks (04 §5.4; 03 §14): a scripted action's time cost not running the job due inside it, or its retry

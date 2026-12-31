@@ -173,6 +173,13 @@ outcome?}`), `jobs` (`{job, due_time, status}`), `choices` (the `choice.open` fi
 `status`, `opened_revision`, `choice_id?`). An unwritten section is absent, so a world that
 never writes one keeps its state hash.
 
+**A finished job leaves no row.** Within one decision a job that `job.complete` or `job.cancel` finishes keeps its row
+with that status, as the rest of the decision reads it. The adopted state and the saved rows drop it (`unfinished`,
+`runtime/proposal_adopt.ts`; `writeDelta`, `mobile/authority/local-story/commit.ts`), and `jobs` is absent again when the
+last row goes. So a saved job is a pending one, and no later decision, view or save check may need a finished one: the
+receipt keeps the op. A job id comes from its command's id and an ordinal (`foundation/id_source.ts`), so a dropped id is
+never given out again.
+
 ## Budgets
 
 The eleven composition-profile limits and their values are `LIMITS`
@@ -534,7 +541,7 @@ and closes the row. These share mutation target `{kind: encounter, encounter_id}
 
 A combat `job.schedule` retains the NPC DefinitionRef and adds `encounter_id`; legacy
 jobs omit it. `job.cancel {job_id, encounter_id}` requires a pending job bound to that
-encounter and makes its status cancelled, even before it is due. Existing job.complete
+encounter and makes its status cancelled, even before it is due; [its row then goes](#composition). Existing job.complete
 remains due-only. Encounter rows and job binding are canonical changed rows; omitted
 sections retain historical hashes. Composition and its precondition checks validate the
 supplement against independent fixtures.

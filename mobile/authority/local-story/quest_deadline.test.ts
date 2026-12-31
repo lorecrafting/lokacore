@@ -52,7 +52,7 @@ const ref = { cartridge_id: 'quest_sampler', cartridge_version: '0.0.1', kind: '
 // facts.json keeper_trust: default 2, reactions/late.json assigns 0.
 const trust = (w: World) => value(w, w.character, { ...ref, key: 'keeper_trust' } as never);
 const entry = (w: World) => gameView(w).journal[0]!;
-const job = (w: World) => Object.values(w.state.jobs ?? {}).find((j) => j.quest_instance_id)!;
+const job = (w: World) => Object.values(w.state.jobs ?? {}).find((j) => j.quest_instance_id);
 
 // One save file at `path`: open, cold reopen, invocations with stable ids.
 function save(t: TestContext, name: string) {
@@ -113,7 +113,7 @@ test('a pending generic deadline reopens, replays and its stale job only complet
   assert.equal(s.story.elapsed(run).kind, 'saved');
   s.reopen();
   const w = s.story.world();
-  assert.deepEqual([entry(w).state, job(w).status, trust(w)], ['resolved', 'completed', 2]);
+  assert.deepEqual([entry(w).state, job(w)?.status, trust(w)], ['resolved', undefined, 2]);
   coldReopen(s.path, bundle);
 });
 
@@ -139,8 +139,8 @@ test('expiry survives a failed and a lost COMMIT and replays once', (t) => {
     const committed = kind === 'lost';
     const w = s.story.world();
     assert.deepEqual(
-      [entry(w).state, job(w).status, trust(w), entry(w).remaining],
-      committed ? ['failed', 'completed', 0, undefined] : ['active', 'pending', 2, DUE],
+      [entry(w).state, job(w)?.status, trust(w), entry(w).remaining],
+      committed ? ['failed', undefined, 0, undefined] : ['active', 'pending', 2, DUE],
       kind,
     );
     assert.equal(receipts(s.p.sql), before + (committed ? 1 : 0), kind);

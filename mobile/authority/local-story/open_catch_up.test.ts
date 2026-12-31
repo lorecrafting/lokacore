@@ -254,7 +254,7 @@ test('a wage row the kernel advanced loads', () => {
       .sort();
   const later = launch(path, undefined, { wall: 90000, mono: 0 }, b); // 4000 world s: one wage due
   later.session.game();
-  assert.deepEqual(wageDue(later.sql), [64800 + 3600, 64800 + 7200]); // the run row and the next
+  assert.deepEqual(wageDue(later.sql), [64800 + 7200]); // the next one only
   later.sql.close();
   const again = launch(path, undefined, { wall: 90000, mono: 0 }, b);
   assert.equal(again.session.game()!.view().view.time, 64800 + 4000);

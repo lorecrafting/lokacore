@@ -64,8 +64,8 @@ export function commit(
   });
 }
 
-// The head and exactly the state rows the accepted delta wrote. A quest's row that `next` lacks was
-// retired: deleted, at any earlier write of it in the same delta too.
+// The head and exactly the state rows the accepted delta wrote. A quest's or a job's row that `next`
+// lacks was retired or finished: deleted, at any earlier write of it in the same delta too.
 function writeDelta(
   db: Db,
   next: World,
@@ -76,8 +76,8 @@ function writeDelta(
   for (const op of decision.delta.ops) {
     const [section, key] = row(target(op)) ?? [];
     if (!section) continue;
-    const value = next.state[section]![key!];
-    if (section === 'quests' && value === undefined)
+    const value = next.state[section]?.[key!];
+    if ((section === 'quests' || section === 'jobs') && value === undefined)
       db.runSync('DELETE FROM state_row WHERE section=? AND key=?', section, key!);
     else db.runSync(UPSERT, section, key!, encode(value as Json));
   }

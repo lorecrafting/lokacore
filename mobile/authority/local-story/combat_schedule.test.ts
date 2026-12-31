@@ -96,7 +96,7 @@ test('scheduled opponent departure reopens and reconciles before a harmless due 
   assert.equal(level(after, after.body, resourceRef(after, 'hp')), 10);
   assert.equal(level(after, rat(after), resourceRef(after, 'hp')), 6);
   assert.equal(Object.values(after.state.encounters!)[0].status, 'closed');
-  assert.equal(after.state.jobs![pending.job_id].status, 'completed');
+  assert.equal(after.state.jobs![pending.job_id], undefined);
   coldReopen(path, artifact);
 });
 
@@ -140,7 +140,7 @@ test('one who walks in and attacks as time passes leaves a save that opens, mid-
   assert.equal(engaged(q.story.world(), fresh.body)?.id, fight!.id);
   const due = q.story.world().state.jobs![fight!.row.job_id]!.due_time;
   assert.equal(pass(q.story, 3600, due).kind, 'saved');
-  assert.equal(q.story.world().state.jobs![fight!.row.job_id]!.status, 'completed');
+  assert.equal(q.story.world().state.jobs![fight!.row.job_id], undefined);
 });
 
 // Breaks (loka-hcnlh.184.43): time spent with the app closed or hidden opens a fight the player is not there for, also

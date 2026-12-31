@@ -60,6 +60,11 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   (`runtime/apply.ts` `own`), and only its last composition counts the state's jobs. Decide and commit
   went from 1.6 to 0.5 s for 1,023 hourly restocks of one item and from 4.0 to 0.8 s for 1,023 of 7; one
   real hour away (50 game hours) with 300 restocks from 148 to 7 s.
+- Finished job rows (Node on an M1, no phone yet): each decision walks every job row, so one Look took 0.08 ms with
+  none kept, 1.0 ms with 1,712, 8.3 ms with 10,000 and 50 ms with 51,712. A finished job now leaves no row
+  ([protocol](../system/protocol.md#composition)). Ten real hours away (500 game hours, in three absences) with 300
+  hourly restocks went from 274 to 32 s, from 149,842 job rows to 300, from a 132 MB save to 47 MB (its receipts) and
+  from 3.4 to 0.3 s to reopen.
 
 **Mobile builds**
 - Iterate on the M1; CI builds are clean-build proof, not the edit loop. Measured 2026-09-24

@@ -7,6 +7,7 @@ import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { runPopulation } from '../src/mechanics/population/shared.ts';
 import { rooted } from './combat_fixture.ts';
+import { ended } from './harness.ts';
 
 const run = 'bbbbbbbb-0000-4000-8000-000000000008' as never;
 const initial = () => genesis();
@@ -138,8 +139,8 @@ test('Attack releases carried coin and pauses the crow return', () => {
   );
   assert.equal(attack.decision.kind, 'accepted', JSON.stringify(attack.decision));
   world = attack.world;
+  assert.equal(ended(attack, oldJob), 'job.cancel');
   assert.equal(world.state.containers[coin], world.roomIds[`${prefix}:room/burrow`]);
-  assert.equal(world.state.jobs?.[oldJob]?.status, 'cancelled');
   assert.equal(
     gameView(world)
       .entities.find((e) => e.id === carrier.member_id)
@@ -226,6 +227,11 @@ test('a same-time return home suppresses the ordinary wander for that member', (
   if (origin?.kind !== 'spawned') return;
   const control = world.state.population_plans?.[key(origin.by)]!;
   const popJob = world.state.jobs?.[control.job_id]!;
+  const home = Object.values(world.state.crows ?? {}).find(
+    (row) => row.member_id === member,
+  )!.job_id!;
+  // The return as this instant's decision sees it: run, its row not yet gone.
+  const returned = { ...world.state.jobs![home]!, status: 'completed' as const };
   world = advance(world, START + 3600);
   assert.equal(world.state.containers[member], world.roomIds[`${prefix}:room/burrow`]);
   assert.equal(
@@ -237,7 +243,7 @@ test('a same-time return home suppresses the ordinary wander for that member', (
     state: {
       ...world.state,
       population_plans: { ...world.state.population_plans, [key(origin.by)]: control },
-      jobs: { ...world.state.jobs, [control.job_id]: popJob },
+      jobs: { ...world.state.jobs, [control.job_id]: popJob, [home]: returned },
     },
   };
   const population = runPopulation(
@@ -269,9 +275,10 @@ test('same-time stale acquire permits the ordinary crow wander', () => {
   const control = world.state.population_plans?.[key(origin.by)]!;
   const popJob = world.state.jobs?.[control.job_id]!;
   const oldJob = row.job_id!;
+  const stale = { ...world.state.jobs![oldJob]!, status: 'completed' as const };
   world = act(world, 'take', coin, 63);
   world = advance(world, START + 3600);
-  assert.equal(world.state.jobs?.[oldJob]?.status, 'completed');
+  assert.equal(world.state.jobs?.[oldJob], undefined);
   const crowFirst = {
     ...world,
     state: {
@@ -281,7 +288,7 @@ test('same-time stale acquire permits the ordinary crow wander', () => {
         [row.member_id]: world.roomIds[`${prefix}:room/burrow`],
       },
       population_plans: { ...world.state.population_plans, [key(origin.by)]: control },
-      jobs: { ...world.state.jobs, [control.job_id]: popJob },
+      jobs: { ...world.state.jobs, [control.job_id]: popJob, [oldJob]: stale },
     },
   };
   const population = runPopulation(
@@ -380,8 +387,8 @@ test('Shoo releases the exact carried coin and cancels its pending transport leg
   );
   assert.equal(shoo.decision.kind, 'accepted', JSON.stringify(shoo.decision));
   world = shoo.world;
+  assert.equal(ended(shoo, oldJob), 'job.cancel');
   assert.equal(world.state.containers[coin], world.roomIds[`${prefix}:room/burrow`]);
-  assert.equal(world.state.jobs?.[oldJob]?.status, 'cancelled');
   assert.equal(
     Object.values(world.state.crows ?? {}).find((row) => row.member_id === carrier.member_id)
       ?.phase,
@@ -457,7 +464,7 @@ test('crow acquisition harmlessly completes when another transfer moved the exac
   };
   world = advance(world, START + 150);
   assert.equal(world.state.containers[coin], moved);
-  assert.equal(world.state.jobs![job].status, 'completed');
+  assert.equal(world.state.jobs?.[job], undefined);
   assert.equal(
     Object.values(world.state.crows!).find((row) => row.job_id === job),
     undefined,

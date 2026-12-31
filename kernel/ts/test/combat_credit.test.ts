@@ -9,7 +9,8 @@ import type { DeltaOp, DomainEvent } from '../src/contracts.gen.ts';
 // Breaks: matching an unvalidated event/definition alone credits the wrong person or occurrence.
 test('credit delivery rejects counterfeit attribution and missing fatal/corpse provenance', () => {
   const initial = combatWorld();
-  const result = elapsed(attack(hp(initial, rat(initial, 3), 1), 3).world, 150);
+  const fight = attack(hp(initial, rat(initial, 3), 1), 3).world;
+  const result = elapsed(fight, 150);
   assert.equal(result.decision.kind, 'accepted');
   if (result.decision.kind !== 'accepted') return;
   const { events, delta } = result.decision;
@@ -22,7 +23,10 @@ test('credit delivery rejects counterfeit attribution and missing fatal/corpse p
   delete facts[
     key({ kind: 'fact', fact, scope: { kind: 'player', character_id: initial.character } })
   ];
-  const world = { ...result.world, state: { ...result.world.state, facts } };
+  // As the round's own decision sees it: its job has run and its row is not yet gone.
+  const [[round, job]] = Object.entries(fight.state.jobs!).filter(([, j]) => j.encounter_id);
+  const jobs = { ...result.world.state.jobs, [round]: { ...job, status: 'completed' as const } };
+  const world = { ...result.world, state: { ...result.world.state, facts, jobs } };
   // A root that is not a cast never takes the spell path (loka-kgd.101), even naming the death's cause.
   const root = {
     id: event.causation_id as never,

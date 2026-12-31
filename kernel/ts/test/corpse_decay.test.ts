@@ -13,6 +13,7 @@ import type { World } from '../src/runtime/decision.ts';
 import { runDecay } from '../src/mechanics/death/job.ts';
 import { holds } from '../src/runtime/invariants_world.ts';
 import type { DeltaOp, EntityId, JobId } from '../src/contracts.gen.ts';
+import { ended } from './harness.ts';
 
 const showcase = fragment('protocol/fixtures/toolbox_showcase_hash.json');
 
@@ -41,16 +42,18 @@ const jobOf = (world: World, corpse: string) =>
 test('an NPC corpse decays at 15000: its items fall to the room and the corpse leaves play', () => {
   const { world, ear, room, corpse } = died();
   assert.equal(world.state.containers[ear], corpse);
-  assert.equal(jobOf(world, corpse)?.due_time, 25200 + 15000);
+  const [decay] = Object.entries(world.state.jobs!).find(([, j]) => j.corpse_id === corpse)!;
+  assert.equal(world.state.jobs![decay]!.due_time, 25200 + 15000);
 
   const early = elapsed(world, 25200 + 14999, 2).world;
   assert.equal(early.state.containers[corpse], room);
   assert.equal(early.state.containers[ear], corpse);
 
-  const late = elapsed(early, 25200 + 15000, 3).world;
+  const last = elapsed(early, 25200 + 15000, 3);
+  const late = last.world;
   assert.equal(late.state.containers[ear], room);
   assert.equal(late.state.containers[corpse], world.consumed);
-  assert.equal(jobOf(late, corpse)?.status, 'completed');
+  assert.equal(ended(last, decay), 'job.complete');
 });
 
 // Breaks: decay scheduled when the world sets none (the no-setting worlds keep their bytes).
@@ -204,10 +207,16 @@ test('a goblin that dies and decays inside one elapsed span leaves play', () => 
   for (const [corpse] of corpses) {
     assert.equal(span.world.state.containers[corpse], world.consumed);
   }
-  assert.deepEqual(
-    corpses.map(([corpse]) => jobOf(span.world, corpse)?.due_time).sort(),
-    [40200, 40350],
+  const ops = [attack, span].flatMap(({ decision: d }) =>
+    d.kind === 'accepted' ? d.delta.ops : [],
   );
+  const decays = ops.flatMap((o) =>
+    o.op === 'job.schedule' && o.corpse_id ? [[o.due_time, ended(span, o.job_id)]] : [],
+  );
+  assert.deepEqual(decays.sort(), [
+    [40200, 'job.complete'],
+    [40350, 'job.complete'],
+  ]);
 });
 
 // Breaks: an independent guard that reads only saved corpse rows, so it refuses (or a composer
