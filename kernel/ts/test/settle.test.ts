@@ -266,8 +266,8 @@ test('kgd.159: a band moved out of its area in a later hour still reloads', () =
 test('kgd.159: a member in no room of this world fails the save loader', () => {
   const { w } = advance(band(99), 700);
   const loads = (at: string) => {
-    const containers = { ...w.state.containers, [member(w, 3).member_id!]: at as never };
-    return !!hydrate(band(99), { ...w.state, containers }, true);
+    const containers = { ...w.state.containers, [member(w, 3).member_id!]: at };
+    return !!hydrate(band(99), JSON.parse(JSON.stringify({ ...w.state, containers })), true);
   };
   assert.deepEqual([w.body, 'gone', room(w, 'square')].map(loads), [false, false, true]);
 });

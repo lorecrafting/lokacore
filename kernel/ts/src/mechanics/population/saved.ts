@@ -62,8 +62,7 @@ function originValid(
     origin.member_id === slot.member_id &&
     origin.slot === index &&
     origin.generation === slot.generation &&
-    same(origin.by, ref) &&
-    !!world.rooms[world.state.containers[slot.member_id!]]
+    same(origin.by, ref)
   );
 }
 
