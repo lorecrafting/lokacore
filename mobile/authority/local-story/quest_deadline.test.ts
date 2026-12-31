@@ -2,6 +2,8 @@
 // `late` 40 real minutes, 120000 logical units, after acceptance): cold reopen with the job pending,
 // replay, a failed COMMIT and a lost acknowledgement at expiry, and job rows that do not match the
 // save (docs/system/save.md, Quest deadline recovery).
+// mutate-covers: mobile/authority/local-story/job-save.ts
+// mutate-covers: mobile/authority/local-story/deadline-jobs.ts
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -20,6 +22,7 @@ import {
 import { value } from '../../../kernel/ts/src/mechanics/fact.ts';
 import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { openStory } from './authority.ts';
+import { jobSave } from './job-save.ts';
 import { coldReopen, elapsedHost, receipts } from './__tests__/elapsed-host.test.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-deadline-save-'));
@@ -148,7 +151,7 @@ test('expiry survives a failed and a lost COMMIT and replays once', (t) => {
   }
 });
 
-// Breaks (deadline-save.ts): a generic job row bound to another actor, or naming a quest with no
+// Breaks (job-save.ts): a generic job row bound to another actor, or naming a quest with no
 // deadline, loads and faults every later elapsed run instead of giving typed save_corrupt.
 test('a generic deadline job row that does not match the save is save_corrupt', (t) => {
   const s = save(t, 'forged');
@@ -174,4 +177,34 @@ test('a generic deadline job row that does not match the save is save_corrupt', 
     .prepare("DELETE FROM state_row WHERE section='quests' AND key=?")
     .run(original.quest_instance_id);
   assert.equal(opened(), 'open');
+});
+
+// Breaks (job-save.ts): the job of a legacy deadline (it has a `fact`) that names no quest instance, or
+// is due at another time than the authored one, loads and faults every later elapsed run. No cartridge
+// here has one, so the sampler's deadline is made one in memory.
+test('a legacy deadline job row that does not match its quest is refused', (t) => {
+  const s = save(t, 'legacy');
+  s.saved('find_key');
+  const w = s.story.world();
+  const [id, row] = Object.entries(w.state.jobs!).find(([, j]) => j.quest_instance_id)!;
+  const quest = 'quest_sampler@0.0.1:quest/find_key';
+  const legacy = {
+    ...w.cartridge.quests![quest]!,
+    deadline: { at: row.due_time, outcome: 'late', fact: { ...ref, key: 'found' } },
+  };
+  const cartridge = { ...w.cartridge, quests: { ...w.cartridge.quests, [quest]: legacy } };
+  const other = '00000000-0000-4000-8000-0000000000ff';
+  const load = (change: object, quests = w.state.quests, c: object = cartridge) =>
+    jobSave(initial, {
+      ...w,
+      cartridge: c,
+      state: { ...w.state, quests, jobs: { [id]: { ...row, ...change } } },
+    } as never);
+  load({});
+  assert.throws(() => load({ due_time: row.due_time + 1 }), SyntaxError);
+  assert.throws(() => load({ actor_id: other }), SyntaxError);
+  assert.throws(() => load({}, {}), SyntaxError);
+  // Neither has an instance row to compare: another actor's, and one no quest deadline ends.
+  assert.throws(() => load({ actor_id: other }, {}, w.cartridge), SyntaxError);
+  assert.throws(() => load({ job: { ...row.job, key: 'none' } }, {}), SyntaxError);
 });

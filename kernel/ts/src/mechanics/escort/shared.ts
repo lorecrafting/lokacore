@@ -37,7 +37,7 @@ export function stateIs(
 }
 
 /** The retained accepted start proves which NPC this relation follows. */
-function original(world: World, escort: EscortRelation) {
+export function original(world: World, escort: EscortRelation) {
   const row = world.state.choices?.[escort.continuation_id];
   const dialogue = row && world.cartridge.dialogues?.[refString(row.source)];
   const effect = dialogue?.choices[escort.choice_id]?.escort;
@@ -55,7 +55,7 @@ function original(world: World, escort: EscortRelation) {
 }
 
 /** A repeatable quest's next acceptance deletes the row this names: that escort has ended (escort@1). */
-const retired = (world: World, escort: EscortRelation) =>
+export const retired = (world: World, escort: EscortRelation) =>
   !world.state.quests?.[escort.quest_instance_id];
 
 /** Shared pending-option and Choose admission; only this effect requires the original authored NPC. */

@@ -10,12 +10,8 @@ Hard-won lessons for SQLite and persistence. Persistence lessons from R6 onward 
 - expo-sqlite on iOS sets no journal mode: the phone's save runs SQLite's default rollback
   journal (`delete`), not WAL. Headless tests run in that mode too, so a test never relies on
   WAL-only behaviour (a reader beside an open write) the phone lacks.
-- A receipt used to justify a derived quest or scene row must bind the stored command ID,
+- Where a receipt is read as evidence (the one narration shown on reopen), it must bind the stored command ID,
   full definition references, scopes and event cause/correlation, not just matching keys.
-  Mutate each linked field in a real saved SQLite row and require typed corruption recovery
-  without rewriting the file; include intermediate scene values and an uncertain COMMIT.
-  Compare a receipt's branch effects to the current rows in both directions: a historical
-  lost transition cannot justify a later active quest merely because its fact rows changed.
   Generic row validators skip a mechanic's own fields: an active bleed row missing every
   active field passed them (C5-S1). Each new persisted field gets its own forged-row red control
   ([C5 save review](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/reviews/2026-10-06-c5-bleeding-bandage-save-second-review.md)).
@@ -45,4 +41,6 @@ Hard-won lessons for SQLite and persistence. Persistence lessons from R6 onward 
   kernel would throw or hang on the next command. If any sequence of accepted commands can reach
   the state, the check goes, and if the kernel then throws, fix the kernel. Facts and holders are
   evidence of nothing: a book, a reaction, a death or a theft reaches them too, and each inference
-  from them refused a lawful save for good (#544, loka-vduxr.10).
+  from them refused a lawful save for good (#544, loka-vduxr.10). The loaders that re-counted coins,
+  wares, lessons and riddle tries against old receipts did it four more times, and are gone
+  (loka-tf2yw.17): `coldReopen` compares rows with receipts in tests, and nowhere else.

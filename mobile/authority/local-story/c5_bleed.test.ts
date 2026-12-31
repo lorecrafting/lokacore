@@ -187,7 +187,7 @@ test('refreshed early expiry replays and ticks after two real SQLite cold opens'
 // Breaks: failed or uncertain tick/cure COMMIT leaks half of HP, wound, job or item custody;
 // an idempotent retry spends the bandage twice.
 test('active tick and exact cure reconcile real SQLite COMMIT faults and replay once', (t) => {
-  // Inline teacher: skills-save accepts a skill fact only from a committed skill.acquire choice.
+  // Inline teacher: the cure asks for a skill.
   const { prefix, ref } = sampler;
   const teach = (c: any) => {
     c.lock.capabilities.dialogue = 1;

@@ -1,4 +1,4 @@
-// riddle-save over the riddle fragment (kernel/ts/test/riddle_fixture.ts): a sphinx beside Bram asks
+// Saves over the riddle fragment (kernel/ts/test/riddle_fixture.ts): a sphinx beside Bram asks
 // a three-try riddle of the lantern quest (bank T I D E, answer tide). Expected texts and limits are
 // authored there.
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { presenter } from '../../app/book/presenter.ts';
 import { elapsedHost } from './__tests__/elapsed-host.test.ts';
 import { openStory } from './authority.ts';
 import { attemptEvidence } from './riddle-receipt.ts';
-import { localSession } from './session.ts';
+import { localSession, openGame } from './session.ts';
 
 const initial = genesis();
 const id = (kind: string, name: string) => entity(initial, kind, name);
@@ -70,9 +70,8 @@ const tmp = (t: any) => {
   return dir;
 };
 
-// Breaks (loka-x6t.5): riddle-save not counting a Talk that left the riddle (riddle-save.ts:128),
-// or its receipt query missing that close (:40), so the save cold-opens save_corrupt; or the
-// attempt row or the new speaker is lost on reopen.
+// Breaks (loka-x6t.5): a Talk that left the riddle cold-opens save_corrupt, or the attempt row or the
+// new speaker is lost on reopen.
 test('a riddle left by a Talk reopens closed at count one beside the new speaker', (t) => {
   const path = join(tmp(t), 'talk.db');
   let a = setup(path);
@@ -236,21 +235,18 @@ test('failed and lost COMMIT of wrong, third and correct answers reconcile once'
     }
 });
 
-// Breaks: forged count, actor, source, quest or revision on the saved row, or a forged attempt
-// op, loads as lawful state, or the refusal deletes progress.
-test('bounded saves refuse forged rows and wrong receipts without deleting progress', () => {
+// Breaks: a saved row with no count, one past its limit, or another actor or source loads as lawful
+// state, or the refusal deletes progress.
+test('bounded saves refuse forged rows without deleting progress', () => {
   const bram = id('npc', 'bram');
   const mutations: ((r: any) => void)[] = [
     (r) => delete r.attempts,
     (r) => (r.attempts = null),
     (r) => delete r.attempts.count,
     (r) => (r.attempts.count = null),
-    (r) => (r.attempts.count = 2),
     (r) => (r.attempts.count = 3),
     (r) => (r.actor_id = bram),
     (r) => (r.source.key = 'bram'),
-    (r) => (r.quest_instance_id = bram),
-    (r) => r.opened_revision++,
   ];
   for (const mutate of mutations) {
     const a = setup();
@@ -267,39 +263,6 @@ test('bounded saves refuse forged rows and wrong receipts without deleting progr
     assert.equal(a.sql.prepare('SELECT count(*) AS n FROM state_row').get()!.n, rows);
     a.sql.close();
   }
-  const ops: ((o: any) => void)[] = [
-    (o) => (o.prior_count = 1),
-    (o) => (o.source.key = 'bram'),
-    (o) => (o.quest_instance_id = bram),
-    (o) => (o.actor_id = bram),
-  ];
-  for (const mutate of ops) {
-    const a = setup();
-    a.start();
-    a.submit('EDIT');
-    const last = a.last();
-    const response = JSON.parse(last.response as string);
-    mutate(response.delta.ops[0]);
-    a.sql
-      .prepare('UPDATE receipt SET response=? WHERE command_id=?')
-      .run(JSON.stringify(response), last.command_id);
-    assert.equal(a.reopen().kind, 'save_corrupt', mutate.toString());
-    a.sql.close();
-  }
-  // A one-time quest's sitting binds to its row even with row and receipt forged together.
-  const a = setup();
-  a.start();
-  a.submit('EDIT');
-  const row = a.row();
-  const forged = a.sql
-    .prepare('UPDATE receipt SET response=replace(response,?,?) WHERE response LIKE ?')
-    .run(row.quest_instance_id, bram, `%${a.view().choice!.continuation_id}%`);
-  assert.ok(forged.changes >= 2);
-  a.sql
-    .prepare("UPDATE state_row SET value=? WHERE section='choices' AND key=?")
-    .run(JSON.stringify({ ...row, quest_instance_id: bram }), a.view().choice!.continuation_id);
-  assert.equal(a.reopen().kind, 'save_corrupt');
-  a.sql.close();
 });
 
 // Breaks: a stored answer, choice, command id, outcome evidence or participant binding that no
@@ -336,7 +299,11 @@ test('stored riddle command, binding and evidence mismatches become typed save c
     a.sql
       .prepare('UPDATE receipt SET command=?,response=? WHERE command_id=?')
       .run(JSON.stringify(r.command), JSON.stringify(r.response), last.command_id);
-    assert.equal(a.reopen().kind, 'save_corrupt', mutate.toString());
+    assert.throws(
+      () => openGame(a.db, a.b, a.host),
+      (e: any) => e.cause?.kind === 'save_corrupt',
+      mutate.toString(),
+    );
     a.sql.close();
   }
 });

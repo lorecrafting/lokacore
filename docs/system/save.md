@@ -39,29 +39,49 @@ Refusals, nothing written:
 
 ### What reopen proves
 
-Opening reads the head, the rows and the newest receipt; it replays no receipts (owner decision,
-[fast cold open](../decisions/owner-decision-fast-cold-open-2026-11-01.md)). It refuses a row that
-does not parse or validate, a newest receipt whose id, actor or revision does not bind to the head,
-a head clock behind the newest receipt, and a row the kernel would throw or hang on at the next
-command ([reopen principle](../lessons/storage.md)). A newest response that is no decision, or ops of
-the wrong shape where the deer or skills loader reads them, refuses too. At a row a loader reads, a `TypeError` is never a bad save: a bug of ours must not offer to
-wipe one, so another malformed shape only edits reach is a plain fault with the save kept. The
+Opening reads the head, the rows and the newest receipt, not the receipts before it (owner decision, [fast cold open](../decisions/owner-decision-fast-cold-open-2026-11-01.md)).
+It refuses a row that does not parse or validate, a newest receipt whose id, actor or revision does
+not bind to the head, a head clock behind the newest receipt, and a row that a listed check knows the
+kernel would throw or hang on at the next command ([reopen principle](../lessons/storage.md)). Not
+checked: a damaged population row or job time, which opens and then faults. Each row check
+(`mobile/authority/local-story/*-save.ts`, listed in `receiptRecovery`, `receipt-save.ts`) reads rows and the cartridge,
+never a receipt. A `TypeError` at a row a loader reads is never a bad save: a bug of ours must not
+offer to wipe one, so a malformed shape only edits reach is a plain fault with the save kept. The
 first screen is the exception, and deliberately: `checked` reads the view before the Book draws, so
 any throw there refuses, because a row the view cannot show is a save it cannot show and Start over
-is the way forward (`start_over.test.ts`, "a save with no body row"). Any other state row or older receipt that parses opens, whoever
-wrote it: a hand edit, wrong rows from a kernel or writer bug (they now persist and later saves build
-on them), and a stale page from a bad restore (the next action saves on the wrong state). Receipts
-stay written. `receiptHistory` (`receipt-history.ts`) still replays every accepted receipt, in tests
-only (`coldReopen`): that is the one check of rows against receipts, and it runs before ship. A line below that says a receipt
-replay cannot pay, allocate or grant twice is about replaying one invocation, not about opening.
-This section wins over the sections below: where one lists forged, missing or contradictory receipt
-evidence as `save_corrupt`, opening refuses it only if that section's loader still reads the row
-(a commerce reconcile, the newest receipt); otherwise the claim holds for `receiptHistory`.
+is the way forward (`start_over.test.ts`, "a save with no body row").
+
+Any other state row or older receipt that parses opens, whoever wrote it: a hand edit, a purse or a
+shop's stock that no trade explains, wrong rows from a kernel or writer bug (they now persist and
+later saves build on them), and a stale page from a bad restore (the next action saves on the wrong
+state). Receipts stay written. `receiptHistory` (`receipt-history.ts`) still replays every accepted
+receipt and compares the result to the rows, in tests only (`coldReopen`): that is the one check of
+rows against receipts, and it runs before ship. The numbers in it are held by the kernel's own tests.
+
+Three reads at open or just after it touch older receipts:
+
+- One text search over the commands for a cheat, on a release host: nothing but its receipt says a save
+  used one, and such a save opens only on a dev host. It parses the matches alone (under 1 ms per
+  1,000 receipts on the M1).
+- The last shown narration: receipts newest first, until one has lines the Book can show.
+- The [game trace](#the-game-trace) catch-up, bounded by its own cap.
+
+Once open, the Combat page looks up the receipt that opened its fight, once a fight. One it cannot read (bad JSON
+or a damaged page) counts as no known opener: a throw there would leave the player no page and so no start over
+(`combat_opener.test.ts`, "a fight whose opening receipt is damaged").
+
+The newest receipt is found by its rowid and then read by its command id, and the next invocation id is one
+step on the receipts' other key: a few steps on each index however many receipts there are, and an index
+damaged on that path refuses here, with start over, not at every press (`smoke.test.ts`, "a damaged receipt index").
+
+This section wins over the sections below. They say what a save holds and what each COMMIT keeps
+together; where one still calls receipt evidence `save_corrupt`, that is `receiptHistory`'s
+comparison in tests, or the check of the one narration shown.
 
 The session controller adds `save_corrupt` causes with the new game in place after a story
 opens: a world whose first screen cannot be built
-(`mobile/authority/local-story/session.ts:60`), or a receipt response in the story's scope
-that is not valid JSON or has a narration line without a key (`:71`). A stored Read command
+(`checked`, `mobile/authority/local-story/session.ts`), or a receipt response in the story's scope
+that is not valid JSON or has a narration line without a key. A stored Read command
 that is invalid JSON or has no valid target also follows this corruption path. A
 successful readable-scripted action receipt also requires a valid committed Command bound to
 `receipt.command_id`, the pinned scripted action's action, and exactly one root-caused
@@ -510,11 +530,10 @@ save compatibility.
 Non-riddle receive and hand_over narration recovers its original speaker from the
 committed Choose command and retained bound row, with matching choice/outcome, original
 item transfer, fact consequences and quest resolution when declared. Unrelated latest
-receipts cannot supply authority. Load validates retained role identities and the branch
-and terminal evidence against authored definitions: malformed rows, impossible custody,
-or stays terminal status without the original message directly with the terminal NPC are
-`save_corrupt`. Legal ground, held-container and corpse custody before turn-in remain
-valid. No repair, transcript or save table is added; rollback and either unknown-COMMIT
+receipts cannot supply authority. Load validates each choice row's shape, source and role
+identities against the authored dialogue (`dialogue-save.ts`): a malformed row, or an item
+held in a loop, is `save_corrupt`. Who holds the message, and how its quest ended, is evidence of nothing.
+No repair, transcript or save table is added; rollback and either unknown-COMMIT
 outcome retain the existing confirmed-disk adoption fence.
 
 
@@ -523,53 +542,30 @@ outcome retain the existing confirmed-disk adoption fence.
 The existing state_row table persists actor-keyed escorts through the ordinary changed-row
 transaction. Load validates each typed row against its actor/body, original start ChoiceRow
 and original NPC, whose container must still be a room. It does not read the NPC's life or
-co-location or a repeatable quest's row, nor prove a completed row's quest outcome from it: each is reachable by accepted commands (a repeatable quest's next acceptance deletes the row), and the kernel separates a following escort that loses one
-([escort@1](mechanics.md#escort1)). Separated permits player departure or later co-location before explicit Rejoin. Completed
-requires its own receipt, as every status does; the speaker may die and the NPC may move afterward. Every committed
-intermediate state must reopen and reconcile under the same boundary.
+co-location or a repeatable quest's row, nor prove a status from a receipt: each is reachable by accepted commands (a repeatable quest's next acceptance deletes the row), and the kernel separates a following escort that loses one
+([escort@1](mechanics.md#escort1)). The check is the kernel's own (`original`, `retired`), since any other row faults at every
+move. Separated permits player departure or later co-location before explicit Rejoin; the speaker may die and the
+NPC may move after Completed.
 
 ## Bell choice return recovery
 
-In the Q3-B release, load checks the retained bell, allegiance, Q3 terminal and
-scene line together. An accepted Q3 requires its eligible Q2 row, even before Ring.
-Each bell scene line must be an integer in its compiler-generated scene fact bounds.
-Resolved Q3/prior requires a committed Ring receipt whose stored command identity,
-full fact references and scopes, Q3 transition, and resolved event quest/actor/cause
-match that actor's save. The receipt must assign the bell and allegiance, resolve
-that actor's Q3 instance and start the `bell_rung` scene. A failed Q2/lost additionally requires the same Ring receipt to
-fail that Q2 instance and assign lost child status; the child's accepted meeting,
-return selection and escort must be absent. A completed stays/rescued Q2 or an
-active Q2 after the accepted child meeting remains legal after Ring. A retained
-Q2/lost transition against a current non-lost Q2 row is contradictory.
+In the Q3-B release, the bell, allegiance, Q3 terminal and scene line change together. An accepted Q3
+requires its eligible Q2 row, even before Ring. The Ring receipt assigns the bell and allegiance,
+resolves that actor's Q3 instance and starts the `bell_rung` scene. A failed Q2/lost has the same
+Ring receipt fail that Q2 instance and assign lost child status. A completed stays/rescued Q2 or an
+active Q2 after the accepted child meeting remains legal after Ring.
 
-The Q3-F release extends this check for a silent bell. Resolved Q3/fox requires resolved
+The Q3-F release adds a silent bell. Resolved Q3/fox has resolved
 Q2/rescued or Q2/stays with the corresponding retained child status, bell false,
 allegiance fox, `scene_bell_rung` still 0 and `scene_bell_silenced` started or
-ended. Its own committed Silence receipt must identify the actor, exact Belfry
-bell detail and action, assign player-scope allegiance unknown → fox, resolve
-that actor's Q3/fox from the fact-change consequence and start
-`scene_bell_silenced` from the matching quest-resolved event. It may not change
-Q2, child status or bell, or emit a story point. The original Q2 terminal
-evidence remains required; a forged Q2 row does not become valid through a
-Silence receipt. Before either choice, both scene facts are 0; after Ring, the
-silent scene fact stays 0. A retained opposing scene, changed bell or allegiance,
-or a Q3 outcome inconsistent with its causal receipt is contradictory. An exact
-receipt replay cannot start a second scene or reverse the terminal choice.
-Missing or
-contradictory quest rows, facts, scene state or receipt are `save_corrupt`, with
-the existing Start over path and no silent repair. Both choice receipts and
-every scene continuation use the existing changed-row transaction and unknown
+ended. An exact receipt replay cannot start a second scene or reverse the terminal choice. Both
+choice receipts and every scene continuation use the existing changed-row transaction and unknown
 COMMIT fence.
 
-Bound return validation admits mutually exclusive alternatives: no branch keeps the message
+A bound return has mutually exclusive alternatives: no branch keeps the message
 with its original source; stays requires its original receive and optional stays handoff;
-rescue keeps the message with the original source and requires its original escort path.
-Branch, quest outcome, status, escort and own committed receipts must agree. The forged
-terminal refusal applies before either selection. Missing/swapped/malformed roles or escort
-rows, cross-branch evidence and impossible locations are typed save_corrupt without repair.
-Own committed start/Rejoin/terminal receipts must carry an escort transition and derive original NPC
-narration. The latest committed escort transition must match the stored relation. Unrelated latest
-receipts and current room never prove success. Existing rollback,
+rescue keeps the message with the original source and requires its original escort path. Malformed
+roles or escort rows are typed `save_corrupt` without repair. Existing rollback,
 unknown-COMMIT fence, exact retries and explicit old-pin refusal remain unchanged.
 
 <a id="green-finale-recovery-planned-a3"></a>
@@ -606,11 +602,8 @@ starts the epilogue by itself.
 
 The B2 S2 occurrence, bound actor/Peg/Aldric/ledger, expiry job and any explicit
 participating penny rows are saved as ordinary changed rows with the same receipt as
-their accepted decision. Reopen validates the original IDs against the pinned release,
-quest terminal state against `priory.tithe_delivered`, the pending/cancelled job against
-the occurrence, exact participating balances and a retained choice/receipt against
-its actual transfer and outcome. A missing, malformed or contradictory row refuses
-as `save_corrupt` without guessed repair. Unknown COMMIT stays fenced; receipt replay
+their accepted decision. Reopen checks the [expiry job row](#quest-deadline-recovery) and
+no balance or outcome. Unknown COMMIT stays fenced; receipt replay
 cannot duplicate the ledger, payout or penalty. The deadline keeps running through
 death and reopen. See the [selected S2 mechanic](mechanics.md#s2-chandlers-debt-selected-contract).
 S2 recovery is installed in the [current chapter](cartridge.md#current-bundled-chapter).
@@ -622,21 +615,16 @@ S4 state and topic knowledge in ordinary typed player facts/quest rows; only an
 opted riddle adds its typed continuation count. Persist changed rows and receipt
 atomically. Cold reopen at zero/one/two mistakes restores the exact continuation,
 opening revision, actor, original wisp, dialogue/choice/quest references and count;
-exact-selector Talk receipts must justify the selected dialogue source;
 a third mistake restores a closed sitting and immediate Ask again, never an active
 count-at-limit pending row. Unsent tiles are not saved. After correct answer,
 restore resolved S4, both narrative truth and known ward, and the original bound
 success line once; repeated receipt replay adds no grants or attempts.
 
-Validate each attempt at its historical revision against its source, answer-bank
-validity, exact prior count, actor, participants, causal command/receipt and closure
-or resolution, then reconcile with current rows. Close/death/current light changes
-cannot retroactively invalidate a lawful historical answer. Discovery requires
-successful owned Seek evidence; wrong/malformed answers justify no answered fact
-or ward grant. Reopen does not reconcile topic truth with grants: a fact has other
-lawful writers, so its current value is no evidence of who wrote it
+Load checks a bounded row's count against its dialogue's limit (`validAttempts`), its actor, source and
+roles. A lower or higher count within the limit opens. Reopen does not reconcile topic truth with
+grants: a fact has other lawful writers, so its current value is no evidence of who wrote it
 ([principle](../lessons/storage.md)).
-Missing/null/corrupt bounded counts or bindings, forged wrong receipts and
+Missing/null/corrupt bounded counts or bindings and
 pending-at-limit states refuse `save_corrupt` without repair/deletion.
 No defaulting a missing counter to zero on load.
 
@@ -685,70 +673,24 @@ handoff reuse.
 
 The selected [B3 exchange](mechanics.md#pegs-immediate-shop-b3-selected-contract)
 changes the exact item's containment row and both penny rows with one receipt.
-Failed or unknown COMMIT follows the existing fence and reconciliation path. Reopen
-validates the offered item identity, current custody and participating balances;
-it does not rebuild stock from an independent count or mint a missing shelf item.
-
-B3 extends B2's S2 balance/receipt validator, including its unaccepted, active,
-resolved and expired branches. For pennies in this chapter, reconcile the actual
-accepted B3 exchanges and the optional S2 payout in saved revision order from the
-authored player, Peg and Aldric starts. Each receipt's exact debit/credit must match
-the balances at *that commit*, its bound participants, price or payout and item/
-quest outcome; the final replayed balances must match the current saved rows. The rows read skip
-an elapsed receipt that moves neither an entity nor a resource.
-An S2 payout receipt may therefore begin after a Buy or end before a later Buy.
-Do not compare its historical `from`/`to` directly with current balances, or
-require a player still to hold the authored start or start-plus-reward. Reject
-missing, reordered, forged or unexplained transfers, wrong recipients and
-contradictory custody/outcome evidence as `save_corrupt`. Use the existing receipt
-and changed-row trust boundary, not a second money ledger or save migration.
-Receipt replay cannot pay or move the item again; malformed current-build truth
-leaves the save intact.
-
-A ware or a coin may also move with no exchange: eaten, crafted, handed over in talk, left by a
-corpse, or moved and paid by a rule. Recovery keeps no list of those causes, because a list refuses
-ordinary play as each mechanic is added (loka-kgd.224). It checks what a receipt can prove: every
-move starts where the last one left the ware or the purse; a command that names the item it moves
-(Take, Drop, Put, Give, Wear, Remove, a corpse's recovery) makes that item's first move as it says;
-a command with a price pays exactly it; a Buy or Sell moves no other ware or coin itself. A rule's
-restock of the ware just moved joins that command's writer group
-([Homestead hs-1](mechanics.md#replenish-on-an-event-homestead-hs-1)), so only the first move is the
-command's own. A rule's coin joins the group of the purse's last writer too, and is told apart by the
-time it carries (`at`), which a command's own payment never does. No price is due from a failed test
-on a priced answer, a barter or a waived crossing; the last leaves no mark on its receipt but the
-coin it did not take, so a crossing with no payment of its own is read as waived.
-A purse is followed from the row the new game made; a creature a population spawns has none, whatever
-its template says. A sale's line may be any of its
-[wordings](mechanics.md#narration-variety-and-visit-tiers-toolbox-row-w7), as its command picks.
-
-A [stock offer](mechanics.md#stock-sensitive-prices-toolbox-row-w11) (toolbox row W11) is
-reconciled the same way except that its Buy quote is not compared with a static price, its
-moved item must be one of the offer's set, and its set is not tracked as offer custody. Each
-quote is computed when the Buy commits and is not recomputed at open.
+Failed or unknown COMMIT follows the existing fence and reconciliation path. Receipt replay
+cannot pay or move the item again. Opening re-counts no coin and follows no ware: any balance and
+holder that parse are taken as they are, because every list of lawful causes refused honest play as
+a mechanic was added (loka-kgd.224). What a trade moves is held by the kernel's tests, and that rows
+follow receipts by `coldReopen` in tests.
 
 ### Service recovery
 
 [B8](mechanics.md#b8-mauds-immediate-services-selected-contract)
 stores only changed balances, entitlement, meal stock, ale row and settled MV
 plus head/receipt in the existing transaction. No service ledger/table, save
-migration or reset-on-open exists. Reopen/reconciliation validates the exact
-original actor/body/provider/service/quote, full refs/scopes, causal command and
-prior/result rows against authored initial truth and revision-ordered receipts.
-B3/S2 payment history and B7 liquid history must recognize the new service
-producer without weakening their own checks. Merely plausible bounded stock,
-MV or paid=true is insufficient evidence. Lawful later movement, death, elapsed
-recovery and other payment producers cannot invalidate an old service receipt.
+migration or reset-on-open exists. Reopen checks the liquid rows ([liquid](#liquid-recovery)) and
+re-derives no payment, stock or entitlement.
 A [bank](mechanics.md#property-and-bank-toolbox-rows-24-and-25) receipt carries
 a second money pair, body to vault for a deposit (after the fee) and vault to
-body for a withdraw (before the fee), reconciled like the fee pair.
+body for a withdraw (before the fee).
 
-Room proof requires its unique paid transition and matching exact payment;
-meal proof requires one exact stock debit/payment and independently valid capped
-MV settlement; drink proof requires historical provider-owned exact vessel/kind,
-complete serving debit/payment and MV settlement. Missing/extra malformed opted
-rows, altered bounded stock/quantity, forged entitlement, swapped provider/service,
-wrong price or omitted benefit/payment yields typed `save_corrupt`, preserving
-the file. Never grant, refill, delete, heal or repin to repair a save.
+Never grant, refill, delete, heal or repin to repair a save.
 
 Real failed COMMIT and uncertain-not-committed reopen all prior state; uncertain
 committed/lost acknowledgement reopen all next state. Input and elapsed remain
@@ -762,7 +704,7 @@ committed command identity, never inferred from an unrelated latest receipt.
 
 ### Character choice recovery
 
-The `characters[CharacterId]` row is one immutable `character.select` value holding ancestry and all six textual-ref attribute values. D11's once-only selection belongs to the character identity, not the body returned from death. The selected ancestry, six values, initial acquired skill and initial Priory/Fen value commit with one command receipt through the existing changed-row transaction. No partially selected state may be adopted or rendered. Initial no-choice is legal only before that command and admits no ordinary gameplay. Reopen and reconciliation validate the pinned declaration against the exact character and selected effects; missing/null/malformed or contradictory rows and accepted receipt evidence return typed `save_corrupt` without repair or deletion. An inherited acquired skill needs that exact creation receipt as its alternate provenance under [C1 recovery](#learned-skill-and-lesson-recovery); it is not a forged teacher grant. The starting faction change likewise needs the exact creation receipt as its alternate provenance under B2's revision-ordered faction validation, not an unexplained change from zero. Later lessons and faction changes retain their existing evidence rules. The existing explicit Start over remains available. A mismatch with a release not carried still refuses by pin, never reinterprets a previous character choice.
+The `characters[CharacterId]` row is one immutable `character.select` value holding ancestry and all six textual-ref attribute values. D11's once-only selection belongs to the character identity, not the body returned from death. The selected ancestry, six values, initial acquired skill and initial Priory/Fen value commit with one command receipt through the existing changed-row transaction. No partially selected state may be adopted or rendered. Initial no-choice is legal only before that command and admits no ordinary gameplay. Reopen and reconciliation validate the pinned declaration against the exact character and selected effects; missing/null/malformed or contradictory rows and accepted receipt evidence return typed `save_corrupt` without repair or deletion. The existing explicit Start over remains available. A mismatch with a release not carried still refuses by pin, never reinterprets a previous character choice.
 
 Failed COMMIT leaves no selected state. For an uncertain COMMIT, fence input until receipt reconciliation proves either the full choice or its absence. Lost acknowledgement and same-invocation retry replay the one committed result; a new invocation with a different choice refuses without changing attribute, skill or faction rows. Cold reopen is required before and after choice, after later training, after death and owned-corpse recovery, and after a refused incompatible pin. The installed row and receipt validators enforce this shape; the [D11 source review](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/reviews/2026-10-06-d11-character-choice-primary-review.md) records real SQLite fault/replay/reopen proof. Adoption keeps structural sharing.
 
@@ -775,21 +717,8 @@ again from the pinned cartridge policy on every open/use; do not save or repair 
 Cold reopen must accept every legal state after Talk, each lesson, Wear/Remove,
 Attack, defended round, opponent death, player death and possession recovery.
 
-Extend [B3's revision-ordered balance recovery](#shop-recovery) with Tobin's
-authored penny start and accepted lesson payments. Validate each historical payment
-at its own revision, its exact bound teacher, skill/choice and amount, and both
-debit/credit; subsequent commerce/S2/other accepted transfers may change current
-balances. Validate each true acquired fact against exactly one accepted typed grant
-for that character/declared skill, binding command, continuation, source dialogue,
-choice, roles, root cause and consequence. The swords grant proves its exact
-incoming item identity at that commit; lawful later Wear/Drop/Give/death custody
-must not be compared to the original body-held destination. Ordinary current custody
-validation still applies. False/omitted membership is legal only without a successful
-acquisition receipt; reject contradictory receipts or missing acquired rows.
-
-Null/non-Boolean facts, wrong skill/actor/teacher identities, duplicate successful
-grants, forged payment or gift evidence, unexplained balances, or a defense event
-inconsistent with its hit/loss produce typed `save_corrupt`, leaving the file intact.
+A saved skill fact is a fact row like any other: load checks its type and target
+([facts](#entity-and-pair-fact-recovery)), not which lesson granted it or what was paid.
 Closed/replaced encounter jobs remain harmless after reopen. Do not cache weapon
 or defense eligibility in an encounter: the later due consumer re-reads saved custody,
 membership, qualification, life and posture.
@@ -804,9 +733,9 @@ Start over remain; C1 supplies no old-save migration or silent deletion.
 
 [D12](mechanics.md#d12-practical-skill-consumers-selected-contract) uses C1 reserved acquired facts and dialogue choice/history, B3 participating balances and B5 ordinary item custody. Each lesson, careful Harvest or Buy commits its complete changed rows, head and one receipt before memory adoption/reply; no skill table, saved qualification, quote row, stock count or extra money ledger is introduced.
 
-Extend revision-ordered skill/payment reconciliation for the exact original Sedge/Peg lesson bindings. Validate one typed acquisition and the exact payer debit/teacher credit at the accepted revision, including lesson choice resolution; free swim retains its independent evidence. An INT/DEX/MV-unqualified lesson acquisition is legal. Historical careful Harvest proves its method/action/target, acquired and current qualification at that settled revision, the complete selected distinct eligible room-held IDs, combined carrying admission, every transfer and matching acquisition event. Historical Buy recomputes its effective bound quote from the pinned declaration, acquired state and settled MV at that original revision, then validates conserved payment and exact item transfer. Today’s MV, balances, skill state or post-action herb/shop custody cannot invalidate lawful old evidence; the replayed resulting rows must still match current saved truth.
+A learned skill, a harvested herb or a purse opens as its row says; no lesson, harvest or price is worked out again.
 
-Cold reopen covers each legal Talk/Choose, learned-but-unqualified, careful two-item transfer, ordinary stock-one Harvest, shop exchange, storage/drop/death/recovery and later S9 state. Missing or duplicated herb transfer/event, false acquisition/payment evidence, stale or forged discounted price, unexplained balance or invalid current rows is typed `save_corrupt` with in-place Start over, leaving bytes intact. Prove real failed COMMIT, uncertain absent/committed outcomes, lost acknowledgement and same-invocation replay at all three new boundaries: all prior or all next truth, fenced input/elapsed until reconciliation, no second fee, transfer, grant or narration. Pin mismatch remains explicit refusal with no silent reset; frozen fixture histories remain unchanged.
+Cold reopen covers each legal Talk/Choose, learned-but-unqualified, careful two-item transfer, ordinary stock-one Harvest, shop exchange, storage/drop/death/recovery and later S9 state. Prove real failed COMMIT, uncertain absent/committed outcomes, lost acknowledgement and same-invocation replay at all three new boundaries: all prior or all next truth, fenced input/elapsed until reconciliation, no second fee, transfer, grant or narration. Pin mismatch remains explicit refusal with no silent reset; frozen fixture histories remain unchanged.
 
 <a id="d7-deer-recovery-planning-contract"></a>
 
@@ -1092,7 +1021,7 @@ reload remains separate from real SQLite transaction/fault evidence.
 
 ### Deer recovery
 
-Persist each of the three plan controls and one-slot rows, immutable deer/hide origins, current sight binding/job, ordinary location/HP/encounter/corpse/custody, last-flight clock, head and receipt with changed rows in one transaction. Validate exact current generation/role/parent, player-entry or population-transfer cause (including the completed historical population control job named by that receipt’s `population.control.expected.job_id`, never a sight-bearing job), and current sight occurrence/due; do not require a historically fled deer to remain in its departure room. Reopen every lawful committed prefix, including pending sight while combat is open, an expired harmless sight job with successor still pending, a surviving round's checked equal-due handoff to flight, death canceling sight, a living fled member, dead slot before/at replacement and old owned hides after replacement.
+Persist each of the three plan controls and one-slot rows, immutable deer/hide origins, current sight binding/job, ordinary location/HP/encounter/corpse/custody, last-flight clock, head and receipt with changed rows in one transaction. The kernel checks the current generation, role, parent and sight job against each other (`kernel/ts/src/mechanics/population/saved.ts`); do not require a historically fled deer to remain in its departure room. Reopen every lawful committed prefix, including pending sight while combat is open, an expired harmless sight job with successor still pending, a surviving round's checked equal-due handoff to flight, death canceling sight, a living fled member, dead slot before/at replacement and old owned hides after replacement.
 
 Row checks that do not need history stay `save_corrupt` without rewriting bytes; evidence only a replay could compare is [not checked at open](#what-reopen-proves). Genuine failed COMMIT, unknown committed and absent COMMIT, lost acknowledgement and same-invocation replay resolve the complete prior or next state with no duplicate animal, hide, transfer or job. Preserve explicit release-pin refusal and in-place Start over; do not migrate or delete an owner save silently. Browser refresh is separate evidence from real SQLite fault proof.
 
@@ -1100,9 +1029,7 @@ Cross-mechanic writer-group authorization is not proved at open
 ([no replay at open](#what-reopen-proves)). A decreasing group number is
 not itself a deer handoff: the C5 same-body/equal-due round-and-bleed pair may resume
 its group after unrelated population work, which keeps its own group. Reopen that
-legal committed prefix. Deer-specific validation retains the exact
-sight job, occurrence and transfer producer checks; it must not reconstruct global
-writer ordering independently of the composing kernel.
+legal committed prefix.
 [Reproduction and developer evidence](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/evidence/2026-10-06-deer-bleed-recovery/README.md).
 
 ### Bleed and bandage recovery
@@ -1155,9 +1082,9 @@ Cold reopen accepts each complete intermediate: dropped before acquisition with 
 
 ### Expedition recovery
 
-Save the exact S27 quest occurrence, `ExpeditionAttempt` row, player location/body/life, optional C4 encounter, terminal fact/faction changes and one receipt through the existing changed-row transaction. Reconcile Start/Restart to their accepted command IDs and original actor/quest; cursor advancement to revision-ordered accepted player Move/Flee transfers over the exact declared edge; failure with cursor0/shelter false to an accepted outside-footprint transfer or the actual same-body fatal event; and completion to the fifth transfer, resolved quest, one `fen.night_survived` assignment and one bounded −1 faction adjustment. The current room alone is never proof of past entries, shelter or survival. A lawful later exit, death, faction change or Sedge conversation cannot invalidate historical completion.
+Save the exact S27 quest occurrence, `ExpeditionAttempt` row, player location/body/life, optional C4 encounter, terminal fact/faction changes and one receipt through the existing changed-row transaction. Load checks that the one row is an attempt of its own quest's instance (`expedition-save.ts`); how it came to its cursor, shelter or result is not proved. A lawful later exit, death, faction change or Sedge conversation cannot invalidate historical completion.
 
-Cold reopen at Start with/without an eligible hound, each cursor, wrong in-footprint travel, outside-footprint failure, fatal return, immediate Restart and final completion. A corpse remains reachable by ordinary routes; S27 never changes D6 underwater or D1 isle recovery. Forged movement, swapped actor/attempt/quest, impossible cursor/status, duplicate completion, missing death invalidation or fact/faction without terminal cause yield typed `save_corrupt` without reset or byte deletion. Real SQLite failed COMMIT, uncertain absent/committed outcomes, lost acknowledgement and exact-invocation replay prove all-old/all-new attempt, movement, combat, quest, fact, faction, head and receipt; fence input/elapsed until reconciliation. A new invocation cannot spend a historical receipt to grant credit again. Unsupported release/API/hash refuses explicitly with in-place Start over. Headless simulation and isolated browser refresh supplement the real save proof; native/owner-save access remains paused.
+Cold reopen at Start with/without an eligible hound, each cursor, wrong in-footprint travel, outside-footprint failure, fatal return, immediate Restart and final completion. A corpse remains reachable by ordinary routes; S27 never changes D6 underwater or D1 isle recovery. Real SQLite failed COMMIT, uncertain absent/committed outcomes, lost acknowledgement and exact-invocation replay prove all-old/all-new attempt, movement, combat, quest, fact, faction, head and receipt; fence input/elapsed until reconciliation. A new invocation cannot spend a historical receipt to grant credit again. Unsupported release/API/hash refuses explicitly with in-place Start over. Headless simulation and isolated browser refresh supplement the real save proof; native/owner-save access remains paused.
 
 <a id="d8-crow-coin-and-nest-recovery-selected-planning-contract"></a>
 
@@ -1253,7 +1180,7 @@ Persist the `statuses` row, the resource, the job and the receipt with the norma
 
 ## Quest deadline recovery
 
-A [generic quest deadline](mechanics.md#quest-deadlines-toolbox-row-w24-engine-half) persists its job row, the instance row and the receipt with the normal changed-row transaction before adoption and reply; the countdown is derived from the job on reopen, nothing else is stored. Load checks each job row with a quest instance (`mobile/authority/local-story/deadline-save.ts`): its quest must declare a deadline; a generic deadline's row must belong to the save's character and, while its instance row exists, to that instance's quest and player scope (the row may outlive a retired instance). Any other row is typed `save_corrupt` (Start over), not a load whose next elapsed run faults. A failed expiry COMMIT adopts nothing; a lost acknowledgement replays the committed failure once (`mobile/authority/local-story/quest_deadline.test.ts`). Legacy (S2) deadlines keep their bound reconciliation.
+A [generic quest deadline](mechanics.md#quest-deadlines-toolbox-row-w24-engine-half) persists its job row, the instance row and the receipt with the normal changed-row transaction before adoption and reply; the countdown is derived from the job on reopen, nothing else is stored. Load checks each job row with a quest instance (`mobile/authority/local-story/job-save.ts`): its quest must declare a deadline and the row must belong to the save's character and, while its instance row exists, to that instance's quest and player scope. A generic deadline's row may outlive a retired instance; a legacy one's (it has a `fact`) needs its instance and the authored due time. Any other row is typed `save_corrupt` (Start over), not a load whose next elapsed run faults. A failed expiry COMMIT adopts nothing; a lost acknowledgement replays the committed failure once (`mobile/authority/local-story/quest_deadline.test.ts`).
 
 ## Levelling recovery
 

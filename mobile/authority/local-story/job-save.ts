@@ -1,7 +1,9 @@
 import { same } from '../../../kernel/ts/src/foundation/compose.ts';
+import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { hourOf, scheduleOf } from '../../../kernel/ts/src/mechanics/schedule/daily.ts';
 import { jobRoute } from '../../../kernel/ts/src/mechanics/schedule/rule.ts';
 import { refString, type World } from '../../../kernel/ts/src/runtime/decision.ts';
+import { foreignDeadlineJob } from './deadline-jobs.ts';
 
 type Job = NonNullable<World['state']['jobs']>[string];
 
@@ -24,9 +26,18 @@ function changed(row: Job, fresh: Job | undefined) {
   }
 }
 
+/** Its definition is named and its quest instance, if any, is one its deadline ends. */
+const named = (world: World, row: Job) =>
+  !!row &&
+  !validate('DefinitionRef', row.job).length &&
+  (row.quest_instance_id === undefined ||
+    (!validate('QuestInstanceId', row.quest_instance_id).length &&
+      !validate('CharacterId', row.actor_id).length &&
+      !foreignDeadlineJob(world, row)));
+
 /** A job no handler can run is a damaged save (schedule/rule.ts decideAt's dispatch). */
 export function jobSave(fresh: World, world: World) {
   for (const [id, row] of Object.entries(world.state.jobs ?? {}))
-    if (changed(row, fresh.state.jobs?.[id]) && !runnable(world, row))
+    if (!named(world, row) || (changed(row, fresh.state.jobs?.[id]) && !runnable(world, row)))
       throw new SyntaxError('malformed JSON: unrunnable job');
 }

@@ -45,11 +45,12 @@ export function cartridgeOf(bundled: Bundled): Cartridge {
 
 // Ids continue from the highest receipt in this allocator's own namespace (replies without a
 // receipt leave no trace; a new game deletes the receipts, and its new scope starts again at 1).
-// ponytail: reads the receipt table directly; openStory exposes none.
-function lastId(db: Db): number {
+// ponytail: reads the receipt table directly, one step by its key; openStory exposes none.
+function lastId(db: Db, character: string): number {
   const last = db.getFirstSync<{ id: string | null }>(
-    'SELECT max(invocation_id) AS id FROM receipt WHERE invocation_id LIKE ?',
-    `${ID_PREFIX}%`,
+    `SELECT max(invocation_id) AS id FROM receipt WHERE invocation_id BETWEEN ? AND ? || 'ffffffffffff'
+     AND scope = (SELECT 'story/' || lineage_id || '/' || ? FROM save)`,
+    ...[ID_PREFIX, ID_PREFIX, character],
   )!.id;
   return last ? parseInt(last.slice(-12), 16) : 0;
 }
@@ -125,7 +126,7 @@ const authorTools = (story: Open) => ({
   trace: () => story.trace(), // the author column replays these
 });
 function managedGame(story: Open, cartridge: Cartridge, db: Db) {
-  const held: SessionAttempt = { catching: false, sent: lastId(db) };
+  const held: SessionAttempt = { catching: false, sent: lastId(db, story.world().character) };
   const listeners = new Set<(update: GameSubscription) => void>();
   const emit = (update: GameSubscription) => listeners.forEach((l) => l(update));
   // One view a world: a pulse shows the same one twice, as time moves and at its end.
