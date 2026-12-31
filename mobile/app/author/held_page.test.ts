@@ -1,4 +1,4 @@
-// What is begun on a page and not whole yet, beside other presses on that page (held.ts; docs/system/book-ui.md "Author mode"):
+// What is begun on a page and not whole yet, beside other presses on that page (held.ts; docs/system/build/README.md):
 // the real pages, their write path and the compiler.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';

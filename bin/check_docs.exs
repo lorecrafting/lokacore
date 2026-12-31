@@ -116,7 +116,7 @@ tracked = String.split(tracked, "\n", trim: true)
 by_base = Enum.group_by(tracked, &Path.basename/1)
 
 live_re =
-  ~r{\A(AGENTS\.md|docs/(system/[^/]+|ROADMAP|world-parameters|CHECKS|WORKFLOW|PM|lessons/[^/]+)\.md)\z}
+  ~r{\A(AGENTS\.md|docs/(system/(build/)?[^/]+|ROADMAP|world-parameters|CHECKS|WORKFLOW|PM|lessons/[^/]+)\.md)\z}
 
 live = Enum.filter(docs, &String.match?(&1, live_re)) ++ extra
 
@@ -199,7 +199,9 @@ look_re =
   ~r/\b(type|space|size|radius|motion|opacity|color|font|sound)\.[a-z]|(?<!\]\(|\.md)#[0-9a-fA-F]{6}\b|\b\d+ ?px\b|`(light|dawn|dusk|dark|fg|bg|dim|line|card|action|danger|warning)`/
 
 looks =
-  for file <- ["docs/system/book-ui.md" | extra],
+  for file <-
+        Enum.filter(docs, &String.match?(&1, ~r{^docs/system/(book-ui|build/[^/]+)\.md$})) ++
+          extra,
       abs = Path.expand(file, root),
       {text, n} <- abs |> File.read!() |> String.split("\n") |> Enum.with_index(1),
       [hit | _] <- [Regex.run(look_re, text)],

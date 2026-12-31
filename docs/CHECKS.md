@@ -109,7 +109,7 @@ their rules and red controls remain available for resumption.
   `<YYYY-MM-DD>-<slug>.md` (`bin/docs_red_controls.sh` plants a stale index and a bad name);
   a `bin/*.sh` that runs `git init` sources `bin/lib/clean_git_env.sh`, so a hook's `GIT_DIR` cannot
   send a throwaway repo's writes into the real one (it plants a harness without the line);
-  `docs/system/book-ui.md` names no look (a token, hex colour, px size or backticked palette or role
+  `docs/system/book-ui.md` and `docs/system/build/` name no look (a token, hex colour, px size or backticked palette or role
   name): those live in the catalogue (it plants a copy with a px size).
 - `python3 bin/check_sounds.py` (`--report`, `--release`): every bundled audio file under
   `mobile/app/book/sounds` has a `manifest.json` row and every row a file; required fields are filled, the
