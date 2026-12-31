@@ -131,6 +131,7 @@ test('the last narration is the newest that speaks, and a press without a receip
   const { a, receipts, edit, session } = played(t);
   const [first, second] = receipts.map((r) => a.game.lastNarration(r.command_id));
   assert.ok(first?.lines.length && second?.lines.length);
+  assert.equal(a.game.lastNarration('00000000-0000-4000-8000-0000000000ff'), undefined);
   // silent, though its outcome is one the lookup stops at
   edit(1, (d) => ({ ...d, outcome: 'taken', narration: undefined }));
   a.sql
@@ -139,9 +140,7 @@ test('the last narration is the newest that speaks, and a press without a receip
         json_object('type','take','actor_id',actor_id,'item_id',actor_id)) WHERE command_id=?`,
     )
     .run(receipts[1].command_id);
-  const game = session().game()!;
-  assert.deepEqual(game.lastNarration(), first);
-  assert.equal(game.lastNarration('00000000-0000-4000-8000-0000000000ff'), undefined);
+  assert.deepEqual(session().game()!.lastNarration(), first);
 });
 
 // Breaks: open stops comparing the head with the newest receipt, so a save missing its newest receipt
