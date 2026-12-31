@@ -121,7 +121,7 @@ am export-both 0; git fetch -q origin
 [ "$(git show origin/main:.beads/issues.jsonl)" = "$(printf '{"id":"base"}\n{"id":"m"}\n{"id":"local-write"}\n{"id":"closed loka-a"}')" ] \
   || { bad 'after_merge export-both: a row lost'; git show origin/main:.beads/issues.jsonl; }
 # Break: a merge within a day of the last saved export commits it again, or loses a row, or leaves the issue open.
-SAVED="$(date +%s) +0000" amk; am same-day 0; git fetch -q origin
+SAVED="$(date +%s) +0000"; amk; unset SAVED; am same-day 0; git fetch -q origin
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && [ "$(git log -1 --format=%s)" = merge ] \
   && [ "$(cat .beads/issues.jsonl)" = "$(printf '{"id":"base"}\n{"id":"local-write"}\n{"id":"closed loka-a"}')" ] && [ ! -d "$R.wt" ] \
   || { bad 'after_merge same-day: committed, or a row lost'; git log -2 --format=%s; cat .beads/issues.jsonl; }
@@ -849,12 +849,12 @@ rc=0; WC_ARGS=$tmp/wc/args PATH="$tmp/wc:$PATH" capped sh "$W/bin/wait_ci.sh" fe
 [ "$rc" = 0 ] && grep -q -- "--commit $tip" "$tmp/wc/args" || { bad "wait_ci branch: exit $rc, did not poll the origin tip $tip"; cat "$tmp/wc/args" "$tmp/wc/out"; }
 
 # --- merge_pr.sh ---------------------------------------------------------------------------
-# Stub gh (pr view prints "$MP_STATE abc123", pr merge exits $MP_MERGE), stub wait_ci.sh (exits $MP_CI)
+# Stub gh (pr view prints "$MP_STATE abc123 pr/x", pr merge exits $MP_MERGE), stub wait_ci.sh (exits $MP_CI)
 # and after_merge.sh; every call is logged. Break: a red or unread CI head, a non-OPEN PR, a dirty
 # tracked file the PR changes, a subject with ROADMAP unedited or a non-main checkout still merges; the merge drops --match-head-commit <head>; a
 # failed merge still runs the bookkeeping, or a good merge skips it, changes its arguments or skips ci_timing.sh.
 mkdir "$tmp/mp"; L=$tmp/mp/log
-printf '#!/bin/sh\necho "gh $*" >> "$MP_LOG"\ncase $2 in view) case $* in *files*) echo "${MP_FILES-}" ;; *) echo "$MP_STATE abc123" ;; esac ;; merge) exit "$MP_MERGE" ;; esac\n' > "$tmp/mp/gh"; chmod +x "$tmp/mp/gh"
+printf '#!/bin/sh\necho "gh $*" >> "$MP_LOG"\ncase $2 in view) case $* in *files*) echo "${MP_FILES-}" ;; *) echo "$MP_STATE abc123 pr/x" ;; esac ;; merge) exit "$MP_MERGE" ;; esac\n' > "$tmp/mp/gh"; chmod +x "$tmp/mp/gh"
 R=$(mktemp -d); cd "$R"; git init -q -b main; mkdir bin; cp "$bin/merge_pr.sh" "$bin/ci_timing.sh" bin/
 printf '#!/bin/sh\necho "wait_ci $*" >> "$MP_LOG"; exit "$MP_CI"\n' > bin/wait_ci.sh
 printf '#!/bin/sh\necho "after_merge $*" >> "$MP_LOG"\n' > bin/after_merge.sh
@@ -871,6 +871,8 @@ grep -q 'gh pr merge 7 --merge --match-head-commit abc123' "$L" || bad 'merge_pr
 grep -q 'gh run list' "$L" || bad 'merge_pr ok: ci_timing.sh not run through the stub gh'
 # Break (loka-kc1oj): a dirty file the PR changes still merges, or one it leaves alone (the owner's) refuses.
 echo b > a; export MP_FILES=a; mp dirty OPEN 0 0 1 - 'pr merge'; MP_FILES=other; mp dirty-elsewhere OPEN 0 0 0 'after_merge' NEVER; unset MP_FILES; git checkout -q a
+# Break (loka-c0xkx): fixes committed on the PR's branch here and not on GitHub are left out of the merge.
+git branch pr/x; mp unpushed OPEN 0 0 1 'wait_ci abc123' 'pr merge'; git branch -qD pr/x
 git checkout -qb x; mp not-main OPEN 0 0 1 - 'pr '; git checkout -q main
 git checkout -q docs/ROADMAP.md; mp roadmap-unedited OPEN 0 0 1 - 'pr '
 
