@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gameView, step, type World } from '../src/index.ts';
-import type { Command } from '../src/contracts.gen.ts';
+import { LIMITS, type Command } from '../src/contracts.gen.ts';
+import { fullRefused } from '../src/mechanics/containment/job.ts';
 import { value } from '../src/mechanics/fact.ts';
 import { key } from '../src/foundation/compose.ts';
 import { genesis, prefix, ref } from './message_fixture.ts';
@@ -190,6 +191,12 @@ test('a turn-in to a person with full hands is refused, not faulted, and stays p
   assert.equal(gameView(a.world()).choice!.continuation_id, pending);
   a.choose('deliver');
   assert.equal(a.world().state.containers[message], bram);
+});
+
+// Breaks: a count cut short by the query budget is told as full hands (a refusal the player reads)
+// instead of the budget fault.
+test('counting a recipient past the query budget is budget_exceeded, not full', () => {
+  assert.equal(fullRefused(fresh, bram, { n: LIMITS.query_steps }), 'budget_exceeded');
 });
 
 // Breaks: transitive custody (the message in a held satchel) satisfies terminal hand_over, or the
