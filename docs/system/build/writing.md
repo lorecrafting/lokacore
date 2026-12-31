@@ -54,7 +54,7 @@
   the first one's box has its words makes nothing and says so, and what is typed next goes in that box too; a
   double-tap, nothing typed between, says nothing. A page read anew before what was added has its answer, or once that
   is refused, has the words in the box where it would stand: at once if it was made, else when the same thing is added
-  again, and until then in Checks as not saved (`build/ahead.ts` `keptFor`; loka-kl6f7).
+  again, and until then in Checks as not saved (a line of `cartridge.json` in Checks alone; `build/ahead.ts` `keptFor`; loka-kl6f7).
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is

@@ -407,7 +407,7 @@ test('words for an Add not made yet outlast a reload', LONG, async () => {
     await press(p, 'Add answer');
     await type(p, words);
     if (refused) await p.getByRole('alert').first().waitFor();
-    else await p.mouse.click(...BLANK); // its box off sight left, or not
+    else await p.getByRole('textbox', { name: 'They say' }).first().click(); // its box off sight left for another, or not
     await p.reload();
     await press(p, 'Add answer');
     await p.locator('textarea', { hasText: words }).waitFor();

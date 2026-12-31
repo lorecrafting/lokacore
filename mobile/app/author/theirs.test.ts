@@ -6,7 +6,7 @@ import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
 import { buttons, compiles, cursor, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
-const { drafts, focusing, opened, over } = await import('./build/formwrite.ts');
+const { discardField, drafts, focusing, opened, over } = await import('./build/formwrite.ts');
 const { WORDS, asks } = await import('./build/theirs.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
@@ -103,17 +103,27 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
   });
 
-// Break (loka-kl6f7): words a box left is saving are in no box and not in the file, if the page goes before the answer; or they
-// are called not saved once they landed.
+// Break (loka-kl6f7): words a box left is saving are in no box and not in the file, if the page goes before the answer, or it is an
+// earlier save's that are kept; or they are called not saved once they landed.
 test('words still being saved as the page goes are kept, and no more once they are read back', async () => {
   const key = `${ITEM}:["name"]`;
   const its = String((await box(key)).props.dataSet.box);
-  (await box(key)).props.onFocus();
-  (await box(key)).props.onChangeText('a lantern');
+  const saves = async (text: string) => {
+    (await box(key)).props.onFocus();
+    (await box(key)).props.onChangeText(text);
+    (await box(key)).props.onBlur();
+  };
   let left: unknown[] = [];
-  const goes = async () => (await draw(), hides(), (left = [drafts.get(its), over.get(its)]));
-  await meanwhile((await box(key)).props.onBlur, goes);
-  assert.deepEqual(left, ['a lantern', '~'], 'and what they were typed over');
+  const goes = async () => {
+    await saves('a lamp');
+    await saves('a lantern');
+    await draw();
+    (hides(), (left = [drafts.get(its), over.get(its)]));
+  };
+  await meanwhile(() => {}, goes);
+  assert.deepEqual(left, ['a lantern', '~'], 'the last, and what they were typed over');
+  discardField(its); // the page read anew has these alone
+  (drafts.set(its, 'a lantern'), over.set(its, '~'));
   assert.equal(await compiles(), '');
   await reload();
   assert.equal((await box(key)).props.defaultValue, 'a lantern');

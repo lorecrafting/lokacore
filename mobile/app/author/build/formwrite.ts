@@ -1,4 +1,4 @@
-// size: allow 444, a form's writes and what is typed, open and held on it share one state
+// size: allow 446, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -123,7 +123,9 @@ export const world: { page?: string; sheets?: string } = {};
 const put = (id: string | undefined, now: Kept) =>
   void (id && (kept[id] = { ...kept[id], ...now }));
 const putSheets = () => {
-  for (const s of sending) if (!drafts.has(s.key)) (drafts.set(s.key, s.v), over.set(s.key, s.was));
+  for (const s of [...sending].reverse())
+    // a field's last words, not an earlier write's
+    if (!drafts.has(s.key)) (drafts.set(s.key, s.v), over.set(s.key, s.was));
   put(world.sheets ?? world.page, {
     opened: [...opened],
     drafts: [...drafts],
@@ -269,7 +271,7 @@ export const elsewhere = (key: string, shown: string) =>
  * be about to get it. A draft typed in another box of the field is put in it, the cursor there or not: the next letter goes
  * after that. */
 export const still = (box: string, shown: string, key = box) => {
-  if (drafts.get(key) === shown && !focused?.startsWith(key)) drafts.delete(key); // written as the page went (`sends`)
+  if (!has.has(box) && drafts.get(key) === shown) drafts.delete(key); // written as the page went (`sends`)
   const t = drafts.get(key);
   const other = t === undefined ? stale.has(box) : has.get(box) !== t;
   const held = moving() && (other || (drawn.get(box) ?? shown) !== shown);

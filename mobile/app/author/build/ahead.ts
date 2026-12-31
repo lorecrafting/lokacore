@@ -144,8 +144,8 @@ function keptFor(
   const had = (text = '') => (kept && text.endsWith(kept.typed) ? kept.typed.length : 0);
   const key = () => kept?.key ?? to();
   const cut = () => {
-    const typed = (box.isConnected || waits()) && words(box.value);
-    if (will && !key() && typed) drafts.set(will, typed);
+    const typed = words(box.value);
+    if (will && typed && (waits() || (box.isConnected && !key()))) drafts.set(will, typed);
   };
   hiding.add(cut);
   return {
