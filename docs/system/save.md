@@ -1065,9 +1065,7 @@ Row checks that do not need history stay `save_corrupt` without rewriting bytes;
 
 Cross-mechanic writer-group authorization is not proved at open
 ([no replay at open](#what-reopen-proves)). A decreasing group number is
-not itself damage: the C5 same-body/equal-due round-and-bleed pair may resume
-its group after unrelated population work, which keeps its own group. Reopen that
-legal committed prefix.
+not itself damage: a job may resume its group after another job ran.
 [Reproduction and developer evidence](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/evidence/2026-10-06-deer-bleed-recovery/README.md).
 
 ### Bleed and bandage recovery
