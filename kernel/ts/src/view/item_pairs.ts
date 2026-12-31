@@ -9,7 +9,7 @@ import { movable } from '../runtime/created.ts';
 import type { Steps, World } from '../runtime/decision.ts';
 
 /** The page's own count: never past the limit, so nothing on the page is false for its cost (protocol.md "Budgets"). */
-export const unmetered = (): Steps => ({ n: -Infinity });
+export const unmetered = (): Steps => ({ n: -Number.MAX_SAFE_INTEGER });
 
 /**
  * One drawing's pairs. Who and what is in reach is looked up once, for all the items; `put` and
