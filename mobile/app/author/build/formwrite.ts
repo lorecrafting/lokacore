@@ -126,7 +126,7 @@ const put = (id: string | undefined, now: Kept) =>
 const putSheets = () => {
   // a field's last words; its first are under way, the rest wait: the file has what it had, or the first's, neither another's
   for (const { key, v, was } of new Map([...sending].reverse().map((s) => [s.key, s])).values()) {
-    if (!drafts.has(key)) (drafts.set(key, [...sending].findLast((s) => s.key === key)!.v), over.set(key, was)); // prettier-ignore
+    if (!newer(key)) (drafts.set(key, [...sending].findLast((s) => s.key === key)!.v), over.set(key, was)); // prettier-ignore
     if (over.get(key) === was) (over.set(key, v), before.set(key, was));
   }
   put(world.sheets ?? world.page, {
@@ -296,17 +296,15 @@ export const still = (box: string, shown: string, key = box) => {
  * `box` over `was`: the page may have read another's words before the answer (theirs.tsx asks). Its own write over `was`,
  * gone through meanwhile, is not another's. */
 export const keep = (key: string, v: string, box = key, was?: string) => {
-  if (drafts.has(key)) return;
+  if (newer(key)) return;
   (drafts.set(key, v), tried.set(key, v));
   const [from, now] = landed.get(box) ?? [];
   if (was !== undefined) over.set(key, was === from ? now! : was);
   known.redraw();
 };
 const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
-const settled = (key: string) => {
-  if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written
-  tried.delete(key);
-};
+const newer = (key: string) => drafts.has(key) && drafts.get(key) !== tried.get(key); // than what is being written
+const settled = (key: string) => void (newer(key) || drafts.delete(key), tried.delete(key)); // a later one waited, and was written
 type Sent = { key: string; v: string; was: string };
 /** Each field's words being written: `v` over `was`, and its `key` by now. */
 export const sending = new Set<Sent>();
