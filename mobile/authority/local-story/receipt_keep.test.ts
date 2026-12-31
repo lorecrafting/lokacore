@@ -87,8 +87,8 @@ const cases: [string, boolean, Row, Row[]?][] = [
   ['an accepted cheat', true, { type: 'dev_set_level', response: ops() }],
   ['a refused cheat', false, { type: 'dev_set_level', response: refused }],
   // The narration a reopen shows again: the newest that speaks, however old.
-  ['the last to speak', true, { response: says(['item.taken']) }, []],
-  ['the last to speak, a Take maybe from a corpse', true, { response: says([], { outcome: 'taken' }) }, []], // prettier-ignore
+  ['the last to speak', true, { response: says(['item.taken']) }, [{ response: ops() }]],
+  ['the last to speak, a Take maybe from a corpse', true, { response: says([], { outcome: 'taken' }) }, [{ response: ops() }]], // prettier-ignore
   ['the last to speak, before a Take', true, { response: says(['item.dropped']) }, [{ response: says([], { outcome: 'taken' }) }]], // prettier-ignore
   ["the player's death, with no line", true, { response: says([], died()) }, [{ response: ops() }]],
   ["an NPC's death, with no line", false, { response: says([], died({ victim_definition: 'rat' })) }, [{ response: ops() }]], // prettier-ignore
