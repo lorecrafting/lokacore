@@ -1,4 +1,4 @@
-// size: allow 308, a waking hours after a death is no absence (loka-czoln)
+// size: allow 309, a waking hours after a death is no absence (loka-czoln)
 // The book's words and state over a Game: the offered actions as buttons, the log of what each
 // press said, and who came or went. The engine returns structured results; every sentence here is
 // the app's own (docs/decisions/owner-decision-presenter-split-2026-10-02.md). No mechanics.
@@ -54,7 +54,7 @@ import {
 import { named, received } from './received.ts';
 import { days, lastDays } from './chronicle.ts';
 import { holding, pressedAway, settle } from './recap.ts';
-import { drawn, end, fall, fallen, haunt, haunting, letGo, unheard, wake } from './spirit.ts';
+import { drawn, end, fall, fallen, haunt, haunting, letGo, tell, unheard, wake } from './spirit.ts';
 import { heard, type Said } from './heard.ts';
 import { keptTitle } from './combat-title.ts';
 
@@ -89,8 +89,7 @@ function background(
   // World entries: to the log, or held by the open settlement (book-ui.md, Away recap).
   if (!s.lies) (away?.log ?? s.log).push(...comings(was, now, text));
   if (last && last.command_id === s.narrationId) return;
-  if (last) narrate(s, closing(last, was, now), was, now, away, text);
-  if (last?.died && s.down?.to === undefined) s.woke = from; // spirit state; a second death: fall
+  if (last) narrate(s, closing(last, was, now), was, now, away, text, from);
 }
 
 // A new receipt's lines: World (or the open settlement's lines), and its detail or conversation.
@@ -101,6 +100,7 @@ function narrate(
   now: GameView,
   away: Logs['away'],
   text: Say,
+  from: number,
 ) {
   const [lines, combat] = narrationLines(last, now, text, false, was);
   s.combatLog.push(...combat);
@@ -110,7 +110,8 @@ function narrate(
   if (last.died) {
     s.log.push(...(away?.log.splice(0) ?? []));
     away = undefined;
-    fall(s, last.command_id);
+    fall(s, last.command_id, from);
+    tell(s, last, now, text, was);
   }
   if (last.missed) s.deed = last; // a round's miss comes on the clock (book-ui.md, Fight music)
   const to = last.detail_id
@@ -118,7 +119,7 @@ function narrate(
     : now.choice && detailLines(s, now.choice.speaker_id ?? 'conversation');
   // Read text stays on its page, a room change's fight lines on Combat; the log opens at the arrival.
   if (!last.read) {
-    const said = narrationLines(arrived(last), now, text, false, was).flat();
+    const said = narrationLines(arrived(s, last), now, text, false, was).flat();
     if (away) away.log.push(...said.map(lineText));
     else s.log.push(...said);
   }
@@ -234,7 +235,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
   const ghost = haunting(s, Date.now()); // its due lines first, so the live region reads them
   const said = heard(s, view, was, unheard(s) ?? drawn(s)); // before the trim, which drops lines from the front
   [s.log, s.combatLog, ...s.details.values()].forEach((lines) => trimLog(lines));
-  said.log = drawn(s) ?? s.log.length;
+  said.log = unheard(s) ?? drawn(s) ?? s.log.length;
   const buttons: Button[] = buttonsOf(view, label, text).map((b) => ({
     ...b,
     token,

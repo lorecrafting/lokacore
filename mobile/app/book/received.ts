@@ -20,7 +20,7 @@ import {
 } from './logs.ts';
 import type { Button } from './presenter.ts';
 import { commandOf } from './buttons.ts';
-import { fall } from './spirit.ts';
+import { fall, tell } from './spirit.ts';
 import { restarted } from './heard.ts';
 
 type Say = (key: string) => string;
@@ -81,13 +81,13 @@ export function received(game: Game, reply: Reply, was: GameView, s: Logs, text:
   if (s.fault && combatResult(accepted)) return '';
   const repeated = retained && retained.command_id === s.narrationId;
   if (retained) s.narrationId = retained.command_id;
-  const routed = retained ? routedLines(retained, was, now, attempt.button, text) : undefined;
+  const routed = retained ? routedLines(s, retained, was, now, attempt.button, text) : undefined;
+  if (retained?.died && !repeated) tell(s, retained, now, text, was);
   // Empty routed combat narration deliberately stays out of World after escape.
   const fallback = fallbackLine(accepted, attempt);
   const said = routed?.[0] ?? replyLine(reply, text, now, fallback, was);
   if (!repeated) place(s, said, page, accepted, attempt.button.target_ids, detail);
-  if (!repeated && routed) s.combatLog.push(...routed[1]);
-  if (!repeated && routed) s.log.push(...routed[2]);
+  if (!repeated && routed) (s.combatLog.push(...routed[1]), s.log.push(...routed[2]));
   s.log.push(...comings(s.projection.view, now, text, accepted?.events));
   const taught = conversationLines(s, was, now, accepted, attempt.detail, text);
   return repeated ? '' : [...said, ...taught].map(lineText).join(' ');
@@ -113,6 +113,7 @@ const place = (
       );
 
 const routedLines = (
+  s: Logs,
   retained: Parameters<typeof closing>[0],
   was: GameView,
   now: GameView,
@@ -122,7 +123,9 @@ const routedLines = (
   const lines = (r: typeof retained) =>
     narrationLines(closing(r, was, now, commandOf(b) === 'cast'), now, text, false, was);
   // The room reached logs the lines from its arrival on; the fight page keeps the rest (loka-glj8).
-  return [...lines(retained), lines(arrived(retained))[1]] as const;
+  const room = arrived(s, retained);
+  // A death off a fight has no page of its own to keep the rest: `tell` did.
+  return [lines(retained.died ? room : retained)[0], lines(retained)[1], lines(room)[1]] as const;
 };
 
 type Accepted = Extract<Extract<Reply, { kind: 'saved' }>['decision'], { kind: 'accepted' }>;
