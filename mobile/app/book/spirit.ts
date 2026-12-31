@@ -1,7 +1,6 @@
 // The death and its return (book-ui.md, Falling; Spirit state): after a death with `revival`, Let go
 // lands on the World page in the spirit state, its lines held to the rise. Wall-clock time; nothing is stored.
 import type { GameView, NarrationRecord } from '../../packages/game-view/session.ts';
-import type { Say } from './buttons.ts';
 import { arrival, cueLines, logMark, narrationLines, type DetailLine, type Logs } from './logs.ts';
 import { lineText } from './words.ts';
 
@@ -28,6 +27,8 @@ export function next(sp: Spirit, ms: number) {
   const line = sp.shown < n && n > 1 ? (sp.shown * sp.seconds * 1000) / (n - 1) - ms : Infinity;
   return Math.max(0, Math.min(line, 1000 - (ms % 1000), sp.seconds * 1000 - ms));
 }
+
+type Say = (key: string) => string;
 
 // A log position that survives a trim or a room change's reset: lines ever pushed, not an index.
 export const end = (lines: DetailLine[]) => logMark(lines).gone + lines.length;
@@ -66,7 +67,7 @@ export function tell(s: Logs, last: NarrationRecord, now: GameView, text: Say, w
 const fellIn = (s: Logs) => !!s.ended && s.fell === s.ended;
 /** The page's death (book-ui.md, Falling): the closed fight's, or the dead page's room until Let go; a
  * fault ends the dead page, as a reopen does. */
-export function fallen(s: Logs, text: (key: string) => string) {
+export function fallen(s: Logs, text: Say) {
   if (s.fault) s.down = undefined;
   const dead = s.down && {
     title: text(s.down.title),
@@ -87,7 +88,7 @@ export const unheard = (s: Logs) =>
 
 /** Let go or Back to World closes the ended page or the dead page; Let go with `revival` begins the
  * spirit state, unless a scene is open (it shows instead, book-ui.md Dead page). */
-export function letGo(s: Logs, text: (key: string) => string) {
+export function letGo(s: Logs, text: Say) {
   const [revival, read, to] = [dead(s), !!s.down, s.down?.to ?? Infinity];
   s.ended = s.down = undefined;
   if (read) s.log.push(...cueLines(s, s.projection.view, text)); // held off the dead page
