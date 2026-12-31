@@ -50,3 +50,39 @@ mutation run; `builder (unsaved)`'s result.
 ## Verdict
 
 **CHANGES REQUIRED**: F1 and F2.
+
+# Re-check at `a551d040eb9a8576dacdc0fd79b23664e903c559` (the one fix commit)
+
+CI, seen once: `graph-diff` succeeded; `ci` and `book-e2e` were running, `builder (unsaved)` and `(rows)` among them.
+
+## Settled
+
+- **F1**: `discardField` now makes only that field's boxes anew. The new browser case is green here, and red when every box is made anew.
+- **F2**: `takenBack` is called for a length; the new unit case is red without it.
+- **N1, N2**: accepted, and said in the PR body. `build_rows.ts:55` is loka-22yjc; no cause seen in this commit.
+
+## The narrower remake: no box found still showing discarded words
+
+- Pressed in the unit harness, with a model of what a drawn box holds: words, a number, a fact's value and a length, each typed in the Book
+  and on the Build page, then `Take theirs`, `Discard`, and `discardField` as Checks calls it. 24 of 24: both boxes have the file's
+  words, and the next typing in the other box is saved with no question.
+- By reading: every box whose React key comes from `still` has its name in `base` once drawn, and that name starts with its field's key, so
+  `others('', key)` finds it, however many there are. A fact's value has the React key `value …` but its box is named by its field; a
+  text key's words, an Add's box, a moved row and a `.cut` page likewise. No key found is the start of another field's.
+- The boxes with a plain draft never were made anew by a discard. Checks lists one of them, a schedule's hour (`schedule.tsx:76`): a box drawn
+  while Checks discards it would keep its words. The same on the base; not pressed.
+
+## Open
+
+- **T1 (should-fix, a test only; need not hold the merge)** `formwrite.ts:249`: nothing pins that a discard reaches the other page's box. With
+  only the Build page's box made anew (`[key]` for `others('', key)`), `theirs`, `formkeep`, `press` and `cutscene_pages` tests stay green
+  (63), and no browser case presses `Discard` with both drawn. If that broke, the Book's box would keep the discarded words, and a letter typed there
+  would save them. A case on `wordTwice`: type in the Book's box, leave it, `Discard`; the Book's box has a new key and `odd`.
+
+## Not checked
+
+The whole browser files, 390, a touch screen, Safari, Firefox; the developer's mutation run; the end of CI.
+
+## Verdict at `a551d040e`
+
+**APPROVE WITH NOTES**: T1; merge once `builder (unsaved)` and the rest of CI are green.

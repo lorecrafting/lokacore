@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [loka-ajh8r: a field open on two pages has one draft, independent review (Build)](2026-12-30-two-copies-review.md): **CHANGES REQUIRED**
+- [loka-ajh8r: a field open on two pages has one draft, independent review (Build)](2026-12-30-two-copies-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.36, .37, loka-tf2yw.25: words typed after an Add, outside changes, `unsaved` split, independent review (Build, CI)](2026-12-30-lines-kept-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.21: one copy of the jobs and moves per proposal, the save, the host and the new event, second independent review (kernel, host, protocol)](2026-12-30-due-job-state-recheck.md): **APPROVE**
 - [loka-tf2yw.21: one copy of the jobs and moves per proposal, the save, the host and the new event, independent review (kernel, host, protocol)](2026-12-30-due-job-shared-copy-review.md): **APPROVE WITH NOTES**
