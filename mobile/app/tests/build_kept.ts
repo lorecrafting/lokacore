@@ -1,4 +1,4 @@
-// size: allow 316, one case for each way typed words were lost, over one page set-up
+// size: allow 350, one case for each way typed words were lost, over one page set-up
 // npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/book-ui.md "Author mode").
 // Real keys.
 import { test } from 'node:test';
@@ -232,6 +232,40 @@ test('a refused Add takes the cursor back, and its words hold back no update', L
   );
   writeFileSync(loaf, readFileSync(loaf, 'utf8').replace('"mass_grams": ', '"mass_grams": 1'));
   await loaded;
+  await p.close();
+  await quiet();
+});
+
+// Break (loka-ajh8r, `discardField`): another field's question answered while the name saves: its box has the old words again, and what
+// is typed after them is saved over the new.
+test('a field discarded leaves the words typed in another', LONG, async () => {
+  const OILSKIN = 'areas/fell_road/items/oilskin.json';
+  const p = await book(1280);
+  await search(p, 'oilskin', /Fell/);
+  for (const name of ['Edit what it is', 'Everything else', 'All settings', 'Weight (grams): 500'])
+    await press(p, name);
+  await sheet(p).getByRole('textbox').first().click();
+  await p.keyboard.press('ControlOrMeta+a');
+  await type(p, '600');
+  writeFileSync(
+    join(cart, OILSKIN),
+    readFileSync(join(cart, OILSKIN), 'utf8').replace('"mass_grams": 500', '"mass_grams": 700'),
+  );
+  await sheet(p).getByRole('alert').waitFor();
+  await press(p, 'Name: an oilskin coat');
+  const name = sheet(p).getByRole('textbox', { name: 'Name', exact: true });
+  await name.click();
+  await p.keyboard.press('ControlOrMeta+a');
+  await type(p, 'mine');
+  await slowed(p, '**/__author/change', 3000);
+  await press(p, 'Take theirs');
+  await sheet(p).getByRole('alert').waitFor({ state: 'detached' });
+  await name.click();
+  await p.keyboard.press('End');
+  await type(p, ' too');
+  await p.mouse.click(...BLANK);
+  await until(() => has('mine too').length > 0, 'what was typed, and what was typed on');
+  assert.equal(file(OILSKIN).mass_grams, 700);
   await p.close();
   await quiet();
 });

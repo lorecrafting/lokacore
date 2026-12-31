@@ -235,7 +235,6 @@ export function follow(file: string, moved: [Step[], Step[]][]) {
   focused &&= to(focused);
 }
 const drawn = new Map<string, string>();
-let discards = 0;
 const remade = new Map<string, number>(); // how often each box was made anew, as one keeps what is in it
 const remake = (box: string) => void remade.set(box, (remade.get(box) ?? 0) + 1); // mutate-skip: only that the number differs matters
 /** The cursor in the box of a new step's words, `path`, once it is drawn: till then the box there is of the step it goes before. */
@@ -244,13 +243,11 @@ export const nameStep = (file: string, path: Step[], spot?: string) => {
   drawn.delete(focused!); // a new box, not the one there
   mine(focused!, base.get(focused!) ?? '', '~', id({ file } as At, path)); // no one else changed either's words
 };
-/** Field `key`'s words discarded (checks.tsx, theirs.tsx): new boxes, as those drawn keep what is typed in them. */
-export const discardField = (key: string) => (
-  drafts.delete(key),
-  base.clear(),
-  has.clear(),
-  discards++
-);
+/** Field `key`'s words discarded (checks.tsx, theirs.tsx): its boxes are made anew, as those drawn keep what is typed in them. */
+export const discardField = (key: string) => {
+  drafts.delete(key);
+  for (const b of others('', key)) (base.delete(b), has.delete(b), remake(b));
+};
 const before = new Map<string, string>(); // a field's words before its own write, till the page has the new ones
 const landed = new Map<string, [was: string, now: string]>(); // each box's last own write
 /** `box`'s own write of `now` over `was`, field `key`'s, went through: what is typed next in it is typed over that. */
@@ -283,7 +280,7 @@ export const still = (box: string, shown: string, key = box) => {
     if (t === undefined && (drawn.get(box) ?? shown) !== shown) has.delete(box); // made anew below
     drawn.set(box, shown);
   }
-  return `${discards} ${remade.get(box) ?? 0} ${drawn.get(box) ?? shown}`;
+  return `${remade.get(box) ?? 0} ${drawn.get(box) ?? shown}`;
 };
 /** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). It was typed in
  * `box` over `was`: the page may have read another's words before the answer (theirs.tsx asks). Its own write over `was`,

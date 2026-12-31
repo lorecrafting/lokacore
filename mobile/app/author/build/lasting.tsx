@@ -13,6 +13,7 @@ import {
   keep,
   set,
   still,
+  takenBack,
   typeIn,
   wrote,
   type At,
@@ -64,7 +65,7 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
     const n = none(t) ? value : seconds(t!, units());
     if (why(t) || conflicts(key, shown)) return known.redraw();
     drafts.delete(key);
-    if (n === value) return t === undefined || known.redraw(); // what it said of the last try goes
+    if (n === value) return (takenBack(box, key), t === undefined || known.redraw()); // what it said of the last try goes
     void set(at, path, n, BUSY)?.then((ok) =>
       ok
         ? (mine(box, shown, spelled(n as number, units()), key), wrote(key))
