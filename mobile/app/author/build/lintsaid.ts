@@ -12,6 +12,8 @@ import { stem } from './refs.ts';
 import { unwritten } from '../prose_rules.ts';
 import { asName, fileSaid, leads, led } from './things.ts';
 
+/** A yes/no fact’s value, as Build says it elsewhere. */
+const YES_NO: Record<string, string> = { true: 'yes', false: 'no' };
 type Part = string | Value;
 /** One finding: the source it is of, by where a thing in a shared file would stand alone; `detail`, of a room. */
 export type Finding = { file: string; key: string; detail?: string; words: string };
@@ -43,10 +45,7 @@ export function openAt(ref: string, path: Step[]) {
   known.open(`def:${file}`);
 }
 type Talk = {
-  name?: string;
-  keyword?: string;
-  entry?: boolean;
-  choices?: Record<string, { label?: string; then?: string; then_failed?: string }>;
+  choices?: Record<string, { label?: string }>;
   roles?: Record<string, { item?: unknown }>;
 };
 const talks = () =>
@@ -65,18 +64,6 @@ const line = (key: string, opens: Opens) => {
   return led(`${name}, ${of}`, key, leads(ref) ?? opens(key));
 };
 const list = (all: Part[]) => all.flatMap((p, i) => (i ? [', ', p] : [p]));
-/** The conversations the player is offered by no words of their own: not one an answer leads to, nor one opened by a word. */
-const nameless = () => {
-  const all = Object.entries(talks());
-  const next = all.flatMap(([, d]) =>
-    Object.values(d.choices ?? {}).flatMap((c) => [c.then, c.then_failed]),
-  );
-  const bare = all.filter(
-    ([ref, d]) =>
-      !d.name && !d.keyword && d.entry !== false && !next.includes(ref.split('/').at(-1)),
-  );
-  return bare.length ? list(bare.map(([ref]) => asName(ref))) : ['A conversation'];
-};
 const more = (keys: string) => `${keys.split(', ').length} more`;
 const nth = (i: string) => `number ${Number(i) + 1}`;
 const t = (words: TemplateStringsArray, ...parts: Part[]): Part[] =>
@@ -116,7 +103,7 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
   [
     /^\S+ (\S+) tests "?(.+?)"?; (?:nothing|no value|its one)/,
     (f, fact, value) =>
-      t`${me(f)}: it looks for ${named('fact', fact!)} at ${value!}, which the game never reaches.`,
+      t`${me(f)}: it looks for ${named('fact', fact!)} at ${YES_NO[value!] ?? value!}, which the game never reaches.`,
   ],
   [
     /^fact_changed cycle, .*: (.+)$/,
@@ -157,7 +144,8 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
   ],
   [
     /^policy refuses with no reason/,
-    (f) => t`${me(f)}: nothing tells the player why it cannot be done.`,
+    (f) =>
+      t`${me(f)}: nothing tells the player why it cannot be done. Fill in “Words when it cannot be done”.`,
   ],
   [
     /^draws "(.+)" like (.+) in room (\S+)$/,
@@ -170,15 +158,14 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
       t`${me(f)}: every way out leads into ${asName(`area:${area}`)}, so it may belong there.`,
   ],
   [
-    /^action\.talk has no text/,
-    () => [
-      ...nameless(),
-      ': the player is offered it with no words of its own. Fill in “Words the player presses”.',
-    ],
+    /^has no name, and text\.json/,
+    (f) =>
+      t`${me(f)}: the player is offered it with no words of its own. Fill in “Words the player presses”.`,
   ],
   [
-    /^(?:readable )?details\.(\S+) (?:is a scripted.* and )?has no title/,
-    (f, detail) => t`${me(f)}: the page of “${spaced(detail!)}” has no title.`,
+    /^(readable )?details\.(\S+) (?:is a scripted.* and )?has no title/,
+    (f, read, detail) =>
+      t`${me(f)}: the page of “${spaced(detail!)}” has no title. Fill in “${read ? 'Title” under “Can be read' : 'Title of its page'}”.`,
   ],
   [
     /^details\.(\S+) has a page and no prose link/,
