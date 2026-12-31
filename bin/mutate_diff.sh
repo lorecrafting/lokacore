@@ -125,7 +125,7 @@ def narrow(mod, log):
             pkgs = {}
             for t in hit:
                 pkgs.setdefault(home(t, 'package.json'), []).append(t)
-            cmds[mod] = ' && '.join('(cd %s && nice -n 10 node --test --test-reporter=tap %s)' % (p, ' '.join(os.path.relpath(t, p) for t in ts)) for p, ts in pkgs.items())
+            cmds[mod] = ' && '.join('(cd %s && nice -n 10 node --test --test-concurrency=2 --test-reporter=tap %s)' % (p, ' '.join(os.path.relpath(t, p) for t in ts)) for p, ts in pkgs.items())
     return '{ %s; } > %s 2>&1' % (cmds[mod], log) if cmds[mod] else ''
 
 tmp = tempfile.mkdtemp()
