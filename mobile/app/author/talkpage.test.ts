@@ -51,7 +51,7 @@ beforeEach(() => {
   [writes, opens, refuses] = [[], [], false];
   opened.clear();
   const roles = { hob: { role: 'npc', npc: 'hob' } };
-  talk = { npc: 'hob', prompt: P('What will it be?'), roles, choices: {
+  talk = { npc: 'hob', name: P('Room'), prompt: P('What will it be?'), roles, choices: {
     bed: plain('Ask for a bed', 'Two pennies.', { then: 'bed' }),
     news: plain('Ask the news', 'Little enough.', { steps: [{ op: 'fact.adjust', fact: 'trust', amount: 1 }] }),
   } }; // prettier-ignore
@@ -201,6 +201,116 @@ test('words still to write stand open; a failed test has its reply too', async (
   opened.clear();
   const r = await page();
   assert.equal(r.boxes().length, 1, 'the reply to a failed test, not asked for');
+});
+
+// Breaks: the words the player presses to open a talk not on its page while unwritten, found after what is said, or with a
+// second pencil under Everything else; asked for where no press offers the talk, or, written, found nowhere there.
+test('the words the player presses stand first, where a press offers the talk', async () => {
+  const pencil = 'Edit what the player presses';
+  const asked = async (ref = TALK) => /Words the player presses/.test((await page(ref)).said());
+  delete talk.name;
+  const p = await page();
+  assert.match(p.said(), /Words the player presses.*What will it be\?/s);
+  assert.ok(!p.names().includes(pencil), 'nothing to change yet');
+  await p.type('Room');
+  assert.deepEqual(writes.at(-1)!.ops, [{ path: ['name'], value: P('Room') }]);
+  opened.clear();
+  talk.name = P('Room');
+  await page();
+  await p.press('Everything else');
+  assert.equal(p.said().match(/Room/g)!.length, 1);
+  assert.equal(p.names().filter((n) => n === pencil).length, 1);
+  assert.equal(p.boxes().length, 0);
+  talk.keyword = 'ale'; // a word opens it
+  await page();
+  assert.ok(!p.names().includes(pencil));
+  assert.match(
+    p.said(),
+    /Everything else.*Words the player presses.*Opens on a word/,
+    'both written',
+  );
+  delete talk.name;
+  assert.ok(!(await asked()));
+  delete bed.entry;
+  assert.ok(!(await asked(BED)), 'an answer opens it');
+  bed.entry = true;
+  assert.ok(await asked(BED), 'a press does too');
+});
+
+// Breaks: the row of Checks that asks for those words leading to the page with the cursor nowhere, as where the page is open
+// already, or the line extends another and has no box for what it does not write.
+test("the row in Checks opens the talk with the cursor in the player's words", async (t) => {
+  const kept = globalThis.sessionStorage;
+  Object.assign(globalThis, { sessionStorage: undefined }); // reveal.ts then keeps its own
+  t.after(() => Object.assign(globalThis, { sessionStorage: kept }));
+  const { findings, findingSaid } = await import('./build/lintsaid.ts');
+  const row = `${FILE}: has no name, and text.json has no action.talk to offer it by`;
+  const goes = () =>
+    findingSaid(findings({ lint: [row] })[0]!, () => () => {}).forEach(
+      (part) => typeof part !== 'string' && part.leads!(),
+    );
+  delete talk.name;
+  bed.prompt = 'bed.prompt'; // compiled words are keys: things.ts reads them for a name
+  const whole = { ...talk, prompt: 'talk.prompt' };
+  const p = await page(TALK, whole);
+  const { key, props } = p.boxes()[0];
+  assert.equal(props.autoFocus, false);
+  goes();
+  assert.equal(opens.at(-1), 'talking:hob');
+  assert.equal(p.boxes()[0].props.autoFocus, true);
+  assert.notEqual(p.boxes()[0].key, key, 'made anew: one drawn already takes no cursor');
+  talk = { extends: 'base', choices: {} };
+  goes();
+  await page(TALK, whole);
+  assert.match(p.said(), /Words the player presses/);
+  assert.equal(p.boxes()[0].props.autoFocus, true);
+});
+
+// Break (review of #1033): the row pressed with the box on the page making it anew from the file, which has not yet what was
+// typed: what is typed next is then written over that; the talk it opens missing from Project's Lately.
+test('the row leaves a box on the page as it is, and puts the cursor in it', async (t) => {
+  const { toName } = await import('./build/conversation.tsx');
+  delete talk.name;
+  bed.prompt = 'bed.prompt'; // compiled words are keys, here too
+  const p = await page(TALK, { ...talk, prompt: 'talk.prompt' });
+  const key = p.boxes()[0].key;
+  let there = '';
+  const box = { dataset: { box: `${FILE}:["name"]` }, closest: () => null, focus: () => (there = 'name') }; // prettier-ignore
+  Object.assign(globalThis, { document: { querySelectorAll: () => [box] } });
+  t.after(() => Reflect.deleteProperty(globalThis, 'document'));
+  const lately = t.mock.method(globalThis.localStorage, 'setItem');
+  toName(TALK);
+  assert.match(String(lately.mock.calls[0]?.arguments[1]), /dialogue\/talk/);
+  assert.deepEqual([there, p.boxes()[0].key], ['name', key]);
+});
+
+// Breaks (review of #1033): words left in that box, their write refused, whose row in Checks leads to All settings, where they
+// have none; or to the talk's page where it has none, or for another field; a field no file has yet not drawn there.
+test('words left unsaved lead to the page that has their box', async (t) => {
+  const kept = globalThis.sessionStorage;
+  Object.assign(globalThis, { sessionStorage: undefined });
+  t.after(() => Object.assign(globalThis, { sessionStorage: kept }));
+  const { openLeft } = await import('./build/lintsaid.ts');
+  const { reveals } = await import('./build/reveal.ts');
+  bed.prompt = 'bed.prompt';
+  delete bed.entry;
+  const whole = { ...talk, prompt: 'talk.prompt' };
+  await page(TALK, whole);
+  const to = (ref: string, file: string, ...path: string[]) => {
+    openLeft({ ref, file, path, key: `${file}:${JSON.stringify(path)}` });
+    return opens.at(-1);
+  };
+  assert.equal(to(TALK, FILE, 'name'), 'talking:hob');
+  assert.equal(
+    to(BED, 'dialogues/bed.json', 'name'),
+    'def:dialogues/bed.json',
+    'an answer opens it',
+  );
+  assert.equal(to(TALK, FILE, 'keyword'), `def:${FILE}`);
+  assert.ok(reveals().includes(`${FILE}:["keyword"]`));
+  assert.equal(to(HOB, 'npcs/hob.json', 'name'), 'def:npcs/hob.json');
+  await page(TALK, { ...whole, keyword: 'ale' });
+  assert.equal(to(TALK, FILE, 'name'), `def:${FILE}`, 'a word opens it');
 });
 
 // Breaks: a picker, or a press with every answer shown, left behind what is pressed next; an empty box left by a refused write;

@@ -282,8 +282,7 @@ export const leads = (ref: string) => {
   return t && (() => visit(t.page, ref));
 };
 /** The name of thing `ref` in a sentence: a way to it, where it has a page. */
-export const asName = (ref: string): string | Value => {
-  const go = leads(ref);
+export const asName = (ref: string, go = leads(ref)): string | Value => {
   return go ? led(plain(ref), ref, go) : plain(ref);
 };
 const LATELY = 'loka-build-lately';

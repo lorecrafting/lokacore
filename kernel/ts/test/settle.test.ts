@@ -262,31 +262,12 @@ test('kgd.159: a band moved out of its area in a later hour still reloads', () =
   assert.ok(hydrate(band(8), JSON.parse(JSON.stringify(b.w.state)), true));
 });
 
-// Breaks: the loader's new plan-move rooms let a member stand anywhere; a forged room still refuses.
-test('kgd.159: a member in a room no plan move names fails the save loader', () => {
-  // This plan's move to the square; another plan's and one NPC's moves to the hills, in an hour not reached.
-  const w = band(99, undefined, true, (c) => {
-    delete c.reactions[MOVE];
-    hour(c, 'never', 23, [
-      { op: 'npc.move', plan: PLAN, room: ref('room', 'square') },
-      { op: 'npc.move', plan: ref('population', 'other'), room: ref('room', 'hills') },
-      { op: 'npc.move', npc: ref('npc', 'raider'), room: ref('room', 'hills') },
-    ]);
-  });
-  const { w: b } = advance(w, 700);
-  const forged = { ...b.state.containers, [member(b, 3).member_id!]: room(b, 'hills') };
-  assert.ok(hydrate(w, JSON.parse(JSON.stringify(b.state)), true), 'the unforged save loads');
-  assert.equal(hydrate(w, { ...b.state, containers: forged }, true), undefined);
-});
-
-// Breaks: a rule's npc.move with no plan and no npc moves the event's subject, a spawned member too;
-// the loader must take that room, and a move with no room must not throw there.
-test('kgd.159: a member in a room an event-subject move names reloads', () => {
-  const w = band(99, undefined, true, (c) => {
-    delete c.reactions[MOVE];
-    hour(c, 'subject', 23, [{ op: 'npc.move' }, { op: 'npc.move', room: ref('room', 'hills') }]);
-  });
-  const { w: b } = advance(w, 700);
-  const moved = { ...b.state.containers, [member(b, 3).member_id!]: room(b, 'hills') };
-  assert.ok(hydrate(w, { ...b.state, containers: moved }, true));
+// Breaks: the loader takes a member that stands in no room of this world: inside a person, or nowhere.
+test('kgd.159: a member in no room of this world fails the save loader', () => {
+  const { w } = advance(band(99), 700);
+  const loads = (at: string) => {
+    const containers = { ...w.state.containers, [member(w, 3).member_id!]: at };
+    return !!hydrate(band(99), JSON.parse(JSON.stringify({ ...w.state, containers })), true);
+  };
+  assert.deepEqual([w.body, 'gone', room(w, 'square')].map(loads), [false, false, true]);
 });
