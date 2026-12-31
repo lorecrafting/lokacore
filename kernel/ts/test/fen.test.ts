@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { newWorld, step, stepElapsed } from '../src/index.ts';
-import type { DeltaOp, PopulationSlot } from '../src/contracts.gen.ts';
+import type { DefinitionRef, DeltaOp, PopulationSlot } from '../src/contracts.gen.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { open } from '../src/mechanics/population/open.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
@@ -177,22 +177,24 @@ test('one long elapsed command reads birth_when at each occurrence time', () => 
     assert.ok(alive(w, DEER, 2));
 });
 
-// Breaks (loka-kgd.229): the plan's births, or a rule's population.spawn, write the slot a death of the same instant
-// wrote (conflicting_write, and time never moves again), or that slot is not born at the next occurrence. A deer struck
-// at 50 falls in the round due at 200, with the plan's own occurrence; job ids, by world context, order the two.
+// Breaks (loka-kgd.229): the plan's births, or a rule's population.spawn, at once or `after`, write the slot a death of
+// the same instant wrote (conflicting_write, and time never moves again), or that slot is not born at the next
+// occurrence. A deer struck at 50 falls in the round due at 200, with the plan's own occurrence; job ids, by world
+// context, order the two.
 test('a floor deer slain at the very instant its plan is due is reborn at the next one', () => {
-  const spawns = (c: any) => {
+  const spawns = (more: object) => (c: any) => {
     const plan = { cartridge_id: 'fen_sampler', cartridge_version: '0.0.1', kind: 'population' };
     (c.reactions ??= {})['fen_sampler@0.0.1:reaction/spawn'] = {
       key: 'spawn',
       on: { event: 'clock_hour' },
-      when: { op: 'time_window', from: 2, to: 3 },
       steps: [{ op: 'population.spawn', plan: { ...plan, key: 'deer' } }],
+      ...more,
     };
   };
+  const at2 = { when: { op: 'time_window', from: 2, to: 3 } };
   const seen = new Set<string>();
   for (const k of '0123456789')
-    for (const edit of [undefined, spawns]) {
+    for (const edit of [undefined, spawns(at2), spawns({ after: 100 })]) {
       let w = elapsed(world(edit, `${k.repeat(8)}-0000-4000-8000-000000000001`), 50);
       const prey = born(w, DEER, 1);
       w = elapsed(act(w, { type: 'attack', target_id: prey }), 150, [], 50);
@@ -216,19 +218,23 @@ test('a floor deer slain at the very instant its plan is due is reborn at the ne
 });
 
 // Breaks: a slot the root command wrote (before `from`), or one of this instant (at `cut`), is open to a birth; or one
-// that a strictly earlier due job wrote is not, so one long wait differs from the same wait in steps.
+// that a strictly earlier due job wrote is not, so one long wait differs from the same wait in steps; or another plan's
+// slot of the same number closes this one.
 test('a birth passes over what the command or this instant wrote, not what an earlier one did', () => {
-  const plan = Object.values(world().state.jobs!).find(({ job }) => job.key === 'deer')!.job;
+  const planOf = (k: string) =>
+    Object.values(world().state.jobs!).find(({ job }) => job.key === k)!.job;
+  const plan = planOf('deer');
   const row: PopulationSlot = { generation: 0, member_id: null, replacement_due: null };
   const slots = [1, 2, 3].map((slot) => ({ slot, row }));
-  const ops = slots.map(({ slot }): DeltaOp => ({
+  const wrote = (plan: DefinitionRef, slot: number): DeltaOp => ({
     op: 'population.slot',
     writer_group: 0,
     plan,
     slot,
     expected: row,
     value: row,
-  }));
+  });
+  const ops = [...slots.map((s) => wrote(plan, s.slot)), wrote(planOf('hounds'), 2)];
   const free = open(slots, plan, 3, 0, { ops, from: 1, cut: 2 });
   assert.deepEqual(
     free.map((s) => s.slot),

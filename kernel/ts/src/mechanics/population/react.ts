@@ -9,8 +9,6 @@ import { key } from '../../foundation/compose.ts';
 import type { Mint, World } from '../../runtime/decision.ts';
 import { NONE, open, type Written } from './open.ts';
 import { birthSlot } from './settle.ts';
-
-export type { Written };
 import { slotRows } from './shared.ts';
 
 export function spawn(

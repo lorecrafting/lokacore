@@ -44,7 +44,8 @@ import { moved } from './containment/react.ts';
 import { replenishStep } from './containment/job.ts';
 import { witnesses } from './senses.ts';
 import { visible } from './light/shared.ts';
-import { spawn, type Written } from './population/react.ts';
+import type { Written } from './population/open.ts';
+import { spawn } from './population/react.ts';
 import { isTold, told } from './emote/line.ts';
 
 type On = ReactionRule['on'];
@@ -122,11 +123,10 @@ export function triggered(world: World, e: DomainEvent): ReactionRule[] {
  * before it leave. Each policy leaf the `when` evaluates adds one to `steps.n`.
  */
 const ACTIVATES = ['quest_resolved', 'rested', 'entity_entered_room'];
-// The advance's status holders' groups (G3), and the bodies dead after the cause (`diedAfter`).
 type Delivery = {
-  holders?: Map<string, number>;
+  holders?: Map<string, number>; // the advance's status holders' groups (G3)
   roots?: ReadonlyMap<string, number>; // the root command's item moves' groups (hs-1)
-  events?: readonly DomainEvent[]; // the proposal's so far, as the delivery began
+  events?: readonly DomainEvent[]; // the proposal's as the delivery began: the bodies dead since the cause (`diedAfter`)
   fired?: boolean; // a delayed rule's job run (row FD1), which runs the steps instead of scheduling them
   written?: Written; // the proposal's ops so far (loka-kgd.229)
   ran?: boolean; // inside an advance's job run, whose delayed jobs may fall due inside the advance
