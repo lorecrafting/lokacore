@@ -47,7 +47,9 @@ Refusals, nothing written:
 Opening reads the head, the rows and the newest receipt, not the receipts before it (owner decision, [fast cold open](../decisions/owner-decision-fast-cold-open-2026-11-01.md)).
 It refuses a row that does not parse or validate, a newest receipt whose id, actor or revision does
 not bind to the head, a head clock behind the newest receipt, and a row that a listed check knows the
-kernel would throw or hang on at the next command ([reopen principle](../lessons/storage.md)). Not
+kernel would throw or hang on at the next command ([reopen principle](../lessons/storage.md)). A check asks whether a
+row is damaged, never whether the rules may have made it so: a population's member and a patrol's leader stand in a room of
+this world, whichever that is, because a hunt, a flight, a ferry, an arrest or a rule moves them (loka-t8yic). Not
 checked: a damaged population row or job time, which opens and then faults. Each row check
 (`mobile/authority/local-story/*-save.ts`, listed in `receiptRecovery`, `receipt-save.ts`) reads rows and the cartridge,
 never a receipt. A `TypeError` at a row a loader reads is never a bad save: a bug of ours must not
@@ -961,9 +963,10 @@ transition evidence. Each credited checkpoint must trace to that attempt's accep
 player movement, expected edge and co-present original leader; the leader's own
 entry alone is insufficient. Rejoin never retroactively supplies missing entry proof.
 
-Together requires co-location; awaiting permits leader at the cursor destination
-and player at the preceding source. Paused/failed permit lawful later player travel,
-including co-location before explicit recovery. Leader stays at the saved route
+Together starts with co-location; awaiting starts with the leader at the cursor destination
+and the player at the preceding source. A load does not check where the two stand, nor does it refuse a leader off the
+cursor: a ferry, an arrest or a rule moves either, and every patrol press checks the rooms itself. Paused/failed permit lawful later player travel,
+including co-location before explicit recovery. The patrol leaves its leader at the saved route
 cursor in all states. Completed requires all four proven distinct entries, S3's
 own resolved `completed` receipt and matching reserved trust. Historical final
 co-location must not reject later player travel, gear loss, lesson payments or death.
@@ -976,7 +979,7 @@ Cold reopen each boundary: start, leader ahead/player behind, joined checkpoint,
 pause, arrival before Rejoin, failed death, player return, Restart and completion.
 Cross-check full definition refs/scopes, choice/command IDs, event cause/correlation,
 transfer source/destination and complete prior/result rows. Malformed/missing rows,
-unknown or duplicate credit, impossible cursor/location, swapped leader/actor/quest,
+unknown or duplicate credit, impossible cursor, swapped leader/actor/quest,
 forged terminal or old-attempt credit return typed `save_corrupt` without repair or
 file rewriting. Existing storage-error and pin-mismatch distinctions remain.
 
@@ -1119,7 +1122,7 @@ existing receipt rules; no source-change migration or repair is selected.
 
 The ordinary changed-row transaction commits Drop intent, each acquired/leg/deposit or fallback job, Shoo/Attack release, corpse transfer, nest custody, head and receipt before memory adopts or replies. A bound crow job stores the closed acquisition/leg/return phase that created it; replay checks that phase and prevents a completed stale acquisition from masquerading as a completed return at a same-time wander boundary. Reconciliation binds the real D6 coin definition and one exact EntityId through direct room→crow→nest custody, or room/corpse fallback. The occurrence has the exact item only during acquisition/transport and a null item during return. Its phase, crow member generation and current pending job or paused encounter trace to revision-ordered committed Drop/job/combat evidence. Historical lawful custody stays lawful after later player Take, nest movement, death or replacement. A new Drop may bind a crow only after its return ends at authored home; a different crow may take a later Drop while the first returns. No save-time job repair, coin mint, deletion or guessed provenance.
 
-Cold reopen accepts each complete intermediate: dropped before acquisition with job-bound intent, crow-held at every corridor room, original nest taken/closed/full, delivered, each return leg, ordinary recovered, Shoo/Attack release, paused combat and resumed return, fatal corpse custody and replacement. Missing/duplicate custody, forged job generation or cause, a coin held by two crows, a crow outside its two-room pair without an exact current or historical corridor-leg cause, a return step away from home, missing/extra return job, live return during combat, ninth direct nest root or postdeath live transport is typed `save_corrupt`, preserving bytes and in-place Start over. Actual failed COMMIT leaves all old state; both uncertain COMMIT branches and lost acknowledgement reconcile whole old or new state while input/elapsed are fenced; exact invocation/job replay transfers once. Real SQLite fault/reopen proof is separate from browser refresh. Unsupported predecessor/release/API/hash refuses explicitly with no silent migration or owner-save access.
+Cold reopen accepts each complete intermediate: dropped before acquisition with job-bound intent, crow-held at every corridor room, original nest taken/closed/full, delivered, each return leg, ordinary recovered, Shoo/Attack release, paused combat and resumed return, fatal corpse custody and replacement. Missing/duplicate custody, forged job generation or cause, a coin held by two crows, a crow in no room of this world, missing/extra return job, live return during combat, ninth direct nest root or postdeath live transport is typed `save_corrupt`, preserving bytes and in-place Start over. Actual failed COMMIT leaves all old state; both uncertain COMMIT branches and lost acknowledgement reconcile whole old or new state while input/elapsed are fenced; exact invocation/job replay transfers once. Real SQLite fault/reopen proof is separate from browser refresh. Unsupported predecessor/release/API/hash refuses explicitly with no silent migration or owner-save access.
 
 ### Expedition recovery
 

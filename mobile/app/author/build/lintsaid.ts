@@ -4,12 +4,14 @@ import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import { say as asks, told } from '../../../../kernel/ts/play/say.ts';
 import type { Message } from '../live.ts';
 import { keyOf, tidy } from './checksaid.ts';
+import { hasName, toName } from './conversation.tsx';
 import { aimAt, type Step } from './formwrite.ts';
 import { given, refKey, said } from './given.ts';
 import { fileOf } from './homes.tsx';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { stem } from './refs.ts';
+import { reveal } from './reveal.ts';
 import { unwritten } from '../prose_rules.ts';
 import { asName, fileSaid, leads, led } from './things.ts';
 
@@ -25,9 +27,9 @@ type About = Finding & { opens: Opens };
 const spaced = (key: string) => key.replaceAll('_', ' ');
 const refIn = (node: string, key: string) =>
   known.nodes.find((n) => n.ref.endsWith(`:${node}/${key}`))?.ref;
-const named = (node: string, key: string): Part => {
+const named = (node: string, key: string, to?: (ref: string) => void): Part => {
   const ref = refIn(node, key);
-  return ref ? asName(ref) : spaced(key);
+  return ref ? asName(ref, to && (() => to(ref))) : spaced(key);
 };
 /** The thing finding `f` is of, by its name. */
 function me({ file, key }: Finding): Part {
@@ -44,6 +46,13 @@ export function openAt(ref: string, path: Step[]) {
   const dir = KINDS.find((k) => k.node === node)?.dir;
   aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
   known.open(`def:${file}`);
+}
+/** Opens field `key`, at `path` of `file`, with the words left in it. */
+export function openLeft(l: { ref: string; key: string; file: string; path: Step[] }) {
+  if (l.path.join() === 'name' && hasName(l.ref)) return toName(l.ref);
+  reveal(l.key, true); // typed in on a page that draws it unwritten, as All settings does not
+  aimAt(l.file, l.path);
+  known.open(`def:${l.file}`);
 }
 type Talk = {
   choices?: Record<string, { label?: string }>;
@@ -178,7 +187,7 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
   [
     /^has no name, and text\.json/,
     (f) =>
-      t`${me(f)}: the player is offered it with no words of its own. Fill in “Words the player presses”.`,
+      t`${named('dialogue', f.key, toName)}: the player is offered it with no words of its own. Fill in “Words the player presses”.`,
   ],
   [
     /^(readable )?details\.(\S+) (?:is a scripted.* and )?has no title/,
