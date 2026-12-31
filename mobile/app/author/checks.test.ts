@@ -254,15 +254,19 @@ test('what the check of a good compile finds is a sentence each under Worth a lo
   ]);
   links.slice(0, 2).forEach((l) => l.props.onPress());
   assert.deepEqual(opens, ['item:rope', 'quest:bell']);
-  // Breaks: a line's row that opens the texts' own file, where a scene's line is not; an answer not written yet shown as
-  // its mark; a conversation or a rule told of by no name, or not the way to it; one only an answer leads to told of;
-  // a label told of the other fault
+  // Breaks: a line's row that opens the code editor though its thing has a page, or nothing where it has none; an answer
+  // not written yet shown as its mark; a conversation or a rule told of by no name, or not the way to it; one only an
+  // answer leads to told of; a label told of the other fault
   const { findings, findingSaid } = await import('./build/lintsaid.ts');
   const say = (one: string) =>
     findingSaid(findings({ lint: [one] })[0]!, (key) => () => void opens.push(key));
   const ways = (one: string) => say(one).filter((p): p is any => typeof p !== 'string');
-  ways(`text.json: label ${label} ends in a period; drop it`)[0].leads();
-  assert.equal(opens.at(-1), label);
+  const opened = (key: string) => {
+    ways(`text.json: label ${key} ends in a period; drop it`)[0].leads();
+    return opens.at(-1);
+  };
+  assert.equal(opened('quest.bell.accept'), 'quest:bell');
+  assert.equal(opened('combat.npc_hit'), 'combat.npc_hit');
   const line = (one: string) => say(one).map((p) => (typeof p === 'string' ? p : p.text)).join(''); // prettier-ignore
   assert.match(line(`text.json: label ${label} ends in a period; drop it`), /full stop\.$/);
   assert.match(line(`text.json: label ${label} is not lowercase`), /no capital\.$/);

@@ -10,12 +10,12 @@ import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { stem } from './refs.ts';
 import { unwritten } from '../prose_rules.ts';
-import { asName, fileSaid, led } from './things.ts';
+import { asName, fileSaid, leads, led } from './things.ts';
 
 type Part = string | Value;
 /** One finding: the source it is of, by where a thing in a shared file would stand alone; `detail`, of a room. */
 export type Finding = { file: string; key: string; detail?: string; words: string };
-/** What opens the line of a text key, wherever its words are kept (checks.tsx). */
+/** What opens the line of a text key that is of no thing with a page (checks.tsx). */
 type Opens = (key: string) => () => void;
 type About = Finding & { opens: Opens };
 
@@ -61,8 +61,8 @@ const answer = (f: Finding, key: string) => {
 const field = (file: string, path: string[], words: string) =>
   led(words, path.join('.'), () => (aimAt(file, path), known.open(`def:${file}`)));
 const line = (key: string, opens: Opens) => {
-  const { name, field: of } = keyOf(key);
-  return led(`${name}, ${of}`, key, opens(key));
+  const { ref, name, field: of } = keyOf(key);
+  return led(`${name}, ${of}`, key, leads(ref) ?? opens(key));
 };
 const list = (all: Part[]) => all.flatMap((p, i) => (i ? [', ', p] : [p]));
 /** The conversations the player is offered by no words of their own: not one an answer leads to, nor one opened by a word. */
