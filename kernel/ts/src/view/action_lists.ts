@@ -37,9 +37,9 @@ import * as barrier from '../mechanics/barrier/rule.ts';
 import * as equipment from '../mechanics/equipment/rule.ts';
 import * as position from '../mechanics/position/shared.ts';
 import { cmp } from '../foundation/validate.ts';
-import { carrying, giveRefused } from '../mechanics/containment/shared.ts';
+import { carrying } from '../mechanics/containment/shared.ts';
 import { unpaid } from '../mechanics/resource.ts';
-import { itemPairs } from './item_pairs.ts';
+import { giveAdmission, itemPairs, unmetered } from './item_pairs.ts';
 import { theftRefused } from '../mechanics/containment/theft.ts';
 import { movable as movableItem } from '../runtime/created.ts';
 import { attackRefused } from '../mechanics/combat/shared.ts';
@@ -73,12 +73,15 @@ const byPriority =
     set[b.action_key]!.priority - set[a.action_key]!.priority || cmp(a.action_key, b.action_key);
 
 // size: allow 60, one composed ActionSet/query context projects item and exact-subject Notice offers
-export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
+export function lists(world: World, actor: CharacterId, steps = unmetered()) {
   const set = resolved(world, actor);
   const at = position.positionOf(world, actor);
   const current = Object.keys(position.VERBS).find((v) => position.VERBS[v]![0] === at);
   const body = bodyOf(world, actor);
+  const [put, give, use, pour] = [{ n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }]; // mutate-skip: one step of the limit
   const take = takeAdmission(world, actor, body, steps);
+  const admit = { take, give: giveAdmission(world, give) };
+  const paired = itemPairs(world, actor, body, steps, put, give);
   const here = (a: Offered, d = detailAt(world, a)) =>
     [undefined, 'spell'].includes(a.scripted?.target.kind) ||
     (d !== undefined &&
@@ -90,13 +93,10 @@ export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
       .filter((a) => movable(world, a, id) && combatOffered(world, actor, body, a, id))
       .filter((a) => a.speaker === undefined || a.speaker === id)
       .sort((a, b) => b.priority - a.priority || cmp(a.key, b.key))
-      .flatMap((a) => {
-        const shown = advertise(world, actor, a, set, take, steps, id, scope);
-        return id && body
-          ? itemPairs(world, actor, body, id as EntityId, a.command, shown, steps)
-          : [shown];
-      });
-  const liquid = (id: string) => liquidActions(world, actor, id, set, steps);
+      .flatMap((a) =>
+        paired(id, a.command, advertise(world, actor, a, set, admit, steps, id, scope)),
+      );
+  const liquid = (id: string) => liquidActions(world, actor, id, set, steps, pour);
   return {
     set,
     notice: (id: string) =>
@@ -120,7 +120,7 @@ export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
       ).concat(
         liquid(id),
         foodActions(world, actor, id, set, steps),
-        useActions(world, actor, id, set, steps),
+        useActions(world, actor, id, set, steps, use),
         bandageActions(world, actor, id, set, steps),
         readActions(world, actor, set, steps, id as EntityId),
       ),
@@ -128,26 +128,22 @@ export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
       listed((a) => entityOffered(world, actor, a, set, 'worn', id, false, steps), id).concat(
         liquid(id),
         foodActions(world, actor, id, set, steps),
-        useActions(world, actor, id, set, steps),
+        useActions(world, actor, id, set, steps, use),
       ),
     door: (direction: Key) => listed((a) => door(a) && usable(world, actor, a, set, { direction })),
   };
 }
 
 function takeAdmission(world: World, actor: CharacterId, body: EntityId | undefined, steps: Steps) {
-  // Each item's reach and get-walk verdict, kept so a later budget fault does not undo it.
-  const admitted = new Map<EntityId, boolean | 'permission_denied'>();
   let carry: ReturnType<typeof carrying> | undefined;
   return (item: EntityId) => {
     if (!body || world.entities[item]?.kind !== 'item') return 'invalid_target' as const;
     if (world.state.containers[item] === body) return 'invalid_state' as const;
-    let reached = admitted.get(item) ?? reach(world, body, item, steps);
-    if (reached === true && !admitted.has(item))
-      reached = chainRefused(world, actor, item, 'get', steps) ?? true;
-    if (typeof reached === 'boolean' || reached === 'permission_denied')
-      admitted.set(item, reached);
+    const reached = reach(world, body, item, steps);
     if (typeof reached === 'string') return reached;
     if (!reached) return theftRefused(world, actor, body, item, steps); // the take rule's twin
+    const locked = chainRefused(world, actor, item, 'get', steps);
+    if (locked) return locked;
     carry ??= carrying(world, body, steps);
     return carry(item);
   };
@@ -199,7 +195,7 @@ function advertise(
   actor: CharacterId,
   a: Offered,
   set: ActionSet,
-  take: (item: EntityId) => ErrorCode | undefined,
+  admit: Record<'take' | 'give', (item: EntityId) => ErrorCode | undefined>,
   steps: { n: number },
   id?: string,
   scope?: string,
@@ -238,9 +234,8 @@ function advertise(
       (typeof admitted === 'string' ? admitted : undefined) ||
       (typeof gathered === 'string' ? gathered : undefined) ||
       excursion ||
-      (a.command === 'take' && target !== undefined ? take(target) : undefined) ||
-      (a.command === 'give' && target !== undefined
-        ? giveRefused(world, target, steps)
+      ((a.command === 'take' || a.command === 'give') && target !== undefined
+        ? admit[a.command as 'take' | 'give'](target)
         : undefined) ||
       (a.command === 'attack' && target !== undefined
         ? attackRefused(world, actor, target)

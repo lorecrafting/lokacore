@@ -3,12 +3,10 @@
 import { LIMITS, type CharacterId, type EntityId } from '../../contracts.gen.ts';
 import { liquidRowValid } from '../../foundation/compose_liquid.ts';
 import { add, mul, saturate } from '../../foundation/int.ts';
-import { opened, reach, barrierState } from '../lookups.ts';
-import { chainRefused } from '../locks.ts';
+import { reach } from '../lookups.ts';
 import type { Steps, World } from '../../runtime/decision.ts';
 import { actorOf, has, refString, values } from '../../runtime/decision.ts';
 import { living } from '../death/shared.ts';
-import { movable } from '../../runtime/created.ts';
 import { derived } from '../attribute/shared.ts';
 
 type Failure =
@@ -24,17 +22,14 @@ type Context = {
 };
 const charge = (c: { steps: Steps }) => ++c.steps.n <= LIMITS.query_steps;
 
-/** Giving a container must not strand any protected item inside it with an NPC. */
-export function giveRefused(world: World, item: EntityId, steps: Steps = { n: 0 }) {
-  const context = { world, body: item, steps, owned: new Map<string, boolean>() };
+/** The items no one may be given: the marked ones, and those an active quest with a deadline is bound to. */
+export function keepsakes(world: World, steps: Steps): EntityId[] | 'budget_exceeded' {
+  const found: EntityId[] = [];
   for (const id in world.entities) {
     if (!Object.hasOwn(world.entities, id)) continue;
-    if (!charge(context)) return 'budget_exceeded' as const;
+    if (!charge({ steps })) return 'budget_exceeded';
     const entity = world.entities[id];
-    if (entity.kind !== 'item' || entity.give_allowed !== false) continue;
-    const contained = underBody(context, id);
-    if (typeof contained === 'string') return contained;
-    if (contained) return 'invalid_state' as const;
+    if (entity.kind === 'item' && entity.give_allowed === false) found.push(id as EntityId);
   }
   for (const q of Object.values(world.state.quests ?? {})) {
     if (
@@ -42,12 +37,25 @@ export function giveRefused(world: World, item: EntityId, steps: Steps = { n: 0 
       !world.cartridge.quests?.[refString(q.quest)]?.deadline
     )
       continue;
-    for (const role of q.bindings ?? []) {
-      if (world.entities[role.entity_id]?.kind !== 'item') continue;
-      const contained = underBody(context, role.entity_id);
-      if (typeof contained === 'string') return contained;
-      if (contained) return 'invalid_state' as const;
-    }
+    for (const role of q.bindings ?? [])
+      if (world.entities[role.entity_id]?.kind === 'item') found.push(role.entity_id);
+  }
+  return found;
+}
+
+/** Giving a container must not strand any protected item inside it with an NPC. */
+export function giveRefused(
+  world: World,
+  item: EntityId,
+  steps: Steps = { n: 0 }, // mutate-skip: one step of the limit
+  kept = keepsakes(world, steps),
+) {
+  if (kept === 'budget_exceeded') return kept;
+  const context = { world, body: item, steps, owned: new Map<string, boolean>() };
+  for (const id of kept) {
+    const contained = underBody(context, id);
+    if (typeof contained === 'string') return contained;
+    if (contained) return 'invalid_state' as const;
   }
 }
 
@@ -191,59 +199,6 @@ function total(c: Context, root: string): number | Failure {
     for (const child of c.children!.get(node.id) ?? []) stack.push({ id: child });
   }
   return totals.get(root)!;
-}
-
-/** Put admission and projection share direct source custody, lid, cycle and capacity checks. */
-// size: allow 50, one bounded pair query keeps source, reach, lid, ancestry and capacity admission together
-export function putRefused(
-  world: World,
-  actor: CharacterId,
-  body: EntityId,
-  item: EntityId,
-  destination: EntityId,
-  steps: Steps,
-) {
-  if (++steps.n > LIMITS.query_steps) return 'budget_exceeded' as const;
-  if (!Object.hasOwn(world.entities, item) || !Object.hasOwn(world.entities, destination))
-    return 'not_found' as const;
-  if (
-    world.entities[item].kind !== 'item' ||
-    world.entities[destination].kind !== 'item' ||
-    world.entities[destination].container !== true ||
-    !movable(world, item)
-  )
-    return 'invalid_target' as const;
-  if (world.state.containers[item] !== body) return 'not_owned' as const;
-  const seen = new Set<string>();
-  let at: string = destination;
-  while (at !== undefined && !Object.hasOwn(world.rooms, at)) {
-    if (++steps.n > LIMITS.query_steps) return 'budget_exceeded' as const;
-    if (at === item || seen.has(at)) return 'containment_cycle' as const;
-    seen.add(at);
-    at = world.state.containers[at];
-  }
-  const reached = reach(world, body, destination, steps);
-  if (typeof reached === 'string') return reached;
-  if (!reached) return 'not_present' as const;
-  const lid = world.entities[destination].barrier;
-  if (lid && barrierState(world, lid) !== 'open')
-    return barrierState(world, lid) === 'locked'
-      ? ('exit_locked' as const)
-      : ('exit_closed' as const);
-  if (!opened(world, destination, body)) return 'not_present' as const;
-  // The one character's put locks, the destination's and its containers' (W26: NPCs ignore them).
-  const locked = chainRefused(world, actor, destination, 'put', steps);
-  if (locked) return locked;
-  const capacity = world.capacities[destination];
-  if (capacity !== undefined) {
-    let count = 0;
-    for (const child in world.state.containers) {
-      if (!Object.hasOwn(world.state.containers, child)) continue;
-      if (++steps.n > LIMITS.query_steps) return 'budget_exceeded' as const;
-      if (world.state.containers[child] === destination) count++;
-    }
-    if (count >= capacity) return 'invalid_state' as const;
-  }
 }
 
 /** Carrying after one bounded conserved exchange; outgoing nested mass leaves with its item. */
