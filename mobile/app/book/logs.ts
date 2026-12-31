@@ -1,4 +1,4 @@
-// size: allow 314, a dead player is told no cue until the waking (loka-czoln); a death's own lines stay on its page (loka-ui449)
+// size: allow 315, a dead player is told no cue until the waking (loka-czoln); a death's own lines stay on its page (loka-ui449)
 // Separate committed combat history from ordinary room/detail narration.
 import type { Spirit } from './spirit.ts';
 import type {
@@ -306,8 +306,9 @@ export const arrived = (s: Logs, last: NarrationRecord): NarrationRecord => {
 };
 // How many of the receipt's lines come before that arrival. A death with no waking line in its receipt
 // has none after: the player lies dead, or fell in a fight that tells no waking. A second death's wait
-// whole (book-ui.md, Dead page). ponytail: a death off a fight that wakes at once names no arrival
-// (combat-receipt.ts), so the return room's log opens with all of its lines.
+// whole (book-ui.md, Dead page). ponytail: the record names an arrival (combat-receipt.ts) only for a
+// fight's waking line, so off a fight the return room tells all of a waking death's lines, and in one with
+// no waking line a rule's line after the fall stays on the fight's page. Upgrade: name it for every death.
 export const arrival = (s: Logs, last: NarrationRecord) =>
   last.died && s.down?.to !== undefined
     ? 0

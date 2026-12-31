@@ -419,7 +419,8 @@ in place; every other line is log. A shop's own written bought or sold line repl
   fight's last lines stay in the fight room's log; the recovery room's log opens with "You wake at
   the inn." With no waking line, or with [`wake_after`](mechanics.md#waking-later-loka-czoln) (the waking line then
   comes in its own receipt), the page of the death still keeps every line of the death's receipt: the recovery room's
-  log opens with the return's lines alone, after the revival lines when the view carries `revival` (loka-ui449). A
+  log opens with the return's lines alone, after the revival lines when the view carries `revival` (loka-ui449). Known limit: in a fight's death with no
+  waking line, a rule's line told after the fall stays on the fight's page. A
   death in the recovery room itself changes no room, so its log keeps the death's lines, above the revival lines. Room
   text the World page already draws (the title and description) is not repeated in its log.
 
@@ -802,7 +803,7 @@ One polite live region, outside the page turn, reads each new batch of room-log 
 log order. The room log is its one source: it already holds detail-page, combat, refused and quiet
 lines, so a page history or the combat log is never read as well. One exception: a death's own lines that the next
 room's log never gets (Line placement) are read once on the page of the death; the return's lines wait for Let go,
-or for the rise. A quiet line is read in its plain
+the rise or a new fight. A quiet line is read in its plain
 form on every press; its " (N times)" count is visual only ([line placement](#line-placement)). A refused line
 reads "<reason>, <sentence>". History, redraws, page turns and a reopen are never read again. A
 repeated line is read again. Condition changes arrive as log narration, so they are read the same

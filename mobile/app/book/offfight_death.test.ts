@@ -183,6 +183,23 @@ test('a death that closes a fight keeps the Combat page', () => {
   }
 });
 
+// Breaks: the return's lines wait unread for Let go, and a new fight on that page is never read out.
+test('a new fight before Let go is read as it goes, the waiting line with it', () => {
+  const rat = { opponent_id: 'rat', name: 'npc.rat', interval: 150 };
+  const fight = (encounter_id: string) => ({ combat: { ...rat, encounter_id } });
+  const shrine = { ...SHRINE, revival: undefined };
+  const h = cellar();
+  try {
+    h.publish(view(fight('first')), 'combat.hit');
+    h.publish(view(shrine), 'combat.death', 'combat.hit');
+    assert.doesNotMatch(h.said(), /You wake/);
+    h.publish(view({ ...shrine, ...fight('second') }), 'combat.hit');
+    assert.equal(h.said(), 'You wake at the shrine. You strike the marsh rat.');
+  } finally {
+    h.close();
+  }
+});
+
 // Breaks (book-ui.md, Dead page: Reopen, A scene): a reopen before Let go shows the dead page or
 // the spirit state, or a fault leaves it up; with a scene open, the dead page is not first, or Let go starts the spirit state or skips the card.
 test('a reopen shows the recovery room solid; a scene shows after Let go', () => {

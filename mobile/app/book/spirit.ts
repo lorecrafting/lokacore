@@ -81,10 +81,12 @@ export const drawn = (s: Logs) =>
   s.down?.to === undefined ? undefined : Math.max(0, s.down.to - logMark(s.log).gone);
 const dead = (s: Logs) => (fellIn(s) || s.down ? s.projection.view.revival : undefined);
 
-/** Fallen in a fight, where the return's lines start in the log: unread until Let go or the rise, so
- * read once. The dead page reads its receipt's as its own log, so they are not held back there. */
+/** Fallen in a fight, where the return's lines start in the log: unread until Let go, the rise or a new
+ * fight, so read once. The dead page reads its receipt's as its own log, so they are not held back there. */
 export const unheard = (s: Logs) =>
-  fellIn(s) && s.woke !== undefined ? Math.max(0, s.woke - logMark(s.log).gone) : undefined;
+  fellIn(s) && !s.projection.view.combat && s.woke !== undefined
+    ? Math.max(0, s.woke - logMark(s.log).gone)
+    : undefined;
 
 /** Let go or Back to World closes the ended page or the dead page; Let go with `revival` begins the
  * spirit state, unless a scene is open (it shows instead, book-ui.md Dead page). */
