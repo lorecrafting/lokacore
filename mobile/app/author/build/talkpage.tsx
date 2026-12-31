@@ -189,10 +189,10 @@ function opening(doc: Obj, named: Named, opener: boolean): Piece[][] {
 }
 
 /** What is rare of a line, and its own file; before it, whether its answers all stand played. */
-function lineFoot({ file, f }: Line, several: boolean) {
+function lineFoot({ file, f }: Line, several: boolean, offered: boolean) {
   const [rest, all] = [`rest ${file}`, every(file)];
   const shown = opened.has(all);
-  const more = ['entry', 'keyword'].filter((p) => f.doc[p] !== undefined);
+  const more = [offered ? '' : 'name', 'entry', 'keyword'].filter((p) => f.doc[p] !== undefined);
   const body = () => [
     ...(known.first(file, more) ?? []),
     <View key="fields" style={row}>
@@ -216,6 +216,7 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
   const all = answers.inOrder((doc.choices ?? {}) as Record<string, Obj>);
   const to = leading(naming(doc));
   const said = opening(doc, to.named, opener);
+  const offered = !!(doc.entry ?? opener) && doc.keyword === undefined; // to a press (selection.ts `talks`)
   const field = ([p]: Step[]) => block(at, [p!], props[p!], doc[p!], doc[p!] !== undefined);
   const add = doc.quest === undefined ? answers.adding : answers.keyed;
   return (
@@ -225,14 +226,12 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
           {answers.WORDS.turned}
         </Text>
       )}
-      {(doc.entry ?? opener) && doc.keyword === undefined // else no press offers it (selection.ts `talks`)
-        ? words(l, ['name'], WORDS.name, quiet.words).line
-        : null}
+      {offered && words(l, ['name'], WORDS.name, quiet.words).line}
       {words(l, ['prompt'], WORDS.says, quiet.words).line}
       {all.map(([k, c]) => answer(l, k, c))}
       <View style={INSET}>{add(at, ['choices'], Object.fromEntries(all))}</View>
       {said.length > 0 && sentence({ ...l, leads: to.leads }, said, WORDS.opens, [], field).line}
-      {lineFoot(l, all.length > 1)}
+      {lineFoot(l, all.length > 1, offered)}
     </View>
   );
 }

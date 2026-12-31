@@ -13,9 +13,10 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
-import { focusing, id, nameFirst, opened, type At } from './formwrite.ts';
+import { focusing, id, nameFirst, opened, remake, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
+import { reveal } from './reveal.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
 import { lost, refusal, row, run, runNew } from './roomedit.tsx';
 import { talk } from './person.tsx'; // a cycle: read at render time only
@@ -140,7 +141,13 @@ export function toLine(ref: string, answer = '') {
 }
 /** To the words the player presses to open line `ref`, the cursor in their box. */
 export function toName(ref: string) {
-  if (known.files[ref]) nameFirst(known.files[ref]);
+  const file = known.files[ref];
+  if (file) {
+    const box = id({ file } as At, ['name']);
+    reveal(box, true); // a line that extends another draws only what it writes
+    remake(box); // drawn already, it takes the cursor only as it is made
+    nameFirst(file);
+  }
   toLine(ref);
 }
 /** Where a press on the page asks for: a line, or an answer in it. */

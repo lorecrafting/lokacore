@@ -203,40 +203,67 @@ test('words still to write stand open; a failed test has its reply too', async (
   assert.equal(r.boxes().length, 1, 'the reply to a failed test, not asked for');
 });
 
-// Breaks: the words the player presses to open a talk not on its page while unwritten, found after what is said, with a second
-// pencil under Everything else, or asked for where no press offers the talk; the row of Checks that asks for them leading
-// to the page with the cursor nowhere.
+// Breaks: the words the player presses to open a talk not on its page while unwritten, found after what is said, or with a
+// second pencil under Everything else; asked for where no press offers the talk, or, written, found nowhere there.
 test('the words the player presses stand first, where a press offers the talk', async () => {
   const pencil = 'Edit what the player presses';
   const asked = async (ref = TALK) => /Words the player presses/.test((await page(ref)).said());
   delete talk.name;
-  bed.prompt = 'bed.prompt'; // compiled words are keys: things.ts reads them for a name
-  const p = await page(TALK, { ...talk, prompt: 'talk.prompt' });
+  const p = await page();
   assert.match(p.said(), /Words the player presses.*What will it be\?/s);
   assert.ok(!p.names().includes(pencil), 'nothing to change yet');
-  assert.equal(p.boxes()[0].props.autoFocus, false, 'opened from elsewhere');
-  const { findings, findingSaid } = await import('./build/lintsaid.ts');
-  const row = `${FILE}: has no name, and text.json has no action.talk to offer it by`;
-  const said = findingSaid(findings({ lint: [row] })[0]!, () => () => {});
-  for (const part of said) if (typeof part !== 'string') part.leads!();
-  assert.equal(opens.at(-1), 'talking:hob');
-  assert.equal(p.boxes()[0].props.autoFocus, true);
   await p.type('Room');
   assert.deepEqual(writes.at(-1)!.ops, [{ path: ['name'], value: P('Room') }]);
   opened.clear();
   talk.name = P('Room');
-  const written = await page();
-  await written.press('Everything else');
-  assert.equal(written.said().match(/Room/g)!.length, 1);
-  assert.equal(written.names().filter((n) => n === pencil).length, 1);
-  assert.equal(written.boxes().length, 0);
+  await page();
+  await p.press('Everything else');
+  assert.equal(p.said().match(/Room/g)!.length, 1);
+  assert.equal(p.names().filter((n) => n === pencil).length, 1);
+  assert.equal(p.boxes().length, 0);
+  talk.keyword = 'ale'; // a word opens it
+  await page();
+  assert.ok(!p.names().includes(pencil));
+  assert.match(
+    p.said(),
+    /Everything else.*Words the player presses.*Opens on a word/,
+    'both written',
+  );
   delete talk.name;
-  talk.keyword = 'ale';
-  assert.ok(!(await asked()), 'a word opens it');
+  assert.ok(!(await asked()));
   delete bed.entry;
   assert.ok(!(await asked(BED)), 'an answer opens it');
   bed.entry = true;
   assert.ok(await asked(BED), 'a press does too');
+});
+
+// Breaks: the row of Checks that asks for those words leading to the page with the cursor nowhere, as where the page is open
+// already, or the line extends another and has no box for what it does not write.
+test("the row in Checks opens the talk with the cursor in the player's words", async (t) => {
+  const kept = globalThis.sessionStorage;
+  Object.assign(globalThis, { sessionStorage: undefined }); // reveal.ts then keeps its own
+  t.after(() => Object.assign(globalThis, { sessionStorage: kept }));
+  const { findings, findingSaid } = await import('./build/lintsaid.ts');
+  const row = `${FILE}: has no name, and text.json has no action.talk to offer it by`;
+  const goes = () =>
+    findingSaid(findings({ lint: [row] })[0]!, () => () => {}).forEach(
+      (part) => typeof part !== 'string' && part.leads!(),
+    );
+  delete talk.name;
+  bed.prompt = 'bed.prompt'; // compiled words are keys: things.ts reads them for a name
+  const whole = { ...talk, prompt: 'talk.prompt' };
+  const p = await page(TALK, whole);
+  const { key, props } = p.boxes()[0];
+  assert.equal(props.autoFocus, false);
+  goes();
+  assert.equal(opens.at(-1), 'talking:hob');
+  assert.equal(p.boxes()[0].props.autoFocus, true);
+  assert.notEqual(p.boxes()[0].key, key, 'made anew: one drawn already takes no cursor');
+  talk = { extends: 'base', choices: {} };
+  goes();
+  await page(TALK, whole);
+  assert.match(p.said(), /Words the player presses/);
+  assert.equal(p.boxes()[0].props.autoFocus, true);
 });
 
 // Breaks: a picker, or a press with every answer shown, left behind what is pressed next; an empty box left by a refused write;

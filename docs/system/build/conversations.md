@@ -26,11 +26,12 @@ engine's own order).
   in the order a page says them (`Only if`, `Only once`, `Test`, `Starts a quest`; a part the compiler asks at play is
   revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`,
   which says why it refuses a line's last answer or its riddle's.
-- **Checks**' row for a talk with no words to press opens its line with the cursor in their box (loka-okt2r). Left empty,
-  the game offers it by its own `action.talk`; once written, it is a press of its own beside the others.
+- **Checks**' row for a talk with no words to press opens its line with the cursor in their box (loka-okt2r); one
+  held in an area's file, or a `.scene`'s, opens that file. Left empty, the game offers it by its own `action.talk`;
+  once written, it is a press of its own beside the others.
 - **Under the answers**, `Add answer`, then when the conversation opens (`It opens when the player talks to them,
   whenever they like.`, `It opens on the word “ale”, only if …`), the quest it settles and that it is a riddle, with a
-  pencil; a line only an answer opens says its condition alone. `Everything else` has how it opens and `All
+  pencil; a line only an answer opens says its condition alone. `Everything else` has how it opens, words to press that are written where no press offers them, and `All
   settings` (its `def:` sheet, with the foot, which draws every field of the line and its answers as a form). One held
   in an area's file has `All settings` alone, which opens that file.
 - **Words** are in the Book's face, in a box as tall as they are. Leaving it saves. Enter starts a new line and a blank
