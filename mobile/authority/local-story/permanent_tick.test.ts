@@ -303,7 +303,7 @@ test('a tick due exactly at another job runs', (t) => {
 });
 
 // Breaks: a job due at this very tick does not limit the fold, in one direct advance. thirsty raises the
-// floored hunger by 5 at 72000; hunger's tick there (ties run by job id, here hunger first) leaves 0, so
+// floored hunger by 5 at 72000; hunger's tick there (ties run by status key, hungry first) leaves 0, so
 // 5; the ticks at 75600, 79200 and 82800 leave 2. A fold past 72000 leaves 5.
 test('a raise due at the same time as a floored tick stops the fold', (t) => {
   const save = begin(
@@ -320,7 +320,7 @@ test('a raise due at the same time as a floored tick stops the fold', (t) => {
   assert.equal(pool(save, 'hunger'), 2);
 });
 
-// Breaks: the fold jumps a queued sub-step that has not run yet, whose row is already complete. fed's
+// Breaks: the fold jumps a queued sub-step that has not run yet, whose row is already complete. thirsty's
 // 14400 sub-step sorts after hungry's tick at the same time; job.ts's skip took it for one that ran.
 // Literals from the pre-fold direct advance (fold off): a jump leaves 3 and 9.
 for (const [until, hunger] of [
@@ -331,9 +331,9 @@ for (const [until, hunger] of [
     const save = begin(
       t,
       fixture((c, status) => {
-        fed(c, status);
-        status('fed').tick_every = 7200;
-        status('thirsty').tick_every = 1e7;
+        c.resources[ID('resource', 'hunger')].start = 0;
+        const raise = { resource: REF('resource', 'hunger'), per_tick: 1, tick_every: 7200 };
+        Object.assign(status('thirsty'), raise);
       }),
     );
     assert.equal(direct(save, 0, until).kind, 'saved');

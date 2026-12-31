@@ -93,11 +93,12 @@ storage half):
    (`kernel/ts/src/mechanics/quest/lifecycle.ts:75`), then each ReactionRule it triggers runs as its own writer group when its
    `when` holds (its write to a status holder or fact row an earlier reaction of the advance wrote
    joins that reaction's group, and its `resource.adjust` joins the group of any earlier writer of that pool, else of its body's holder, [mechanics.md](mechanics.md)) (`mechanics/reaction.ts:25`, `:44`), to quiescence; then, when the root advanced time,
-   each due pending job runs as a `run_job` in `(due_time, job_id)` order with its reactions
-   (`runtime/proposal.ts:265`); a job a run schedules due by the target joins that order and runs
-   in the same advance, and a run or its reactions writing a target that a run of strictly earlier
-   due time (or its reactions) wrote joins that writer group (equal-due writes still fault `conflicting_write`), so one long
-   wait equals the same wait in steps (loka-kgd.152, .151). Deliveries, reaction depth and query steps are counted as they go.
+   each due pending job runs as a `run_job` with its reactions, one after the other in the
+   [order of one instant](#order-of-one-instant)
+   (`runtime/proposal.ts` `jobs`); a job a run schedules due by the target joins that order and runs
+   in the same advance, and a run, or a reaction, that writes a target an earlier run or its reactions
+   wrote joins that writer group, so one long
+   wait equals the same wait in steps (loka-kgd.152, .151) and no two jobs of one instant conflict (loka-6tddw). Deliveries, reaction depth and query steps are counted as they go.
 7. **Adopt** (`runtime/proposal.ts:42`): a `fact.assign` outside its FactSpec faults
    `precondition_failed`; the whole proposal is checked against the budgets (`:60`); the delta
    composes (`foundation/compose.ts:82`) and the written rows, the RNG and each new continuation's
@@ -117,12 +118,32 @@ today), `rng`, optional `narration` lines), `rejected` (`error.code`, a gameplay
 `protocol/error_registry.json` into `kernel/ts/src/contracts.gen.ts:365`). A rejection or fault changes nothing: not the state, RNG,
 clock or costs (invariant `rejection_consumes_nothing`, `kernel/ts/src/runtime/invariants.ts:116`).
 
+### Order of one instant
+
+Jobs run by due time. Jobs of one due time run by kind, in the order of the one table `RUN_ORDER`
+(`kernel/ts/src/mechanics/schedule/rule.ts`; a kind missing there is a type error):
+
+| Part | Kinds, in order |
+|---|---|
+| bodies and fights | `wake`, `water`, `round`, `bleed`, `status`, `sight`, `crow` |
+| the world's routines | `npc` (a daily schedule), `order`, `decay`, `replenish`, `wage`, `population` |
+| the story's rules | `calendar` (the clock's hour and what answers it), `reaction` (a delayed rule) |
+| last | `quest` (a deadline) |
+
+Within a kind the definition key decides, then the job id. Ids are hashes, so between two jobs of one kind and one
+key (two crows of one definition and one coin) either may come first; a save always gives the same answer.
+Each job reads the state the ones before it left, and its answers settle before the next runs. So the later job has
+the last word on what both change, and a job whose reason is gone does nothing (a dead opponent, a resolved quest).
+An advance has one clock job, which tells the last hour it crosses; it sorts at that hour, and its answers read and write
+at that hour, not at the advance's end, as in steps (`runtime/proposal_hours.ts` `dueJobs`). See the [decision](../decisions/pm-decision-one-instant-order-2026-12-31.md).
+
 ## Composition
 
 `compose` (`kernel/ts/src/foundation/compose.ts:55`) applies ops in order to an overlay over the
 committed state (`State`, `:39`). Each
 op has one MutationTarget (`foundation/compose_target.ts:11`); a second writer group on a target already written
-faults `conflicting_write` (`foundation/compose.ts:73`), no last-writer-wins. Ops and preconditions:
+faults `conflicting_write` (`foundation/compose.ts:73`), no last-writer-wins. The host puts the due jobs of an advance
+that write one target into one group before it composes ([step 6](#order-of-one-instant)); the rule stands for every other writer. Ops and preconditions:
 
 | Op | Target | Precondition |
 |---|---|---|
@@ -1123,20 +1144,16 @@ ordinary player/default authored NPC corpse contracts. S1 cannot credit a hound.
 Population owns membership/eligibility/bounded creation; movement owns legal
 transfer; combat/resource/death own loss, closure, corpse and loot transfer;
 schedule dispatches the exact saved plan/job occurrence under existing causation
-and canonical `(due_time, job_id)` ordering. Each due job keeps its existing distinct
-writer group. A fatal combat group writes only its victim's slot, with the ordinary
+in the [order of one instant](#order-of-one-instant): a round before the plan. A fatal combat group writes only its victim's slot, with the ordinary
 HP/encounter/corpse/loot ops; it never writes plan control. The plan-job group advances
 control and only newly filled/replaced slots. No-op transitions of other slots are
-forbidden. If population is first at an equal deadline, the still-engaged victim is
-not moved or rewritten; if combat is first, the plan
-[passes over the slot it wrote](mechanics.md#slot-written). Other eligible slots use different mutation
-targets. Control still binds one current pending successor; the plan's declared
-ordinal range and all unchanged slot identities agree in either order. Wander <= replacement
+forbidden. At an equal deadline the plan
+[passes over the slot the fatal round wrote](mechanics.md#slot-written). Other eligible slots use different mutation
+targets. Control still binds one current pending successor. Wander <= replacement
 delay ensures fatal eligibility cannot require an earlier plan-control write.
 
-Ordinary same-target cross-group writes still fault `conflicting_write`, including
-two attempted transitions of one population slot; there is no population exemption,
-writer-group coalescing, job-priority change or last-writer-wins overlay. Only the
+`compose` still faults `conflicting_write` on two groups' transitions of one population slot;
+there is no population exemption. Only the
 exact current pending binding may run; replayed, cancelled
 or stale occurrences create/move/draw nothing. All writes use existing root
 proposal, conflicts, shared work counters and changed-row transaction. No public
@@ -1171,17 +1188,14 @@ occurrence is the current clock, fixture `opening-round-*`), checking
 the exact plan/slot/generation/member and complete prior row. Fatal slot transitions
 retain that generation's value. Population dispatch skips a living member when
 it is engaged or its last flight equals that dispatch clock. It writes no unchanged
-slot. The timestamp prevents combat-first flight followed by same-boundary wander
-from moving one hound twice or causing a cross-group custody conflict; it is not
+slot. The timestamp prevents a flight followed by same-boundary wander
+from moving one hound twice; it is not
 a cooldown, mirrored membership list or historical encounter scan.
 
-Canonical `(due_time, job_id)` order and separate groups remain. Population-first
-skips the still-engaged hound; combat-first records the same-clock flight so the
-later population group skips it. Both permit only other unengaged members' ordinary
-wander and one control successor. Flight writes its own slot/custody/encounter in
-the combat group; population writes separate control and actual birth/replacement
-slots. Same-slot or same-custody different-group writes still fault
-`conflicting_write`; no priority rewrite, group merging or conflict exemption.
+The round runs before the plan ([order of one instant](#order-of-one-instant)) and records the
+same-clock flight, so the plan skips that hound; only other unengaged members wander, with one
+control successor. Flight writes its own slot/custody/encounter; population writes separate control and
+actual birth/replacement slots.
 At a strictly later wander boundary an unengaged survivor may move normally.
 
 Combat owns admission/rotation/removal/closure and its job; movement owns validated
@@ -1196,9 +1210,9 @@ per-hound job, whole-state copy, receipt ledger or actor assumption is introduce
 
 Reuse the C3 plan/slot/control, paired create/placement and C4 legal NPC movement/last-flight contracts. D7 initializes and validates `last_flight_at` for deer sight-flight plans without enabling pack assistance. D7 is installed in the [current bundled chapter](cartridge.md#current-bundled-chapter). The deer and hide need distinct typed spawned-role declarations; their full plan, bundle, slot, generation, creation occurrence, member and parent provenance remain immutable. A deer is one current member of one one-slot plan, and its hide belongs to that exact birth pair. Existing hound/pelt roles and frozen fixtures retain their own meaning.
 
-A sight binding is at most one pending job per current deer generation, carrying exact plan/slot/member/player, occurrence and due time; replacing it cancels the prior job atomically. Its job is internal, never a player ActionSet verb. Player entry or the checked population `entity.transfer` into the player's current room establishes co-presence; the latter schedules or resets sight in that same due-job writer group, bound to the exact transfer and population-job occurrence without requiring `entity_entered_room`. That cause and the current slot/job binding authorize dispatch. If the transfer is a new birth, include the sight binding in the birth slot transition rather than writing that slot twice. The sight group completes that job and makes one checked slot transition that clears its binding and, on actual flight, records the last-flight clock; legal deer transfer also stays in that group. Re-read the hydrated prefix; a stale generation, completed job, dead/departed deer or absent player cannot move anything. Sight first may transfer an engaged deer, close its encounter and cancel its still-pending current round entirely in the sight group. Unengaged deer use the same legal transfer without encounter changes. A stale or blocked sight completes harmlessly; when the encounter remains live, its current or successor round stays pending.
+A sight binding is at most one pending job per current deer generation, carrying exact plan/slot/member/player, occurrence and due time; replacing it cancels the prior job atomically. Its job is internal, never a player ActionSet verb. Player entry or the checked population `entity.transfer` into the player's current room establishes co-presence; the latter schedules or resets sight in that same due-job writer group, bound to the exact transfer and population-job occurrence without requiring `entity_entered_room`. That cause and the current slot/job binding authorize dispatch. If the transfer is a new birth, include the sight binding in the birth slot transition rather than writing that slot twice. The sight group completes that job and makes one checked slot transition that clears its binding and, on actual flight, records the last-flight clock; legal deer transfer also stays in that group. Re-read the hydrated prefix; a stale generation, completed job, dead/departed deer or absent player cannot move anything. Sight may transfer an engaged deer, close its encounter and cancel its still-pending current round, in the sight group. Unengaged deer use the same legal transfer without encounter changes. A stale or blocked sight completes harmlessly; when the encounter remains live, its current or successor round stays pending.
 
-For the sole round-to-sight handoff, a current ordinary deer round in group G at the sight job's equal due clock survives and writes checked `encounter.advance` plus one successor `job.schedule`. The later current sight runs in fresh group H. Only its matching `encounter.close` and cancellation of that exact successor retain G; sight `job.complete`, deer transfer and slot transition stay H. Require the same encounter/member, predecessor round and successor job IDs, equal due time, exact current sight binding and no intervening writer to the encounter or successor target. A fatal round cancels its bound sight job in its own group. An intervening population job retains its group and skips the engaged deer; it grants no handoff. Different member, stale successor, unequal due time or any unrelated same-target cross-group write faults `conflicting_write` under ordinary rules. Only writes to the sight member's encounter after its sight completion, in an older group, must be that pair; other older-group joins in the advance (a status holder's or a reaction's fact row's, loka-kgd.43) follow ordinary conflict rules. Jobs still sort `(due_time, job_id)` with their own groups; this narrow causal continuation changes neither job priority nor general conflict admission. A harmless current sight may first complete and clear its exact slot binding in group S, while a later equal-due population job in group P transfers that same living member into the player room and installs a fresh sight binding on the same slot. The checked clear and rebind may sequentially write only that slot target across S and P when the old sight job and the exact current population control job are both due at the equal time, the member, plan, slot and generation match, and the new sight schedule is bound to the actual population transfer. The final slot is the new binding; no other cross-group slot overwrite is permitted. No untyped fact, broad event listener or additional population ledger.
+A round due at the sight's own clock runs first ([order of one instant](#order-of-one-instant)). If the deer survives it, sight closes the encounter the round advanced and cancels the round's successor, and joins its group as any later writer does; a fatal round cancels its bound sight job in its own group. The population job comes after both and skips an engaged deer. In `compose` itself a different-group write to these rows faults `conflicting_write` under ordinary rules, with one exception. A harmless current sight may complete and clear its exact slot binding in group S, while a later equal-due population job in group P transfers that same living member into the player room and installs a fresh sight binding on the same slot. The checked clear and rebind may sequentially write only that slot target across S and P when the old sight job and the exact current population control job are both due at the equal time, the member, plan, slot and generation match, and the new sight schedule is bound to the actual population transfer. The final slot is the new binding; no other cross-group slot overwrite is permitted. No untyped fact, broad event listener or additional population ledger.
 
 ### Bleed and bandage composition
 
@@ -1206,7 +1220,7 @@ For the sole round-to-sight handoff, a current ordinary deer round in group G at
 
 The hound combat owner may transition only after its resolver actually lowers player HP by a positive nonfatal amount in that writer group. It binds the actual C3 member and body rather than trusting a free event or template name. Due tick reads that status row, body HP/life and owned job at the hydrated prefix; it composes existing `resource.adjust`, fatal sequence if needed, and status/job cleanup in its one writer group. Fatal combat loss and any player death clear this C5 row before return. No `attack_result` is fabricated by a status tick; its typed cause identifies bleeding and original hound without granting hound kill credit.
 
-One narrow causal same-group exception handles a current bleed delivery and current encounter round when both jobs have the **same due time and same living body**, the status row names that exact pending bleed JobId/generation, and the encounter names that exact current round JobId/body. They share a writer group because a round and a bleed tick each join their body's group ([mechanics.md](mechanics.md), loka-x2gv); each delivery verifies its own occurrence and binding against the hydrated prefix, and a stale bleed occurrence writes only its own `job.complete` (`kernel/ts/src/mechanics/bleed/job.ts` `runBleed`). Keep ordinary `(due_time, job_id)` execution order and revalidate before each delivery. If bleed runs first, damage/death/expiry settles before the round; a fatal tick makes the round harmless. If round runs first, its hit may refresh the same instance or death may inactivate it; the following bleed delivery re-reads `next_tick_at` and `ends_at` rather than trusting the old job label. A former expiry due at the cadence tick becomes one damaging tick if a same-clock refresh extends the end beyond it; if the next cadence tick is still future, the delivery reschedules without damage. If the first delivery closes/cancels the second job, skip the stale second without a write. The pair has one writer group solely for their legitimate same-body HP/status/death/encounter writes. A stale occurrence that joins it writes no HP, status, death or encounter row; the round still joins its body's and roster members' status groups, merging them with the pair's into the lowest ([mechanics.md](mechanics.md), loka-x2gv). A third due writer to the same target in its own group still faults `conflicting_write`; this is no generic job-coalescing rule or exemption from foundation conflict refusal. Existing segmentation and budgets still apply across arbitrary Flee, cold reopen and later re-engagement clocks; no special phase or tuned interval separates jobs.
+One narrow causal same-group exception handles a current bleed delivery and current encounter round when both jobs have the **same due time and same living body**, the status row names that exact pending bleed JobId/generation, and the encounter names that exact current round JobId/body. They share a writer group because a round and a bleed tick each join their body's group ([mechanics.md](mechanics.md), loka-x2gv); each delivery verifies its own occurrence and binding against the hydrated prefix, and a stale bleed occurrence writes only its own `job.complete` (`kernel/ts/src/mechanics/bleed/job.ts` `runBleed`). The round runs first ([order of one instant](#order-of-one-instant)); revalidate before each delivery. Its hit may refresh the same instance or death may inactivate it; the following bleed delivery re-reads `next_tick_at` and `ends_at` rather than trusting the old job label. A former expiry due at the cadence tick becomes one damaging tick if a same-clock refresh extends the end beyond it; if the next cadence tick is still future, the delivery reschedules without damage. If the first delivery closes/cancels the second job, skip the stale second without a write. The pair has one writer group solely for their legitimate same-body HP/status/death/encounter writes. A stale occurrence that joins it writes no HP, status, death or encounter row; the round still joins its body's and roster members' status groups, merging them with the pair's into the lowest ([mechanics.md](mechanics.md), loka-x2gv). This is no exemption from foundation conflict refusal. Existing segmentation and budgets still apply across arbitrary Flee, cold reopen and later re-engagement clocks; no special phase or tuned interval separates jobs.
 
 Add typed `bandage {actor_id: CharacterId, item_id: EntityId, effect_generation: positive integer}` and exact one-target `ActionInvocation {action_key: "bandage", target_ids: [item_id], input: {effect_generation}}`; accepted outcome `bandaged` binds that item, effect and generation. The current GameView offer and raw command resolve through the same pure query: living actor/body, C1 acquired and currently qualified skill, current matching generation, declared bandage item directly in the actor's body holder, and reachable current mode. After due preflight, recheck all of it. The one proposal transitions body-held item to D4's existing consumed holder, clears the matching status and owned job, and returns one receipt with authored narration. No HP adjustment, clock jump, round advance, encounter close or RNG. A missing/expired/wrong-generation effect refuses before consumption. A later same-command replay returns its original receipt; a new command on a spent item refuses.
 
@@ -1265,7 +1279,7 @@ admission keep their separate writers.
 
 ### Exact crow transport and Shoo composition (selected contract)
 
-The committed player Drop remains the only intent producer: its `item_dropped` event binds the exact item EntityId, direct room holder, command cause and one eligible current crow slot/member generation. One typed occurrence per crow binds its current job and phase (`acquire`, `leg`, `return` or `paused_return`), member generation, original nest EntityId, and the exact item only during acquire/leg; return/paused_return has no reserved item. No unbounded candidate scan, claim table or new generic scheduler is selected. A job advances one acquisition/transport/return leg in its own writer group under canonical `(due_time, job_id)` order and shared budgets; scheduling its successor uses the pinned cartridge interval. A stale occurrence completes harmlessly and cannot reassign the item. Never merge unrelated job writer groups or weaken `conflicting_write`.
+The committed player Drop remains the only intent producer: its `item_dropped` event binds the exact item EntityId, direct room holder, command cause and one eligible current crow slot/member generation. One typed occurrence per crow binds its current job and phase (`acquire`, `leg`, `return` or `paused_return`), member generation, original nest EntityId, and the exact item only during acquire/leg; return/paused_return has no reserved item. No unbounded candidate scan, claim table or new generic scheduler is selected. A job advances one acquisition/transport/return leg in its own writer group, in the [order of one instant](#order-of-one-instant) and under shared budgets; scheduling its successor uses the pinned cartridge interval. A stale occurrence completes harmlessly and cannot reassign the item. Never weaken `conflicting_write` in `compose`.
 
 Each crow-bound scheduled job carries one closed `crow_phase` (`acquire`, `leg`, or `return`) copied from the occurrence at scheduling; run admission requires it to equal the current phase. This existing job-row field distinguishes a completed return from a stale acquisition after Take at a same-time population boundary; only a due `leg` or `return` job suppresses that member's ordinary wander. Job acquisition uses existing checked `entity.transfer` and `item_acquired` with the crow as holder and `run_job` causation. It is not a player Take; consumers requiring body acquisition still check the actual destination. Each leg uses ordinary NPC room transfer and `entity_entered_room` with job scope/cause. Deposit uses checked `entity.transfer` into the original open nest only at Oak Branches; its direct-root limit is checked before transfer. Failed capacity/location/open-edge conditions use a conserved transfer to the crow's present dry room and change the occurrence to return. Deposit also starts return. Each return job checks the same crow/slot/generation, current corridor room, home and job binding, then transfers the crow one adjacent edge toward home and schedules only the next return leg. If already at home, release clears the occurrence without a new job; otherwise the final home arrival clears it, after at most seven legs. No item stays reserved during return, but that crow remains unavailable for a new Drop until return ends. The same checked custody and query budget cover Shoo and Attack release. Neither fallback nor Shoo emits player acquisition or a reward. A malformed or no-longer-legal return edge faults without teleport or a zero-time retry.
 

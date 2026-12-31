@@ -71,8 +71,8 @@ test('the Chronicle: days ascending, the latest open, each day grouped; a milest
   assert.deepEqual(after(shown, 'Day 1', 'Day 7'), [
     DART,
     CHILL,
-    `${TICK} (11 times)`,
     'You shiver.',
+    `${TICK} (11 times)`,
     'The chill passes.',
     'The poison fades from your blood.',
   ]);

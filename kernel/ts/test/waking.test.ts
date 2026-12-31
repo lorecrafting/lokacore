@@ -52,14 +52,14 @@ function dying(start: number, change: (c: any) => void = () => {}) {
   const poisoned = stream.play(w, { type: 'move', direction: 'east' });
   return until(poisoned, start + 60);
 }
-/** To `target` as the host goes, one command per due job, and each line told with its hour. */
-function until(w: World, target: number) {
+/** To `target` as the host goes, one command per due job (or in `whole`, one wait), and each line told with its hour. */
+function until(w: World, target: number, whole = false) {
   const told: Told[] = [];
   const hps: number[] = [];
   const woken: unknown[] = [];
   while (w.state.clock < target) {
     const to = Object.values(w.state.jobs ?? {})
-      .filter((j) => j.status === 'pending')
+      .filter((j) => j.status === 'pending' && !whole)
       .reduce((t, j) => Math.min(t, j.due_time), target);
     const payload = {
       type: 'elapsed',
@@ -190,10 +190,10 @@ test('hp does not fall while the player lies dead, whatever drains it, and an NP
   }
 });
 
-// Breaks: a level gained on the waking's own hour keeps the place its line had among the untold ones.
-test('a level reached on the waking hour reads after the waking lines', () => {
+// Breaks: a level gained in the hour before the waking, in one wait, keeps the place its line had among the untold ones.
+test('a level reached while the player lies dead reads after the waking lines', () => {
   const { w } = dying(12 * HOUR, (c) => {
-    c.world.death.wake_after = HOUR - 60;
+    c.world.death.wake_after = HOUR;
     c.manifest.requires.capabilities.attribute = c.lock.capabilities.attribute = 1;
     const kills = [{ npc: ref('npc', 'maud'), experience: 1 }];
     c.world.levelling = { thresholds: [10], points_per_level: 1, kills, level_up: 'band.dying' };
@@ -203,14 +203,8 @@ test('a level reached on the waking hour reads after the waking lines', () => {
       reaction('risen', { event: 'level_reached', level: 2 }, { op: 'narrate', text: 'band.hurt' }),
     );
   });
-  // Jobs due together run in id order: a last id puts the hour, and its untold line, before the waking.
-  const jobs = Object.entries(w.state.jobs!).map(([id, j]) => [
-    j.job.kind === 'wake' ? `ffffffff${id.slice(8)}` : id,
-    j,
-  ]);
-  const last = { ...w, state: { ...w.state, jobs: Object.fromEntries(jobs) } };
   assert.deepEqual(
-    until(last, 13 * HOUR).told.map((l) => l.key),
+    until(w, 13 * HOUR + 60, true).told.map((l) => l.key),
     [WOKE, MAUD, 'band.dying'],
   );
 });
