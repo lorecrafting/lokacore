@@ -697,6 +697,22 @@
        "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
        "dc5fce99-4e8a-89d0-9a6b-72be27764473"
       ]
+     },
+     {
+      "action_key": "consume",
+      "command": "consume",
+      "label": "action.eat",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "inventory"
+       ]
+      },
+      "input": [],
+      "target_ids": [
+       "ab0ecc27-da55-8e79-a207-6e4cb55436c9"
+      ],
+      "available": true
      }
     ]
    }

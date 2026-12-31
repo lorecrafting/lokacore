@@ -20,8 +20,8 @@ warden @warden_gate
 
 ## Items (8)
 apple @village_green
-bread held by nell
-hall_bread held by bess
+bread held by nell  edible.applies.0.status -> statuses/well_fed
+hall_bread held by bess  edible.applies.0.status -> statuses/well_fed
 hall_roll @moot_hall
 hall_strongbox @moot_hall  immune.0 -> statuses/growing, immune.1 -> statuses/growing_croft
 mill_ledger in strongbox
@@ -78,4 +78,4 @@ statuses/word_travels
 ## Crosses the border
 Names other areas' rooms: village_green.exits.north.to -> hub/crossroads_inn
 Named from the root: low_wardle/village_green <- items/letter (location.room); low_wardle/tam <- reactions/tam_hears_wat (on.npc); low_wardle/warden_gate <- reactions/tam_hears_wat (on.room); low_wardle/tam <- reactions/tam_hears_wat (steps.0.npc); low_wardle/warden_gate <- reactions/wat_at_gate (on.room)
-Names the root: quests/carry_letter (reeve_talk); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox)
+Names the root: quests/carry_letter (reeve_talk); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox)

@@ -1,15 +1,11 @@
 # Pinned findings loka-kgd.184 clears; the test caps this list at 212 lines: shrink it, never grow it.
-toolbox_showcase areas/homestead/actions/carve_spoon.json: policy refuses with no reason
 toolbox_showcase areas/homestead/actions/cook_feast.json: policy refuses with no reason
-toolbox_showcase areas/homestead/actions/cook_stew.json: policy refuses with no reason
-toolbox_showcase areas/homestead/actions/cook_stew_croft.json: policy refuses with no reason
 toolbox_showcase areas/traps/actions/disarm_cellar.json: policy refuses with no reason
 toolbox_showcase areas/traps/actions/disarm_plate.json: policy refuses with no reason
 toolbox_showcase actions/fish.json: policy refuses with no reason
 toolbox_showcase areas/homestead/actions/fish_croft.json: policy refuses with no reason
 toolbox_showcase areas/economy_law/actions/force_grate.json: policy refuses with no reason
 toolbox_showcase areas/low_wardle/actions/force_hall_cupboard.json: policy refuses with no reason
-toolbox_showcase areas/low_wardle/actions/force_iron_door.json: policy refuses with no reason
 toolbox_showcase areas/low_wardle/actions/force_strongbox.json: policy refuses with no reason
 toolbox_showcase areas/low_wardle/actions/force_tollhouse_door.json: policy refuses with no reason
 toolbox_showcase areas/fell_road/actions/lift_store_bar.json: policy refuses with no reason

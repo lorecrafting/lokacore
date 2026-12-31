@@ -285,7 +285,7 @@
     "article": "the",
     "bare": "npc.boar.bare"
    },
-   "band": "hurt",
+   "band": "ready",
    "interval": 150
   },
   "conditions": [
@@ -401,7 +401,7 @@
     "description": "npc.boar.description",
     "kind": "npc",
     "actions": [],
-    "band": "hurt",
+    "band": "ready",
     "contents": [
      {
       "id": "7b98f110-721a-8f0b-af5b-eb2bfa6721f6",
@@ -551,9 +551,8 @@
  "log": [
   "You arrive from the south.",
   "a boar grunting",
-  "You quickly attack and hit 2 times.",
-  "You hit the boar hard.",
-  "The boar has some cuts.",
+  "You miss the boar.",
+  "The boar is in excellent condition.",
   "The boar quickly attacks 2 times and hits once.",
   "The boar hits you extremely hard.",
   "The tusk opens a wound; you are bleeding.",
@@ -561,9 +560,8 @@
   "the iron smell of your own blood"
  ],
  "combatLog": [
-  "You quickly attack and hit 2 times.",
-  "You hit the boar hard.",
-  "The boar has some cuts.",
+  "You miss the boar.",
+  "The boar is in excellent condition.",
   "The boar quickly attacks 2 times and hits once.",
   "The boar hits you extremely hard.",
   "The tusk opens a wound; you are bleeding.",

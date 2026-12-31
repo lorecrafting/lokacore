@@ -1,4 +1,4 @@
-// size: allow 532, the combat district steps continue one world; the condition-order cases need its Gil and boar state
+// size: allow 540, the combat district steps continue one world; the condition-order cases need its Gil and boar state
 // The combat district, the Drill Yard, step by step (docs/showcase/combat-district.md, "Guided loop
 // and expected outcomes"). Steps 1 to 8 continue one world (step 3's inn check is its own branch);
 // step 10 starts fresh in the social district and combat 11 and the tilt yard's pack in the hub.
@@ -35,6 +35,7 @@ import {
   corpseOf,
   fight,
   FOE_FIRST,
+  HOUR,
   MISS,
   PLAYER_FIRST,
 } from './showcase_fixture.ts';
@@ -76,6 +77,11 @@ function choose(w: World, choice_id: string) {
 }
 const wield = (w: World) =>
   play(w, { type: 'wear', item_id: id(w, 'item', 'training_sword') }).world;
+
+/** When the fallen player wakes. */
+const woken = (w: World) =>
+  Object.values(w.state.jobs ?? {}).find((j) => j.status === 'pending' && j.job.kind === 'wake')
+    ?.due_time;
 
 /** Bleeding applied at `at`: a tick of -1 every 900, ending 1800 later. */
 const bleeding = (at: number) => ({
@@ -184,7 +190,7 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
     level: 2,
     experience: 30,
     from: 30,
-    next: 100,
+    next: 60,
     unspent: 1,
     level_up: LEVEL_UP,
   });
@@ -207,7 +213,7 @@ test('combat 5: Raise str spends the point', () => {
     level: 2,
     experience: 30,
     from: 30,
-    next: 100,
+    next: 60,
     unspent: 0,
     level_up: LEVEL_UP,
   });
@@ -274,7 +280,14 @@ test('combat 6: unarmed, the boar gores the player to death; the scar survives t
   assert.ok(!last.lines.includes('narration.bleeding.tick'));
   // loka-3w3q: one fall line (the round's), then the authored waking line.
   assert.equal(last.lines.filter((l) => l === 'combat.player_died').length, 1);
-  assert.deepEqual(last.lines.slice(-2), ['death.woke', 'npc.keeper.revived_1']);
+  assert.equal(last.lines.at(-1), 'combat.player_died');
+  // The death takes an hour, as the keeper says: the waking line and the keeper's greeting come only then.
+  const due = woken(w)!;
+  assert.equal(due, w.state.clock + HOUR);
+  assert.deepEqual(wait(w, due - 1).lines, []);
+  const woke = wait(w, due);
+  w = woke.world;
+  assert.deepEqual(woke.lines, ['death.woke', 'npc.keeper.revived_1']);
   assert.equal(engaged(w, w.body), undefined);
   assert.equal(where(w, w.body), room(w, 'wayside_shrine'));
   assert.deepEqual([pool(w, 'hp'), pool(w, 'mv')], [10, 100]);
@@ -283,7 +296,7 @@ test('combat 6: unarmed, the boar gores the player to death; the scar survives t
     level: 2,
     experience: 30,
     from: 30,
-    next: 100,
+    next: 60,
     unspent: 0,
     level_up: LEVEL_UP,
   });
@@ -334,11 +347,10 @@ test('combat 8: armed, the boar falls in three rounds; the poultice stops the bl
   );
   assert.deepEqual(inside(noPurse, corpseOf(noPurse, boar)), [id(w, 'item', 'tusk')]);
   assert.deepEqual(levelling(w), {
-    level: 2,
+    level: 3, // the sign's thirty points a level
     experience: 60,
-    from: 30,
-    next: 100,
-    unspent: 0,
+    from: 60,
+    unspent: 1,
     level_up: LEVEL_UP,
   });
   assert.deepEqual(cues(w), [{ sense: 'smell', text: 'cue.blood' }]);
@@ -348,14 +360,10 @@ test('combat 8: armed, the boar falls in three rounds; the poultice stops the bl
   const over = wait(tick2, start + 1950);
   assert.deepEqual([pool(tick1, 'hp'), pool(tick2, 'hp')], [5, 4]);
   // Breaks (loka-3w3q): a status tick that kills the player outside a fight writes no fall
-  // line or no waking line, or writes them out of order.
+  // line, or writes it out of order (combat 6 holds the waking).
   const fallen = wait(withHp(w, 1), start + 900);
   assert.equal(where(fallen.world, fallen.world.body), room(w, 'wayside_shrine'));
-  assert.deepEqual(fallen.lines.filter((l) => !l.startsWith('npc.keeper.')).slice(-3), [
-    'narration.bleeding.tick',
-    'combat.player_died',
-    'death.woke',
-  ]);
+  assert.deepEqual(fallen.lines.slice(-2), ['narration.bleeding.tick', 'combat.player_died']);
   assert.ok(over.lines.includes('narration.bleeding.expired'));
   assert.deepEqual(conditions(over.world), [GORED]);
   // With it: no tick, mv + 1, the scar stays.
@@ -401,11 +409,10 @@ test('combat 9: in the pit the player turns on the second goblin; each kill pays
   assert.deepEqual(hps(w), [0, 0, 3]);
   assert.equal(engaged(w, w.body), undefined);
   assert.deepEqual(levelling(w), {
-    level: 2,
+    level: 3,
     experience: 80,
-    from: 30,
-    next: 100,
-    unspent: 0,
+    from: 60,
+    unspent: 1,
     level_up: LEVEL_UP,
   });
 });

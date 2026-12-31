@@ -24,6 +24,7 @@
       }
     ]
   },
+  "reason": "narration.force_iron_door.failure",
   "check": {
     "key": "force_iron_door",
     "kind": "opposed",

@@ -8,8 +8,8 @@ one playable cartridge where finished mechanics meet each other, so a pair that 
 own sampler shows up here ([owner decision](decisions/owner-decision-showcase-2026-10-10.md)).
 Integration rows such as W22 Fire live in it. It replaced the retired first chapter as the regression fixture.
 
-**Coverage** (2026-11-01, Beads `loka-kgd.197`, `node kernel/ts/play/coverage.ts <artifact>` over the 30
-showcase transcripts, `walk_*` included): 127 of 139 reactions fired, 49 of 52 scripted actions completed,
+**Coverage** (2026-12-30, Beads `loka-jc23s`, `node kernel/ts/play/coverage.ts <artifact>` over the 29
+showcase transcripts, `walk_*` included): 126 of 141 reactions fired, 49 of 53 scripted actions completed,
 26 of 34 choices taken, 3 of 3 quests done.
 To re-pin a `walk_*` transcript after a content change, run `node kernel/ts/play/record.ts <transcript.jsonl>`: it replays the transcript's own commands and rewrites it. To record a new walk, drive `Rec` in a script (`new Rec(ctx)`, its moves, `r.save(out)`).
 
@@ -61,7 +61,7 @@ Status `planned (plan N)` means that showcase plan ([plan 1](showcase/hub-and-fi
 | bleed status x cure x attacker filter | combat | `bleeding` from the boar, the poultice; only a boar's hit wounds, never a goblin's beside the tilt boar (Beads `loka-kgd.79`) | `showcase_combat.test.ts` (combat 6, 8, tilt yard) | built |
 | offered actions x dialogue choice x facts | combat | Aldous's `steel` choice gives his answer; the yard gate's Shout a warning card warns Gil next door (once) | `showcase_combat.test.ts` (combat 2, 3) | built; typed speech replaced by cards (loka-eyk7) |
 | lesson x weapon x derived damage | combat | Aldous's lesson and sword; Raise str after level 2 | `showcase_combat.test.ts` (combat 2, 5, 8) | built |
-| disposition x resistances | social and combat | the Warden's mail (`physical` 100) against the sword | `showcase_combat.test.ts` (combat 10) | built |
+| disposition x resistances | social and combat | the Warden's mail (`physical` 100) against the sword; fists and the axe land nothing | `showcase_combat.test.ts` (combat 10), `showcase_unarmed.test.ts` | built |
 | fuse status x status_expired x schedule cases x disposition | social | `tollhouse` (the forced strongbox carries `word_travels`), `village_green` (the Warden's 13:00 walk), `warden_gate` (engage, the ledger mend) | `showcase_consequence.test.ts` (social 15-18, 21) | built |
 | rumour hops x conditional schedule x dialogue check x codex deduction | social | `shepherd_hut` (burn), `warden_gate` (Wat tells Tam), `village_green` (Tam tells Nell; `press`), `church` ("What the letter carried") | `showcase_consequence.test.ts` (social 19-20) | built |
 | fire: statuses on things x tags x reactions x use-on x cues x barriers (row W22) | body (sandbox off `the_fold`) | `smithy` (torch, kindling, bench, anvil, bucket), `woodstore` behind the burnable `store_door`, barred from inside (`lift_store_bar` sets `store_unbarred`) | `kernel/ts/test/showcase_fire.test.ts` | built |

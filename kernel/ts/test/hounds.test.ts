@@ -272,7 +272,10 @@ test('a lethal goblin reply returns the same body and keeps the surviving goblin
     ...w,
     state: {
       ...w.state,
-      resources: { ...w.state.resources, [hpTarget]: { value: 1, at: w.state.clock } },
+      resources: {
+        ...w.state.resources,
+        [hpTarget]: { value: 1, at: w.state.clock, rate: 0, remainder: 0 },
+      },
     },
   };
   w = command(w, 'attack', member, 3);

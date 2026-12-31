@@ -36,7 +36,7 @@
         "hearth",
         "ash"
       ],
-      "description": "detail.hearth.description",
+      "description": "detail.attic_hearth.description",
       "title": "detail.hearth.title"
     }
   }
