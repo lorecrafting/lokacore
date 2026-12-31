@@ -205,6 +205,10 @@ defmodule Loka.Content do
   @spec lint(Path.t()) :: [String.t()]
   defdelegate lint(dir), to: Loka.Content.Lint, as: :run
 
+  @doc "`lint/1` without what Build leaves out (Loka.Content.Lint)."
+  @spec lint_faults(Path.t()) :: [String.t()]
+  defdelegate lint_faults(dir), to: Loka.Content.Lint, as: :faults
+
   @doc "Writes a compiling starter of one source kind into a cartridge (Loka.Content.Starters)."
   @spec new(Path.t(), String.t(), String.t(), {String.t(), String.t()} | String.t() | nil) ::
           {:ok, [Path.t()]} | {:error, String.t()}

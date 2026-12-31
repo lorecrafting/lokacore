@@ -6,19 +6,32 @@ defmodule Loka.Content.LintLayout do
 
   @doc "The layout findings for `Source.load` entries, with their real source paths."
   @spec run([{String.t(), term(), term()}]) :: [String.t()]
-  def run(files), do: layout(for({_, _, v} = f <- files, is_map(v), do: f))
+  def run(all) do
+    files = for {_, _, v} = f <- all, is_map(v), do: f
 
-  defp layout(files) do
     entry =
       Enum.find(files, &match?({"cartridge.json", _, _}, &1)) |> elem(2) |> Map.get("entry")
 
-    # ponytail: a bundled room (areas/<a>.json) counts as a root room here; bundles have no folder to move into.
-    rooms = for {rel, {:room, key, _}, r} <- files, into: %{}, do: {key, {area(rel), rel, r}}
-    exits = Enum.flat_map(rooms, &exits/1)
+    {rooms, exits} = ways(files)
     routes = exits ++ Enum.flat_map(files, &ride/1)
 
     orphans(rooms, routes, files, entry) ++
       unreachable(rooms, routes, entry) ++ astray(rooms, exits)
+  end
+
+  @doc "Of those, only the last: a room whose every exit leads into one other area."
+  @spec astray([{String.t(), term(), term()}]) :: [String.t()]
+  def astray(files) do
+    {rooms, exits} = ways(files)
+    astray(rooms, exits)
+  end
+
+  defp ways(files) do
+    # ponytail: a bundled room (areas/<a>.json) counts as a root room here; bundles have no folder to move into.
+    rooms =
+      for {rel, {:room, key, _}, r} <- files, is_map(r), into: %{}, do: {key, {area(rel), rel, r}}
+
+    {rooms, Enum.flat_map(rooms, &exits/1)}
   end
 
   @doc """

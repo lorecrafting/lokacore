@@ -224,7 +224,7 @@ let lints = 0;
 function lint() {
   const mine = ++lints;
   let stderr = '';
-  const run = spawn('mise', ['exec', '--', 'mix', 'loka.lint', source], {
+  const run = spawn('mise', ['exec', '--', 'mix', 'loka.lint', source, '--faults'], {
     cwd: root,
     stdio: ['ignore', 'ignore', 'pipe'],
   });

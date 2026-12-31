@@ -199,3 +199,99 @@ test('a refused thing is named as Build names it and opens its page; a file with
     globalThis.fetch = fetched;
   }
 });
+
+// Breaks (loka-y2fui): a quest no one can finish left unsaid, said after lesser things or in the linter's words, its names
+// leading nowhere; a finding of a kind Build does not know dropped; one kept once it is mended;
+// or one counted as refused, or beside a refusal.
+test('what the check of a good compile finds is a sentence each under Worth a look, gone once mended', async () => {
+  const { nodes } = await import('../book/__tests__/combat-book.test.ts');
+  const { checked, mends } = await import('./build/checks.tsx');
+  const { badge } = await import('./build/build.ts');
+  const { give } = await import('./build/given.ts');
+  const { known } = await import('./build/known.ts');
+  const called = { 'item/rope': 'a rope', 'quest/bell': 'The Bell', 'npc/ysa': 'Ysa', 'dialogue/ysa_hand_in': 'Ysa takes it', 'dialogue/hal_more': 'Hal goes on', 'resource/mv': 'moves', 'room/hall': 'The Hall', 'reaction/toll': 'when the bell tolls' }; // prettier-ignore
+  const refs = Object.keys(called).map((k) => `w@1:${k}`);
+  known.nodes = refs.map((ref) => ({ kind: ref.split(/[:/]/)[1], ref })) as never;
+  known.files = Object.fromEntries(refs.map((r) => [r, `${r.slice(4).replace('/', 's/')}.json`]));
+  known.rooms = [];
+  known.story = {
+    map: [],
+    names: Object.fromEntries(Object.entries(called).map(([k, name]) => [`w@1:${k}`, name])),
+  } as never;
+  const label = 'dialogue.ysa_hand_in.give';
+  const canon = { dialogues: { 'w@1:dialogue/ysa_hand_in': { choices: { give: { label, then: 'hal_more' }, pay: { label: 'new' } } }, 'w@1:dialogue/hal_more': {} } }; // prettier-ignore
+  give({ canon: () => canon, game: { text: (k: string) => (k === label ? 'Here it is' : k === 'new' ? '~' : k) } } as never); // prettier-ignore
+  const opens: string[] = [];
+  known.open = (id) => void opens.push(id);
+  const words = (c: any): string =>
+    Array.isArray(c) ? c.map(words).join('') : c?.props ? words(c.props.children) : (c || '') + '';
+  const draw = (lint?: string[]) => {
+    const heard = { text: {}, said: [], ...(lint && { lint }) };
+    const all: any[] = nodes(checked(heard as never, async () => [200, []], () => {}, () => {})); // prettier-ignore
+    const lines = all.filter((n) => n.key === 'said' || n.props?.children === 'Nothing to check.');
+    const links = all.filter((n) => n.props?.accessibilityRole === 'link');
+    return { heard, all: words(all), lines: lines.map(words), links };
+  };
+  const lint = [
+    'cartridge.json: world.bands have no normal band below 100%',
+    'resources.json: mv bands have no normal band below 100%',
+    'rooms/hall.json: a wholly new kind of trouble',
+    'areas/fen/scenes/hal.scene (hal_more): every choice is gated; add one with no policy and no availability',
+    'rooms/hall.json details.iron_door: variants[2] is shadowed by variants[0]',
+    'dialogues/ysa_hand_in.json: ysa\'s capacity is 1, and the player can give them other things first, so choice give could never be picked; take "capacity" out of npcs/ysa.json',
+    'items/rope.json: the player can give this away, and then quest bell can never finish; add "give_allowed": false (a hand_over still works)',
+  ];
+  const { heard, all, lines, links } = draw(lint);
+  assert.match(all, /^Worth a look/);
+  assert.deepEqual(lines, [
+    'a rope: the player can give it away, and then The Bell can never be finished. Turn on “Cannot be given away”.',
+    'Ysa: the player can give them other things first, and they hold 1 at most, so “Here it is” could never be picked. Empty “Most items they hold”.',
+    'Hal goes on: every answer has an “Only if”, so the player may have none to give. Leave one without.',
+    'The Hall, “iron door”: number 3 of its other descriptions is never used, as number 1 always fits before it.',
+    'World settings: less than full already shows as a warning. Give it a normal band that starts below 100%.',
+    'moves: less than full already shows as a warning. Give it a normal band that starts below 100%.',
+    'The Hall: a wholly new kind of trouble.',
+  ]);
+  links.slice(0, 2).forEach((l) => l.props.onPress());
+  assert.deepEqual(opens, ['item:rope', 'quest:bell']);
+  // Breaks: a line's row that opens the code editor though its thing has a page, or nothing where it has none; an answer
+  // not written yet shown as its mark; a conversation or a rule told of by no name, or not the way to it; one only an
+  // answer leads to told of; a label told of the other fault
+  const { findings, findingSaid } = await import('./build/lintsaid.ts');
+  const say = (one: string) =>
+    findingSaid(findings({ lint: [one] })[0]!, (key) => () => void opens.push(key));
+  const ways = (one: string) => say(one).filter((p): p is any => typeof p !== 'string');
+  const opened = (key: string) => {
+    ways(`text.json: label ${key} ends in a period; drop it`)[0].leads();
+    return opens.at(-1);
+  };
+  assert.equal(opened('quest.bell.accept'), 'quest:bell');
+  assert.equal(opened('combat.npc_hit'), 'combat.npc_hit');
+  const line = (one: string) => say(one).map((p) => (typeof p === 'string' ? p : p.text)).join(''); // prettier-ignore
+  assert.match(line(`text.json: label ${label} ends in a period; drop it`), /full stop\.$/);
+  assert.match(line(`text.json: label ${label} is not lowercase`), /no capital\.$/);
+  assert.match(
+    line(
+      "dialogues/ysa_hand_in.json: ysa's capacity is 1, and so on, so choice pay could never be picked",
+    ),
+    / so “pay” could never be picked/,
+  );
+  assert.equal(
+    line('text.json: action.talk has no text, yet a dialogue has no name of its own'),
+    'Ysa takes it: the player is offered it with no words of its own. Fill in “Words the player presses”.',
+  );
+  assert.equal(
+    ways('reactions/toll.json: fact_changed cycle, no when to break it: toll, x').length,
+    2,
+  );
+  assert.equal(mends(heard), 7);
+  assert.match(badge(heard as never, undefined, 0, mends(heard)), /^Checks · 7 to look at$/);
+  assert.equal(mends({ ...heard, diagnostics: [{ words: 'no such room' }] }), 0);
+  assert.deepEqual(draw().lines, ['Nothing to check.'], 'mended, or the compile failed');
+  // Breaks: a check that did not run passed over, or hiding what else there is
+  Object.assign(known.story!, { mend: { rooms: ['w@1:room/hall'], dear: [], ungiven: [], loss: [], endless: [], unended: [], unsaid: [] } }); // prettier-ignore
+  assert.deepEqual(draw(['lint failed (exit 1)']).lines, [
+    'The world could not be looked over for warnings this time.',
+    'The player cannot reach The Hall.',
+  ]);
+});

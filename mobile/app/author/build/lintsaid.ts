@@ -1,0 +1,233 @@
+// What the check of a world that compiles finds (`mix loka.lint`, pushed as `lint`), in Build's words, for Checks
+// (checks.tsx; docs/system/build/strip.md). The linter's sentences name files and fields, which Build has none of.
+import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
+import type { Message } from '../live.ts';
+import { keyOf, tidy } from './checksaid.ts';
+import { aimAt, type Step } from './formwrite.ts';
+import { given, refKey, said } from './given.ts';
+import { fileOf } from './homes.tsx';
+import { known } from './known.ts';
+import type { Value } from './quiet.tsx';
+import { stem } from './refs.ts';
+import { unwritten } from '../prose_rules.ts';
+import { asName, fileSaid, leads, led } from './things.ts';
+
+type Part = string | Value;
+/** One finding: the source it is of, by where a thing in a shared file would stand alone; `detail`, of a room. */
+export type Finding = { file: string; key: string; detail?: string; words: string };
+/** What opens the line of a text key that is of no thing with a page (checks.tsx). */
+type Opens = (key: string) => () => void;
+type About = Finding & { opens: Opens };
+
+const spaced = (key: string) => key.replaceAll('_', ' ');
+const refIn = (node: string, key: string) =>
+  known.nodes.find((n) => n.ref.endsWith(`:${node}/${key}`))?.ref;
+const named = (node: string, key: string): Part => {
+  const ref = refIn(node, key);
+  return ref ? asName(ref) : spaced(key);
+};
+/** The thing finding `f` is of, by its name. */
+function me({ file, key }: Finding): Part {
+  const dir = file.endsWith('.scene') ? 'dialogues' : file.split('/').at(-2);
+  const node = dir === 'scenes' ? 'scene' : KINDS.find((k) => k.dir === dir)?.node;
+  const ref = node && refIn(node, key);
+  return ref ? asName(ref) : fileSaid(file);
+}
+const its = (f: Finding) => (f.detail ? `, “${spaced(f.detail)}”` : '');
+/** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
+export function openAt(ref: string, path: Step[]) {
+  const file = fileOf(ref);
+  const [node, key = ''] = ref.split(':').at(-1)!.split('/');
+  const dir = KINDS.find((k) => k.node === node)?.dir;
+  aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
+  known.open(`def:${file}`);
+}
+type Talk = {
+  name?: string;
+  keyword?: string;
+  entry?: boolean;
+  choices?: Record<string, { label?: string; then?: string; then_failed?: string }>;
+  roles?: Record<string, { item?: unknown }>;
+};
+const talks = () =>
+  (given?.canon?.() as { dialogues?: Record<string, Talk> } | undefined)?.dialogues ?? {};
+const talk = (f: Finding) => talks()[refIn('dialogue', f.key) ?? ''];
+/** Answer `key` of the conversation `f` is of, by its words. */
+const answer = (f: Finding, key: string) => {
+  const label = talk(f)?.choices?.[key]?.label;
+  const words = label && said(label);
+  return `“${!words || unwritten(words) ? spaced(key) : words}”`;
+};
+const field = (file: string, path: string[], words: string) =>
+  led(words, path.join('.'), () => (aimAt(file, path), known.open(`def:${file}`)));
+const line = (key: string, opens: Opens) => {
+  const { ref, name, field: of } = keyOf(key);
+  return led(`${name}, ${of}`, key, leads(ref) ?? opens(key));
+};
+const list = (all: Part[]) => all.flatMap((p, i) => (i ? [', ', p] : [p]));
+/** The conversations the player is offered by no words of their own: not one an answer leads to, nor one opened by a word. */
+const nameless = () => {
+  const all = Object.entries(talks());
+  const next = all.flatMap(([, d]) =>
+    Object.values(d.choices ?? {}).flatMap((c) => [c.then, c.then_failed]),
+  );
+  const bare = all.filter(
+    ([ref, d]) =>
+      !d.name && !d.keyword && d.entry !== false && !next.includes(ref.split('/').at(-1)),
+  );
+  return bare.length ? list(bare.map(([ref]) => asName(ref))) : ['A conversation'];
+};
+const more = (keys: string) => `${keys.split(', ').length} more`;
+const nth = (i: string) => `number ${Number(i) + 1}`;
+const t = (words: TemplateStringsArray, ...parts: Part[]): Part[] =>
+  words.flatMap((w, i) => (i ? [parts[i - 1]!, w] : [w]));
+
+/** What Build says of each finding, by the linter's words (lib/loka/content/lint*.ex): the quests no one can finish first. */
+const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
+  [
+    /^the player can give this away, and then quest (\S+) can never/,
+    (f, quest) =>
+      t`${me(f)}: the player can give it away, and then ${named('quest', quest!)} can never be finished. Turn on “Cannot be given away”.`,
+  ],
+  [
+    /^choice \S+ hands over (\S+), which quest (\S+) still/,
+    (f, item, quest) =>
+      t`${me(f)}: the player has just handed over ${named('item', item!)}, which ${named('quest', quest!)} still looks for, so it can never be finished. Hand it in through a conversation of its own that names the quest.`,
+  ],
+  [
+    /^roles\.(\S+) is an item, so choice (\S+) cannot accept/,
+    (f, role, choice) =>
+      t`${me(f)}: the player cannot take the quest with ${answer(f, choice!)} until they hold ${named('item', refKey(talk(f)?.roles?.[role!]?.item) ?? role!)}. Name that item only in the conversation where it is handed in.`,
+  ],
+  [
+    /^(\S+)'s capacity is (\d+), .* so choice (\S+) could/,
+    (f, npc, most, choice) =>
+      t`${named('npc', npc!)}: the player can give them other things first, and they hold ${most!} at most, so ${answer(f, choice!)} could never be picked. Empty “Most items they hold”.`,
+  ],
+  [
+    /^nothing resolves or fails this quest/,
+    (f) => t`${me(f)}: nothing finishes or fails it. Add a rule that does, or a deadline.`,
+  ],
+  [
+    /^on\.story_point (\S+)\/\S+ is claimed only/,
+    (f, point) =>
+      t`${me(f)}: it waits for ${named('story_point', point!)}, which only what it starts itself brings about, so it never plays.`,
+  ],
+  [
+    /^\S+ (\S+) tests "?(.+?)"?; (?:nothing|no value|its one)/,
+    (f, fact, value) =>
+      t`${me(f)}: it looks for ${named('fact', fact!)} at ${value!}, which the game never reaches.`,
+  ],
+  [
+    /^fact_changed cycle, .*: (.+)$/,
+    (f, rules) => [
+      ...t`${me(f)}: rules that set each other off without end: `,
+      ...list(rules!.split(', ').map((key) => named('reaction', key))),
+      '. Give one an “Only if”.',
+    ],
+  ],
+  [
+    /^every choice is gated/,
+    (f) =>
+      t`${me(f)}: every answer has an “Only if”, so the player may have none to give. Leave one without.`,
+  ],
+  [
+    /^(ambient|variants)\[(\d+)\] is shadowed by \w+\[(\d+)\]/,
+    (f, list, later, first) =>
+      t`${me(f)}${its(f)}: ${nth(later!)} of its ${list === 'ambient' ? 'lines told now and then' : 'other descriptions'} is never used, as ${nth(first!)} always fits before it.`,
+  ],
+  [
+    /^variants\[(\d+)\] has no when/,
+    (f, i) =>
+      t`${me(f)}${its(f)}: ${nth(i!)} of its other descriptions has no “Only if”, so the main one is never used.`,
+  ],
+  [
+    /^story point (\S+) outcome (\S+); nothing/,
+    (f, point, outcome) =>
+      t`${me(f)}: nothing follows from ${named('story_point', point!)} (${spaced(outcome!)}).`,
+  ],
+  [
+    /^facts\.(\S+) has no meaning/,
+    (_, fact) => t`${named('fact', fact!)}: nothing says what it means.`,
+  ],
+  [
+    /^(?:world\.bands|(\S+) bands) have no normal/,
+    (_, pool) =>
+      t`${pool ? named('resource', pool) : field('cartridge.json', ['world', 'bands'], 'World settings')}: less than full already shows as a warning. Give it a normal band that starts below 100%.`,
+  ],
+  [
+    /^policy refuses with no reason/,
+    (f) => t`${me(f)}: nothing tells the player why it cannot be done.`,
+  ],
+  [
+    /^draws "(.+)" like (.+) in room (\S+)$/,
+    (f, drawn, others, room) =>
+      t`${me(f)}: it reads “${drawn!}”, the same as ${more(others!)} in ${named('room', room!)}.`,
+  ],
+  [
+    /^every exit leads into areas\/(\w+);/,
+    (f, area) =>
+      t`${me(f)}: every way out leads into ${asName(`area:${area}`)}, so it may belong there.`,
+  ],
+  [
+    /^action\.talk has no text/,
+    () => [
+      ...nameless(),
+      ': the player is offered it with no words of its own. Fill in “Words the player presses”.',
+    ],
+  ],
+  [
+    /^(?:readable )?details\.(\S+) (?:is a scripted.* and )?has no title/,
+    (f, detail) => t`${me(f)}: the page of “${spaced(detail!)}” has no title.`,
+  ],
+  [
+    /^details\.(\S+) has a page and no prose link/,
+    (f, detail) =>
+      t`${me(f)}: no word of its description leads to “${spaced(detail!)}”, so the player cannot press it.`,
+  ],
+  [
+    / always holds; omit it$/,
+    (f) => t`${me(f)}: one of its conditions is always true. Take it out.`,
+  ],
+  [/^nothing puts it in play/, (f) => t`${me(f)}: nothing brings it into the game.`],
+  [
+    / burn it; it starts empty/,
+    (f) => t`${me(f)}: it starts empty and nothing fills it, so nothing can burn it.`,
+  ],
+  [/ want it; no vessel/, (f) => t`${me(f)}: something needs it, and the player can find none.`],
+  [
+    /^label (\S+) (ends in a period|is not lowercase)/,
+    (f, key, how) =>
+      t`${line(key!, f.opens)}: ${how === 'is not lowercase' ? 'write it with no capital.' : 'a button does not end in a full stop.'}`,
+  ],
+  [
+    /^(\S+) opens a sentence with a colon label/,
+    (f, key) => t`${line(key!, f.opens)}: it reads as a form, with a label and a colon.`,
+  ],
+  [
+    /^choice (\S+) only leaves/,
+    (f, choice) =>
+      t`${me(f)}: ${answer(f, choice!)} only leaves, as the page’s own Leave does. Take it out.`,
+  ],
+];
+const place = ({ words }: Finding) => {
+  const i = SAID.findIndex(([is]) => is.test(words));
+  return i < 0 ? SAID.length : i;
+};
+const LINE = /^(\S+?)(?: \((\w+)\))?(?: details\.(\w+))?: (.+)$/;
+/** The findings Checks lists: one it has no words for too. A check that did not run is one, of no file. */
+export const findings = ({ lint = [] }: Pick<Message, 'lint'>): Finding[] =>
+  lint
+    .map((said): Finding => {
+      const [, file = '', key = stem(file), detail, words = ''] = LINE.exec(said) ?? [];
+      return { file, key, ...(detail && { detail }), words };
+    })
+    .sort((a, b) => place(a) - place(b));
+/** Finding `f` as a sentence, its names the way to their pages. */
+export function findingSaid(f: Finding, opens: Opens): Part[] {
+  if (!f.file) return ['The world could not be looked over for warnings this time.'];
+  const [is, say] = SAID[place(f)] ?? [];
+  return say
+    ? say({ ...f, opens }, ...is!.exec(f.words)!.slice(1))
+    : t`${me(f)}: ${tidy(f.words)}.`;
+}

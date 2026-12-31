@@ -33,6 +33,10 @@ defmodule Loka.ContentLintSameWordsTest do
     assert Lint.same_words(Map.drop(files, ["items/egg_02.json"])) == []
     assert Lint.same_words(Map.drop(files, ["items/egg_01.json"])) == []
 
+    # Break: two new items with no name written yet are called alike.
+    bare = %{"item.egg_01.short" => "~", "item.egg_02.short" => "~"}
+    assert Lint.same_words(Map.put(files, "text.json", bare)) == []
+
     # An item held by another (not placed in a room) draws no room line, so it cannot collide.
     held = %{"name" => "item.egg_02.short", "location" => %{"in" => "item", "item" => "basket"}}
     assert Lint.same_words(Map.put(files, "items/egg_02.json", held)) == []

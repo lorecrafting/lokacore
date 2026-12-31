@@ -7,6 +7,7 @@ export type Message = {
   said: string[];
   unconfirmed?: { key: string }[];
   diagnostics?: unknown[]; // the last compile's refusals (kernel/ts/play/card.ts)
+  lint?: string[]; // what `mix loka.lint` found in the last compile that passed (build/lintsaid.ts)
   placeholders?: Record<string, string>; // each unwritten (`~`) key's file:line
   kept?: boolean; // a good build stands, so play runs it while the source is refused
   changed?: { file: string }[];

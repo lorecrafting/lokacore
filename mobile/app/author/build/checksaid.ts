@@ -131,7 +131,7 @@ export function tellApart(all: { ref?: string; name?: string }[]) {
 
 /** The compiler's words with each thing it names by its name, and no schema path, file ending, or advice on folders and
  * commands, which Build has none of. */
-function tidy(words: string) {
+export function tidy(words: string) {
   const named = (key: string) => {
     const bare = key.replace(/^[\w-]+@[\d.]+:/, '').replace(/\.json$/, '');
     if (isText(bare)) return `“${whose(bare).words}”`;
