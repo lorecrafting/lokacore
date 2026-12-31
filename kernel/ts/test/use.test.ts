@@ -233,16 +233,28 @@ test('the tool must be held, distinct from the target and named', () => {
   assert.equal(quench(w, { target_id: e(w, 'cart') }), 'invalid_target');
 });
 
-// Breaks: the walk over the room stops one short of its limit, or shows the pairs found before it.
+// Breaks: the walk over the room stops one short of its limit, shows the pairs found before it, or drops the
+// very last pair without a word when its own question spends the count.
 test('with its count spent a tool shows one refused offer per action, never a part of its pairs', () => {
   const w = start();
-  const last = { ...w, entities: { ...w.entities, zz: { kind: 'npc' } } } as unknown as World;
-  const cost = { n: 0 };
+  const { [e(w, 'cart')]: cart, ...others } = w.entities;
+  const last = { ...w, entities: { ...others, [e(w, 'cart')]: cart } } as World;
   const use = (n: { n: number }) =>
     useActions(last, w.character, e(w, 'bucket'), resolved(w, w.character), { n: 0 }, n);
+  const cost = { n: 0 };
   const all = use(cost);
-  assert.ok(all.some((a) => a.available));
-  assert.deepEqual(use({ n: 32768 - cost.n }), all);
-  const [spent, ...more] = use({ n: 32769 - cost.n });
-  assert.deepEqual([spent.target_ids, spent.available, more], [undefined, false, []]);
+  assert.deepEqual(
+    all.map((a) => [a.available, a.target_ids]),
+    [[true, [e(w, 'cart'), e(w, 'bucket')]]],
+  );
+  for (let left = 0; left <= cost.n; left++) {
+    const shown = use({ n: 32768 - left });
+    if (left === cost.n) assert.deepEqual(shown, all);
+    else
+      assert.deepEqual(
+        shown.map((a) => [a.target_ids, a.available || a.reason.code]),
+        [[undefined, 'budget_exceeded']],
+        `${left} left`,
+      );
+  }
 });

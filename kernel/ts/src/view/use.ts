@@ -10,6 +10,7 @@ import { toolHeld } from '../mechanics/lookups.ts';
 import { fits } from '../mechanics/scripted_action/shared.ts';
 import { cmp } from '../foundation/validate.ts';
 
+/** Spent on any item, the last too, the answers are not known: one refused offer, never a part of the pairs. */
 export function useActions(
   world: World,
   actor: CharacterId,
@@ -32,13 +33,11 @@ export function useActions(
       const cooled = admitted === 'cooldown' && cooling(world, a.scripted!, actor);
       const pairs: AdvertisedAction[] = [];
       for (const id of Object.keys(world.entities)) {
-        if (++cost.n > LIMITS.query_steps)
-          return [{ ...shown, available: false, reason: { code: 'budget_exceeded' } }];
+        if (++cost.n > LIMITS.query_steps) break;
         if (id === tool || world.entities[id]!.kind !== 'item') continue;
         const ids = { target_id: id as EntityId, item_id: tool as EntityId };
         const payload = { type: 'perform', actor_id: actor, action: a.key as Key, ...ids } as const;
         const code = refusal(world, payload, cost, a.key, set);
-        if (code === 'budget_exceeded') return [{ ...shown, available: false, reason: { code } }];
         if (code) continue;
         const listed = { ...shown, target_ids: [ids.target_id, ids.item_id] };
         pairs.push(
@@ -47,6 +46,8 @@ export function useActions(
             : { ...listed, available: true },
         );
       }
-      return pairs;
+      return cost.n > LIMITS.query_steps
+        ? [{ ...shown, available: false, reason: { code: 'budget_exceeded' } }]
+        : pairs;
     });
 }
