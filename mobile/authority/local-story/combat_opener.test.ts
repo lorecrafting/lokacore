@@ -38,12 +38,13 @@ test('the opener of a fight comes from its receipt, survives a cold reopen and i
   assert.deepEqual(p.story.opener(fight), { npc_id: rat(fresh), player: true });
   // Breaks: any receipt's encounter.open answers, whatever encounter was asked.
   assert.equal(p.story.opener('00000000-0000-4000-8000-0000000000ff'), undefined);
-  // More fights in the same world, each a copy of the first receipt opened by another command.
+  // More fights in the same world, each a copy of the first receipt opened by another command, at an
+  // older revision: the newest receipt stays the one the head agrees with.
   const copy = (type: string, encounter: string, npc: string) =>
     p.sql
       .prepare(
         `INSERT INTO receipt SELECT scope, ?, ?, actor_id, intent_digest_version, intent_digest,
-           json_set(command, '$.payload.type', ?), revision, replace(replace(response, ?, ?), ?, ?)
+           json_set(command, '$.payload.type', ?), 0, replace(replace(response, ?, ?), ?, ?)
          FROM receipt WHERE rowid = 1`,
       )
       .run(encounter, encounter, type, fight, encounter, rat(fresh), npc);

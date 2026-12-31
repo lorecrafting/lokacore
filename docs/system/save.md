@@ -65,7 +65,9 @@ Three reads at open or just after it touch older receipts:
 - The last shown narration: receipts newest first, until one has lines the Book can show.
 - The [game trace](#the-game-trace) catch-up, bounded by its own cap.
 
-The next invocation id is one step on the receipts' key.
+The newest receipt is found by its rowid and then read by its command id, and the next invocation id is one
+step on the receipts' other key: a few steps on each index however many receipts there are, and an index
+damaged on that path refuses here, with start over, not at every press (`smoke.test.ts`, "a damaged receipt index").
 
 This section wins over the sections below. They say what a save holds and what each COMMIT keeps
 together; where one still calls receipt evidence `save_corrupt`, that is `receiptHistory`'s

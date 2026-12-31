@@ -59,8 +59,8 @@ export function receiptHistory(fresh: World, saved: World, db: Db, meta: Meta, r
 export function newestReceipt(world: World, db: Db, meta: Meta, revision: number) {
   const scope = `story/${meta.lineage_id}/${world.character}`;
   const newest = (by: 'rowid' | 'revision', kind: string | null = null) =>
-    db.getFirstSync<Row>(
-      `SELECT invocation_id,command_id,actor_id,command,response,revision FROM receipt NOT INDEXED
+    db.getFirstSync<{ command_id: string; revision: number }>(
+      `SELECT command_id,revision FROM receipt NOT INDEXED
        WHERE scope=? AND (? IS NULL OR json_extract(response,'$.kind')=?) ORDER BY ${by} DESC LIMIT 1`,
       scope,
       kind,
@@ -70,8 +70,16 @@ export function newestReceipt(world: World, db: Db, meta: Meta, revision: number
   // has, it reads them all: only before a refusal, for a file whose rows were put in another order.
   const counted = (by: 'rowid' | 'revision') => (newest(by)?.revision ?? 0) === revision && by;
   const by = counted('rowid') || counted('revision') || invalid();
-  const row = newest(by, 'accepted');
-  if (!row) return;
+  const id = newest(by, 'accepted')?.command_id;
+  if (!id) return;
+  // By its key, as a retry finds it: a damaged index fails here, with start over, not at every press.
+  const row = db.getFirstSync<Row>(
+    `SELECT invocation_id,command_id,actor_id,command,response,revision FROM receipt
+     WHERE scope=? AND command_id=?`,
+    scope,
+    id,
+  );
+  if (!row) return invalid();
   boundCommand(row, world, meta);
   const decision: DecisionResult = JSON.parse(row.response);
   if (validate('DecisionResult', decision).length) invalid();

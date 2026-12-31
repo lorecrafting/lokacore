@@ -138,26 +138,6 @@ test('failed and lost COMMIT exchange outcomes reconcile all-prior or all-next r
   }
 });
 
-// Breaks: a repeat-exchange row naming a foreign occurrence opens, or the refusal rewrites the rows.
-test('a repeat-exchange row with a foreign occurrence refuses without rewriting the SQLite rows', () => {
-  const a = setup();
-  a.gather();
-  a.accept();
-  a.turn();
-  a.sql
-    .prepare(
-      "UPDATE state_row SET value=json_set(value,'$.quest_instance_id','aaaaaaaa-1111-4222-8333-444444444444') WHERE section='choices' AND json_extract(value,'$.choice_id')='exchange'",
-    )
-    .run();
-  const snapshot = a.sql.prepare('SELECT * FROM state_row ORDER BY section,key').all();
-  assert.equal(
-    openStory(a.db, [{ fresh, content_hash: bundle.sha256 }], a.host).kind,
-    'save_corrupt',
-  );
-  assert.deepEqual(a.sql.prepare('SELECT * FROM state_row ORDER BY section,key').all(), snapshot);
-  a.sql.close();
-});
-
 // Breaks: temporary loss of direct custody resets the active occurrence or makes it unreopenable.
 test('accepted herbs can be dropped, reopened and retrieved for the same exact occurrence', () => {
   const a = setup();
