@@ -54,7 +54,8 @@ never a receipt. A `TypeError` at a row a loader reads is never a bad save: a bu
 offer to wipe one, so a malformed shape only edits reach is a plain fault with the save kept. The
 first screen is read before the Book draws (`checked`), and a throw there says nothing of the save by itself: the
 rows do. When one of them is damaged (`damaged`, `mobile/authority/local-story/shape-save.ts`: a row not of its
-section's contract, a holder that leads nowhere, a body in no room) the save is `save_corrupt` and Start over is the way
+section's contract, a level below its pool's floor or written after the head clock, a holder that leads nowhere, a body
+in no room) the save is `save_corrupt` and Start over is the way
 forward (`start_over.test.ts`, "a save with no body row"). When every row is sound, a limit or a bug of ours stopped the
 page: a plain failure, the save kept and no Start over (`__tests__/cartridge-error.test.ts`).
 

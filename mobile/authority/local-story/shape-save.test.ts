@@ -17,9 +17,26 @@ test('an empty row of any section, or a body that stands nowhere, is damage; a s
   const sections = [
     'visited_rooms observed_npcs bleeds statuses levelling built water liquids fuel patrols',
     'expeditions population_plans population_slots crows escorts encounters created characters',
-    'barriers cooldowns resources choices containers',
+    'barriers cooldowns resources choices containers quests',
   ].flatMap((line) => line.split(' ')) as (keyof State)[];
   for (const section of sections)
     assert.equal(damaged(withRow(section, 'x', {})), true, `${section}: {}`);
   assert.equal(damaged(withRow('containers', sound.body, sound.body)), true);
+});
+
+// Breaks: a row of the right shape that no play writes (a level below its pool's floor or written
+// after now, a quest bound to nothing) stops the first screen and offers no Start over.
+test('a level below the floor or after now, and a quest bound to nothing, are damage', () => {
+  const ash = Object.keys(sound.state.resources!).find((k) => k.includes('"ash"'))!;
+  const quest = { quest: {}, scope: {}, state: 'active' };
+  const cases: [keyof State, string, unknown, boolean][] = [
+    ['resources', ash, { value: 0, at: 0 }, false],
+    ['resources', ash, { value: -1, at: 0 }, true],
+    ['resources', ash, { value: 0, at: sound.state.clock + 1 }, true],
+    ['quests', 'q', { ...quest, bindings: [] }, false],
+    ['quests', 'q', { ...quest, bindings: [null] }, true],
+    ['quests', 'q', { ...quest, bindings: {} }, true],
+  ];
+  for (const [section, key, row, expected] of cases)
+    assert.equal(damaged(withRow(section, key, row)), expected, JSON.stringify(row));
 });
