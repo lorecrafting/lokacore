@@ -4,28 +4,36 @@ import type { Type } from './palette.ts';
 import { reading, size, type } from './tokens.ts';
 
 type Store = { getItemSync(key: string): string | null; setItemSync(key: string, v: string): void };
-// The Reading size in the shell's key-value store (as model.ts hint). A value that
-// is not a step (or a store that throws) reads Standard; a failed write keeps it for this session.
-export type ReadingStep = 'standard' | 'large' | 'larger';
-export type ReadingStore = ReturnType<typeof readingSize>;
-export const steps: readonly ReadingStep[] = ['standard', 'large', 'larger'];
-export function readingSize(store: Store, key: string) {
-  return {
-    get: (): ReadingStep => {
+// A setting of a few words in the shell's key-value store (as model.ts hint). A value that is not
+// one of them (or a store that throws) reads the first; a failed write keeps it for this session.
+const oneOf =
+  <T extends string>(words: readonly [T, ...T[]]) =>
+  (store: Store, key: string) => ({
+    get: (): T => {
       try {
         const v = store.getItemSync(key);
-        return steps.find((s) => s === v) ?? 'standard';
+        return words.find((s) => s === v) ?? words[0];
       } catch {
-        return 'standard';
+        return words[0];
       }
     },
-    set: (step: ReadingStep) => {
+    set: (word: T) => {
       try {
-        store.setItemSync(key, step);
-      } catch {} // ponytail: the next launch reads Standard
+        store.setItemSync(key, word);
+      } catch {} // ponytail: the next launch reads the first
     },
-  };
-}
+  });
+export const steps = ['standard', 'large', 'larger'] as const;
+export type ReadingStep = (typeof steps)[number];
+export type ReadingStore = ReturnType<typeof readingSize>;
+export const readingSize = oneOf(steps);
+
+// The Page setting: the palette follows the sky (palette.ts paletteOf), or is held light or dark.
+export const lights = ['sky', 'light', 'dark'] as const;
+export type Light = (typeof lights)[number];
+export type LightStore = ReturnType<typeof pageLight>;
+export type PageLight = { held: Light; choose: (light: Light) => void };
+export const pageLight = oneOf(lights);
 
 // The Sound, Music, Haptics and Flashes settings, kept on the device like the Reading size, each on
 // unless the store says off (book-ui.md, Effects, sound and haptics).
@@ -68,3 +76,6 @@ export const readingType = (f: number): Type =>
 export const tapBleed = (lineHeight: number) => Math.max(0, size.touch - lineHeight);
 export const effectStores = (store: Store) =>
   Object.fromEntries(effects.map((e) => [e, onOff(store, `effects.${e}`)])) as EffectStores;
+
+// What the Settings page shows and changes. No `reading`: the Storybook's Reading global (Book.tsx).
+export type Settings = { reading?: Reading; light?: PageLight; effects?: Effects };

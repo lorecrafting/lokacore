@@ -6,6 +6,7 @@ import { book, nodes } from './__tests__/polish-book.test.ts';
 import {
   effectStores,
   onOff,
+  pageLight,
   readingFactor,
   readingSize,
   readingType,
@@ -78,6 +79,8 @@ test('the stored Reading size reads Standard unless it is a step, and a failed w
     ['large', 'huge', null].map((v) => store(v).get()),
     ['large', 'standard', 'standard'],
   );
+  const page = pageLight({ getItemSync: () => 'dusk', setItemSync: () => {} }, 'k');
+  assert.equal(page.get(), 'sky'); // a palette that is no choice of the Page setting
   const broken = readingSize(
     {
       getItemSync: () => {
@@ -120,7 +123,8 @@ test('Settings chooses the Reading size: saved, shown inverted, and the pages gr
   const chips = () =>
     drawn().filter(
       (n) =>
-        n.props?.accessibilityRole === 'radio' && !/^(On|Off)$/.test(n.props.accessibilityLabel),
+        n.props?.accessibilityRole === 'radio' &&
+        /^(Standard|Larger?)$/.test(n.props.accessibilityLabel),
     );
   const body = () =>
     drawn().filter((n) => n.type === 'Text' && n.props.style?.lineHeight === 42).length;

@@ -1,4 +1,4 @@
-// The Settings the Book holds: the player's Reading size and effect settings.
+// The Settings the Book holds: the player's Reading size, Page and effect settings.
 import { useState } from 'react';
 import { flashesOn } from './cues.ts';
 import { hapticsOn } from './haptic';
@@ -9,6 +9,8 @@ import {
   type Effect,
   type Effects,
   type EffectStores,
+  type LightStore,
+  type PageLight,
   type Reading,
   type ReadingStep,
   type ReadingStore,
@@ -18,6 +20,7 @@ import { play, setMuted } from './sound';
 
 export type SettingStores = {
   reading?: ReadingStore & { fontScale: () => number }; // and the system font scale
+  light?: LightStore;
   effects?: EffectStores;
 };
 
@@ -26,6 +29,12 @@ function useReading(shell: SettingStores): Reading {
   const [step, setStep] = useState(() => shell.reading?.get() ?? 'standard');
   const choose = (s: ReadingStep) => (setStep(s), shell.reading?.set(s));
   return { step, choose, type: readingType(readingFactor(step, shell.reading?.fontScale() ?? 1)) };
+}
+
+// The Page setting: as the sky, or held light or dark.
+function useLight(shell: SettingStores): PageLight {
+  const [held, setHeld] = useState(() => shell.light?.get() ?? 'sky');
+  return { held, choose: (l) => (setHeld(l), shell.light?.set(l)) };
 }
 
 // Each setting reaches its module before any effect runs, so a cue at launch or a preview in choose sees it.
@@ -57,5 +66,6 @@ function useEffects(shell: SettingStores): Effects {
 
 export const useSettings = (shell: SettingStores) => ({
   reading: useReading(shell),
+  light: useLight(shell),
   effects: useEffects(shell),
 });

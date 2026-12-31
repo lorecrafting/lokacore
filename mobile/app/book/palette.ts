@@ -1,5 +1,6 @@
 // The shown palette (tokens.ts `color`), provided once by the Book; every component reads it here.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import type { Light } from './reading.ts';
 import { color, motion, size, type } from './tokens.ts';
 
 export type Palette = typeof color.light;
@@ -17,14 +18,15 @@ export const narrated = (c: Palette, t: Type) => ({ ...t.log, color: c.fg, ...ty
 
 // The confirmed GameView solar phase's palette (docs/system/book-ui.md#world-and-status-entry):
 // the Book reads the cartridge's phase name and computes no hours. Confirmed: the Book passes
-// game.view(), which a pending attempt never changes.
+// game.view(), which a pending attempt never changes. The Page setting (`held`) holds it light or dark.
 const byPhase = new Map([
   ['day', color.light],
   ['dawn', color.dawn],
   ['dusk', color.dusk],
   ['night', color.dark],
 ]);
-export const paletteOf = (solar?: string) => byPhase.get(solar!) ?? color.light;
+export const paletteOf = (solar?: string, held: Light = 'sky') =>
+  held === 'sky' ? (byPhase.get(solar!) ?? color.light) : color[held];
 
 /**
  * Whether the night sky draws over the page: the palette's darkest paper *and* a room open to the

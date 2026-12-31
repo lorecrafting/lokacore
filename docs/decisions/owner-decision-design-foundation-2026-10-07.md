@@ -1,5 +1,7 @@
 # Owner decision: Book design foundation — 2026-10-07
 
+Narrowed on [2026-12-30](owner-decision-way-to-release-2026-12-30.md): a setting holds the page light or dark.
+
 (paraphrased) The owner reviewed the foundation specimen (PR #304) and approved it as the base to build and refactor on; the design system can be tweaked later.
 
 - **Base look:** the Chapter 1 mock playable (`docs/design/ui-exploration/chapter-one-playable.html`) with every effect off, except the page curl and the paper page-turn sound, which are part of the base. Other effects are layered on slowly later.

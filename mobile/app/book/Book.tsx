@@ -29,7 +29,7 @@ import {
   useType,
   type Palette,
 } from './palette.ts';
-import type { Effects, Reading } from './reading.ts';
+import type { Settings } from './reading.ts';
 import { riffles } from './cueDiff.ts';
 import { useCueSounds } from './useCueSounds.ts';
 import { Leaf } from './Leaf.tsx';
@@ -120,6 +120,13 @@ function useSpirit(pr: Presenter, s: Screen['spirit'], redraw: (f: (n: number) =
   return () => (pr.rise(), redraw((n) => n + 1));
 }
 
+// The settings, and the palette: the sun's, or the one the Page setting holds.
+function useLook(shell: SettingStores, solar?: string) {
+  const settings = useSettings(shell);
+  const target = paletteOf(solar, settings.light.held);
+  return { ...settings, palette: useBookPalette(target, usePaletteCurve()) };
+}
+
 /**
  * The Book: draws GameView through its presenter; App injects the shell.
  * - Use: the app root.
@@ -148,7 +155,6 @@ export default function Book(p: BookProps) {
   const refused = (line: DetailLine) => (screen.log.push(line), redraw((n) => n + 1));
   return (
     <BookView
-      palette={useBookPalette(paletteOf(screen.view.calendar_status?.solar), usePaletteCurve())}
       screen={screen}
       stack={stack}
       flip={flip}
@@ -160,13 +166,13 @@ export default function Book(p: BookProps) {
       shell={p.shell}
       talkingOn={talkingOn}
       talkOn={talkOn}
-      {...useSettings(p.shell)}
+      {...useLook(p.shell, screen.view.calendar_status?.solar)}
       {...useUpdates(p, pr, state)}
     />
   );
 }
 
-type ViewProps = {
+type ViewProps = Settings & {
   palette: Palette;
   screen: Screen;
   stack: Page[];
@@ -180,8 +186,6 @@ type ViewProps = {
   shell: Shell;
   talkingOn?: Page; // Body's conversation latch (Body.tsx), held above PageTurn's remount
   talkOn?: (page?: Page) => void;
-  reading?: Reading; // none: the Storybook's Reading global (the TypeContext above)
-  effects?: Effects;
 };
 
 // A wide screen centres the page column, at most size.column, on the paper (book-ui.md, Page column).

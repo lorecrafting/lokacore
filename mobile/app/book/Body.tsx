@@ -24,7 +24,7 @@ import { space } from './tokens.ts';
 import { UnderInk } from './UnderInk.tsx';
 import { DeadPage } from './DeadPage.tsx';
 import { chapterLabel } from './words.ts';
-import type { Effects, Reading } from './reading.ts';
+import type { Settings } from './reading.ts';
 import {
   AncestryPage,
   CarryingPage,
@@ -44,7 +44,7 @@ type Say = (key: string) => string;
 type Grouped = ReturnType<typeof group>;
 type Screen = ReturnType<ReturnType<typeof presenter>['screen']>;
 
-type BodyProps = {
+type BodyProps = Settings & {
   page?: Page;
   screen: Screen;
   g: ReturnType<typeof group>;
@@ -56,8 +56,6 @@ type BodyProps = {
   back: () => void;
   rise: () => void;
   stack: Page[];
-  reading?: Reading;
-  effects?: Effects;
   shell: Pick<Shell, 'openLink'>;
 };
 // The NPC page (this visit, by identity) in conversation; BookView holds it outside PageTurn's remount.
@@ -160,6 +158,7 @@ const SettingsRoute = (p: BodyProps & { contents?: () => void; close?: () => voi
     contents={p.contents}
     close={p.close}
     reading={p.reading}
+    light={p.light}
     effects={p.effects}
   />
 );

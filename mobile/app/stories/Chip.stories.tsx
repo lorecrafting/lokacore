@@ -1,7 +1,7 @@
 // Chip: one word as a pill (Chip's doc comment).
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, fn, within } from 'storybook/test';
-import { Chip, EffectSettings, ReadingSize } from '../book/Chip.tsx';
+import { Chip, EffectSettings, PageSetting, ReadingSize } from '../book/Chip.tsx';
 import { type } from '../book/tokens.ts';
 
 const meta = {
@@ -60,6 +60,17 @@ export const ReadingSizeRow: Story = {
     await expect(canvas.getAllByRole('radio', { checked: true })).toHaveLength(1);
     await userEvent.click(canvas.getByRole('radio', { name: 'Larger' }));
     await expect(choose).toHaveBeenCalledWith('larger');
+  },
+};
+const hold = fn();
+// The Settings Page row: as the sky, light or dark, one checked; a press chooses.
+export const PageRow: Story = {
+  render: () => <PageSetting held="sky" choose={hold} />,
+  play: async ({ canvas, userEvent }) => {
+    const page = within(canvas.getByRole('radiogroup', { name: 'Page' }));
+    await expect(page.getByRole('radio', { checked: true })).toHaveAccessibleName('As the sky');
+    await userEvent.click(page.getByRole('radio', { name: 'Dark' }));
+    await expect(hold).toHaveBeenCalledWith('dark');
   },
 };
 const chooseEffect = fn();
