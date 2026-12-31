@@ -1,4 +1,4 @@
-// size: allow 448, its cases share one served world
+// size: allow 450, its cases share one served world
 // npm run test:unsaved: words typed are saved, or the box says they are not (docs/system/build/README.md;
 // loka-mgcff.32). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
@@ -327,8 +327,10 @@ test("words for a box on a person's own page outlast a reload", LONG, async () =
   await p.mouse.down(); // they land once it is up
   const hob = () => file('areas/hub/npcs/hob.json').name_variants;
   await until(() => hob().length === 2, 'the other name');
+  const words = p.locator('textarea', { hasText: 'the smith' });
+  await words.waitFor(); // the file has the name before the page hears so, and only then are the words kept
   await p.reload();
-  await p.locator('textarea', { hasText: 'the smith' }).waitFor();
+  await words.waitFor();
   await p.close();
   await quiet();
 });
