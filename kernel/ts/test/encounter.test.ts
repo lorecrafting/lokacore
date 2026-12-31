@@ -1,3 +1,5 @@
+// mutate-covers: src/mechanics/population/shared.ts
+
 // Toolbox row 9 on the compiled encounter sampler (mechanics.md "Random encounters"): `bandits`
 // (cap 1, wander_interval 3600, chance 25) from 08:00. Expected RNG states and rolls are
 // hand-computed with an independent xoshiro128** uniform(100), not this kernel's sampler.

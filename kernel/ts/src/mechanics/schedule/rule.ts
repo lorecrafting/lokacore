@@ -87,7 +87,7 @@ export const decideAt = (
   steps: Steps = { n: 0 },
   at?: number,
   tick?: number,
-  joins?: Joins, // row FD1: the advance's holder groups, for a delayed reaction's run
+  joins?: Joins, // the proposal so far: a delayed reaction's groups (row FD1), a birth's written slots
   queue?: Queue, // the drain's queue: how far a saturated tick may fold
 ): ReturnType<Rule<'schedule'>> => {
   const { payload } = command;
@@ -113,7 +113,8 @@ export const decideAt = (
     if (route === 'decay') return runDecay(world, payload.job_id, row);
     if (route === 'wake') return runWake(world, command, payload.job_id, row, mint);
     if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint);
-    if (route === 'population') return runPopulation(world, command, payload.job_id, row, mint, at);
+    if (route === 'population')
+      return runPopulation(world, command, payload.job_id, row, mint, at, joins);
     if (route === 'replenish')
       return runReplenish(world, payload.job_id, row, mint, steps, at ?? row.due_time);
     if (route === 'wage') return runWage(world, payload.job_id, row, mint, at ?? row.due_time);
