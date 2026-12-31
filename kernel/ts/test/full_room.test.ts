@@ -2,7 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gameView } from '../src/index.ts';
-import { LIMITS, type AdvertisedAction, type EntityId } from '../src/contracts.gen.ts';
+import {
+  LIMITS,
+  type AdvertisedAction,
+  type DefinitionRef,
+  type EntityId,
+} from '../src/contracts.gen.ts';
 import { giveRefused } from '../src/mechanics/containment/shared.ts';
 import { boxes, putRefused } from '../src/mechanics/locks.ts';
 import { refString, type Entity, type Steps, type World } from '../src/runtime/decision.ts';
@@ -213,11 +218,16 @@ test("another's body takes no Put, and a sack in a ring is a fault", () => {
 // Breaks: the thing an active quest with a deadline waits for is given away, and the quest is lost.
 test('what an active quest with a deadline is bound to is not given', () => {
   const w = nested();
-  const quest = { cartridge_id: 'c', cartridge_version: '1', kind: 'quest', key: 'letter' };
+  const quest = {
+    cartridge_id: 'c',
+    cartridge_version: '1',
+    kind: 'quest',
+    key: 'letter',
+  } as DefinitionRef;
   const bound = (state: string, deadline?: object) =>
     ({
       ...w,
-      cartridge: { ...w.cartridge, quests: { [refString(quest as never)]: { deadline } } },
+      cartridge: { ...w.cartridge, quests: { [refString(quest)]: { deadline } } },
       state: { ...w.state, quests: { q: { quest, state, bindings: [{ entity_id: nth(2) }] } } },
     }) as unknown as World;
   assert.equal(giveRefused(bound('active', {}), nth(2)), 'invalid_state');
