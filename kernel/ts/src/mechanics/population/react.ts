@@ -7,7 +7,7 @@
 import type { CommandId, DeltaOp, ReactionRule } from '../../contracts.gen.ts';
 import { key } from '../../foundation/compose.ts';
 import type { Mint, World } from '../../runtime/decision.ts';
-import { open, type Written } from './open.ts';
+import { NONE, open, type Written } from './open.ts';
 import { birthSlot } from './settle.ts';
 
 export type { Written };
@@ -20,7 +20,7 @@ export function spawn(
   earlier: readonly DeltaOp[],
   mint: Mint,
   holders: Map<string, number>,
-  written: Written = { ops: [], from: 0, cut: 0 },
+  written: Written = NONE,
 ): DeltaOp[] {
   const spec = world.populationSpecs[key(step.plan)];
   if (!spec) return [];

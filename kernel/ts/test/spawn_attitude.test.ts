@@ -1,4 +1,4 @@
-// mutate-covers: src/mechanics/population/open.ts
+// mutate-covers: src/mechanics/population
 
 // A spawn's copies with their template's Attitude (disposition; loka-hcnlh.184.39), on the controlled goblin pack: 18:00,
 // h1 and h2 in the pit, the drill yard north of it, an hourly wander that takes h1 there first. Hostile to a player who
@@ -155,26 +155,46 @@ test('a pack fights back against a spell', () => {
   assert.ok(cast.said.includes('combat.goblin_joined'));
 });
 
-// Breaks (loka-kgd.229): a plan's births write the slot this very command's kill wrote, a fault. The goblins' delay and
-// wander are an hour here, and the spell's hour ends at their next occurrence: 18:00 to 19:00.
+// Breaks (loka-kgd.229): a plan's births, its return from a suppression or an encounter plan's roll write the slot this
+// very command's kill wrote, a fault. The goblins' delay and wander are an hour here, and the spell's hour ends at their
+// next occurrence: 18:00 to 19:00; an encounter's goblin, which only a roll births, comes at 19:00, so all is an hour
+// later there.
 test('a kill that takes as long as the replacement waits is accepted', () => {
-  const GOBLINS = `${prefix}:population/goblins`;
+  const goblins = ref('population', 'goblins');
   const slot1 = (w: World) =>
-    w.state.population_slots![key({ kind: 'population_slot', plan: ref('population', 'goblins'), slot: 1 })]!; // prettier-ignore
-  for (const [duration, reborn] of [
-    [3599, 68400],
-    [3600, 72000],
+    w.state.population_slots![key({ kind: 'population_slot', plan: goblins, slot: 1 })]!;
+  const job_id = run;
+  const quiet = { generation: 1, ends_at: 68400, job_id, cause_event_id: run };
+  for (const [kind, duration, reborn] of [
+    ['plan', 3599, 68400],
+    ['plan', 3600, 72000],
+    ['suppressed', 3600, 72000],
+    ['encounter', 3599, 72000],
+    ['encounter', 3600, 75600],
   ] as const) {
-    const w = world((c) => {
+    let w = genesis((c) => {
       flames(8, { duration })(c);
-      c.populations[GOBLINS].replacement_delay = 3600;
-    }, home);
-    const cast = act(w, { type: 'cast', word: 'flamma', target_id: h1 }).world;
-    assert.equal(cast.state.clock, 64800 + duration);
-    assert.deepEqual([slot1(cast).member_id, slot1(cast).replacement_due], [h1, 68400]);
+      const plan = c.populations[`${prefix}:population/goblins`];
+      Object.assign(plan, {
+        replacement_delay: 3600,
+        ...(kind === 'encounter' && { chance: 100 }),
+      });
+    }, 64800);
+    w = { ...w, state: { ...w.state, containers: { ...w.state.containers, [w.body]: home } } };
+    if (kind === 'encounter') w = pass(w, 68400).world;
+    if (kind === 'suppressed') {
+      const jobs = { ...w.state.jobs, [job_id]: { job: goblins, due_time: 68400, status: 'pending' } } as never; // prettier-ignore
+      const plans = w.state.population_plans!;
+      const population_plans = { ...plans, [key(goblins)]: { ...plans[key(goblins)]!, suppression: quiet } } as never; // prettier-ignore
+      w = { ...w, state: { ...w.state, jobs, population_plans } };
+    }
+    const [start, prey] = [w.state.clock, slot1(w).member_id!];
+    const cast = act(w, { type: 'cast', word: 'flamma', target_id: prey }).world;
+    assert.equal(cast.state.clock, start + duration);
+    assert.deepEqual([slot1(cast).member_id, slot1(cast).replacement_due], [prey, start + 3600]);
     if (reborn - 1 > cast.state.clock)
-      assert.equal(slot1(pass(cast, reborn - 1).world).member_id, h1);
+      assert.equal(slot1(pass(cast, reborn - 1).world).member_id, prey);
     const after = slot1(pass(cast, reborn).world);
-    assert.deepEqual([after.member_id !== h1, after.replacement_due], [true, null]);
+    assert.deepEqual([after.member_id !== prey, after.replacement_due], [true, null], kind);
   }
 });

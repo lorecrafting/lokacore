@@ -98,8 +98,8 @@ export function propose(
     world,
     command,
     ops: [],
-    from: 0,
-    cut: 0,
+    from: 0, // mutate-skip: the first op is never a slot
+    cut: 0, // mutate-skip: as `from`
     events: [],
     queue: [],
     group,
@@ -350,7 +350,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
   const groups = new Map<string, number>();
   const w = { next: p.ops.length, at: new Map<string, number[]>() };
   p.from = p.cut = w.next;
-  let last = -1;
+  let last = -1; // mutate-skip: no job is due before 0
   const whole = [p.steps.n, p.deliveries] as const;
   for (const [job_id, { due_time, tick }] of due) {
     const at = now(p);
