@@ -180,7 +180,7 @@ test('Put and Give are offered on what the hands hold and may move, nothing else
   const keys = (w: World, item: EntityId) =>
     lists(w, w.character)
       .of('inventory', item)
-      .map((a) => a.action_key)
+      .map((a): string => a.action_key)
       .filter((k) => k === 'put' || k === 'give');
   assert.ok(keys(w, nth(2)).includes('put'));
   const ground = planted(w, loaf, here, 1, 5);
