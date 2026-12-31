@@ -79,7 +79,7 @@ export function invoke(s: Story, value: unknown, driver?: ClockDriver): Reply {
   }
   // At or below the newest press, so decided once: its receipt is gone (receipt-keep.ts), or it never got one.
   if (pressed(i.invocation_id) && i.invocation_id <= sessionId(lastId(s.db, scope(s))))
-    return { kind: 'stale_view' };
+    return dropped(s, { kind: 'stale_view' });
   const reply = reserved(s, id, driver);
   return reply.kind === 'saved' && (reply.decision as { kind?: string }).kind === 'accepted'
     ? { ...reply, command_id }

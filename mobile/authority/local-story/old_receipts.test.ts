@@ -35,14 +35,21 @@ function open(path: string) {
       .map((c) => (c.type === 'elapsed' ? [c.from, c.until] : c.type));
   return { ...p, story, has, revision, entries };
 }
-/** A save whose next press pushes press 1, a Look, out of the window: 1,000 receipts, all but the
- * first copies of a refusal the kernel gave (press 2: no such action). */
-function edge(t: TestContext) {
+const tick = (p: ReturnType<typeof open>) => {
+  p.clock.wall += 250; // 12.5 game seconds
+  p.clock.mono += 250;
+  p.story.pulse('active', p.story.runId());
+};
+const first = (p: ReturnType<typeof open>) =>
+  assert.equal((p.story.invoke(look(1)) as Saved).revision, 1);
+/** A save whose next press pushes its first receipt, press 1 (a Look), out of the window: 1,000 receipts,
+ * the rest copies of a refusal the kernel gave (press 2: no such action). */
+function edge(t: TestContext, begin = first) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-old-receipts-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const path = join(dir, 'save.db');
   const p = open(path);
-  assert.equal((p.story.invoke(look(1)) as Saved).revision, 1);
+  begin(p);
   assert.equal(((p.story.invoke(press(2, 'dance')) as Saved).decision as { kind: string }).kind, 'rejected'); // prettier-ignore
   p.sql
     .exec(`INSERT INTO receipt WITH RECURSIVE n(i) AS (SELECT 3 UNION ALL SELECT i + 1 FROM n WHERE i < 1000)
@@ -120,15 +127,27 @@ for (const [name, committed] of [
 // erases the trace of everything older than the window.
 test("a catch-up keeps the trace's old entries and swaps only the absorbed tick", (t) => {
   const p = open(edge(t));
-  const tick = () => {
-    p.clock.wall += 250; // 12.5 game seconds
-    p.clock.mono += 250;
-    p.story.pulse('active', p.story.runId());
-  };
   p.story.invoke(look(3)); // drops press 1
-  [tick, tick].forEach((f) => f()); // the second absorbs the first: the trace is behind
+  [p, p].forEach(tick); // the second absorbs the first: the trace is behind
   p.story.invoke(look(4));
   assert.equal(p.has(1), false);
   assert.deepEqual(p.entries(), ['look', 'look', [64_800, 64_825], 'look']);
   p.sql.close();
 });
+
+// Breaks: once trace writes have failed for longer than the window, the next catch-up takes the last
+// entry it did write for an absorbed tick, as its receipt is gone too, and each press erases one more.
+for (const [name, begin, entry] of [
+  ['press', first, 'look'],
+  ['tick', tick, [64_800, 64_812]],
+] as const)
+  test(`a ${name} the trace wrote stays when its receipt went before a catch-up`, (t) => {
+    const p = open(edge(t, begin));
+    p.sql.exec("CREATE TRIGGER full BEFORE INSERT ON trace BEGIN SELECT RAISE(FAIL, 'full'); END");
+    p.story.invoke(look(3));
+    p.sql.exec('DROP TRIGGER full');
+    assert.equal(p.sql.prepare('SELECT min(rowid) AS n FROM receipt').get()!.n, 2);
+    p.story.invoke(look(4));
+    assert.deepEqual(p.entries(), [entry, 'look', 'look']);
+    p.sql.close();
+  });

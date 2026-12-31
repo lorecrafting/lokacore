@@ -287,8 +287,9 @@ and one `trace.command` entry per committed command (decision compacted to outco
 digest and RNG state; the commit outcome and committed events), written after the gameplay
 transaction in its own; a write failure is swallowed and caught up later from the receipts
 (`:124`). A coalesced tick's entry replaces the one it absorbed, in the trace transaction; after a
-death between the two commits, catch-up removes the run's last entry if its receipt is gone (an absorbed tick is always the last;
-an older entry without a receipt is one the save [no longer keeps](#which-receipts-stay)). A trace more than 1,000 commits behind lacks the dropped ones and replays up to the gap. Cap 5000 rows (`:81`): the oldest whole runs other than the current one are deleted;
+death between the two commits, catch-up removes the run's last entry if its receipt is gone and a kept receipt of the run starts at
+the same second (the merge of an absorbed tick); any other entry without a receipt is one the save [no longer keeps](#which-receipts-stay),
+and stays. A trace more than 1,000 commits behind lacks the dropped ones it had not written and replays up to the gap. Cap 5000 rows (`:81`): the oldest whole runs other than the current one are deleted;
 a run alone at the cap writes no more and keeps its replayable prefix. `observation` keeps the
 newest 1000 records (`:76`): `evaluation.budget_exceeded` (`budget` in `save.ts`), `evaluation.delivery_dropped` (`drops` there, after the
 commit; [Budgets](protocol.md#budgets)) and, when the
