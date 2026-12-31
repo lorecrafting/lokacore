@@ -82,7 +82,8 @@ for (const [what, file, via, at, typed, adds] of SENT)
     (drafts.set(...left[0]!), over.set(...left[1]!)); // as the page read anew has them
     await reload();
     landed();
-    for (let i = 0; i < 3; i++) (await draw(), await settle());
+    await settle();
+    if (adds) await draw(); // what names a new entry, its own box alone knows
     hides();
     assert.equal(drafts.has(at), false, 'saved');
   });
