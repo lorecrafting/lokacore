@@ -15,7 +15,6 @@ import type { DeltaOp } from '../src/contracts.gen.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { apply } from '../src/runtime/apply.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
-import { cmp } from '../src/foundation/validate.ts';
 import { holds } from '../src/mechanics/policy.ts';
 import { cartridgeOf, reload } from './harness.ts';
 
@@ -140,46 +139,31 @@ test('a rule with two spawn steps births two raiders, slots 2 then 1', () => {
 });
 
 // The full moon from 100: the raid's calendar job and the plan's job (wander boundary every hour)
-// are both due at 100; same-time jobs run in job id order, so context 1111… runs the calendar job
-// first and 4444… the plan's (the job ids depend on the content: row 38's defender moved them,
-// so a content change may need a new context here). `probe` also gives the plan target 1 and chance 100, so its own job
-// births slot 1 at 100 too.
-const CONTEXTS = ['11111111-1111-4111-8111-111111111111', '44444444-4444-4444-8444-444444444444'];
+// are both due at 100. `probe` also gives the plan target 1 and chance 100, so its own job births
+// slot 1 at 100 too.
 const fullAt100 = (c: any) => (c.calendar.lunar.phases[1].at = 100);
 const probe = (c: any) => {
   fullAt100(c);
   Object.assign(Object.values(c.populations)[0]!, { day_target: 1, night_target: 1, chance: 100 });
 };
-const calendarFirst = (w: World) => {
-  const plan = Object.values(w.state.population_plans!)[0]!.job_id;
-  const due = Object.keys(w.state.jobs!).filter((id) => w.state.jobs![id]!.due_time === 100);
-  return due.sort(cmp)[0] !== plan;
-};
-
-// Breaks: the plan's wander moves a spawned member (conflicting_write on its containment when the
-// calendar job runs first, or in any order a later hour of one advance), or the spawn takes the
-// plan job's slot 1 (one raider when the calendar job runs first, two when the plan's runs first).
-test('a spawn and the plan wander at one time: the same raiders in both job orders', () => {
-  assert.deepEqual(
-    CONTEXTS.map((c) => calendarFirst(world(probe, c))),
-    [true, false],
-  );
-  for (const context of CONTEXTS)
-    for (const [edit, count] of [
-      [fullAt100, 1],
-      [probe, 2],
-    ] as const) {
-      const at100 = elapsed(world(edit, context), 100);
-      const home = at100.roomIds[VILLAGE];
-      assert.deepEqual(
-        raiders(at100).map((e) => at100.state.containers[e]),
-        Array(count).fill(home),
-      );
-      // One advance over four wander boundaries: the spawned raider is still home.
-      const at400 = elapsed(world(edit, context), 400, [], 400);
-      const spawned = raiders(at400).find((e) => slot(at400, 2).member_id === e)!;
-      assert.equal(at400.state.containers[spawned], home);
-    }
+// Breaks: a later hour of one advance wanders a spawned member, or the spawn takes the slot the plan
+// filled at that very time (one raider, not two).
+test('a spawn and the plan wander at one time: both raiders, both at home', () => {
+  for (const [edit, count] of [
+    [fullAt100, 1],
+    [probe, 2],
+  ] as const) {
+    const at100 = elapsed(world(edit), 100);
+    const home = at100.roomIds[VILLAGE];
+    assert.deepEqual(
+      raiders(at100).map((e) => at100.state.containers[e]),
+      Array(count).fill(home),
+    );
+    // One advance over four wander boundaries: the spawned raider is still home.
+    const at400 = elapsed(world(edit), 400, [], 400);
+    const spawned = raiders(at400).find((e) => slot(at400, 2).member_id === e)!;
+    assert.equal(at400.state.containers[spawned], home);
+  }
 });
 
 /** The world the committed deltas give. A finished job's row goes when its decision is adopted. */

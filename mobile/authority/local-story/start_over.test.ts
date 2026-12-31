@@ -319,12 +319,16 @@ test('a narration read that fails on a lock offers no Start over', () => {
 });
 
 // Breaks (R6P-A02; ROADMAP SM2a): a save whose rows parse but cannot be shown (no place for the
-// body, a null choice, a resource without its fields) opens, and the first screen throws outside
+// body, a null choice, a resource without its fields, a quest that is not there) opens, and the first screen throws outside
 // the save-error screen; or its Start over replaces the intact file instead of the new game.
 for (const [what, damage] of [
   ['no body row', `DELETE FROM state_row WHERE section = 'containers' AND key = '${BODY}'`],
   ['a null choice', "UPDATE state_row SET value = 'null' WHERE section = 'choices'"],
   ['an empty resource', "UPDATE state_row SET value = '{}' WHERE section = 'resources'"],
+  [
+    'a quest no cartridge has',
+    "UPDATE state_row SET value = json_set(value, '$.quest.key', 'zz') WHERE section = 'quests'",
+  ],
 ])
   test(`a save with ${what}: save_corrupt, Start over repairs it in place`, () => {
     const path = save();

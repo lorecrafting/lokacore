@@ -1,8 +1,7 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 433, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 416, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
-import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply, type Own } from './apply.ts';
 import { over, type Limit } from '../foundation/compose.ts';
 import {
@@ -26,10 +25,8 @@ import { WAKE, wakeDue } from '../mechanics/death/job.ts';
 import { closed } from '../mechanics/ending.ts';
 import { closing, say } from '../mechanics/death/lines.ts';
 import * as schedule from '../mechanics/schedule/rule.ts';
-import { cmp } from '../foundation/validate.ts';
 import { currentRound } from '../mechanics/combat/round.ts';
-import { handoffGroup, sightHandoff } from './proposal_sight.ts';
-import { joinEarlier, joinTail, queueHour, queueScheduled, type Due } from './proposal_hours.ts';
+import { dueJobs, joinTail, queueHour, queueScheduled } from './proposal_hours.ts';
 import { merge, statusGroup, unsaid } from '../mechanics/status/job.ts';
 import { moverGroups } from '../mechanics/containment/job.ts';
 import { charge, metered, NOTHING, type Dropped, type Meter } from './proposal_spent.ts';
@@ -335,7 +332,7 @@ function deliver(p: P, next: Queued, rule: Rule, events: DomainEvent[], ran: boo
 }
 
 // Each due job of the root's explicit advance, then its reactions, or the result that ends them.
-// size: allow 60, each due job has its own budget (loka-tf2yw.21); the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8); a drain step joins its run's writes before its reactions and its tail after
+// size: allow 60, each due job has its own budget (loka-tf2yw.21); the waking ends the silence (loka-czoln); the end of the story stops the clock (loka-325f8)
 function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined {
   const after = p.world.cartridge.world?.ending ? now(p) : p.world; // composes nothing without one
   if (!('cartridge' in after)) return after;
@@ -345,8 +342,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     [p.at, p.own, p.applied] = [p.world, {}, 0];
     return;
   }
-  const { due, to } = dueJobs(p.world, root);
-  const populationPairs = populationDeadlinePairs(p.world, to);
+  const { due, to } = dueJobs(p.world, root.delta.ops);
   const groups = new Map<string, number>();
   const w = { next: p.ops.length, at: new Map<string, number[]>() };
   p.from = p.cut = w.next;
@@ -368,7 +364,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     [p.steps.n, p.deliveries] = [0, 0]; // its own budget, with `meter` below
     const ran = admit('schedule', schedule.decideAt(at, run, m, undefined, due_time, tick, p, due));
     if (ran.kind !== 'accepted') return ran;
-    if ((p.limit = queueHour(due, job_id, ran))) return BUDGET;
+    if ((p.limit = queueHour(due, job_id, current, ran))) return BUDGET;
     p.rng = ran.rng;
     if (p.lying && current.job.kind === WAKE) {
       p.lying = false;
@@ -377,34 +373,21 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     }
     p.meter = metered(p, p.meter.jobs);
     p.narration.push(...unsaid(at, job_id as JobId, p.narration, ran.narration));
-    // A population partner's group, or an earlier crossed hour's.
-    const fresh = groups.get(populationPairs.get(job_id) ?? job_id) ?? p.group + 1;
+    const fresh = groups.get(job_id) ?? p.group + 1; // an earlier crossed hour's group
     const joined = statusGroup(at, job_id as JobId, current, p.holders, fresh, ran.delta.ops);
     if (joined) merge(p.ops, joined.merged, joined.group, [p.holders, groups]);
     const group = joined?.group ?? fresh;
     groups.set(job_id, group);
-    const handoff = sightHandoff(p.world, p.ops, at, job_id as JobId, due_time, ran.delta.ops);
-    const own = ran.delta.ops.map((o) => ({ ...o, writer_group: handoffGroup(o, handoff, group) }));
-    joinEarlier(p.ops, [w, p.cut], own, group, [p.holders, groups]);
+    const own = ran.delta.ops.map((o) => ({ ...o, writer_group: group }));
     const mark = p.ops.length;
     p.group++;
     const by = cause(p, due_time, run.id);
     const failed = join(p, own, ran.events, by, 0, m) ?? react(p, [job_id, due_time]) ?? charged(p);
     if (failed) return failed;
-    const tail = joinTail(p.ops, [w, p.cut, mark], handoff?.group, [p.holders, groups]);
+    const tail = joinTail(p.ops, w, mark, [p.holders, groups]);
     if ((p.limit = queueScheduled(due, tail, to))) return BUDGET;
   }
   [p.steps.n, p.deliveries] = whole;
-}
-
-// The root's explicit advance target (-1 without one) and its pending jobs due by then, in
-// (due_time, job_id) order.
-function dueJobs(world: World, root: Admitted & { kind: 'accepted' }) {
-  const advance = root.delta.ops.find((o) => o.op === 'time.advance');
-  const due: Due = Object.entries(advance ? (world.state.jobs ?? {}) : {})
-    .filter(([, j]) => j.status === 'pending' && j.due_time <= advance!.to)
-    .sort(([a, x], [b, y]) => x.due_time - y.due_time || cmp(a, b));
-  return { due, to: advance?.to ?? -1 };
 }
 
 function crowDelivery(p: P, next: Queued): Admitted | undefined {

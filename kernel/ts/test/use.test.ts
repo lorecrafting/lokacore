@@ -17,6 +17,7 @@ import { value } from '../src/mechanics/fact.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { resolved } from '../src/commands/actions.ts';
 import { validate } from '../src/foundation/validate.ts';
+import { useActions } from '../src/view/use.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { commands, ctx } from './harness.ts';
 
@@ -218,6 +219,17 @@ test('oil on the metal winch, never on the wooden cart; water never oils', () =>
   assert.equal(code(use('quench', 'cart', 'oilcan')), 'invalid_target', 'oil is not water');
 });
 
+// Breaks: in the dark Use on is offered on a cart the player cannot see, and its press answers `not_present`.
+test('in the dark a tool is not offered on what the player cannot see', () => {
+  const w = start();
+  const yard = w.state.containers[w.body]!;
+  const night = { ...w, rooms: { ...w.rooms, [yard]: { ...w.rooms[yard]!, dark: true } } } as World;
+  const ids = { target_id: e(w, 'cart'), item_id: e(w, 'bucket') };
+  assert.equal(pairs(w, 'bucket').length, 1);
+  assert.deepEqual(pairs(night, 'bucket'), []);
+  assert.equal(code(play(night, { type: 'perform', action: 'quench', ...ids })), 'not_present');
+});
+
 // Breaks: a tool on the floor, a tool used on itself or a use without its tool is admitted.
 test('the tool must be held, distinct from the target and named', () => {
   const w = start();
@@ -230,4 +242,30 @@ test('the tool must be held, distinct from the target and named', () => {
   );
   assert.equal(quench(w, { target_id: e(w, 'bucket'), item_id: e(w, 'bucket') }), 'invalid_target');
   assert.equal(quench(w, { target_id: e(w, 'cart') }), 'invalid_target');
+});
+
+// Breaks: the walk over the room stops one short of its limit, shows the pairs found before it, or drops the
+// very last pair without a word when its own question spends the count.
+test('with its count spent a tool shows one refused offer per action, never a part of its pairs', () => {
+  const w = start();
+  const { [e(w, 'cart')]: cart, ...others } = w.entities;
+  const last = { ...w, entities: { ...others, [e(w, 'cart')]: cart } } as World;
+  const use = (n: { n: number }) =>
+    useActions(last, w.character, e(w, 'bucket'), resolved(w, w.character), { n: 0 }, n);
+  const cost = { n: 0 };
+  const all = use(cost);
+  assert.deepEqual(
+    all.map((a) => [a.available, a.target_ids]),
+    [[true, [e(w, 'cart'), e(w, 'bucket')]]],
+  );
+  for (let left = 0; left <= cost.n; left++) {
+    const shown = use({ n: 32768 - left });
+    if (left === cost.n) assert.deepEqual(shown, all);
+    else
+      assert.deepEqual(
+        shown.map((a) => [a.target_ids, a.available || a.reason.code]),
+        [[undefined, 'budget_exceeded']],
+        `${left} left`,
+      );
+  }
 });

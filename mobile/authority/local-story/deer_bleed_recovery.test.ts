@@ -116,27 +116,18 @@ function journey(t: TestContext) {
   return { path, jobs, sql: () => sql, story, result, reopen, invoke, tick };
 }
 
-// Break: deer recovery mistakes a legal round/bleed group resumed after unrelated population jobs for a sight handoff.
-test('real SQLite reopens a lawful interleaved round, population and bleed receipt', (t) => {
+// Breaks: the jobs of one instant leave their order (protocol.md, Order of one instant) on the real host, or a
+// receipt of them all does not reopen.
+test('real SQLite reopens a receipt of a round, a bleed and four plans of one time', (t) => {
   const p = journey(t);
   assert.equal(p.result.kind, 'accepted');
   if (p.result.kind !== 'accepted') return;
   const { jobs } = p; // before this advance, and those it made
   const completed = p.result.delta.ops
     .filter((op) => op.op === 'job.complete')
-    .map((op) => ({
-      group: op.writer_group,
-      kind: jobs[op.job_id].bleed_body_id ? 'bleed' : jobs[op.job_id].job.key,
-    }));
-  // The bleed joins the crow's round group after unrelated population jobs of the same advance.
-  const bleed = completed.findIndex((c) => c.kind === 'bleed');
-  const group = completed[bleed]!.group;
-  const round = completed.findIndex((c) => c.group === group);
-  assert.ok(round < bleed, JSON.stringify(completed));
-  assert.ok(
-    completed.slice(round + 1, bleed).some((c) => c.group !== group && c.kind === 'willow_deer'),
-    JSON.stringify(completed),
-  );
+    .map((op) => (jobs[op.job_id].bleed_body_id ? 'bleed' : jobs[op.job_id].job.key));
+  // The crow's round, its bleed, then the plans by key.
+  assert.deepEqual(completed, ['crow', 'bleed', 'crow', 'oak_deer', 'orchard_deer', 'willow_deer']);
   const opened = p.reopen();
   assert.equal(opened.kind, 'open');
   if (opened.kind !== 'open') return;

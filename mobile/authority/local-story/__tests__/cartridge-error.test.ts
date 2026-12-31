@@ -146,15 +146,19 @@ for (const [what, revision, response, kind] of [
     assert.equal(refusal(() => openGame(a.db, toolbox, a.host)).kind, 'save_corrupt');
   });
 
-// Breaks: session.ts openGame opens the save before the first screen is drawn, so in dev a world
-// whose first screen throws writes a new save, or (its pin another release) is refused as
-// pinned_release_missing, which App.tsx renews over the old save. A world with no top money band
-// loads and is born but cannot draw its purse.
-test('in dev a first screen that throws writes nothing and leaves the old save as it was', () => {
+// A world with no top money band loads and is born but cannot draw its purse.
+function undrawable() {
   const c = JSON.parse(canonical);
   c.world.bands.splice(2, 1);
-  const unbanded = { canonical: encode(c), sha256: '' };
-  unbanded.sha256 = createHash('sha256').update(unbanded.canonical).digest('hex');
+  const text = encode(c);
+  return { canonical: text, sha256: createHash('sha256').update(text).digest('hex') };
+}
+
+// Breaks: session.ts openGame opens the save before the first screen is drawn, so in dev a world
+// whose first screen throws writes a new save, or (its pin another release) is refused as
+// pinned_release_missing, which App.tsx renews over the old save.
+test('in dev a first screen that throws writes nothing and leaves the old save as it was', () => {
+  const unbanded = undrawable();
   const empty = sqliteHost();
   assert.throws(
     () => openGame(empty.db, unbanded, { ...empty.host, dev: true }),
@@ -175,4 +179,25 @@ test('in dev a first screen that throws writes nothing and leaves the old save a
   assert.match(s.failed()?.message ?? '', /Cannot destructure property 'key'/);
   assert.deepEqual([s.failed()?.kind, s.failed()?.startOver], ['cartridge_error', false]);
   assert.equal(a.rows(), a.before);
+});
+
+// Breaks: checked() takes any throw of the first screen for a damaged save, so a limit or a bug of
+// ours offers to wipe a sound one (loka-xe308).
+test('a sound save whose first screen throws is kept, and offers no start over', () => {
+  const a = sqliteHost();
+  const session = () =>
+    localSession(
+      () => a.db,
+      () => assert.fail('removed'),
+      undrawable(),
+      a.host,
+    );
+  const rows = () => JSON.stringify(a.sql.prepare('SELECT * FROM state_row').all());
+  assert.equal(session().failed()?.kind, undefined);
+  const before = rows();
+  const s = session();
+  assert.match(s.failed()?.message ?? '', /Cannot destructure property 'key'/);
+  assert.deepEqual([s.failed()?.kind, s.failed()?.startOver], [undefined, false]);
+  s.startOver();
+  assert.equal(rows(), before);
 });
