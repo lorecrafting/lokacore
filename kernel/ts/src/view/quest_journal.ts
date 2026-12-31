@@ -54,7 +54,7 @@ export function journal(world: World, actor: CharacterId, steps: Steps): QuestVi
         q.state === 'active'
           ? j.active_variants?.find((v) => holds(world, actor, v.when))?.text
           : undefined;
-      const failed = expedition.expedition?.status === 'failed';
+      const failed = q.state === 'active' && expedition.expedition?.status === 'failed';
       const met =
         q.state === 'objectives_complete' ||
         (q.state === 'active' && !failed && !variant && holdsNow(world, actor, q.quest, { n: 0 }));
@@ -98,7 +98,8 @@ function expeditionProgress(world: World, id: string) {
   const quest = world.state.quests?.[id];
   const spec = quest && world.cartridge.quests?.[refString(quest.quest)]?.expedition;
   if (!row || !spec) return {};
-  const next = row.status === 'active' ? spec.route[row.cursor] : undefined;
+  const next =
+    row.status === 'active' && quest.state === 'active' ? spec.route[row.cursor] : undefined;
   return {
     expedition: {
       quest_instance_id: row.quest_instance_id,
