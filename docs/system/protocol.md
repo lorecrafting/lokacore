@@ -58,7 +58,8 @@ storage half):
    SHA-256 of canonical `["loka-intent-v1", action_key, actor_id, target_ids, input]` (`:51`;
    pinned by `protocol/fixtures/intent_digest.json`). Neither failure gets a receipt.
 2. **Receipt lookup**: a known `(scope, invocation_id)` replays its stored outcome; an altered
-   intent is a conflict ([save.md](save.md#receipts)).
+   intent is a conflict ([save.md](save.md#receipts)). A press numbered at or below the newest press in the save
+   and without a receipt had one that is [gone](save.md#which-receipts-stay): `stale_view`, never decided again.
 3. **Freshness**: a NEW invocation with a stale `view:` token is `stale_view`, no receipt
    ([save.md](save.md#replies)).
 4. **Resolve** (`commands/invocation.ts:75`): the action key must be in the actor's current ActionSet,

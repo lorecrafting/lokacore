@@ -65,6 +65,11 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   ([protocol](../system/protocol.md#composition)). Ten real hours away (500 game hours, in three absences) with 300
   hourly restocks went from 274 to 32 s, from 149,842 job rows to 300, from a 132 MB save to 47 MB (its receipts) and
   from 3.4 to 0.3 s to reopen.
+- Old receipts (Node on an M1, no phone yet): a save now keeps the newest 1,000 and the older ones a reader needs
+  ([save](../system/save.md#which-receipts-stay)). 3,000 random presses of the toolbox showcase: 22.5 to 12.0 MB, 6,773 to
+  1,531 receipts; the median press took 0.2 to 0.4 ms longer of about 4. The 300 restocks above write only some 180 receipts
+  an absence, of 89 KB each, so three absences still make 47 MB; twelve make 93 MB, not 186, growing 0.9 MB an
+  absence instead of 15.5. A count bounds receipts, not bytes.
 
 **Mobile builds**
 - Iterate on the M1; CI builds are clean-build proof, not the edit loop. Measured 2026-09-24

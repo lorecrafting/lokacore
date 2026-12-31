@@ -9,7 +9,7 @@ is an accepted price.
 ## Effect
 
 1. Opening a save does not replay receipts. `receiptHistory` stays, called only by tests.
-   Receipts stay written; the save format and `kernel_api` are unchanged.
+   Receipts stay written (since 2026-12-30 [not all of the old ones](../system/save.md#which-receipts-stay)); the save format and `kernel_api` are unchanged.
 2. No stored state hash replaces it.
 3. Kept at open: row parse and validation, a head clock not behind the newest receipt, the revision
    matching the newest receipt, and that row's id and actor binding.
