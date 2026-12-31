@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { newWorld, step, stepElapsed } from '../src/index.ts';
-import type { DeltaOp } from '../src/contracts.gen.ts';
+import type { DeltaOp, PopulationSlot } from '../src/contracts.gen.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { open } from '../src/mechanics/population/open.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
@@ -218,11 +218,18 @@ test('a floor deer slain at the very instant its plan is due is reborn at the ne
 // Breaks: a slot the root command wrote (before `from`), or one of this instant (at `cut`), is open to a birth; or one
 // that a strictly earlier due job wrote is not, so one long wait differs from the same wait in steps.
 test('a birth passes over what the command or this instant wrote, not what an earlier one did', () => {
-  const plan = { cartridge_id: 'a', cartridge_version: '0.0.1', kind: 'population', key: 'p' };
-  const row = { member_id: null, replacement_due: null };
-  const slots = [1, 2, 3].map((slot) => ({ slot, row })) as never;
-  const ops = [1, 2, 3].map((slot) => ({ op: 'population.slot', plan, slot })) as never;
-  const free = open(slots, plan as never, 3, 0, { ops, from: 1, cut: 2 });
+  const plan = Object.values(world().state.jobs!).find(({ job }) => job.key === 'deer')!.job;
+  const row: PopulationSlot = { generation: 0, member_id: null, replacement_due: null };
+  const slots = [1, 2, 3].map((slot) => ({ slot, row }));
+  const ops = slots.map(({ slot }): DeltaOp => ({
+    op: 'population.slot',
+    writer_group: 0,
+    plan,
+    slot,
+    expected: row,
+    value: row,
+  }));
+  const free = open(slots, plan, 3, 0, { ops, from: 1, cut: 2 });
   assert.deepEqual(
     free.map((s) => s.slot),
     [2],

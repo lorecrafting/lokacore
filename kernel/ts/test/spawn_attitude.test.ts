@@ -9,6 +9,7 @@ import { step, stepElapsed, type World } from '../src/index.ts';
 import { key } from '../src/foundation/compose.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
+import type { JobRow } from '../src/runtime/rows.ts';
 import { encountersValid } from '../src/mechanics/combat/saved.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { genesis, h1, h2, home, nest, prefix, ref, run, shrine } from './c4_pack_fixture.ts';
@@ -183,9 +184,11 @@ test('a kill that takes as long as the replacement waits is accepted', () => {
     w = { ...w, state: { ...w.state, containers: { ...w.state.containers, [w.body]: home } } };
     if (kind === 'encounter') w = pass(w, 68400).world;
     if (kind === 'suppressed') {
-      const jobs = { ...w.state.jobs, [job_id]: { job: goblins, due_time: 68400, status: 'pending' } } as never; // prettier-ignore
+      const job: JobRow = { job: goblins, due_time: 68400, status: 'pending' };
+      const jobs = { ...w.state.jobs, [job_id]: job };
       const plans = w.state.population_plans!;
-      const population_plans = { ...plans, [key(goblins)]: { ...plans[key(goblins)]!, suppression: quiet } } as never; // prettier-ignore
+      const plan = { ...plans[key(goblins)]!, suppression: quiet };
+      const population_plans = { ...plans, [key(goblins)]: plan };
       w = { ...w, state: { ...w.state, jobs, population_plans } };
     }
     const [start, prey] = [w.state.clock, slot1(w).member_id!];
