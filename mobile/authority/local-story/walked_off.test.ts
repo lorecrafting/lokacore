@@ -135,6 +135,33 @@ test('prey a rule calls to the player opens again', (t) => {
   g.go('north');
 });
 
+// Breaks (loka-t8yic): the load refuses a crow a rule took off its corridor in mid-errand; or it opens,
+// and the crow's next job faults, so no time ever passes again.
+for (const [last, ways, end] of [
+  ['ferry_landing', ['east'], 'in the nest'],
+  ['reed_path', ['east', 'south'], 'on the ground there'],
+] as const)
+  test(`a crow a rule calls to the ${last} opens again and its coin ends ${end}`, (t) => {
+    const { bundle, ref, prefix } = fragment('protocol/fixtures/shoo_sampler_hash.json');
+    const g = play(
+      t,
+      bundle((c) => called(c, ref('room', last), { plan: ref('population', 'crow') })),
+    );
+    const item = (key: string) => g.world().entityIds[`${prefix}:item/${key}`]!;
+    const [coin, crow] = [item('old_coin'), g.members('crow')[0]!];
+    g.go('west');
+    g.press('take', [coin]);
+    g.press('drop', [coin]);
+    g.wait(150);
+    g.go(...ways);
+    assert.deepEqual([g.at(coin), g.at(crow)], [crow, g.room(last)]);
+    g.reopen();
+    g.wait(900);
+    assert.equal(g.at(coin), last === 'reed_path' ? g.room(last) : item('crow_nest'));
+    assert.equal(Object.values(g.world().state.crows!)[0]!.phase, 'idle');
+    g.reopen();
+  });
+
 const watch = fragment('protocol/fixtures/cartridge_sampler_hash.json');
 const on = (key: string) => watch.ref('room', key);
 

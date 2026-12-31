@@ -48,7 +48,7 @@ Opening reads the head, the rows and the newest receipt, not the receipts before
 It refuses a row that does not parse or validate, a newest receipt whose id, actor or revision does
 not bind to the head, a head clock behind the newest receipt, and a row that a listed check knows the
 kernel would throw or hang on at the next command ([reopen principle](../lessons/storage.md)). A check asks whether a
-row is damaged, never whether the rules may have made it so: a population's member and a patrol's two stand in a room of
+row is damaged, never whether the rules may have made it so: a population's member and a patrol's leader stand in a room of
 this world, whichever that is, because a hunt, a flight, a ferry, an arrest or a rule moves them (loka-t8yic). Not
 checked: a damaged population row or job time, which opens and then faults. Each row check
 (`mobile/authority/local-story/*-save.ts`, listed in `receiptRecovery`, `receipt-save.ts`) reads rows and the cartridge,
