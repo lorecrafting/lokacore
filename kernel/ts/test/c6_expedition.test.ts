@@ -1,3 +1,5 @@
+// mutate-covers: kernel/ts/src/mechanics/expedition/sequence.ts
+// mutate-covers: kernel/ts/src/view/quest_journal.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { step, gameView, type World } from '../src/index.ts';
