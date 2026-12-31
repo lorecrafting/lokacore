@@ -205,7 +205,8 @@ test('a month of catch-up takes 11 steps, then survives a cold reopen', (t) => {
   );
   const after = jobRows(save);
   assert.deepEqual(after, before); // each job's one next run
-  assert.equal(events(save, 'status_ticked').length, 22);
+  // Each need: ten ticks that move its pool, the 11th that folds to the clock's last hour, and the 12th there.
+  assert.equal(events(save, 'status_ticked').length, 24);
   assert.equal(events(save, 'clock_hour').length, 11);
   const told = (key: string) =>
     elapsedReceipts(save).flatMap((r) =>
@@ -342,8 +343,8 @@ for (const [until, hunger] of [
 }
 
 // Breaks: a run ahead of this one limits the fold. thirsty's 72000 tick has run by hungry's 75600 tick,
-// which then folds past the target. Ticks: hungry 3600, 72000, 75600; thirsty 72000. Counting it
-// again adds hungry at 79200 to 100800.
+// which then folds to the clock's last hour, 97200. Ticks: hungry 3600, 72000, 75600, 97200; thirsty 72000.
+// Counting it again adds hungry at 79200 to 93600.
 test('a job that already ran does not limit a later fold', (t) => {
   const save = begin(
     t,
@@ -353,7 +354,7 @@ test('a job that already ran does not limit a later fold', (t) => {
     }),
   );
   assert.equal(direct(save, 0, 100000).kind, 'saved');
-  assert.equal(events(save, 'status_ticked').length, 4);
+  assert.equal(events(save, 'status_ticked').length, 5);
 });
 
 // Breaks: a later job lifts the horizon an earlier one set. Same raises as above; fed also ticks at
@@ -380,7 +381,7 @@ test('a second job due later does not lift the fold past the first', (t) => {
 });
 
 // Breaks: a horizon short of the second before the job. thirsty moves at 7201, so hungry's tick at 7200
-// folds with the one at 3600: one event, next 10800.
+// folds with the one at 3600, and the next is at the clock's last hour, 10800: two events, not three.
 test('a tick one second before another job folds', (t) => {
   const save = begin(
     t,
@@ -389,12 +390,12 @@ test('a tick one second before another job folds', (t) => {
       status('thirsty').tick_every = 7201;
     }),
   );
-  assert.equal(direct(save, 0, 8000).kind, 'saved');
+  assert.equal(direct(save, 0, 10801).kind, 'saved');
   const ticked = events(save, 'status_ticked').filter(
     (e: any) => e.payload.status.key === 'hungry',
   );
-  assert.equal(ticked.length, 1);
-  assert.equal(nextTicks(save)['condition.hungry'], 10800);
+  assert.equal(ticked.length, 2);
+  assert.equal(nextTicks(save)['condition.hungry'], 14400);
 });
 
 // Breaks: each clause of the predicate, on forms no compiled cartridge reaches or no play path shows
