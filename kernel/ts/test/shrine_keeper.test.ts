@@ -1,5 +1,5 @@
 // loka-kgd.206 (docs/system/mechanics.md death@1, Revival): the showcase wakes the player at the
-// Wayside Shrine three hours after a death, where the old keeper says one line per death (the fourth repeats), and the
+// Wayside Shrine an hour after a death, where the old keeper says one line per death (the fourth repeats), and the
 // GameView carries the authored revival.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

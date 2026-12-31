@@ -219,7 +219,7 @@ Steps 1 to 10 and the sandbox pack are built and pinned by `kernel/ts/test/showc
 - `tilt_boar` has no cue: at range 1 it would be heard in `gate_yard`, against step 1.
 - `combat.npc_hit` and `combat.npc_miss` no longer name the Warden's cudgel (every foe uses them).
 - `walk_combat` (re-scripted for `loka-jc23s`): unarmed blows land nothing, so the boar kills the
-  player; the walk waits the three hours to the waking, and the sword then needs four rounds for the
+  player; the walk waits the hour to the waking, and the sword then needs four rounds for the
   boar, which is at full hp.
 - `walk_combat` (re-scripted for [Swings](../system/mechanics.md#swings-loka-kgd200), Beads
   `loka-kgd.200`): in the pit goblin A

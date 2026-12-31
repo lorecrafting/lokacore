@@ -174,7 +174,7 @@ test('combat 3a: the raider condition follows Gil strike, the last at it, not th
 
 // Breaks: Gil does not strike or his kill is not credited to the player, the death credit fact,
 // the bounty's resolve or its reward is missing from the elapsed round, or the level-up line is
-// missing, doubled or not last, the paid bounty says nothing, or Aldous still offers the bounty once the raider is dead.
+// missing, doubled or not last, or Aldous still offers the bounty once the raider is dead.
 test('combat 4: Gil kills the raider; the bounty resolves and the player reaches level 2', () => {
   // rng_steps[2]: initiative 0; sword 83, 92 miss, 34 hits 2 (raider 1); raider 97, 4 (hp 9); Gil 53, 43.
   const r = fight(seeded(w, MISS), 'raider');
@@ -195,7 +195,6 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
     level_up: LEVEL_UP,
   });
   assert.equal(r.lines.indexOf(LEVEL_UP), r.lines.length - 1); // once, and last
-  assert.equal(r.lines.filter((l) => l === 'quest.bounty.resolved').length, 1);
   assert.deepEqual(inside(w, corpseOf(w, raider)), []);
   const after = talk(go(w, 'east').world, 'aldous');
   assert.equal(after.opened, 'aldous_yard');
@@ -282,9 +281,9 @@ test('combat 6: unarmed, the boar gores the player to death; the scar survives t
   // loka-3w3q: one fall line (the round's), then the authored waking line.
   assert.equal(last.lines.filter((l) => l === 'combat.player_died').length, 1);
   assert.equal(last.lines.at(-1), 'combat.player_died');
-  // The death takes three hours: the waking line and the keeper's greeting come only then.
+  // The death takes an hour, as the keeper says: the waking line and the keeper's greeting come only then.
   const due = woken(w)!;
-  assert.equal(due, w.state.clock + 3 * HOUR);
+  assert.equal(due, w.state.clock + HOUR);
   assert.deepEqual(wait(w, due - 1).lines, []);
   const woke = wait(w, due);
   w = woke.world;

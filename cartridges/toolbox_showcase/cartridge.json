@@ -215,7 +215,7 @@
       "npc_corpse": "npc_corpse",
       "npc_corpse_decay": 15000,
       "player_corpse_decay": 90000,
-      "wake_after": 10800,
+      "wake_after": 3600,
       "shrine": "wayside_shrine",
       "narration": {
         "woke": "death.woke"

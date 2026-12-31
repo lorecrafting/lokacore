@@ -6,10 +6,6 @@
   },
   "steps": [
     {
-      "op": "narrate",
-      "text": "quest.bounty.resolved"
-    },
-    {
       "op": "experience.grant",
       "amount": 20
     }

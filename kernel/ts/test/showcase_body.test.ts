@@ -155,21 +155,29 @@ test('body 7: Wat arrives at 08:00, is chilled, leaves at 09:00, ticks at 10:00,
   assert.equal(line(x), 'npc.wat.description');
 });
 
+/** `w` with hp at `value`. */
+function hurt(w: World, value: number): World {
+  const at = key({ kind: 'resource', resource: resourceRef(w, 'hp'), entity_id: w.body });
+  const resources = { ...w.state.resources, [at]: { ...w.state.resources![at]!, value } };
+  return { ...w, state: { ...w.state, resources } };
+}
+
 // Breaks: hp never comes back, comes back on one's feet, or no faster asleep than at rest.
-test('body 7b: an hour of rest mends 1 hp, of sleep 2, on your feet none', () => {
-  const inn = fresh(BODY);
-  const at = key({ kind: 'resource', resource: resourceRef(inn, 'hp'), entity_id: inn.body });
-  const row = { ...inn.state.resources![at]!, value: 3 };
-  const hurt = {
-    ...inn,
-    state: { ...inn.state, resources: { ...inn.state.resources, [at]: row } },
-  };
-  const after = (w: World) => pool(wait(w, w.state.clock + HOUR).world, 'hp');
-  const lie = (type: string) => play(hurt, { type }).world;
+test('body 7b: six hours of rest mend 1 hp, of sleep 2, on your feet none', () => {
+  const inn = hurt(fresh(BODY), 3);
+  const after = (w: World) => pool(wait(w, w.state.clock + 6 * HOUR).world, 'hp');
+  const lie = (type: string) => play(inn, { type }).world;
   assert.deepEqual(
-    [after(hurt), after(lie('sit')), after(lie('rest')), after(lie('sleep'))],
+    [after(inn), after(lie('sit')), after(lie('rest')), after(lie('sleep'))],
     [3, 3, 4, 5],
   );
+});
+
+// Breaks: sleep mends more than the weather takes, so the moor's bill is never paid with a life
+// (the Fell Road sign). Twelve hours of frost take 6, sleep gives back at most 4.
+test('body 7c: a sleeper out in the frost without the cloak still loses hp', () => {
+  const moor = play(hurt(go(atGate, 'north').world, 6), { type: 'sleep' }).world;
+  assert.ok(pool(wait(moor, AT_SEVEN + 12 * HOUR).world, 'hp')! < 6);
 });
 
 // Breaks: bread applies no well fed or it ticks one pool only, water applies no refreshed, or
