@@ -364,6 +364,13 @@ for (const [what, copied, key, was, typed] of [
     '1 hour',
     '12 hours',
   ],
+  [
+    'a fact’s value',
+    () => twice('npc', 'npc_1', NPC, ['Edit who they are', 'odd', '3'], 'value '),
+    'value ',
+    '3',
+    '6',
+  ],
 ] as const)
   test(`${what} taken back are not in the other box either`, async () => {
     const copy = await copied();
@@ -377,6 +384,40 @@ for (const [what, copied, key, was, typed] of [
     assert.equal((await box(key)).props.defaultValue, was);
     assert.notEqual((await box(key)).key, its.key, 'a new box: the one drawn would keep them');
   });
+
+// Break: words discarded stay in the field's other box, and a letter typed there saves them.
+test("words discarded on the Build page are not in the box on the thing's own page", async () => {
+  const copy = await wordTwice();
+  copy().props.onFocus();
+  copy().props.onChangeText('mine');
+  const doc = json(NPC);
+  doc.name_variants[0].when.equals = 4;
+  put(NPC, JSON.stringify(doc, null, 2) + '\n'); // another field's: the write is refused as stale
+  copy().props.onBlur();
+  await settle();
+  const its = copy();
+  assert.equal(its.props.defaultValue, 'mine');
+  await go('Discard');
+  assert.equal(copy().props.defaultValue, 'odd');
+  assert.notEqual(copy().key, its.key, 'a new box: the one drawn would keep them');
+  const other = (await box(WORD)).key;
+  copy().props.onChangeText('mine');
+  assert.notEqual((await box(WORD)).key, other, 'the same words typed again are in the other box');
+});
+
+// Break: the cursor still in the box, as on a phone, what is typed after Take theirs asks about the same change again.
+test('words typed after Take theirs are not asked about, the cursor still in the box', async () => {
+  const key = `${ITEM}:["name"]`;
+  (await box(key)).props.onFocus();
+  (await box(key)).props.onChangeText('mine');
+  await theirs(ITEM, (d) => (d.name.prose = 'a lamp'));
+  await go('Take theirs');
+  (await box(key)).props.onChangeText('a lamp post');
+  assert.equal(await asked(), undefined);
+  (await box(key)).props.onBlur();
+  await settle();
+  assert.equal(json(ITEM).name.prose, 'a lamp post');
+});
 
 // Break: the author's own save from one box asked about in the other, which had the same words and is typed on in.
 for (const [when, during] of [
@@ -403,3 +444,23 @@ for (const [when, during] of [
     await settle();
     assert.equal(word(), 'mine too');
   });
+
+// Break: words typed in a box that never had the author's own last save are written over that, unasked.
+test('words typed in the other box before it has what is being saved are asked about', async () => {
+  const copy = await wordTwice();
+  const other = (await box(WORD)).props; // as drawn before anything is typed
+  copy().props.onFocus();
+  copy().props.onChangeText('mine');
+  await meanwhile(copy().props.onBlur, async () => {
+    other.onFocus();
+    other.onChangeText('oddly');
+  });
+  assert.equal(await compiles(), '');
+  await reload();
+  (await box(WORD)).props.onBlur();
+  await settle();
+  assert.equal(await asked(), 'Changed on disk since you opened it. mine');
+  assert.equal(word(), 'mine');
+  await go('Keep mine');
+  assert.equal(word(), 'oddly');
+});
