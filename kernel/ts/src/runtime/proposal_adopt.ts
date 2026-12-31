@@ -60,12 +60,14 @@ export function adopt(
   return { decision: out, world: { ...applied.world, state }, ...(dropped?.length && { dropped }) };
 }
 
-/** The state without the jobs `ops` finish: no later decision reads one (docs/system/protocol.md, State).
+/** The jobs `ops` complete or cancel. */
+export const finishedJobs = (ops: readonly DeltaOp[]) =>
+  ops.flatMap((o) => (o.op === 'job.complete' || o.op === 'job.cancel' ? [o.job_id] : []));
+
+/** The state without the jobs `ops` finish: no later decision reads one (docs/system/protocol.md, Composition).
  * Not in `apply`, whose callers read a finished job while its own decision is still being made. */
 function unfinished(state: State, ops: readonly DeltaOp[]): State {
-  const done = ops.flatMap((o) =>
-    o.op === 'job.complete' || o.op === 'job.cancel' ? [o.job_id] : [],
-  );
+  const done = finishedJobs(ops);
   if (!done.length) return state; // mutate-skip: only saves the copy
   const { jobs, ...rest } = state;
   const left = { ...jobs };

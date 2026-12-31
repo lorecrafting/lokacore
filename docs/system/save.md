@@ -20,7 +20,12 @@ A kernel contract change bumps `kernel_api`, so a save made under any other kern
 newer, or a pin without one, from before loka-daha) is refused at the pin with Start over, on every
 cartridge, whether or not the cartridge's `at_least` changed; equality, not a range, as
 [pre-production](../decisions/owner-decision-forward-development-2026-10-05.md) keeps no save
-compatibility. `save_corrupt` is only a damaged save. The
+compatibility. A change bumps when an older save would no longer open in the new build, or its
+saved rows would be read differently. A finished job leaving no row (loka-tf2yw.18) did not bump:
+an older save opens and plays the same (one crow boundary aside,
+[D8](mechanics.md#d8-crow-scavenging-selected-planning-contract)), so a bump would refuse every
+existing save for nothing. Only an older build opening a newer save can refuse it, and it deletes
+nothing by itself. Otherwise `save_corrupt` is only a damaged save. The
 [dialogue hub decision](../decisions/owner-decision-dialogue-hub-2026-10-09.md) (item 2: pre-change
 saves open as save corrupt) describes the behavior before loka-daha.
 

@@ -268,8 +268,8 @@ test('malformed water rows refuse save_corrupt without rewriting progress', () =
           .run(JSON.stringify(v), row.key);
         if (mutation === 'job_row')
           a.sql
-            .prepare("UPDATE state_row SET value='null' WHERE section='jobs' AND key=?")
-            .run(v.job_id);
+            .prepare("INSERT INTO state_row (section, key, value) VALUES ('jobs', ?, 'null')")
+            .run('aaaaaaaa-0000-4000-8000-000000000001');
       } else {
         a.lapse(120000);
         const corpse = a.deaths()[0][0];
