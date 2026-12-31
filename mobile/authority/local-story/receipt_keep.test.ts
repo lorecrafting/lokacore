@@ -92,7 +92,7 @@ const cases: [string, boolean, Row, Row[]?][] = [
   ["the player's death, with no line", true, { response: says([], died()) }, [{ response: ops() }]],
   ["an NPC's death, with no line", false, { response: says([], died({ victim_definition: 'rat' })) }, [{ response: ops() }]], // prettier-ignore
   // The next press's id follows the newest press's.
-  ['the newest press, refused', true, { id: sessionId(8), response: refused }, []],
+  ['the newest press, refused', true, { id: '00000000-0000-4000-8000-0000000000af', response: refused }, []], // prettier-ignore
   ['a press before the newest', false, { id: sessionId(8), response: refused }],
   // The open's newest accepted receipt, behind 1,000 refusals.
   ['the newest accepted', true, { response: ops() }, []],
@@ -102,6 +102,18 @@ const cases: [string, boolean, Row, Row[]?][] = [
 ];
 for (const [name, kept, row, after] of cases)
   test(`${name} ${kept ? 'stays' : 'goes'}`, () => assert.equal(stays(row, after), kept));
+
+// Breaks: a storage error while judging the old receipt is taken for a damaged one, and the press commits.
+test('a storage error stops the commit', () => {
+  const { db } = played([{ response: refused }, press, ...silent(998)]);
+  const failing = Object.assign(Object.create(db), {
+    runSync: () => {
+      throw new Error('disk I/O error');
+    },
+  });
+  db.execSync("INSERT INTO receipt SELECT scope, 'last', 'last', command, revision, response FROM receipt WHERE rowid = 1"); // prettier-ignore
+  assert.throws(() => prune(failing, world, SCOPE), /disk I\/O/);
+});
 
 // Breaks: an entry's day counts only the advances still there, so a dropped day change puts it on an
 // earlier day. By hand: 0 -> 300,000 is day 4 (3 * 86,400 = 259,200), as a dev clock skip of days in

@@ -51,12 +51,15 @@ export function prune(db: Db, next: World, scope: string) {
 
 function needed(db: Db, next: World, scope: string, r: Row) {
   const d = JSON.parse(r.response) as Accepted;
-  const newer = (what: string) =>
-    !!db.getFirstSync(
-      `SELECT 1 FROM receipt NOT INDEXED WHERE rowid > ? AND scope = ? AND (${what}) LIMIT 1`,
+  const newer = (what: string) => {
+    const { found } = db.getFirstSync<{ found: number }>(
+      `SELECT EXISTS (SELECT rowid FROM receipt NOT INDEXED
+       WHERE rowid > ? AND scope = ? AND (${what})) AS found`,
       r.row,
       scope,
-    );
+    )!;
+    return found;
+  };
   if (r.invocation_id === sessionId(lastId(db, scope))) return true; // the next press's id follows it
   if (d.kind !== 'accepted') return false;
   const died = d.events.some(
