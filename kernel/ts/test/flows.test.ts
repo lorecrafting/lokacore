@@ -12,11 +12,11 @@ import { after, test } from 'node:test';
 import { flows, worker, type Policy } from '../play/flows.ts';
 import { pools } from '../play/sim.ts';
 import { encode, type Json } from '../src/foundation/canonical.ts';
-import { INSTALLED, loadCartridge, newWorld, step, type Cartridge } from '../src/index.ts';
+import { INSTALLED, loadCartridge, newWorld, type Cartridge } from '../src/index.ts';
 import { gameView } from '../src/runtime/world.ts';
 import { read } from './read.ts';
 import { gen, loaded as artifactOf } from './sim.ts';
-import { ctx } from './harness.ts';
+import { ctx, step } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-flows-'));
 after(() => rmSync(scratch, { recursive: true, force: true }));

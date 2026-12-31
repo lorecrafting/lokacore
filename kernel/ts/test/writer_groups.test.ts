@@ -8,11 +8,11 @@ import { compose } from '../src/foundation/compose.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { applyStatus } from '../src/mechanics/status/shared.ts';
-import { step, stepElapsed } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { command, elapsed, fixture, hp } from './c5_bleed_fixture.ts';
 import { ref, shoo } from './deer_fixture.ts';
 import { value } from '../src/mechanics/fact.ts';
+import { step, stepElapsed } from './harness.ts';
 
 /** `w` with status `key` (-1 HP every `every`, for `duration`) on `holder`, its job id `job`. */
 function poisoned(

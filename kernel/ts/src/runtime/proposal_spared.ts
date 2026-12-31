@@ -1,6 +1,5 @@
 // A due job's delivery that faults is taken back alone, so time goes on (docs/system/protocol.md, Budgets).
 import type { JobId } from '../contracts.gen.ts';
-import { KernelError } from '../foundation/error.ts';
 import type { P } from './proposal.ts';
 import type { Admitted } from './proposal_admit.ts';
 import { NOTHING, type Sum } from './proposal_spent.ts';
@@ -13,44 +12,49 @@ export type Ran = readonly [job_id: string, due_time: number];
 export type Share = { spent: Sum; steps: number; deliveries: number; dropped?: boolean };
 
 /** One delivery of due job `job_id`'s events, `answer`, to `rule`. The tick would fault on it again for good, so one
- * that passes a limit, counted with the rule's others at this instant, or whose arithmetic overflows is taken back whole
- * and noted, and the rule is not tried again at this instant. Any other fault is returned.
+ * that faults or throws, whatever the reason, is taken back whole and noted, and `share` (all the rule's answers at this
+ * instant, or one run of a delayed rule) is not tried again at this instant.
  */
 export function spared(
   p: P,
   [job_id, due_time]: Ran,
   rule: string,
   answer: () => Admitted | undefined,
-): Admitted | undefined {
-  const share = p.rules.get(rule) ?? { spent: NOTHING, steps: 0, deliveries: 0 };
+  sharing = rule,
+): void {
+  const share = p.rules.get(sharing) ?? { spent: NOTHING, steps: 0, deliveries: 0 };
   if (share.dropped) return;
   const [kept, steps, deliveries] = [copied(p), p.steps.n, p.deliveries];
   p.own = {}; // so `kept.at` is not written into
   [p.steps.n, p.deliveries] = [share.steps, share.deliveries];
   p.meter = { ...p.meter, rule: share.spent };
-  const failed = attempted(p, answer);
-  const code = failed?.kind === 'fault' ? failed.code : undefined;
-  if (code !== 'budget_exceeded' && code !== 'evaluator_error') {
+  const failed = attempted(answer);
+  if (failed?.kind !== 'fault') {
     const { rule: spent = NOTHING, ...meter } = p.meter;
-    p.rules.set(rule, { spent, steps: p.steps.n, deliveries: p.deliveries });
+    p.rules.set(sharing, { spent, steps: p.steps.n, deliveries: p.deliveries });
     [p.steps.n, p.deliveries, p.meter] = [steps, deliveries, meter];
     const { jobs, containers } = kept.own; // still this proposal's, where the delivery wrote none
     p.own = { jobs: p.own.jobs ?? jobs, containers: p.own.containers ?? containers };
-    return failed;
+    return;
   }
   const { limit } = p;
   Object.assign(p, kept); // `limit` too: unset, for the job's own work passed
   p.steps.n = steps;
-  p.rules.set(rule, { ...share, dropped: true });
-  p.dropped.push({ job_id: job_id as JobId, due_time, rule, code, ...(limit && { limit }) });
+  p.rules.set(sharing, { ...share, dropped: true });
+  p.dropped.push({
+    job_id: job_id as JobId,
+    due_time,
+    rule,
+    code: failed.code,
+    ...(limit && { limit }),
+  });
 }
 
-function attempted(p: P, answer: () => Admitted | undefined): Admitted | undefined {
+// A bug of the engine too: only the record tells of it, so the sims and the test helpers fail on one.
+function attempted(answer: () => Admitted | undefined): Admitted | undefined {
   try {
     return answer();
-  } catch (e) {
-    // The one code an author's numbers can throw: no divisor can be 0.
-    if (!(e instanceof KernelError) || e.code !== 'integer_overflow') throw e;
+  } catch {
     return UNEVALUATED;
   }
 }

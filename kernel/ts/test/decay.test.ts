@@ -9,13 +9,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { newWorld, step, stepElapsed } from '../src/index.ts';
+import { newWorld } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
 import { activeStatuses } from '../src/mechanics/status/shared.ts';
 import { moveItem } from '../src/mechanics/containment/react.ts';
-import { cartridgeOf, cmd, commands, ctx, reload } from './harness.ts';
+import { cartridgeOf, cmd, commands, ctx, reload, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-decay-'));
 let artifact: Uint8Array;

@@ -7,16 +7,9 @@ import { encode } from '../src/foundation/canonical.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { Command, Key, StoryRunId, WorldContextId } from '../src/contracts.gen.ts';
 import { resolved } from '../src/commands/actions.ts';
-import {
-  loadCartridge,
-  INSTALLED,
-  newWorld,
-  step,
-  stepElapsed,
-  type Cartridge,
-  type World,
-} from '../src/index.ts';
+import { loadCartridge, INSTALLED, newWorld, type Cartridge, type World } from '../src/index.ts';
 import { read } from './read.ts';
+import { step, stepElapsed } from './harness.ts';
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f' as WorldContextId;
 const RUN = '6f6f6f6f-1111-4222-8333-444444444444' as StoryRunId;
 const F = 'ferry_sampler@0.0.1';

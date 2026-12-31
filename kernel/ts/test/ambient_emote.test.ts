@@ -10,10 +10,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { newWorld, step, stepElapsed } from '../src/index.ts';
+import { newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
-import { cartridgeOf, cmd, ctx, reload } from './harness.ts';
+import { cartridgeOf, cmd, ctx, reload, step, stepElapsed } from './harness.ts';
 import type { CommandId, Text } from '../src/contracts.gen.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-ambient-'));

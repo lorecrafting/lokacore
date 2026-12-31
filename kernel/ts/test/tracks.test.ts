@@ -9,11 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { newWorld, step, stepElapsed } from '../src/index.ts';
+import { newWorld } from '../src/index.ts';
 import { holds } from '../src/runtime/world.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
-import { ctx, reload } from './harness.ts';
+import { ctx, reload, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-tracks-sampler-'));
 let artifact: Uint8Array;

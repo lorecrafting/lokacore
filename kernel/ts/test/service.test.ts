@@ -1,7 +1,7 @@
 import { identify, resolve } from '../src/commands/invocation.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, step, stepElapsed } from '../src/index.ts';
+import { gameView } from '../src/index.ts';
 import { assigned, value } from '../src/mechanics/fact.ts';
 import { key } from '../src/foundation/compose.ts';
 import { transition } from '../src/mechanics/service/shared.ts';
@@ -21,6 +21,7 @@ import {
   ale,
   resourceKey,
 } from './service_fixture.ts';
+import { step, stepElapsed } from './harness.ts';
 
 // Breaks: a foreign actor's or nil-ID service command is mistaken for the observed player's
 // available meal, so the GameView invariant rejects the authority's correct envelope refusal.

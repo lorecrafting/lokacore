@@ -12,8 +12,9 @@ import { loadCartridge } from '../src/content/cartridge.ts';
 import { hourOf, nextHour, status } from '../src/mechanics/calendar.ts';
 import { holds } from '../src/mechanics/policy.ts';
 import { gameView } from '../src/view/view.ts';
-import { INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { read } from './read.ts';
+import { step } from './harness.ts';
 
 const base = () => structuredClone(read('protocol/fixtures/cartridge_ferry_hash.json').value);
 const controlled = (c: any) => {

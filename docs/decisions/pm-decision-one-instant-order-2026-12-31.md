@@ -37,4 +37,4 @@ steps); or keeping the groups and dropping the job that conflicts (a quest step,
 **Known limits:**
 - A restock onto a keeper killed at that instant still puts the item on the dead keeper, out of reach, as any later restock
   does.
-- What else [can stop time](pm-decision-each-due-job-its-own-budget-2026-12-29.md) stays as that record says.
+- What else [can stop time](pm-decision-no-rule-stops-time-2026-12-31.md) has its own record.

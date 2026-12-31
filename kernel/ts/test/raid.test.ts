@@ -507,25 +507,30 @@ test('a dropped delivery is taken back whole', () => {
   assert.deepEqual([lines, answered], [1, 2]);
 });
 
-// Breaks: a rule's other faults, returned or thrown, are dropped too, so an engine bug passes for an author's
-// mistake and is never seen. The loader refuses both rules, so they are put in after it.
-test("only a rule's own limit or arithmetic is dropped: a failed precondition stops the advance", () => {
+// Breaks: a rule whose answer to a due job faults or throws, for any reason, stops time for good. The loader refuses the
+// first two rules, so they are put in after it; a bug of the engine is planted in the third.
+test("a rule's fault of any kind is dropped with its record, and time goes on", () => {
   const w = elapsed(world(), 1000);
-  for (const step of [
-    { op: 'quest.activate', quest: R('quest', 'hold_the_gate') }, // returned: a fact's change opens no quest
-    { op: 'damage', amount: 1, kind: 'fire' }, // thrown: not a step a rule may take
-  ]) {
+  const bug = { op: 'narrate', get text() { throw new TypeError('bug'); } }; // prettier-ignore
+  for (const [step, code] of [
+    [{ op: 'quest.activate', quest: R('quest', 'hold_the_gate') }, 'precondition_failed'], // returned
+    [{ op: 'damage', amount: 1, kind: 'fire' }, 'evaluator_error'], // thrown
+    [bug, 'evaluator_error'],
+  ] as const) {
     const reactions = { ...w.cartridge.reactions } as any;
-    put({ reactions }, { bad: [shock, [step]] });
+    put({ reactions }, { bad: [shock, [count('aftermaths'), step]] });
     const s = wait1700({ ...w, cartridge: { ...w.cartridge, reactions } });
-    const got = [s.decision.kind, s.dropped, s.world.state.clock];
-    assert.deepEqual(got, ['fault', undefined, 1000], step.op);
+    const got = [s.world.state.clock, fact(s.world, 'aftershocks'), fact(s.world, 'aftermaths')];
+    assert.deepEqual(got, [1700, 1, undefined]);
+    assert.deepEqual(
+      s.dropped?.map((d) => [d.rule, d.due_time, d.code]),
+      [['bad', 1600, code]],
+    );
   }
 });
 
-// Breaks: a job's or a rule's steps at an instant do not start at 0, so one that reads the whole limit is refused or
-// dropped. The rules' `when` is put in after the loader and the press, which reads it too.
-test('a job, and a rule answering it, may each read 32,768 leaves at one instant, not one more', () => {
+// Breaks: a rule's steps at an instant do not start at 0, so one that reads the whole limit is dropped. The rules' `when` is put in after the loader and the press, which reads it too.
+test('a delayed rule, and a rule answering it, may each read 32,768 leaves at one instant, not one more', () => {
   const w = elapsed(
     world((c) => put(c, { echo: [shock, [count('aftermaths')]] })),
     1000,
@@ -539,32 +544,13 @@ test('a job, and a rule answering it, may each read 32,768 leaves at one instant
   };
   const echo = 'raid_sampler@0.0.1:reaction/echo';
   assert.deepEqual(at(AFTERSHOCK, 32_768), ['accepted', undefined, []]);
-  assert.deepEqual(at(AFTERSHOCK, 32_769), ['fault', 'query_steps', []]);
+  assert.deepEqual(at(AFTERSHOCK, 32_769), [
+    'accepted',
+    undefined,
+    [['aftershock', 1600, 'query_steps']],
+  ]);
   assert.deepEqual(at(echo, 32_768), ['accepted', undefined, []]);
   assert.deepEqual(at(echo, 32_769), ['accepted', undefined, [['echo', 1600, 'query_steps']]]);
-});
-
-// Breaks: a due job's own work over its budget commits when a rule answers it (the charge before the first rule
-// loses its fault), or a bug of the engine inside a rule passes for a dropped delivery.
-test("only a rule's own fault is dropped: a job's own work over its budget and an engine bug are not", () => {
-  const echo = (c: any) => {
-    const on = { event: 'fact_changed', fact: R('fact', 'aftershocks') };
-    c.reactions['raid_sampler@0.0.1:reaction/echo'] = { key: 'echo', on, steps: [] };
-  };
-  const own = world((c) => {
-    echo(c);
-    c.reactions[AFTERSHOCK].steps = Array(4000).fill(c.reactions[AFTERSHOCK].steps[0]);
-  });
-  const { decision, limit, dropped } = wait1700(elapsed(own, 1000));
-  assert.deepEqual([decision.kind, limit, dropped], ['fault', 'output_bytes', undefined]);
-  const w = elapsed(world(echo), 1000);
-  const bug = () => {
-    throw new TypeError('bug');
-  };
-  Object.defineProperty(w.cartridge.reactions!['raid_sampler@0.0.1:reaction/echo'], 'steps', {
-    get: bug,
-  });
-  assert.throws(() => wait1700(w), TypeError);
 });
 
 // Breaks (protocol.md, Budgets): what a dropped delivery wrote is left in the containers the job's other deliveries
@@ -587,7 +573,7 @@ test("a dropped reaction's moves are unseen by the next one", () => {
 });
 
 // Breaks: the job's `when` is not re-read at its due time (a guard cannot cancel it), or a rule
-// gone from the cartridge, or a step that faults then, wedges the job instead of completing it.
+// gone from the cartridge wedges the job instead of completing it.
 test('FD1: a false `when` at the due time, or a removed rule, only completes the job', () => {
   // after 1100: due 2100, past `calm` clearing `raided` at the new moon (2000).
   const late = elapsed(
@@ -600,32 +586,46 @@ test('FD1: a false `when` at the due time, or a removed rule, only completes the
   delete reactions[AFTERSHOCK];
   const gone = elapsed({ ...w, cartridge: { ...w.cartridge, reactions } }, 1700);
   assert.deepEqual([fact(gone, 'aftershocks') ?? 0, statuses(gone)], [0, []]);
-  // A step that faults at the due time (no such quest to fail) completes the job too.
-  const quest = {
-    cartridge_id: 'raid_sampler',
-    cartridge_version: '0.0.1',
-    kind: 'quest',
-    key: 'none',
-  };
-  const fails = {
-    ...w.cartridge.reactions![AFTERSHOCK]!,
-    steps: [{ op: 'quest.fail', quest, outcome: 'x' }],
-  };
-  const faulting = { ...w.cartridge.reactions, [AFTERSHOCK]: fails } as never;
-  const stuck = elapsed({ ...w, cartridge: { ...w.cartridge, reactions: faulting } }, 1700);
-  assert.deepEqual(statuses(stuck), []);
 });
 
-// Breaks: a delayed step that throws (an adjust of a weapon's durability fact) leaves its job
-// pending, so the next advance and every later one faults (elapsed asserts each is accepted).
-test('FD1: a delayed step that throws completes its job and writes nothing', () => {
-  const w = elapsed(world(), 1000);
-  const fact_ = w.cartridge.reactions![AFTERSHOCK]!.steps[0] as { fact: unknown };
-  const blade = { weapon: { durability: { fact: fact_.fact } } };
+// Breaks: a delayed step that faults (a quest activated where it may not be) or throws (an adjust of a weapon's
+// durability fact) leaves its job pending, so time stops for good; or it goes unrecorded; or one run's fault takes the
+// rule's other run of that instant along (`twice` is started two times at 1000).
+test('FD1: a delayed step that faults or throws completes its job, writes nothing and is recorded', () => {
+  const w = elapsed(
+    world((c) => {
+      const { on, steps } = c.reactions[AFTERSHOCK];
+      put(c, { loud: [on, [tell, tell]], twice: [told, steps, 600] });
+    }),
+    1000,
+  );
+  const step_ = w.cartridge.reactions![AFTERSHOCK]!.steps[0] as { fact: unknown };
+  const quest = R('quest', 'hold_the_gate');
+  const none = {
+    ...w.cartridge.reactions![AFTERSHOCK]!,
+    steps: [{ op: 'quest.activate', quest }],
+  };
+  const reactions = { ...w.cartridge.reactions, [AFTERSHOCK]: none } as never;
+  const blade = { weapon: { durability: { fact: step_.fact } } };
   const items = { ...w.cartridge.items, 'raid_sampler@0.0.1:item/blade': blade } as never;
-  const worn = elapsed({ ...w, cartridge: { ...w.cartridge, items } }, 1700);
-  const later = elapsed(worn, 1800);
-  assert.deepEqual([fact(later, 'aftershocks'), statuses(later)], [undefined, []]);
+  const at = (changed: object) => {
+    const s = wait({ ...w, cartridge: { ...w.cartridge, ...changed } }, 1000, 1600);
+    return [
+      fact(s.world, 'aftershocks'),
+      statuses(s.world),
+      s.dropped?.map((d) => [d.rule, d.code]),
+    ];
+  };
+  assert.deepEqual(at({ reactions }), [2, [], [['aftershock', 'precondition_failed']]]);
+  assert.deepEqual(at({ items }), [
+    undefined,
+    [],
+    [
+      ['aftershock', 'evaluator_error'],
+      ['twice', 'evaluator_error'],
+      ['twice', 'evaluator_error'],
+    ],
+  ]);
 });
 
 // Breaks: time_since reads `<` for `>=`, compares the wrong side, or an unset fact reads false.

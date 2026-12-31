@@ -5,7 +5,7 @@
 // has not found the cellar; the lines are the sampler's.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { step, stepElapsed, type World } from '../src/index.ts';
+import { type World } from '../src/index.ts';
 import { key } from '../src/foundation/compose.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
@@ -13,6 +13,7 @@ import type { JobRow } from '../src/runtime/rows.ts';
 import { encountersValid } from '../src/mechanics/combat/saved.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { genesis, h1, h2, home, nest, prefix, ref, run, shrine } from './c4_pack_fixture.ts';
+import { step, stepElapsed } from './harness.ts';
 
 const GOBLIN = `${prefix}:npc/goblin`;
 const HOSTILE = { op: 'fact_compare', fact: ref('fact', 'cellar_found'), equals: false };

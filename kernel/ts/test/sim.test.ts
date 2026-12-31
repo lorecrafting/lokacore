@@ -1,4 +1,4 @@
-// size: allow 584, the toolbox showcase pass joins the corpus run and the red controls (notice cards: loka-x6t.120)
+// size: allow 589, the toolbox showcase pass joins the corpus run and the red controls (notice cards: loka-x6t.120)
 // The deterministic simulation (test/sim.ts; docs/ROADMAP.md verification harness;
 // r1-acceptance-envelope §3): the committed regression seeds, then 10,000 fresh sequences in CI
 // (500 elsewhere), and 400 fixed ones on the toolbox showcase, each step keeping every
@@ -33,6 +33,7 @@ import {
 } from './sim.ts';
 import { read } from './read.ts';
 import { fresh, unnarrated } from './sim_batch.ts';
+import { compiled, HOURLY, loaded as edited } from './one_instant_fixture.ts';
 import { ROOT } from '../play/obs.ts';
 
 const SEEDS: { generator: number; seeds: { seed: number; type: string }[] } = read(
@@ -525,6 +526,19 @@ test('red control: an accepted decision with an unregistered event trips unknown
   );
   assert.equal(f.id, 'unknown_types_fail_closed');
   assert.equal(f.shrunk.length, 1, f.text);
+});
+
+// Breaks: a rule's answer that throws when the clock strikes is dropped, time goes on, and nothing fails, so a bug of
+// the engine in it is never seen (docs/system/protocol.md, Budgets).
+test('red control: a rule that throws on the hour is delivery_dropped', () => {
+  const raid = edited(compiled('raid_sampler'), (c) => {
+    delete c.manifest.time_policy; // so that a wait may pass the hour
+  });
+  const bug = { key: 'bug', on: HOURLY, steps: [null] } as never;
+  const cartridge = { ...raid, reactions: { ...raid.reactions, bug } };
+  const f = caught(KERNEL, [{ cartridge, hash: '', artifact: '' }]);
+  assert.equal(f.id, 'delivery_dropped');
+  assert.match(f.text, /"rule":"bug"/);
 });
 
 // Breaks: an accepted step whose adopted State is not its proposal's (a clock off by one, the

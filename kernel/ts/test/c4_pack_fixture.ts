@@ -1,11 +1,12 @@
 // A controlled pack over the frozen toolbox_showcase KAT goblins: every asserted number is set here
 // or in the test. Six slots (day 4, night 6), hourly wander, 8 hp, sure 1-damage blows on both sides.
-import { step, stepElapsed, type World } from '../src/index.ts';
+import { type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { resourceRef } from '../src/mechanics/resource.ts';
 import { fact } from '../src/mechanics/position/shared.ts';
 import { fragment } from './fragment.ts';
+import { step, stepElapsed } from './harness.ts';
 
 const f = fragment('protocol/fixtures/toolbox_showcase_hash.json');
 export const { prefix, ref } = f;

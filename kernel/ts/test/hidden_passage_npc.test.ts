@@ -3,7 +3,7 @@
 // and the player's Flee skips a face hidden from them.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { step, stepElapsed, type World } from '../src/index.ts';
+import { type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { escapeDirections } from '../src/mechanics/combat/flee.ts';
 import {
@@ -21,6 +21,7 @@ import {
 import { barrierState } from '../src/mechanics/lookups.ts';
 import { fresh } from './deer_fixture.ts';
 import { key as rowKey } from '../src/foundation/compose.ts';
+import { step, stepElapsed } from './harness.ts';
 
 /**
  * `world` with the exit `direction` of room `room` given `face`: hidden until a false-default bool

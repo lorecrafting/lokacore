@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, step, type World } from '../src/index.ts';
+import { gameView, type World } from '../src/index.ts';
 import { fuelAt } from '../src/foundation/fuel.ts';
 import { fuelView } from '../src/mechanics/light/shared.ts';
 import { resolve } from '../src/commands/target.ts';
@@ -162,7 +162,6 @@ test('darkness shares projection/admission and never blocks the return stair', (
   assert.equal(run(at(w, 110), 'look', { target_id: masonry }).decision.kind, 'rejected');
 });
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
-import { stepElapsed } from '../src/index.ts';
 // Break: losing the only torch hides the actual owned corpse/bag, or foreign ownership is bypassed.
 test('real lethal combat leaves reachable owner-only corpse roots and nested goods in darkness', () => {
   const rat =
@@ -292,6 +291,7 @@ test('light projection respects loaded keyed target and input admission before o
 
 import { statusKey } from '../src/mechanics/status/shared.ts';
 import { refString } from '../src/runtime/decision.ts';
+import { step, stepElapsed } from './harness.ts';
 
 // Breaks (status reader 6): a held lit torch outweighs blindness (blind read inside the unlit test).
 function blinded(w: World): World {

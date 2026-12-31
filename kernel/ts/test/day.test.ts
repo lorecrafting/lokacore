@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { forecast, type Change } from '../play/day.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
-import { gameView, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
-import { cmd, ctx, reload } from './harness.ts';
+import { cmd, ctx, reload, step, stepElapsed } from './harness.ts';
 import { fresh, HOUR, ref } from './showcase_fixture.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-day-'));

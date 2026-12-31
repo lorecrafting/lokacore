@@ -68,6 +68,11 @@ const world = {
       { when: { op: 'fact_at_least', fact: 'tolls', at_least: 2 } },
     ],
   },
+  'reactions/dawn.json': {
+    on: { event: 'clock_hour' },
+    steps: [{ op: 'quest.resolve', quest: 'chime' }, ...sets('rung')],
+  },
+  'reactions/bell.json': { on: on('rung'), steps: [{ op: 'population.suppress' }] },
   'reactions/ding.json': { on: on('ding'), steps: sets('dong') },
   'reactions/dong.json': { on: on('dong'), steps: sets('ding') },
   'dialogues/gated.json': { name: 'gated', choices: { a: { policy: tide }, b: { policy: tide } } },
@@ -139,7 +144,7 @@ test('Build has its own words for what the linter prints, the quests no one can 
       all.filter((f) => said(f).endsWith(`${tidy(f.words)}.`)),
       [],
     );
-    assert.equal(all.length, 35, stderr); // no kind planted above went unfound
+    assert.equal(all.length, 37, stderr); // no kind planted above went unfound
   } finally {
     rmSync(dir, { recursive: true });
   }

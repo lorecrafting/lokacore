@@ -208,9 +208,8 @@ function flightSlot(
         op.op === 'entity.transfer' &&
         op.writer_group === s.writer_group &&
         op.entity_id === id &&
-        op.source_id === ((state.containers ?? {}) as Record<string, Json>)[id] &&
         op.destination_id !== op.source_id,
-    ).length === 1
+    ).length > 0
   );
 }
 
@@ -222,7 +221,10 @@ function flightTime(
 ) {
   const prior = s.expected;
   const sight =
-    prior?.sight_job_id && ((state.jobs ?? {}) as Record<string, Obj>)[prior.sight_job_id];
+    prior?.sight_job_id &&
+    (((state.jobs ?? {}) as Record<string, Obj>)[prior.sight_job_id] ??
+      (ops.find((op) => op.op === 'job.schedule' && op.job_id === prior.sight_job_id) as
+        Obj | undefined));
   const origin =
     id && (((state.created ?? {}) as Record<string, Obj>)[id]?.origin as Obj | undefined);
   const deerFlight =

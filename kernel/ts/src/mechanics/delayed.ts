@@ -1,76 +1,22 @@
-// Row FD1 (docs/system/mechanics.md, delayed reactions): a reaction job's run_job.
-import type {
-  CharacterId,
-  CommandId,
-  DefinitionRef,
-  DeltaOp,
-  DomainEvent,
-  JobId,
-} from '../contracts.gen.ts';
-import { KernelError } from '../foundation/error.ts';
-import {
-  accepted,
-  refString,
-  type Decision,
-  type Mint,
-  type Steps,
-  type World,
-} from '../runtime/decision.ts';
-import { sequence } from './reaction.ts';
-import { poolWriters } from './resource.ts';
-import { NONE, type Written } from './population/open.ts';
+// Row FD1 (docs/system/mechanics.md, delayed reactions): a delayed rule at its own time.
+import type { CharacterId, CommandId, DomainEvent, JobId, ReactionRule } from '../contracts.gen.ts';
+import { accepted, refString, type JobRow, type Mint, type World } from '../runtime/decision.ts';
 
-/** The advance's writer group of each row written so far (proposal.ts holders) and its latest
- * group; the run takes the next one. Its fire counts in the advance's delivery and step budget. */
-export type Joins = {
-  holders: Map<string, number>;
-  group: number;
-  deliveries: number;
-  steps: Steps;
-  events: readonly DomainEvent[];
-} & Written;
+export type Late = { rule: ReactionRule; actor_id: CharacterId };
 
-/** The job completes; then its rule runs for the stored actor at the due time, as a delivery whose
- * event has no subject. A rule gone from the cartridge, a `when` that fails then, or a step that
- * faults or throws then (a quest no longer active, a durable fact), writes only the completion: a
- * pending job would fault every later advance (a fact guard cancels it). */
-export function runDelayed(
-  world: World,
-  command: { id: CommandId },
-  job_id: JobId,
-  row: { job: DefinitionRef; actor_id?: CharacterId; due_time: number },
-  mint: Mint,
-  steps: Steps,
-  joins: Joins = { ...NONE, holders: new Map(), group: -1, deliveries: 0, steps, events: [] }, // mutate-skip: no proposal
-): Decision<never> {
-  const { holders, group: last } = joins;
-  joins.deliveries++;
-  const group = last + 1;
-  const done: DeltaOp = { op: 'job.complete', writer_group: group, job_id };
-  const rule = world.cartridge.reactions?.[refString(row.job)];
+/** The run of a reaction job only completes it; `lateRule` queues its rule. */
+export const runDelayed = (world: World, job_id: JobId) =>
+  accepted<never>(world, 'job_ran', [{ op: 'job.complete', writer_group: 0, job_id }], []);
+
+/** What the run `id` of a reaction job queues: its rule for the stored actor at the due time, as a delivery whose event
+ * has no subject; nothing for another job, or for a rule gone from the cartridge. The job is completed by then, and a
+ * fault takes back only the rule's own writes, as any rule's answer to a due job (runtime/proposal_spared.ts).
+ */
+export function lateRule(world: World, id: CommandId, row: JobRow, mint: Mint) {
+  const rule = row.job.kind === 'reaction' && world.cartridge.reactions?.[refString(row.job)];
+  if (!rule) return [];
   // A stand-in cause: no subject field (custom_event names none), the job's time, no death after it.
-  const cause = { id: command.id, logical_time: row.due_time, position: Infinity };
-  const stand = { ...cause, payload: { type: 'custom_event' } } as unknown as DomainEvent;
-  const ran =
-    rule &&
-    fire(() =>
-      sequence(world, row.actor_id!, rule, stand, group, joins.steps, mint, {
-        holders: poolWriters(joins.ops, holders),
-        events: joins.events,
-        fired: true,
-        written: joins,
-      }),
-    );
-  const ok = ran?.kind === 'accepted' ? ran : undefined;
-  const [ops, events] = ok ? [ok.delta.ops, ok.events] : [[], []];
-  return accepted(world, 'job_ran', [done, ...ops], events as never[], ok?.narration);
-}
-
-function fire<T>(run: () => T): T | undefined {
-  try {
-    return run();
-  } catch (e) {
-    if (!(e instanceof KernelError)) throw e;
-    return undefined;
-  }
+  const stand = { id, logical_time: row.due_time, position: Infinity };
+  const cause = { ...stand, payload: { type: 'custom_event' } } as unknown as DomainEvent;
+  return [{ cause, depth: -1, mint, earns: [], late: { rule, actor_id: row.actor_id! } }];
 }

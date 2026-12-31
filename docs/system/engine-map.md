@@ -39,7 +39,7 @@ mobile/authority/local-story/   the host: the only code that touches SQLite or a
 
 `elapsed.ts` `ClockDriver` stops at each time a job is due → `delivery.ts` `elapsed` → `world.ts` `stepElapsed` → the same
 composer → the same save. A tick that faults is met again by the next one, for good, so each due job has its own budget
-(`proposal_spent.ts`), and a rule whose answer passes one is taken back alone and noted (`proposal_spared.ts`)
+(`proposal_spent.ts`), and a rule whose answer passes one, or faults, is taken back alone and noted (`proposal_spared.ts`)
 ([Budgets](protocol.md#budgets)).
 
 ## Adding things

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { newWorld, step, stepElapsed } from '../src/index.ts';
+import { newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
@@ -16,7 +16,7 @@ import { engaged } from '../src/mechanics/combat/shared.ts';
 import { living } from '../src/mechanics/death/shared.ts';
 import { livingCount } from '../src/mechanics/population/refs.ts';
 import { hydrate } from '../src/runtime/created.ts';
-import { cartridgeOf, reload } from './harness.ts';
+import { cartridgeOf, reload, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-settle-sampler-'));
 let artifact: Uint8Array;

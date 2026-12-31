@@ -1,6 +1,7 @@
 // What the check of a world that compiles finds (`mix loka.lint`, pushed as `lint`), in Build's words, for Checks
 // (checks.tsx; docs/system/build/strip.md). The linter's sentences name files and fields, which Build has none of.
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
+import { say as asks, told } from '../../../../kernel/ts/play/say.ts';
 import type { Message } from '../live.ts';
 import { keyOf, tidy } from './checksaid.ts';
 import { aimAt, type Step } from './formwrite.ts';
@@ -65,6 +66,13 @@ const line = (key: string, opens: Opens) => {
 };
 const list = (all: Part[]) => all.flatMap((p, i) => (i ? [', ', p] : [p]));
 const more = (keys: string) => `${keys.split(', ').length} more`;
+/** The condition a quest's goal is, as the picker of conditions words it. */
+const goalMet = (quest: string) => {
+  const name = named('quest', quest);
+  return told(
+    asks({ op: 'quest_ready', quest }, () => (typeof name === 'string' ? name : name.text)),
+  );
+};
 const nth = (i: string) => `number ${Number(i) + 1}`;
 const t = (words: TemplateStringsArray, ...parts: Part[]): Part[] =>
   words.flatMap((w, i) => (i ? [parts[i - 1]!, w] : [w]));
@@ -90,6 +98,16 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
     /^(\S+)'s capacity is (\d+), .* so choice (\S+) could/,
     (f, npc, most, choice) =>
       t`${named('npc', npc!)}: the player can give them other things first, and they hold ${most!} at most, so ${answer(f, choice!)} could never be picked. Empty “Most items they hold”.`,
+  ],
+  [
+    /^resolves quest (\S+) at a set hour/,
+    (f, quest) =>
+      t`${me(f)}: at the set hour this rule finishes the quest “${named('quest', quest!)}”. If the goal is not met yet, the whole rule does nothing. Add the condition “${goalMet(quest!)}”.`,
+  ],
+  [
+    /^sets (\S+), which quiets a pack by rule (\S+), and/,
+    (f, fact, rule) =>
+      t`${me(f)}: at the set hour this rule sets ${named('fact', fact!)}, but ${named('reaction', rule!)} quiets a pack only when the player sets it, so nothing is quieted.`,
   ],
   [
     /^nothing resolves or fails this quest/,

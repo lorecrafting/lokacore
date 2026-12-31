@@ -16,10 +16,10 @@ import type { Command, DefinitionRef } from '../src/contracts.gen.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { accepted, allocator } from '../src/runtime/decision.ts';
-import { admit, adopt, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { admit, adopt, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { read } from './read.ts';
-import { ended } from './harness.ts';
+import { ended, step } from './harness.ts';
 
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const CMD = 'e5f6a7b8-c9d0-8e1f-8a2b-4c5d6e7f8a9b';
