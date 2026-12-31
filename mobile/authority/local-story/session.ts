@@ -17,6 +17,7 @@ export { INSTALLED, KERNEL_ID } from '../../../kernel/ts/src/index.ts'; // the a
 import type { Cartridge, World } from '../../../kernel/ts/src/index.ts';
 import type { Failed, Game, GameSession, Intent, Reply } from '../../packages/game-view/session.ts';
 import { openStory, type Host } from './authority.ts';
+import { damaged } from './shape-save.ts';
 import { corrupt, unreadable, type Db } from './store.ts';
 import {
   sessionInvoke,
@@ -56,9 +57,8 @@ function lastId(db: Db, character: string): number {
 }
 
 // The save does not open (and offers start over) on a corrupt file (untyped: replaced), or, as
-// save_corrupt with the new game in place (the file is fine), a damaged receipt or a world whose
-// first screen cannot be built, whatever row's shape stops it (ROADMAP SM2a), so both are read
-// once here, not lazily. ponytail: later screens' reads are not checked; typed row validation is R12's.
+// save_corrupt with the new game in place, a damaged receipt or a row that stops the first screen
+// (ROADMAP SM2a), both read once here. A first screen that throws on sound rows is our fault: no start over.
 function checked(story: Extract<ReturnType<typeof openStory>, { kind: 'open' }>, dev?: boolean) {
   const refusal = (e: unknown) =>
     Object.assign(new Error((e as Error).message), {
@@ -68,7 +68,7 @@ function checked(story: Extract<ReturnType<typeof openStory>, { kind: 'open' }>,
     try {
       gameView(story.world());
     } catch (e) {
-      throw dev ? e : refusal(e);
+      throw !dev && damaged(story.world()) ? refusal(e) : e;
     }
   });
   try {

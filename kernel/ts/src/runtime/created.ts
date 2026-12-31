@@ -261,7 +261,8 @@ function itemValid(world: World, state: State, id: string, identity: Identity, d
   return true;
 }
 
-function custodyValid(world: World): boolean {
+/** Every contained thing is known and its holders end in a room, and none holds more than it may. */
+export function custodyValid(world: World): boolean {
   const done = new Set<string>();
   const held: Record<string, number> = {};
   for (const [id, container] of Object.entries(world.state.containers)) {

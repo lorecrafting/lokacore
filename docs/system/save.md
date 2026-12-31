@@ -52,9 +52,11 @@ checked: a damaged population row or job time, which opens and then faults. Each
 (`mobile/authority/local-story/*-save.ts`, listed in `receiptRecovery`, `receipt-save.ts`) reads rows and the cartridge,
 never a receipt. A `TypeError` at a row a loader reads is never a bad save: a bug of ours must not
 offer to wipe one, so a malformed shape only edits reach is a plain fault with the save kept. The
-first screen is the exception, and deliberately: `checked` reads the view before the Book draws, so
-any throw there refuses, because a row the view cannot show is a save it cannot show and Start over
-is the way forward (`start_over.test.ts`, "a save with no body row").
+first screen is read before the Book draws (`checked`), and a throw there says nothing of the save by itself: the
+rows do. When one of them is damaged (`damaged`, `mobile/authority/local-story/shape-save.ts`: a row not of its
+section's contract, a holder that leads nowhere, a body in no room) the save is `save_corrupt` and Start over is the way
+forward (`start_over.test.ts`, "a save with no body row"). When every row is sound, a limit or a bug of ours stopped the
+page: a plain failure, the save kept and no Start over (`__tests__/cartridge-error.test.ts`).
 
 Any other state row or older receipt that parses opens, whoever wrote it: a hand edit, a purse or a
 shop's stock that no trade explains, wrong rows from a kernel or writer bug (they now persist and
@@ -84,7 +86,7 @@ together; where one still calls receipt evidence `save_corrupt`, that is `receip
 comparison in tests, or the check of the one narration shown.
 
 The session controller adds `save_corrupt` causes with the new game in place after a story
-opens: a world whose first screen cannot be built
+opens: a damaged row that stops the first screen
 (`checked`, `mobile/authority/local-story/session.ts`), or a receipt response in the story's scope
 that is not valid JSON or has a narration line without a key. A stored Read command
 that is invalid JSON or has no valid target also follows this corruption path. A
