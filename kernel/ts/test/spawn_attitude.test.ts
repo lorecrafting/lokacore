@@ -1,3 +1,5 @@
+// mutate-covers: src/mechanics/population/open.ts
+
 // A spawn's copies with their template's Attitude (disposition; loka-hcnlh.184.39), on the controlled goblin pack: 18:00,
 // h1 and h2 in the pit, the drill yard north of it, an hourly wander that takes h1 there first. Hostile to a player who
 // has not found the cellar; the lines are the sampler's.

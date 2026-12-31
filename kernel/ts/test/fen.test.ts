@@ -1,3 +1,6 @@
+// mutate-covers: src/mechanics/population/open.ts
+// mutate-covers: src/runtime/proposal.ts
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
