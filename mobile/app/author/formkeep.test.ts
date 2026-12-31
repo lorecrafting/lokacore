@@ -28,7 +28,7 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
   before.opened.add('npcs/warden.json:["daily_schedule"]');
   before.still('npcs/warden.json:["name"]', 'Warden');
   before.still('npcs/warden.json:["title"]', 'the warden');
-  before.drafts.set('npcs/warden.json:["name"]', 'Ward');
+  before.typeIn('npcs/warden.json:["name"]', 'npcs/warden.json:["name"]', 'Ward');
   before.focusing('npcs/warden.json:["name"]', () => {}).onFocus();
   hides.forEach((f) => f());
   const after = await page(2);

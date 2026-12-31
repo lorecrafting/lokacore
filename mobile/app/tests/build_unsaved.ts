@@ -112,7 +112,7 @@ for (const width of [1280, 390]) {
   // Break: the number the author's cursor is in is selected whole once words land elsewhere, and the next digit replaces it.
   test(`a number keeps its cursor as words land in another box: ${width}`, LONG, async () => {
     const p = await book(width);
-    await naming(p, `numbered tin ${width}`, 'dull');
+    await naming(p, `numbered tin ${width}`, 'd');
     await p.getByRole('button', { name: 'Edit what it is', exact: true }).last().click();
     await p.getByRole('button', { name: /^1.g/ }).click();
     await box(p, 'Weight (grams)').click();

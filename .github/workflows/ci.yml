@@ -295,7 +295,7 @@ jobs:
 
   # The builder in the Book, Build on, in stable Chrome on the showcase (npm run test:build, test:rows;
   # by its cases' names, tests/build_typing.ts in three, test:typing being what the other two leave, and
-  # tests/build_unsaved.ts in two, test:unsaved being what test:unsaved-390 leaves).
+  # tests/build_unsaved.ts in two, test:unsaved being what test:unsaved-390 leaves, with tests/build_kept.ts).
   # The author server runs `mise exec -- mix ...`; the runner has mix on PATH, not mise.
   builder:
     needs: changes

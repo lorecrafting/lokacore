@@ -15,6 +15,7 @@
     "tests/build_tab.ts",
     "tests/build_typing.ts",
     "tests/build_unsaved.ts",
+    "tests/build_kept.ts",
     "tests/builder.ts",
     "tests/unsaved.ts",
     "tests/build_phone.ts",

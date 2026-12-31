@@ -13,7 +13,7 @@ Object.assign(globalThis, {
   },
 });
 const { attach, line, shut } = await import('./build/field.tsx');
-const { elsewhere, still } = await import('./build/formwrite.ts');
+const { discardField, elsewhere, still, typeIn } = await import('./build/formwrite.ts');
 const { known } = await import('./build/known.ts');
 const { hold, oncePaused } = await import('./build/hold.ts');
 const tick = () => new Promise((r) => setTimeout(r));
@@ -86,15 +86,19 @@ test('a press that shuts the box saves it first', async () => {
 // words the file no longer has; or words typed in one held back written over the file's new ones unasked.
 test('a box whose words changed is made anew once the cursor is where it went', async (t) => {
   const redraw = t.mock.method(known, 'redraw', () => {});
-  still('npcs/nell.json:["name"]', 'Nell');
+  const NAME = 'npcs/nell.json:["name"]';
+  still(NAME, 'Nell');
   heard.blur!({});
-  assert.match(still('npcs/nell.json:["name"]', 'Nan'), / Nell$/);
-  assert.ok(elsewhere('npcs/nell.json:["name"]', 'Nan'), 'it still has the old words');
+  assert.match(still(NAME, 'Nan'), / Nell$/);
+  typeIn(NAME, NAME, 'Nelly');
+  assert.ok(elsewhere(NAME, 'Nan'), 'it still has the old words');
+  discardField(NAME);
   assert.equal(redraw.mock.callCount(), 0);
   await tick();
   assert.equal(redraw.mock.callCount(), 1);
-  assert.match(still('npcs/nell.json:["name"]', 'Nan'), / Nan$/);
-  assert.ok(!elsewhere('npcs/nell.json:["name"]', 'Nan'));
+  assert.match(still(NAME, 'Nan'), / Nan$/);
+  typeIn(NAME, NAME, 'Nana');
+  assert.ok(!elsewhere(NAME, 'Nan'));
 });
 // Breaks: a box waiting for good on a press whose coming up a menu of the system's took.
 test('a press that opens a menu holds no box', async () => {
