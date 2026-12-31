@@ -87,6 +87,8 @@ defmodule Loka.ContentLintTest do
     to = &%{"choices" => %{"on" => %{"then" => &1}}}
     assert offered.(Map.put(to.("b"), "name", "action.a"), %{}) == []
     assert offered.(to.("b"), to.("a")) == ["dialogues/a.json"]
+    entry = Map.merge(to.("a"), %{"name" => "action.b", "entry" => true})
+    assert offered.(Map.put(to.("b"), "npc", "ysa"), entry) == []
   end
 
   # loka-x6t.120 (book-ui.md fixture rule): a detail with a page is linked from its room's prose,
