@@ -1,10 +1,8 @@
 // Immediate service integration uses real rollback-journal SQLite and the installed receipt history verifier.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { DatabaseSync } from 'node:sqlite';
-import type { Db } from './store.ts';
 import { test } from 'node:test';
 import {
   bundle,
@@ -13,7 +11,6 @@ import {
   ref,
   entity,
   amounts,
-  onlyService,
   stock,
   mv,
   ale,
@@ -86,7 +83,6 @@ function setup(path = ':memory:', change: (c: any) => void = () => {}) {
       }
       story = open();
     },
-    refuse: () => openStory(p.db, releases, p.host),
   };
 }
 const disk = (a: ReturnType<typeof setup>) =>
@@ -140,79 +136,6 @@ test('room-before-Rest, meal, partial/empty ale reopen and exact retries preserv
     a.story.world().state.containers[a.initial.body],
     a.initial.roomIds[`${prefix}:room/farm_kitchen`],
   );
-});
-
-// Breaks: the service loader opens a receipt whose service, provider, quote or payment no longer binds, or an unearned entitlement row.
-test('a service receipt that no longer binds, and an unearned entitlement row, refuse without repair', (t) => {
-  for (const mutation of ['service', 'provider', 'quote', 'payment', 'rule']) {
-    const a = setup();
-    try {
-      a.invoke('kitchen_room');
-      a.invoke('kitchen_meal');
-      a.invoke('kitchen_ale');
-      const row = a.sql
-        .prepare(
-          "SELECT invocation_id,command,response FROM receipt WHERE json_extract(command,'$.payload.service.key')='kitchen_meal'",
-        )
-        .get()!;
-      const command = JSON.parse(row.command as string),
-        decision = JSON.parse(row.response as string);
-      if (mutation === 'service') command.payload.service.key = 'kitchen_room';
-      if (mutation === 'provider') command.payload.provider_id = entity(a.initial, 'npc', 'hob');
-      if (mutation === 'quote') command.payload.quoted_price = 1;
-      if (mutation === 'payment') decision.delta.ops.shift();
-      if (mutation === 'rule')
-        for (const o of decision.delta.ops)
-          // the fee as coin a rule moved
-          if (o.op === 'resource.adjust') Object.assign(o, { writer_group: 1, at: 0 });
-      a.sql
-        .prepare('UPDATE receipt SET command=?,response=? WHERE invocation_id=?')
-        .run(JSON.stringify(command), JSON.stringify(decision), row.invocation_id);
-      const before = disk(a);
-      assert.equal(a.refuse().kind, 'save_corrupt', mutation);
-      assert.deepEqual(disk(a), before, mutation);
-    } finally {
-      a.sql.close();
-    }
-  }
-  // No other history triggers: the service guard alone must refuse an unearned paid entitlement.
-  const dir = mkdtempSync(join(tmpdir(), 'loka-service-only-')),
-    path = join(dir, 'save.db');
-  t.after(() => rmSync(dir, { recursive: true }));
-  const a = setup(path, onlyService);
-  try {
-    a.sql.prepare('INSERT INTO state_row VALUES (?,?,?)').run(
-      'facts',
-      JSON.stringify({
-        kind: 'fact',
-        fact: ref('fact', 'bed_paid'),
-        scope: { kind: 'player', character_id: a.initial.character },
-      }),
-      'true',
-    );
-    const before = disk(a),
-      bytes = readFileSync(path);
-    a.sql.close();
-    const sql = new DatabaseSync(path);
-    const db: Db = {
-      execSync: (q) => sql.exec(q),
-      runSync: (q, ...params) => sql.prepare(q).run(...params),
-      getFirstSync: <T>(q: string, ...params: (string | number | null)[]) =>
-        (sql.prepare(q).get(...params) ?? null) as T | null,
-      getAllSync: <T>(q: string, ...params: (string | number | null)[]) =>
-        sql.prepare(q).all(...params) as T[],
-      isInTransactionSync: () => sql.isTransaction,
-    };
-    try {
-      assert.equal(openStory(db, a.releases, a.host).kind, 'save_corrupt');
-      assert.deepEqual(disk({ ...a, sql }), before);
-      assert.deepEqual(readFileSync(path), bytes);
-    } finally {
-      sql.close();
-    }
-  } finally {
-    if (a.sql.isOpen) a.sql.close();
-  }
 });
 
 // Breaks: memory adopts/announces service before a known COMMIT, fencing allows input/elapsed, or receipt retry pays twice.

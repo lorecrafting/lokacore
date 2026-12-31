@@ -421,7 +421,10 @@ export function refused(
     play(g);
     edit(g);
     g.sql.close();
-    assert.throws(() => coldReopen(path, c), /save_corrupt/);
+    assert.throws(
+      () => coldReopen(path, c),
+      (e: any) => e.cause?.kind === 'save_corrupt',
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

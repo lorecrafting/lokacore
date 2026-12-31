@@ -9,8 +9,6 @@ import { elapsedHost as started } from './__tests__/elapsed-host.test.ts';
 import { openGame } from './session.ts';
 import { openStory } from './authority.ts';
 import { value } from '../../../kernel/ts/src/mechanics/fact.ts';
-import { load } from './store.ts';
-import { expeditionSave } from './expedition-save.ts';
 
 const sampler = fragment('protocol/fixtures/expedition_sampler_hash.json');
 
@@ -130,96 +128,49 @@ test('attacking the sampler lone hound survives a cold reopen', (t) => {
   assert.equal(openGame(a.db, bundle, a.host).view().view.combat?.opponent_id, hound.id);
 });
 
-// Breaks: receipt replay accepts a forged shelter flag at Start, a foreign command actor,
-// or a shelter command that silently replaces the current attempt identity.
-test('cold reopen refuses forged expedition transitions without changing saved rows', (t) => {
-  const { bundle, initial } = fixture();
+// Breaks: an expedition row that is no attempt, another's, or of a quest already won opens and
+// faults on the route, or the refusal changes a saved row.
+test('a forged expedition row is refused without changing saved rows', (t) => {
+  const { bundle } = fixture();
   const a = started(':memory:', { wall: 10000, mono: 0 }, bundle);
   t.after(() => a.sql.close());
-  const invoke = (action_key: string, input: object = {}) => {
-    const notice = a.game
-      .view()
-      .view.notices?.find((n) => n.actions?.some((action) => action.action_key === action_key));
-    const reply = a.game.invoke({
-      action_key,
-      target_ids: notice ? [notice.id] : [],
-      input,
-    } as never);
-    assert.equal(reply.kind, 'saved');
-    if (reply.kind === 'saved') assert.equal((reply.decision as { kind: string }).kind, 'accepted');
+  const notice = a.game
+    .view()
+    .view.notices!.find((n) => n.actions?.some((action) => action.action_key === 'begin_walk'))!;
+  const input = { transition: 'start' };
+  a.game.invoke({ action_key: 'begin_walk', target_ids: [notice.id], input } as never);
+  const rows = () => a.sql.prepare('SELECT * FROM state_row ORDER BY section,key').all();
+  const put = (section: string, key: unknown, value: object) =>
+    a.sql
+      .prepare('UPDATE state_row SET key=?, value=? WHERE section=?')
+      .run(key as string, JSON.stringify(value), section);
+  const saved = (section: string) => {
+    const r = a.sql.prepare('SELECT key,value FROM state_row WHERE section=?').get(section)!;
+    return { key: r.key, value: JSON.parse(r.value as string) };
   };
-  const corrupt = (change: (row: any, command: any) => void) => {
-    const before = load(a.db, initial, () => {
-      throw new Error('existing save required');
-    })!;
-    const receipt = a.sql
-      .prepare('SELECT command_id, command, response FROM receipt ORDER BY revision DESC LIMIT 1')
-      .get()!;
-    const saved = a.sql
-      .prepare('SELECT key,value FROM state_row WHERE section=?')
-      .get('expeditions')!;
-    try {
-      const response = JSON.parse(receipt.response as string);
-      const command = JSON.parse(receipt.command as string);
-      const transition = response.delta.ops.find((op: any) => op.op === 'expedition.transition');
-      change(transition.value, command);
-      a.sql
-        .prepare('UPDATE receipt SET command=?, response=? WHERE command_id=?')
-        .run(JSON.stringify(command), JSON.stringify(response), receipt.command_id);
-      a.sql
-        .prepare('UPDATE state_row SET value=? WHERE section=? AND key=?')
-        .run(JSON.stringify(transition.value), 'expeditions', transition.quest_instance_id);
-      const forged = {
-        ...before.world,
-        state: {
-          ...before.world.state,
-          expeditions: { [transition.quest_instance_id]: transition.value },
-        },
-      };
-      assert.throws(
-        () => expeditionSave(forged, a.db, before.meta, before.revision),
-        /inconsistent expedition receipt/,
-      );
-      const snapshot = JSON.stringify(
-        a.sql.prepare('SELECT * FROM state_row ORDER BY section,key').all(),
-      );
-      assert.throws(
-        () => openGame(a.db, bundle, a.host),
-        (error: any) => error.cause?.kind === 'save_corrupt',
-      );
-      assert.equal(
-        JSON.stringify(a.sql.prepare('SELECT * FROM state_row ORDER BY section,key').all()),
-        snapshot,
-      );
-    } finally {
-      a.sql
-        .prepare('UPDATE receipt SET command=?, response=? WHERE command_id=?')
-        .run(receipt.command, receipt.response, receipt.command_id);
-      a.sql
-        .prepare('UPDATE state_row SET value=? WHERE section=? AND key=?')
-        .run(saved.value, 'expeditions', saved.key);
-    }
-  };
-  invoke('begin_walk', { transition: 'start' });
-  corrupt((row) => {
-    row.sheltered = true;
-  });
-  corrupt((_, command) => {
-    command.payload.actor_id = 'aaaaaaaa-0000-4000-8000-000000009999';
-  });
-  invoke('flee');
-  invoke('move', { direction: 'west' });
-  invoke('move', { direction: 'south' });
-  const row = a.game.view().view.journal.find((q) => q.quest.key === 'night_walk')!.expedition!;
-  invoke('use_shelter', {
-    transition: 'shelter',
-    quest_instance_id: row.quest_instance_id,
-    attempt_id: row.attempt_id,
-    cursor: 3,
-  });
-  corrupt((row) => {
-    row.attempt_id = 'aaaaaaaa-0000-4000-8000-000000009999';
-  });
+  const { key, value: row } = saved('expeditions');
+  const quest = saved('quests').value;
+  const other = 'aaaaaaaa-0000-4000-8000-000000009999';
+  for (const [section, at, value] of [
+    ['expeditions', key, { ...row, cursor: null }],
+    ['expeditions', key, { ...row, quest_instance_id: other }],
+    ['expeditions', other, { ...row, quest_instance_id: other }],
+    ['expeditions', key, { ...row, actor_id: other }],
+    ['expeditions', key, { ...row, body_id: other }],
+    ['quests', key, { ...quest, state: 'resolved', outcome: 'completed' }],
+  ] as const) {
+    put(section, at, value);
+    const before = rows();
+    assert.throws(
+      () => openGame(a.db, bundle, a.host),
+      (e: any) => e.cause?.kind === 'save_corrupt',
+      JSON.stringify(value),
+    );
+    assert.deepEqual(rows(), before);
+    put('expeditions', key, row);
+    put('quests', key, quest);
+  }
+  openGame(a.db, bundle, a.host);
 });
 
 // Breaks: a death on a pulse preserves route credit, a same-body shrine return revives it,

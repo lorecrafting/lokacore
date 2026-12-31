@@ -45,7 +45,7 @@ const heldInPlace = (world: World, actor: CharacterId, body: EntityId, here: Ent
     (p) => p.actor_id === actor && ['together', 'awaiting'].includes(p.status),
   );
 
-// A reopen checks these against its mechanic's receipts (mobile expedition-save, deadline-save), so a cheated value would leave the save unopenable.
+// Each is written with a row beside it (an attempt, a deadline job), which a cheated value would contradict.
 const provenFacts = (world: World) => {
   const { quests } = world.cartridge;
   return [

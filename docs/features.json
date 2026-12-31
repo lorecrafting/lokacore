@@ -783,8 +783,7 @@
       "ActionInput"
     ],
     "modules": [
-      "kernel/ts/src/mechanics/commerce/shared.ts",
-      "mobile/authority/local-story/commerce-save.ts"
+      "kernel/ts/src/mechanics/commerce/shared.ts"
     ],
     "fixtures": [
       "protocol/fixtures/toolbox_showcase_hash.json"
@@ -1180,8 +1179,7 @@
       "kernel/ts/src/mechanics/expedition/sequence.ts",
       "kernel/ts/src/foundation/compose_expedition.ts",
       "lib/loka/content/expedition.ex",
-      "mobile/authority/local-story/expedition-save.ts",
-      "mobile/authority/local-story/expedition-receipt.ts"
+      "mobile/authority/local-story/expedition-save.ts"
     ],
     "fixtures": [
       "protocol/fixtures/expedition_sampler_hash.json"

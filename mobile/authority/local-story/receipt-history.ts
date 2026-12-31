@@ -54,24 +54,23 @@ export function receiptHistory(fresh: World, saved: World, db: Db, meta: Meta, r
   if (previous !== revision || !same(world.state, saved.state)) invalid();
 }
 
-/** Loaders read ops of every accepted receipt without a schema pass, which would slow the open. */
-export function readableOps(ops: unknown) {
-  return Array.isArray(ops) && ops.every((o) => typeof o?.op === 'string');
-}
-
 /** The head agrees with the newest receipt: what a cold open keeps of a replay, at the cost of one row.
  * A response that is no decision refuses here: its next reader would trip on it as if on a bug of ours. */
 export function newestReceipt(world: World, db: Db, meta: Meta, revision: number) {
   const scope = `story/${meta.lineage_id}/${world.character}`;
-  const newest = db.getFirstSync<{ revision: number | null }>(
-    'SELECT MAX(revision) AS revision FROM receipt WHERE scope=?',
-    scope,
-  );
-  if ((newest?.revision ?? 0) !== revision) invalid();
-  const row = db.getFirstSync<Row>(
-    `SELECT invocation_id,command_id,actor_id,command,response,revision FROM receipt WHERE scope=? AND json_extract(response,'$.kind')='accepted' ORDER BY revision DESC LIMIT 1`,
-    scope,
-  );
+  const newest = (by: 'rowid' | 'revision', kind: string | null = null) =>
+    db.getFirstSync<Row>(
+      `SELECT invocation_id,command_id,actor_id,command,response,revision FROM receipt NOT INDEXED
+       WHERE scope=? AND (? IS NULL OR json_extract(response,'$.kind')=?) ORDER BY ${by} DESC LIMIT 1`,
+      scope,
+      kind,
+      kind,
+    );
+  // By rowid, the order receipts are committed in, SQLite reads one; by revision, which no index
+  // has, it reads them all: only before a refusal, for a file whose rows were put in another order.
+  const counted = (by: 'rowid' | 'revision') => (newest(by)?.revision ?? 0) === revision && by;
+  const by = counted('rowid') || counted('revision') || invalid();
+  const row = newest(by, 'accepted');
   if (!row) return;
   boundCommand(row, world, meta);
   const decision: DecisionResult = JSON.parse(row.response);

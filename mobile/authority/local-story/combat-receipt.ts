@@ -3,7 +3,6 @@ import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import type { Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { Opener } from '../../packages/game-view/session.ts';
 import { scope, type Story } from './save.ts';
-import type { Db } from './store.ts';
 
 /** The first line of the room reached (loka-glj8), the flight's run-in or the death's waking: a
  * fight's page keeps the lines before it. Only a fight's receipt carries it; a death off the
@@ -26,14 +25,6 @@ export function defenseEvidence(events: readonly DomainEvent[]) {
     )
       throw new SyntaxError('malformed JSON: inconsistent defense evidence');
   }
-}
-
-export function combatReceipts(db: Db, scope: string) {
-  for (const r of db.getAllSync<{ response: string }>(
-    "SELECT response FROM receipt WHERE scope=? AND json_extract(response,'$.kind')='accepted' AND json_extract(response,'$.events') IS NOT NULL",
-    scope,
-  ))
-    defenseEvidence(JSON.parse(r.response).events);
 }
 
 const openers = new WeakMap<Story, Map<string, Opener | undefined>>(); // the Combat page asks each render

@@ -148,7 +148,7 @@ test('expiry survives a failed and a lost COMMIT and replays once', (t) => {
   }
 });
 
-// Breaks (deadline-save.ts): a generic job row bound to another actor, or naming a quest with no
+// Breaks (job-save.ts): a generic job row bound to another actor, or naming a quest with no
 // deadline, loads and faults every later elapsed run instead of giving typed save_corrupt.
 test('a generic deadline job row that does not match the save is save_corrupt', (t) => {
   const s = save(t, 'forged');

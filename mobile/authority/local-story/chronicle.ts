@@ -20,7 +20,7 @@ export function chronicle(s: Story): ChronicleEntry[] {
   let clock = s.fresh.state.clock;
   const entries: ChronicleEntry[] = [];
   for (const r of s.db.getAllSync<NarrationRow>(
-    'SELECT revision, command_id, command, response FROM receipt WHERE scope = ? ORDER BY revision',
+    'SELECT rowid AS row, command_id, command, response FROM receipt WHERE scope = ? ORDER BY revision',
     scope(s),
   )) {
     try {

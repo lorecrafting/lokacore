@@ -17,7 +17,7 @@ test('committed combat line indices come from pinned keys and structured receipt
     ({
       db: {
         isInTransactionSync: () => sql.isTransaction,
-        getFirstSync: (query: string, scope: string) => sql.prepare(query).get(scope),
+        getFirstSync: (query: string, ...args: string[]) => sql.prepare(query).get(...args),
       },
       meta: { lineage_id: 'lineage' },
       world: {
@@ -198,7 +198,7 @@ test('a receipt says died only for the player, with or without lines', () => {
   const story = {
     db: {
       isInTransactionSync: () => sql.isTransaction,
-      getFirstSync: (query: string, scope: string) => sql.prepare(query).get(scope),
+      getFirstSync: (query: string, ...args: string[]) => sql.prepare(query).get(...args),
     },
     meta: { lineage_id: 'lineage' },
     world: { state: {}, character: 'player', cartridge: { world: {} } },

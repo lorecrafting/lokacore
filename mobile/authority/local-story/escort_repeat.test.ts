@@ -180,8 +180,8 @@ test('a non-exchange Complete beside the exchange dialogue of a repeatable quest
   a.sql.close();
 });
 
-// Breaks: skills-save walks a resolved skill choice through the same receipt check, no escort at
-// all, and riddle-save compared a resolved sitting's instance with the current quest row.
+// Breaks: opening compares a resolved skill or riddle choice's instance with the current quest row,
+// which a repeat replaces, no escort at all.
 const lesson = (c: any, extra: object) => {
   repeating(c);
   c.dialogues[`${prefix}:dialogue/keeper_home`] = {
@@ -278,6 +278,9 @@ test('a one-time skill choice whose receipt resolved another instance is refused
     instance_id.replace(/^./, (c: string) => (c === '0' ? '1' : '0')),
     resolving.command_id,
   );
-  assert.throws(() => openGame(a.db, source, a.host), /save_corrupt/);
+  assert.throws(
+    () => openGame(a.db, source, a.host),
+    (e: any) => e.cause?.kind === 'save_corrupt',
+  );
   a.sql.close();
 });

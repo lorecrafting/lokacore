@@ -4,10 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { coldReopen, elapsedBundle, elapsedHost } from './__tests__/elapsed-host.test.ts';
-import { localSession } from './session.ts';
+import { localSession, openGame } from './session.ts';
 import { bundle as deerBundle } from '../../../kernel/ts/test/deer_fixture.ts';
 import { bundle as patrolBundle } from '../../../kernel/ts/test/patrol_fixture.ts';
-import { practicalHost } from './__tests__/practical-host.ts';
 
 // Breaks: the test replay kept by coldReopen stops comparing a replayed decision with the stored one,
 // so every sampler's determinism cover passes vacuously. Open itself accepts the same forgery.
@@ -28,6 +27,43 @@ test('coldReopen replays a lawful save and refuses a receipt its replay does not
       row.invocation_id as string,
     );
   assert.throws(() => coldReopen(path, bundle), /malformed JSON/);
+  a.sql.close();
+});
+
+// Breaks: opening walks the receipts, or sorts them all for the newest, so a save opens slower the
+// longer it is played (loka-tf2yw.17). Counts the receipt rows SQLite hands the host at two lengths.
+test('opening a save reads no more receipts after a longer play', () => {
+  const bundle = elapsedBundle(),
+    a = elapsedHost(':memory:', undefined, bundle);
+  const readAfter = (looks: number) => {
+    for (let i = 0; i < looks; i++)
+      a.game.invoke({ action_key: 'look', target_ids: [], input: {} } as never);
+    let rows = 0;
+    const count = (sql: string, found: unknown[]) => {
+      if (!/\breceipt\b/.test(sql)) return;
+      rows += found.length;
+      const plan = JSON.stringify(a.sql.prepare(`EXPLAIN QUERY PLAN ${sql}`).all());
+      assert.doesNotMatch(plan, /TEMP B-TREE/, sql);
+    };
+    const db: typeof a.db = {
+      ...a.db,
+      getAllSync: (sql, ...p) => {
+        const found = a.db.getAllSync<any>(sql, ...p);
+        count(sql, found);
+        return found;
+      },
+      getFirstSync: (sql, ...p) => {
+        const found = a.db.getFirstSync<any>(sql, ...p);
+        count(sql, found ? [found] : []);
+        return found;
+      },
+    };
+    openGame(db, bundle, a.host).view();
+    return rows;
+  };
+  const short = readAfter(3);
+  assert.ok(short > 0);
+  assert.equal(readAfter(60), short);
   a.sql.close();
 });
 
@@ -89,22 +125,18 @@ test('open refuses a head that is not the newest receipt, and offers Start over'
   assert.equal(s.failed()?.startOver, true);
 });
 
-// Breaks: a reader's TypeError on a row of the wrong shape (deerSave in load; the newest receipt's
-// narration in openGame) escapes as a crash, startOver false, and the player is stuck on that save.
-for (const [name, at, bundle, directions] of [
-  ['an older receipt', 0, deerBundle, ['south', 'south', 'west']],
-  ['the newest receipt', 1, patrolBundle(), ['north', 'north']],
-] as const)
-  test(`a null op in ${name} reaches the Fault page with Start over`, (t) => {
-    const { edit, session } = played(t, bundle, [...directions]);
-    edit(at, (d) => ({ ...d, delta: { ...d.delta, ops: [null] } }));
-    const s = session();
-    assert.equal(s.game(), undefined);
-    assert.equal(s.failed()?.kind, 'save_corrupt');
-    assert.equal(s.failed()?.startOver, true);
-    assert.equal(s.startOver(), undefined);
-    assert.ok(s.game());
-  });
+// Breaks: a reader's TypeError on the newest receipt (its narration, in openGame) escapes as a crash,
+// startOver false, and the player is stuck on that save.
+test('a null op in the newest receipt reaches the Fault page with Start over', (t) => {
+  const { edit, session } = played(t);
+  edit(1, (d) => ({ ...d, delta: { ...d.delta, ops: [null] } }));
+  const s = session();
+  assert.equal(s.game(), undefined);
+  assert.equal(s.failed()?.kind, 'save_corrupt');
+  assert.equal(s.failed()?.startOver, true);
+  assert.equal(s.startOver(), undefined);
+  assert.ok(s.game());
+});
 
 // Breaks: a shape a loader or narration trips on strands the player on a fault with no way forward.
 test('a null op in any receipt opens or offers Start over', (t) => {
@@ -122,28 +154,13 @@ test('a null op in any receipt opens or offers Start over', (t) => {
   }
 });
 
-// Breaks: the skills loader trips on an older receipt's null op: a plain fault, not a refusal.
-test('a null op in an older receipt of a world with skills refuses as corrupt', (t) => {
-  const a = practicalHost();
-  t.after(() => a.sql.close());
-  for (const direction of ['east', 'west']) a.invoke('move', [], { direction });
-  const first = a.sql.prepare('SELECT command_id, response FROM receipt ORDER BY revision').get()!;
-  a.sql
-    .prepare('UPDATE receipt SET response=? WHERE command_id=?')
-    .run(
-      JSON.stringify({ ...JSON.parse(first.response as string), delta: { ops: [null] } }),
-      first.command_id as string,
-    );
-  assert.throws(() => a.reopen(), /save_corrupt/);
-});
-
 // Breaks: a bug of ours reading a lawful save offers Start over, and confirming wipes what an update would open.
 for (const [name, method, sql] of [
   ['load', 'getAllSync', /FROM receipt/],
   [
     'the narration read',
     'getFirstSync',
-    /SELECT revision, command_id, command, response FROM receipt WHERE scope = ?/,
+    /SELECT rowid AS row, command_id, command, response FROM receipt/,
   ],
 ] as const)
   test(`a TypeError in ${name} on a lawful save is a plain fault with the bytes kept`, (t) => {

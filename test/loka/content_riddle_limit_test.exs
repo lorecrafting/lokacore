@@ -75,8 +75,7 @@ defmodule Loka.ContentRiddleLimitTest do
   end
 
   # Breaks (loka-x6t.5 save re-check, twin of kernel/ts/test/riddle.test.ts): a reopening hub answer
-  # directly assigning a bounded riddle's answer fact (riddle-save proves it by one receipt)
-  # compiles; or the check flags an unbounded riddle's fact or any other fact.
+  # directly assigning a bounded riddle's answer fact (only its own answer may) compiles; or the check flags an unbounded riddle's fact or any other fact.
   test "a reopening dialogue rejects a direct assignment of a bounded riddle answer fact", %{
     dir: dir
   } do
