@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
+import { view } from './__tests__/combat-book.test.ts';
+import { mounted } from './__tests__/mounted.ts';
 import { book } from './__tests__/polish-book.test.ts';
 
 // Breaks: no Attack for the pack's other foe, one for the foe already fought, a press that leaves the
@@ -29,4 +31,24 @@ test("the fight's other foe has an Attack card until one foe is left", (t) => {
   }
   assert.ok(foe(), 'one goblin fights on');
   assert.deepEqual(attacks(), []);
+});
+
+// Breaks: a card names another foe than the one its press strikes. A pack today is one kind, so the two
+// kinds are made by hand (__tests__/mounted.ts).
+test("an Attack card names the foe it strikes, as the foe's lists do", () => {
+  const foe = (id: string, words?: object) => ({ id, name: `npc.${id}`, ...(words && { words }) });
+  const foes = [foe('rat'), foe('crow', { article: 'a', bare: 'crow.bare' })];
+  const attack = { action_key: 'attack', label: 'action.attack', available: true };
+  const h = mounted(
+    view({
+      combat: { ...view().combat!, active_opponents: foes },
+      entities: foes.map((f) => ({ ...f, kind: 'npc', actions: [attack] })),
+    } as never),
+  );
+  const { text } = h.game;
+  const words: Record<string, string> = { 'npc.crow': 'a crow', 'crow.bare': 'crow' };
+  h.game.text = (key) => words[key] ?? text(key);
+  const cards = () => h.texts().filter((t) => /rat$|crow$/.test(t));
+  assert.deepEqual(cards(), ['Attack a marsh rat', 'Attack the crow']);
+  h.close();
 });
