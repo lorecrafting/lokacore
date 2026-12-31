@@ -266,6 +266,53 @@ test("the row in Checks opens the talk with the cursor in the player's words", a
   assert.equal(p.boxes()[0].props.autoFocus, true);
 });
 
+// Break (review of #1033): the row pressed with the box on the page making it anew from the file, which has not yet what was
+// typed: what is typed next is then written over that; the talk it opens missing from Project's Lately.
+test('the row leaves a box on the page as it is, and puts the cursor in it', async (t) => {
+  const { toName } = await import('./build/conversation.tsx');
+  delete talk.name;
+  bed.prompt = 'bed.prompt'; // compiled words are keys, here too
+  const p = await page(TALK, { ...talk, prompt: 'talk.prompt' });
+  const key = p.boxes()[0].key;
+  let there = '';
+  const box = { dataset: { box: `${FILE}:["name"]` }, closest: () => null, focus: () => (there = 'name') }; // prettier-ignore
+  Object.assign(globalThis, { document: { querySelectorAll: () => [box] } });
+  t.after(() => Reflect.deleteProperty(globalThis, 'document'));
+  const lately = t.mock.method(globalThis.localStorage, 'setItem');
+  toName(TALK);
+  assert.match(String(lately.mock.calls[0]?.arguments[1]), /dialogue\/talk/);
+  assert.deepEqual([there, p.boxes()[0].key], ['name', key]);
+});
+
+// Breaks (review of #1033): words left in that box, their write refused, whose row in Checks leads to All settings, where they
+// have none; or to the talk's page where it has none, or for another field; a field no file has yet not drawn there.
+test('words left unsaved lead to the page that has their box', async (t) => {
+  const kept = globalThis.sessionStorage;
+  Object.assign(globalThis, { sessionStorage: undefined });
+  t.after(() => Object.assign(globalThis, { sessionStorage: kept }));
+  const { openLeft } = await import('./build/lintsaid.ts');
+  const { reveals } = await import('./build/reveal.ts');
+  bed.prompt = 'bed.prompt';
+  delete bed.entry;
+  const whole = { ...talk, prompt: 'talk.prompt' };
+  await page(TALK, whole);
+  const to = (ref: string, file: string, ...path: string[]) => {
+    openLeft({ ref, file, path, key: `${file}:${JSON.stringify(path)}` });
+    return opens.at(-1);
+  };
+  assert.equal(to(TALK, FILE, 'name'), 'talking:hob');
+  assert.equal(
+    to(BED, 'dialogues/bed.json', 'name'),
+    'def:dialogues/bed.json',
+    'an answer opens it',
+  );
+  assert.equal(to(TALK, FILE, 'keyword'), `def:${FILE}`);
+  assert.ok(reveals().includes(`${FILE}:["keyword"]`));
+  assert.equal(to(HOB, 'npcs/hob.json', 'name'), 'def:npcs/hob.json');
+  await page(TALK, { ...whole, keyword: 'ale' });
+  assert.equal(to(TALK, FILE, 'name'), `def:${FILE}`, 'a word opens it');
+});
+
 // Breaks: a picker, or a press with every answer shown, left behind what is pressed next; an empty box left by a refused write;
 // what an answer may be given listed by its key, not as its page has them.
 test('a press leaves nothing else open', async () => {

@@ -3,13 +3,14 @@
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import type { Message } from '../live.ts';
 import { keyOf, tidy } from './checksaid.ts';
-import { toName } from './conversation.tsx';
+import { hasName, toName } from './conversation.tsx';
 import { aimAt, type Step } from './formwrite.ts';
 import { given, refKey, said } from './given.ts';
 import { fileOf } from './homes.tsx';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { stem } from './refs.ts';
+import { reveal } from './reveal.ts';
 import { unwritten } from '../prose_rules.ts';
 import { asName, fileSaid, leads, led } from './things.ts';
 
@@ -44,6 +45,13 @@ export function openAt(ref: string, path: Step[]) {
   const dir = KINDS.find((k) => k.node === node)?.dir;
   aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
   known.open(`def:${file}`);
+}
+/** Opens field `key`, at `path` of `file`, with the words left in it. */
+export function openLeft(l: { ref: string; key: string; file: string; path: Step[] }) {
+  if (l.path.join() === 'name' && hasName(l.ref)) return toName(l.ref);
+  reveal(l.key, true); // typed in on a page that draws it unwritten, as All settings does not
+  aimAt(l.file, l.path);
+  known.open(`def:${l.file}`);
 }
 type Talk = {
   choices?: Record<string, { label?: string }>;
