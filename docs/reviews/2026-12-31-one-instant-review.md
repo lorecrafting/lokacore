@@ -29,6 +29,16 @@ The engine does what the decision says, and no world it leaves was found unsound
 - **N3 (nit, reproduced)** `kernel/ts/src/runtime/proposal.ts:382`: `joinTail` starts at `mark`, before the run's own ops, so this `joinEarlier`
   joins nothing more. Without it 10,800 paired advances differ only in 7 cases, in group numbers, and 24 test files stay green.
 
+## Fix disposition (the developer's, source head `edf0b91b2`)
+
+- **S1** fixed: the fact is keyed as the engine keys it; with `wage` after the clock the test fails.
+- **S2** fixed, not only stated: `runClock` takes the hour the drain sorts it at, so its rules read and write at that hour. The rope case
+  is a test and fails without it. The two `exposure` tests that pinned the end of the wait now give the hour.
+- **S3** fixed in both places; `docs/system/save.md` had the same order for a flight and a population.
+- **N1** fixed; the `schedule` test also swaps the two ids and fails without the key in the order.
+- **N2** fixed: a delayed rule meets the clock job (a new test) and a deadline (a second case); each fails when the two kinds are swapped.
+- **N3** fixed: the call is deleted. All kernel tests pass and no transcript changes.
+
 ## Checked
 
 - **Sight checks removed.** They judged only whether a later sight might reuse its fight's older group, not whether the world was sound. What
