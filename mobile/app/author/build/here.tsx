@@ -1,4 +1,4 @@
-// People and things open in place (docs/system/book-ui.md, The quiet page): the pencil beside each sentence that names some,
+// People and things open in place (docs/system/build/quiet-page.md): the pencil beside each sentence that names some,
 // and under it what the room says of each and, of the one that is open, its own page (itempage.tsx). Under the list, one line for the rest (behind.tsx). One stands open (one.ts).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';

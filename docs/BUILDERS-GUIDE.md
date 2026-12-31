@@ -3,7 +3,7 @@
 Writing a cartridge by hand? Start at [writing the game](guides/writing-the-game.md). This page is
 the agents' reference: source shortcuts, mechanics by kind, compile and coverage checks.
 
-Authors build in the game screen's Build mode ([Book UI, Author mode](system/book-ui.md#author-mode-dev-only)); this page is the
+Authors build in the game screen's Build mode ([Book UI, Author mode](system/build/README.md)); this page is the
 files under it. You write JSON source, compile it into a
 versioned [cartridge](system/glossary.md), and play or replay the result. The compiler and
 loader validate content before a world starts. Arbitrary builder spawning is

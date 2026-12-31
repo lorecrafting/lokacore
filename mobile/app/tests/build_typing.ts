@@ -1,6 +1,6 @@
 // size: allow 450, one table of new pages, and one world booted for all that is typed into it
 // npm run test:typing, test:pages, test:phrases: what is typed straight after a press that opens a page with a box to write in
-// (docs/system/book-ui.md "Author mode"; loka-mgcff.29). Real keys, with no wait for the page between them.
+// (docs/system/build/README.md; loka-mgcff.29). Real keys, with no wait for the page between them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

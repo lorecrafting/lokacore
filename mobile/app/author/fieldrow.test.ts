@@ -1,4 +1,4 @@
-// A field of Everything else as a row (build/fieldrow.tsx; docs/system/book-ui.md "Author mode").
+// A field of Everything else as a row (build/fieldrow.tsx; docs/system/build/README.md).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

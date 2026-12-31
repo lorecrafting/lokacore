@@ -1,6 +1,6 @@
 // size: allow 368, its cases share one served world
 // npm run test:rows, second file: Tab from a name to the description, what is typed on the way, and a reload under it
-// (docs/system/book-ui.md "Author mode"; loka-mgcff.24).
+// (docs/system/build/README.md; loka-mgcff.24).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';

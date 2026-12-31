@@ -79,7 +79,7 @@ stay on this Mac alone.
 
 ## Build
 
-Build, switched on in the Book, is the editor; its rules are [author mode](../system/book-ui.md#author-mode-dev-only).
+Build, switched on in the Book, is the editor; its rules are [author mode](../system/build/README.md).
 Its strip holds Hold, the last edit's timing, Undo and Checks. The notebook beside the page has the
 cartridge's contents, the map, the story list and flow, and the Tools tab (checkpoints, game time,
 the State, Why and Step readers, Numbers). Click a line's pencil, or double-click a line outside Build,

@@ -8,7 +8,7 @@ session in Build alone, without the panel? I walked the 11 steps of the PM brief
 keyed `zz-audit` and then deleted; `diff -r` against a backup taken first came back clean, so nothing
 was left behind. Main was at `64dbc3579`.
 
-Authorities: [Book UI, Author mode](../system/book-ui.md#author-mode-dev-only) (named rules below
+Authorities: [Book UI, Author mode](../system/build/README.md) (named rules below
 are its bullets, e.g. "Build: the generic sheet"), [component catalogue](../BOOK-UI-COMPONENTS.md),
 [builder words](builder-words.md), [builder mode R&D](../rnd/in-game-builder-mode-2026-11-19.md).
 

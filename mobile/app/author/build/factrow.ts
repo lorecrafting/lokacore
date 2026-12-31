@@ -1,4 +1,4 @@
-// A condition or step that names a fact, kept to what that fact takes (docs/system/book-ui.md "Author mode"): the
+// A condition or step that names a fact, kept to what that fact takes (docs/system/build/README.md): the
 // compiler refuses a number's test on a yes-or-no fact, and one kept for each person with nobody named.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import type { Obj } from './formwrite.ts';

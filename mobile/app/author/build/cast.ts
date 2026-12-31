@@ -1,5 +1,5 @@
 // What a conversation needs said beside a write to it: its people and items stand in its cast, and what it gives once is
-// taken once (docs/system/book-ui.md "Author mode").
+// taken once (docs/system/build/README.md).
 import { added } from '../../../../kernel/ts/play/card.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
