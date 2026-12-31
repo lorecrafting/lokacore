@@ -263,61 +263,29 @@ test('sight-only completion cannot authorize an equal-time slot rebind', () => {
   assert.equal(sightRebindValid(state, ops as never, index, clear.writer_group), false);
 });
 
-// Breaks: an equal-due surviving round blocks sight with conflicting_write, or flight leaves its successor active.
-test('two missed rounds hand off only the matching encounter and successor at +300', () => {
-  let w = walkToWillow(missing());
-  const id = deer(w, 'willow_deer');
-  w = command(w, 'attack', id, 4);
-  w = elapsed(w, 64950).world;
-  const r = elapsed(w, 65100);
-  assert.equal(r.decision.kind, 'accepted');
-  assert.equal(r.world.state.containers[id], r.world.roomIds[ref('room', 'drowned_oak')]);
-  assert.equal(Object.values(r.world.state.encounters ?? {})[0]?.status, 'closed');
-  const group =
-    r.decision.kind === 'accepted' &&
-    r.decision.delta.ops.find((o) => o.op === 'encounter.advance')?.writer_group;
-  assert.ok(group);
-  const closed =
-    r.decision.kind === 'accepted' && r.decision.delta.ops.find((o) => o.op === 'encounter.close');
-  assert.equal(closed && closed.writer_group, group);
-  const sightDone =
-    r.decision.kind === 'accepted' &&
-    r.decision.delta.ops.find((o) => o.op === 'job.complete' && w.state.jobs?.[o.job_id]?.sight);
-  assert.notEqual(sightDone && sightDone.writer_group, group);
-  const successor =
-    r.decision.kind === 'accepted' &&
-    r.decision.delta.ops.find((o) => o.op === 'job.schedule' && o.encounter_id);
-  assert.equal(
-    successor && successor.op === 'job.schedule' && ended(r, successor.job_id),
-    'job.cancel',
-  );
+// Breaks: a round due with the sight faults the wait, strikes from the next room, or leaves its successor
+// active, whichever job id is the smaller (attack 4 and 7 differ in that).
+test('a round due as the deer sees the player misses, then the deer flees and the fight closes', () => {
+  const orders = [4, 7].map((n) => {
+    let w = walkToWillow(missing());
+    const id = deer(w, 'willow_deer');
+    w = command(w, 'attack', id, n);
+    w = elapsed(w, 64950).world;
+    const r = elapsed(w, 65100);
+    assert.ok(r.decision.kind === 'accepted');
+    const { events, delta } = r.decision;
+    assert.equal(events.filter((e) => e.payload.type === 'attack_result').length, 2);
+    assert.equal(r.world.state.containers[id], r.world.roomIds[ref('room', 'drowned_oak')]);
+    assert.equal(Object.values(r.world.state.encounters ?? {})[0]?.status, 'closed');
+    const successor = delta.ops.find((o) => o.op === 'job.schedule' && o.encounter_id);
+    assert.equal(successor?.op === 'job.schedule' && ended(r, successor.job_id), 'job.cancel');
+    const due = Object.entries(w.state.jobs!).filter(([, j]) => j.due_time === 65100);
+    return due.sort(([a], [b]) => (a < b ? -1 : 1)).map(([, j]) => !!j.sight)[0];
+  });
+  assert.deepEqual(orders.sort(), [false, true]);
 });
 
-// Breaks: sight-first equal-time ordering leaves the round active or lets it strike from the next room.
-test('sight-first +300 cancels the pending round before any off-room hit', () => {
-  let w = walkToWillow(missing());
-  const id = deer(w, 'willow_deer');
-  w = command(w, 'attack', id, 7);
-  w = elapsed(w, 64950).world;
-  const round = Object.values(w.state.encounters ?? {})[0]!.job_id;
-  const r = elapsed(w, 65100);
-  assert.equal(r.decision.kind, 'accepted');
-  if (r.decision.kind !== 'accepted') return;
-  assert.deepEqual(
-    r.decision.events.filter((e) => e.payload.type === 'attack_result'),
-    [],
-  );
-  assert.equal(ended(r, round), 'job.cancel');
-  assert.equal(r.world.state.containers[id], r.world.roomIds[ref('room', 'drowned_oak')]);
-  assert.equal(Object.values(r.world.state.encounters ?? {})[0]?.status, 'closed');
-  const close = r.decision.delta.ops.find((o) => o.op === 'encounter.close');
-  const sightDone = r.decision.delta.ops.find(
-    (o) => o.op === 'job.complete' && w.state.jobs?.[o.job_id]?.sight,
-  );
-  assert.equal(close?.writer_group, sightDone?.writer_group);
-});
-
-// Breaks: the narrow handoff silently permits an unrelated cross-group encounter overwrite.
+// Breaks: compose lets an unrelated cross-group encounter overwrite.
 test('an unrelated group still conflicts on the encounter target', () => {
   let w = walkToWillow(missing());
   const id = deer(w, 'willow_deer');
