@@ -1,7 +1,8 @@
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { bodyOf, refString, type World } from '../../../kernel/ts/src/runtime/decision.ts';
 
-/** Reject malformed current rows; opening does not prove their causal history. */
+/** Reject malformed current rows; opening does not prove their causal history, nor which rooms the two
+ * stand in: a ferry, an arrest or a rule moves either, and every patrol press checks the rooms itself. */
 export function patrolSave(world: World) {
   const invalid = () => {
     throw new SyntaxError('malformed JSON: invalid patrol row');
@@ -16,22 +17,10 @@ export function patrolSave(world: World) {
       row.actor_id !== world.character ||
       row.body_id !== bodyOf(world, row.actor_id) ||
       row.npc_id !== world.entityIds[refString(settings.npc)] ||
+      !world.rooms[world.state.containers[row.npc_id]] ||
       row.cursor >= settings.route.length ||
       new Set(row.credit).size !== row.credit.length ||
       row.credit.some((r) => !settings.checkpoints.some((c) => world.roomIds[refString(c)] === r))
-    )
-      invalid();
-    const leaderRoom = world.roomIds[refString(settings!.route[row.cursor])];
-    const source =
-      world.roomIds[
-        refString(
-          settings!.route[(row.cursor + settings!.route.length - 1) % settings!.route.length],
-        )
-      ];
-    if (
-      world.state.containers[row.npc_id] !== leaderRoom ||
-      (row.status === 'together' && world.state.containers[row.body_id] !== leaderRoom) ||
-      (row.status === 'awaiting' && world.state.containers[row.body_id] !== source)
     )
       invalid();
   }

@@ -201,6 +201,7 @@ test('malformed patrol rows refuse without rewriting SQLite', async (t) => {
     'quest_instance_id',
     'credit',
     'fractional',
+    'leader in no room',
   ])
     await t.test(field, () => {
       const a = setup();
@@ -214,6 +215,10 @@ test('malformed patrol rows refuse without rewriting SQLite', async (t) => {
           a.sql
             .prepare('UPDATE state_row SET value=? WHERE section=? AND key=?')
             .run(JSON.stringify({ ...p.value, cursor: 0.5 }), 'patrols', p.key);
+        else if (field === 'leader in no room')
+          a.sql
+            .prepare('UPDATE state_row SET value=? WHERE section=? AND key=?')
+            .run(JSON.stringify(p.value.body_id), 'containers', p.value.npc_id);
         else {
           const bad = {
             ...p.value,

@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-6tddw: what falls due at one instant runs in a fixed order, independent review (engine, protocol)](2026-12-31-one-instant-review.md): **APPROVE WITH NOTES**
+- [loka-t8yic: a save opens wherever the rules took a creature, independent review (save loading)](2026-12-31-hunter-save-review.md): **APPROVE WITH NOTES**
 - [loka-xe308: a full room and a full pack always draw, independent review](2026-12-31-full-room-review.md): **CHANGES REQUIRED**
 - [loka-ajh8r: a field open on two pages has one draft, independent review (Build)](2026-12-30-two-copies-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.16, loka-xqxqr: a random player as a CI check, and created things by id, independent review (engine)](2026-12-30-roam-check-review.md): **APPROVE**
