@@ -153,7 +153,8 @@ function openHound(
   ];
 }
 
-/** Invoked only after an accepted actual player Move or Flee transfer. */
+/** Invoked only after an accepted actual player Move or Flee transfer. A rule may have ended the
+ * quest since the last one: the route is then over too, wherever this one leads, and pays nothing. */
 export function travel(
   world: World,
   command: Command,
@@ -163,7 +164,7 @@ export function travel(
   mint: Mint,
   steps: Steps,
 ) {
-  const before = current(world, command.payload.actor_id)?.attempt;
+  const { attempt: before, quest } = current(world, command.payload.actor_id) ?? {};
   if (
     !before ||
     before.status !== 'active' ||
@@ -172,7 +173,7 @@ export function travel(
     return { ops: [] as DeltaOp[], events: [] as ExpeditionEvent[], narration: [] };
   const { spec, ref } = definition(world);
   const allowed = spec.footprint.some((room) => world.roomIds[refString(room)] === to);
-  if (!allowed)
+  if (!allowed || quest!.state !== 'active')
     return {
       ops: [transition(before, { ...before, cursor: 0, sheltered: false, status: 'failed' })],
       events: [] as ExpeditionEvent[],

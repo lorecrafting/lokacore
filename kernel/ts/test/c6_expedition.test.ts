@@ -1,3 +1,5 @@
+// mutate-covers: src/mechanics/expedition/sequence.ts
+// mutate-covers: src/view/quest_journal.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { step, gameView, type World } from '../src/index.ts';
@@ -69,7 +71,8 @@ test('five ordered post-start entries alone resolve S27 and lower faction once',
   assert.equal(a.view().time, 64800);
 });
 
-// Breaks: an outside-footprint exit retains old credit, or a stale prior attempt can use shelter after retry.
+// Breaks: an outside-footprint exit retains old credit, a stale prior attempt can use shelter after
+// retry, or the journal loses the way on while the route runs or the failed words after it.
 test('departure fails only the attempt and Restart immediately binds a new identity', () => {
   const a = setup(23);
   const start = a.command({
@@ -79,10 +82,13 @@ test('departure fails only the attempt and Restart immediately binds a new ident
   });
   assert.equal(start.kind, 'accepted');
   const first = a.attempt()!.attempt_id;
+  const entry = () => a.view().journal.find((q) => q.quest.key === 'night_walk')!;
   assert.equal(a.command({ type: 'flee' }).kind, 'accepted');
   assert.equal(a.attempt()?.cursor, 1);
+  assert.equal(entry().expedition?.next_room?.key, 'glade');
   assert.equal(a.command({ type: 'move', direction: 'north' }).kind, 'accepted');
   assert.equal(a.attempt()?.status, 'failed');
+  assert.equal(entry().journal, 'walk.journal.failed');
   assert.equal(a.attempt()?.cursor, 0);
   // Use ordinary exits to regain the trailhead; no clock or hound replacement gate applies.
   assert.equal(a.command({ type: 'move', direction: 'south' }).kind, 'accepted');
@@ -155,4 +161,40 @@ test('entering the next edge target from another footprint room earns no credit'
   // route[4] is glade to ford; this entry into ford came from hollow.
   assert.equal(a.attempt()?.cursor, 4);
   assert.equal(a.attempt()?.status, 'active');
+});
+
+// Breaks: a route whose quest a rule failed walks on, and its last step faults, for good; the
+// journal still names the way on, or trades the rule's outcome for the attempt's failure.
+test('a route whose quest a rule failed ends failed at the next step, unpaid', () => {
+  const a = setup(18, (c) => {
+    c.lock.capabilities.reaction = c.manifest.requires.capabilities.reaction = 1;
+    const quest = sampler.ref('quest', 'night_walk');
+    c.reactions = {
+      [`${sampler.prefix}:reaction/lose`]: {
+        key: 'lose',
+        on: { event: 'entity_entered_room', room: sampler.ref('room', 'hollow') },
+        steps: [{ op: 'quest.fail', quest, outcome: 'lost' }],
+      },
+    };
+    // Any text but the journal's own `failed`, for the rule's outcome.
+    c.quests[`${sampler.prefix}:quest/night_walk`].journal.outcomes = { lost: 'walk.shelter' };
+  });
+  const told = (payload: object) => {
+    const d = a.command(payload) as { kind: string; narration?: { key: string }[] };
+    assert.equal(d.kind, 'accepted', JSON.stringify(d));
+    return d.narration?.some((n) => n.key === 'walk.failed') ?? false;
+  };
+  const entry = () => a.view().journal.find((q) => q.quest.key === 'night_walk')!;
+  told({ type: 'expedition', detail_id: a.detail('cairn'), transition: 'start' });
+  told({ type: 'flee' });
+  for (const direction of ['west', 'south']) told({ type: 'move', direction });
+  assert.equal(entry().state, 'failed');
+  assert.equal(entry().expedition?.next_room, undefined);
+  assert.equal(told({ type: 'move', direction: 'north' }), true);
+  assert.equal(a.attempt()?.status, 'failed');
+  assert.equal(entry().journal, 'walk.shelter');
+  // route[4], the step that faulted.
+  assert.equal(told({ type: 'move', direction: 'east' }), false);
+  assert.equal(value(a.world(), a.world().character, sampler.ref('fact', 'night_survived')), false);
+  assert.equal(value(a.world(), a.world().character, sampler.ref('fact', 'wild_standing')), 0);
 });
