@@ -534,7 +534,7 @@ test('red control: a rule that throws on the hour is delivery_dropped', () => {
   const raid = edited(compiled('raid_sampler'), (c) => {
     delete c.manifest.time_policy; // so that a wait may pass the hour
   });
-  const bug = { key: 'bug', on: HOURLY, steps: [null] } as never;
+  const bug: any = { key: 'bug', on: HOURLY, steps: [null] };
   const cartridge = { ...raid, reactions: { ...raid.reactions, bug } };
   const f = caught(KERNEL, [{ cartridge, hash: '', artifact: '' }]);
   assert.equal(f.id, 'delivery_dropped');

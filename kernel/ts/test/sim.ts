@@ -237,7 +237,7 @@ export function checked(
       world,
       bytes,
       code,
-      ...(bad && { failure: { id: bad, detail: dropped ? encode(dropped as never) : code } }),
+      ...(bad && { failure: { id: bad, detail: dropped ? JSON.stringify(dropped) : code } }),
     };
   } catch (e) {
     return { world: before, bytes: '', code: 'threw', failure: { id: 'threw', detail: String(e) } };
