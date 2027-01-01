@@ -291,9 +291,9 @@
   "conditions": [
    {
     "label": "condition.bleeding",
-    "ends_at": 27000,
+    "ends_at": 28500,
     "duration": 1800,
-    "next_tick_at": 26100,
+    "next_tick_at": 27000,
     "resource": "hp",
     "per_tick": -1,
     "tick_every": 900,
@@ -458,11 +458,11 @@
     "available": true
    }
   ],
-  "time": 25350,
+  "time": 26700,
   "calendar_status": {
    "day": 1,
    "hour": 7,
-   "subdivision": 0,
+   "subdivision": 1,
    "solar": "day",
    "lunar": "new",
    "weather": "heat",
@@ -490,10 +490,10 @@
      "kind": "resource",
      "key": "hp"
     },
-    "current": 17,
+    "current": 6,
     "maximum": 20,
-    "band": "hurt",
-    "tone": "warning"
+    "band": "dying",
+    "tone": "danger"
    },
    {
     "resource": {
@@ -514,7 +514,7 @@
      "kind": "resource",
      "key": "mv"
     },
-    "current": 98,
+    "current": 100,
     "maximum": 100,
     "band": "mv_ready",
     "tone": "normal"
@@ -558,7 +558,30 @@
   "The boar hits you.",
   "The tusk opens a wound; you are bleeding.",
   "The tusk leaves a scar that will not fade.",
-  "the iron smell of your own blood"
+  "the iron smell of your own blood",
+  "You miss the boar.",
+  "The boar has a few bruises.",
+  "The boar quickly attacks and hits 2 times.",
+  "The boar hits you.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has some cuts.",
+  "The boar quickly attacks and hits 2 times.",
+  "The boar hits you.",
+  "Blood runs from the wound.",
+  "You miss the boar.",
+  "The boar has some cuts.",
+  "The boar quickly attacks 2 times and hits once.",
+  "The boar hardly hits you.",
+  "The boar misses you.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has some cuts.",
+  "The boar quickly attacks and hits 2 times.",
+  "The boar hits you hard.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has many nasty wounds."
  ],
  "combatLog": [
   "You quickly attack 2 times and hit once.",
@@ -567,7 +590,29 @@
   "The boar quickly attacks 2 times and hits once.",
   "The boar hits you.",
   "The tusk opens a wound; you are bleeding.",
-  "The tusk leaves a scar that will not fade."
+  "The tusk leaves a scar that will not fade.",
+  "You miss the boar.",
+  "The boar has a few bruises.",
+  "The boar quickly attacks and hits 2 times.",
+  "The boar hits you.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has some cuts.",
+  "The boar quickly attacks and hits 2 times.",
+  "The boar hits you.",
+  "You miss the boar.",
+  "The boar has some cuts.",
+  "The boar quickly attacks 2 times and hits once.",
+  "The boar hardly hits you.",
+  "The boar misses you.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has some cuts.",
+  "The boar quickly attacks and hits 2 times.",
+  "The boar hits you hard.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has many nasty wounds."
  ],
  "details": {}
 }
