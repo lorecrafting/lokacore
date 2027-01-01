@@ -109,14 +109,14 @@ const SAID: [RegExp, (f: About, ...m: string[]) => Part[]][] = [
       t`${named('npc', npc!)}: the player can give them other things first, and they hold ${most!} at most, so ${answer(f, choice!)} could never be picked. Empty “Most items they hold”.`,
   ],
   [
-    /^resolves quest (\S+) at a set hour/,
+    /^resolves quest (\S+) when time sets it off/,
     (f, quest) =>
-      t`${me(f)}: at the set hour this rule finishes the quest “${named('quest', quest!)}”. If the goal is not met yet, the whole rule does nothing. Add the condition “${goalMet(quest!)}”.`,
+      t`${me(f)}: time sets this rule off, and it finishes the quest “${named('quest', quest!)}”. If the goal is not met yet, the whole rule does nothing. Add the condition “${goalMet(quest!)}”.`,
   ],
   [
     /^sets (\S+), which quiets a pack by rule (\S+), and/,
     (f, fact, rule) =>
-      t`${me(f)}: at the set hour this rule sets ${named('fact', fact!)}, but ${named('reaction', rule!)} quiets a pack only when the player sets it, so nothing is quieted.`,
+      t`${me(f)}: time sets this rule off, and it sets ${named('fact', fact!)}, but ${named('reaction', rule!)} quiets a pack only when the player sets it, so nothing is quieted.`,
   ],
   [
     /^nothing resolves or fails this quest/,

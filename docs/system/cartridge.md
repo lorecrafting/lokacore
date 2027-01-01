@@ -282,8 +282,10 @@ field of the op; a list names the only fields run besides `op`.
 **When a rule cannot do its step.** A rule's steps happen all together or not at all. If one cannot be done after the
 player's own act, the act is refused. If time set the rule off (an hour, a status, a delay), only the rule is left out: none of
 its steps happen, the drop is recorded and time goes on. So put steps that belong together, such as the pay and the
-quest's end, in one rule: of two rules the first may pay every hour while the second cannot finish the quest. An hourly rule
-that finishes a quest asks `quest_ready` first; Checks (`lib/loka/content/lint_clock.ex`) tells of one that does not.
+quest's end, in one rule: of two rules the first may pay every hour while the second cannot finish the quest. A rule on
+`clock_hour`, `status_ticked` or `status_expired` that finishes a quest asks `quest_ready` first; Checks
+(`lib/loka/content/lint_clock.ex`) tells of one that does not. It does not follow a chain: a rule of these that emits an event
+whose own rule finishes the quest is not told of.
 
 `end_talk` closes the delivery actor's open conversation; the compiler admits it only on a player's own act (`choice_resolved`, `choice_opened`, `check_passed`, `check_failed`, `action_completed`, `story_point_reached`; `end_talk_event`), since any other event's delivery may fall past an NPC subject to whoever acted, or to the tick's root.
 

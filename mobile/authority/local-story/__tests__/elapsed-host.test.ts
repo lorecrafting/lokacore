@@ -2,12 +2,18 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { after } from 'node:test';
 import { encode, type Json } from '../../../../kernel/ts/src/foundation/canonical.ts';
 import { read } from '../../../../kernel/ts/test/read.ts';
 import { newWorld } from '../../../../kernel/ts/src/index.ts';
 import { receiptHistory } from '../receipt-history.ts';
 import { cartridgeOf, CONTEXT, openGame, SEED } from '../session.ts';
 import { load, type Db } from '../store.ts';
+
+// The engine drops a rule's answer to a due job whatever its fault, a bug of its own too, so a file whose tests leave
+// one here fails at its end. A test that expects some takes them out.
+export const dropped: string[] = [];
+after(() => assert.equal(dropped.length, 0, `${process.argv[1]} dropped:\n${dropped.join('\n')}`));
 
 export function elapsedBundle(policy: object = {}, calendar: object = {}) {
   const c = structuredClone(read('protocol/fixtures/cartridge_ferry_hash.json').value);
@@ -58,6 +64,7 @@ export function sqliteHost(
         fault.inserted = true;
         sql.exec('INSERT INTO child VALUES (1)'); // real deferred constraint: COMMIT fails
       }
+      if (String(p[0]).includes('"evaluation.delivery_dropped"')) dropped.push(String(p[0]));
       return sql.prepare(q).run(...p);
     },
     getFirstSync<T>(q: string, ...p: (string | number | null)[]) {

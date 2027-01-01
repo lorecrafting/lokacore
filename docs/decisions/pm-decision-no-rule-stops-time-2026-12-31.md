@@ -11,9 +11,10 @@ player saw only a world that never moves again.
 - Any fault of a rule's answer to a due job drops that answer whole, with its record `evaluation.delivery_dropped`: a quest
   finished before its goal is met, a pack's bell rung with no player there, and an error of the engine too. The job's own work, other
   rules' answers and what the rule wrote earlier at that instant stay.
-- It is still seen, by those who can mend it: the simulator and the kernel's test helpers fail on every drop a test does
-  not expect. Checks tells an author beforehand of the two an hourly rule can meet: a quest it finishes without asking
-  whether the goal is met, and a pack's bell, which only the player can ring.
+- It is still seen, by those who can mend it: the simulator and the test helpers of the kernel and the phone's host fail on
+  every drop a test does not expect. Checks tells an author beforehand of the two that a rule on an hour, or on a status that
+  ticks or ends, can meet: a quest it finishes without asking whether the goal is met, and a pack's bell, which only the player
+  can ring.
 - A delayed rule (`after`) is the same: its job completes, and then the rule answers it. So a limit it passes, which stopped
   time before, and a fault, which left no record, are dropped and recorded. Its two runs at one instant are judged apart, as
   they were.

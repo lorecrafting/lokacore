@@ -8,7 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
-import { bundled, elapsedBundle, elapsedHost } from './__tests__/elapsed-host.test.ts';
+import {
+  bundled,
+  dropped as taken,
+  elapsedBundle,
+  elapsedHost,
+} from './__tests__/elapsed-host.test.ts';
 
 const F = 'ferry_sampler@0.0.1';
 const ref = (kind: string, key: string) => ({
@@ -113,6 +118,7 @@ test('a reaction that faults at each hour is dropped and recorded, and time goes
   q.advance(); // to 20:13:20
   assert.deepEqual([q.state().clock, q.facts()], [72_800, { brim: 1, toll: 2, heard: 4 }]);
   assert.deepEqual(said(q.records()), [...at(68_400), ...at(72_000)]);
+  assert.equal(taken.splice(0).length, 4); // the host's check at the file's end
   q.sql.close();
 });
 
@@ -128,4 +134,5 @@ test('a wait past such an hour goes on and records what it dropped', () => {
     [game.world().state.clock, dropped.map((r) => r.data.rule)],
     [68_400, ['glut', 'rotten']],
   );
+  assert.equal(taken.splice(0).length, 2);
 });
