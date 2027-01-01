@@ -1,4 +1,4 @@
-// size: allow 586, one small author server serves every case
+// size: allow 587, one small author server serves every case
 // A cutscene's pages while they are being written (author/build/cutpages.tsx): an act pressed straight from the
 // box just typed in, a refused draft, a file that changed or could not be read. The author server is a small one that
 // keeps files, answers each write by their bytes' hash, and refuses a stale one.
@@ -458,11 +458,12 @@ test('words that could not be saved are said by their box', async () => {
   down = s.its;
   const box = s.boxes()[1]!.props;
   box.onFocus();
-  box.onChangeText('B2.');
+  box.onChangeText('B2. ');
   assert.ok(!s.words().includes('Not saved.'), 'not while it is typed in');
   box.onBlur();
   await idle();
   assert.ok(s.words().includes('Not saved.'));
+  assert.deepEqual([...drafts.values()], ['B2.'], 'as it was sent');
   down = '';
   await s.press('Save');
   await s.reload();

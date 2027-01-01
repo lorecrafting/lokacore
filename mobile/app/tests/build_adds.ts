@@ -62,20 +62,26 @@ test('words for two Adds cut off are joined, and ask before a line made there', 
 
 // Break (loka-utsro, formwrite.ts `unmade`): the first words of a new thing, or of a page added to a cutscene, whose box is not known
 // before the answer, are gone if the page is read anew before it, or once it was refused; or nothing says they wait.
-const FIRST: Record<string, [(p: Page) => Promise<unknown>, (p: Page) => Promise<void>, RegExp]> = {
-  'a new person': [async () => {}, (p) => add(p, /^Person/), /(Person here|name) not saved/],
+const named = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).first();
+const FIRST: Record<
+  string,
+  [(p: Page) => Promise<unknown>, string, (p: Page) => Promise<void>, RegExp]
+> = {
+  'a new person': [async () => {}, 'Add', (p) => add(p, /^Person/), /(Person here|name) not saved/],
   "a cutscene's page": [
     async (p) => (await add(p, /^Cutscene/), await answer(p, 'psi page')),
-    (p) => p.getByRole('button', { name: 'Add a page', exact: true }).click(), // beside Add at 1280
+    'Add a page', // beside Add at 1280
+    (p) => named(p, 'Add a page').click(),
     /: Add a page not saved/,
   ],
 };
-for (const [what, [begin, adds, row]] of Object.entries(FIRST))
+for (const [what, [begin, button, adds, row]] of Object.entries(FIRST))
   test(`the first words of ${what} not made yet outlast a reload`, LONG, async () => {
     const p = await book(1280);
     await begin(p);
     for (const refused of [false, true]) {
       const words = `${what.length} ${refused ? 'tau' : 'rho'}`;
+      await named(p, button).waitFor(); // the page says Loading… till its file has come, which `unanswered` would cut off
       await unanswered(p, refused);
       await adds(p);
       await type(p, words);
