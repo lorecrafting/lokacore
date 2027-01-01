@@ -80,8 +80,7 @@ export const redrawn = (first?: (box: Box) => void) => {
 };
 /** On a search box: it saves nothing, so a compile does not wait for it. */
 export const FINDS = { dataSet: { finds: '' } } as object;
-export const saves = (t: unknown): t is HTMLTextAreaElement =>
-  isBox(t) && t.dataset?.finds === undefined;
+const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
 // straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
 globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */

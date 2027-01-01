@@ -248,11 +248,12 @@ test('a key typed that stands already stays typed', async () => {
 test('closing the tab asks for words not saved, wherever they wait, and for nothing else', async () => {
   const { holding, lines, unmade } = await import('./build/formwrite.ts');
   const { asksFirst } = await import('./build/linedraft.ts');
-  const { hold } = await import('./build/hold.ts');
   const cursorIn = (box?: object) =>
     Object.assign(globalThis, { document: { activeElement: box ?? null } });
-  const begun = (prose: string) => () =>
-    void holding.push({ file: RULE, at: ['steps', 1], ops: [{ path: ['steps', 1], value: { op: 'say', text: { prose } } }], lacks: [] } as never); // prettier-ignore
+  const begun = (...values: unknown[]) => () =>
+    void holding.push({ file: RULE, at: ['steps', 1], ops: values.map((value) => ({ path: ['steps', 1], value })), lacks: [] } as never); // prettier-ignore
+  const say = (prose: string) => ({ op: 'say', text: { prose } });
+  const name = (at: string, box: object) => () => (drafts.set(at, 'psi'), cursorIn({ dataset: {}, ...box })); // prettier-ignore
   const field = (t: string) => () => (drafts.set(key(ITEM, 'name'), t), over.set(key(ITEM, 'name'), 'phi')); // prettier-ignore
   const CASES: [string, () => void, boolean][] = [
     ['nothing typed', () => {}, false],
@@ -262,13 +263,16 @@ test('closing the tab asks for words not saved, wherever they wait, and for noth
     ['a field', field('psi'), true],
     ['a field typed back', field('phi'), false],
     ['a field emptied', field(' '), false],
-    ['a step begun with words', begun('psi'), true],
-    ['a step begun', begun('~'), false],
-    ['a name being typed', () => cursorIn({ tagName: 'INPUT', dataset: {}, id: '', value: 'psi' }), true], // prettier-ignore
-    ['a search', () => cursorIn({ tagName: 'INPUT', dataset: { finds: '' }, id: '', value: 'psi' }), false], // prettier-ignore
+    ['a step begun with words', begun(say('psi')), true],
+    ['a step begun with a number', begun(say('~'), 5), true],
+    ['a step begun', begun(say('~')), false],
+    ['a name for a New', name('+worlds', { value: 'psi' }), true],
+    ['a name left', name('+worlds', { value: '' }), false],
+    ['a name with a box of its own', name('money npc_1', { value: 'psi', dataset: { box: 'money npc_1' } }), true], // prettier-ignore
+    ['words for an Add not answered', () => cursorIn({ id: 'loka-ahead', value: 'psi' }), true],
+    ['a search', () => cursorIn({ value: 'psi', dataset: { finds: '' } }), false],
   ];
   const was = globalThis.document;
-  hold.focus(); // a letter was typed
   for (const [what, leaves, asks] of CASES) {
     for (const m of [drafts, over, lines, unmade]) m.clear();
     holding.splice(0);
@@ -278,6 +282,5 @@ test('closing the tab asks for words not saved, wherever they wait, and for noth
     asksFirst({ preventDefault: () => (asked = true) } as never);
     assert.equal(asked, asks, what);
   }
-  hold.commit();
   Object.assign(globalThis, { document: was });
 });

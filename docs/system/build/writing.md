@@ -67,10 +67,10 @@
   read anew (`drafts`).
 - **Closing the tab asks first while words are not saved** (`build/linedraft.ts` `asksFirst`; loka-skkwo). Kept words go
   with the tab, so the browser's own question comes while something typed is not in the file or is still being sent: in a
-  field or a Book line, for an Add, in something begun and not yet written, or in the box with the cursor, a name for a
-  New too. It does not come for a name left for another box, for words kept for another world, for an emptied box, nor as
-  Build reloads the page itself (a compile, a switch of world). The browser does not tell its own reload from a close: it asks
-  then too, though nothing would be lost.
+  field or a Book line, for an Add, in something begun and not yet written (a pick in it too), or a name for a New with the
+  cursor in its box. It does not come for a name left for another box, for words kept for another world, for an emptied box,
+  nor as Build reloads the page itself (a compile, a switch of world). The browser does not tell its own reload from a
+  close: it asks then too, though nothing would be lost.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is

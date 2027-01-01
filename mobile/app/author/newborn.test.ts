@@ -140,7 +140,7 @@ test('an Undo that cannot learn whether a thing stands closes no page', async ()
 // though it stands, moved back, the page read anew since or not (loka-5vqgw), or not heard of.
 test('words for an Add go with a thing whose New is undone, and only then', async () => {
   const { unmade } = await import('../author/build/formwrite.ts');
-  const { keepLast, moves, restored } = await import('../author/build/undos.ts');
+  const { moves, restored } = await import('../author/build/undos.ts');
   assert.equal(await open(world), '');
   await io.post('new', { kind: 'areas', name: 'cove' });
   await io.post('new', { kind: 'items', name: 'vat' });
@@ -158,8 +158,7 @@ test('words for an Add go with a thing whose New is undone, and only then', asyn
   };
   await io.post('move', { file: at, was: sha256(files().get(at)!), area: 'cove' });
   const moved = take().at(-1)![2].id;
-  keepLast({ ids: [moved], what: 'Undo' });
-  moves.clear(); // a reload: what the chip's storage kept is all there is
+  moves.clear(); // a reload, no Undo showing: what is stored is all there is
   await restored(api as never);
   const mute: typeof api = async (path, body) => {
     const [status, told] = await api(path, body);

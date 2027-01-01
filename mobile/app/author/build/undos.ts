@@ -9,11 +9,21 @@ export type Gesture = { ids: number[]; what: string }; // a sheet's gesture: its
 export type Done = Wrote | Gesture;
 const idsOf = (d: Done) => ('ids' in d ? d.ids : [d.id]);
 let past: Done[] = []; // oldest first
+type Move = { from: string; to: string };
 /** Each Move to area by its journal id, and each Undo of one: taken back, the thing is only elsewhere (newborn.ts `undone`).
- * ponytail: none is ever dropped, some 100 bytes each; one undone in Recent changes with no chip up is kept from the next write on. */
-export const moves = new Map<number, { from: string; to: string }>();
+ * ponytail: none is ever dropped, some 100 bytes each. */
+export const moves = new Map<number, Move>();
 const store = (w?: Done) =>
   localStorage.setItem(KEPT, JSON.stringify({ w, past, moves: [...moves] }));
+const kept = (): { w?: Done; past?: Done[]; moves?: [number, Move][] } => {
+  try {
+    return JSON.parse(localStorage.getItem(KEPT) ?? 'null') ?? {};
+  } catch {
+    return {}; // a damaged entry: no chip
+  }
+};
+/** Write `id` was a move: known after a reload too, whatever chip is up. */
+export const moved = (id: number, m: Move) => (moves.set(id, m), store(kept().w));
 
 /** `w` is the last write now; a gesture is told of again with each of its writes. */
 export function keepLast(w: Done) {
@@ -61,12 +71,9 @@ export async function landed(ask: typeof api, sent: { kind: string; name: string
 }
 /** The last write a reload kept, while `journaled` still holds it; those before it are kept either way. */
 export async function restored(ask: typeof api) {
-  let w: Done | undefined;
-  let moved: Iterable<[number, { from: string; to: string }]>;
-  try {
-    ({ w, past = [], moves: moved = [] } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') ?? {});
-    for (const [id, m] of moved) moves.set(id, m);
-  } catch {} // a damaged entry: no chip
+  const { w, past: before = [], moves: were = [] } = kept();
+  past = before;
+  for (const [id, m] of were) moves.set(id, m);
   return w && (await journaled(ask, idsOf(w))) ? w : undefined;
 }
 /** `w` was taken back: the write before it that still stands. */

@@ -7,7 +7,7 @@
 import { saving } from '../prose_rules.ts';
 import { ahead } from './focus.ts';
 import { cursor, drafts, holding, lines, over, sending, unmade, type Step } from './formwrite.ts';
-import { hold, reloading, saves } from './hold.ts';
+import { reloading } from './hold.ts';
 
 /** What Discard took, for Restore: until the line's next edit or a reload. */
 const dropped = new Map<string, string>();
@@ -52,18 +52,24 @@ export const leftFields = () => typedFields().filter(({ key }) => !cursor()?.sta
 /** How many of those there are, with what is typed for an Add that made nothing. */
 export const leftTyped = () => leftFields().length + unmade.size;
 
-/** Whether the box with the cursor is of no field, a name for a New or the one off sight (ahead.ts), and has words. */
-const names = (box: Element | null) =>
-  saves(box) && hold.on() && !box.dataset.box && (!box.id || ahead()) && !!box.value.trim();
-/** Whether closing the tab would lose words: typed and not in the file, or still being sent (loka-skkwo). */
+/** Whether a write held for something begun says anything: its form alone does not. */
+const says = (v: unknown) =>
+  typeof v === 'object' ? /"prose":"(?!~")/.test(JSON.stringify(v)) : v !== undefined && v !== '';
+/** Whether closing the tab would lose words: typed and not in the file, or still being sent (loka-skkwo). A name for a New counts
+ * with the cursor in its box: left there, nothing says that it waits. */
 const loses = () => {
-  const pages = [...drafts].filter(([k]) => k.includes('.cut page '));
-  const typed = [...pages, ...typedFields().map((l) => [l.key, l.typed] as const)];
+  const fields = new Set(typedFields().map((l) => l.key));
+  const here = (document.activeElement as HTMLInputElement | null)?.value ?? '';
   return (
     lines.size + unmade.size + sending.size > 0 ||
-    typed.some(([key, t]) => t.trim() && t !== over.get(key)) || // typed back to the file's, or emptied: nothing
-    holding.some((h) => /"prose":"(?!~")/.test(JSON.stringify(h.ops))) ||
-    names(document.activeElement)
+    (ahead() && !!here.trim()) ||
+    holding.some((h) => h.ops.some((o) => says(o.value))) ||
+    [...drafts].some(
+      ([key, typed]) =>
+        (fields.has(key) || key.includes('.cut page ') || typed === here) &&
+        typed.trim() &&
+        typed !== over.get(key), // typed back to the file's, or emptied: nothing
+    )
   );
 };
 /** The browser's own "Leave this page?"; not as Build reloads, over which the words are kept. */
