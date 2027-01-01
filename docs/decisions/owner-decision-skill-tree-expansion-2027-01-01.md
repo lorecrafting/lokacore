@@ -12,7 +12,14 @@ the trees would be good (paraphrased).
 6. A beginner may slip into a deep zone by guile, and cannot stay.
 7. The hound belongs to the Beastkeeper; the Homesteader keeps bees.
 
-**Common skills: the owner's idea, recommended by the PM, its list not yet approved.** Useful skills outside every tree,
-each learnt whole from one teacher or one quest: no practice, no skill before it.
+**The trees branch** (owner's question, then their yes to the PM's proposal). The first box of a line opens a fork; any two
+full lines open the master; about ten bridges need something from two trees; no choice locks another out. A line stays
+straight where its order is natural.
+
+**Common skills** (owner's idea, then their yes to the list). Useful skills outside every tree, each learnt whole from one
+teacher or one quest. Trainers: Swim, Sit a horse, Light a fire, Camp cooking, Bind a wound, Patch gear. Quests: Sleep
+lightly, Pack well, Hand signs, Second wind, Quick draw, Way home. They do not count toward the skills ready at once, have
+no ranks and need no practice; they give the plain version and a tree the better one; where a story needs one, its teacher
+is nearby. Names are working names.
 
 Numbers stay guesses until measured. Nothing here changes steps 1 to 3. Beads: `loka-3vv5d`.

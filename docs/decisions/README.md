@@ -11,7 +11,7 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
-- 2027-01-01 [Owner decision: twenty-one trees, and a pool of common skills](owner-decision-skill-tree-expansion-2027-01-01.md): the audit's list and its seven questions; 2, 3, 4 swings; one house at a time; common skills outside the trees (list open).
+- 2027-01-01 [Owner decision: twenty-one trees, and a pool of common skills](owner-decision-skill-tree-expansion-2027-01-01.md): the audit's list and its seven questions; 2, 3, 4 swings; one house at a time; trees that branch, with bridges; twelve common skills outside the trees.
 - 2027-01-01 [Owner decision: growing stronger, and weapon ranks](owner-decision-progression-2027-01-01.md): three ranks a weapon add swings; foes never scale; danger is told first; reading well carries one level up; going back pays.
 - 2027-01-01 [Owner decision: the depth study's six changes](owner-decision-depth-study-2027-01-01.md): clever wins teach three times a kind; 35 skills first; one foe follows from step 5; a beaten foe's skill can be learned; people hear and yield first; four depth tests
 - 2027-01-01 [Owner decision: the skill-tree steps are tested without the owner](owner-decision-trees-tested-by-agents-2027-01-01.md): agents play each step before the next; a blind player says why, a second agent marks it, eight of ten; fun is reported, not measured
