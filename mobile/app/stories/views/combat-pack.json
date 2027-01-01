@@ -560,6 +560,33 @@
   "actions": [
    {
     "available": true,
+    "action_key": "break",
+    "label": "move.break",
+    "target": {
+     "kind": "none"
+    },
+    "input": []
+   },
+   {
+    "available": true,
+    "action_key": "guard",
+    "label": "move.guard",
+    "target": {
+     "kind": "none"
+    },
+    "input": []
+   },
+   {
+    "available": true,
+    "action_key": "strong_blow",
+    "label": "move.strong_blow",
+    "target": {
+     "kind": "none"
+    },
+    "input": []
+   },
+   {
+    "available": true,
     "action_key": "cast",
     "label": "action.cast",
     "target": {

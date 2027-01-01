@@ -13,6 +13,7 @@ const sun = 'M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M12 4.5v2M12 17.5v2M4.5 
 const snowflake = 'M12 5v14M5.94 8.5l12.12 7M5.94 15.5l12.12-7';
 const chevronsUp = 'M6 12.5l6-6 6 6M6 18.5l6-6 6 6';
 const steamBowl = `${bowl}M9 9.5c-1.5-1.8 1.5-2.7 0-4.5M15 9.5c-1.5-1.8 1.5-2.7 0-4.5`;
+const shield = 'M12 4.5l7 2.5v5c0 4-3 6.5-7 7.5-4-1-7-3.5-7-7.5V7z';
 const dot = (x: number, y: number) => `M${x} ${y}a.75.75 0 1 0 .01 0`;
 
 export const glyphs: Record<string, string> = {
@@ -44,6 +45,7 @@ export const glyphs: Record<string, string> = {
   'condition.gored': 'M5.5 4.5C4.5 10 7 14.5 12 15.5c5-1 7.5-5.5 6.5-11',
   'condition.bruised': `M6 15.5l9.5-9.5a2.5 2.5 0 0 1 3.5 3.5L9.5 19a2.5 2.5 0 0 1-3.5-3.5zM11 10.5l2 2.5`,
   'condition.notched': 'M10 16V7.5L12 4.5 14 7.5V16zM14 10l-2 1.5 2 1.5M7.5 16h9M12 16v3.5',
+  'condition.off_balance': 'M4.5 7.5l15 6M12 10.5l-4.5 8.5h9z',
   'condition.wanted': `M6.5 7h11v12.5h-11z${dot(12, 4.5)}M9.5 12.5h6`,
   'condition.word_travels': `${dot(6.5, 12)}M11 8a5.5 5.5 0 0 1 0 8M14.5 5a9.5 9.5 0 0 1 0 14`,
   // Buffs
@@ -58,7 +60,8 @@ export const glyphs: Record<string, string> = {
   'condition.might': chevronsUp,
   'condition.inspired':
     'M12 4.5c.5 5.5 2 7 7.5 7.5-5.5.5-7 2-7.5 7.5-.5-5.5-2-7-7.5-7.5 5.5-.5 7-2 7.5-7.5z',
-  'condition.warded': 'M12 4.5l7 2.5v5c0 4-3 6.5-7 7.5-4-1-7-3.5-7-7.5V7z',
+  'condition.warded': shield,
+  'condition.on_guard': shield,
   'condition.warm': sun,
   // Neutral
   'condition.hidden': `${eye}M5.5 18.5l13-13`,

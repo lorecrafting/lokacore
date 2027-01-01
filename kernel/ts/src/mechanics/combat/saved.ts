@@ -4,6 +4,7 @@ import { bodyOf, type JobRow, type World } from '../../runtime/decision.ts';
 import type { EncounterRow } from '../../contracts.gen.ts';
 import { npcRef } from './shared.ts';
 import { living } from '../death/shared.ts';
+import { moveOf } from '../scripted_action/shared.ts';
 import { key } from '../../foundation/compose.ts';
 
 /** Validate persisted combat authority before exposing a loaded/reconciled world. */
@@ -39,6 +40,7 @@ function encounterValid(world: World, id: string, row: EncounterRow, occupied: S
       : row.status === 'open') ||
     pack !== (row.active_ids !== undefined) ||
     !heldValid(row) ||
+    !queueValid(world, row) ||
     (pack && !packValid(world, row, plan!, planBy))
   )
     return false;
@@ -53,6 +55,16 @@ function heldValid({ helpless_ids: ids, active_ids, npc_id, round, status }: Enc
     !ids ||
     status !== 'open' ||
     (round > 1 && ids.every((id, i) => foes.includes(id) && !(ids[i - 1]! >= id)))
+  );
+}
+
+/** An open row's queue: no longer than the cartridge allows, every key one of its moves. */
+function queueValid(world: World, { queue, status }: EncounterRow) {
+  return (
+    !queue ||
+    status !== 'open' ||
+    (queue.length <= (world.cartridge.world!.combat!.queue ?? 0) && // mutate-skip: no queue, no moves
+      queue.every((action) => moveOf(world, action)))
   );
 }
 

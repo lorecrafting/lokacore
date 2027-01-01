@@ -1,5 +1,10 @@
-// size: allow 370, the viewer's one composed set is handed to every helper; food, water, practical skills, local Knock, G7 get locks and row 33 theft and the row FD7 ask share the composed view list; the viewer is threaded (loka-kgd.150.5); the hotbar's cooldown pair (loka-x6t.135)
-import { aimedRefused, craftRefused, policyRefusal } from '../mechanics/scripted_action/shared.ts';
+// size: allow 376, a move refused by a full queue (loka-yv6fu.2); the viewer's one composed set is handed to every helper; food, water, practical skills, local Knock, G7 get locks and row 33 theft and the row FD7 ask share the composed view list; the viewer is threaded (loka-kgd.150.5); the hotbar's cooldown pair (loka-x6t.135)
+import {
+  aimedRefused,
+  craftRefused,
+  policyRefusal,
+  queueRefused,
+} from '../mechanics/scripted_action/shared.ts';
 import { running as modalScene } from '../mechanics/scene/shared.ts';
 import { foodActions } from './food.ts';
 import { useActions } from './use.ts';
@@ -83,7 +88,7 @@ export function lists(world: World, actor: CharacterId, steps = unmetered()) {
   const admit = { take, give: giveAdmission(world, give) };
   const paired = itemPairs(world, actor, body, steps, put, give);
   const here = (a: Offered, d = detailAt(world, a)) =>
-    [undefined, 'spell'].includes(a.scripted?.target.kind) ||
+    [undefined, 'spell', 'move'].includes(a.scripted?.target.kind) ||
     (d !== undefined &&
       world.details[d].room === world.state.containers[body!] &&
       light.visible(world, actor, d, steps));
@@ -212,7 +217,7 @@ function advertise(
     ...(target_ids && { target_ids }),
     ...(patch && { target_ids: [id as EntityId] }),
   };
-  const admitted = a.scripted && admission(world, a.scripted, actor, bodyOf(world, actor)!);
+  const admitted = admittedNow(world, actor, a);
   const target = (a.scripted && a.command !== 'cast' ? detailAt(world, a) : id) as
     EntityId | undefined;
   const gathered = harvestOffered(world, actor, a, set, target, steps);
@@ -294,8 +299,14 @@ function equipRefused(world: World, actor: CharacterId, a: Offered, set: ActionS
 }
 const fits = (world: World, actor: CharacterId, a: Offered, set: ActionSet, item: string) =>
   !equipRefused(world, actor, a, set, item);
-// The curse holding a worn item on (mechanics.md Held on): its Remove stays listed with it (loka-x6t.38).
+const isMove = (a: Offered) => a.scripted?.target.kind === 'move';
+// A move's cost and cooldown wait for the round that uses it (mechanics.md "Moves").
+const admittedNow = (world: World, actor: CharacterId, a: Offered) =>
+  a.scripted && !isMove(a) ? admission(world, a.scripted, actor, bodyOf(world, actor)!) : undefined;
+// The curse holding a worn item on (mechanics.md Held on): its Remove stays listed with it (loka-x6t.38);
+// or the full queue a move cannot join.
 function heldOn(world: World, actor: CharacterId, a: Offered, set: ActionSet, item?: string) {
+  if (isMove(a)) return queueRefused(world, bodyOf(world, actor)!);
   const r =
     a.command === 'remove' && item !== undefined && equipRefused(world, actor, a, set, item);
   return typeof r === 'object' && r.cause === 'cursed' ? r : undefined;

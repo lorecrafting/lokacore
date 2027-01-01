@@ -167,8 +167,8 @@ defmodule Loka.Content.ScriptedActions do
         else: []
       )
 
-  # Toolbox row 29a: a spell names no definition.
-  defp target(_, %{"kind" => "spell"}, _, _), do: []
+  # Toolbox row 29a: a spell names no definition; nor does a move (`Loka.Content.Moves`).
+  defp target(_, %{"kind" => kind}, _, _) when kind in ~w(spell move), do: []
 
   # The room resolves (reference/6), then the detail is one of its details.
   defp target(rel, t, m, defs) do

@@ -1,9 +1,10 @@
 // Toolbox row 29b: a spell's effects, steps only a spell scripted action holds (the compiler refuses them on
-// any other): status.apply through status@1's shared step (so a first application emits
+// any other, but for a move's status.apply): status.apply through status@1's shared step (so a first application emits
 // status_applied), damage of a G2 kind after the NPC's resistances, and light.ignite through
 // light@1's ignite transition. The holders are the named NPC's or item's instance, else the caster.
 import type {
   CharacterId,
+  CommandId,
   DeltaOp,
   EventPayload,
   EntityId,
@@ -16,7 +17,6 @@ import {
   refString,
   type Event,
   type Mint,
-  type Rule,
   type Steps,
   type World,
 } from '../../runtime/decision.ts';
@@ -52,12 +52,16 @@ export type Effected = {
   readonly rng: RngState;
 };
 type Effect = Extract<Step, { op: 'status.apply' | 'damage' | 'light.ignite' }>;
-type Cast = Parameters<Rule<'scripted_action'>>[1];
+/** What an effect is for: the player's command, or the round's that uses a move. */
+export type Cause = {
+  readonly id: CommandId;
+  readonly payload: { readonly actor_id: CharacterId };
+};
 type Applied = Extract<EventPayload, { type: 'status_applied' }>;
 
 export function effect<R extends Effected>(
   world: World,
-  command: Cast,
+  command: Cause,
   mint: Mint,
   body: EntityId,
   r: R,
@@ -152,7 +156,7 @@ const slain = (world: World, levels: Levels, npc: EntityId) => levels[hp(world, 
 // without an hp pool takes nothing.
 function damage<R extends Effected>(
   world: World,
-  command: Cast,
+  command: Cause,
   mint: Mint,
   body: EntityId,
   r: R,

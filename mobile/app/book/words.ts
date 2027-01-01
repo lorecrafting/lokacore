@@ -1,4 +1,4 @@
-// size: allow 334, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
+// size: allow 335, the queue_full cause (loka-yv6fu.2); corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -135,6 +135,7 @@ const CAUSE: Record<string, string> = {
   cannot_be_hurt: 'cannot be hurt',
   sanctuary: 'sanctuary', // the reason's word; its sentence is the message key
   purse_full: '~', // the owner's word (loka-hcnlh.107): the shopkeeper's purse, on the Shelf's greyed line too
+  queue_full: '~', // the owner's word (loka-yv6fu.2): a move pressed when no more can be lined up
 };
 export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

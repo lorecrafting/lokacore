@@ -32,6 +32,7 @@ export function successor(
         next_opponent_id: cursor!,
       }),
       ...held(world, row, active ?? [row.npc_id]),
+      ...(row.queue && row.queue.length > 1 && { queue: row.queue.slice(1) }), // this round used or dropped the first
     },
     {
       op: 'job.schedule',

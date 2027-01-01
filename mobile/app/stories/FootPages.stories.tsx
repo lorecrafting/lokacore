@@ -99,9 +99,8 @@ export const CompassStands: StoryObj = {
   ...standsStill(RoomView, 'Map'),
   name: 'Compass stands still',
 };
-const fight = with_(CombatView, { spell_words: [{ word: 'flamma', available: true }] });
 export const HotbarStands: StoryObj = {
-  ...standsStill(fight, 'flamma, cast'),
+  ...standsStill(CombatView, 'Break'), // the showcase's first move
   name: 'Hotbar stands still',
 };
 
@@ -142,13 +141,13 @@ export const NewestLineInView: StoryObj = {
 
 // Breaks: a fault buzzes again at each page turn of a fight, or a second fault never does.
 export const FaultFeltOnce: StoryObj = {
-  ...changing({ saved: fight, reading: 'Standard' }),
+  ...changing({ saved: CombatView, reading: 'Standard' }),
   name: 'Fault felt once',
   play: async ({ canvas }) => {
     const felt: string[] = [];
     const stop = onPulse((kind) => felt.push(kind));
     const after = async (fault: string, turn: number) => {
-      await show(canvas, { saved: fight, shell: { fault }, reading: 'Standard', turn });
+      await show(canvas, { saved: CombatView, shell: { fault }, reading: 'Standard', turn });
       await canvas.findByText(fault);
       await new Promise((done) => setTimeout(done, haptic.gap * 2)); // closer ones are dropped
       return felt.length;
