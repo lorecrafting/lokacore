@@ -4,7 +4,8 @@ import { beforeEach, test } from 'node:test';
 import { change } from '../../../kernel/ts/play/edit_model.ts';
 import type { Ops, Step } from './build/formwrite.ts';
 import '../book/__tests__/combat-book.test.ts'; // reads .tsx
-const { drafts, gone, holding, opened } = await import('./build/formwrite.ts');
+const { gone } = await import('./build/ahead.ts');
+const { drafts, holding, opened } = await import('./build/formwrite.ts');
 const { overlaid, settle, waits, full, whole } = await import('./build/held.ts');
 
 const row = { type: 'object', required: ['to'], properties: { to: {}, by: {}, tags: { type: 'array', items: { type: 'string' }, minItems: 1 }, both: { type: 'array', minItems: 2 } } }; // prettier-ignore

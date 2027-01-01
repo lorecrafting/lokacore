@@ -69,7 +69,7 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
     if (n === value) return (takenBack(box, key), t === undefined || known.redraw()); // what it said of the last try goes
     const v = timed(n as number);
     void sends(set(at, path, n, BUSY), { key, v, was: shown })?.then((ok) =>
-      ok ? (mine(box, shown, v, key), wrote(key)) : keep(key, t!, box, shown),
+      ok ? (mine(box, shown, v, key), wrote(key)) : keep(key, v, box, shown),
     );
   };
   const by = rate();

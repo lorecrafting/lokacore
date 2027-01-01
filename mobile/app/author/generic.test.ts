@@ -467,7 +467,7 @@ test('a field left while an Undo writes says it was not written; leaving it agai
       .find((x) => x.props?.onBlur)
       .props.onBlur();
   const field = within(s, ['tick_every']).find((x) => x.props?.onBlur);
-  assert.equal(field.props.defaultValue, '6', 'drawn again, the kept draft was hidden');
+  assert.equal(field.props.defaultValue, '6 seconds', 'drawn again, the kept draft was hidden');
   blur();
   await settle();
   assert.deepEqual(sent(), [], 'a stale write went out');

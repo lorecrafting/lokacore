@@ -23,15 +23,8 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
-import {
-  gone,
-  runs,
-  type At,
-  type Block,
-  type Mechanics,
-  type Obj,
-  type Ops,
-} from './formwrite.ts';
+import { gone } from './ahead.ts';
+import { runs, type At, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
 import { dry, stopped } from './fits.ts';
 import { refOf, stem } from './refs.ts';

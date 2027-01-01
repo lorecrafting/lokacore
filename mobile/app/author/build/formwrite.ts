@@ -115,9 +115,6 @@ export type Held = { file: string; at: Step[]; ops: Ops; drawn?: Ops; lacks: Lac
 /** The place all that `h` writes is in: `h.at`, or what is made to hold that. */
 export const top = (h: Held) => (h.ops[0]?.path as Step[] | undefined) ?? h.at;
 export const holding: Held[] = [];
-/** `files` were deleted, or cannot be read: one there later may be another, which nothing held for them goes into. */
-export const gone = (files: string[]) =>
-  holding.forEach((h) => files.includes(h.file) && (h.gone = true));
 let focused: string | undefined; // the typed field with the cursor, by file and path
 const saved = new Map<string, number>(); // each field written lately, by file and path: until when
 /** `key`'s caption says Saved: written less than 2 s ago (audit F4.5). */

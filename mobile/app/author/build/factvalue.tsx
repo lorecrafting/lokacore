@@ -70,7 +70,7 @@ export function factValue(
     if (!t || t === shown) return takenBack(box, key);
     const v = String(read(t)); // as it will be shown
     void sends(set(at, path, read(t), BUSY), { key, v, was: shown })?.then((ok) =>
-      ok ? (mine(box, shown, v, key), openOnly()) : keep(key, t, box, shown),
+      ok ? (mine(box, shown, v, key), openOnly()) : keep(key, v, box, shown),
     );
   };
   return [

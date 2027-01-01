@@ -6,10 +6,10 @@
 import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose_rules.ts';
 import { boxes, building, opens, walkable } from './field.tsx';
 import { CURSOR } from './fieldstyle.ts';
-import { serves, unmade, world } from './formwrite.ts';
+import { serves, world } from './formwrite.ts';
 import { lineOf, openedBy, toPencil } from './focus.ts';
 import { DOWN, SILENT, unheard, worldIn } from './known.ts';
-import { leftFields } from './linedraft.ts';
+import { leftTyped } from './linedraft.ts';
 import { strip } from './source.ts';
 import { drawn, stay } from './stay.ts';
 import { shutTray, trayed } from './tray.ts';
@@ -57,7 +57,7 @@ function reapply() {
   // the text keys the page draws, a choice's label and the open field's line too (badge's `here`):
   // a walk step or a focus move changes none
   const keys = new Set([...boxes.values()].map((b) => b.key));
-  const now = leftFields().length + unmade.size;
+  const now = leftTyped();
   if (now !== left || keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
     ((left = now), (strip.drawn = keys), strip.redraw());
 }

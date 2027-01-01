@@ -36,7 +36,7 @@ export function bear(compiled = false) {
  * made itself, in no file. */
 const factOf = (id: string) => /^facts:(\w+)$/.exec(id)?.[1];
 /** The file of the thing sheet `id` (`def:<file>`, `npc:<key>`, `facts:<key>`) is of. */
-const fileOf = (id: string) => {
+export const fileOf = (id: string) => {
   if (factOf(id)) return FACTS;
   if (id.startsWith('def:')) return id.slice(4);
   const ref = Object.keys(known.files).find((r) => r.endsWith(`:${id.replace(':', '/')}`));

@@ -69,7 +69,9 @@ const BOXES: [string, string, string[], string, (d: any) => unknown, (d: any) =>
   ['a number', ITEM, [], '["mass_grams"]', (d) => d.mass_grams, (d) => (d.mass_grams = 7), '7', '9', 9],
   ['a fact’s value', RULE, ['Edit only if', '3'], 'value ', (d) => d.when.equals, (d) => (d.when.equals = 4), '4', '6', 6],
   ['a length', RULE, ['Edit how often', '1 hour'], '["after"]', (d) => d.after, (d) => (d.after = 7200), '2 hours', '3 hours', 10800],
+  ['a room', ITEM, ['Where it starts: in a room, start'], '["location","room"]', (d) => d.location.room, (d) => (d.location.room = 'area_1'), 'area 1', 'room 1', 'room_1'],
 ]; // prettier-ignore
+const holds = (n: any) => n.props.value ?? n.props.defaultValue; // a place's box is drawn with its words each time
 
 // Breaks: what is typed written over words saved elsewhere since the box took the cursor, and nothing says so.
 for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
@@ -79,7 +81,7 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
       page.at = `def:${file}`;
       rows();
       for (const name of via) await go(name);
-      (await box(key)).props.onFocus();
+      (await box(key)).props.onFocus({});
       await theirs(file, change);
       const now = has(json(file));
       await leaves(key, typed);
@@ -101,8 +103,9 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     assert.deepEqual(has(json(file)), now);
     assert.equal(await asked(), undefined);
     const fresh = await box(key);
-    assert.equal(fresh.props.defaultValue, shown);
-    assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
+    assert.equal(holds(fresh), shown);
+    if (fresh.props.value === undefined)
+      assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
   });
 
 // Break (loka-kl6f7): words a box left is saving are in no box and not in the file, if the page goes before the answer, or it is an
@@ -111,7 +114,7 @@ test('words still being saved as the page goes are kept, and no more once they a
   const key = `${ITEM}:["name"]`;
   const its = String((await box(key)).props.dataSet.box);
   const saves = async (text: string) => {
-    (await box(key)).props.onFocus();
+    (await box(key)).props.onFocus({});
     (await box(key)).props.onChangeText(text);
     (await box(key)).props.onBlur();
   };
@@ -162,7 +165,7 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     page.at = `def:${file}`;
     rows();
     for (const name of via) await go(name);
-    (await box(key)).props.onFocus();
+    (await box(key)).props.onFocus({});
     (await box(key)).props.onChangeText(typed);
     const { onBlur } = (await box(key)).props;
     const doc = json(file);
@@ -173,12 +176,13 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
       assert.equal(await compiles(), '');
       await reload();
       const its = await box(key);
-      assert.equal(its.props.defaultValue, shown, 'theirs is read');
+      assert.equal(holds(its), shown, 'theirs is read');
       read = its.key;
     });
     assert.equal(await asked(), `Changed on disk since you opened it. ${shown}`);
-    assert.equal((await box(key)).props.defaultValue, typed);
-    assert.notEqual((await box(key)).key, read, 'a new box: the one with theirs would keep them');
+    assert.equal(holds(await box(key)), typed);
+    if ((await box(key)).props.value === undefined)
+      assert.notEqual((await box(key)).key, read, 'a new box: the one with theirs would keep them');
     assert.deepEqual(has(json(file)), has(doc), 'not written over');
     await go('Keep mine');
     assert.deepEqual(has(json(file)), mine);

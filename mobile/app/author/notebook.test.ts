@@ -163,7 +163,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   ]);
   assert.equal(reloads, 1);
   assert.ok(removed.includes('loka-place'));
-  assert.equal(drafts.size, 1);
+  assert.equal(drafts.get('npcs/rat.json:name'), 'Ratty');
   drafts.clear();
 });
 

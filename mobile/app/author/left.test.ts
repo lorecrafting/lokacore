@@ -5,7 +5,7 @@ import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
 import { buttons, compiles, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle } from '../tests/blankworld.ts'; // prettier-ignore
 
-const { drafts, over } = await import('./build/formwrite.ts');
+const { drafts, opened, over } = await import('./build/formwrite.ts');
 const { landed } = await import('./build/landed.ts');
 
 const ITEM = 'items/item_1.json';
@@ -146,13 +146,68 @@ test('a key that only reads like what was typed is not it', async () => {
 
 // Break: the row of words for an Add pressed in a room's own page (a person's there, its Add) opens no page, or a wrong one.
 test('words for an Add in the room lead to what was open there', async () => {
-  const { opened } = await import('./build/one.ts');
+  const { opened: openIn } = await import('./build/one.ts');
   const { unmade } = await import('./build/formwrite.ts');
   unmade.set(JSON.stringify(['start:npc:npc_1', 'Add answer', null]), { typed: 'psi' });
   const { checked } = await import('./build/checks.tsx');
   const [none, was] = [() => {}, page.at];
   const rows = nodes(checked({ text: {}, said: [] }, async () => [200, []], none, none));
   await press(buttons(rows).find((n) => /Add answer/.test(label(n))) ?? assert.fail('no row'));
-  assert.equal(opened(), 'start:npc:npc_1');
+  assert.equal(openIn(), 'start:npc:npc_1');
   assert.equal(page.at, was, 'no other page');
+});
+
+// Break: words waiting for an Add on a page whose thing is deleted stay, and go into the next thing made under that file's name.
+test('words for an Add on a page go with its thing, and no others', async () => {
+  const { gone } = await import('./build/ahead.ts');
+  const { unmade } = await import('./build/formwrite.ts');
+  const PERSON = Object.keys(Object.fromEntries(w)).find((f) => f.endsWith('npcs/npc_1.json'))!;
+  const spots = [`def:${ENDS}`, 'npc:npc_1', 'start:npc:npc_1', 'start:add', `def:${TALK}`, null];
+  const all = spots.map((spot) => JSON.stringify([spot, 'Add', null]));
+  await draw(`def:${ENDS}`);
+  for (const [files, left] of [
+    [[ENDS], [1, 2, 3, 4, 5]],
+    [[PERSON], [0, 3, 4, 5]],
+    [
+      ['rooms/start.json', TALK],
+      [0, 1, 5],
+    ],
+  ] as [string[], number[]][]) {
+    unmade.clear();
+    for (const by of all) unmade.set(by, { typed: 'psi' });
+    gone(files);
+    assert.deepEqual([...unmade.keys()], left.map((n) => all[n]!), files[0]); // prettier-ignore
+  }
+  unmade.clear();
+});
+
+// Break: a write refused, or landed unanswered, keeps another spelling than the one it sent: once the file has it, the box calls it
+// not saved and asks about the author's own.
+for (const [what, via, at, typed, sent] of [
+  ['a length', ['Edit how often', '1 hour'], key(RULE, 'after'), '180 minutes', '3 hours'],
+  ['a fact’s value', ['Edit only if', '3'], key(RULE, 'when', 'equals'), '06', '6'],
+  ['a number', [], key(ITEM, 'mass_grams'), '06', '6'],
+] as [string, string[], string, string, string][])
+  test(`${what} not answered is kept as it was sent`, async () => {
+    const file = at.slice(0, at.indexOf(':'));
+    page.at = `def:${file}`;
+    opened.add(at);
+    for (const name of via) await press1((n) => label(n) === name);
+    (await box(at))!.props.onChangeText(typed);
+    const was = files().get(file)!;
+    put(file, `${was}\n`); // changed since it was read: refused
+    (await box(at))!.props.onBlur();
+    await settle();
+    await settle();
+    assert.equal(drafts.get(at), sent);
+  });
+
+// Break: a key typed that stands already, its Add not pressed yet, is taken for one that landed and dropped as the page is drawn.
+test('a key typed that stands already stays typed', async () => {
+  const at = key('resources.json', 'resources', '+key');
+  page.at = 'def:resources.json';
+  const has = Object.keys(JSON.parse(files().get('resources.json')!).resources)[0]!;
+  (await box(at))!.props.onChangeText(has);
+  await draw();
+  assert.equal(drafts.get(at), has);
 });

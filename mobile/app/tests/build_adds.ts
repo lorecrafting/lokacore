@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, quiet, sheet, until } from './builder.ts';
+import { book, cart, file, LONG, quiet, search, sheet, until } from './builder.ts';
 import { add, answer, BLANK, conversation, has, press, type, unanswered } from './unsaved.ts';
 
 const adds = (p: Page) => sheet(p).getByRole('button', { name: 'Add answer', exact: true }).last();
@@ -91,10 +91,40 @@ for (const [what, [begin, adds, row]] of Object.entries(FIRST))
       await p.getByText(words).filter({ visible: true }).first().waitFor();
       assert.deepEqual(has(words), [], 'nothing made yet');
       await adds(p);
-      await p.locator('textarea', { hasText: words }).waitFor();
+      await type(p, 'on'); // after them, not run into them
+      await p.locator('textarea', { hasText: `${words} on` }).waitFor();
       await p.mouse.click(...BLANK); // as any box left
-      await until(() => !!has(words).length, words);
+      await until(() => !!has(`${words} on`).length, words);
       await quiet();
     }
     await p.close();
   });
+
+// Break (loka-utsro): a name typed for a New, which no box of a file holds, is gone once the page is read anew.
+const NEW: Record<string, [name: string, (p: Page) => Promise<unknown>]> = {
+  'a behaviour': ['behaviour name', (p) => search(p, 'New behaviour')],
+  'a room on an empty side': [
+    'or a room by name',
+    async (p) => (await search(p, 'farm kitchen', /room/i), await press(p, 'No exit south.')),
+  ],
+  'a beat': [
+    'Number of the new beat',
+    async (p) => (await search(p, 'Story'), await press(p, 'Edit part 1')),
+  ],
+  'a world': ['the new world’s name', (p) => search(p, 'New world')],
+};
+test('a name typed for a new thing outlasts a reload', LONG, async () => {
+  writeFileSync(join(cart, 'outline.json'), '{"parts":[{"title":"psi","beats":[]}]}');
+  for (const [what, [name, opens]] of Object.entries(NEW)) {
+    const p = await book(1280);
+    const box = p.getByRole('textbox', { name }).last();
+    await opens(p);
+    await box.fill('77');
+    await p.reload();
+    await p.getByRole('button', { name: /^Checks/ }).last().waitFor(); // prettier-ignore
+    if (!(await box.isVisible())) await opens(p);
+    await box.waitFor();
+    assert.equal(await box.inputValue(), '77', what);
+    await p.close();
+  }
+});
