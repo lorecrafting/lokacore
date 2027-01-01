@@ -356,6 +356,7 @@ The three moves come to 20 lines, plus 3 a dangerous foe. Labels of the page and
 ## 14. The fighting skill tree
 
 Model: [owner decision](../decisions/owner-decision-fighting-skills-2026-12-31.md). Showcase content, `loka-yv6fu.5`.
+A [full set of trees](skill-trees-2026-12-31.md) is proposed around it.
 
 **What exists.** A skill with `growth` counts uses; `prerequisite` reads other skills' levels; a dialogue choice teaches
 (`skill.acquire`); `profession` groups the boxes on the Skills page; Build edits all of it. So a tree needs no new engine
