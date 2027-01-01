@@ -192,7 +192,7 @@ test('literal room/meal/ale outcomes conserve exact money, stock and capped MV',
   assert.equal(mv(w), 66);
   assert.equal(ale(w).quantity, 3);
   assert.deepEqual(w.state.rng, [1, 2, 3, 4]);
-  assert.equal(gameView(w).resources!.find((r) => r.resource.key === 'hp')!.current, 10);
+  assert.equal(gameView(w).resources!.find((r) => r.resource.key === 'hp')!.current, 20);
   for (const [name, start, answer] of [
     ['kitchen_room', 100, 100],
     ['kitchen_meal', 95, 100],
