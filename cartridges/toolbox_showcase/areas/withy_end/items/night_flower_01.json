@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "flower"
+  ],
+  "name": "item.night_flower.short",
+  "room_line": "item.night_flower.room",
+  "description": "item.night_flower.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 50,
+  "words": {
+    "bare": "item.night_flower.bare",
+    "article": "a",
+    "plural": "item.night_flower.plural"
+  }
+}

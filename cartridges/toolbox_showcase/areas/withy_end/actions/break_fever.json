@@ -1,0 +1,52 @@
+{
+  "name": "actions.break_fever",
+  "aliases": [
+    "willow"
+  ],
+  "reason": "reason.break_fever",
+  "target": {
+    "kind": "detail",
+    "room": "withy_hearth",
+    "detail": "withy_fire"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "any",
+    "items": [
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "chilled"
+      },
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "wet"
+      }
+    ]
+  },
+  "check": {
+    "key": "break_fever",
+    "kind": "opposed",
+    "skill": "break_fever"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.break_fever.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.break_fever.failure"
+      }
+    }
+  }
+}

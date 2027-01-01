@@ -1,0 +1,67 @@
+{
+  "name": "room.hedge_house.title",
+  "description": "room.hedge_house.description",
+  "exits": {
+    "east": {
+      "to": "withy_green"
+    }
+  },
+  "details": {
+    "ibb_bench": {
+      "aliases": [
+        "bench",
+        "bottles"
+      ],
+      "description": "detail.ibb_bench",
+      "title": "detail.ibb_bench.title",
+      "rating": 1
+    },
+    "herb_book": {
+      "aliases": [
+        "book"
+      ],
+      "description": "detail.herb_book",
+      "title": "detail.herb_book.title",
+      "readable": {
+        "label": "actions.read_sign",
+        "title": "detail.herb_book.title",
+        "text": "readable.herb_book"
+      }
+    },
+    "herb_bed": {
+      "aliases": [
+        "bed",
+        "leaves"
+      ],
+      "description": "detail.herb_bed",
+      "title": "detail.herb_bed.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "wound_leaf_01"
+              },
+              {
+                "op": "has_item",
+                "item": "wound_leaf_02"
+              }
+            ]
+          },
+          "description": "detail.herb_bed.two"
+        },
+        {
+          "when": {
+            "op": "skill_compare",
+            "skill": "herbs",
+            "at_least": 1
+          },
+          "description": "detail.herb_bed.taught"
+        }
+      ]
+    }
+  }
+}

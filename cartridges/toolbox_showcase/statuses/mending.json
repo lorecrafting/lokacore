@@ -1,0 +1,13 @@
+{
+  "duration": 1800,
+  "tick_every": 900,
+  "resource": "hp",
+  "name": "condition.mending",
+  "narration": {
+    "applied": "narration.mending.applied",
+    "tick": "narration.mending.tick",
+    "expired": "narration.mending.expired"
+  },
+  "kind": "buff",
+  "per_tick": 3
+}

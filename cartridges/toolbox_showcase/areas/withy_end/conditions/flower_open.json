@@ -1,0 +1,25 @@
+{
+  "op": "any",
+  "items": [
+    {
+      "op": "time_window",
+      "from": 20,
+      "to": 5
+    },
+    {
+      "op": "all",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "pot_over",
+          "equals": true
+        },
+        {
+          "op": "time_since",
+          "fact": "pot_over_at",
+          "at_least": 3600
+        }
+      ]
+    }
+  ]
+}

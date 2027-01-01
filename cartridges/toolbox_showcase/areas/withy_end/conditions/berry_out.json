@@ -1,0 +1,28 @@
+{
+  "op": "any",
+  "items": [
+    {
+      "op": "any",
+      "items": [
+        {
+          "op": "sky",
+          "weather": "frost"
+        },
+        {
+          "op": "sky",
+          "season": "winter"
+        },
+        {
+          "op": "time_window",
+          "from": 4,
+          "to": 8
+        }
+      ]
+    },
+    {
+      "op": "skill_compare",
+      "skill": "rare_herbs",
+      "at_least": 1
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "keywords": [
+    "draught"
+  ],
+  "name": "item.night_eye.short",
+  "room_line": "item.night_eye.room",
+  "description": "item.night_eye.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "edible": {
+    "label": "action.drink",
+    "narration": "narration.use_night_eye",
+    "applies": [
+      "night_eyes"
+    ]
+  },
+  "words": {
+    "bare": "item.night_eye.bare",
+    "article": "a",
+    "plural": "item.night_eye.plural"
+  }
+}

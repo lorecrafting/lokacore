@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "leaf"
+  ],
+  "name": "item.wound_leaf.short",
+  "room_line": "item.wound_leaf.room",
+  "description": "item.wound_leaf.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 50,
+  "words": {
+    "bare": "item.wound_leaf.bare",
+    "article": "a",
+    "plural": "item.wound_leaf.plural"
+  }
+}

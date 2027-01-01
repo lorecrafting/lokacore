@@ -71,12 +71,12 @@
   },
   "known_npcs": [
    {
-    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
-    "name": "npc.hob.short"
+    "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
+    "name": "npc.aldous.short"
    },
    {
-    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
-    "name": "npc.aldous.short"
+    "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
+    "name": "npc.hob.short"
    }
   ],
   "levelling": {
@@ -103,6 +103,39 @@
     "level": 1,
     "uses": 0,
     "next": 3
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "break_fever"
+    },
+    "label": "skill.break_fever.label",
+    "requirement": "skill.break_fever.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.healer"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "careful"
+    },
+    "label": "skill.careful.label",
+    "requirement": "skill.careful.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "locked": true,
+    "profession": "profession.herbalist"
    },
    {
     "skill": {
@@ -139,6 +172,24 @@
     "next": 2,
     "locked": true,
     "profession": "profession.woodcraft"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "changing"
+    },
+    "label": "skill.changing.label",
+    "requirement": "skill.changing.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 4,
+    "locked": true,
+    "profession": "profession.herbalist"
    },
    {
     "skill": {
@@ -197,6 +248,41 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "draw_poison"
+    },
+    "label": "skill.draw_poison.label",
+    "requirement": "skill.draw_poison.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.healer"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "herbs"
+    },
+    "label": "skill.herbs.label",
+    "requirement": "skill.herbs.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "intimidate"
     },
     "label": "skill.intimidate.label",
@@ -230,6 +316,56 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "rare_herbs"
+    },
+    "label": "skill.rare_herbs.label",
+    "requirement": "skill.rare_herbs.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "locked": true,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "restoring"
+    },
+    "label": "skill.restoring.label",
+    "requirement": "skill.restoring.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "salves"
+    },
+    "label": "skill.salves.label",
+    "requirement": "skill.salves.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 4,
+    "locked": true,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "stealth"
     },
     "label": "skill.stealth.label",
@@ -241,6 +377,23 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "tend"
+    },
+    "label": "skill.tend.label",
+    "requirement": "skill.tend.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.healer"
    },
    {
     "skill": {
@@ -354,7 +507,7 @@
     "available": true,
     "direction": "down",
     "sight": {
-     "room": "41f5d4b9-8494-82cd-b350-2650f8a9efd4",
+     "room": "3f7be222-cc48-8fb0-b007-f6d17119bd7f",
      "title": "room.sapper_stair.title",
      "entities": []
     }
@@ -367,17 +520,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
+       "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "ec6a2b0d-b917-8425-8cac-63c888eed0aa",
+       "id": "7fe722a7-4730-80ff-afdf-8c18385f2ac0",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "d5a6adf6-dc23-847c-9436-62f3a288bd99",
+       "id": "764663c3-8946-84b1-b8f9-81886ce0b748",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -392,7 +545,7 @@
      "title": "room.boar_run.title",
      "entities": [
       {
-       "id": "6b2b9c4f-6781-82f4-a079-908def5908f6",
+       "id": "9c602831-e905-8f59-ab25-e9f615e2669c",
        "name": "npc.boar.short",
        "kind": "npc"
       }
@@ -407,12 +560,12 @@
      "title": "room.goblin_pit.title",
      "entities": [
       {
-       "id": "21fc740d-9c15-8164-9594-3e5f13237725",
+       "id": "d1f9e84b-3a45-821c-87ac-57a5a500828f",
        "name": "npc.goblin.short",
        "kind": "npc"
       },
       {
-       "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
+       "id": "f8a3c4aa-c113-8fa9-9bc1-11ec88f1402e",
        "name": "npc.goblin.short",
        "kind": "npc"
       }
@@ -427,12 +580,12 @@
      "title": "room.gate_yard.title",
      "entities": [
       {
-       "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
+       "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
        "name": "npc.gil.short",
        "kind": "npc"
       },
       {
-       "id": "69ed4a97-f1f8-8bc5-8b45-c7f483f7e692",
+       "id": "eb1223d5-8319-8781-a70f-0a64e3a9a985",
        "name": "npc.raider.short",
        "kind": "npc"
       }
@@ -483,7 +636,7 @@
     },
     "input": [],
     "target_ids": [
-     "2a07c1ae-7036-8a06-8426-de75078d79a3"
+     "13e64759-6fc3-8b88-ade5-56dbaa5d940d"
     ],
     "available": true
    },
@@ -548,13 +701,13 @@
   ],
   "notices": [
    {
-    "id": "2a07c1ae-7036-8a06-8426-de75078d79a3",
+    "id": "13e64759-6fc3-8b88-ade5-56dbaa5d940d",
     "key": "sign_combat",
     "title": "detail.sign_combat.title",
     "description": "detail.sign_combat.description"
    },
    {
-    "id": "1d7cfec5-84d1-89df-b0f3-6a9e9852e647",
+    "id": "c2dcc404-9fda-84ea-af86-4596e9beb2d6",
     "key": "yard_gate",
     "title": "detail.yard_gate.title",
     "description": "detail.yard_gate",
@@ -573,7 +726,7 @@
   ],
   "entities": [
    {
-    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
+    "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
     "name": "npc.aldous.short",
     "words": {
      "bare": "npc.aldous.bare"
@@ -619,7 +772,7 @@
     "room_line": "npc.aldous.room"
    },
    {
-    "id": "79e36555-20ea-860e-a014-cf20ea56f4d3",
+    "id": "f75066b4-beb1-826b-8f26-8b70e58a9bf3",
     "name": "item.poultice.short",
     "words": {
      "article": "a",
@@ -647,7 +800,7 @@
   ],
   "inventory": [
    {
-    "id": "7fc338cf-844d-8689-a860-dc5eba80ce43",
+    "id": "3c98975c-59f3-8f8a-9869-abc2628aef02",
     "name": "item.training_sword.short",
     "words": {
      "article": "a",
@@ -698,8 +851,8 @@
       },
       "input": [],
       "target_ids": [
-       "7fc338cf-844d-8689-a860-dc5eba80ce43",
-       "8a445b6f-2095-87c7-9a12-852d422d4599"
+       "3c98975c-59f3-8f8a-9869-abc2628aef02",
+       "88d0018b-7bfd-89be-aef9-dc1d36e5e929"
       ]
      },
      {

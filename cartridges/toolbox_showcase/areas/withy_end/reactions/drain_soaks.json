@@ -1,0 +1,26 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "hospice_drain",
+    "player": true
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "drain_open",
+      "equals": true
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "wet"
+    },
+    {
+      "op": "status.apply",
+      "status": "chilled"
+    }
+  ]
+}

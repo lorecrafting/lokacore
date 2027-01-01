@@ -809,6 +809,229 @@
         "instance"
       ],
       "meaning": "Hanne has given the old well rope away."
+    },
+    "drain_open": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Somebody has pulled the sisters' chain: the drain under the hospice is empty for good, and the well runs clear."
+    },
+    "corm_friend": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Corm has his whistle back from this player, and lets them through the wicket."
+    },
+    "shelf_found": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The loose stone in the hospice cellar has been pulled out."
+    },
+    "knife_given": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The sisters' knife lies by the basin in Merrin's loft."
+    },
+    "jug_steeped": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "There is sleep-root in the watch's jug of ale."
+    },
+    "watch_wise": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The watch has been put to sleep once, and takes nothing more from anybody."
+    },
+    "pot_over": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The clay pot stands over the night-flowers."
+    },
+    "pot_over_at": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When the pot was last put over the night-flowers, in logical seconds."
+    },
+    "root_picked": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When the sleep-root was last picked, in logical seconds."
+    },
+    "flower_picked": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When the night-flowers were last picked, in logical seconds."
+    },
+    "thyme_picked": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When the cliff-thyme was last picked, in logical seconds."
+    },
+    "berry_picked": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When the frost-berries were last picked, in logical seconds."
+    },
+    "restoring_draught_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of restoring draught have been filled."
+    },
+    "divers_draught_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of diver's draught have been filled."
+    },
+    "night_eye_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of night-eye draught have been filled."
+    },
+    "clear_mind_draught_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of clear-mind draught have been filled."
+    },
+    "warming_draught_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of warming draught have been filled."
+    },
+    "salve_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of salve have been filled."
+    },
+    "antidote_made": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 3
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "How many of the three bottles of antidote have been filled."
     }
   }
 }

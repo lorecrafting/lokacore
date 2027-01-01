@@ -1,0 +1,14 @@
+{
+  "duration": 1800,
+  "tick_every": 900,
+  "resource": "hp",
+  "name": "condition.drowsed",
+  "narration": {
+    "applied": "narration.drowsed.applied",
+    "tick": "narration.drowsed.tick",
+    "expired": "narration.drowsed.expired"
+  },
+  "allows": [
+    "wait"
+  ]
+}

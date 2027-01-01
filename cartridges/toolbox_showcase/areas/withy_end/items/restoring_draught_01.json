@@ -1,0 +1,28 @@
+{
+  "keywords": [
+    "draught",
+    "restoring"
+  ],
+  "name": "item.restoring_draught.short",
+  "room_line": "item.restoring_draught.room",
+  "description": "item.restoring_draught.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "edible": {
+    "label": "action.drink",
+    "narration": "narration.use_restoring_draught",
+    "resource": "mv",
+    "amount": 40,
+    "applies": [
+      "refreshed"
+    ]
+  },
+  "words": {
+    "bare": "item.restoring_draught.bare",
+    "article": "a",
+    "plural": "item.restoring_draught.plural"
+  }
+}

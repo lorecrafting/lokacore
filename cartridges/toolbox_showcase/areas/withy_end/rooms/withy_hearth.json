@@ -16,7 +16,8 @@
         "hearth"
       ],
       "description": "detail.withy_fire",
-      "title": "detail.withy_fire.title"
+      "title": "detail.withy_fire.title",
+      "rating": 1
     }
   }
 }

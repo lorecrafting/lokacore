@@ -1,0 +1,44 @@
+{
+  "name": "actions.try_drain",
+  "aliases": [
+    "duck"
+  ],
+  "reason": "reason.try_drain",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ledge",
+    "detail": "ledge_drain"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "any",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "drain_open",
+          "equals": true
+        },
+        {
+          "op": "status_active",
+          "subject": "self",
+          "status": "water_breath"
+        }
+      ]
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.try_drain"
+      }
+    }
+  }
+}

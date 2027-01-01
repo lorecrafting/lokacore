@@ -1,0 +1,35 @@
+{
+  "name": "actions.cover_flowers",
+  "aliases": [
+    "turn"
+  ],
+  "reason": "reason.cover_flowers",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_garden",
+    "detail": "garden_pot"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "pot_over",
+      "equals": true
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "pot_over",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.cover_flowers"
+      }
+    }
+  }
+}

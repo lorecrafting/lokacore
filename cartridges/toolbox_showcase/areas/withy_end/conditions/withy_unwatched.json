@@ -45,6 +45,11 @@
           ]
         }
       ]
+    },
+    {
+      "op": "fact_compare",
+      "fact": "corm_friend",
+      "equals": true
     }
   ]
 }

@@ -5,6 +5,34 @@
   "exits": {
     "up": {
       "to": "hospice_ward"
+    },
+    "south": {
+      "to": "hospice_drain",
+      "locks": {
+        "traverse": {
+          "op": "any",
+          "items": [
+            {
+              "op": "fact_compare",
+              "fact": "drain_open",
+              "equals": true
+            },
+            {
+              "op": "all",
+              "items": [
+                {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "water_breath"
+                },
+                {
+                  "op": "light_off"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   },
   "details": {
@@ -52,9 +80,51 @@
           "description": "detail.press_boards.forced"
         }
       ]
+    },
+    "north_wall": {
+      "aliases": [
+        "wall"
+      ],
+      "description": "detail.north_wall",
+      "title": "detail.north_wall.title",
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "shelf_found",
+            "equals": true
+          },
+          "description": "detail.north_wall.found"
+        },
+        {
+          "when": {
+            "op": "named",
+            "key": "marks_show"
+          },
+          "description": "detail.north_wall.marks"
+        }
+      ]
     }
   },
   "variants": [
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "press_forced",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "drain_open",
+            "equals": true
+          }
+        ]
+      },
+      "description": "room.hospice_cellar.forced_dry"
+    },
     {
       "when": {
         "op": "fact_compare",
@@ -62,6 +132,14 @@
         "equals": true
       },
       "description": "room.hospice_cellar.forced"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "drain_open",
+        "equals": true
+      },
+      "description": "room.hospice_cellar.dry"
     }
   ]
 }

@@ -1,0 +1,100 @@
+{
+  "name": "actions.pick_night_flower",
+  "aliases": [
+    "gather"
+  ],
+  "reason": "reason.pick_herb",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_garden",
+    "detail": "night_flowers"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "all",
+          "items": [
+            {
+              "op": "has_item",
+              "item": "night_flower_01"
+            },
+            {
+              "op": "has_item",
+              "item": "night_flower_02"
+            }
+          ]
+        }
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "time_since",
+            "fact": "flower_picked",
+            "at_least": 21600
+          },
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "skill_compare",
+                "skill": "careful",
+                "at_least": 1
+              },
+              {
+                "op": "time_since",
+                "fact": "flower_picked",
+                "at_least": 3600
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "named",
+        "key": "flower_open"
+      }
+    ]
+  },
+  "check": {
+    "key": "pick_night_flower",
+    "kind": "opposed",
+    "skill": "herbs"
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "night_flower_01",
+        "night_flower_02"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "pot_over",
+          "value": false
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_night_flower.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_herb.failure"
+      }
+    }
+  }
+}

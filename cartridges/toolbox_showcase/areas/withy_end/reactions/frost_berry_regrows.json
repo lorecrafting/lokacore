@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "pick_frost_berry"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.stamp",
+      "fact": "berry_picked"
+    }
+  ]
+}

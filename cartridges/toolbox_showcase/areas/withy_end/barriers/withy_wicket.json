@@ -8,15 +8,25 @@
     "metal"
   ],
   "opens_when": {
-    "op": "all",
+    "op": "any",
     "items": [
       {
-        "op": "named",
-        "key": "withy_unwatched"
+        "op": "all",
+        "items": [
+          {
+            "op": "named",
+            "key": "withy_unwatched"
+          },
+          {
+            "op": "has_item",
+            "item": "wicket_key"
+          }
+        ]
       },
       {
-        "op": "has_item",
-        "item": "wicket_key"
+        "op": "fact_compare",
+        "fact": "corm_friend",
+        "equals": true
       }
     ]
   }

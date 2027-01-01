@@ -15,5 +15,44 @@
       },
       "description": "room.withy_sickroom.mended"
     }
-  ]
+  ],
+  "details": {
+    "sick_beds": {
+      "aliases": [
+        "beds",
+        "sick"
+      ],
+      "description": "detail.sick_beds",
+      "title": "detail.sick_beds.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "quest_state",
+            "quest": "sisters_book",
+            "state": "resolved"
+          },
+          "description": "detail.sick_beds.mended"
+        }
+      ]
+    },
+    "sick_basin": {
+      "aliases": [
+        "basin"
+      ],
+      "description": "detail.sick_basin",
+      "title": "detail.sick_basin.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "knife_given",
+            "equals": true
+          },
+          "description": "detail.sick_basin.knife"
+        }
+      ]
+    }
+  }
 }
