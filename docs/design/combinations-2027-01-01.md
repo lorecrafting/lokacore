@@ -334,7 +334,7 @@ that never could strike back**, and **an answer to every state**. New limits, be
 |--|--|
 | A chain that never ends (fire, touch, water) | Each step of a chain takes at least a round or a minute, and the engine's budget per action stays. Passing a state on makes it shorter |
 | Killing everyone without risk | It is possible, and it is seen. No weapon practice and no experience; the line that did it is practised, at most three times for each kind of foe. Loot stays |
-| Fleeing and coming back | Flight always succeeds. The foe you fled from is whole when you return; one that fled from you is not. That alone does not hold ([measured](../rnd/fight-break-2027-01-01.md#3-what-still-breaks)): whether he swings as you turn is asked of the owner |
+| Fleeing and coming back | Flight always succeeds. The foe you fled from is whole when you return; one that fled from you is not. That alone does not hold ([measured](../rnd/fight-break-2027-01-01.md#3-what-still-breaks)): so he swings as you turn (owner, 2027-01-01) |
 | A village destroyed by accident | The author marks who may die. Others are hurt, flee and remember. Nobody the story needs can be lost |
 | The story can no longer be finished | No main step depends on a thing that can burn, sink or fall unless the author gave a second way. Checks should report it |
 | Too many buttons on a phone | At most the few actions that fit this thing in this place now; the rest stay under the thing itself |
@@ -373,8 +373,8 @@ here and nowhere else.** The [study](../rnd/depth-study-2027-01-01.md#6-the-dept
 run, and
 the [break page](../rnd/fight-break-2027-01-01.md) the run after the fights were broken and mended.
 
-**What runs.** The fight tool, `kernel/ts/play/fight.ts`: real rounds, 300 fights a cell, fixed seeds, "Fights wait for
-me" on. Each fight of the step is run in each of its places, against the foes that ship and against the same foes with
+**What runs.** The fight tool, `kernel/ts/play/fight.ts`: real rounds, 300 fights a cell, fixed seeds, no
+time limit on a choice. Each fight of the step is run in each of its places, against the foes that ship and against the same foes with
 double health. Six scripted players:
 
 | Player | What it does |

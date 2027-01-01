@@ -368,8 +368,8 @@ the foe with you, from "it would not trouble you" to "you would not see the thir
 story add why. **People,** once the player has looked that way. **The place:** bones at the gate, a smell from the next
 room [repo]. **Always a way out:** flight succeeds wherever a way is open, as today, and the foe left behind is whole
 again. That alone does not stop leaving and coming back
-([measured](combat-round-2026-12-31.md#3-the-ten-items); whether the foe swings as the player turns is asked of the
-owner). A marked foe follows one room; nothing two bands up starts a fight outside its lair.
+([measured](combat-round-2026-12-31.md#3-the-ten-items); so the foe swings as the player turns, owner
+2027-01-01). A marked foe follows one room; nothing two bands up starts a fight outside its lair.
 
 **Two kinds of gate.** Strength: the zone's foes and its named foe. Ability: dive, climb, see in the dark, unlock, and
 now ride, read, speak across, lay to rest. A zone should have one of each. **Clever ways past strength stay, at a

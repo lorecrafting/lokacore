@@ -31,8 +31,8 @@ is nearby. Names are working names.
 5. Way home takes as long as the walk would.
 6. Row and Forage join the common skills, now fourteen. Read and write waits until lore is built.
 
-**Changed by the PM after the fight design was broken and mended** ([numbers](../rnd/fight-break-2027-01-01.md)), not yet
-confirmed by the owner: Guard is open to everyone, so the Guardian's Stand line is a pair; Bash moves to step 5; Set your
+**Changed by the PM after the fight design was broken and mended** ([numbers](../rnd/fight-break-2027-01-01.md)),
+[agreed by the owner](owner-decision-experience-and-fights-2027-01-01.md) the same day: Guard is open to everyone, so the Guardian's Stand line is a pair; Bash moves to step 5; Set your
 feet, the shallows, Throw a thing and Push over move to step 6. Steps 1 to 3 then hold 32 boxes, 7 open actions and 2
 kinds of place, where 35, 8 and 3 were approved. Nothing is dropped.
 
