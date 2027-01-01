@@ -23,9 +23,17 @@ S1 is a gap in the new Check, not in the engine.
 - **N2 (nit, read)** `lib/loka/content/lint_clock.ex:30`: `asks?` accepts a `quest_ready` anywhere in `when`, so one under `not`, or in one branch of
   an `any`, silences the Check though the goal can be unmet.
 
-## Fix disposition
+## Fix disposition (the developer's, source head `a5d28976d`)
 
-None yet.
+- **S1** fixed for `status_ticked` and `status_expired`, the list in one place in `lint_clock.ex`; the same for a pack's bell, which a
+  kernel run showed does nothing when either rings it. A chain through an emitted event is not followed, by the PM's choice;
+  `cartridge.md` says so. Found while fixing: the Check warned on even with `quest_ready`, for a quest with a goal that must hold now, as the
+  linter reads that condition already written out. The old test called the Check on source the linter never sees; the new one goes
+  by a folder, and fails on the old code. No public cartridge draws the Check.
+- **N1** fixed in the helper: a file that leaves a dropped answer fails at its end. With every spared answer forced to drop, `away_cap`,
+  `corpse_decay`, `d9`, `ending`, `waking` and `walked_off` now fail. `c4_pack`, `faults` and `hounds` stay green: they open the
+  game on a database of their own, not by this helper.
+- **N2** left: an author-side edge case. Whoever writes `quest_ready` under `not` or in one branch of `any` has thought of the goal.
 
 ## Checked
 
