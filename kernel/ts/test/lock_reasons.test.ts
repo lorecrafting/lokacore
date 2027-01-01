@@ -62,7 +62,7 @@ function refusal(w: World, payload: object) {
   assert.deepEqual(validate('GameView', view), []);
   const { decision } = stream.send(w, payload);
   const command = { payload: { actor_id: w.character, ...payload }, world_context_id: w.context };
-  assert.ok(check('gameview_agrees_with_admission', { view, command, decision } as never));
+  assert.ok(check('gameview_agrees_with_admission', { view, command, decision }));
   return decision.kind === 'rejected' ? decision.error : decision.kind;
 }
 const exit = (w: World, direction: string) =>
