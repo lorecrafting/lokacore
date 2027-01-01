@@ -1,6 +1,7 @@
 # Skill trees that branch: the 21 trees redrawn, bridges and common skills (2027-01-01)
 
-Status: **a design for the owner to read. Nothing here is built.** It redraws the list the owner approved
+Status: **a design; the owner answered its six questions on 2027-01-01
+([section 12](#12-the-owners-answers-and-what-i-am-unsure-of)). Nothing here is built.** It redraws the list the owner approved
 ([record](../decisions/owner-decision-skill-tree-expansion-2027-01-01.md)), whose boxes are described in the
 [skill trees](skill-trees-2026-12-31.md) and the [audit](skill-trees-audit-2027-01-01.md). It changes neither. Names
 are working names, numbers are guesses, and the owner writes every word a player reads.
@@ -17,10 +18,10 @@ out: time and the eight ready skills are the limit.
 
 | Shape | When | Lines |
 |--|--|--|
-| **Fork:** one box, then two in either order | The first box is truly the base of both | 36 |
+| **Fork:** one box, then two in either order | The first box is truly the base of both | 35 |
 | **Fan:** all boxes open at once | No box is the base of the others (three cures for three ills) | 2 |
 | **Straight** | The order is natural (a plank before a hut) | 15 |
-| **Pair:** two boxes, either first | Two boxes, no natural order | 8 |
+| **Pair:** two boxes, either first | Two boxes, no natural order | 9 |
 | **One box** | The Trader's Ledger | 1 |
 
 1. **A bridge hangs off one box of its home tree** and never counts toward a full line. So no master needs a bridge, and
@@ -29,7 +30,7 @@ out: time and the eight ready skills are the limit.
 3. **A one-box line counts toward the master only beside a line of three.** Otherwise the Trader's master costs three
    boxes.
 4. **The Elementalist's four-box line** is a fork with a fourth box that needs either side.
-5. **A master's teacher should stand in the third danger band or later.** Two lines are at most six boxes: without
+5. **A master's teacher stands in the third danger band or later.** Two lines are at most six boxes: without
    this a master arrives near hour fifteen (a guess).
 
 **Counts.**
@@ -38,21 +39,24 @@ out: time and the eight ready skills are the limit.
 |--|--|--|
 | Trees | 21 | 21 |
 | Lines | 63, one waiting (Rites) | 62 |
-| Boxes in lines | 170 | 165 |
+| Boxes in lines | 170 | 164: five became bridges, and Guard is open to everyone |
 | Bridges | 0 | 10: five moved out of lines, five new |
-| Boxes in all | 170 | 175 |
+| Boxes in all | 170 | 174 |
 | First lessons, masters | 21, 21 | 21, 21 |
-| Common skills | 0 | 12 approved; 3 more proposed |
+| Common skills | 0 | 14 |
 
 **What changed, and why.**
 
-- **No box was removed or copied.** Five became bridges, because each already needed a second craft to make sense:
+- **Guard left the Guardian's tree.** It is [open to everyone](combat-round-2026-12-31.md#14-the-fighting-skill-tree):
+  a player without it has no answer in a narrow place. The Stand line is now a pair.
+- **No other box was removed, and none copied.** Five became bridges, because each already needed a second craft to make sense:
   Dipped arrows, Play a part, Locks keys and irons, Instruments, Herb bed.
 - **Five bridges are new:** Battlefield healing, Shoot from the saddle, Close work, Quiet mail, Road song.
 - **Two boxes change their words** so a common skill does not copy them: the Scout's Swim and dive becomes **Dive**; the
   Healer's first box keeps everything but the plain stopping of one's own bleeding ([section 9](#9-the-common-skills)).
 - **Four trees have no fork:** Captain, Trickster, Wayfarer and Rites are pairs of boxes, as the audit drew them. Their
-  choice is which line first. I did not force a fork ([section 12](#12-for-the-owner-and-what-i-am-unsure-of)).
+  choice is which line first. They stay so until they are played
+  ([section 12](#12-the-owners-answers-and-what-i-am-unsure-of)).
 - **Nothing built must change** ([section 10](#10-what-is-already-built)): the built healer and herbalist already fork.
 
 **How to read a drawing.** `--+--` is a fork; `-->` is a straight step; `|` between names is a pair or fan; `<>` is a
@@ -87,8 +91,7 @@ FIGHTER            first lesson, then:
 
 ```
 GUARDIAN           first lesson, then:
- Stand             Guard ----------+-- Hold the gap
-                                   +-- Set your feet
+ Stand             Hold the gap | Set your feet
  Shield            Deflect --------+-- Cover
                                    +-- Shield bash
  Rally             Taunt ----------+-- Battle cry
@@ -96,8 +99,9 @@ GUARDIAN           first lesson, then:
  Master: any two lines full
 ```
 
-- **Stand.** Guard: turns the round's blows. Hold the gap: in a doorway only one foe can strike you. Set your feet:
-  throws off fear and a stagger. *Fork:* the player who chooses the place, or the one who must stand anywhere.
+- **Stand.** Hold the gap: in a doorway only one foe can strike you. Set your feet: throws off fear and a stagger.
+  *Pair:* the player who chooses the place, or the one who must stand anywhere. Guard was its first box and is now
+  open to everyone; neither box stood on it, so no first box was invented to keep a fork.
 - **Shield.** Deflect: a thrown thing or an arrow stops on the shield. Cover: you take a friend's blows. Shield bash:
   the shield opens a guard. *Fork:* Cover is for the player with friends; Shield bash for the one alone. It is the
   weakest fork of the family: Shield bash is the Fighter's Bash again, as the audit said.
@@ -499,7 +503,7 @@ A fork is honest when its two sides suit two different players, and each side me
 The weak three are weak for a reason the audit already gave: one box of each is thin. The fork does not repair a thin
 box; it shows it. When those boxes are next touched, give each a thing only it can do.
 
-**Where I did not force a fork.** Fifteen lines are straight because the order is natural; eight are pairs; two are
+**Where I did not force a fork.** Fifteen lines are straight because the order is natural; nine are pairs; two are
 fans. Captain, Trickster, Wayfarer and Rites have no fork at all. Their lines would need a third box each, and a box
 invented to make a drawing symmetrical is the kind the audit warned against.
 
@@ -550,21 +554,21 @@ practice, the plain version only. "Checked" is against the 38
 | **Hand signs** | Quest | Stop, come, danger, wait: to one who knows them, in sight, silently | Trickster's Whisper: any words to anybody. Captain's Give an order: orders in a fight | None | It is the silent way to Warn (A31) and Ask for a hand (A32), not a new action. A lamp (A22) signals further | Nearly: social verbs (row G9), heading read only |
 | **Second wind** | Quest | Once a day, some stamina | Open hand's Steady breath: all day | None | None near | Nearly: resources exist; a once-a-day count I did not read |
 | **Quick draw** | Quest | Change weapon and keep the turn | Nothing: no box does this | None | Throw any held thing (A2): throw one, draw the next | Nearly: equipment exists; what a change costs in a fight I did not read |
-| **Way home** | Quest | Back to the last inn slept in; never from a fight | Scout's Find the way: short cuts. Wayfarer's Waymarks: marked ways | None | None near | Nearly: fast travel (row 32) goes to a visited place; "the last inn" is new |
+| **Way home** | Quest | Back to the last inn slept in, and the walk's hours pass; never from a fight | Scout's Find the way: short cuts. Wayfarer's Waymarks: marked ways | None | None near | Nearly: fast travel (row 32) goes to a visited place; "the last inn" is new |
 
 Two notes. **Light a fire** is the one I would ask about: the open actions are "open to everyone and need no skill",
 and striking a flint is close to that. It is harmless as approved if its trainer is the first innkeeper. **Way home**
-must not skip time (an owner decision): the walk's hours should pass.
+takes the walk's time: nothing skips time.
 
-**Three more, each useful to everybody.** Proposed, not approved.
+**Two more, each useful to everybody,** approved on 2027-01-01: fourteen in all.
 
 | Common skill | From | The plain version | The tree keeps |
 |--|--|--|--|
 | **Row** | Trainer | A small boat over calm water | Wayfarer's Handle a boat: cargo, current, weather |
 | **Forage** | Trainer | Plain food found outdoors | Herbalist's Know herbs: herbs. Hunter: game |
-| **Read and write** | Trainer | Plain letters in your own tongue | Scholar's Read old writing, and Write: bonds, copies, notices. Whether ordinary people read is **lore open** |
 
-I stopped at three: haggling, lying and sizing up are already open to all.
+**Read and write** (plain letters in your own tongue; the Scholar keeps old writing, bonds, copies and notices) waits
+on whether ordinary people read, which is the owner's lore. Haggling, lying and sizing up are already open to all.
 
 ## 10. What is already built
 
@@ -641,25 +645,26 @@ Between trades
 | 2 | Four boxes, a basic rank | Two or three common skills as well. The four boxes are first boxes of lines, so the first fork is the next thing learnt |
 | 10 | Twelve boxes, the ready limit begins to choose | Six to eight forks taken: the choice is felt from about hour three, before the ready limit bites |
 | 30 | Thirty-five boxes, a companion | The first bridge, since it needs two trees. A master, if its teacher stands in band 3; sooner if not (rule 5 of section 1) |
-| 100 | About a hundred boxes | Of 175. The untaken sides of forks are what a second character, or a late return to a first tree, is for |
+| 100 | About a hundred boxes | Of 174. The untaken sides of forks are what a second character, or a late return to a first tree, is for |
 
-## 12. For the owner, and what I am unsure of
+## 12. The owner's answers, and what I am unsure of
 
-1. **Five bridges were moved and five are new, so the count is 175.** Recommended: yes.
-2. **Four trees have no fork.** Leave them, or give each line a third box (twelve boxes)? Recommended: leave them
-   until they are played.
-3. **A master's teacher in the third band or later,** so two short lines do not give a master early. Recommended: yes.
-4. **The Trader's master needs Bargain and one more.** Recommended: yes.
-5. **Way home takes the walk's time.** Recommended: yes; it follows from "no time skips".
-6. **Three more common skills: Row, Forage, Read and write.** Recommended: the first two. Read and write waits on
-   whether ordinary people read, which is the owner's lore.
+The owner said yes to all six on 2027-01-01 (paraphrased).
+
+1. **All ten bridges stay:** five moved out of lines, five new.
+2. **The four trees without a fork stay as they are** until they are played. No third box is added to make one.
+3. **A master's teacher stands in the third danger band or later,** so two short lines do not give a master early.
+4. **The Trader's master needs Bargain and one more line.**
+5. **Way home takes the walk's time.**
+6. **Row and Forage join the common skills,** fourteen now. Read and write waits on their lore.
 
 **Unsure.**
 
-- The 165 boxes were counted by hand from the drawings.
+- The 164 boxes were counted by hand from the drawings.
 - Which box is each tree's first lesson: I drew it as a node and named none.
 - What the Instruments box gives a song, and what the built Tend does: not read for this page.
 - Every engine mark that says "heading read only".
 - Whether a bridge that needs a tree built in a later step (Dipped arrows needs Oils) should wait for that step. I
   assumed yes.
-- Another agent is testing the other designs now; its findings are not in this page.
+- Guard as an open action leaves 174 boxes where the approved list has 175 with its bridges: a count for the owner's
+  record, not a box lost.
