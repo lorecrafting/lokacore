@@ -31,6 +31,10 @@ export const SaveErrorCorrupt: StoryObj = {
   ...failed('save_corrupt', 'row 4 failed its hash'),
   name: 'Save error: corrupt',
 };
+export const SaveErrorKept: StoryObj = {
+  ...failed(undefined, 'disk I/O error', false),
+  name: 'Save error: sound save',
+};
 export const SaveErrorCartridge: StoryObj = {
   // dev only (save.md): the error's own text; a save the files cannot restore starts over in place
   ...failed('cartridge_error', 'the saved world does not fit the cartridge'),
