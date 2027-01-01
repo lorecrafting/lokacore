@@ -22,3 +22,5 @@ Rules: [component catalogue](../BOOK-UI-COMPONENTS.md). Values: [tokens](../../m
 Behaviour: [Book UI](../system/book-ui.md). Earlier explorations and the foundation audit: [archive](../archive/README.md).
 
 Approved, its first slice built: [a save survives an app update](save-across-updates-2026-12-31.md) (loka-tf2yw.22).
+
+A plan, waiting for the PM's yes: [trees, step 1: a village and a ruin without a fight](trees-step-1-2027-01-01.md) (loka-3vv5d.1), the first step of the [skill trees](skill-trees-2026-12-31.md).
