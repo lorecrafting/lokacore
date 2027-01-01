@@ -7,5 +7,14 @@
   "key_item": "press_key",
   "tags": [
     "fragile"
-  ]
+  ],
+  "closes_when": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "press_forced",
+      "equals": true
+    }
+  },
+  "closes_reason": "detail.press_boards.forced"
 }

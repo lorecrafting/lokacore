@@ -2,6 +2,7 @@
 // light, which a path file cannot play. The daytime ways are cartridges/toolbox_showcase/paths/withy_*.txt.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { key } from '../src/foundation/compose.ts';
 import { gameView } from '../src/index.ts';
 import { pending } from '../src/mechanics/dialogue/shared.ts';
 import type { World } from '../src/runtime/decision.ts';
@@ -22,6 +23,7 @@ import {
   say,
   take,
   talk,
+  told,
   wait,
   where,
 } from './showcase_fixture.ts';
@@ -34,14 +36,18 @@ const open = (w: World) => play(w, { type: 'open', direction: 'north' }).world;
 const north = { type: 'move', direction: 'north' };
 const wicket = { type: 'open', direction: 'north' };
 
-// Breaks: a sleeper who still sees, or is never asleep (a theft seen); a gate kept all night.
+// Breaks: a sleeper who still sees, or is never asleep (a theft seen); a gate kept all night, or silent on why.
 test('the key comes off the sleeping Corm, and opens the wicket only when nobody keeps the gate', () => {
   let w = wait(hearth(), 23 * HOUR).world;
   const lift = play(w, { type: 'take', item_id: id(w, 'item', 'wicket_key') });
   assert.deepEqual(lift.lines, ['theft.unseen']);
   w = lift.world;
   w = walk(w, 'west', 'north', 'north');
-  refused(w, wicket);
+  assert.equal(told(w, wicket), 'reason.open_wicket');
+  const at = w.cartridge.rooms['toolbox_showcase@0.0.1:room/hospice_gate']!;
+  const gate = key({ kind: 'barrier', barrier: at.exits.north!.barrier! });
+  const ajar = { ...w, state: { ...w.state, barriers: { ...w.state.barriers, [gate]: 'open' } } };
+  assert.equal(told(ajar as World, north), 'reason.withy_watched');
   w = wait(w, DAY + 3 * HOUR).world;
   w = go(open(w), 'north').world;
   assert.equal(where(w, w.body), room(w, 'hospice_court'));
@@ -83,7 +89,7 @@ test('Corm sleeps on his feet while Dagna is indoors: in by his key, and out by 
   refused(w, { type: 'perform', action: 'pick_wicket' });
 });
 
-// Breaks: wet hands that climb or force as well as dry ones; a fall that is a way up, or teaches nothing; a forced press that spares the jar; a book
+// Breaks: wet hands that climb or force as well as dry ones; a fall that is a way up, or teaches nothing; a forced press that spares the jar, or shuts; a book
 // nobody asked for that Merrin cannot take.
 test('no lesson: dry hands up the rock, a shoulder to the press, and the book before it is asked for', () => {
   let w = take(take(hearth(), 'rushlight'), 'dripping');
@@ -101,7 +107,12 @@ test('no lesson: dry hands up the rock, a shoulder to the press, and the book be
   refused(w, { type: 'perform', action: 'force_press' }); // dark
   w = play(w, { type: 'ignite', item_id: id(w, 'item', 'rushlight') }).world;
   w = perform(w, 'force_press').world;
-  refused(w, { type: 'take', item_id: id(w, 'item', 'honey_jar') });
+  assert.equal(
+    told(w, { type: 'take', item_id: id(w, 'item', 'honey_jar') }),
+    'item.honey_jar.spoilt',
+  );
+  const shut = { type: 'close', target_id: id(w, 'item', 'press') };
+  assert.equal(told(w, shut), 'detail.press_boards.forced');
   w = take(w, 'sisters_book');
   w = walk(w, 'up', 'south', 'west', 'south', 'east', 'up');
   w = say(say(w, 'merrin', 'fetch').world, 'merrin', 'give').world;
@@ -144,7 +155,7 @@ const down = { type: 'move', direction: 'down' };
 // Breaks: deep water that lets a dry breath or a flame through; a draught that does not.
 test('the drain takes a long breath and no flame, until the chain is pulled, and then anybody', () => {
   let w = walk(hearth(), 'west', 'north', 'east');
-  refused(w, down);
+  assert.equal(told(w, down), 'reason.drain_full');
   w = diver();
   refused(w, down);
   w = drink(w, 'divers_draught');
