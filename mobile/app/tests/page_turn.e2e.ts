@@ -2,6 +2,7 @@ import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 // @ts-expect-error the app has no Node types; the e2e runner is Node
 import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
 import { LABEL } from '../book/labels.ts';
 
 // In the page: press `from` and watch until the leaving page and its curl have gone (or it faded
@@ -77,6 +78,46 @@ test('the page curl draws over a live arriving page, both ways', async ({
   await app.screenshot('page-curl-forward');
   const back = { from: LABEL.startOver, to: 'Continue' };
   expect(await browser.evaluate(turn, back)).toMatchObject({ curl: true, hit: true, first: 0 });
+});
+
+// Breaks (loka-1ygub): every turn leaves memory behind, the picture's SVG document (Skia's canvas keeps
+// its <img>) or the left page itself (PageTurn's `pages`). Its own browser: the runner's has no
+// DevTools session to collect garbage with. Each page is marked, as played pages differ: Chrome
+// shares one document between equal pictures.
+test('turned pages are let go', async ({ app, screen, browser }) => {
+  await app.open('/?preview=page-turn');
+  await expect(screen.getByRole('button', 'Continue')).toBeVisible({ timeout: COLD });
+  const own = await chromium.launch();
+  try {
+    const page = await own.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(await browser.url());
+    await page.getByRole('button', { name: 'Continue' }).waitFor({ timeout: COLD });
+    const tab = await page.context().newCDPSession(page);
+    await tab.send('Performance.enable');
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate((i) => {
+        const title = document.querySelector('h1')!;
+        title.dataset.turn = `${i}`;
+        ((globalThis as any).left ??= []).push(new WeakRef(title));
+      }, i);
+      const args = i % 2 ? [LABEL.startOver, 'Continue'] : ['Continue', LABEL.startOver];
+      expect(await page.evaluate(turn, { from: args[0]!, to: args[1]! })).toMatchObject({
+        curl: true,
+      });
+    }
+    await page.waitForTimeout(500); // the last picture is freed two frames after its curl
+    await tab.send('HeapProfiler.collectGarbage');
+    await tab.send('HeapProfiler.collectGarbage');
+    const { metrics } = await tab.send('Performance.getMetrics');
+    const documents = metrics.find((m) => m.name === 'Documents')!.value;
+    const pages = await page.evaluate(
+      () => (globalThis as any).left.filter((l: WeakRef<Element>) => l.deref()).length,
+    );
+    expect(documents).toBeLessThanOrEqual(3); // the page, and at most the last turn's picture
+    expect(pages).toBeLessThanOrEqual(1);
+  } finally {
+    await own.close();
+  }
 });
 
 // Breaks: the page turn goes silent, or the web bundle hands the player a sample it cannot fetch
