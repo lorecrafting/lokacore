@@ -1,6 +1,6 @@
 // One spare copy of the save a day (docs/system/save.md, The spare copy): two names beside the save, and only a
 // copy that the game itself opened is marked good, by its day, before the older one goes.
-import { corrupt, type Db } from './store.ts';
+import { corrupt, identityOf, type Db } from './store.ts';
 
 /** The files beside the save, by what follows its name ('' is the save itself); the app passes them in. */
 export type Files = {
@@ -39,16 +39,34 @@ function dayOf(files: Files, suffix: string) {
   return day;
 }
 
-/** The copies marked good, the newest first. */
-const marked = (files: Files): Copy[] =>
-  ['.a', '.b']
-    .map((suffix) => ({ suffix, day: dayOf(files, suffix) }))
-    .filter(({ day }) => day)
-    .sort((x, y) => y.day - x.day);
+/** The copies marked good, the newest first. A name that cannot be read hides no good copy under the other. */
+function marked(files: Files): Copy[] {
+  const copies: Copy[] = [];
+  let unread: unknown;
+  for (const suffix of ['.a', '.b'])
+    try {
+      const day = dayOf(files, suffix);
+      if (day) copies.push({ suffix, day });
+    } catch (e) {
+      unread = e;
+    }
+  if (unread && !copies.length) throw unread;
+  return copies.sort((x, y) => y.day - x.day);
+}
+
+/** Of a run that was started over: the app stopped before it forgot the copy. */
+function abandoned(files: Files, db: Db, { suffix }: Copy) {
+  const run = quietly(() => use(files, suffix, identityOf)?.run_id);
+  return !!run && run !== identityOf(db)?.run_id;
+}
 
 function make(files: Files, opens: (db: Db) => void, at: Date, db: Db) {
   const today = at.getFullYear() * 10000 + (at.getMonth() + 1) * 100 + at.getDate();
-  const copies = marked(files);
+  let copies = marked(files);
+  if (copies.some((copy) => abandoned(files, db, copy))) {
+    forget(files);
+    copies = [];
+  }
   if (copies.some(({ day }) => day === today)) return;
   const old = copies[0]?.suffix;
   const to = old === '.a' ? '.b' : '.a';
@@ -68,6 +86,9 @@ function make(files: Files, opens: (db: Db) => void, at: Date, db: Db) {
   }
   if (old) files.remove(old);
 }
+
+/** Start over: nothing of the old run is offered in the new game. */
+const forget = (files: Files) => ['.a', '.b', '.kept', '.kept-journal'].forEach(files.remove);
 
 /** What `f` answers; a failure may not hide what the caller already knows. */
 export function quietly<T>(f: () => T): T | undefined {
@@ -108,6 +129,5 @@ export const spareCopy = (files: Files, opens: (db: Db) => void, now: () => numb
       throw e;
     }
   },
-  /** Start over: nothing of the old run is offered in the new game. */
-  forget: () => ['.a', '.b', '.kept', '.kept-journal'].forEach(files.remove),
+  forget: () => forget(files),
 });

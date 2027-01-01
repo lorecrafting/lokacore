@@ -758,7 +758,8 @@ Pending save status says save not confirmed; no unconfirmed result is presented 
 invocation retries the original attempt before acting on its new button, preserving original
 NPC/item context. Fault details remain visible with Start over recovery, except where a rule failed
 (`Time stopped: <code>`): nothing is wrong with the save, so the foot says "Your save is kept. Please don't delete the app."
-instead, and Start over is in Settings only (loka-oehox). Settings Start over
+instead, and Start over is in Settings only, except in a fight, a scene or the ancestry choice: no Settings opens there, so the foot
+has both (loka-oehox). Settings Start over
 requires destructive confirmation; failure retains the existing game/retry, while successful
 replacement remounts the book. Save-open errors expose only existing permitted recovery, plus, for
 players, a retry where a retry can clear the cause. The

@@ -1,4 +1,4 @@
-// size: allow 310, a rule's fault keeps the save (loka-oehox); a waking hours after a death is no absence (loka-czoln)
+// size: allow 311, a rule's fault keeps the save (loka-oehox); a waking hours after a death is no absence (loka-czoln)
 // The book's words and state over a Game: the offered actions as buttons, the log of what each
 // press said, and who came or went. The engine returns structured results; every sentence here is
 // the app's own (docs/decisions/owner-decision-presenter-split-2026-10-02.md). No mechanics.
@@ -259,6 +259,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
     catchingUp: s.status.kind === 'catching_up',
     fault: s.fault,
     stopped: s.fault?.startsWith('Time stopped'), // a rule of ours that failed: the save is good
+    noSettings: !!(view.scene || view.combat || s.ended || view.ancestry_choices), // no way there: Book.tsx statusLine
     returnWorld: s.returnWorld,
     returnDetail: s.returnDetail,
     confirmedRead: s.confirmedRead,

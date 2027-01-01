@@ -288,18 +288,23 @@ function startOver(s: Held, remove: () => void, again: () => void, spare?: Spare
   if (!newGame && !s.failed?.replace) return;
   const fail = (f: Why) => void (s.failed = { ...f, code: undefined });
   try {
-    if (newGame?.().kind === 'pending') {
+    const kind = newGame?.().kind;
+    if (kind === 'pending') {
       s.game = undefined;
       s.failed = { ...s.failed, message: '', newGame, copy: undefined, code: 'start_over_pending' };
       return;
     }
-    if (newGame) {
-      quietly(() => spare?.forget());
-      return again();
-    }
+    if (kind === 'replaced') quietly(() => spare?.forget());
+    if (newGame) return again(); // one refused wrote nothing: the save says why, its copies stay
   } catch (e) {
     const { message } = e as Error;
     if (!corrupt(e)) return s.game ? message : fail({ ...s.failed, message });
+    // Damage first met in play: its copy is offered before the file and the copies go.
+    const copy = s.game && quietly(() => spare?.find());
+    if (copy) {
+      s.game = undefined;
+      return fail({ kind: 'save_corrupt', message, replace: true, copy });
+    }
   }
   try {
     [s.game, s.db] = [undefined, undefined]; // the handle goes with the file

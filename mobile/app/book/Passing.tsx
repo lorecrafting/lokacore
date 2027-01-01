@@ -7,7 +7,15 @@ import type { presenter } from './presenter.ts';
 
 type Recovery = Pick<
   ReturnType<ReturnType<typeof presenter>['screen']>,
-  'pending' | 'catchingUp' | 'fault' | 'stopped' | 'dead' | 'fell' | 'spirit' | 'treatment'
+  | 'pending'
+  | 'catchingUp'
+  | 'fault'
+  | 'stopped'
+  | 'noSettings'
+  | 'dead'
+  | 'fell'
+  | 'spirit'
+  | 'treatment'
 >;
 
 // Dead, the page shows only Let go (the dead page and the spirit state, Rise, catching up
@@ -24,13 +32,13 @@ export const quiet = (s: Recovery) =>
  */
 export function Passing(p: { screen: Recovery; startOver: () => void }) {
   const line = { ...useType().small, color: usePalette().dim, textAlign: 'center' } as const;
-  const { pending, catchingUp, fault, stopped } = p.screen;
+  const { pending, catchingUp, fault, stopped, noSettings } = p.screen;
   if (quiet(p.screen)) return null;
   return (
     <>
       {pending && <Text style={line}>{LABEL.saveNotConfirmed}</Text>}
       {catchingUp && <Text style={line}>{LABEL.catchingUp}</Text>}
-      {fault && <Fault fault={fault} stopped={stopped} startOver={p.startOver} />}
+      {fault && <Fault {...{ fault, stopped, noSettings }} startOver={p.startOver} />}
     </>
   );
 }

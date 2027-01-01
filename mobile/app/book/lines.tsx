@@ -277,19 +277,22 @@ export const unseen = {
  * - Use: Passing, after a press throws.
  * - Rules: the message sits outside the button, since its accessibilityLabel replaces the
  *   children it reads. Its error haptic is BookView's, which no page turn mounts again; no sound.
- *   `stopped`, a rule of ours that failed: the save is good, so it says so and Start over stays in Settings (loka-oehox).
+ *   `stopped`, a rule of ours that failed: the save is good, so it says so, and Start over is in Settings (loka-oehox), or here where a fight, a
+ *   scene or the ancestry choice leaves no way to Settings (`noSettings`).
  * - Story: Live.stories.tsx
  */
-export function Fault(p: { fault: string; stopped?: boolean; startOver: () => void }) {
+export function Fault(p: {
+  fault: string;
+  stopped?: boolean;
+  noSettings?: boolean;
+  startOver: () => void;
+}) {
   const c = usePalette();
   return (
     <View style={{ alignItems: 'center' }}>
       <Text style={{ ...useType().small, color: c.dim }}>{p.fault}</Text>
-      {p.stopped ? (
-        <Text style={{ ...useType().small, color: c.dim }}>{KEPT}</Text>
-      ) : (
-        <Control label={LABEL.startOver} onPress={p.startOver} />
-      )}
+      {p.stopped && <Text style={{ ...useType().small, color: c.dim }}>{KEPT}</Text>}
+      {(!p.stopped || p.noSettings) && <Control label={LABEL.startOver} onPress={p.startOver} />}
     </View>
   );
 }

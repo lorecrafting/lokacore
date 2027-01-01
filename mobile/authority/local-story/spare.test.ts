@@ -114,6 +114,13 @@ const zero = (file: string, at: number, length: number) => {
   closeSync(fd);
 };
 const header = (dir: string) => zero(join(dir, 'save.db'), 0, 100);
+/** Zeroes the first page of one table or index of an open save. */
+const page = (sql: DatabaseSync, name: string) => {
+  const { n } = sql.prepare('SELECT rootpage AS n FROM sqlite_master WHERE name = ?').get(name)!;
+  const size = Number(sql.prepare('PRAGMA page_size').get()!.page_size);
+  zero(sql.location()!, (Number(n) - 1) * size, size);
+  sql.exec('PRAGMA shrink_memory'); // else SQLite reads and copies its own sound cache
+};
 
 /** A played save with its copy of December 31; `id` is its run. */
 function played(t: { after(f: () => void): void }) {
@@ -152,14 +159,8 @@ test('the first hide of a day makes one copy, the next day replaces it, and the 
 // marked before the game has opened it (SQLite finds no fault in the first of these saves).
 test('a bad save never replaces the good copy', (t) => {
   const unparsed = (sql: DatabaseSync) => void sql.exec("UPDATE receipt SET response = '{'");
-  const page = (sql: DatabaseSync) => {
-    const table = "SELECT rootpage FROM sqlite_master WHERE name = 'state_row'";
-    const { rootpage } = sql.prepare(table).get()!;
-    const size = Number(sql.prepare('PRAGMA page_size').get()!.page_size);
-    zero(sql.location()!, (Number(rootpage) - 1) * size, size);
-    sql.exec('PRAGMA shrink_memory'); // else the copy is written from SQLite's own sound cache
-  };
-  for (const damage of [unparsed, page]) {
+  const unread = (sql: DatabaseSync) => page(sql, 'state_row');
+  for (const damage of [unparsed, unread]) {
     const { dir, app, id } = played(t);
     app.close();
     const good = readFileSync(join(dir, 'save.db.a'));
@@ -201,13 +202,13 @@ test('a lost save is refused beside its copy; with no copy it is a new game', (t
   assert.deepEqual(names(dir), ['save.db']); // looking for copies leaves none behind
 });
 
-// Breaks: the damaged save deleted; the wrong run opened; the copy spent by the press; the restored save, still marked
+// Breaks: a damaged page the open meets late offers no copy; the damaged save deleted; the wrong run opened; the copy spent by the press; the restored save, still marked
 // with the copy's day, offered or copied wrongly later.
 test('the offered copy plays on, and the damaged save is kept beside it', (t) => {
   const { dir, app, id } = played(t);
   press(app);
+  page(app.sql(), 'sqlite_autoindex_receipt_1'); // read after the story opened: SQLite's own error, no save_corrupt
   app.close();
-  header(dir);
   const damaged = readFileSync(join(dir, 'save.db'));
   const at = launch(dir, DEC31);
   assert.equal(at.session.failed()!.spare, 20261231);
@@ -330,6 +331,60 @@ test('Start over takes the copies and the kept save with it', (t) => {
     assert.equal(run(damaged), fresh);
     damaged.close();
   }
+});
+
+// Breaks: Start over pressed on a save that broke in play deletes its copy before the player has heard of one, or a
+// Start over that the save refused forgets the copies of the game it left standing.
+test('damage met in play: Start over first offers the copy, and only a new game takes the copies', (t) => {
+  const { dir, app, id } = played(t);
+  page(app.sql(), 'receipt');
+  assert.equal(app.session.startOver(), undefined);
+  assert.equal(app.session.game(), undefined);
+  assert.equal(app.session.failed()!.spare, 20261231);
+  app.session.restore();
+  assert.equal(run(app), id);
+  const other = new DatabaseSync(join(dir, 'save.db'));
+  other.exec("UPDATE save SET run_id = 'another'");
+  other.close();
+  app.session.startOver();
+  assert.equal(day(dir, '.a'), 20261231);
+  app.close();
+});
+
+// Breaks: looking for the second name, which fails on a full disk, hides the good copy under the first.
+test('a name that cannot be read hides no good copy under the other', (t) => {
+  const { dir, app, id } = played(t);
+  app.close();
+  header(dir);
+  const step = (q: string) => {
+    if (q === 'open .b') throw new Error('unable to open database file');
+  };
+  const at = launch(dir, JAN1, { step });
+  at.session.restore();
+  assert.equal(run(at), id);
+  at.close();
+});
+
+// Breaks: an app stopped between the new game and the forgetting keeps the old run's copy as the new game's for the day.
+test('a copy the last Start over left behind is replaced by the new game on its first hide', (t) => {
+  const { dir, app, id } = played(t);
+  app.close();
+  const step = (q: string) => {
+    if (q === 'remove .a') throw new Error('stopped');
+  };
+  const stopped = launch(dir, DEC31, { step });
+  stopped.session.startOver();
+  const fresh = run(stopped);
+  assert.notEqual(fresh, id);
+  stopped.close();
+  const at = launch(dir, DEC31);
+  at.session.copy();
+  at.close();
+  header(dir);
+  const damaged = launch(dir, DEC31);
+  damaged.session.restore();
+  assert.equal(run(damaged), fresh);
+  damaged.close();
 });
 
 // The child of the test below: does one job on the save in KILL_DIR and is killed before its KILL_AT-th step.

@@ -132,4 +132,5 @@ cloud, repair of a damaged file.
 
 1. On the phone no damaged save is deleted (section 5). The browser's loss of two kinds is accepted.
 2. Start over removes the copies and `.kept`, behind its confirm.
-3. A kernel fault shows the approved sentence and no Start over at the foot; Settings keeps it.
+3. A kernel fault shows the approved sentence and no Start over at the foot; Settings keeps it. Built with one exception: in a fight, a
+   scene or the ancestry choice no Settings opens, so a rule that always fails would leave no way out; the foot has Start over there too.
