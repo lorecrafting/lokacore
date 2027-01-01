@@ -156,7 +156,13 @@ test('words for an Add go with a thing whose New is undone, and only then', asyn
     assert.equal(unmade.size, left);
   };
   await io.post('move', { file: at, was: sha256(files().get(at)!), area: 'cove' });
-  await undoes(take().at(-1)![2].id, 3);
+  const moved = take().at(-1)![2].id;
+  const mute: typeof api = async (path, body) => {
+    const [status, told] = await api(path, body);
+    return [status, path === '/undo' ? null : told]; // where it went back to is not heard
+  };
+  story(mute as never, () => {}, () => {}, () => {}); // prettier-ignore
+  await undoes(moved, 3);
   assert.equal(await compiles(), '');
   await reload(); // the world lists it: it is no more a thing just made
   const down: typeof api = async (path, body) =>

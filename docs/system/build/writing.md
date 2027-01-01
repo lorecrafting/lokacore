@@ -60,7 +60,8 @@
   conversation, a cutscene's `Add a page`), the words wait for the same button on the same page instead, and in Checks,
   over a page read anew too (`formwrite.ts` `unmade`; loka-utsro). Where a new thing's file was named already and never
   made, Checks says its first field not saved, and the thing added again has the words in its box. What is typed next
-  stands after the kept words, a space between; words for an Add on the page of a thing that is deleted go with it. A
+  stands after the kept words, a space between. Words for an Add on the page of a thing go with it when it is deleted or its
+  New is undone, which only its file being gone says: one that cannot be read, or is half written, keeps them. A
   name typed for a New (a behaviour, a world, a room on an empty side, a beat's number) stands in its box over a page
   read anew (`drafts`).
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
