@@ -1,4 +1,4 @@
-// size: allow 386, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
+// size: allow 419, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`,
 // `/side` and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -80,24 +80,41 @@ export function put(root: string, rel: string, after: Bytes) {
   if (after === null) return rmSync(path);
   mkdirSync(dirname(path), { recursive: true });
   rmSync(`${path}.tmp`, { force: true }); // a planted link there is removed, never followed
-  writeFileSync(`${path}.tmp`, after, { flag: 'wx' });
-  renameSync(`${path}.tmp`, path);
-}
-function written(t: Tree, what: string, changes: Change[], of?: number) {
-  // what goes, last: a server killed midway leaves a moved file in both places, never in none
-  const order = [...changes].sort((a, b) => Number(a.after === null) - Number(b.after === null));
-  const wrote: Change[] = [];
   try {
-    for (const c of order) (put(t.root, c.file, c.after), wrote.push(c));
+    writeFileSync(`${path}.tmp`, after, { flag: 'wx' });
+    renameSync(`${path}.tmp`, path);
   } catch (e) {
-    for (const c of wrote) put(t.root, c.file, c.before); // all or none
+    rmSync(`${path}.tmp`, { force: true }); // else it is taken for another program's
     throw e;
   }
-  return record(t, what, 'editor', changes, of);
 }
-function done(t: Tree, what: string, changes: Change[], of?: number): Answer {
-  const id = written(t, what, changes, of);
+/** Another program saved a file between its read and its write: `post` runs the route again on that. */
+class Again extends Error {}
+/** All of `changes`, or none when a file is not as it was read: what another program saved is never written over.
+ * ponytail: a save in the part of a millisecond between a look and its write is still lost; no file call closes it. */
+function written(t: Tree, changes: Change[]) {
+  // what goes, last: a server killed midway leaves a moved file in both places, never in none
+  const order = [...changes].sort((a, b) => Number(a.after === null) - Number(b.after === null));
+  const holds = (c: Change, bytes: Bytes) => current(join(t.root, c.file)) === bytes;
+  const look = (c: Change) => {
+    if (!holds(c, c.before)) throw new Again();
+  };
+  order.forEach(look); // before the first write, so few stop midway
+  const wrote: Change[] = [];
+  try {
+    for (const c of order) (look(c), put(t.root, c.file, c.after), wrote.push(c));
+  } catch (e) {
+    for (const c of wrote) if (holds(c, c.after)) put(t.root, c.file, c.before);
+    throw e;
+  }
+}
+function noted(t: Tree, what: string, changes: Change[], of?: number): Answer {
+  const id = record(t, what, 'editor', changes, of);
   return [200, { id, file: changes[0].file, sha256: sha256(changes[0].after) }];
+}
+function done(t: Tree, what: string, changes: Change[]) {
+  written(t, changes);
+  return noted(t, what, changes);
 }
 /** The file's bytes, if the caller's `was` is still their sha256; else a 409 with them. */
 function fresh(path: string, was: unknown) {
@@ -209,23 +226,30 @@ function undo(t: Tree, { id, ids = [id] }: Sent) {
   for (const n of ids) if (!known(n)) refuse(404, `no journal entry ${n}`);
   const entries = t.journal.filter((e) => ids.includes(e.id)); // newest first
   const left = new Map<string, Bytes>(); // each file as the entries taken back so far leave it
+  const now = new Map<string, Bytes>();
   for (const c of entries.flatMap((e) => e.files)) {
     const path = guarded(t.root, c.file, there(join(t.root, c.file)) ? 'read' : 'create');
     const bytes = left.has(c.file) ? left.get(c.file)! : current(path);
     if (bytes !== c.after) refuse(409, { file: c.file, bytes, sha256: sha256(bytes) });
+    if (!left.has(c.file)) now.set(c.file, bytes);
     left.set(c.file, c.before);
   }
+  const all = [...left].map(([file, after]) => ({ file, before: now.get(file)!, after }));
+  written(
+    t,
+    all.filter((c) => c.before !== c.after),
+  );
   return entries
     .map((e) => {
       const back = e.files.map((c) => ({ file: c.file, before: c.after, after: c.before }));
-      return done(t, `undo ${e.what}`, back, e.id);
+      return noted(t, `undo ${e.what}`, back, e.id);
     })
     .at(-1)!;
 }
 
 const kindOf = (dir: string) => KINDS.find((k) => k.dir === dir);
 /** loka.new on a copy, and what it wrote there written here in one go: the entry holds nothing another program saved
- * meanwhile. When it saved anything, New is made again on that: it may be in these files, take the name, or remove what New names. */
+ * meanwhile. When it saved anything, New is made again: it may be in these files, take the name, or remove what New names. */
 async function create(t: Tree, sent: Sent): Promise<Answer> {
   const { kind, name, from, area, extends: up } = sent;
   const fromOk =
@@ -241,7 +265,7 @@ async function create(t: Tree, sent: Sent): Promise<Answer> {
   t.busy++;
   try {
     const before = t.snapshot();
-    const after = await onCopy(before, async (copy) => {
+    const changes = await onCopy(before, async (copy) => {
       const refused = await loka([
         kind,
         name,
@@ -255,13 +279,13 @@ async function create(t: Tree, sent: Sent): Promise<Answer> {
         .replace(/^\*\* \(Mix\) mix loka\.new: /, '')
         .replace(/^no (\w+)/, (_, dir) => `no ${kindOf(dir)?.many ?? dir}`)
         .replace(/bin\/loka new (\w+) \S+/, (_, dir) => `use New ${kindOf(dir)?.one ?? dir}`);
-      return plain === undefined ? bytesOf(copy) : refuse(400, plain);
+      return plain === undefined ? diff(before, bytesOf(copy)) : refuse(400, plain);
     });
-    const changes = diff(before, after);
     seen(t);
-    if (diff(before, t.cache).length) return create(t, sent);
+    if (diff(before, t.cache).length) throw new Again();
     const files = changes.map((c) => c.file);
-    return [200, { id: written(t, `new ${kind} ${name}`, changes), files }];
+    written(t, changes);
+    return [200, { id: record(t, `new ${kind} ${name}`, 'editor', changes), files }];
   } finally {
     t.busy--;
   }
@@ -378,7 +402,16 @@ export function writer(
     get: (url: string) => answered(() => get(t, url, { places: places(), artifact })),
     // one at a time beside /new's seconds and a world being made, and none once the watcher leaves for another (worlds.ts)
     post: (url: string, sent: Sent) =>
-      answered(() => (t.busy ? refuse(409, 'a /new is running') : POSTS[url](t, sent, artifact))),
+      answered(async () => {
+        if (t.busy) refuse(409, 'a /new is running');
+        for (let round = 0; round < 10; round++)
+          try {
+            return await POSTS[url](t, sent, artifact);
+          } catch (e) {
+            if (!(e instanceof Again)) throw e;
+          }
+        return refuse(409, 'Another program keeps saving files here. Try again when it is done.');
+      }),
     busy: () => t.busy > 0,
     /** After an fs burst. */
     seen: () => seen(t),

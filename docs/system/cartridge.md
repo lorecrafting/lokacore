@@ -1141,7 +1141,11 @@ build. The author tools below are reachable only in that bundle (a production ex
   string prefix), no symlink on the way to it, for a read a listed regular file, for a create a free
   place a source file may take. Each write, a checkpoint's and `bin/loka new`'s into a
   file that stands too, is a `.tmp` and a rename, and a write
-  of several files removes last and, when one fails, puts the others back. The journal keeps one entry per
+  of several files removes last and, when one fails, puts the others back. All its files are compared with what
+  was read before the first is written, and each again just before its own write: when another program
+  saved one meanwhile, nothing stays written and the request is run again on the new bytes, which
+  answers its 409 or succeeds; after ten such rounds it is refused (409). `/undo {ids}` is one such write
+  over all its entries. The journal keeps one entry per
   editor write and one per watcher burst of outside saves (`by: outside`), with each file's before
   and after, capped at 64M characters (the oldest go first); `/undo` refuses when any of its files
   changed since. Each write and burst pushes `changed: [{file, sha256, by}]` to the page. `POST
