@@ -51,6 +51,10 @@ The pin keeps two hashes of the cartridge: `content_hash`, over all of it, and `
 that function only: each `text` value (its key stays), `manifest.title` and each fact's `meaning`. Whatever is not listed
 counts as rules, a new field or a new text key too, so a mistake there refuses a save and never lets one in.
 
+Some words are also a key. A scene's choice with no ` #<key>` suffix is keyed by its own words
+(`choice_key`, `lib/loka/content/scene_lines.ex`), so correcting a typo in it changes the key, and with it the rules, and
+refuses every save. Keep the old key when you correct one: `- Ask their name` becomes `- Ask their names #ask_their_name`.
+
 The artifact claims no `rules_hash`. The app works it out itself, from the cartridge whose `content_hash` the loader has
 checked, when it writes a new pin and when no bundled release has the pinned `content_hash`.
 

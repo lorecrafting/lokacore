@@ -109,38 +109,41 @@ const LOOK = (story: Open) => ({
   target_ids: [],
   input: {},
 });
-/** A closed save of the old words with one press in it, its pin then rewritten in SQLite; and the press's answer. */
-const pressed = (t: TestContext, edit = 'pin') => {
+/** A closed save of the old words with one press in it, then changed by `edit`, SQL; and the press's answer. */
+const pressed = (t: TestContext, edit = '') => {
   const path = file(t);
   const a = sqliteHost(path);
   const story = open(a, ferry) as Open;
   const answer = story.invoke(LOOK(story));
   assert.equal(answer.kind, 'saved');
-  a.sql.exec(`UPDATE save SET pin = ${edit}`);
+  a.sql.exec(edit);
   a.sql.close();
   return { path, answer };
 };
 
 // Breaks: a changed rule or any other kernel_api let in along with the words; a rules_hash not compared, or one the
-// pin lacks taken as a match; a refusal that writes.
+// pin lacks taken as a match; a refusal that writes, or a pin moved before the save's own checks.
+const pin = (value: string) => `UPDATE save SET pin = ${value}`;
 const faster = edited(words, (c) => (c.manifest.time_policy.rate = 51)); // 50 in the save's release
-for (const [name, next, edit] of [
+for (const [name, next, edit, kind = 'pinned_release_missing'] of [
   ['a changed number', faster, undefined],
-  ['another kernel_api', words, "json_set(pin, '$.kernel_api', '1.0')"],
-  ['another rules_hash in the pin', words, `json_set(pin, '$.rules_hash', '${'0'.repeat(64)}')`],
-  ['no rules_hash in the pin', words, "json_remove(pin, '$.rules_hash')"],
+  ['another kernel_api', words, pin("json_set(pin, '$.kernel_api', '1.0')")],
+  ['another rules_hash in the pin', words, pin("json_set(pin, '$.rules_hash', 'another')")],
+  ['no rules_hash in the pin', words, pin("json_remove(pin, '$.rules_hash')")],
+  ['a damaged save', words, "UPDATE head SET rng = '[]'", 'save_corrupt'],
 ] as const)
   test(`changed words with ${name} are refused, and nothing is written`, (t) => {
     const { path } = pressed(t, edit);
     const bytes = readFileSync(path);
     const b = sqliteHost(path);
-    assert.equal(open(b, next).kind, 'pinned_release_missing');
+    assert.equal(open(b, next).kind, kind);
     b.sql.close();
     assert.deepEqual(readFileSync(path), bytes);
   });
 
 // Breaks: a COMMIT of the new pin that failed taken for done (play goes on under a pin the save does not hold), or one
-// that leaves a save the next open refuses; a press from before the change, sent again, decided a second time.
+// that leaves a save the next open refuses; a trace that goes on naming the old release; a press from before the
+// change, sent again, decided a second time.
 for (const kind of ['failed', 'lost'] as const)
   test(`a ${kind} COMMIT of the new pin stops the open; the next open plays, and an old press keeps its answer`, (t) => {
     const { path, answer } = pressed(t);
@@ -157,5 +160,6 @@ for (const kind of ['failed', 'lost'] as const)
     assert.equal(pinOf(b.sql).content_hash, words.sha256);
     assert.deepEqual(story.invoke(LOOK(story)), { ...answer, replay: true });
     assert.equal(receipts(b.sql), 1);
+    assert.equal(JSON.parse(story.trace().at(-1)!).ids.content_hash, words.sha256);
     b.sql.close();
   });

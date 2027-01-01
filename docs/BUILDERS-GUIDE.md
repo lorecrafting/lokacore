@@ -30,6 +30,8 @@ These rules hold across every kind:
 
 - A definition's displayed name is `name` (an item's, NPC's, room's, action's); an option the player
   picks (a dialogue or scene choice, a quest offer) has a `label`.
+- After a release, correcting the words of a scene's `- ` choice that has no ` #<key>` suffix needs its old key written
+  there, or every save is refused ([when only words changed](system/save.md#when-only-words-changed)).
 - A policy is its condition tree, and it is optional: an absent gate always holds, and an absent trigger (`disposition.hostile`, `friendly`) never fires.
 - A story point is `story_point: "<key>/<outcome>"` on the dialogue choice that reaches it (a
   scene's `on_end` may also claim one); there is no story point file. Reaching one ends the talk.

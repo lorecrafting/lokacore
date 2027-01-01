@@ -96,7 +96,9 @@ stages accepted, so one bad file hides no other diagnostic; diagnostics are uniq
 path, code, then canonical text (`:73`). The artifact is the canonical encoding of
 `{"cartridge": …, "content_hash": sha256(canonical cartridge)}` (`:53`), at most 4 MiB
 (`ARTIFACT_TOO_LARGE`, `:67`). A new kind of word players or authors read and no rule does is listed in the app's
-[`rulesHash`](save.md#when-only-words-changed), or its first correction refuses every save. Every v2 cartridge gets the pools hp, ma, mv and
+[`rulesHash`](save.md#when-only-words-changed), or its first correction refuses every save. One listed word is read by a
+rule: a blank sale line makes the receipt name the general line (`told`, `kernel/ts/src/mechanics/commerce/rule.ts`), and no
+state follows from it. Every v2 cartridge gets the pools hp, ma, mv and
 `resource@1` and `schedule@1` in its lock, with or without `resources.json`
 (`lib/loka/content/resources.ex:141`, `def requires`); the engine defaults are hp 0..20 start 20 gain 5, ma
 0..100 start 100 gain 4, mv 0..82 start 82 gain 18 per game hour (`:15`), and
