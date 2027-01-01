@@ -9,10 +9,6 @@
     "at": "foe"
   },
   "priority": 5,
-  "policy": {
-    "op": "all",
-    "items": []
-  },
   "cooldown": 900,
   "outcomes": {
     "success": {

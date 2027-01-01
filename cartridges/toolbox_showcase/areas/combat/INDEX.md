@@ -42,12 +42,17 @@ bounty_done
 bounty_reward
 tilt_boar_gore
 
-## Other (6)
+## Other (11)
 skills/blade
 statuses/bleeding
+actions/break
 populations/goblins @goblin_pit  corpse -> items/npc_corpse, item -> items/ear
 statuses/gored
+actions/guard
+statuses/off_balance
+statuses/on_guard
 actions/shout_warning
+actions/strong_blow
 populations/tilt_goblins @tilt_yard  corpse -> items/npc_corpse, item -> items/ear
 
 ## Crosses the border

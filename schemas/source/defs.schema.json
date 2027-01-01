@@ -970,6 +970,12 @@
           "$ref": "#/$defs/PlayerAttack",
           "description": "The player's unarmed attack: chance to hit, damage range and, optionally, its skill."
         },
+        "queue": {
+          "description": "How many moves the player may line up in a fight, 1 to 5; each round uses the first. Required when any action is a move; absent, no fight has a queue.",
+          "maximum": 5,
+          "minimum": 1,
+          "type": "integer"
+        },
         "sleep_multiplier": {
           "description": "Multiplies an NPC's damage against a sleeping player.",
           "minimum": 1,
@@ -4165,9 +4171,75 @@
             "learned"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A move: it waits in the fight's queue until the player's turn in a round uses it. Offered only in a fight, and only where `world.combat.queue` is set. Its steps go to the player, or with `at: foe` to the foe being fought.",
+          "properties": {
+            "at": {
+              "description": "Sends the move's steps to the foe the player fights when it is used; absent, they go to the player.",
+              "enum": [
+                "foe"
+              ]
+            },
+            "kind": { "const": "move" },
+            "strike": {
+              "additionalProperties": false,
+              "description": "The move strikes with whatever the hand holds. Absent, the move takes the player's turn and no blow is made.",
+              "properties": {
+                "attacks": {
+                  "description": "The swings of this turn, in place of the weapon's own.",
+                  "maximum": 10,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "chance": {
+                  "description": "Added to the chance to hit, in percent.",
+                  "maximum": 100,
+                  "minimum": -100,
+                  "type": "integer"
+                },
+                "damage": {
+                  "description": "Added to the damage of each swing that hits.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "integer"
+                },
+                "narration": {
+                  "additionalProperties": false,
+                  "description": "The move's own words for the player's blow, in place of the fight's hit, tier and miss lines. Absent, the fight's lines are told.",
+                  "properties": {
+                    "hit": {
+                      "$ref": "#/$defs/TextKey",
+                      "description": "Told when the move's strike hits."
+                    },
+                    "miss": {
+                      "$ref": "#/$defs/TextKey",
+                      "description": "Told when the move's strike misses."
+                    }
+                  },
+                  "required": [
+                    "hit",
+                    "miss"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "attacks",
+                "chance",
+                "damage"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
         }
       ],
-      "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, or a spell's word."
+      "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, a spell's word, or a move in a fight."
     },
     "Shop": {
       "additionalProperties": false,
@@ -7962,9 +8034,63 @@
             }
           },
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A move: it waits in the fight's queue until the player's turn in a round uses it. Offered only in a fight, and only where `world.combat.queue` is set. Its steps go to the player, or with `at: foe` to the foe being fought.",
+          "properties": {
+            "at": {
+              "description": "Sends the move's steps to the foe the player fights when it is used; absent, they go to the player.",
+              "enum": [
+                "foe"
+              ]
+            },
+            "kind": { "const": "move" },
+            "strike": {
+              "additionalProperties": false,
+              "description": "The move strikes with whatever the hand holds. Absent, the move takes the player's turn and no blow is made.",
+              "properties": {
+                "attacks": {
+                  "description": "The swings of this turn, in place of the weapon's own.",
+                  "maximum": 10,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "chance": {
+                  "description": "Added to the chance to hit, in percent.",
+                  "maximum": 100,
+                  "minimum": -100,
+                  "type": "integer"
+                },
+                "damage": {
+                  "description": "Added to the damage of each swing that hits.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "integer"
+                },
+                "narration": {
+                  "additionalProperties": false,
+                  "description": "The move's own words for the player's blow, in place of the fight's hit, tier and miss lines. Absent, the fight's lines are told.",
+                  "properties": {
+                    "hit": {
+                      "$ref": "#/$defs/partial.TextKey",
+                      "description": "Told when the move's strike hits."
+                    },
+                    "miss": {
+                      "$ref": "#/$defs/partial.TextKey",
+                      "description": "Told when the move's strike misses."
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
         }
       ],
-      "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, or a spell's word."
+      "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, a spell's word, or a move in a fight."
     },
     "partial.Shop": {
       "additionalProperties": false,
@@ -11324,10 +11450,10 @@
                   "description": "The line the player reads on success."
                 },
                 "steps": {
-                  "description": "What happens on success, in order.",
+                  "description": "What happens on success, in order. Only a move may have none.",
                   "items": { "$ref": "#/$defs/Step" },
                   "maxItems": 16,
-                  "minItems": 1,
+                  "minItems": 0,
                   "type": "array"
                 }
               },
@@ -11346,7 +11472,7 @@
         },
         "reason": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "The refusal text shown when the action's policy fails."
+          "description": "The refusal text shown when the action's policy fails. A move must have one: it is also told when its round cannot use the move."
         },
         "target": {
           "$ref": "#/$defs/partial.ScriptedTarget",
@@ -14639,10 +14765,10 @@
                   "description": "The line the player reads on success."
                 },
                 "steps": {
-                  "description": "What happens on success, in order.",
+                  "description": "What happens on success, in order. Only a move may have none.",
                   "items": { "$ref": "#/$defs/Step" },
                   "maxItems": 16,
-                  "minItems": 1,
+                  "minItems": 0,
                   "type": "array"
                 }
               },
@@ -14668,7 +14794,7 @@
         },
         "reason": {
           "$ref": "#/$defs/TextKey",
-          "description": "The refusal text shown when the action's policy fails."
+          "description": "The refusal text shown when the action's policy fails. A move must have one: it is also told when its round cannot use the move."
         },
         "target": {
           "$ref": "#/$defs/ScriptedTarget",

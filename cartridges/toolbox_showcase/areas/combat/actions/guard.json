@@ -8,10 +8,6 @@
     "kind": "move"
   },
   "priority": 5,
-  "policy": {
-    "op": "all",
-    "items": []
-  },
   "cooldown": 600,
   "outcomes": {
     "success": {

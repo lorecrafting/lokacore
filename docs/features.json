@@ -291,7 +291,7 @@
       "ScriptedAction"
     ],
     "modules": [
-      "kernel/ts/src/mechanics/scripted_action/rule.ts",
+      "kernel/ts/src/mechanics/scripted_action/check.ts",
       "kernel/ts/src/foundation/rng.ts"
     ],
     "fixtures": [
@@ -706,6 +706,7 @@
     ],
     "modules": [
       "kernel/ts/src/mechanics/combat/round.ts",
+      "kernel/ts/src/mechanics/combat/queued.ts",
       "kernel/ts/src/mechanics/combat/credit.ts",
       "kernel/ts/src/mechanics/combat/saved.ts",
       "kernel/ts/src/runtime/proposal.ts"
