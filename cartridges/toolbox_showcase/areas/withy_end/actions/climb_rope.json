@@ -14,8 +14,17 @@
     "op": "all",
     "items": [
       {
-        "op": "has_item",
-        "item": "rope"
+        "op": "any",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "rope"
+          },
+          {
+            "op": "has_item",
+            "item": "well_rope"
+          }
+        ]
       },
       {
         "op": "not",

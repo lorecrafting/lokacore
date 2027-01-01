@@ -9,7 +9,7 @@
   "attributes": [
     {
       "attribute": "alertness",
-      "value": 1
+      "value": 2
     }
   ],
   "daily_schedule": {
@@ -20,11 +20,68 @@
     {
       "room": "hospice_gate",
       "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "corm",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "wicket_key_gone",
+            "equals": true
+          }
+        ]
+      },
+      "description": "npc.corm.nap_robbed"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      },
+      "description": "npc.corm.nap"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "named",
+        "key": "withy_hidden"
+      },
+      "description": "npc.corm.past"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
         "op": "status_active",
         "subject": "self",
         "status": "unseen"
       },
-      "description": "npc.corm.past"
+      "description": "npc.corm.spots"
+    },
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "corm",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "wicket_key_gone",
+            "equals": true
+          }
+        ]
+      },
+      "description": "npc.corm.sleeps_robbed"
     },
     {
       "when": {
@@ -43,15 +100,66 @@
   "description_variants": [
     {
       "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "corm",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "wicket_key_gone",
+            "equals": true
+          }
+        ]
+      },
+      "description": "npc.corm.asleep_robbed"
+    },
+    {
+      "when": {
         "op": "fact_compare",
-        "fact": "stolen",
-        "item": "wicket_key",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      },
+      "description": "npc.corm.asleep"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "wicket_key_gone",
         "equals": true
       },
       "description": "npc.corm.robbed"
+    },
+    {
+      "when": {
+        "op": "named",
+        "key": "withy_hidden"
+      },
+      "description": "npc.corm.unaware"
     }
   ],
   "words": {
     "bare": "npc.corm.bare"
+  },
+  "locks": {
+    "get": {
+      "op": "any",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        },
+        {
+          "op": "named",
+          "key": "withy_hidden"
+        }
+      ]
+    }
   }
 }

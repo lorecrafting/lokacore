@@ -2,9 +2,8 @@
   "op": "any",
   "items": [
     {
-      "op": "status_active",
-      "subject": "self",
-      "status": "unseen"
+      "op": "named",
+      "key": "withy_hidden"
     },
     {
       "op": "all",

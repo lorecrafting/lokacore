@@ -1,0 +1,15 @@
+# A bucket of water buys the old well rope, and wet hands climb by it.
+north
+north
+north
+north
+draw well
+east
+talk hanne
+choose take
+west
+north
+east
+rope rock
+expect narration.climb_rope.success
+north

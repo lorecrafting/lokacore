@@ -77,6 +77,16 @@
       "label": "dialogue.corm_talk.walk_on",
       "narration": "narration.corm_talk.walk_on",
       "then": "end"
+    },
+    "news": {
+      "label": "dialogue.corm_talk.news",
+      "narration": "narration.corm_talk.news",
+      "asked": true,
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      }
     }
   }
 }

@@ -44,6 +44,33 @@
       "label": "dialogue.hanne_talk.walk_on",
       "narration": "narration.hanne_talk.walk_on",
       "then": "end"
+    },
+    "rope": {
+      "label": "dialogue.hanne_talk.rope",
+      "narration": "narration.hanne_talk.rope",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "water_drawn",
+              "equals": true
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "stolen",
+              "item": "well_rope",
+              "equals": true
+            }
+          }
+        ]
+      }
     }
   }
 }

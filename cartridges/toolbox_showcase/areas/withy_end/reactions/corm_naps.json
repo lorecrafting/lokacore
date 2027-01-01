@@ -1,0 +1,18 @@
+{
+  "on": {
+    "event": "clock_hour"
+  },
+  "when": {
+    "op": "time_window",
+    "from": 13,
+    "to": 14
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "npc": "corm"
+    }
+  ]
+}

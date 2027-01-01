@@ -1,0 +1,21 @@
+{
+  "on": {
+    "event": "item_acquired",
+    "item": "wicket_key"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "has_item",
+      "item": "wicket_key"
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "wicket_key_gone",
+      "value": false
+    }
+  ]
+}

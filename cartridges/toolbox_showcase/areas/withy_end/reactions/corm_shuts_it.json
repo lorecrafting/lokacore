@@ -1,0 +1,28 @@
+{
+  "on": {
+    "event": "clock_hour"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 14,
+        "to": 22
+      },
+      {
+        "op": "barrier_state",
+        "barrier": "withy_wicket",
+        "equals": "open"
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "barrier.set",
+      "barrier": "withy_wicket",
+      "to": "closed"
+    }
+  ]
+}

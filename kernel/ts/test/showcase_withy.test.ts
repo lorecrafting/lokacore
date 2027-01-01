@@ -10,6 +10,7 @@ import {
   HOUR,
   id,
   labels,
+  leave,
   perform,
   play,
   pool,
@@ -52,7 +53,33 @@ test('a pick that slips wakes Dagna, and the lock is refused', () => {
   refused(r, north);
 });
 
-// Breaks: wet hands that climb or force as well as dry ones; a forced press that spares the jar; a book
+// Breaks: Corm's key free to lift in his sight, or to anybody hidden, taught or not (no lock on him, no lesson in it).
+test('the key stays with a Corm who is awake, until the player can hide from him', () => {
+  const key = (w: World) => ({ type: 'take', item_id: id(w, 'item', 'wicket_key') });
+  const hide = (w: World) => perform(w, 'hide_reeds').world;
+  let w = walk(hearth(), 'west', 'north');
+  refused(walk(w, 'north'), key(w));
+  w = hide(hide(w));
+  assert.ok(labels(w).includes('condition.hidden'));
+  refused(walk(w, 'north'), key(w));
+  w = walk(hide(leave(say(w, 'quill', 'quiet').world)), 'north');
+  assert.deepEqual(play(w, key(w)).lines, ['theft.unseen']);
+});
+
+// Breaks: no nap; a nap nobody wakes from; the wicket left open behind a Corm who is back on his feet; a
+// player shut in by it.
+test('Corm sleeps on his feet from one to two: in by his key, and out by the window', () => {
+  let w = walk(hearth(), 'west', 'north', 'north');
+  refused(wait(w, 12 * HOUR + 1800).world, { type: 'take', item_id: id(w, 'item', 'wicket_key') });
+  w = wait(w, 13 * HOUR).world;
+  w = go(open(take(w, 'wicket_key')), 'north').world;
+  w = wait(w, 14 * HOUR).world;
+  refused(w, { type: 'move', direction: 'south' });
+  w = walk(w, 'east', 'south', 'south', 'north', 'south', 'west', 'north'); // down the rock, and up it again
+  refused(w, { type: 'perform', action: 'pick_wicket' });
+});
+
+// Breaks: wet hands that climb or force as well as dry ones; a fall that is a way up, or teaches nothing; a forced press that spares the jar; a book
 // nobody asked for that Merrin cannot take.
 test('no lesson: dry hands up the rock, a shoulder to the press, and the book before it is asked for', () => {
   let w = take(take(hearth(), 'rushlight'), 'dripping');
@@ -63,6 +90,9 @@ test('no lesson: dry hands up the rock, a shoulder to the press, and the book be
   const hp = pool(w, 'hp')!;
   w = perform(w, 'climb_rock').world;
   assert.equal(pool(w, 'hp'), hp - 4);
+  refused(w, north);
+  refused(w, { type: 'perform', action: 'climb_rock' }); // wet again
+  w = perform(wait(w, 9 * HOUR).world, 'climb_rock').world;
   w = walk(w, 'north', 'down');
   refused(w, { type: 'perform', action: 'force_press' }); // dark
   w = play(w, { type: 'ignite', item_id: id(w, 'item', 'rushlight') }).world;

@@ -338,7 +338,7 @@
   "topics": [],
   "combat": {
    "encounter_id": "d8de6604-8212-8c0d-a187-64bf21f91e3c",
-   "opponent_id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
+   "opponent_id": "21fc740d-9c15-8164-9594-3e5f13237725",
    "name": "npc.goblin.short",
    "words": {
     "article": "a",
@@ -348,7 +348,7 @@
    "band": "hurt",
    "active_opponents": [
     {
-     "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
+     "id": "21fc740d-9c15-8164-9594-3e5f13237725",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -358,7 +358,7 @@
      "band": "hurt"
     },
     {
-     "id": "c74db8a5-655a-847a-8169-c5acc5446fbf",
+     "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -446,7 +446,7 @@
   ],
   "entities": [
    {
-    "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
+    "id": "21fc740d-9c15-8164-9594-3e5f13237725",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -475,7 +475,7 @@
     "band": "hurt",
     "contents": [
      {
-      "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
+      "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -484,12 +484,12 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "52c56821-57df-8c8e-8da7-eb2c92e17309"
+      "container_id": "21fc740d-9c15-8164-9594-3e5f13237725"
      }
     ]
    },
    {
-    "id": "c74db8a5-655a-847a-8169-c5acc5446fbf",
+    "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -515,7 +515,7 @@
     "band": "ready",
     "contents": [
      {
-      "id": "21fc740d-9c15-8164-9594-3e5f13237725",
+      "id": "34361844-d5af-8646-b051-6a3a7db97b6f",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -524,7 +524,7 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "c74db8a5-655a-847a-8169-c5acc5446fbf"
+      "container_id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984"
      }
     ]
    }

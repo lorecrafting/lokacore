@@ -27,8 +27,26 @@
       ],
       "description": "detail.garden_path",
       "title": "detail.garden_path.title",
-      "rating": 1,
+      "rating": 2,
       "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "snare_gone",
+                "equals": true
+              },
+              {
+                "op": "skill_compare",
+                "skill": "disarm",
+                "at_least": 1
+              }
+            ]
+          },
+          "description": "detail.garden_path.learned"
+        },
         {
           "when": {
             "op": "fact_compare",

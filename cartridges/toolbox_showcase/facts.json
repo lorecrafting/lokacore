@@ -776,6 +776,39 @@
         "instance"
       ],
       "meaning": "The wire on the hospice garden path has closed, on the player or on nothing."
+    },
+    "wicket_key_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Corm's key is off his belt. Set when a player gets it, cleared when he has it back; his card and his sleep read it."
+    },
+    "water_drawn": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "A bucket of water was drawn for Hanne, who owes the old well rope for it."
+    },
+    "well_rope_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Hanne has given the old well rope away."
     }
   }
 }

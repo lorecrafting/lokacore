@@ -11,9 +11,22 @@
   },
   "priority": 5,
   "policy": {
-    "op": "barrier_state",
-    "barrier": "press_doors",
-    "equals": "locked"
+    "op": "all",
+    "items": [
+      {
+        "op": "barrier_state",
+        "barrier": "press_doors",
+        "equals": "locked"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "press_forced",
+          "equals": true
+        }
+      }
+    ]
   },
   "check": {
     "key": "force_press",

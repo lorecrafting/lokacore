@@ -36,6 +36,16 @@
       "label": "dialogue.dagna_gate.walk_on",
       "narration": "narration.dagna_gate.walk_on",
       "then": "end"
+    },
+    "news": {
+      "label": "dialogue.dagna_gate.news",
+      "narration": "narration.dagna_gate.news",
+      "asked": true,
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      }
     }
   }
 }

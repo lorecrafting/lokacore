@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "check_failed",
+    "check": "climb_rock"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "wet"
+    }
+  ]
+}

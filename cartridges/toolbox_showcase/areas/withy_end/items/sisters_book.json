@@ -12,7 +12,7 @@
   "mass_grams": 900,
   "give_allowed": false,
   "readable": {
-    "label": "actions.read_sign",
+    "label": "actions.read_sisters_book",
     "text": "readable.sisters_book"
   },
   "words": {

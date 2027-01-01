@@ -407,12 +407,12 @@
      "title": "room.goblin_pit.title",
      "entities": [
       {
-       "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
+       "id": "21fc740d-9c15-8164-9594-3e5f13237725",
        "name": "npc.goblin.short",
        "kind": "npc"
       },
       {
-       "id": "c74db8a5-655a-847a-8169-c5acc5446fbf",
+       "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
        "name": "npc.goblin.short",
        "kind": "npc"
       }

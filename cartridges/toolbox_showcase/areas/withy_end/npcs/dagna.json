@@ -9,7 +9,7 @@
   "attributes": [
     {
       "attribute": "alertness",
-      "value": 1
+      "value": 2
     }
   ],
   "daily_schedule": {
@@ -44,11 +44,19 @@
     {
       "room": "hospice_gate",
       "when": {
+        "op": "named",
+        "key": "withy_hidden"
+      },
+      "description": "npc.dagna.past"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
         "op": "status_active",
         "subject": "self",
         "status": "unseen"
       },
-      "description": "npc.dagna.past"
+      "description": "npc.dagna.spots"
     },
     {
       "room": "hospice_gate",

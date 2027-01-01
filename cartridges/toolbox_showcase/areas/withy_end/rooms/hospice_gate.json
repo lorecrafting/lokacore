@@ -38,6 +38,16 @@
         ]
       },
       "description": "room.hospice_gate.empty"
+    },
+    {
+      "when": {
+        "op": "not",
+        "item": {
+          "op": "named",
+          "key": "withy_unwatched"
+        }
+      },
+      "description": "room.hospice_gate.watched"
     }
   ],
   "details": {
@@ -57,6 +67,31 @@
             "equals": "open"
           },
           "description": "detail.wicket_lock.open"
+        },
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "named",
+              "key": "withy_unwatched"
+            }
+          },
+          "description": "detail.wicket_lock.watched"
+        },
+        {
+          "when": {
+            "op": "has_item",
+            "item": "wicket_key"
+          },
+          "description": "detail.wicket_lock.fits"
+        },
+        {
+          "when": {
+            "op": "skill_compare",
+            "skill": "pick",
+            "at_least": 1
+          },
+          "description": "detail.wicket_lock.learned"
         }
       ]
     },

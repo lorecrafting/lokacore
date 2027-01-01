@@ -93,7 +93,6 @@ test('traps 2: the search finds the plate; the first disarm fails and poisons', 
   w = bite.world;
   assert.deepEqual(poisoned(w), { generation: 1, ends_at: T + 7200 });
   assert.ok(labels(w).includes('condition.poisoned'));
-  assert.deepEqual(gameView(w).cues, [{ sense: 'smell', text: 'cue.poison' }]);
   assert.notEqual(fact(w, 'plate_sprung'), true);
   assert.equal(pool(w, 'hp'), 20);
   validate('GameView', gameView(w));

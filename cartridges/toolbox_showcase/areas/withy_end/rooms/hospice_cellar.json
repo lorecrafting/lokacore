@@ -14,7 +14,25 @@
       ],
       "description": "detail.press_lock",
       "title": "detail.press_lock.title",
-      "rating": 1
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "press_forced",
+            "equals": true
+          },
+          "description": "detail.press_lock.forced"
+        },
+        {
+          "when": {
+            "op": "skill_compare",
+            "skill": "pick",
+            "at_least": 1
+          },
+          "description": "detail.press_lock.learned"
+        }
+      ]
     },
     "press_boards": {
       "aliases": [
@@ -23,7 +41,27 @@
       ],
       "description": "detail.press_boards",
       "title": "detail.press_boards.title",
-      "rating": 10
+      "rating": 10,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "press_forced",
+            "equals": true
+          },
+          "description": "detail.press_boards.forced"
+        }
+      ]
     }
-  }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "press_forced",
+        "equals": true
+      },
+      "description": "room.hospice_cellar.forced"
+    }
+  ]
 }

@@ -18,5 +18,11 @@
   ],
   "words": {
     "bare": "npc.hanne.bare"
-  }
+  },
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 1
+    }
+  ]
 }

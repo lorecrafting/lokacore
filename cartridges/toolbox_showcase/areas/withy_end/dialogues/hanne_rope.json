@@ -1,0 +1,49 @@
+{
+  "npc": "hanne",
+  "policy": {
+    "op": "named",
+    "key": "hanne_owes_rope"
+  },
+  "prompt": "dialogue.hanne_rope.prompt",
+  "roles": {
+    "hanne": {
+      "role": "npc",
+      "npc": "hanne"
+    },
+    "well_rope": {
+      "role": "item",
+      "item": "well_rope"
+    }
+  },
+  "choices": {
+    "take": {
+      "label": "dialogue.hanne_rope.take",
+      "narration": "narration.hanne_rope.take",
+      "then": "end",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "well_rope_gone",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "well_rope_gone",
+          "value": true
+        }
+      ],
+      "receive": {
+        "item": "well_rope",
+        "from": "hanne"
+      }
+    },
+    "walk_on": {
+      "label": "dialogue.hanne_rope.walk_on",
+      "narration": "narration.hanne_rope.walk_on",
+      "then": "end"
+    }
+  }
+}

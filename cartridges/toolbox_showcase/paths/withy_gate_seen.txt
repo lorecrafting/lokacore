@@ -1,4 +1,4 @@
-# By day a hidden player picks the wicket past Corm; the first slip shows them, and seen, the lock is refused.
+# By day: hiding untaught, Corm sees through it. Quill's lesson and one hide, and he does not; the pick's first slip shows the player, and seen, the lock is refused.
 north
 north
 north
@@ -7,6 +7,14 @@ north
 hide reeds
 hide reeds
 expect narration.hidden.applied
+north
+pick lock
+expect reason.pick_wicket
+south
+talk quill
+choose quiet
+choose walk_on
+hide reeds
 north
 pick lock
 expect narration.pick_wicket.failure
