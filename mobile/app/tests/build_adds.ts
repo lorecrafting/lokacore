@@ -10,7 +10,11 @@ import { add, answer, BLANK, conversation, has, press, type, unanswered } from '
 const adds = (p: Page) => sheet(p).getByRole('button', { name: 'Add answer', exact: true }).last();
 /** The page read anew, its compiles behind it, up to its button `its`, before it is cut off: its own reload for the last words, late
  * on a busy computer, would bring the connection back; and it says Loading… till its file has come. */
-const afresh = async (p: Page, its: Locator) => (await p.reload(), await its.waitFor());
+const afresh = async (p: Page, its: Locator) => {
+  const loaded = p.waitForEvent('load');
+  await p.reload().catch(() => loaded); // refused while its own is under way: then that one must come
+  await its.waitFor();
+};
 // Break (loka-kl6f7, ahead.ts `keptFor`): words typed after an Add are gone if the page is read anew before it is answered, or once
 // it was refused.
 test('words for an Add not made yet outlast a reload', LONG, async () => {

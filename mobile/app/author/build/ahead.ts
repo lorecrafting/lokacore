@@ -83,10 +83,10 @@ function newCursor() {
 }
 /** Enter and Tab in `box` are kept as marks among its words. */
 function marks(box: HTMLTextAreaElement) {
-  // before the first letter these are the press again, not words
+  const first = box.value; // before the first letter these are the press again, not words
   box.onbeforeinput = (e) => {
     const enter = e.inputType === 'insertLineBreak';
-    if (enter || (!box.value && e.data === ' ')) e.preventDefault();
+    if (enter || (box.value === first && e.data === ' ')) e.preventDefault();
     if (enter && box.value) mark(ENTER);
   };
   const mark = (key: string) => box.setRangeText(key, box.selectionStart, box.selectionEnd, 'end');
@@ -129,8 +129,10 @@ function composes(box: HTMLTextAreaElement) {
 }
 /** The draft box `box` shows: its page's copy and its sheet's (form.tsx `box`) have one. */
 const draftOf = (box: string) => box.slice(0, box.lastIndexOf(']') + 1) || box;
-/** What goes between `text`, kept from an earlier Add and not saved, and the words `typed` after it: the two are not run together. */
-const between = (text: string, typed: string) => (/\S$/.test(text) && /^\S/.test(typed) ? ' ' : '');
+/** What goes between `text` and the words `typed` after it: those an Add (`adds`) finds kept from an earlier one are not run into
+ * its own. Enter and Tab type on in a box that is there, as any typing does. */
+const between = (text: string, typed: string, adds: boolean) =>
+  adds && /\S$/.test(text) && /^\S/.test(typed) ? ' ' : '';
 /** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. A page gone before the
  * Add went through keeps what is in `box`, or `waits` for the Add pressed again, as field `will`'s, where it would stand. Kept
  * for what is not known to be made, it is typed over nothing: a line another program made there is asked about (theirs.tsx;
@@ -139,6 +141,7 @@ function keptFor(
   to: () => string | undefined,
   box: HTMLTextAreaElement,
   waits: () => boolean,
+  adds: boolean,
   will?: string,
 ) {
   let kept: { key: string; typed: string } | undefined;
@@ -154,7 +157,7 @@ function keptFor(
     const its = draftOf(at);
     const [is, draft] = [drafts.has(its), drafts.get(its) ?? ''];
     const first = draft.slice(0, draft.length - had(draft));
-    typeIn(at, its, first + between(first, typed) + typed);
+    typeIn(at, its, first + between(first, typed, adds) + typed);
     if (anew && !is) over.set(its, '~');
     kept = { key: at, typed };
   };
@@ -203,7 +206,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
   unmade.delete(by);
   const takes = () => unmade.get(by) === early && unmade.delete(by);
   let [made, ended]: [boolean?, boolean?] = []; // `ended`: the words are in their box, or never will be
-  const its = keptFor(to, box, takes, will);
+  const its = keptFor(to, box, takes, !given, will);
   const keeps = () => {
     hiding.delete(keeps);
     const [key, typed] = [its.key(), words(box.value)];
@@ -235,7 +238,7 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
     if (!on && tries) return void setTimeout(() => land(away ? tries : tries - 1), 50);
     const cursorBack = backTo(at);
     if (!on) box.blur();
-    else goesIn(box.value, on, its.had(on.value), will);
+    else goesIn(box.value, on, its.had(on.value), !given);
     end(); // after its blur
     if (on && gone) cursorBack();
   };
@@ -261,14 +264,12 @@ function giveBack(box: HTMLTextAreaElement, left: HTMLElement | null): void {
   box.blur();
   left?.focus();
 }
-/** What was typed goes to box `on` as if typed there, saved words typed on as in any box: Enter and Tab too, each on to where
- * that key goes from there (onward.tsx), and no further than a box that has nowhere to go on to. The last `had` letters
- * there are these already. */
-function goesIn(typed: string, on: HTMLTextAreaElement, had: number, will?: string) {
-  const kept = !had && (will || drafts.has(draftOf(on.dataset.box ?? '')));
+/** What was typed goes to box `on` as if typed there: Enter and Tab too, each on to where that key goes from there
+ * (onward.tsx), and no further than a box that has nowhere to go on to. The last `had` letters there are these already. */
+function goesIn(typed: string, on: HTMLTextAreaElement, had: number, adds: boolean) {
   on.focus();
   on.setSelectionRange(on.value.length - had, on.value.length);
-  const parts = `${kept ? between(on.value, typed) : ''}${typed}`.split(/([\u2028\u2029])/);
+  const parts = `${had ? '' : between(on.value, typed, adds)}${typed}`.split(/([\u2028\u2029])/);
   for (const [i, part] of parts.entries()) {
     if (part !== ENTER && part !== TAB) {
       if (part) document.execCommand('insertText', false, part);
