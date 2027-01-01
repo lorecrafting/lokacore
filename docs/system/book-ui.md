@@ -1232,7 +1232,8 @@ lists every learned word of the GameView's `spell_words`, always in that order, 
 cast now (loka-v1wne.3): an untargeted one as an [ActionCard](../BOOK-UI-COMPONENTS.md)
 `word, cast` (`mend, cast`), an aimed one as its [Cast on…](#world-and-status-entry) list. One that
 cannot be cast keeps its place in its [unavailable](#unavailable-actions) form: with its reason,
-or "You can't do that here." when the room offers no Cast or nothing here is a target. An
+or "You can't do that here." when the room offers no Cast or nothing here is a target ("You can't
+do that—not now." while a conversation, scene or fight is open). An
 unlearned word is never listed; no word, no Spells section. A press sends the GameView's wordless
 twin of Cast with that word; an accepted cast turns to World, where its line lands
 ([Line placement](#line-placement)), as an aimed pick does; a refused press stays on Skills.

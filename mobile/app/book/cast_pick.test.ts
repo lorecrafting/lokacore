@@ -139,15 +139,15 @@ test('Skills keeps an aimed spell with nothing to cast it on, unavailable and in
 });
 
 // Breaks (loka-v1wne.3): a learned word dropped or moved when it can or cannot be cast here, or one
-// offered with no Cast here to send it.
+// offered with no Cast here to send it; or the room blamed for what an open conversation bars.
 test('Spells keeps every learned word, in one order, whatever can be cast', () => {
   const open = (word: string) => ({ word, available: true });
   const shut = (word: string, code: string) => ({ word, available: false, reason: { code } });
   const lux = { ...shut('lux', 'invalid_target'), aimed: { action_key: 'lux', label: 'Lux' } };
-  const drawn = (spell_words: object[], buttons?: object[]) =>
+  const drawn = (spell_words: object[], buttons?: object[], more = {}) =>
     nodes(
       SkillsPage({
-        view: { spell_words } as any,
+        view: { spell_words, entities: [], inventory: [], ...more } as any,
         text: (k) => k,
         world: () => {},
         buttons: buttons as any,
@@ -171,10 +171,17 @@ test('Spells keeps every learned word, in one order, whatever can be cast', () =
     ['mend, cast', false],
   ]);
   const look = { ...cast, action_key: 'look', label: 'Look' }; // no Cast in this room
-  assert.deepEqual(cards(drawn([open('ember'), lux], [look])), [
+  const barred = drawn([open('ember'), lux], [look]);
+  assert.deepEqual(cards(barred), [
     ['ember, cast', false],
     ['Lux, cast on…', false],
   ]);
+  const reasons = (d: any[]) => d.map((n) => n.props?.accessibilityHint).filter(Boolean);
+  const elsewhere = "You can't do that here.";
+  assert.deepEqual(reasons(barred), [elsewhere, elsewhere]);
+  const talking = drawn([open('ember'), lux], [], { choice: {} });
+  const now = "You can't do that—not now.";
+  assert.deepEqual(reasons(talking), [now, now]);
 });
 
 // Breaks: one list per foe each with its own open state, so two lists open at once

@@ -13,6 +13,8 @@ import { ActionCard, Cards, PickLists, type Shown } from './actions.tsx';
 import { castOn } from './pick.ts';
 import type { Button } from './presenter.ts';
 import { cardKey } from './presenter.ts';
+import { wordless } from './buttons.ts';
+import { reasonOf } from './words.ts';
 
 type Skill = NonNullable<GameView['skills']>[number];
 type SpellWord = NonNullable<GameView['spell_words']>[number];
@@ -216,28 +218,34 @@ function Spells(p: SpellsProps) {
 function Spell({ s, state, ...p }: SpellsProps & { s: SpellWord; state: Shown }) {
   const { view, text, buttons = [], press } = p;
   const label = LABEL.wordCast(s.word);
+  // no Cast in this room, or none while a conversation, scene or fight is open
+  const shut = wordless(view!) ? reasonOf({ code: 'invalid_state' }) : LABEL.notHere;
   if (s.available) {
     const cast = buttons.find((b) => b.action_key === 'cast' && !('word' in b.input));
-    if (!cast || !press) return <ActionCard label={label} reason={LABEL.notHere} />;
+    if (!cast || !press) return <ActionCard label={label} reason={shut} />;
     return <ActionCard b={{ ...cast, label, input: { word: s.word }, pick: {} }} press={press} />;
   }
   const { aimed, reason } = s;
   const at = buttons.filter((b) => b.pick && b.action_key === aimed?.action_key);
-  if (at.length && press)
-    return (
-      <PickLists
-        {...{ text, press, state }}
-        page="skills"
-        view={view!}
-        buttons={at}
-        pending={p.pending}
-      />
-    );
   return (
-    <ActionCard
-      label={aimed ? castOn(text(aimed.label)) : label}
-      reason={ELSEWHERE.includes(reason.code) ? LABEL.notHere : why(s, text)}
-    />
+    <>
+      {aimed && press && (
+        // mounted with no target too: it moves focus to the title when a cast's answer empties it
+        <PickLists
+          {...{ text, press, state }}
+          page="skills"
+          view={view!}
+          buttons={at}
+          pending={p.pending}
+        />
+      )}
+      {!(at.length && press) && (
+        <ActionCard
+          label={aimed ? castOn(text(aimed.label)) : label}
+          reason={ELSEWHERE.includes(reason.code) ? shut : why(s, text)}
+        />
+      )}
+    </>
   );
 }
 
