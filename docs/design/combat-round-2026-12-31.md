@@ -96,7 +96,7 @@ world.combat:        { queue: 3, kinds: [charge, heavy_blow, lunge, guard_up], r
 
 | Kind | Best: makes an opening | Safe | Wrong |
 |--|--|--|--|
-| `charge` | Step aside: `stops`; he goes past. Or Brace | Guard: no case, its own status: a quarter of the harm | Break: a case with no steps |
+| `charge` | Step aside: `stops`, Off balance on the foe as he goes past. Or Brace | Guard: no case, its own status: a quarter of the harm | Break: a case with no steps |
 | `heavy_blow` | Break: `stops`, Stunned | Step aside: `stops` | Guard: a case without the guard, Off balance on `self` |
 | `lunge` | Guard: `stops`, Off balance on the foe | Break: `stops` | Step aside: no case, it lands |
 
@@ -124,7 +124,7 @@ Step 3's nine boxes ([their trees](skill-trees-2026-12-31.md)) and two actions o
 
 | Status | What it does | Who makes it | How long | What spends it |
 |--|--|--|--|--|
-| Off balance, foe | Begins no wind-up (`blocks: [wind_up]`) | Handed: Guard against a lunge; after Stunned. Forced: Bash, Trip | The round it lands and the next | Finishing blow, Throw, Shock; at a ledge Trip or Shove |
+| Off balance, foe | Begins no wind-up (`blocks: [wind_up]`) | Handed: Step aside from a charge; Guard against a lunge; after Stunned. Forced: Bash, Trip | The round it lands and the next | Finishing blow, Throw, Shock; at a ledge Trip or Shove |
 | Stunned | Loses his turn and his wind-up (exists: `allows: [look]`) | Break against a heavy blow; Shock on a Wet foe | One round; then Off balance, then Steadied | Nothing |
 | Guarded, foe | A quarter of the harm; he does not strike | His own `guard_up`, about one round in three | His next turn | Bash; Shock passes it |
 | Off balance, player | The foe hits 30 points more often; no move but Set your feet (`modifies`, `blocks`) | Guard against a heavy blow | One round | Set your feet |
