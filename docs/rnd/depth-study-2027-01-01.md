@@ -141,6 +141,9 @@ won 92 to 98 fights in 100. So an opening you force (Bash, Trip) now leaves the 
 next forced one; an opening he hands you is never refused. Against a dangerous foe that player falls from 43 to 76
 down to 29 to 54; the reader loses under a point.
 
+**Lookup or choice.** Six further rules were tried to make the answer to a warning a choice, not a lookup: see
+[what would make a fight a choice](fight-choice-2027-01-01.md).
+
 **Three foes, three characters, measured.** Fighter: Strong blow, Finishing blow, Bash. Staff and hand: Trip, Brace,
 Break. Storm-reader: Douse, Shock. All have Guard and the open actions. At equal level the approved foes are too easy
 to tell anything: the best scripted player wins 98 to 100 everywhere but the boar's lane (95, 100, 85). So the table
