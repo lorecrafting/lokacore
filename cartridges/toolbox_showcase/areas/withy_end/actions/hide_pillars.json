@@ -1,0 +1,36 @@
+{
+  "name": "actions.hide_pillars",
+  "aliases": [
+    "hide"
+  ],
+  "target": {
+    "kind": "detail",
+    "room": "hospice_court",
+    "detail": "court_pillars"
+  },
+  "priority": 5,
+  "check": {
+    "key": "hide_pillars",
+    "kind": "opposed",
+    "skill": "stealth"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "hid"
+        }
+      ],
+      "narration": {
+        "actor": "narration.hide_pillars.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.hide_pillars.failure"
+      }
+    }
+  }
+}

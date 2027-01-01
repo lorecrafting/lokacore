@@ -1,0 +1,15 @@
+{
+  "op": "all",
+  "items": [
+    {
+      "op": "status_active",
+      "subject": "self",
+      "status": "unseen"
+    },
+    {
+      "op": "skill_compare",
+      "skill": "stealth",
+      "at_least": 2
+    }
+  ]
+}

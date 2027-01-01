@@ -1,0 +1,77 @@
+{
+  "name": "room.withy_green.title",
+  "description": "room.withy_green.description",
+  "exits": {
+    "south": {
+      "to": "withy_road"
+    },
+    "east": {
+      "to": "withy_hearth"
+    },
+    "north": {
+      "to": "withy_ford"
+    }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "description": "room.withy_green.mended"
+    }
+  ],
+  "details": {
+    "withy_well": {
+      "aliases": [
+        "well"
+      ],
+      "description": "detail.withy_well",
+      "title": "detail.withy_well.title",
+      "variants": [
+        {
+          "when": {
+            "op": "any",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "water_drawn",
+                "equals": true
+              },
+              {
+                "op": "quest_state",
+                "quest": "sisters_book",
+                "state": "resolved"
+              }
+            ]
+          },
+          "description": "detail.withy_well.drawn"
+        }
+      ]
+    },
+    "withy_board": {
+      "aliases": [
+        "board",
+        "notice"
+      ],
+      "description": "detail.withy_board",
+      "title": "detail.withy_board.title",
+      "variants": [
+        {
+          "when": {
+            "op": "quest_state",
+            "quest": "sisters_book",
+            "state": "resolved"
+          },
+          "description": "detail.withy_board.new"
+        }
+      ],
+      "readable": {
+        "label": "actions.read_sign",
+        "text": "readable.withy_board",
+        "title": "detail.withy_board.title"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "keywords": [
+    "hanne"
+  ],
+  "name": "npc.hanne.short",
+  "room_line": "npc.hanne.room",
+  "description": "npc.hanne.description",
+  "room": "withy_hearth",
+  "daily_schedule": {
+    "6": "withy_hearth",
+    "22": "withy_sickroom"
+  },
+  "room_line_variants": [
+    {
+      "room": "withy_sickroom",
+      "description": "npc.hanne.night"
+    }
+  ],
+  "words": {
+    "bare": "npc.hanne.bare"
+  },
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 1
+    }
+  ]
+}

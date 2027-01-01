@@ -1,0 +1,34 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "hospice_gate",
+    "player": true
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "npc_present",
+          "npc": "corm"
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "npc_present",
+          "npc": "dagna"
+        }
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "heard_gate_empty",
+      "value": true
+    }
+  ]
+}

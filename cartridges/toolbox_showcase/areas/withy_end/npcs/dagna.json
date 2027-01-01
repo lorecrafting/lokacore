@@ -1,0 +1,85 @@
+{
+  "keywords": [
+    "dagna"
+  ],
+  "name": "npc.dagna.short",
+  "room_line": "npc.dagna.room",
+  "description": "npc.dagna.description",
+  "room": "withy_hearth",
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 2
+    }
+  ],
+  "daily_schedule": {
+    "2": "withy_hearth",
+    "10": "withy_green",
+    "13": "withy_hearth",
+    "14": "withy_green",
+    "22": "hospice_gate"
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "dagna",
+            "equals": true
+          },
+          {
+            "op": "npc_present",
+            "npc": "dagna"
+          },
+          {
+            "op": "time_window",
+            "from": 22,
+            "to": 2
+          }
+        ]
+      },
+      "description": "npc.dagna.nods"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "named",
+        "key": "withy_hidden"
+      },
+      "description": "npc.dagna.past"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "status_active",
+        "subject": "self",
+        "status": "unseen"
+      },
+      "description": "npc.dagna.spots"
+    },
+    {
+      "room": "hospice_gate",
+      "description": "npc.dagna.watch"
+    },
+    {
+      "room": "withy_hearth",
+      "when": {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "dagna",
+        "equals": true
+      },
+      "description": "npc.dagna.sleeps"
+    },
+    {
+      "room": "withy_green",
+      "description": "npc.dagna.green"
+    }
+  ],
+  "words": {
+    "bare": "npc.dagna.bare"
+  }
+}

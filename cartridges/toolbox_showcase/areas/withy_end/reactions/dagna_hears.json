@@ -1,0 +1,26 @@
+{
+  "on": {
+    "event": "check_failed",
+    "check": "pick_wicket"
+  },
+  "when": {
+    "op": "cue_perceived",
+    "npc": "dagna",
+    "sense": "sound"
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.dagna_hears"
+    },
+    {
+      "op": "status.apply",
+      "status": "steadied",
+      "npc": "dagna"
+    },
+    {
+      "op": "status.cure",
+      "status": "unseen"
+    }
+  ]
+}

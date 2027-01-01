@@ -19,7 +19,8 @@ To re-pin a `walk_*` transcript after a content change, run `node kernel/ts/play
   compass lasts, then through a district sign room one step away, named on the hub sign
   ([plan 4](showcase/homestead-district.md#the-hub-has-two-faces-left)).
 - **One district per mechanic family**: body, world, social, combat, Homestead, economy/law,
-  magic/use-on, traps. Settlement is tabled (owner, 2026-10-15).
+  magic/use-on, traps. Settlement is tabled (owner, 2026-10-15). Withy End, north off `fell_top`, is the first place of the
+  skill trees instead: a village and a ruin with no fight and no signpost ([its plan](design/trees-step-1-2027-01-01.md)).
 - **Each district** is a guided loop of 3 to 6 rooms that opens with a signpost readable
   explaining what to try, plus one sandbox room where the district's mechanics can be combined
   freely.
@@ -87,6 +88,7 @@ Status `planned (plan N)` means that showcase plan ([plan 1](showcase/hub-and-fi
 | traps x statuses x reset x senses | traps | `sapper_stair` (search, disarm), `plate_passage` | `kernel/ts/test/showcase_traps.test.ts` (traps 1-4, 7) | built |
 | puzzles x barriers x readables | traps | `lever_hall`, `lever_vault`, `dial_vault` | `showcase_traps.test.ts` (traps 5, 6) | built |
 | fear x pack x offered action x death | traps | `chief_den` (the bones' Shout begone card) | `showcase_traps.test.ts` (traps 8, 9) | built |
+| shared states (asleep, unseen, wet, poisoned) x theft x lock x skills taught by a person | Withy End | `hospice_gate` (the keepers, the nap at one and the wicket), `withy_ledge` (rope, hands), `hospice_garden` (the snare), `hospice_cellar` (the press) | `kernel/ts/test/showcase_withy.test.ts`, `paths/withy_gate_seen.txt`, `paths/withy_rope.txt`, `paths/withy_well_rope.txt` | built |
 
 ## How a batch adds a district
 

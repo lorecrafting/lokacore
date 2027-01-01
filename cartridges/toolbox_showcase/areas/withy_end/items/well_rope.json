@@ -1,0 +1,17 @@
+{
+  "keywords": [
+    "rope"
+  ],
+  "name": "item.well_rope.short",
+  "room_line": "item.well_rope.room",
+  "description": "item.well_rope.description",
+  "location": {
+    "in": "npc",
+    "npc": "hanne"
+  },
+  "mass_grams": 1500,
+  "words": {
+    "bare": "item.well_rope.bare",
+    "article": "the"
+  }
+}

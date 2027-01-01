@@ -1,0 +1,27 @@
+{
+  "op": "all",
+  "items": [
+    {
+      "op": "fact_compare",
+      "fact": "water_drawn",
+      "equals": true
+    },
+    {
+      "op": "not",
+      "item": {
+        "op": "fact_compare",
+        "fact": "well_rope_gone",
+        "equals": true
+      }
+    },
+    {
+      "op": "not",
+      "item": {
+        "op": "fact_compare",
+        "fact": "stolen",
+        "item": "well_rope",
+        "equals": true
+      }
+    }
+  ]
+}

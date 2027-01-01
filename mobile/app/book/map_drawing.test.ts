@@ -41,7 +41,7 @@ test('a tapped dot names its room under the map; an open dot reads Unexplored', 
   h.tap('Next map level'); // the inn's level, from the undercroft's
   assert.deepEqual(
     h.labels().filter((l) => !l.startsWith('Unexplored')),
-    ['Previous map level', 'Tidewater Steps', INN, 'Back to World'],
+    ['Previous map level', INN, 'Tidewater Steps', 'Back to World'],
   );
   h.tap(INN);
   assert.ok(h.text().includes(INN));

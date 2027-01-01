@@ -1,0 +1,40 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "hospice_garden",
+    "player": true
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "any",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "snare_found",
+          "equals": true
+        },
+        {
+          "op": "fact_compare",
+          "fact": "snare_gone",
+          "equals": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.snare_springs"
+    },
+    {
+      "op": "status.apply",
+      "status": "poisoned"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "snare_gone",
+      "value": true
+    }
+  ]
+}

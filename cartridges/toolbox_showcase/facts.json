@@ -687,6 +687,128 @@
         "player"
       ],
       "meaning": "How many of this character's deaths the shrine keeper has greeted, up to 3; after that he says the same line."
+    },
+    "is_asleep": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "per_subject": true,
+      "meaning": "This person is asleep now. The rules on the asleep status keep it, so an exit or an action can ask about a person by name."
+    },
+    "gate_left_open": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Corm found his wicket unlocked when he came back in the morning."
+    },
+    "heard_gate_empty": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Dagna has told this player when nobody keeps the hospice gate."
+    },
+    "press_forced": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The doors of the hospice press were broken in, and the jar inside with them."
+    },
+    "stones_found": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has found the flat stones in the ford and crosses dry."
+    },
+    "ledge_climbed": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has been up the rock by the hospice and knows the way."
+    },
+    "snare_found": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has seen the wire on the hospice garden path."
+    },
+    "snare_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The wire on the hospice garden path has closed, on the player or on nothing."
+    },
+    "wicket_key_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Corm's key is off his belt. Set when a player gets it, cleared when he has it back; his card and his sleep read it."
+    },
+    "water_drawn": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "A bucket of water was drawn for Hanne, who owes the old well rope for it."
+    },
+    "well_rope_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Hanne has given the old well rope away."
     }
   }
 }

@@ -1,0 +1,76 @@
+{
+  "npc": "hanne",
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "all",
+      "items": [
+        {
+          "op": "quest_state",
+          "quest": "sisters_book",
+          "state": "resolved"
+        },
+        {
+          "op": "has_item",
+          "item": "rushlight"
+        }
+      ]
+    }
+  },
+  "prompt": "dialogue.hanne_talk.prompt",
+  "roles": {
+    "hanne": {
+      "role": "npc",
+      "npc": "hanne"
+    }
+  },
+  "choices": {
+    "corm": {
+      "label": "dialogue.hanne_talk.corm",
+      "narration": "narration.hanne_talk.corm",
+      "asked": true
+    },
+    "light": {
+      "label": "dialogue.hanne_talk.light",
+      "narration": "narration.hanne_talk.light",
+      "asked": true
+    },
+    "rock": {
+      "label": "dialogue.hanne_talk.rock",
+      "narration": "narration.hanne_talk.rock",
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.hanne_talk.walk_on",
+      "narration": "narration.hanne_talk.walk_on",
+      "then": "end"
+    },
+    "rope": {
+      "label": "dialogue.hanne_talk.rope",
+      "narration": "narration.hanne_talk.rope",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "water_drawn",
+              "equals": true
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "stolen",
+              "item": "well_rope",
+              "equals": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "npc": "dagna",
+  "policy": {
+    "op": "fact_compare",
+    "fact": "is_asleep",
+    "npc": "dagna",
+    "equals": true
+  },
+  "prompt": "dialogue.dagna_asleep.prompt",
+  "roles": {
+    "dagna": {
+      "role": "npc",
+      "npc": "dagna"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.dagna_asleep.walk_on",
+      "narration": "narration.dagna_asleep.walk_on",
+      "then": "end"
+    }
+  }
+}

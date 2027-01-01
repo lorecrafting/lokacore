@@ -1,0 +1,33 @@
+{
+  "name": "room.hospice_ward.title",
+  "description": "room.hospice_ward.description",
+  "tags": [
+    "exposed"
+  ],
+  "exits": {
+    "north": {
+      "to": "hospice_garden"
+    },
+    "south": {
+      "to": "withy_ledge"
+    },
+    "down": {
+      "to": "hospice_cellar"
+    }
+  },
+  "details": {
+    "sisters_list": {
+      "aliases": [
+        "list",
+        "wall"
+      ],
+      "description": "detail.sisters_list",
+      "title": "detail.sisters_list.title",
+      "readable": {
+        "label": "actions.read_sign",
+        "title": "detail.sisters_list.title",
+        "text": "readable.sisters_list"
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "npc": "merrin",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "active"
+      },
+      {
+        "op": "has_item",
+        "item": "sisters_book"
+      }
+    ]
+  },
+  "prompt": "dialogue.merrin_has_it.prompt",
+  "roles": {
+    "merrin": {
+      "role": "npc",
+      "npc": "merrin"
+    },
+    "sisters_book": {
+      "role": "item",
+      "item": "sisters_book"
+    }
+  },
+  "choices": {
+    "give": {
+      "label": "dialogue.merrin_has_it.give",
+      "narration": "narration.merrin_has_it.give",
+      "then": "end",
+      "hand_over": {
+        "item": "sisters_book",
+        "to": "merrin"
+      }
+    }
+  },
+  "quest": "sisters_book"
+}

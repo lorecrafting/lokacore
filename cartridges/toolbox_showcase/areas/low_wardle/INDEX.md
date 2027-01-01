@@ -53,7 +53,7 @@ walker_village_green @village_green
 walker_warden_gate @warden_gate
 word_out
 
-## Other (20)
+## Other (19)
 actions/force_hall_cupboard
 actions/force_iron_door
 actions/force_strongbox
@@ -64,9 +64,8 @@ skills/intimidate
 barriers/iron_door
 topics/mill
 topics/parish
-skills/pick
-actions/pick_hall_strongbox
-actions/pick_strongbox
+actions/pick_hall_strongbox  check.skill -> skills/pick
+actions/pick_strongbox  check.skill -> skills/pick
 barriers/strongbox_lid
 actions/think_hall_lectern
 actions/think_lectern
@@ -78,4 +77,4 @@ statuses/word_travels
 ## Crosses the border
 Names other areas' rooms: village_green.exits.north.to -> hub/crossroads_inn
 Named from the root: low_wardle/village_green <- items/letter (location.room); low_wardle/tam <- reactions/tam_hears_wat (on.npc); low_wardle/warden_gate <- reactions/tam_hears_wat (on.room); low_wardle/tam <- reactions/tam_hears_wat (steps.0.npc); low_wardle/warden_gate <- reactions/wat_at_gate (on.room)
-Names the root: quests/carry_letter (reeve_talk); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox)
+Names the root: quests/carry_letter (reeve_talk); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox); skills/pick (pick_hall_strongbox, pick_strongbox)

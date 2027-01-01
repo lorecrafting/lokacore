@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "status_expired",
+    "status": "asleep"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "is_asleep",
+      "value": false
+    }
+  ]
+}

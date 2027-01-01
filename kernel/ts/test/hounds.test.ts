@@ -120,29 +120,30 @@ test('combat-first and population-first boundaries conserve the same fatal gobli
   const member = spawned(fresh(), 1);
   const pelt = spawned(fresh(), 1, 'loot');
   const hp = key({ kind: 'resource', entity_id: member, resource: ref('resource', 'hp') });
-  for (const [n, combatFirst] of [
-    [4, true],
-    [7, false], // job ids hash the cartridge: re-pick n when its content shifts ids (loka-eyk7)
-  ] as const) {
-    let w = elapsed(fresh(), 68250);
-    for (const [i, direction] of ['west', 'south'].entries())
-      w = command(w, 'move', direction, i + 1);
-    w = {
-      ...w,
-      state: {
-        ...w.state,
-        resources: { ...w.state.resources, [hp]: { value: 1, at: 68250 } },
-      },
-    };
-    w = command(w, 'attack', member, n);
+  let near = elapsed(fresh(), 68250);
+  for (const [i, direction] of ['west', 'south'].entries())
+    near = command(near, 'move', direction, i + 1);
+  near = {
+    ...near,
+    state: {
+      ...near.state,
+      resources: { ...near.state.resources, [hp]: { value: 1, at: 68250 } },
+    },
+  };
+  const fightFirst = (w: World) => {
     const due = Object.entries(w.state.jobs ?? {})
       .filter(([, row]) => row.status === 'pending' && row.due_time === 68400)
       .map(([id, row]) => [id, row.job.kind] as const)
       .filter(([, kind]) => kind === 'npc' || kind === 'population');
     assert.equal(due.length, 2);
-    const fight = due.find(([, kind]) => kind === 'npc')![0];
-    const population = due.find(([, kind]) => kind === 'population')![0];
-    assert.equal(fight < population, combatFirst);
+    return due.find(([, kind]) => kind === 'npc')![0] < due.find(([, k]) => k === 'population')![0];
+  };
+  // Job ids hash the cartridge and the command, so look for a command of each order (loka-eyk7).
+  for (const combatFirst of [true, false]) {
+    let n = 3;
+    let w = command(near, 'attack', member, n);
+    while (fightFirst(w) !== combatFirst && n < 5000) w = command(near, 'attack', member, ++n);
+    assert.equal(fightFirst(w), combatFirst);
     w = elapsed(w, 68400);
     assert.equal(w.state.resources?.[hp]?.value, 0);
     const slot = Object.values(w.state.population_slots ?? {}).find(

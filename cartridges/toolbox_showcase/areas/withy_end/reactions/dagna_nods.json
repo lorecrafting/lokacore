@@ -1,0 +1,16 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "hospice_gate",
+    "npc": "dagna"
+  },
+  "after": 7200,
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "npc": "dagna"
+    }
+  ]
+}

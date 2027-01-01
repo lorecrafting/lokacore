@@ -4,13 +4,6 @@
   "map": {
    "rooms": [
     {
-     "id": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
-     "title": "room.shore_steps.title",
-     "x": 2,
-     "y": 0,
-     "z": 0
-    },
-    {
      "id": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "title": "room.crossroads_inn.title",
      "x": 0,
@@ -18,69 +11,60 @@
      "z": 0
     },
     {
-     "id": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
-     "title": "room.village_green.title",
-     "x": 0,
-     "y": 2,
-     "z": 0
-    },
-    {
-     "id": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
+     "id": "635dd81f-7dee-8017-a1ce-ba4049a60174",
      "title": "room.moot_hall.title",
      "x": 0,
      "y": 3,
+     "z": 0
+    },
+    {
+     "id": "6514913d-4eee-8eae-857e-c5bd36d48735",
+     "title": "room.shore_steps.title",
+     "x": 2,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "title": "room.village_green.title",
+     "x": 0,
+     "y": 2,
      "z": 0
     }
    ],
    "links": [
     {
-     "from": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
+     "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
+     "to": "6514913d-4eee-8eae-857e-c5bd36d48735",
+     "direction": "east"
+    },
+    {
+     "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
+     "to": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "direction": "south"
+    },
+    {
+     "from": "635dd81f-7dee-8017-a1ce-ba4049a60174",
+     "to": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "direction": "north"
+    },
+    {
+     "from": "6514913d-4eee-8eae-857e-c5bd36d48735",
      "to": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "west"
     },
     {
-     "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
-     "to": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
-     "direction": "east"
-    },
-    {
-     "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
-     "to": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
-     "direction": "south"
-    },
-    {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "to": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "north"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
-     "to": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "to": "635dd81f-7dee-8017-a1ce-ba4049a60174",
      "direction": "south"
-    },
-    {
-     "from": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
-     "to": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
-     "direction": "north"
     }
    ],
    "unexplored": [
-    {
-     "from": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
-     "direction": "east"
-    },
-    {
-     "from": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
-     "direction": "north"
-    },
-    {
-     "from": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
-     "direction": "south"
-    },
-    {
-     "from": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
-     "direction": "up"
-    },
     {
      "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "down"
@@ -98,43 +82,59 @@
      "direction": "west"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "635dd81f-7dee-8017-a1ce-ba4049a60174",
      "direction": "east"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
-     "direction": "up"
-    },
-    {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "635dd81f-7dee-8017-a1ce-ba4049a60174",
      "direction": "west"
     },
     {
-     "from": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
+     "from": "6514913d-4eee-8eae-857e-c5bd36d48735",
      "direction": "east"
     },
     {
-     "from": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
+     "from": "6514913d-4eee-8eae-857e-c5bd36d48735",
+     "direction": "north"
+    },
+    {
+     "from": "6514913d-4eee-8eae-857e-c5bd36d48735",
+     "direction": "south"
+    },
+    {
+     "from": "6514913d-4eee-8eae-857e-c5bd36d48735",
+     "direction": "up"
+    },
+    {
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "direction": "east"
+    },
+    {
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "direction": "up"
+    },
+    {
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "direction": "west"
     }
    ]
   },
   "known_npcs": [
    {
-    "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
     "name": "npc.hob.short"
    },
    {
-    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
-    "name": "npc.nell.short"
-   },
-   {
-    "id": "ca9abb6b-add9-8496-9f83-3c6069959fb6",
-    "name": "npc.bess.short"
+    "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
+    "name": "npc.reeve.short"
    },
    {
     "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
-    "name": "npc.reeve.short"
+    "name": "npc.bess.short"
+   },
+   {
+    "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
+    "name": "npc.nell.short"
    }
   ],
   "levelling": {
@@ -203,6 +203,24 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 1,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -229,7 +247,8 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -261,7 +280,8 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -277,7 +297,25 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -354,7 +392,7 @@
   ],
   "topics": [],
   "place": {
-   "id": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
+   "id": "635dd81f-7dee-8017-a1ce-ba4049a60174",
    "title": {
     "key": "room.moot_hall.title"
    },
@@ -379,26 +417,26 @@
     "available": true,
     "direction": "north",
     "sight": {
-     "room": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "room": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "title": "room.village_green.title",
      "entities": [
       {
-       "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
+       "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
        "name": "npc.nell.short",
        "kind": "npc"
       },
       {
-       "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
+       "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
        "name": "npc.reeve.short",
        "kind": "npc"
       },
       {
-       "id": "30c00822-6fb5-833d-a05e-7787134bea59",
+       "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
        "name": "item.apple.short",
        "kind": "item"
       },
       {
-       "id": "493b440f-e305-8b5b-b4d1-300ba594a9fc",
+       "id": "a73c20e5-6215-859b-a573-fd34b4ffc92d",
        "name": "item.letter.short",
        "kind": "item"
       }
@@ -511,7 +549,7 @@
   ],
   "notices": [
    {
-    "id": "040cd593-516a-8270-9e6d-7b49fe6a516a",
+    "id": "cf0d9c5d-717d-8796-b5f0-095efed5e284",
     "key": "hall_cupboard",
     "title": "detail.hall_cupboard.title",
     "description": "detail.hall_cupboard",
@@ -528,7 +566,7 @@
     ]
    },
    {
-    "id": "4c9c088a-aede-8ef6-906d-8bc0a9bc1701",
+    "id": "91de55c4-b469-873b-abb9-334cce88d6a9",
     "key": "hall_lectern",
     "title": "detail.hall_lectern.title",
     "description": "detail.hall_lectern",
@@ -548,7 +586,7 @@
     ]
    },
    {
-    "id": "e89b9f79-f8a1-8062-a340-1996b92e8a39",
+    "id": "37ef3668-8242-851e-94bc-66e562abebd7",
     "key": "hall_strongbox_lock",
     "title": "detail.hall_strongbox_lock.title",
     "description": "detail.hall_strongbox_lock",
@@ -567,7 +605,7 @@
   ],
   "entities": [
    {
-    "id": "ca9abb6b-add9-8496-9f83-3c6069959fb6",
+    "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
     "name": "npc.bess.short",
     "words": {
      "bare": "npc.bess.bare"
@@ -604,7 +642,7 @@
     ],
     "shop": [
      {
-      "item_id": "17ebdbed-759e-8d08-9ef8-f9742608718a",
+      "item_id": "bbcf44ff-8b4a-8113-88d7-fdf1821b0432",
       "name": "item.hall_bread.short",
       "buy": {
        "price": 4,
@@ -620,7 +658,7 @@
     "room_line": "npc.bess.room",
     "contents": [
      {
-      "id": "17ebdbed-759e-8d08-9ef8-f9742608718a",
+      "id": "bbcf44ff-8b4a-8113-88d7-fdf1821b0432",
       "name": "item.hall_bread.short",
       "words": {
        "article": "a",
@@ -643,12 +681,12 @@
         "input": []
        }
       ],
-      "container_id": "ca9abb6b-add9-8496-9f83-3c6069959fb6"
+      "container_id": "dc5fce99-4e8a-89d0-9a6b-72be27764473"
      }
     ]
    },
    {
-    "id": "2d56c2ba-0c40-8b90-aaa4-deafc9c16c53",
+    "id": "0b3ebcd4-4cc4-8913-aeb9-7e9def688005",
     "name": "item.hall_roll.short",
     "words": {
      "article": "a",
@@ -673,7 +711,7 @@
     "room_line": "item.hall_roll.room"
    },
    {
-    "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
+    "id": "ca479bb2-783b-89b8-8948-2ebc1bd65d0e",
     "name": "item.hall_strongbox.short",
     "words": {
      "article": "the",

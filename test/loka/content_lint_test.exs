@@ -420,7 +420,7 @@ defmodule Loka.ContentLintTest do
     assert matches == %{
              "actions/fish.json rod" => ["items/rod", "items/rod_2"],
              "actions/fish.json water" => ["items/pond_water"],
-             "actions/lux.json lamp" => ["items/attic_lantern", "items/lantern"],
+             "actions/lux.json lamp" => ~w(items/attic_lantern items/lantern items/rushlight),
              "actions/oil_winch.json metal" => Enum.map(metal, &"items/#{&1}"),
              "actions/quench.json liquid_holding" => holding,
              "actions/water_croft.json liquid_holding" => holding,

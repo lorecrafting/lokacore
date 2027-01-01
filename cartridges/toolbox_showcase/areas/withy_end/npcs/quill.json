@@ -1,0 +1,12 @@
+{
+  "keywords": [
+    "quill"
+  ],
+  "name": "npc.quill.short",
+  "room_line": "npc.quill.room",
+  "description": "npc.quill.description",
+  "room": "withy_ford",
+  "words": {
+    "bare": "npc.quill.bare"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "actions.search_path",
+  "aliases": [
+    "search"
+  ],
+  "reason": "reason.path_known",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_court",
+    "detail": "garden_path"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "any",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "snare_found",
+          "equals": true
+        },
+        {
+          "op": "fact_compare",
+          "fact": "snare_gone",
+          "equals": true
+        }
+      ]
+    }
+  },
+  "check": {
+    "key": "search_path",
+    "kind": "opposed",
+    "skill": "wayfinding"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "snare_found",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.search_path.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.search_path.failure"
+      }
+    }
+  }
+}

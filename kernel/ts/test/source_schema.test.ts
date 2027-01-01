@@ -35,7 +35,9 @@ test('every committed cartridge source file validates against its kind schema', 
         : [[entry.replace(/\.json$/, ''), path]];
       for (const [kind, file] of sources.filter(([, file]) => file.endsWith('.json'))) {
         count += 1;
-        assert.deepEqual(check(kind, read(file)), [], file.slice(root.length));
+        // A named condition is one Policy; Build does not write it, so it has no kind schema of its own.
+        const schema = kind === 'conditions' ? 'defs.schema.json#/$defs/Policy' : kind;
+        assert.deepEqual(check(schema, read(file)), [], file.slice(root.length));
       }
     }
   }

@@ -1,0 +1,30 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_green",
+    "npc": "dagna"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 14,
+        "to": 15
+      },
+      {
+        "op": "barrier_state",
+        "barrier": "withy_wicket",
+        "equals": "open"
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "barrier.set",
+      "barrier": "withy_wicket",
+      "to": "closed"
+    }
+  ]
+}

@@ -60,7 +60,7 @@ of world id and day, [row 31](../system/mechanics.md#derived-sky-weather-season-
   each hp -1 every 7200 for 9000; `parched` mv -10 every 1800 for 5400; `well_fed` hp +1 and
   mv +5 every 1200 for 3600 (a cooked meal's `applies` lasts 7200); `refreshed` mv +5 every 600
   for 1800; `might` modifies str +3 for 3600,
-  no `per_tick`; `inspired` modifies dex +2 for 1800, no `per_tick`.
+  no `per_tick`; `heartened` modifies dex +2 for 1800, no `per_tick`.
 - Liquids: `water` cures `parched` and applies `refreshed`; `draught` (the potion kind, `drank {kind}`
   reaction applies `might`; `buffs_sampler/liquids/potion.json`).
 
@@ -126,7 +126,7 @@ what to wear ([trap 12](../MECHANICS-TOOLBOX.md#traps)).
   is [row W3](../MECHANICS-TOOLBOX.md#ranked-toolbox)'s, merged by batch M6; no `has_tag room`
   or `wearing` in this rule, since those read the player). Same shape for `rain` to `soaked`.
 - **Orla** (brewer): stays in `still_room`; `attributes {dex: 11}`; `description_variants` on
-  `status_active inspired` ("Orla hums as she works").
+  `status_active heartened` ("Orla hums as she works").
 - **Drover** (sandbox): `attributes {str: 12}`; scripted action `shove_drover` at detail `fold_post`,
   check `{kind: opposed, attribute: str, npc: drover}`, policy `npc_present {npc: drover}`
   (`npc_attr_sampler`): passes only under `might` (13 ≥ 12).
@@ -139,7 +139,7 @@ what to wear ([trap 12](../MECHANICS-TOOLBOX.md#traps)).
 - Potion: reaction `on {event: drank, kind: draught}` applies `might` (`buffs_sampler/reactions/potion.json`).
 - Song: scripted action `play_song` at `hearth` (policy `has_item lute`, success emits a custom event as the
   sampler does, `tip`: "A song reaches whoever is in the room with you."); reactions on
-  `action_completed {action: play_song}`: one applying `inspired` to the performer, one with
+  `action_completed {action: play_song}`: one applying `heartened` to the performer, one with
   `when npc_present {npc: orla}` applying it with `npc: orla` (`buffs_sampler/reactions`). The
   sandbox twin `play_fold_song` at `fold_hearth` with the same reactions for the player only.
 - Knucklebones: scripted action `throw_bones` at `knucklebones`, check `{kind: opposed, attribute: dex}`
@@ -162,7 +162,7 @@ Day 1 is a frost day in the test's world; the day 2 branch is rain.
 | 9 | West to `still_room`; take `quern`. | Refused: 7000 g over the 5000 g carry. | potion x derived carry |
 | 10 | Drink from `cask`; take `quern`. | `might` applied; Character page str 13; carry 8000 g; the take succeeds. A second dose at once moves the end, never stacks (str stays 13). | potion x derived carry |
 | 11 | `throw_bones` before any song. | Failure line (dex 10 < 11). | |
-| 12 | `play_song` (holding the lute), then `throw_bones`. | Song line plus the tip once; `inspired` on the player and on Orla (her humming variant); dex reads 12; the throw passes. 1800 later both expire. | statuses x reactions |
+| 12 | `play_song` (holding the lute), then `throw_bones`. | Song line plus the tip once; `heartened` on the player and on Orla (her humming variant); dex reads 12; the throw passes. 1800 later both expire. | statuses x reactions |
 | 13 | Drought day: `fell_top`. | `parched` applied and drains mv; a drink from the trough skin ends it; the next `clock_hour` on the moor applies it again. | sky x exposure x equipment |
 
 Sandbox `the_fold`: everything above in one exposed room: wear any mix of garments and watch

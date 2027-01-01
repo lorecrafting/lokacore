@@ -1,0 +1,48 @@
+{
+  "npc": "corm",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        }
+      },
+      {
+        "op": "has_item",
+        "item": "wicket_key"
+      }
+    ]
+  },
+  "prompt": "dialogue.corm_key.prompt",
+  "roles": {
+    "corm": {
+      "role": "npc",
+      "npc": "corm"
+    },
+    "wicket_key": {
+      "role": "item",
+      "item": "wicket_key"
+    }
+  },
+  "choices": {
+    "give": {
+      "label": "dialogue.corm_key.give",
+      "narration": "narration.corm_key.give",
+      "then": "end",
+      "hand_over": {
+        "item": "wicket_key",
+        "to": "corm"
+      }
+    },
+    "walk_on": {
+      "label": "dialogue.corm_key.walk_on",
+      "narration": "narration.corm_key.walk_on",
+      "then": "end"
+    }
+  }
+}

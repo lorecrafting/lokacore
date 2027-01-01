@@ -1,0 +1,92 @@
+{
+  "npc": "corm",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "has_item",
+          "item": "wicket_key"
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.corm_talk.prompt",
+  "roles": {
+    "corm": {
+      "role": "npc",
+      "npc": "corm"
+    }
+  },
+  "choices": {
+    "let_in": {
+      "label": "dialogue.corm_talk.let_in",
+      "narration": "narration.corm_talk.let_in",
+      "asked": true,
+      "narration_variants": [
+        {
+          "when": {
+            "op": "quest_state",
+            "quest": "sisters_book",
+            "state": "resolved"
+          },
+          "description": "narration.corm_talk.let_in_after"
+        }
+      ]
+    },
+    "hours": {
+      "label": "dialogue.corm_talk.hours",
+      "narration": "narration.corm_talk.hours",
+      "asked": true
+    },
+    "press_key": {
+      "label": "dialogue.corm_talk.press_key",
+      "narration": "narration.corm_talk.press_key",
+      "asked": true,
+      "policy": {
+        "op": "has_item",
+        "item": "press_key"
+      }
+    },
+    "rock": {
+      "label": "dialogue.corm_talk.rock",
+      "narration": "narration.corm_talk.rock",
+      "asked": true
+    },
+    "open": {
+      "label": "dialogue.corm_talk.open",
+      "narration": "narration.corm_talk.open",
+      "asked": true,
+      "policy": {
+        "op": "fact_compare",
+        "fact": "gate_left_open",
+        "equals": true
+      }
+    },
+    "walk_on": {
+      "label": "dialogue.corm_talk.walk_on",
+      "narration": "narration.corm_talk.walk_on",
+      "then": "end"
+    },
+    "news": {
+      "label": "dialogue.corm_talk.news",
+      "narration": "narration.corm_talk.news",
+      "asked": true,
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      }
+    }
+  }
+}

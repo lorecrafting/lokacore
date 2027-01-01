@@ -1,0 +1,8 @@
+{
+  "name": "skill.wayfinding.label",
+  "requirement": "skill.wayfinding.requirement",
+  "growth": [
+    1
+  ],
+  "profession": "profession.scout"
+}

@@ -1,0 +1,28 @@
+{
+  "on": {
+    "event": "barrier_changed",
+    "barrier": "press_doors",
+    "to": "closed"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "press_forced",
+        "equals": true
+      },
+      {
+        "op": "barrier_state",
+        "barrier": "press_doors",
+        "equals": "closed"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.press_broken_shut"
+    }
+  ]
+}
