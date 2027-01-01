@@ -1,0 +1,36 @@
+{
+  "name": "actions.hide_reeds",
+  "aliases": [
+    "hide"
+  ],
+  "target": {
+    "kind": "detail",
+    "room": "withy_ford",
+    "detail": "ford_reeds"
+  },
+  "priority": 5,
+  "check": {
+    "key": "hide_reeds",
+    "kind": "opposed",
+    "skill": "stealth"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "hid"
+        }
+      ],
+      "narration": {
+        "actor": "narration.hide_reeds.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.hide_reeds.failure"
+      }
+    }
+  }
+}

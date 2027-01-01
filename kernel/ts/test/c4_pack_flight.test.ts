@@ -132,26 +132,24 @@ test('no legal area exit keeps the wounded goblin in combat', () => {
 
 // Breaks: same-clock population wander moves a just-fled member twice or conflicts with its custody write.
 test('both real same-deadline job orders leave the fled goblin and ear at its destination', () => {
-  for (const [n, combatFirst] of [
-    [4, true],
-    [1, false],
-  ] as const) {
-    const original = fixture();
-    const w = wounded(
-      {
-        ...original,
-        state: {
-          ...original.state,
-          clock: 68395,
-          containers: {
-            ...original.state.containers,
-            [spawned(original, 3)]: home,
-            [spawned(original, 4)]: home,
-          },
+  const original = fixture();
+  const w = wounded(
+    {
+      ...original,
+      state: {
+        ...original.state,
+        clock: 68395,
+        containers: {
+          ...original.state.containers,
+          [spawned(original, 3)]: home,
+          [spawned(original, 4)]: home,
         },
       },
-      1,
-    );
+    },
+    1,
+  );
+  // Job ids hash the cartridge and the command, so look for a command of each order (loka-eyk7).
+  const attack = (n: number) => {
     const admitted = step(
       w,
       {
@@ -166,7 +164,13 @@ test('both real same-deadline job orders leave the fled goblin and ear at its de
     const population = Object.keys(admitted.world.state.jobs ?? {}).find(
       (id) => admitted.world.state.jobs![id].job.kind === 'population',
     )!;
-    assert.equal(encounter.job_id < population, combatFirst);
+    return { n, admitted, fightFirst: encounter.job_id < population };
+  };
+  for (const combatFirst of [true, false]) {
+    let found = attack(1);
+    while (found.fightFirst !== combatFirst && found.n < 5000) found = attack(found.n + 1);
+    const { n, admitted, fightFirst } = found;
+    assert.equal(fightFirst, combatFirst);
     const waiting = seated(admitted.world);
     const result = stepElapsed(
       waiting,

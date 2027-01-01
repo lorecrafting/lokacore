@@ -1,0 +1,25 @@
+{
+  "npc": "jory",
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "quest_state",
+      "quest": "sisters_book",
+      "state": "resolved"
+    }
+  },
+  "prompt": "dialogue.jory_ill.prompt",
+  "roles": {
+    "jory": {
+      "role": "npc",
+      "npc": "jory"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.jory_ill.walk_on",
+      "narration": "narration.jory_ill.walk_on",
+      "then": "end"
+    }
+  }
+}

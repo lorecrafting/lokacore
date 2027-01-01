@@ -44,18 +44,18 @@ wizard_errand
 wizard_lux
 
 ## Reactions (10)
-attic_drench
+attic_drench  steps.0.status -> statuses/wet
 attic_kindle
 attic_spark
-drench
+drench  steps.0.status -> statuses/wet
 errand_reward
 hush @reading_room
 kindle_golem
-shock_on_wet
+shock_on_wet  steps.2.status -> statuses/wet, when.status -> statuses/wet
 spark
-warmth_dries
+warmth_dries  steps.0.status -> statuses/wet
 
-## Other (12)
+## Other (11)
 barriers/crypt_gate
 actions/flamma
 topics/flamma
@@ -67,8 +67,7 @@ actions/oil_winch
 statuses/shocked
 statuses/stunned
 statuses/warm
-statuses/wet
 
 ## Crosses the border
 Names other areas' rooms: loft.exits.down.to -> hub/crossroads_inn
-Names the root: liquids/water (loft_bucket)
+Names the root: liquids/water (loft_bucket); statuses/wet (attic_drench, drench, shock_on_wet, warmth_dries)

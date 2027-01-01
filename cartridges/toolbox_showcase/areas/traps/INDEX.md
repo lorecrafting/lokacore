@@ -23,24 +23,22 @@ cellar_skin @sapper_cellar
 
 ## Reactions (7)
 begone
-cellar_bites
+cellar_bites  steps.1.status -> statuses/poisoned
 cellar_chief_fell
-cellar_springs @sapper_cellar
+cellar_springs @sapper_cellar  steps.1.status -> statuses/poisoned
 chief_fell
-plate_bites
-plate_springs @plate_passage
+plate_bites  steps.1.status -> statuses/poisoned
+plate_springs @plate_passage  steps.1.status -> statuses/poisoned
 
-## Other (20)
+## Other (18)
 statuses/afraid
-liquids/bitters
+liquids/bitters  cures.0 -> statuses/poisoned
 populations/cellar_goblins @sapper_cellar  corpse -> items/npc_corpse, item -> items/ear
 populations/den_goblins @chief_den  corpse -> items/npc_corpse, item -> items/ear
 barriers/dial_door
-skills/disarm
-actions/disarm_cellar
-actions/disarm_plate
+actions/disarm_cellar  check.skill -> skills/disarm
+actions/disarm_plate  check.skill -> skills/disarm
 barriers/lever_door
-statuses/poisoned
 actions/pull_a
 actions/pull_b
 actions/pull_c
@@ -54,4 +52,4 @@ actions/turn_wheel_3
 
 ## Crosses the border
 Names other areas' rooms: sapper_stair.exits.up.to -> combat/drill_yard
-Names the root: items/npc_corpse (cellar_goblins, den_goblins); items/ear (cellar_goblins, den_goblins)
+Names the root: statuses/poisoned (bitters, cellar_bites, cellar_springs, plate_bites, plate_springs); items/npc_corpse (cellar_goblins, den_goblins); items/ear (cellar_goblins, den_goblins); skills/disarm (disarm_cellar, disarm_plate)

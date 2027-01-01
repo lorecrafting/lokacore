@@ -1,0 +1,70 @@
+{
+  "name": "actions.climb_rock",
+  "aliases": [
+    "climb"
+  ],
+  "reason": "reason.climb_rock",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ledge",
+    "detail": "ledge_rock"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "ledge_climbed",
+          "equals": true
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "status_active",
+          "subject": "self",
+          "status": "wet"
+        }
+      },
+      {
+        "op": "resource_compare",
+        "resource": "hp",
+        "at_least": 5
+      }
+    ]
+  },
+  "check": {
+    "key": "climb_rock",
+    "kind": "opposed",
+    "skill": "climb"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "ledge_climbed",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.climb_rock.success"
+      }
+    },
+    "failure": {
+      "steps": [
+        {
+          "op": "resource.adjust",
+          "resource": "hp",
+          "by": -4
+        }
+      ],
+      "narration": {
+        "actor": "narration.climb_rock.failure"
+      }
+    }
+  }
+}

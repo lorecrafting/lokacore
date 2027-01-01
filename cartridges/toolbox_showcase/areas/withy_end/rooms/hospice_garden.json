@@ -1,0 +1,12 @@
+{
+  "name": "room.hospice_garden.title",
+  "description": "room.hospice_garden.description",
+  "exits": {
+    "west": {
+      "to": "hospice_court"
+    },
+    "south": {
+      "to": "hospice_ward"
+    }
+  }
+}

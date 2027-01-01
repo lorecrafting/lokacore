@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "key",
+    "press_key"
+  ],
+  "name": "item.press_key.short",
+  "room_line": "item.press_key.room",
+  "description": "item.press_key.description",
+  "location": {
+    "in": "room",
+    "room": "withy_sickroom"
+  },
+  "mass_grams": 10,
+  "words": {
+    "bare": "item.press_key.bare",
+    "article": "a"
+  }
+}

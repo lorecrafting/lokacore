@@ -10,7 +10,7 @@
   "steps": [
     {
       "op": "status.apply",
-      "status": "inspired",
+      "status": "heartened",
       "npc": "orla"
     }
   ]

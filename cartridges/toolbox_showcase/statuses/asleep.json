@@ -1,0 +1,14 @@
+{
+  "duration": 28000,
+  "tick_every": 14000,
+  "resource": "hp",
+  "name": "condition.asleep",
+  "narration": {
+    "applied": "narration.asleep.applied",
+    "tick": "narration.asleep.tick",
+    "expired": "narration.asleep.expired"
+  },
+  "perception": {
+    "sight": "blind"
+  }
+}

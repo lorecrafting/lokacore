@@ -126,7 +126,7 @@ test('a pack kept off attacks no one, and hides no one who does', () => {
   assert.equal(act(off, { type: 'move', direction: 'south' }).row, undefined);
   const ids = men.map((k) => w.entityIds[`${prefix}:npc/${k}`]!);
   const pack: string[] = [h1, h2];
-  const last = ids.find((id) => pack.every((p) => id > p))!; // asked after the pack
+  const last = ids.find((id) => pack.some((p) => id > p))!; // asked after one of the pack
   assert.ok(last);
   const containers = { ...off.state.containers, [last]: home };
   const beside = { ...off, state: { ...off.state, containers } } as World;

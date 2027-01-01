@@ -1,0 +1,120 @@
+{
+  "npc": "quill",
+  "prompt": "dialogue.quill_talk.prompt",
+  "roles": {
+    "quill": {
+      "role": "npc",
+      "npc": "quill"
+    }
+  },
+  "choices": {
+    "climb": {
+      "label": "dialogue.quill_talk.climb",
+      "narration": "narration.quill_talk.climb",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_climb",
+              "equals": true
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "stealth",
+            "at_least": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "climb"
+        }
+      ]
+    },
+    "garden": {
+      "label": "dialogue.quill_talk.garden",
+      "narration": "narration.quill_talk.garden",
+      "asked": true
+    },
+    "lock": {
+      "label": "dialogue.quill_talk.lock",
+      "narration": "narration.quill_talk.lock",
+      "asked": true
+    },
+    "press_key": {
+      "label": "dialogue.quill_talk.press_key",
+      "narration": "narration.quill_talk.press_key",
+      "asked": true,
+      "policy": {
+        "op": "has_item",
+        "item": "press_key"
+      }
+    },
+    "quiet": {
+      "label": "dialogue.quill_talk.quiet",
+      "narration": "narration.quill_talk.quiet",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "skill_stealth",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "stealth"
+        }
+      ]
+    },
+    "walk_on": {
+      "label": "dialogue.quill_talk.walk_on",
+      "narration": "narration.quill_talk.walk_on",
+      "then": "end"
+    },
+    "way": {
+      "label": "dialogue.quill_talk.way",
+      "narration": "narration.quill_talk.way",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "heard_gate_empty",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_wayfinding",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "wayfinding"
+        }
+      ]
+    },
+    "news": {
+      "label": "dialogue.quill_talk.news",
+      "narration": "narration.quill_talk.news",
+      "asked": true,
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      }
+    }
+  }
+}

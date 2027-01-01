@@ -1,0 +1,22 @@
+{
+  "name": "room.withy_hearth.title",
+  "description": "room.withy_hearth.description",
+  "exits": {
+    "west": {
+      "to": "withy_green"
+    },
+    "up": {
+      "to": "withy_sickroom"
+    }
+  },
+  "details": {
+    "withy_fire": {
+      "aliases": [
+        "fire",
+        "hearth"
+      ],
+      "description": "detail.withy_fire",
+      "title": "detail.withy_fire.title"
+    }
+  }
+}

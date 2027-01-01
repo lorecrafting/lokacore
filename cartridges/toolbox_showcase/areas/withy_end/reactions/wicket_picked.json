@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "pick_wicket"
+  },
+  "steps": [
+    {
+      "op": "barrier.set",
+      "barrier": "withy_wicket",
+      "to": "open"
+    }
+  ]
+}

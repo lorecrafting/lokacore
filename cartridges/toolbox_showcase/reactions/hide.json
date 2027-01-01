@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "custom_event",
+    "custom": "hid"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "unseen"
+    }
+  ]
+}

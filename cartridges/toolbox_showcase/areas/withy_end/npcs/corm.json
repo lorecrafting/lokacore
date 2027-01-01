@@ -1,0 +1,165 @@
+{
+  "keywords": [
+    "corm"
+  ],
+  "name": "npc.corm.short",
+  "room_line": "npc.corm.room",
+  "description": "npc.corm.description",
+  "room": "hospice_gate",
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 2
+    }
+  ],
+  "daily_schedule": {
+    "6": "hospice_gate",
+    "22": "withy_hearth"
+  },
+  "room_line_variants": [
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "corm",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "wicket_key_gone",
+            "equals": true
+          }
+        ]
+      },
+      "description": "npc.corm.nap_robbed"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      },
+      "description": "npc.corm.nap"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "named",
+        "key": "withy_hidden"
+      },
+      "description": "npc.corm.past"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "status_active",
+        "subject": "self",
+        "status": "unseen"
+      },
+      "description": "npc.corm.spots"
+    },
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "corm",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "wicket_key_gone",
+            "equals": true
+          }
+        ]
+      },
+      "description": "npc.corm.sleeps_robbed"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      },
+      "description": "npc.corm.sleeps"
+    },
+    {
+      "room": "withy_hearth",
+      "description": "npc.corm.bench"
+    }
+  ],
+  "description_variants": [
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "is_asleep",
+            "npc": "corm",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "wicket_key_gone",
+            "equals": true
+          }
+        ]
+      },
+      "description": "npc.corm.asleep_robbed"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      },
+      "description": "npc.corm.asleep"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "wicket_key_gone",
+        "equals": true
+      },
+      "description": "npc.corm.robbed"
+    },
+    {
+      "when": {
+        "op": "named",
+        "key": "withy_hidden"
+      },
+      "description": "npc.corm.unaware"
+    }
+  ],
+  "words": {
+    "bare": "npc.corm.bare"
+  },
+  "locks": {
+    "get": {
+      "op": "any",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        },
+        {
+          "op": "named",
+          "key": "withy_hidden"
+        }
+      ]
+    }
+  }
+}

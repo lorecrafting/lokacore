@@ -1,0 +1,35 @@
+{
+  "name": "actions.draw_water",
+  "aliases": [
+    "draw"
+  ],
+  "reason": "reason.draw_water",
+  "target": {
+    "kind": "detail",
+    "room": "withy_green",
+    "detail": "withy_well"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "water_drawn",
+      "equals": true
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "water_drawn",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.draw_water"
+      }
+    }
+  }
+}

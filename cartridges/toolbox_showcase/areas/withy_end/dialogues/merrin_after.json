@@ -1,0 +1,34 @@
+{
+  "npc": "merrin",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "has_item",
+          "item": "press_key"
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.merrin_after.prompt",
+  "roles": {
+    "merrin": {
+      "role": "npc",
+      "npc": "merrin"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.merrin_after.walk_on",
+      "narration": "narration.merrin_after.walk_on",
+      "then": "end"
+    }
+  }
+}

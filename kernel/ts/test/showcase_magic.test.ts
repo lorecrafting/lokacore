@@ -427,13 +427,13 @@ test('magic 9b: only a seen golem or item in the room gets an observed line', ()
   const hidden = (
     apply(
       y,
-      applyStatus(y, golem, status('hidden'), 0, () => 'x'),
+      applyStatus(y, golem, status('unseen'), 0, () => 'x'),
       false,
     ) as { world: World }
   ).world;
   for (const v of [off, hidden]) {
     const r = act(v, { type: 'drop', item_id: id(v, 'item', 'rain_bucket') });
-    assert.deepEqual(statuses(r.world, 'golem'), v === hidden ? ['hidden', 'wet'] : ['wet']);
+    assert.deepEqual(statuses(r.world, 'golem'), v === hidden ? ['unseen', 'wet'] : ['wet']);
     assert.deepEqual(r.lines, ['item.dropped']); // the player's own line only
   }
   const said = (holder: string | string[], s: string) =>

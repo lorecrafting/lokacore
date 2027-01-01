@@ -1,0 +1,20 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_hearth",
+    "npc": "dagna"
+  },
+  "when": {
+    "op": "time_window",
+    "from": 13,
+    "to": 14
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "npc": "corm"
+    }
+  ]
+}

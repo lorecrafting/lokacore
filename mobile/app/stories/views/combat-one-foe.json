@@ -148,6 +148,24 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 1,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -174,7 +192,8 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -206,7 +225,8 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -222,7 +242,25 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -300,7 +338,7 @@
   "topics": [],
   "combat": {
    "encounter_id": "d8de6604-8212-8c0d-a187-64bf21f91e3c",
-   "opponent_id": "b98193c5-44c9-8ea4-9b9d-600c2aa84ebb",
+   "opponent_id": "6b2b9c4f-6781-82f4-a079-908def5908f6",
    "name": "npc.boar.short",
    "words": {
     "article": "the",
@@ -355,12 +393,12 @@
      "title": "room.drill_yard.title",
      "entities": [
       {
-       "id": "7aa6c88d-bb91-86bf-add6-146962885046",
+       "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
        "name": "npc.aldous.short",
        "kind": "npc"
       },
       {
-       "id": "5aab89ab-7313-80b2-abb0-ad9e96fc2474",
+       "id": "79e36555-20ea-860e-a014-cf20ea56f4d3",
        "name": "item.poultice.short",
        "kind": "item"
       }
@@ -413,7 +451,7 @@
   ],
   "entities": [
    {
-    "id": "b98193c5-44c9-8ea4-9b9d-600c2aa84ebb",
+    "id": "6b2b9c4f-6781-82f4-a079-908def5908f6",
     "name": "npc.boar.short",
     "words": {
      "article": "the",
@@ -425,7 +463,7 @@
     "band": "hurt",
     "contents": [
      {
-      "id": "7b98f110-721a-8f0b-af5b-eb2bfa6721f6",
+      "id": "29586581-3133-881a-8621-da2d90000b86",
       "name": "item.purse.short",
       "words": {
        "article": "a",
@@ -435,10 +473,10 @@
       "description": "item.purse.description",
       "kind": "item",
       "actions": [],
-      "container_id": "b98193c5-44c9-8ea4-9b9d-600c2aa84ebb"
+      "container_id": "6b2b9c4f-6781-82f4-a079-908def5908f6"
      },
      {
-      "id": "41059ffe-c281-86f7-bcac-57d83de4493b",
+      "id": "a1dab79b-ca36-850b-b1f9-1683aaca1716",
       "name": "item.tusk.short",
       "words": {
        "article": "a",
@@ -448,7 +486,7 @@
       "description": "item.tusk.description",
       "kind": "item",
       "actions": [],
-      "container_id": "b98193c5-44c9-8ea4-9b9d-600c2aa84ebb"
+      "container_id": "6b2b9c4f-6781-82f4-a079-908def5908f6"
      }
     ]
    }

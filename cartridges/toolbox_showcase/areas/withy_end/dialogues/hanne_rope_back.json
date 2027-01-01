@@ -1,0 +1,44 @@
+{
+  "npc": "hanne",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "well_rope"
+      },
+      {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      }
+    ]
+  },
+  "prompt": "dialogue.hanne_rope_back.prompt",
+  "roles": {
+    "hanne": {
+      "role": "npc",
+      "npc": "hanne"
+    },
+    "well_rope": {
+      "role": "item",
+      "item": "well_rope"
+    }
+  },
+  "choices": {
+    "give": {
+      "label": "dialogue.hanne_rope_back.give",
+      "narration": "narration.hanne_rope_back.give",
+      "then": "end",
+      "hand_over": {
+        "item": "well_rope",
+        "to": "hanne"
+      }
+    },
+    "walk_on": {
+      "label": "dialogue.hanne_rope.walk_on",
+      "narration": "narration.hanne_rope_back.walk_on",
+      "then": "end"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "duration": 600,
+  "tick_every": 300,
+  "resource": "hp",
+  "name": "condition.steadied",
+  "narration": {
+    "applied": "narration.steadied.applied",
+    "tick": "narration.steadied.tick",
+    "expired": "narration.steadied.expired"
+  },
+  "modifies": [
+    {
+      "attribute": "alertness",
+      "modifier": 1
+    }
+  ]
+}

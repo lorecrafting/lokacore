@@ -613,7 +613,8 @@ rules byte for byte.
 `schemas/source/` holds one JSON Schema (draft 2020-12) per source file kind, for editors and
 LLM authors: one per definition directory (`rooms.schema.json`, `behaviours.schema.json`, ...),
 one per root file (`cartridge`, `facts`, `text`, `resources`, `attributes`, `layout`)
-and `areas.schema.json` for bundles, each a `$ref` into the shared `defs.schema.json`.
+and `areas.schema.json` for bundles, each a `$ref` into the shared `defs.schema.json`. A named condition
+(`conditions/<key>.json`) has none of its own: it is one `Policy` there.
 `mix loka.source_schema` writes them from the contracts the compiler checks source with plus the
 shortcuts above (`lib/loka/content/source_schema.ex`); a test fails when the committed files
 are stale, and `kernel/ts/test/source_schema.test.ts` validates every committed cartridge file

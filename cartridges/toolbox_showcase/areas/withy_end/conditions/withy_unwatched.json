@@ -1,0 +1,50 @@
+{
+  "op": "any",
+  "items": [
+    {
+      "op": "named",
+      "key": "withy_hidden"
+    },
+    {
+      "op": "all",
+      "items": [
+        {
+          "op": "any",
+          "items": [
+            {
+              "op": "not",
+              "item": {
+                "op": "npc_present",
+                "npc": "corm"
+              }
+            },
+            {
+              "op": "fact_compare",
+              "fact": "is_asleep",
+              "npc": "corm",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "any",
+          "items": [
+            {
+              "op": "not",
+              "item": {
+                "op": "npc_present",
+                "npc": "dagna"
+              }
+            },
+            {
+              "op": "fact_compare",
+              "fact": "is_asleep",
+              "npc": "dagna",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
