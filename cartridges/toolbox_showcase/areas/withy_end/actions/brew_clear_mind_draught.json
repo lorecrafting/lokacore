@@ -1,0 +1,70 @@
+{
+  "name": "actions.brew_clear_mind_draught",
+  "aliases": [
+    "clear"
+  ],
+  "reason": "reason.no_bottle",
+  "target": {
+    "kind": "detail",
+    "room": "hedge_house",
+    "detail": "ibb_bench"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_at_least",
+      "fact": "clear_mind_draught_made",
+      "at_least": 3
+    }
+  },
+  "check": {
+    "key": "brew_clear_mind_draught",
+    "kind": "opposed",
+    "skill": "changing"
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "cliff_thyme_01",
+        "cliff_thyme_02"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.needs_cliff_thyme"
+    },
+    "yield": {
+      "items": [
+        "clear_mind_draught_01",
+        "clear_mind_draught_02",
+        "clear_mind_draught_03"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.brew_clear_mind_draught.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.brew.failure"
+      }
+    }
+  }
+}

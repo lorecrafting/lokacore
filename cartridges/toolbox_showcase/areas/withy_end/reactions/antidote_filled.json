@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "brew_antidote"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.adjust",
+      "fact": "antidote_made",
+      "amount": 1
+    }
+  ]
+}

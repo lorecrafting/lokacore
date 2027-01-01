@@ -42,7 +42,15 @@
           },
           "description": "narration.corm_talk.let_in_after"
         }
-      ]
+      ],
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "corm_friend",
+          "equals": true
+        }
+      }
     },
     "hours": {
       "label": "dialogue.corm_talk.hours",
@@ -86,6 +94,89 @@
         "op": "quest_state",
         "quest": "sisters_book",
         "state": "resolved"
+      }
+    },
+    "ale": {
+      "label": "dialogue.corm_talk.ale",
+      "narration": "narration.corm_talk.ale",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "ale_jug"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "watch_wise",
+              "equals": true
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "jug_steeped",
+              "equals": true
+            }
+          }
+        ]
+      }
+    },
+    "ale_steeped": {
+      "label": "dialogue.corm_talk.ale_steeped",
+      "narration": "narration.corm_talk.ale_steeped",
+      "then": "end",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "ale_jug"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "watch_wise",
+              "equals": true
+            }
+          },
+          {
+            "op": "fact_compare",
+            "fact": "jug_steeped",
+            "equals": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "jug_steeped",
+          "value": false
+        }
+      ]
+    },
+    "ale_no": {
+      "label": "dialogue.corm_talk.ale_no",
+      "narration": "narration.corm_talk.ale_no",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "ale_jug"
+          },
+          {
+            "op": "fact_compare",
+            "fact": "watch_wise",
+            "equals": true
+          }
+        ]
       }
     }
   }

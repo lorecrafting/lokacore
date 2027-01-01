@@ -1,0 +1,35 @@
+{
+  "name": "actions.pull_chain",
+  "aliases": [
+    "pull"
+  ],
+  "reason": "reason.pull_chain",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_drain",
+    "detail": "drain_chain"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "drain_open",
+      "equals": true
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "drain_open",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.pull_chain"
+      }
+    }
+  }
+}

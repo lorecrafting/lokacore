@@ -112,6 +112,39 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "break_fever"
+    },
+    "label": "skill.break_fever.label",
+    "requirement": "skill.break_fever.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.healer"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "careful"
+    },
+    "label": "skill.careful.label",
+    "requirement": "skill.careful.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "locked": true,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "carpentry"
     },
     "label": "skill.carpentry.label",
@@ -142,6 +175,24 @@
     "next": 2,
     "locked": true,
     "profession": "profession.woodcraft"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "changing"
+    },
+    "label": "skill.changing.label",
+    "requirement": "skill.changing.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 4,
+    "locked": true,
+    "profession": "profession.herbalist"
    },
    {
     "skill": {
@@ -200,6 +251,41 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "draw_poison"
+    },
+    "label": "skill.draw_poison.label",
+    "requirement": "skill.draw_poison.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.healer"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "herbs"
+    },
+    "label": "skill.herbs.label",
+    "requirement": "skill.herbs.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "intimidate"
     },
     "label": "skill.intimidate.label",
@@ -233,6 +319,56 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "rare_herbs"
+    },
+    "label": "skill.rare_herbs.label",
+    "requirement": "skill.rare_herbs.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "locked": true,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "restoring"
+    },
+    "label": "skill.restoring.label",
+    "requirement": "skill.restoring.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "salves"
+    },
+    "label": "skill.salves.label",
+    "requirement": "skill.salves.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 4,
+    "locked": true,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "stealth"
     },
     "label": "skill.stealth.label",
@@ -244,6 +380,23 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "tend"
+    },
+    "label": "skill.tend.label",
+    "requirement": "skill.tend.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.healer"
    },
    {
     "skill": {
@@ -338,7 +491,7 @@
   "topics": [],
   "combat": {
    "encounter_id": "d8de6604-8212-8c0d-a187-64bf21f91e3c",
-   "opponent_id": "6b2b9c4f-6781-82f4-a079-908def5908f6",
+   "opponent_id": "9c602831-e905-8f59-ab25-e9f615e2669c",
    "name": "npc.boar.short",
    "words": {
     "article": "the",
@@ -393,12 +546,12 @@
      "title": "room.drill_yard.title",
      "entities": [
       {
-       "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
+       "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
        "name": "npc.aldous.short",
        "kind": "npc"
       },
       {
-       "id": "79e36555-20ea-860e-a014-cf20ea56f4d3",
+       "id": "f75066b4-beb1-826b-8f26-8b70e58a9bf3",
        "name": "item.poultice.short",
        "kind": "item"
       }
@@ -451,7 +604,7 @@
   ],
   "entities": [
    {
-    "id": "6b2b9c4f-6781-82f4-a079-908def5908f6",
+    "id": "9c602831-e905-8f59-ab25-e9f615e2669c",
     "name": "npc.boar.short",
     "words": {
      "article": "the",
@@ -463,7 +616,7 @@
     "band": "hurt",
     "contents": [
      {
-      "id": "29586581-3133-881a-8621-da2d90000b86",
+      "id": "a9460f0c-3721-89ea-b587-a25d51232143",
       "name": "item.purse.short",
       "words": {
        "article": "a",
@@ -473,10 +626,10 @@
       "description": "item.purse.description",
       "kind": "item",
       "actions": [],
-      "container_id": "6b2b9c4f-6781-82f4-a079-908def5908f6"
+      "container_id": "9c602831-e905-8f59-ab25-e9f615e2669c"
      },
      {
-      "id": "a1dab79b-ca36-850b-b1f9-1683aaca1716",
+      "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
       "name": "item.tusk.short",
       "words": {
        "article": "a",
@@ -486,7 +639,7 @@
       "description": "item.tusk.description",
       "kind": "item",
       "actions": [],
-      "container_id": "6b2b9c4f-6781-82f4-a079-908def5908f6"
+      "container_id": "9c602831-e905-8f59-ab25-e9f615e2669c"
      }
     ]
    }
@@ -615,7 +768,7 @@
   "The boar has a few bruises.",
   "The boar quickly attacks 2 times and hits once.",
   "The boar hits you.",
-  "The tusk opens a wound; you are bleeding.",
+  "You are bleeding.",
   "The tusk leaves a scar that will not fade.",
   "the iron smell of your own blood"
  ],
@@ -625,7 +778,7 @@
   "The boar has a few bruises.",
   "The boar quickly attacks 2 times and hits once.",
   "The boar hits you.",
-  "The tusk opens a wound; you are bleeding.",
+  "You are bleeding.",
   "The tusk leaves a scar that will not fade."
  ],
  "details": {}

@@ -14,7 +14,7 @@ woodstore (1,1,0)  exits: north smithy
 ## NPCs (3)
 drover @the_fold
 orla @still_room
-wat @shepherd_hut  schedule_cases.14.0.room -> low_wardle/warden_gate
+wat @shepherd_hut  description_variants.1.when.status -> statuses/chilled, schedule_cases.14.0.room -> low_wardle/warden_gate
 
 ## Items (23)
 anvil @smithy
@@ -45,9 +45,9 @@ trough_skin @shepherd_hut  vessel.initial.kind -> liquids/water
 wat_letter  policy.items.0.quest -> quests/carry_letter, policy.items.1.item -> items/letter, quest -> quests/carry_letter, roles.letter.item -> items/letter
 
 ## Reactions (23)
-chilled_enter @fell_top
-chilled_fold @the_fold
-chilled_hour
+chilled_enter @fell_top  steps.0.status -> statuses/chilled
+chilled_fold @the_fold  steps.0.status -> statuses/chilled
+chilled_hour  steps.0.status -> statuses/chilled
 fire_spreads
 flamma_sparks
 fold_song
@@ -63,15 +63,14 @@ soaked_fold @the_fold
 soaked_hour
 song
 song_orla
-wat_frost @fell_top
+wat_frost @fell_top  steps.0.status -> statuses/chilled
 wat_rain @fell_top
 windburnt_enter @fell_top
 windburnt_fold @the_fold
 windburnt_hour
 
-## Other (16)
+## Other (15)
 statuses/burning
-statuses/chilled
 statuses/heartened
 actions/lift_store_bar
 statuses/overheated
@@ -90,4 +89,4 @@ statuses/windburnt
 ## Crosses the border
 Names other areas' rooms: wat.schedule_cases.14.0.room -> low_wardle/warden_gate; fell_gate.exits.south.to -> hub/crossroads_inn; fell_gate.exits.west.to -> homestead/holding_lane; fell_top.exits.north.to -> withy_end/withy_road
 Named from the root: fell_road/parched <- liquids/water (cures.0); fell_road/wat <- reactions/tam_hears_wat (when.npc); fell_road/wat <- reactions/wat_at_gate (on.npc)
-Names the root: quests/carry_letter (wat_letter); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench)
+Names the root: quests/carry_letter (wat_letter); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench); statuses/chilled (wat, chilled_enter, chilled_fold, chilled_hour, wat_frost)

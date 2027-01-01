@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "chest"
+  ],
+  "name": "item.withy_chest.short",
+  "room_line": "item.withy_chest.room",
+  "description": "item.withy_chest.description",
+  "location": {
+    "in": "room",
+    "room": "withy_store"
+  },
+  "mass_grams": 20000,
+  "container": true,
+  "words": {
+    "bare": "item.withy_chest.bare",
+    "article": "a"
+  }
+}

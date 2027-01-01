@@ -1,0 +1,52 @@
+{
+  "name": "room.hospice_drain.title",
+  "description": "room.hospice_drain.description",
+  "exits": {
+    "up": {
+      "to": "withy_ledge"
+    },
+    "north": {
+      "to": "hospice_cellar"
+    }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "drain_open",
+        "equals": true
+      },
+      "description": "room.hospice_drain.open"
+    },
+    {
+      "when": {
+        "op": "not",
+        "item": {
+          "op": "status_active",
+          "subject": "self",
+          "status": "water_breath"
+        }
+      },
+      "description": "room.hospice_drain.breathless"
+    }
+  ],
+  "details": {
+    "drain_chain": {
+      "aliases": [
+        "chain"
+      ],
+      "description": "detail.drain_chain",
+      "title": "detail.drain_chain.title",
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "drain_open",
+            "equals": true
+          },
+          "description": "detail.drain_chain.open"
+        }
+      ]
+    }
+  }
+}

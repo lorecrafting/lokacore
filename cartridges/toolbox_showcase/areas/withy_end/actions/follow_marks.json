@@ -1,0 +1,42 @@
+{
+  "name": "actions.follow_marks",
+  "aliases": [
+    "feel"
+  ],
+  "reason": "reason.follow_marks",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_cellar",
+    "detail": "north_wall"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "named",
+    "key": "marks_show"
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "sisters_knife"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "shelf_found",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.follow_marks"
+      }
+    }
+  }
+}

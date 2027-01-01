@@ -1,0 +1,17 @@
+{
+  "duration": 7200,
+  "tick_every": 3600,
+  "resource": "hp",
+  "name": "condition.water_breath",
+  "narration": {
+    "applied": "narration.water_breath.applied",
+    "tick": "narration.water_breath.tick",
+    "expired": "narration.water_breath.expired"
+  },
+  "kind": "buff",
+  "movement": {
+    "passes": [
+      "water"
+    ]
+  }
+}

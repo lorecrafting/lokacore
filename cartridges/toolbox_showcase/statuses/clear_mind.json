@@ -1,0 +1,18 @@
+{
+  "duration": 10800,
+  "tick_every": 5400,
+  "resource": "hp",
+  "name": "condition.clear_mind",
+  "narration": {
+    "applied": "narration.clear_mind.applied",
+    "tick": "narration.clear_mind.tick",
+    "expired": "narration.clear_mind.expired"
+  },
+  "kind": "buff",
+  "modifies": [
+    {
+      "attribute": "alertness",
+      "modifier": 1
+    }
+  ]
+}

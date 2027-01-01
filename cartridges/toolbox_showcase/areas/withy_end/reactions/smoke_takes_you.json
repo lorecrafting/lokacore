@@ -1,0 +1,21 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "smoke_brazier"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "status_active",
+      "subject": "self",
+      "status": "clear_mind"
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "asleep"
+    }
+  ]
+}

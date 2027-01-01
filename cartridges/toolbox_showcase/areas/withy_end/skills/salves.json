@@ -1,0 +1,13 @@
+{
+  "name": "skill.salves.label",
+  "requirement": "skill.salves.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "restoring",
+    "at_least": 2
+  },
+  "growth": [
+    4
+  ],
+  "profession": "profession.herbalist"
+}

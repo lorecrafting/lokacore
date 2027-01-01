@@ -10,5 +10,8 @@
   },
   "perception": {
     "sight": "blind"
-  }
+  },
+  "allows": [
+    "wait"
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "berries"
+  ],
+  "name": "item.frost_berry.short",
+  "room_line": "item.frost_berry.room",
+  "description": "item.frost_berry.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 50,
+  "words": {
+    "bare": "item.frost_berry.bare",
+    "article": "a",
+    "plural": "item.frost_berry.plural"
+  }
+}

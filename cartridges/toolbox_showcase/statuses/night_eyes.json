@@ -1,0 +1,15 @@
+{
+  "duration": 10800,
+  "tick_every": 5400,
+  "resource": "hp",
+  "name": "condition.night_eyes",
+  "narration": {
+    "applied": "narration.night_eyes.applied",
+    "tick": "narration.night_eyes.tick",
+    "expired": "narration.night_eyes.expired"
+  },
+  "kind": "buff",
+  "perception": {
+    "sight": "dark_sight"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "smoke_brazier"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "status_active",
+      "subject": "self",
+      "status": "clear_mind"
+    }
+  },
+  "after": 1800,
+  "steps": [
+    {
+      "op": "status.cure",
+      "status": "asleep"
+    },
+    {
+      "op": "narrate",
+      "text": "narration.smoke_lets_go"
+    }
+  ]
+}

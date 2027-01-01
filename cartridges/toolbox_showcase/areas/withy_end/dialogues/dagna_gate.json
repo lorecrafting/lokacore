@@ -30,7 +30,15 @@
     "let_in": {
       "label": "dialogue.dagna_gate.let_in",
       "narration": "narration.dagna_gate.let_in",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "corm_friend",
+          "equals": true
+        }
+      }
     },
     "walk_on": {
       "label": "dialogue.dagna_gate.walk_on",
@@ -45,6 +53,89 @@
         "op": "quest_state",
         "quest": "sisters_book",
         "state": "resolved"
+      }
+    },
+    "ale": {
+      "label": "dialogue.dagna_gate.ale",
+      "narration": "narration.dagna_gate.ale",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "ale_jug"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "watch_wise",
+              "equals": true
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "jug_steeped",
+              "equals": true
+            }
+          }
+        ]
+      }
+    },
+    "ale_steeped": {
+      "label": "dialogue.dagna_gate.ale_steeped",
+      "narration": "narration.dagna_gate.ale_steeped",
+      "then": "end",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "ale_jug"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "watch_wise",
+              "equals": true
+            }
+          },
+          {
+            "op": "fact_compare",
+            "fact": "jug_steeped",
+            "equals": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "jug_steeped",
+          "value": false
+        }
+      ]
+    },
+    "ale_no": {
+      "label": "dialogue.dagna_gate.ale_no",
+      "narration": "narration.dagna_gate.ale_no",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "ale_jug"
+          },
+          {
+            "op": "fact_compare",
+            "fact": "watch_wise",
+            "equals": true
+          }
+        ]
       }
     }
   }

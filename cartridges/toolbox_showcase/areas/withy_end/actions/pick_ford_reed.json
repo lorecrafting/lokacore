@@ -1,0 +1,65 @@
+{
+  "name": "actions.pick_ford_reed",
+  "aliases": [
+    "gather"
+  ],
+  "reason": "reason.pick_herb",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ford",
+    "detail": "ford_reeds"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "all",
+      "items": [
+        {
+          "op": "has_item",
+          "item": "ford_reed_01"
+        },
+        {
+          "op": "has_item",
+          "item": "ford_reed_02"
+        }
+      ]
+    }
+  },
+  "check": {
+    "key": "pick_ford_reed",
+    "kind": "opposed",
+    "skill": "herbs"
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "ford_reed_01",
+        "ford_reed_02"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_ford_reed.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_herb.failure"
+      }
+    }
+  }
+}
