@@ -1,5 +1,5 @@
 // An older save in a release with other rules or another engine (docs/system/save.md, When the rules changed).
-import type { WorldContextId } from '../../../kernel/ts/src/contracts.gen.ts';
+import type { DefinitionRef, WorldContextId } from '../../../kernel/ts/src/contracts.gen.ts';
 import { rulesHash } from '../../../kernel/ts/src/content/cartridge.ts';
 import { encode, type Json } from '../../../kernel/ts/src/foundation/canonical.ts';
 import { KernelError } from '../../../kernel/ts/src/foundation/error.ts';
@@ -81,7 +81,7 @@ function lacking(saved: Rows, start: Rows, now: Rows, isNew: (id: string) => boo
 const SOURCES = { reaction: 'reactions', order: 'services', scene: 'scenes' } as const;
 function plays(world: World, start: World) {
   const { state, cartridge } = world;
-  const known = (ref: Parameters<typeof refString>[0]) => {
+  const known = (ref: DefinitionRef) => {
     const map = SOURCES[ref.kind as keyof typeof SOURCES];
     return !map || Object.hasOwn(cartridge[map] ?? {}, refString(ref));
   };
@@ -123,7 +123,7 @@ function tried(db: Db, { fresh }: Release, { world_context_id }: Pin, names: rea
   }
 }
 const unsaved = () => {
-  throw new Error('no save to fit');
+  throw new Error('no save to fit'); // mutate-skip: never reached, `pin` came from the save row this would make
 };
 
 /** The save's identity once its pin has moved, in one transaction with the rows a fit adds (save.md). */

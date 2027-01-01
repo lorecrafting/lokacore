@@ -126,7 +126,9 @@ test('a reopen rebuilds the ids from the pinned context: first open, Start over,
     ['first open', (path) => close(processOn(path))],
     ['start over', (path) => close(processOn(path), (p) => p.story.newGame())],
     ['app update', (path) => (close(processOn(path)), close(processOn(path, LATER)))],
+    ['no names pinned', (path) => close(processOn(path), (p) => p.sql.exec(UNNAMED))], // from before loka-tf2yw.22
   ];
+  const UNNAMED = "UPDATE save SET pin = json_remove(pin, '$.names')";
   const LATER = { releases: [bell, dusk] as [Release, Release] };
   for (const [source, make] of sources) {
     const path = file();
@@ -183,7 +185,7 @@ test('a save from before c1-host opens unchanged and plays on', () => {
     const newId = counter();
     processOn(path, { random: undefined, newId }).sql.close();
     const sql = new DatabaseSync(path);
-    sql.exec("UPDATE save SET pin = json_remove(pin, '$.world_context_id')");
+    sql.exec("UPDATE save SET pin = json_remove(pin, '$.world_context_id', '$.names')");
     sql.close();
     const p = processOn(path, { random: undefined, newId });
     p.pick(1);

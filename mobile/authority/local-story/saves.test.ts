@@ -272,6 +272,8 @@ test('a damaged identity is save_corrupt and untouched; its new game repairs it'
     ...['NULL', '7'].map(retyped), // a lineage that is not a string (a rebuilt, lax table)
     ...["''", "'lineage'"].map((v) => `UPDATE save SET lineage_id = ${v}`), // not a UUID
     "UPDATE save SET run_id = ''",
+    "UPDATE save SET pin = json_remove(pin, '$.names[4]')", // a name of the release gone: its id would move
+    "UPDATE save SET pin = json_set(pin, '$.names', 7)",
     'DROP TABLE save',
     'DROP TABLE state_row',
     'DROP TABLE receipt',

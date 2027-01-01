@@ -64,9 +64,9 @@ export function startWorld(
     return id(context, NIL, places[name]);
   };
   const base = baseWorld(cartridge, context, seed, clock, mint);
-  return { world: known(initialPopulation(base, mint, NIL as never, saved)), names };
+  return { world: opened(initialPopulation(base, mint, NIL as never, saved)), names };
 }
-function known(world: World): World {
+function opened(world: World): World {
   const { cartridge } = world;
   // scene@1 opening scene: play starts on its first line (mechanics.md scene@1).
   const opening = values(cartridge.scenes ?? {}).find(
@@ -84,9 +84,9 @@ function known(world: World): World {
       ).ops,
     );
   if (!ops.length) return world;
-  const applied = apply(world, ops);
-  if ('fault' in applied) throw new Error('invalid initial knowledge');
-  return applied.world;
+  const known = apply(world, ops);
+  if ('fault' in known) throw new Error('invalid initial knowledge');
+  return known.world;
 }
 function baseWorld(
   cartridge: Cartridge,
