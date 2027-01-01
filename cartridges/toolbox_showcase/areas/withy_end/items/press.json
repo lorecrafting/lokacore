@@ -1,0 +1,33 @@
+{
+  "keywords": [
+    "press"
+  ],
+  "name": "item.press.short",
+  "room_line": "item.press.room",
+  "description": "item.press.description",
+  "location": {
+    "in": "room",
+    "room": "hospice_cellar"
+  },
+  "mass_grams": 90000,
+  "container": true,
+  "barrier": "press_doors",
+  "immune": [
+    "growing",
+    "growing_croft"
+  ],
+  "description_variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "press_forced",
+        "equals": true
+      },
+      "description": "item.press.forced"
+    }
+  ],
+  "words": {
+    "bare": "item.press.bare",
+    "article": "the"
+  }
+}

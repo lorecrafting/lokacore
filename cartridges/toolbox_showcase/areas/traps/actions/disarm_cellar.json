@@ -3,6 +3,7 @@
   "aliases": [
     "disarm"
   ],
+  "reason": "reason.disarm_plate",
   "target": {
     "kind": "detail",
     "room": "sapper_cellar",

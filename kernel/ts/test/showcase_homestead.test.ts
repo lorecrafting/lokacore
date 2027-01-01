@@ -89,11 +89,13 @@ test('homestead 1: west from fell_gate, the sign, the skill tree', () => {
     ['blade', 0, null], // grows by wins (loka-kgd.201)
     ['carpentry', 0, true],
     ['carving', 0, true],
+    ['climb', 0, true],
     ['cooking', 0, null],
     ['disarm', 0, null],
     ['intimidate', 0, null],
     ['pick', 0, null],
     ['stealth', 0, null],
+    ['wayfinding', 0, null],
     ['whittling', 0, null],
     ['woodcutting', 0, null],
   ]);

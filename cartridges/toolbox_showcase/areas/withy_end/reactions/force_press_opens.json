@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "force_press"
+  },
+  "steps": [
+    {
+      "op": "barrier.set",
+      "barrier": "press_doors",
+      "to": "open"
+    }
+  ]
+}

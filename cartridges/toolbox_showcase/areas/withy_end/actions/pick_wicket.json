@@ -1,0 +1,58 @@
+{
+  "name": "actions.pick_wicket",
+  "aliases": [
+    "pick"
+  ],
+  "reason": "reason.pick_wicket",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_gate",
+    "detail": "wicket_lock"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "named",
+        "key": "withy_unwatched"
+      },
+      {
+        "op": "barrier_state",
+        "barrier": "withy_wicket",
+        "equals": "closed"
+      }
+    ]
+  },
+  "check": {
+    "key": "pick_wicket",
+    "kind": "opposed",
+    "skill": "pick"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_wicket.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_wicket.failure"
+      },
+      "cues": [
+        {
+          "sense": "sound",
+          "text": "cue.withy_lock",
+          "range": 0
+        }
+      ]
+    }
+  }
+}

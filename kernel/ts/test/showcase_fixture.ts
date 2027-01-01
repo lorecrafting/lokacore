@@ -422,7 +422,7 @@ export function homestead(c: any) {
   delete c.world.theft;
   for (const k of ['fence', 'vault']) delete c.npcs[ref('npc', k)].locks;
   delete c.npcs[ref('npc', 'fence')].shop;
-  delete c.statuses[ref('status', 'hidden')];
+  delete c.statuses[ref('status', 'unseen')];
   for (const k of ['hide', 'yard_hide']) delete c.reactions[ref('reaction', k)];
   for (const k of ['clerk_fine', 'jailer_broke', 'jailer_talk'])
     delete c.dialogues[ref('dialogue', k)];

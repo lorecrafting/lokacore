@@ -1,0 +1,18 @@
+{
+  "on": {
+    "event": "status_applied",
+    "status": "asleep"
+  },
+  "when": {
+    "op": "status_active",
+    "subject": "subject",
+    "status": "steadied"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.cure",
+      "status": "asleep"
+    }
+  ]
+}

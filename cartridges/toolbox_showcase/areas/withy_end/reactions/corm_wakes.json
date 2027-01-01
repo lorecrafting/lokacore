@@ -1,0 +1,31 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_green",
+    "npc": "dagna"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 14,
+        "to": 15
+      },
+      {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "steadied",
+      "npc": "corm"
+    }
+  ]
+}

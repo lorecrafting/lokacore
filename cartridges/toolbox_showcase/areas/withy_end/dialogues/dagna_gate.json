@@ -1,0 +1,51 @@
+{
+  "npc": "dagna",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 22,
+        "to": 2
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "dagna",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.dagna_gate.prompt",
+  "roles": {
+    "dagna": {
+      "role": "npc",
+      "npc": "dagna"
+    }
+  },
+  "choices": {
+    "let_in": {
+      "label": "dialogue.dagna_gate.let_in",
+      "narration": "narration.dagna_gate.let_in",
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.dagna_gate.walk_on",
+      "narration": "narration.dagna_gate.walk_on",
+      "then": "end"
+    },
+    "news": {
+      "label": "dialogue.dagna_gate.news",
+      "narration": "narration.dagna_gate.news",
+      "asked": true,
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      }
+    }
+  }
+}

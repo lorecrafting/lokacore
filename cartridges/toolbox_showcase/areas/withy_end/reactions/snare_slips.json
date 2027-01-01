@@ -1,0 +1,18 @@
+{
+  "on": {
+    "event": "check_failed",
+    "check": "disarm_snare"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "poisoned"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "snare_gone",
+      "value": true
+    }
+  ]
+}

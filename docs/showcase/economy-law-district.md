@@ -36,7 +36,7 @@ both are built, and plan 6's slice checks it). The hub pin's exit count rises by
   plan-5 build slice re-pins the affected existing tests and views (NPC entries list Held items).
   No other district has a deposit or withdraw vault, so no other NPC needs `locks.get`.
 - Skill `stealth` (growth `[1]`, not hidden); NPC attribute `alertness` (`npc_attr_sampler`).
-- Status `hidden`: `concealment: hidden`, `pierced_by {skill: stealth, attribute: alertness}`,
+- Status `unseen`: `concealment: hidden`, `pierced_by {skill: stealth, attribute: alertness}`,
   duration 3600 (`theft_sampler/statuses/hidden.json`).
 - Facts: `stolen` (instance bool, `per_subject`), `wanted` (player bool), `savings` (player int
   0..100), `owns_strongroom` (player bool), `ordered_knife` (player bool, the smith's entitlement)
@@ -86,7 +86,7 @@ Sealed: `storeroom` (the crate, lid closed at start, with `candle_04`, `candle_0
   [5, 3, 2, 1, 1]}}` (`prices_sampler`; one price per set item, `buy[held - 1]` in
   `commerce/shared.ts`: four held 1, three 2, two 3, one 5) and a plain offer `{item:
   beeswax_candle, buy: 2, sell: 1}` (not in the set); no `buy_discount`; `resource_starts.pennies` 20; `attributes {alertness: 1}` (1,
-  not 2: she stands in step 6's market, and 2 would see through `hidden` at stealth 1).
+  not 2: she stands in step 6's market, and 2 would see through `unseen` at stealth 1).
 - **The merchant**: no shop; holds `merchant_purse`; `alertness` 0.
 - **The guard**: `attributes {alertness: 1}`; `disposition.hostile fact_compare wanted equals true`,
   `arrest {to: cell, narration: npc.guard.arrest}` (row 35: entering his room while wanted moves
@@ -133,11 +133,11 @@ Any day; fresh world at 07:00 day 1, pennies 10. T is the clock of the commissio
 | 3 | West, north: `withdraw` at clerk B; `withdraw` again; Buy a candle. | Pennies 8, `savings` 0, vault 20, clerk B 1; the second withdraw `service.no_funds`, nothing moves. The candle's price reads 2 with three on the shelf; bought: pennies 6, she holds two, the price reads 3; a stale buy at 2 is `invalid_state`. | stock prices x commerce; bank x two counters |
 | 4 | North: take two ore; `commission`; `claim`; `commission` again. | Pennies 3, smith 3, `ordered_knife` true, both ore in `forge_back`, none held (the other two stay on the floor); `claim` at once: `service.not_ready`; a second commission: `invalid_state`. | escrow x custody |
 | 5 | Wait to T + 3600 (past 08:00); `claim`. Back south. | At 08:00 the shelf job moved one crate candle (`candle_04` or `candle_05`: minted ids decide; the build pins which) to the chandler: three set candles held, price 2, the crate holds one. Claim: pennies 2, smith 4, `smith_knife` held, `ordered_knife` false. Branch: `cancel` before T + 3600: pennies 2, both ore back in hand, the knife still in `forge_back`, `ordered_knife` false. | replenish x stock prices; timed claim x cancel |
-| 6 | Alley: `hide`; then market: Take `merchant_purse` from the merchant. | `check_passed`, `hidden` on the Conditions line, `stealth` uses 1. The Take: the purse held, `stolen` true on it, line `theft.unseen`, `wanted` false, kinds `item_acquired`, `fact_changed stolen` and nothing more (`uses_stealth` is already at its cap 1, the last `growth` entry, so the Take writes nothing); the guard stays as he was. | sneak x theft x witness |
+| 6 | Alley: `hide`; then market: Take `merchant_purse` from the merchant. | `check_passed`, `unseen` on the Conditions line, `stealth` uses 1. The Take: the purse held, `stolen` true on it, line `theft.unseen`, `wanted` false, kinds `item_acquired`, `fact_changed stolen` and nothing more (`uses_stealth` is already at its cap 1, the last `growth` entry, so the Take writes nothing); the guard stays as he was. | sneak x theft x witness |
 | 7 | Alley: Sell the purse to the fence; Take it back. Market: Buy `beeswax_candle`. Alley: Sell it to the fence. Market: Sell it to the chandler; Sell her the set candle from step 3. | Pennies 5, the fence holds the purse (`stolen` stays true); the Take: `permission_denied`. The beeswax at 2: pennies 3; to the fence: `invalid_state` (clean); to the chandler at 1: pennies 4; the set candle at 1: pennies 5, she holds four set candles and the price reads 1. | fence x stolen provenance x get lock |
 | 8 | Counting house: `buy_strongroom`; Take the key; south from the undercroft: Unlock, Open, south; Open the chest, Put the knife in it; Take it; Close and Lock from inside. | Pennies 0, `owns_strongroom` true, the key held; Unlock and Open accepted, the room entered; Put and Take accepted; the door locked again behind. A fresh world without the purchase: the key `permission_denied`, the door `exit_locked`, and a forged move south with the door open is `permission_denied` (the enter lock, checked after the barrier). | property x locks x key barrier |
 | 9 | Branch from step 5 (pennies 2, not hidden): Take `merchant_purse` beside the guard; leave south and come back north; talk to the jailer: `work_off`; Open west, west. Branches: with exactly 3 pennies, `pay`; or Force the grate, down, south, west, north. | Line `theft.seen`, kinds end `custom_event theft_seen` (subject the thief), `fact_changed wanted`; `wanted` true; no arrest while still in his room. Re-entering the market: lines `npc.guard.arrest`, `trial.charge`; the body in `cell`, no encounter, door and grate closed. At 2 pennies `jailer_broke` opens: `pay` unavailable (`insufficient_resource`), `work_off` clears `wanted`, pennies stay 2; the market again: no arrest, the guard's description is the base. At 3, `jailer_talk` opens with `pay` only: pennies 0, the jailer 3. The escape keeps `wanted`; `clerk_fine` pays 3 to clear it; the market again arrests and shuts the grate. | theft x wanted x arrest x jail x fine |
-| 10 | Branch from step 7's end (pennies 5): Take `beeswax_candle` from the chandler's Held list after `hidden` ends (wait to step 6's hide + 3600; the hourly shelf job moves nothing, four held is over cap 3); alley: Sell it to the fence. | Seen: unhidden, the guard and the merchant witness it (the chandler, alertness 1, does not beat stealth 1, so she does not notice): `wanted` true, the beeswax held with `stolen` true; the set price still reads 1 (four held; the beeswax is not in the set); the fence buys it at 2: pennies 7, the fence's pennies 1. | theft x stock prices |
+| 10 | Branch from step 7's end (pennies 5): Take `beeswax_candle` from the chandler's Held list after `unseen` ends (wait to step 6's hide + 3600; the hourly shelf job moves nothing, four held is over cap 3); alley: Sell it to the fence. | Seen: unhidden, the guard and the merchant witness it (the chandler, alertness 1, does not beat stealth 1, so she does not notice): `wanted` true, the beeswax held with `stolen` true; the set price still reads 1 (four held; the beeswax is not in the set); the fence buys it at 2: pennies 7, the fence's pennies 1. | theft x stock prices |
 
 Sandbox `vault_yard`: a purse to lift in the watchman's sight or from behind the barrels, a fine to
 pay for, a chest only a strongroom owner opens, and a one-candle shelf that refills from its crate
@@ -158,7 +158,7 @@ watches the purse sell twice.
 
 ## Realm checklist
 
-Per-player: `wanted`, `savings`, `owns_strongroom`, `ordered_knife`, the skill, `hidden`.
+Per-player: `wanted`, `savings`, `owns_strongroom`, `ordered_knife`, the skill, `unseen`.
 Shared-world: `stolen` on an item (instance, per subject: a thing is stolen for everyone), the
 chandler's shelf and prices (one shelf, one price), the ore and the knife (one per world), the
 strongroom (an entitlement, so two Realm characters could both "own" it: seam 9's known gap,

@@ -31,8 +31,7 @@ cellars." (`combat-district.md`'s `sign_combat` text; combat 1 pins the key, not
   reaction, population, speech, barrier, liquid, readable are declared).
 - Status `poisoned` ([row 1](../system/mechanics.md#status-effects-over-time-toolbox-row-1);
   `traps_sampler/statuses/poison.json`): `duration` 7200, `tick_every` 1800, `resource` hp,
-  `per_tick` -1, label "Poisoned", a `cues` entry (smell, range 0, "a sweet, wrong smell on your
-  own breath"; the `bleeding` shape). Status `afraid` (`fear_sampler/statuses/afraid.json`):
+  `per_tick` -1, label "Poisoned". Status `afraid` (`fear_sampler/statuses/afraid.json`):
   `duration` 600, `tick_every` 60, `resource` hp, `fear: true`, no `per_tick`, label "Afraid".
 - Skill `disarm`: growth `[1]`, empty qualification (`traps_sampler/skills/disarm.json`). Not
   hidden: nothing in this district is an elite profession.

@@ -1,0 +1,23 @@
+{
+  "keywords": [
+    "wicket"
+  ],
+  "name": "barrier.withy_wicket.short",
+  "initial": "closed",
+  "tags": [
+    "metal"
+  ],
+  "opens_when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "named",
+        "key": "withy_unwatched"
+      },
+      {
+        "op": "has_item",
+        "item": "wicket_key"
+      }
+    ]
+  }
+}

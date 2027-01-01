@@ -382,5 +382,71 @@
     "x": 2,
     "y": 0,
     "z": 1
+  },
+  {
+    "room": "withy_road",
+    "x": 0,
+    "y": -3,
+    "z": 0
+  },
+  {
+    "room": "withy_green",
+    "x": 0,
+    "y": -4,
+    "z": 0
+  },
+  {
+    "room": "withy_hearth",
+    "x": 1,
+    "y": -4,
+    "z": 0
+  },
+  {
+    "room": "withy_ford",
+    "x": 0,
+    "y": -5,
+    "z": 0
+  },
+  {
+    "room": "hospice_gate",
+    "x": 0,
+    "y": -6,
+    "z": 0
+  },
+  {
+    "room": "hospice_court",
+    "x": 0,
+    "y": -7,
+    "z": 0
+  },
+  {
+    "room": "withy_sickroom",
+    "x": 1,
+    "y": -4,
+    "z": 1
+  },
+  {
+    "room": "withy_ledge",
+    "x": 1,
+    "y": -5,
+    "z": 0
+  },
+  {
+    "room": "hospice_garden",
+    "x": 1,
+    "y": -7,
+    "z": 0
+  },
+  {
+    "room": "hospice_ward",
+    "x": 1,
+    "y": -6,
+    "z": 0
+  },
+  {
+    "room": "hospice_cellar",
+    "x": 1,
+    "y": -6,
+    "z": -1
   }
 ]

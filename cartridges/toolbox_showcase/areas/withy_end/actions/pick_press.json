@@ -1,0 +1,42 @@
+{
+  "name": "actions.pick_press",
+  "aliases": [
+    "pick"
+  ],
+  "reason": "reason.pick_press",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_cellar",
+    "detail": "press_lock"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "barrier_state",
+    "barrier": "press_doors",
+    "equals": "locked"
+  },
+  "check": {
+    "key": "pick_press",
+    "kind": "opposed",
+    "skill": "pick"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_press.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_press.failure"
+      }
+    }
+  }
+}

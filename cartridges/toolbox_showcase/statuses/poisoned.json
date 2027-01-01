@@ -8,12 +8,5 @@
     "applied": "narration.poisoned.applied",
     "tick": "narration.poisoned.tick",
     "expired": "narration.poisoned.expired"
-  },
-  "cues": [
-    {
-      "sense": "smell",
-      "text": "cue.poison",
-      "range": 0
-    }
-  ]
+  }
 }

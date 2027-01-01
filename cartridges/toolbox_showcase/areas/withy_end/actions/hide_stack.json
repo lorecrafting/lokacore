@@ -1,0 +1,41 @@
+{
+  "name": "actions.hide_stack",
+  "aliases": [
+    "hide"
+  ],
+  "reason": "reason.withy_watched",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_gate",
+    "detail": "gate_stack"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "named",
+    "key": "withy_unwatched"
+  },
+  "check": {
+    "key": "hide_stack",
+    "kind": "opposed",
+    "skill": "stealth"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "hid"
+        }
+      ],
+      "narration": {
+        "actor": "narration.hide_stack.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.hide_stack.failure"
+      }
+    }
+  }
+}

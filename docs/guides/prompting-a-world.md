@@ -49,7 +49,7 @@ in. "Make it atmospheric" tells it nothing.
 ## The card
 
 One card describes one part of the story. Fill in what you know and leave the rest: the AI asks
-about the gaps. Each line is something the last trial had to guess.
+about the gaps. Each line is something a trial had to guess. Leave out `Way`, `Skill` and `State` when the part has none.
 
 ```
 Part            name; beats n to m; starts in <room>
@@ -58,6 +58,10 @@ Place           name | for beats | feel, as a map rule (one way in, seen early b
                 | who is here | changes when <beat>: what reads differently
 Person          name | where | first talk and later talk? | gives / receives what | changes when <beat>
                 | notes for your lines (wants, would never): the game does not show these
+Way             into or through a place: what bars it | every answer to it: an hour, a thing, a skill, a state
+                | what a player with none of them does | what it costs
+Skill           name | its tree | who teaches it | what opens it (the one before, a gift, a task) | what counts as practice
+State           name (asleep, wet) | what sets it | what reads it | what ends it
 Quest           starts | player must | ends | if refused | if wrong order | if tried early
                 | its item: may be dropped? given away? | must never happen
 Conversation    opens when | topics | all askable in one sitting? | remember

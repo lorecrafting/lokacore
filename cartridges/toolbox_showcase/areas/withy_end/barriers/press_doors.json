@@ -1,0 +1,11 @@
+{
+  "keywords": [
+    "doors"
+  ],
+  "name": "barrier.press_doors.short",
+  "initial": "locked",
+  "key_item": "press_key",
+  "tags": [
+    "fragile"
+  ]
+}

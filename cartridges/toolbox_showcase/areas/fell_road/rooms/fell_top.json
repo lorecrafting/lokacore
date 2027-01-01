@@ -5,6 +5,9 @@
     "exposed"
   ],
   "exits": {
+    "north": {
+      "to": "withy_road"
+    },
     "south": {
       "to": "fell_gate"
     },

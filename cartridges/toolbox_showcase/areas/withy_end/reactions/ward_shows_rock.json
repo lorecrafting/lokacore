@@ -1,0 +1,23 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "hospice_ward",
+    "player": true
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "ledge_climbed",
+      "equals": true
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "ledge_climbed",
+      "value": true
+    }
+  ]
+}

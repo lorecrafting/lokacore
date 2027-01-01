@@ -1,0 +1,13 @@
+{
+  "name": "skill.climb.label",
+  "requirement": "skill.climb.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "stealth",
+    "at_least": 2
+  },
+  "growth": [
+    1
+  ],
+  "profession": "profession.scout"
+}

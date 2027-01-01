@@ -148,6 +148,24 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 1,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -174,7 +192,8 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -206,7 +225,8 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -222,7 +242,25 @@
     "usable": false,
     "level": 0,
     "uses": 0,
-    "next": 1
+    "next": 1,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 1,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -300,7 +338,7 @@
   "topics": [],
   "combat": {
    "encounter_id": "d8de6604-8212-8c0d-a187-64bf21f91e3c",
-   "opponent_id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
+   "opponent_id": "21fc740d-9c15-8164-9594-3e5f13237725",
    "name": "npc.goblin.short",
    "words": {
     "article": "a",
@@ -310,7 +348,7 @@
    "band": "hurt",
    "active_opponents": [
     {
-     "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
+     "id": "21fc740d-9c15-8164-9594-3e5f13237725",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -320,7 +358,7 @@
      "band": "hurt"
     },
     {
-     "id": "a66c4ee3-4fc3-8152-8184-34d87abeb9e7",
+     "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -350,12 +388,12 @@
      "title": "room.drill_yard.title",
      "entities": [
       {
-       "id": "7aa6c88d-bb91-86bf-add6-146962885046",
+       "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
        "name": "npc.aldous.short",
        "kind": "npc"
       },
       {
-       "id": "5aab89ab-7313-80b2-abb0-ad9e96fc2474",
+       "id": "79e36555-20ea-860e-a014-cf20ea56f4d3",
        "name": "item.poultice.short",
        "kind": "item"
       }
@@ -408,7 +446,7 @@
   ],
   "entities": [
    {
-    "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
+    "id": "21fc740d-9c15-8164-9594-3e5f13237725",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -437,7 +475,7 @@
     "band": "hurt",
     "contents": [
      {
-      "id": "17f7ae44-cfca-8148-b5cc-da1c85a21aff",
+      "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -446,12 +484,12 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "7b72a594-271c-8c13-93f9-9268c2d98f40"
+      "container_id": "21fc740d-9c15-8164-9594-3e5f13237725"
      }
     ]
    },
    {
-    "id": "a66c4ee3-4fc3-8152-8184-34d87abeb9e7",
+    "id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -477,7 +515,7 @@
     "band": "ready",
     "contents": [
      {
-      "id": "8bc14c30-ac5a-8b04-babd-6081f039374f",
+      "id": "34361844-d5af-8646-b051-6a3a7db97b6f",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -486,7 +524,7 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "a66c4ee3-4fc3-8152-8184-34d87abeb9e7"
+      "container_id": "56b12fe9-a7ad-8ef6-ae96-522064ad5984"
      }
     ]
    }

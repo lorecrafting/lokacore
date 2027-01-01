@@ -196,8 +196,10 @@ test('one the dark hides is not said to leave', () => {
   assert.deepEqual(told(lit), ['9 hides npc.reeve.short', '9 hides npc.wight.short', '9 hides item.bier.short', `9 reads ${w.cartridge.text['room.crypt.dark']}`]); // prettier-ignore
   const green = inRoom('village_green'); // the Reeve is there, not seen till a rule says so
   const { reactions } = green.cartridge;
-  const steps = Object.values(reactions!).flatMap((x) => x.steps as { op: string; fact: object; value: unknown }[]); // prettier-ignore
-  const found = steps.find((x) => x.op === 'fact.assign' && x.value === true)!;
+  const steps = Object.values(reactions!).flatMap((x) => x.steps as { op: string; fact: { key: string }; value: unknown }[]); // prettier-ignore
+  const own = (x: { fact: { key: string } }) =>
+    !green.cartridge.facts![ref('fact', x.fact.key)]!.per_subject; // the loader refuses a per_subject fact there
+  const found = steps.find((x) => x.op === 'fact.assign' && x.value === true && own(x))!;
   const unseen = { ...green.entities[reeve!], perception: { discovered: found.fact } };
   const hid = { ...green, entities: { ...green.entities, [reeve!]: unseen } } as unknown as World;
   assert.deepEqual(told(hourly(hid, [found])).slice(0, 1), ['8 shows npc.reeve.short']);

@@ -15,9 +15,8 @@ wayside_shrine (2,0,1)  exits: down shore_steps
 idony @cliff_path
 keeper @wayside_shrine
 
-## Items (2)
+## Items (1)
 net @shore_steps
-rope @cliff_top
 
 ## Reactions (4)
 keeper_line_1
@@ -34,3 +33,5 @@ barriers/tidegate
 
 ## Crosses the border
 Names other areas' rooms: shore_steps.exits.west.to -> hub/crossroads_inn
+Named from the root: tidewater/cliff_top <- items/rope (location.room)
+Names the root: items/rope (cliff_top)
