@@ -73,8 +73,8 @@ test('with every word changed a save opens, and the same presses leave the same 
   const intents: Intent[] = [];
   const any = (_: number, view: () => GameView, game: ReturnType<typeof openGame>) => {
     const offered = presses(view(), game);
-    const kinds = [...new Set(offered.map((o) => o.action_key))]; // by kind: a page has a Look for everything on it
-    const kind = kinds.includes('move') && !g.int(3) ? 'move' : g.pick(kinds);
+    const kinds = [...new Set(offered.map((o) => o.action_key))]; // by kind: one with many buttons is not pressed most
+    const kind = kinds.includes('move' as never) && !g.int(3) ? 'move' : g.pick(kinds);
     intents.push(g.pick(offered.filter((o) => o.action_key === kind)));
     return intents.at(-1)!;
   };
