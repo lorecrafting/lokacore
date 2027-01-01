@@ -8,5 +8,122 @@
     "south": {
       "to": "hospice_ward"
     }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "pot_over",
+        "equals": true
+      },
+      "description": "room.hospice_garden.pot"
+    },
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "named",
+            "key": "flower_open"
+          },
+          {
+            "op": "time_since",
+            "fact": "flower_picked",
+            "at_least": 21600
+          }
+        ]
+      },
+      "description": "room.hospice_garden.open"
+    }
+  ],
+  "details": {
+    "night_flowers": {
+      "aliases": [
+        "buds",
+        "flowers"
+      ],
+      "description": "detail.night_flowers",
+      "title": "detail.night_flowers.title",
+      "rating": 2,
+      "variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "time_since",
+              "fact": "flower_picked",
+              "at_least": 21600
+            }
+          },
+          "description": "detail.night_flowers.picked"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "pot_over",
+                "equals": true
+              },
+              {
+                "op": "named",
+                "key": "flower_open"
+              }
+            ]
+          },
+          "description": "detail.night_flowers.pot_open"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "pot_over",
+            "equals": true
+          },
+          "description": "detail.night_flowers.pot"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "named",
+                "key": "flower_open"
+              },
+              {
+                "op": "skill_compare",
+                "skill": "herbs",
+                "at_least": 2
+              }
+            ]
+          },
+          "description": "detail.night_flowers.open_sure"
+        },
+        {
+          "when": {
+            "op": "named",
+            "key": "flower_open"
+          },
+          "description": "detail.night_flowers.open"
+        }
+      ]
+    },
+    "garden_pot": {
+      "aliases": [
+        "pot"
+      ],
+      "description": "detail.garden_pot",
+      "title": "detail.garden_pot.title",
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "pot_over",
+            "equals": true
+          },
+          "description": "detail.garden_pot.over"
+        }
+      ]
+    }
   }
 }

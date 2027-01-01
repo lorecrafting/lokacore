@@ -1,0 +1,44 @@
+{
+  "npc": "hanne",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "ale_jug"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "watch_wise",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.hanne_jug.prompt",
+  "roles": {
+    "hanne": {
+      "role": "npc",
+      "npc": "hanne"
+    },
+    "ale_jug": {
+      "role": "item",
+      "item": "ale_jug"
+    }
+  },
+  "choices": {
+    "give": {
+      "label": "dialogue.hanne_jug.give",
+      "narration": "narration.hanne_jug.give",
+      "hand_over": {
+        "item": "ale_jug",
+        "to": "hanne"
+      },
+      "then": "end"
+    },
+    "walk_on": {
+      "label": "dialogue.hanne_jug.walk_on",
+      "narration": "narration.hanne_jug.walk_on",
+      "then": "hanne_talk"
+    }
+  }
+}

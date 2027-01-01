@@ -1,0 +1,8 @@
+{
+  "name": "skill.herbs.label",
+  "requirement": "skill.herbs.requirement",
+  "growth": [
+    3
+  ],
+  "profession": "profession.herbalist"
+}

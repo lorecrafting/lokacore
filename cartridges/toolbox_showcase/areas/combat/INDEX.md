@@ -19,10 +19,10 @@ tilt_boar @tilt_yard
 tilt_goblin @tilt_yard
 
 ## Items (8)
-poultice @drill_yard
+poultice @drill_yard  edible.cures.0 -> statuses/bleeding
 purse held by boar
 tilt_cask @tilt_yard  vessel.initial.kind -> liquids/draught
-tilt_poultice @tilt_yard
+tilt_poultice @tilt_yard  edible.cures.0 -> statuses/bleeding
 tilt_purse held by tilt_boar
 tilt_tusk held by tilt_boar
 training_sword held by aldous
@@ -37,14 +37,13 @@ aldous_talk
 aldous_yard
 
 ## Reactions (4)
-boar_gore
+boar_gore  steps.0.status -> statuses/bleeding
 bounty_done
 bounty_reward
-tilt_boar_gore
+tilt_boar_gore  steps.0.status -> statuses/bleeding
 
-## Other (6)
+## Other (5)
 skills/blade
-statuses/bleeding
 populations/goblins @goblin_pit  corpse -> items/npc_corpse, item -> items/ear
 statuses/gored
 actions/shout_warning
@@ -52,4 +51,4 @@ populations/tilt_goblins @tilt_yard  corpse -> items/npc_corpse, item -> items/e
 
 ## Crosses the border
 Names other areas' rooms: drill_yard.exits.down.to -> traps/sapper_stair; drill_yard.exits.east.to -> hub/crossroads_inn
-Names the root: liquids/draught (tilt_cask); items/npc_corpse (goblins, tilt_goblins); items/ear (goblins, tilt_goblins)
+Names the root: statuses/bleeding (poultice, tilt_poultice, boar_gore, tilt_boar_gore); liquids/draught (tilt_cask); items/npc_corpse (goblins, tilt_goblins); items/ear (goblins, tilt_goblins)

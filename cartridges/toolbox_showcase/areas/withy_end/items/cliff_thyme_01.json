@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "thyme"
+  ],
+  "name": "item.cliff_thyme.short",
+  "room_line": "item.cliff_thyme.room",
+  "description": "item.cliff_thyme.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 50,
+  "words": {
+    "bare": "item.cliff_thyme.bare",
+    "article": "a",
+    "plural": "item.cliff_thyme.plural"
+  }
+}

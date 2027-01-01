@@ -1,0 +1,112 @@
+{
+  "name": "actions.pick_sleep_root",
+  "aliases": [
+    "gather"
+  ],
+  "reason": "reason.pick_herb",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ledge",
+    "detail": "ledge_pocket"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "all",
+          "items": [
+            {
+              "op": "has_item",
+              "item": "sleep_root_01"
+            },
+            {
+              "op": "has_item",
+              "item": "sleep_root_02"
+            }
+          ]
+        }
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "time_since",
+            "fact": "root_picked",
+            "at_least": 21600
+          },
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "skill_compare",
+                "skill": "careful",
+                "at_least": 1
+              },
+              {
+                "op": "time_since",
+                "fact": "root_picked",
+                "at_least": 3600
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "sky",
+              "season": "winter"
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "rare_herbs",
+            "at_least": 1
+          }
+        ]
+      }
+    ]
+  },
+  "check": {
+    "key": "pick_sleep_root",
+    "kind": "opposed",
+    "skill": "herbs"
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "sleep_root_01",
+        "sleep_root_02"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_sleep_root.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_herb.failure"
+      }
+    }
+  }
+}

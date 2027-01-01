@@ -19,6 +19,14 @@
   "variants": [
     {
       "when": {
+        "op": "status_active",
+        "subject": "room",
+        "status": "sleep_smoke"
+      },
+      "description": "room.hospice_gate.smoke"
+    },
+    {
+      "when": {
         "op": "all",
         "items": [
           {
@@ -104,6 +112,25 @@
       "description": "detail.gate_stack",
       "title": "detail.gate_stack.title",
       "rating": 1
+    },
+    "gate_brazier": {
+      "aliases": [
+        "brazier",
+        "coals",
+        "fire"
+      ],
+      "description": "detail.gate_brazier",
+      "title": "detail.gate_brazier.title",
+      "variants": [
+        {
+          "when": {
+            "op": "status_active",
+            "subject": "room",
+            "status": "sleep_smoke"
+          },
+          "description": "detail.gate_brazier.smoke"
+        }
+      ]
     }
   }
 }

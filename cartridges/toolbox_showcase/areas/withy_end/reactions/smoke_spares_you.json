@@ -1,0 +1,17 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "smoke_brazier"
+  },
+  "when": {
+    "op": "status_active",
+    "subject": "self",
+    "status": "clear_mind"
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.smoke_spares_you"
+    }
+  ]
+}

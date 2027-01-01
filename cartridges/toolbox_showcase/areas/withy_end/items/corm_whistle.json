@@ -1,0 +1,17 @@
+{
+  "keywords": [
+    "whistle"
+  ],
+  "name": "item.corm_whistle.short",
+  "room_line": "item.corm_whistle.room",
+  "description": "item.corm_whistle.description",
+  "location": {
+    "in": "room",
+    "room": "hospice_drain"
+  },
+  "mass_grams": 40,
+  "words": {
+    "bare": "item.corm_whistle.bare",
+    "article": "a"
+  }
+}

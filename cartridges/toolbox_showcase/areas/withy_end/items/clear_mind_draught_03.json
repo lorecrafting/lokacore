@@ -1,0 +1,25 @@
+{
+  "keywords": [
+    "draught"
+  ],
+  "name": "item.clear_mind_draught.short",
+  "room_line": "item.clear_mind_draught.room",
+  "description": "item.clear_mind_draught.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "edible": {
+    "label": "action.drink",
+    "narration": "narration.use_clear_mind_draught",
+    "applies": [
+      "clear_mind"
+    ]
+  },
+  "words": {
+    "bare": "item.clear_mind_draught.bare",
+    "article": "a",
+    "plural": "item.clear_mind_draught.plural"
+  }
+}

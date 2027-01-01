@@ -1,0 +1,47 @@
+{
+  "name": "actions.tend_self",
+  "aliases": [
+    "wash"
+  ],
+  "reason": "reason.tend_self",
+  "target": {
+    "kind": "detail",
+    "room": "withy_sickroom",
+    "detail": "sick_basin"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "resource_compare",
+      "resource": "hp",
+      "at_least_percent": 100
+    }
+  },
+  "check": {
+    "key": "tend_self",
+    "kind": "opposed",
+    "skill": "tend"
+  },
+  "cooldown": 3600,
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "resource.adjust",
+          "resource": "hp",
+          "by": 6
+        }
+      ],
+      "narration": {
+        "actor": "narration.tend_self.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.tend_self.failure"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "keywords": [
+    "salve",
+    "pot"
+  ],
+  "name": "item.salve.short",
+  "room_line": "item.salve.room",
+  "description": "item.salve.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "edible": {
+    "label": "action.rub_in",
+    "narration": "narration.use_salve",
+    "cures": [
+      "bleeding"
+    ],
+    "applies": [
+      "mending"
+    ]
+  },
+  "words": {
+    "bare": "item.salve.bare",
+    "article": "a",
+    "plural": "item.salve.plural"
+  }
+}

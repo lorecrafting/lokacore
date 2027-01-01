@@ -1,0 +1,12 @@
+{
+  "keywords": [
+    "ibb"
+  ],
+  "name": "npc.ibb.short",
+  "room_line": "npc.ibb.room",
+  "description": "npc.ibb.description",
+  "room": "hedge_house",
+  "words": {
+    "bare": "npc.ibb.bare"
+  }
+}

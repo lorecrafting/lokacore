@@ -34,6 +34,86 @@
       "label": "dialogue.merrin_hopes.where",
       "narration": "narration.merrin_hopes.where",
       "asked": true
+    },
+    "tend": {
+      "label": "dialogue.merrin_teach.tend",
+      "narration": "narration.merrin_teach.tend",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "skill_tend",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "tend"
+        }
+      ]
+    },
+    "knife": {
+      "label": "dialogue.merrin_teach.knife",
+      "narration": "narration.merrin_teach.knife",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "sisters_knife"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_draw_poison",
+              "equals": true
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "skill_compare",
+              "skill": "tend",
+              "at_least": 2
+            }
+          }
+        ]
+      }
+    },
+    "poison": {
+      "label": "dialogue.merrin_teach.poison",
+      "narration": "narration.merrin_teach.poison",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "sisters_knife"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_draw_poison",
+              "equals": true
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "tend",
+            "at_least": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "draw_poison"
+        }
+      ]
     }
   }
 }
