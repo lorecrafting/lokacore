@@ -19,8 +19,8 @@ a new save: with a random source, under a world context and RNG seed drawn for t
 (below), else the release's own fresh world.
 
 A kernel contract change bumps `kernel_api`, so a save made under any other kernel_api (older,
-newer, or a pin without one, from before loka-daha) is refused at the pin with Start over, on every
-cartridge, whether or not the cartridge's `at_least` changed; equality, not a range, as
+newer, or a pin without one, from before loka-daha) is refused at the pin, and kept, unless the release
+[carries](#when-the-rules-changed) it, on every cartridge, whether or not the cartridge's `at_least` changed; equality, not a range, as
 [pre-production](../decisions/owner-decision-forward-development-2026-10-05.md) keeps no save
 compatibility. A change bumps when an older save would no longer open in the new build, or its
 saved rows would be read differently. A finished job leaving no row (loka-tf2yw.18) did not bump:
@@ -76,7 +76,7 @@ refused, unless the release carries the save (below). Tests: `words.test.ts`, an
 ### When the rules changed
 
 A save opens in a release with other rules, or another kernel_api, only when that release **carries** it and the save
-fits ([design](../design/save-across-updates-2026-12-31.md), section 4; `fit.ts`). No shipped world carries any yet.
+fits ([design](../design/save-across-updates-2026-12-31.md), section 4; `fit.ts`). So far only the showcase carries one.
 
 **The list** is `releases/carries.json` in the cartridge's folder, written by [the release check](#the-release-check);
 `App.tsx` bundles it with the cartridge. Each entry names an older
