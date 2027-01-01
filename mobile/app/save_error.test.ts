@@ -109,8 +109,8 @@ test('a dev build names the failure and offers Try again; a player keeps the pla
   assert.equal(kindOnly.match(/save_corrupt/g)?.length, 1, kindOnly);
 });
 
-// Breaks: a damaged save's spare copy is not offered, is offered under Start over or without saying its day, or one is
-// offered where the session found none.
+// Breaks: a damaged save's spare copy is not offered, is offered under Start over or without saying its day, one is
+// offered where the session found none, or under words that do not call the save damaged (a page met late has no kind).
 test('a spare copy of a damaged save is offered above Start over, with its day', (t) => {
   const { copyFrom, playOnFromCopy } = LABEL;
   t.after(() => Object.assign(LABEL, { copyFrom, playOnFromCopy }));
@@ -124,10 +124,11 @@ test('a spare copy of a damaged save is offered above Start over, with its day',
   shown[0].props.onPress();
   assert.deepEqual(tried, ['copy']);
   const line = nodes(
-    SaveError({ failed: { ...failed, spare: 20261231 }, startOver() {}, playOn }),
+    SaveError({ failed: { ...failed, kind: undefined, spare: 20261231 }, startOver() {}, playOn }),
   ).flatMap((n) => [n.props?.children].flat());
   const day = new Date(2026, 11, 31).toLocaleDateString(undefined, { dateStyle: 'long' });
   assert.ok(line.includes(`The copy of ${day}.`));
+  assert.ok(line.includes('The save is damaged and cannot be read.'));
   assert.deepEqual(labels(draw(failed, tried, false, playOn)), ['Start over']);
 });
 

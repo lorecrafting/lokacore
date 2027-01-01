@@ -67,13 +67,14 @@ export function SaveError({
   const paper = color.light; // no GameView here, so no solar phase
   useFocusRing(paper); // outside the Book, so its ring is not installed
   const why = detail(failed, dev);
+  const kind = failed.spare ? 'save_corrupt' : failed.kind; // a copy is offered only for damage
   useEffect(() => {
     if (haptics) haptic('error');
   }, [failed.kind]);
   return (
     <PaletteContext value={paper}>
       <SafeAreaView style={{ flex: 1, backgroundColor: paper.bg }}>
-        <Page centred title={PLAIN[failed.kind!] ?? 'The game cannot go on yet.'}>
+        <Page centred title={PLAIN[kind!] ?? 'The game cannot go on yet.'}>
           {why ? <Text style={note(paper, type)}>{why}</Text> : null}
           {tryAgain &&
             (retryable(failed) ||
