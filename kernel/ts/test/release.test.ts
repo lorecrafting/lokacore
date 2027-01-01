@@ -96,7 +96,7 @@ const renamed = (defs: Record<string, any>, from: string, to: string) => {
   delete defs[from];
 };
 
-// Breaks: a name removed or renamed passes, of a definition, a part of one or a text; a save that does not open, or
+// Breaks: a name removed or renamed passes, of a definition, a part of one, a fact's value or a text; a save that does not open, or
 // opens and then sticks, as time passes or at a press, is listed; a failed run writes the list or keeps saves.
 test('a release that an older save does not survive stops, says why, and writes nothing', (t) => {
   const dir = folder(t);
@@ -107,6 +107,7 @@ test('a release that an older save does not survive stops, says why, and writes 
     [(c) => renamed(c.rooms[at('room', 'ferry_landing')].details, 'mooring_post', 'post'), /: rooms ferry_landing, details mooring_post$/], // prettier-ignore
     [(c) => renamed(c.dialogues[at('dialogue', 'bram')].choices, 'leave', 'go'), /: dialogues bram, choices leave$/], // prettier-ignore
     [(c) => renamed(c.text, 'item.lantern.room', 'item.lantern.lies'), /: text item.lantern.room$/],
+    [(c) => (c.facts[at('fact', 'search_plan')].value_type.values[1] = 'later'), /: facts search_plan, value \w+$/], // prettier-ignore
     [(c) => (c.manifest.version = '0.0.2'), /: version 0.0.1$/],
     [(c) => renamed(c.npcs[at('npc', 'bram')].daily_schedule, '19', '20'), /^releases\/1\/0-presses.db.gz does not open: /], // prettier-ignore
     [flood({ event: 'clock_hour' }), /^releases\/1\/0-presses.db.gz opens, then: .*fault/],

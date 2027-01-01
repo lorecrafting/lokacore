@@ -28,7 +28,7 @@ import { CatchUpRefusedError, ClockDriver } from './elapsed.ts';
 import { natural } from './elapsed-store.ts';
 import type { Story } from './save.ts';
 import { damaged } from './shape-save.ts';
-import { load, transaction, UPSERT, type Db, type Meta } from './store.ts';
+import { corrupt, load, transaction, UPSERT, type Db, type Meta } from './store.ts';
 
 /**
  * An older release whose kept saves were played in this one before it went out. `into` is this one's rules_hash as
@@ -245,6 +245,16 @@ function tried(db: Db, release: Release, pin: Pin, names: readonly string[], hos
 const unsaved = () => {
   throw new Error('no save to fit'); // mutate-skip: never reached, `pin` came from the save row this would make
 };
+
+/** Whether a save that no release opens is damaged whatever the release: a table, its identity or a row does not parse. */
+export function broken(db: Db, fresh: World): boolean {
+  try {
+    return !load(db, fresh, unsaved, true, (state) => state); // dev: what parses and does not fit throws
+  } catch (e) {
+    if (corrupt(e)) throw e;
+    return false;
+  }
+}
 
 /** The save's identity once its pin has moved, in one transaction with the rows a fit writes (save.md). */
 export function repin(db: Db, meta: Meta, to: Record<string, unknown>, rows: Changed = []): Meta {

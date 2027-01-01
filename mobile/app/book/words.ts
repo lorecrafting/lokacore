@@ -62,7 +62,7 @@ export const detail = (f: Failed, dev = false) =>
             ? `${f.kind}\n${f.message}` // kind over message
             : f.message
           : f.message === f.kind || !f.message
-            ? f.kind === 'pinned_release_missing'
+            ? f.kind === 'pinned_release_missing' && !f.startOver
               ? KEPT
               : undefined
             : f.startOver

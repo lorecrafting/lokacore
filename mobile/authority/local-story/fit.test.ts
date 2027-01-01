@@ -165,7 +165,6 @@ for (const [name, next, { from = ferry, play, edit }] of [
   ['a name twice in the pin', release(ferry), { edit: pin("json_set(pin, '$.names[6]', 'npc/bram')") }], // prettier-ignore
   ['a name that is no text', release(ferry), { edit: pin("json_set(pin, '$.names[6]', 6)") }],
   ['two names in each other\'s place', release(ferry), { edit: pin("json_set(pin, '$.names[2]', 'npc/bram', '$.names[5]', 'room/ferry_landing')") }], // prettier-ignore
-  ['a row that does not parse', release(ferry), { edit: (dir) => sql(dir, "UPDATE state_row SET value = '{' WHERE section = 'jobs'") }], // prettier-ignore
   ['a job in the past', release(ferry), { edit: (dir) => sql(dir, "DROP TABLE report; UPDATE state_row SET value = json_set(value, '$.due_time', 1) WHERE section = 'jobs'") }], // prettier-ignore
 ] as [
   string,

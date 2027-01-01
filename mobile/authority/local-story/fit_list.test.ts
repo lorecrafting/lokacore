@@ -13,6 +13,7 @@ import {
   LATER,
   press,
   saved,
+  sql,
   START,
 } from './__tests__/fit-host.test.ts';
 import type { Carried } from './fit.ts';
@@ -55,6 +56,30 @@ test('a bad list of carried releases carries nothing: the save is refused and no
   const app = launch(dir, LATER, { ...attic, carries: [other, good] });
   assert.ok(app.session.game());
   app.close();
+});
+
+// Breaks: a damaged save, met first by an update, passes for one that waits: no Start over, and its copy not offered.
+test('a save that is damaged when an update comes offers its copy and Start over', (t) => {
+  for (const [next, damage] of [
+    [carry(ferry, attic), "UPDATE state_row SET value = '{' WHERE section = 'containers'"],
+    [attic, "UPDATE state_row SET value = '{' WHERE section = 'containers'"],
+    [carry(ferry, attic), 'DROP TABLE state_row'],
+  ] as const) {
+    const dir = played(t);
+    const first = launch(dir, LATER, ferry);
+    first.session.copy();
+    first.close();
+    sql(dir, damage);
+    const bytes = readFileSync(join(dir, 'save.db'));
+    const app = launch(dir, LATER, next);
+    const { kind, startOver, spare } = app.session.failed()!;
+    const copy = next !== attic ? day(dir, '.a') : undefined; // the release opens no copy either
+    assert.deepEqual([kind, startOver, spare], ['save_corrupt', true, copy], damage);
+    assert.deepEqual(readFileSync(join(dir, 'save.db')), bytes);
+    app.session.startOver();
+    assert.ok(app.session.game());
+    app.close();
+  }
 });
 
 // Breaks: the copy of the save as it was before an update replaced by a later day's, kept past the next update, or not

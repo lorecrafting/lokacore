@@ -10,7 +10,7 @@ import { refString } from '../src/runtime/decision.ts';
 /** Inside a definition, the maps whose keys a save or the page may hold. */
 const NAMED = ['choices', 'details', 'outcomes', 'roles'];
 
-/** Every name of a cartridge that a save may hold: its definitions, their parts and its text keys. */
+/** Every name of a cartridge that a save may hold: its definitions, their parts, a fact's values and its text keys. */
 function names(cartridge: Cartridge): string[] {
   const { id, version } = cartridge.manifest;
   const out = [`cartridge ${id}`, `version ${version}`];
@@ -24,11 +24,12 @@ function names(cartridge: Cartridge): string[] {
     }
   };
   for (const [section, defs] of Object.entries(cartridge))
-    for (const [ref, def] of Object.entries(defs as object)) {
+    for (const [ref, def] of Object.entries(defs as Record<string, any>)) {
       if (section !== 'text' && !ref.includes('@')) continue;
       const at = `${section} ${ref.split('/').pop()}`;
       out.push(at);
       if (section !== 'text') parts(def, at);
+      if (section === 'facts') out.push(...(def.value_type?.values ?? []).map((v: string) => `${at}, value ${v}`)); // prettier-ignore
     }
   return out;
 }

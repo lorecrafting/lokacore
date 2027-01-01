@@ -39,10 +39,10 @@ Refusals, nothing written:
 | Reply | When | New game offered |
 |---|---|---|
 | `unsupported_save_format` | the `save` row's format is `loka-save-vN` with N above 2 (a newer app's; checked first) | no: the player updates the app |
-| `save_corrupt` | the head, a state row, the identity or the RNG does not parse; half a save (rows or receipts without their tables) | yes, in place; reports and the trace survive |
+| `save_corrupt` | the head, a state row, the identity or the RNG does not parse; half a save (rows or receipts without their tables); whichever release the save is of (`fit.ts` `broken`) | yes, in place; reports and the trace survive |
 | `save_corrupt` | SQLite says the file is not a database or a page is malformed (`store.ts:178`) | yes, but `newGame` throws: the host deletes the file (below) |
 | `save_corrupt` | a file without any table, or no file, beside a good [spare copy](#the-spare-copy); without a copy it is a first install, and a new game | yes: the host deletes the file |
-| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one; and the save does not [fit](#when-the-rules-changed) a release that lists it | no: the save is sound and waits for a release that opens it, so the page says it is kept; in dev yes, on the newest release |
+| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one; and the save does not [fit](#when-the-rules-changed) a release that lists it | no: the save is sound and waits for a release that opens it, so the page says it is kept; a development build (the web and author previews, `renews`) still offers it, on the newest release |
 | `cartridge_error` | dev only (`host.dev`: `?dev=1`, `bin/loka check`): the bundled cartridge does not load, its genesis or first screen throws (drawn before the save is opened, so nothing is written), or a save whose rows parse does not restore under it or fails one of its checks (`session.ts` `built`, `store.ts` `restored`); the reply's message is the error's own text, naming the file when the error does (a failed check drops the shared `malformed JSON: ` tag); a release reports these as above | for a save that does not restore, yes, in place: a fresh save of the same files, which it never touches; for a cartridge that does not load, build or draw, no: the author fixes the files; the Build strip stays above it |
 
 ### When only words changed
@@ -135,7 +135,7 @@ random presses made by that release, each gzipped; and `carries.json`. A private
 are as private. The showcase's are in git: `releases/1` was built from commit `fe2ec358a` by that commit's own engine.
 
 1. **Names.** It stops on a name the last release had and this one has not: the cartridge's id or version, a definition, a
-   choice, detail, outcome or role inside one, or a text key. It prints names, never prose.
+   choice, detail, outcome or role inside one, a value of a fact, or a text key. It prints names, never prose.
 2. **Saves.** Each kept save must be of the release in its folder. It is opened in the new build with the list that would
    be written. Every old row must be there as it was, except for an amount whose own limit changed and that did not grow
    (`release_diff.ts`). Then the first page is drawn, and one wait passes the time of every job the save holds; then
@@ -146,7 +146,9 @@ are as private. The showcase's are in git: `releases/1` was built from commit `f
 
 Anything else writes nothing, names the save and the reason, and exits 1: the release waits. To stop carrying an old release, delete
 its folder; its players' saves are then refused, and kept. A wait ends at a hundred game days: a job later than that, as authors
-write for "never", is not met. Kept saves show only what they hold.
+write for "never", is not met. Kept saves show only what they hold: a fact's smaller range, say, passes when none of
+them holds a value outside it. The app reads the list beside the cartridge it is built with, so build it from the files this command
+left: after any later change of the rules the list carries nothing, and older saves wait, until the command is run again.
 
 CI runs it on the showcase and throws away what it writes. Tests: `kernel/ts/test/release.test.ts`.
 

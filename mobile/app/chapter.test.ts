@@ -130,7 +130,7 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
   const js = ts.transpileModule(readFileSync(new URL('App.tsx', import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React },
   }).outputText;
-  const run = () => {
+  const run = (__DEV__ = false) => {
     const globals: { loka_session?: ReturnType<typeof localSession> } = {};
     runInNewContext(js, {
       exports: {},
@@ -143,7 +143,7 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
       },
       globalThis: globals,
       process: { env: { EXPO_PUBLIC_KERNEL_COMMIT: '0'.repeat(40) } },
-      __DEV__: false,
+      __DEV__,
       performance,
     });
     return globals.loka_session!;
@@ -179,8 +179,9 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
     // Breaks: a changed-hash save refused as save_corrupt, which Start over would replace blind.
     assert.equal(session.failed()?.kind, 'pinned_release_missing');
     assert.equal((session.failed() as { replace?: boolean }).replace, false);
-    // Break: a sound save that waits for a release that opens it is offered for deletion.
+    // Breaks: a sound save that waits for a release that opens it is offered for deletion, or the web preview is stuck.
     assert.equal(session.failed()?.startOver, false);
+    assert.equal(run(true).failed()?.startOver, true);
     assert.equal(pin().content_hash, '0'.repeat(64));
     assert.deepEqual(checksum(), before);
   } finally {

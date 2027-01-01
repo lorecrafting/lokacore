@@ -35,7 +35,7 @@ export const SEED = [1, 2, 3, 4];
 type HostPart = Pick<
   Host,
   'newId' | 'latency' | 'kernel_version' | 'random' | 'time' | 'dev' | 'spare'
->;
+> & { renews?: boolean }; // a development build: a save of another release may start over
 
 export function cartridgeOf(bundled: Bundled): Cartridge {
   const artifact = `{"cartridge":${bundled.canonical},"content_hash":"${bundled.sha256}"}`;
@@ -262,9 +262,9 @@ type Local = Failed & {
   empty?: boolean; // the save's file holds nothing at all
 };
 type Why = Omit<Local, 'startOver'>;
-// A sound save that this release does not open waits for one that does (save.md, refusals); an author starts over.
-const offered = (f: Why | undefined, dev?: boolean): Local | undefined => {
-  const waits = f?.kind === 'pinned_release_missing' && !dev;
+// A sound save that this release does not open waits for one that does (save.md, refusals), but in a development build.
+const offered = (f: Why | undefined, renews?: boolean): Local | undefined => {
+  const waits = f?.kind === 'pinned_release_missing' && !renews;
   return f && { ...f, spare: f.copy?.day, startOver: !waits && !!(f.newGame || f.replace) };
 };
 
@@ -352,7 +352,7 @@ function copyOpens(db: Db, items: Bundled, host: HostPart) {
  * and deletes the file. Start over is the authority's new game where it offers one: it keeps the
  * file, so the old runs' trace and any pending report survive. A file it cannot repair (NOTADB, a
  * corrupt page: its new game throws as corrupt, or the open throws untyped as corrupt) is replaced.
- * Never started over: another release's save (outside dev), a newer app's (update the app, 10 §32) or an
+ * Never started over: another release's save (but where the host `renews`), a newer app's (update the app, 10 §32) or an
  * open that failed for another reason (a full disk: the save may be intact). A start over that
  * fails otherwise keeps the game being played and returns why; one whose outcome is unknown does
  * not (its next press would settle the new game, then apply to it): `start_over_pending`, a
@@ -374,7 +374,7 @@ export function localSession(
   again();
   return {
     game: () => s.game,
-    failed: () => offered(s.failed, host.dev),
+    failed: () => offered(s.failed, host.renews),
     startOver: (): string | undefined => startOver(s, remove, again, spare) ?? undefined,
     /** Makes the day's spare copy, when the app is hidden. */
     copy: () => void (s.game && s.db && spare?.copy(s.db)),

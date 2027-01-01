@@ -217,15 +217,13 @@ test('cold reopen refuses a committed Read whose stored target is malformed', (t
 
 // Break: invalid stored command JSON escapes typed corruption/Start over, or handling it
 // silently replaces an unavailable older pin instead of preserving it until explicit reset.
-test('invalid Read JSON offers in-place Start over and leaves older pins explicitly refused', (t) => {
+// Breaks: a save of another release whose rows do not parse is told to wait for one that opens it, with no Start over.
+test('invalid Read JSON offers in-place Start over, whichever release the save is of', (t) => {
   const older = codexBundle((c) => {
     notices(c);
     c.text['readable.older'] = 'A new text key: another release by its rules, not by a word.';
   });
-  for (const [bundled, refusal] of [
-    [bundle, 'save_corrupt'],
-    [older, 'pinned_release_missing'],
-  ]) {
+  for (const bundled of [bundle, older]) {
     const a = preview(':memory:', bundled);
     t.after(() => a.sql.close());
     a.tap('Read the plaque');
@@ -238,11 +236,10 @@ test('invalid Read JSON offers in-place Start over and leaves older pins explici
       bundle,
       a.host,
     );
-    assert.equal(session.failed()?.kind, refusal);
+    assert.equal(session.failed()?.kind, 'save_corrupt');
+    assert.equal(session.failed()?.startOver, true);
     assert.equal(session.game(), undefined);
     assert.equal(a.sql.prepare('SELECT pin FROM save').get()!.pin, pin);
-    assert.equal(session.failed()?.startOver, bundled === bundle); // another release's save may be sound
-    if (bundled === older) continue;
     assert.equal(session.startOver(), undefined);
     assert.equal(session.failed(), undefined);
     assert.ok(session.game());
