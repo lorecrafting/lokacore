@@ -80,10 +80,12 @@ export const described = async (p: Page, name: string) => {
   return has(`plain ${name}`)[0]!;
 };
 export const BLANK = [1274, 400] as const; // the window's right edge: nothing to press there
-/** The author server answers this page no more, till it is read anew. A route would not do: a reload refuses what waits there. */
+/** The author server answers this page no more, till it is read anew; or refuses it, a second later: what is typed has begun by
+ * then. A route would not do: a reload refuses what waits there. */
 export const unanswered = (p: Page, refused = false) =>
   p.evaluate((no) => {
-    globalThis.fetch = () => (no ? Promise.reject(new TypeError('cut')) : new Promise(() => {}));
+    globalThis.fetch = () =>
+      new Promise((_, cut) => void (no && setTimeout(() => cut(new TypeError('cut')), 1000)));
   }, refused);
 /** A new conversation with an answer added, whose words are typed next. */
 export const conversation = async () => {

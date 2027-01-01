@@ -215,7 +215,7 @@ test('a page is typed in its box and written on leaving it', async () => {
   answer = [409, 'stale'];
   await type(1, 'B.\nC.\n\n\nD.');
   assert.deepEqual(ops(), [{ reword: { line: 3, words: 'B.\nC.\n\nD.' } }]);
-  assert.equal(box(1).defaultValue, 'B.\nC.\n\n\nD.', 'refused: kept to try again');
+  assert.equal(box(1).defaultValue, 'B.\nC.\n\nD.', 'refused: kept as it was sent');
   answer = [200, { id: 3 }];
   await type(1);
   assert.equal(ops().length, 1, 'leaving it again writes it');

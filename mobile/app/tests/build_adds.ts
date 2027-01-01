@@ -3,19 +3,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 import { book, cart, file, LONG, quiet, search, sheet, until } from './builder.ts';
 import { add, answer, BLANK, conversation, has, press, type, unanswered } from './unsaved.ts';
 
 const adds = (p: Page) => sheet(p).getByRole('button', { name: 'Add answer', exact: true }).last();
+/** The page read anew, its compiles behind it, up to its button `its`, before it is cut off: its own reload for the last words, late
+ * on a busy computer, would bring the connection back; and it says Loading… till its file has come. */
+const afresh = async (p: Page, its: Locator) => (await p.reload(), await its.waitFor());
 // Break (loka-kl6f7, ahead.ts `keptFor`): words typed after an Add are gone if the page is read anew before it is answered, or once
 // it was refused.
 test('words for an Add not made yet outlast a reload', LONG, async () => {
   const p = await conversation();
   await answer(p, 'iota');
   for (const refused of [false, true]) {
-    const words = refused ? 'tau' : 'rho';
-    await adds(p).waitFor(); // the page says Loading… till its file has come, which `unanswered` would cut off
+    const words = refused ? 'upsilon' : 'rho'; // in no file of the world yet
+    await afresh(p, adds(p));
     await unanswered(p, refused);
     await press(p, 'Add answer');
     await type(p, words);
@@ -39,7 +42,7 @@ test('words for two Adds cut off are joined, and ask before a line made there', 
   await answer(p, 'kappa');
   const [talk] = has('kappa');
   for (const words of ['rho', 'tau']) {
-    await adds(p).waitFor();
+    await afresh(p, adds(p));
     await unanswered(p, true);
     await press(p, 'Add answer');
     await type(p, words);
@@ -81,7 +84,7 @@ for (const [what, [begin, button, adds, row]] of Object.entries(FIRST))
     await begin(p);
     for (const refused of [false, true]) {
       const words = `${what.length} ${refused ? 'tau' : 'rho'}`;
-      await named(p, button).waitFor(); // the page says Loading… till its file has come, which `unanswered` would cut off
+      await afresh(p, named(p, button));
       await unanswered(p, refused);
       await adds(p);
       await type(p, words);
@@ -128,7 +131,7 @@ test('a name typed for a new thing outlasts a reload', LONG, async () => {
     await box.fill('77');
     await p.reload();
     await p.getByRole('button', { name: /^Checks/ }).last().waitFor(); // prettier-ignore
-    if (!(await box.isVisible())) await opens(p);
+    await box.waitFor({ timeout: 10_000 }).catch(() => opens(p)); // one open still is shut by its press, and forgets the name
     await box.waitFor();
     assert.equal(await box.inputValue(), '77', what);
     await p.close();
