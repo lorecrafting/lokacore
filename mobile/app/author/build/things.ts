@@ -4,6 +4,7 @@ import { KINDS, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { firstWords } from '../../../../kernel/ts/play/script.ts';
 import { unwritten } from '../prose_rules.ts';
 import { textOf } from './begun.ts';
+import { stores } from './build.ts';
 import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
 import { given, learnedBy, said } from './given.ts';
@@ -287,8 +288,7 @@ export const asName = (ref: string, go = leads(ref)): string | Value => {
 };
 const LATELY = 'loka-build-lately';
 const stored = (): string[] => JSON.parse(globalThis.localStorage?.getItem(LATELY) ?? '[]');
-const keep = (ids: string[]) =>
-  globalThis.localStorage?.setItem(LATELY, JSON.stringify([...new Set(ids)].slice(0, 20))); // mutate-skip: more than are shown, as some are no thing's
+const keep = (ids: string[]) => stores(LATELY, JSON.stringify([...new Set(ids)].slice(0, 20))); // mutate-skip: more than are shown, as some are no thing's
 /** Remembers page `id` as the last opened; one that is no thing's, or several things', is never listed. */
 export const visited = (id: string) => id.includes(':') && keep([id, ...stored()]);
 /** The last `most` things opened, the latest first. */

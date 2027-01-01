@@ -16,7 +16,8 @@ const installed = dirname(createRequire(import.meta.url).resolve('expo-sqlite/pa
 const moduleRoot = join(fixture, 'node_modules/expo-sqlite');
 mkdirSync(join(moduleRoot, 'web/wa-sqlite'), { recursive: true });
 cpSync(join(installed, 'package.json'), join(moduleRoot, 'package.json'));
-cpSync(join(installed, 'web/WorkerChannel.ts'), join(moduleRoot, 'web/WorkerChannel.ts'));
+for (const name of ['WorkerChannel.ts', 'worker.ts'])
+  cpSync(join(installed, 'web', name), join(moduleRoot, 'web', name));
 const webModule = join(moduleRoot, 'web/SQLiteModule.ts');
 const upstreamModule = readFileSync(join(installed, 'web/SQLiteModule.ts'), 'utf8').replace(
   /    \/\/ loka-hcnlh\.19\.5 release\n[\s\S]*?reload\(\);\n    \}\);\n/,

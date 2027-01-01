@@ -91,6 +91,7 @@ export type Failed = {
   message: string;
   code?: 'start_over_pending';
   startOver: boolean;
+  spare?: number; // the day (yyyymmdd) of the spare copy the player may play on from (save.md)
 };
 
 export interface GameSession {

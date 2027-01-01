@@ -156,12 +156,15 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   assert.ok(
     nodes(worldRows()).map(words).includes('One world at a time: wait for this one to open'),
   );
+  const off: string[] = []; // Break: the browser asks "Leave this page?" as a world opens (loka-skkwo)
+  Object.assign(globalThis, { removeEventListener: (of: string) => off.push(of) });
   for (let i = 0; i < 50 && !reloads; i++) await settle(100); // go polls every 300 ms
   assert.deepEqual(s.posts, [
     ['/world', { name: 'mill' }],
     ['/world', { name: 'mill' }],
   ]);
   assert.equal(reloads, 1);
+  assert.deepEqual(off, ['beforeunload']);
   assert.ok(removed.includes('loka-place'));
   assert.equal(drafts.get('npcs/rat.json:name'), 'Ratty');
   drafts.clear();

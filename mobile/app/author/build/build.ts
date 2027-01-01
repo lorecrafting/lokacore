@@ -1,4 +1,4 @@
-// size: allow 314, the strip's and Checks' words and the Hold, pure, for one test file
+// size: allow 320, the strip's and Checks' words and the Hold, pure, for one test file
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 import type { ReactNode } from 'react';
@@ -79,8 +79,14 @@ export function restored(store: Store): Builder {
     return { on: false }; // a stale or hand-edited value is forgotten, not fatal to the Book
   }
 }
+/** Kept where it can be: storage missing, refused or full is no refusal of the write that landed before it. */
+export const stores = (key: string, value: string, store?: Store) => {
+  try {
+    (store ?? localStorage).setItem(key, value);
+  } catch {}
+};
 /** Saved on every change: the reload a compile brings is abrupt, with no unload to save on. */
-export const keep = (store: Store, b: Builder) => store.setItem(BUILD, JSON.stringify(b));
+export const keep = (store: Store, b: Builder) => stores(BUILD, JSON.stringify(b), store);
 /** `b` with the scroll of nothing but its sheets and the places. */
 function kept({ at, ...b }: Builder): Builder {
   const held = Object.entries(at ?? {}).filter(([id]) =>

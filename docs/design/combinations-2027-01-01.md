@@ -351,14 +351,33 @@ Already in the engine, by [its specification](../system/mechanics.md): use one t
 rooms; fire that spreads to burnable things; sounds and smells from the next room; tracks; rumours; theft and witnesses;
 standing; reactions that come later; the sky and tide. Whether each is enough for its rows is checked at its step.
 
-## 7. How we will know it is deep
+## 7. The depth bar
 
-Nobody can promise "the deepest game ever made", and a list cannot prove it. These can show whether it is working:
+The owner's goal, 2027-01-01: [the deepest RPG there is](../decisions/owner-decision-depth-goal-2027-01-01.md). No list proves
+that, and more parts are not more depth: a game can be complicated and still have one best move. So depth is taken as
+seven layers, each with a test that can fail.
 
-1. **Count surprises.** In every play-through, note each outcome nobody designed. None after step 3 means the rules are
-   too closed, and we stop and repair them before adding more.
-2. **Count answers.** One problem per step, like the bridge, played by agents that have not read this file. Fewer than
+| Layer | Known for it | Loka now | What is missing | Test |
+|--|--|--|--|--|
+| 1. **The world answers everything** | NetHack; Breath of the Wild, whose few elements act on all materials | 22 states, 9 places, things and rooms hold states | Blank squares: what does *each* state do to a person, beast, thing, room, door? | The full table has no blank; "nothing happens" is written on purpose and said in play |
+| 2. **Others can do what you can** | Divinity: Original Sin 2, whose foes taught its players the tricks | Foes have big attacks and flight | **The largest gap.** People who take, close, douse, hide and lie in wait by themselves: planned in November, set aside; brought back by the owner on 2027-01-01 | In one evening's play, a foe or villager uses at least three combinations unprompted |
+| 3. **People want things** | Dwarf Fortress, whose people have likes and needs | Standing, rumours, hours, feelings between two people | Two wants and one fear for each important person, picked by the author, that their plans read. Not a simulation of needs, which the owner ruled out | The same request is won in three ways from three people |
+| 4. **Consequences stay** | Dwarf Fortress; LegendMUD's towns | Witnesses, rumours, a chronicle | Land that stays changed; names that travel | After ten hours two players' villages differ in five things a visitor would notice |
+| 5. **Choosing costs something** | Ultima Online, Star Wars Galaxies | No limit: in time everyone can do everything | A limit on what is *ready*, not on what is learned (approved, below) | Two players with the same boxes prepare differently for the same road |
+| 6. **Foes learn** | | Nothing | A foe that survives remembers one trick; its pack hears of it | The same trick works less well the third time, and the page says why |
+| 7. **Knowing beats numbers** | NetHack; LegendMUD | Hints from teachers, foes and books | Notes that keep what the player has seen work | A low character played by someone who knows beats a high one who does not |
+
+**How each step is judged,** before the next one starts:
+
+1. **Surprises counted by a tool.** From recorded play, list each chain where one source set a state and another used it.
+   Report how many different chains were seen, and how many are not in section 3. None new after step 3 means the rules
+   are too closed: stop and repair.
+2. **Answers counted.** One problem a step, like the bridge, played by agents that have not read this file. Fewer than
    five different ways through is a fault.
-3. **Look for the one best trick.** If more than half the fights are won the same way, that way is too strong.
+3. **No best trick.** One way winning more than half of the fights is too strong.
 4. **Cut.** An action nobody uses in two steps goes.
-5. **The owner plays it.** Fun is not a thing the tools can measure.
+5. **The owner plays it.** Fun is not a thing the tools can measure, and depth nobody enjoys does not count.
+
+**What is ready** (approved by the owner, 2027-01-01). Learn everything, but carry only so many arts and moves ready at once (first guess
+eight), changed at a fire or a bed. It makes preparing a choice, keeps the page small on a phone, and takes
+nothing away. Without it, the strongest character is simply the one who has played longest.

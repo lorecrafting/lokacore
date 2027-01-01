@@ -51,6 +51,8 @@ export const screenFrom = (
     pending: false,
     catchingUp: false,
     fault: undefined,
+    stopped: undefined,
+    noSettings: false,
     returnWorld: undefined,
     returnDetail: undefined,
     confirmedRead: undefined,

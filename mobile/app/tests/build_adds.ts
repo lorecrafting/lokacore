@@ -141,3 +141,64 @@ test('a name typed for a new thing outlasts a reload', LONG, async () => {
     await p.close();
   }
 });
+
+// Break (loka-5vqgw, ahead.ts `keeps`): the page read anew before a new thing's answer, the author still in the box its words
+// were typed in: the cursor is not in the thing's own box, and what is typed on goes nowhere.
+test('typed on after a reload, a new thing has the words of before and after', LONG, async () => {
+  const p = await book(1280);
+  await p.evaluate(() => {
+    const sends = fetch;
+    globalThis.fetch = (...of) => (void sends(...of).catch(() => {}), new Promise(() => {})); // lands, unanswered
+  });
+  const were = has('').length;
+  await add(p, /^Item (in|here)/);
+  await type(p, 'pewter');
+  await until(() => has('').length > were, 'the item');
+  await p.reload();
+  await quiet();
+  await p.locator('textarea:focus', { hasText: 'pewter' }).waitFor();
+  await type(p, ' mug');
+  await p.mouse.click(...BLANK);
+  await until(() => !!has('"pewter mug"').length, 'both');
+  await quiet();
+  await p.close();
+});
+
+// Break (loka-skkwo, linedraft.ts `loses`): the tab closes over words not saved, unasked; or the browser asks as Build reloads
+// itself, which keeps them, or with every word saved.
+test('closing the tab asks while words are not saved, and only then', LONG, async () => {
+  const p = await conversation();
+  await answer(p, 'omicron');
+  const [talk] = has('omicron');
+  await afresh(p, adds(p));
+  const asked: string[] = [];
+  p.on('dialog', (d) => (asked.push(d.type()), d.dismiss()));
+  const tab = await p.context().newCDPSession(p); // Playwright's own close asks nothing in this Chrome
+  const closes = () => tab.send('Page.close');
+  const says = p.getByRole('textbox', { name: 'They say' }).first();
+  await unanswered(p, true);
+  await says.click();
+  await type(p, 'sigma');
+  await closes();
+  await until(() => asked.length === 1, 'the question, the cursor in the box');
+  await p.mouse.click(...BLANK);
+  await closes();
+  await until(() => asked.length === 2, 'the question, the words being sent');
+  await p.getByRole('alert').first().waitFor();
+  await closes();
+  await until(() => asked.length === 3, 'the question, the words refused');
+  const loaded = p.waitForEvent('load');
+  const doc = file(talk!);
+  doc.choices.answer_2 = { ...doc.choices.answer_1, label: { prose: 'another' } }; // another program's: a compile
+  writeFileSync(join(cart, talk!), JSON.stringify(doc, null, 2) + '\n');
+  await loaded;
+  await quiet();
+  await p.locator('textarea', { hasText: 'sigma' }).first().click();
+  await p.mouse.click(...BLANK);
+  await until(() => !!has('sigma').length, 'saved');
+  await quiet();
+  const closed = p.waitForEvent('close');
+  await closes();
+  await closed;
+  assert.deepEqual(asked, Array(3).fill('beforeunload'));
+});

@@ -1,4 +1,4 @@
-// size: allow 331, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco)
+// size: allow 334, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -42,6 +42,9 @@ export const chapterLabel = (index: number) => `Chapter ${COUNT[index] ?? index 
 export const locked = (f: Failed) =>
   /Access Handles? cannot be created|^The object is in an invalid state\.?$/.test(f.message);
 
+/** Said where nothing is wrong with the save (owner, 2026-12-31). */
+export const KEPT = "Your save is kept. Please don't delete the app.";
+
 /**
  * The line under the save-error headline: a dev cartridge error's own text (save.md); an unconfirmed
  * Start over its words; the browser's save-file lock a sentence; in a dev build (`?dev=1`) any other
@@ -64,7 +67,7 @@ export const detail = (f: Failed, dev = false) =>
             ? undefined
             : f.startOver
               ? 'The save could not be opened.'
-              : "The save could not be opened. Your save is kept. Please don't delete the app.";
+              : `The save could not be opened. ${KEPT}`;
 
 // Book UI Conditions details: seconds under two minutes, whole minutes under two hours, then hours.
 export const dur = (s: number) =>
