@@ -62,7 +62,7 @@ salve_01 in withy_chest  edible.applies.0.status -> statuses/mending, edible.cur
 salve_02 in withy_chest  edible.applies.0.status -> statuses/mending, edible.cures.0 -> statuses/bleeding
 salve_03 in withy_chest  edible.applies.0.status -> statuses/mending, edible.cures.0 -> statuses/bleeding
 sisters_book in press
-sisters_knife in withy_chest
+sisters_knife @withy_store
 sleep_root_01 in withy_chest
 sleep_root_02 in withy_chest
 warming_draught_01 in withy_chest  edible.cures.0 -> statuses/chilled, edible.cures.1 -> statuses/wet

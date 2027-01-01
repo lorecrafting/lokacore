@@ -6,8 +6,8 @@
   "room_line": "item.sisters_knife.room",
   "description": "item.sisters_knife.description",
   "location": {
-    "in": "item",
-    "item": "withy_chest"
+    "in": "room",
+    "room": "withy_store"
   },
   "mass_grams": 60,
   "tags": [

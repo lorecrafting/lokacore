@@ -20,8 +20,8 @@
         "sisters_knife"
       ],
       "from": {
-        "in": "item",
-        "item": "withy_chest"
+        "in": "room",
+        "room": "withy_store"
       }
     }
   },
