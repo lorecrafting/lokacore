@@ -1,4 +1,4 @@
-// npm run test:unsaved: what is typed after an Add, whose box is not there yet, is kept (docs/system/build/README.md). Real keys.
+// npm run test:unsaved-390: what is typed after an Add, whose box is not there yet, is kept (docs/system/build/README.md). Real keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
