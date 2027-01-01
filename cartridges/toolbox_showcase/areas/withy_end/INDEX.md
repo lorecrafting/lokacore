@@ -116,7 +116,7 @@ osk_talk  choices.reason.policy.items.1.item.status -> statuses/calm, choices.re
 quill_talk  choices.climb.policy.items.1.skill -> skills/stealth, choices.climb.steps.0.skill -> skills/climb, choices.quiet.steps.0.skill -> skills/stealth, choices.way.steps.0.skill -> skills/wayfinding
 sela_talk
 
-## Reactions (72)
+## Reactions (73)
 antidote_filled
 break_fever_works  steps.0.status -> statuses/chilled, steps.1.status -> statuses/wet, steps.2.status -> statuses/soaked
 clear_mind_draught_filled
@@ -170,6 +170,7 @@ osk_told_tale  steps.0.status -> statuses/calm
 perch_shared  steps.0.status -> statuses/calm, steps.1.status -> statuses/well_fed, steps.2.status -> statuses/well_fed, steps.3.status -> statuses/calm
 pick_press_opens
 pot_goes_over
+press_broken_shut
 restoring_draught_filled
 salve_filled
 sleep_root_regrows

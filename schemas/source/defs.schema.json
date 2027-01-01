@@ -1186,7 +1186,7 @@
             },
             "traverse_reason": {
               "$ref": "#/$defs/TextKey",
-              "description": "What the player reads when this exit's condition refuses them, in place of the engine's words."
+              "description": "What the player reads when this exit's condition refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -6441,7 +6441,7 @@
             },
             "traverse_reason": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "What the player reads when this exit's condition refuses them, in place of the engine's words."
+              "description": "What the player reads when this exit's condition refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -9077,7 +9077,7 @@
       "properties": {
         "closes_reason": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "What the player reads when closes_when keeps the barrier open, in place of the engine's words."
+          "description": "What the player reads when the condition to close refuses them, in place of the usual words."
         },
         "closes_when": {
           "$ref": "#/$defs/partial.Policy",
@@ -9105,7 +9105,7 @@
         },
         "opens_reason": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "What the player reads when opens_when keeps the barrier shut, in place of the engine's words."
+          "description": "What the player reads when the condition to open refuses them, in place of the usual words."
         },
         "opens_when": {
           "$ref": "#/$defs/partial.Policy",
@@ -9437,7 +9437,7 @@
             },
             "get_reason": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "What the player reads when the condition to take refuses them, in place of the engine's words."
+              "description": "What the player reads when the condition to take refuses them, in place of the usual words."
             },
             "put": {
               "$ref": "#/$defs/partial.Policy",
@@ -9445,7 +9445,7 @@
             },
             "put_reason": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "What the player reads when the condition to put refuses them, in place of the engine's words."
+              "description": "What the player reads when the condition to put refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -11161,7 +11161,7 @@
             },
             "enter_reason": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "What the player reads when this room's condition refuses them, in place of the engine's words."
+              "description": "What the player reads when this room's condition refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -11858,7 +11858,7 @@
             },
             "enter_reason": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "What the player reads when the built room's condition refuses them, in place of the engine's words."
+              "description": "What the player reads when the built room's condition refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -12033,7 +12033,7 @@
       "properties": {
         "closes_reason": {
           "$ref": "#/$defs/TextKey",
-          "description": "What the player reads when closes_when keeps the barrier open, in place of the engine's words."
+          "description": "What the player reads when the condition to close refuses them, in place of the usual words."
         },
         "closes_when": {
           "$ref": "#/$defs/Policy",
@@ -12060,7 +12060,7 @@
         },
         "opens_reason": {
           "$ref": "#/$defs/TextKey",
-          "description": "What the player reads when opens_when keeps the barrier shut, in place of the engine's words."
+          "description": "What the player reads when the condition to open refuses them, in place of the usual words."
         },
         "opens_when": {
           "$ref": "#/$defs/Policy",
@@ -12434,7 +12434,7 @@
             },
             "get_reason": {
               "$ref": "#/$defs/TextKey",
-              "description": "What the player reads when the condition to take refuses them, in place of the engine's words."
+              "description": "What the player reads when the condition to take refuses them, in place of the usual words."
             },
             "put": {
               "$ref": "#/$defs/Policy",
@@ -12442,7 +12442,7 @@
             },
             "put_reason": {
               "$ref": "#/$defs/TextKey",
-              "description": "What the player reads when the condition to put refuses them, in place of the engine's words."
+              "description": "What the player reads when the condition to put refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -14456,7 +14456,7 @@
             },
             "enter_reason": {
               "$ref": "#/$defs/TextKey",
-              "description": "What the player reads when this room's condition refuses them, in place of the engine's words."
+              "description": "What the player reads when this room's condition refuses them, in place of the usual words."
             }
           },
           "type": "object"
@@ -15274,7 +15274,7 @@
             },
             "enter_reason": {
               "$ref": "#/$defs/TextKey",
-              "description": "What the player reads when the built room's condition refuses them, in place of the engine's words."
+              "description": "What the player reads when the built room's condition refuses them, in place of the usual words."
             }
           },
           "type": "object"

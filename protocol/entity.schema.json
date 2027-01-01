@@ -315,10 +315,10 @@
             "put": {"description":"A condition the player must meet to put something into this container.",
               "$ref": "policy.schema.json#/$defs/Policy"
             },
-            "get_reason": {"description":"What the player reads when the condition to take refuses them, in place of the engine's words.",
+            "get_reason": {"description":"What the player reads when the condition to take refuses them, in place of the usual words.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "put_reason": {"description":"What the player reads when the condition to put refuses them, in place of the engine's words.",
+            "put_reason": {"description":"What the player reads when the condition to put refuses them, in place of the usual words.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
