@@ -45,7 +45,8 @@ import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, left, onSaved, onWrite, run, running, working } from './roomedit.tsx';
-import { checked, landed, mends, missing, reheard, unrefuse } from './checks.tsx';
+import { checked, mends, missing, reheard, unrefuse } from './checks.tsx';
+import { landed } from './landed.ts';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
 import { ASIDE, COLUMN, roomy, useWide } from './pane.tsx';

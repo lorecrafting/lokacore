@@ -1,4 +1,4 @@
-// size: allow 450, one case for each way typed words were lost, over one page set-up
+// size: allow 400, one case for each way typed words were lost, over one page set-up
 // npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/build/README.md).
 // Real keys.
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from 'playwright';
 import { book, cart, file, LONG, quiet, search, sheet, slowed, until } from './builder.ts';
-import { add, box, has, press, STEPS, type } from './unsaved.ts';
+import { add, answer, BLANK, box, conversation, has, press, STEPS, type, unanswered } from './unsaved.ts'; // prettier-ignore
 
 // What Hob is called asleep: on Hob's own page in the Book, and on Hob's Build page over it.
 const asleep = () => file('text.json')['npc.hob.short_asleep'] as string;
@@ -33,7 +33,6 @@ const onTheBuildPage = async (p: Page) => {
   await text.waitFor();
   return text;
 };
-const BLANK = [1274, 400] as const; // the window's right edge: nothing to press there
 
 // Break (loka-ajh8r): each copy of the box remembers by itself what the words were typed over: the one drawn since the outside
 // change offers `Save`, which writes over that unasked. Or the reload between forgets it.
@@ -96,11 +95,6 @@ test("words refused on a thing's Build page are in the Book's box too", LONG, as
   await quiet();
 });
 
-/** The author server answers this page no more, till it is read anew. A route would not do: a reload refuses what waits there. */
-const unanswered = (p: Page, refused = false) =>
-  p.evaluate((no) => {
-    globalThis.fetch = () => (no ? Promise.reject(new TypeError('cut')) : new Promise(() => {}));
-  }, refused);
 // Break (loka-kl6f7, formwrite.ts `sends`): words left and still being saved are in no box and not in the file once the page is read
 // anew.
 test('words still being saved outlast a reload', LONG, async () => {
@@ -193,17 +187,6 @@ test("words of an Add wait for the box typed in on a thing's own page", LONG, as
 });
 
 // The rest: what the box off sight keeps (ahead.ts `typeNew`), each break one no older case fails on.
-const conversation = async () => {
-  const p = await book(1280);
-  await STEPS.answer!(p, 1280);
-  return p;
-};
-const answer = async (p: Page, words: string) => {
-  await type(p, words);
-  await p.mouse.click(...BLANK);
-  await until(() => !!has(words).length, words);
-  await quiet();
-};
 
 // Break (`back`): the same Add, pressed once the first one's box has its words, still taken for the first pressed again.
 test('an Add pressed again once its words are in their box adds another', LONG, async () => {
@@ -394,57 +377,4 @@ test("a cutscene page's words still being saved outlast a reload", LONG, async (
   await until(() => !!has('omega and psi').length, 'saved');
   await p.close();
   await quiet();
-});
-
-const adds = (p: Page) => sheet(p).getByRole('button', { name: 'Add answer', exact: true }).last();
-// Break (loka-kl6f7, ahead.ts `keptFor`): words typed after an Add are gone if the page is read anew before it is answered, or once
-// it was refused.
-test('words for an Add not made yet outlast a reload', LONG, async () => {
-  const p = await conversation();
-  await answer(p, 'iota');
-  for (const refused of [false, true]) {
-    const words = refused ? 'tau' : 'rho';
-    await adds(p).waitFor(); // the page says Loading… till its file has come, which `unanswered` would cut off
-    await unanswered(p, refused);
-    await press(p, 'Add answer');
-    await type(p, words);
-    if (refused) await p.getByRole('alert').first().waitFor();
-    else await p.getByRole('textbox', { name: 'They say' }).first().click(); // its box off sight left for another, or not
-    await p.reload();
-    await press(p, 'Add answer');
-    await p.locator('textarea', { hasText: words }).waitFor();
-    await quiet();
-    await p.mouse.click(...BLANK); // as any box left
-    await until(() => !!has(words).length, words);
-    await quiet();
-  }
-  await p.close();
-});
-
-// Break (loka-kl6f7, ahead.ts `cut`): the words for an Add cut off take the place of those kept for one before, unsaid; or, where
-// another program made that line meanwhile, are written over its words by a click in the box and out.
-test('words for two Adds cut off are joined, and ask before a line made there', LONG, async () => {
-  const p = await conversation();
-  await answer(p, 'kappa');
-  const [talk] = has('kappa');
-  for (const words of ['rho', 'tau']) {
-    await adds(p).waitFor();
-    await unanswered(p, true);
-    await press(p, 'Add answer');
-    await type(p, words);
-    await p.getByRole('alert').first().waitFor();
-    if (words === 'tau') {
-      const doc = file(talk!);
-      doc.choices.answer_2 = { ...doc.choices.answer_1, label: { prose: 'their words' } }; // where the Add would have made it
-      writeFileSync(join(cart, talk!), JSON.stringify(doc, null, 2) + '\n');
-      await quiet();
-    }
-    await p.reload();
-  }
-  await p.locator('textarea', { hasText: 'rho tau' }).click();
-  await p.mouse.click(...BLANK);
-  await p.getByText(/^Changed on disk.*their words/).waitFor();
-  await quiet();
-  assert.ok(has('their words').length, 'not written over');
-  await p.close();
 });

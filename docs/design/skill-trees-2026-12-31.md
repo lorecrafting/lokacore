@@ -1,7 +1,8 @@
 # Skill trees for Loka: the full set, with depth (design, 2026-12-31)
 
-Status: **design for the owner. Nothing is built, nothing is story text.** Every tree, box, state, herb and item name
-is a working name, and every sample line is a working example: the owner writes each word the player reads. Every number
+Status: **approved by the owner on 2027-01-01, all nine steps** ([record](../decisions/owner-decision-skill-trees-2027-01-01.md), which answers section 11).
+[Combinations and actions](combinations-2027-01-01.md) adds the actions each step also brings. Nothing here is story text. Every tree, box, state, herb and item name is a working name, and every sample line a working
+example: Claude [drafts the skill lines, the owner edits them](../decisions/owner-decision-skill-line-drafts-2027-01-01.md). Every number
 is a first guess for a cartridge, never an engine constant. Where the lore is silent the text says "lore open".
 
 It replaces the first proposal of the same day (this file's first version, in git), and builds on the
@@ -1131,6 +1132,8 @@ Steps 1 and 2 wait for nothing: not for the save work, not for the moves. They a
 because states in talks, thefts and herb-gathering use today's engine.
 
 ## 11. Questions for the owner
+
+**All answered yes on 2027-01-01** ([record](../decisions/owner-decision-skill-trees-2027-01-01.md)); 3 as the PM recommended.
 
 1. **May a fight follow the player into the next room?** Today a foe never pursues. Leading a fight to water, a
    doorway, a snare or the guards is most of "the world as a weapon", and your example needs it.

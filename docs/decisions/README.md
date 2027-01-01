@@ -11,6 +11,9 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2027-01-01 [Owner decision: depth is the goal the showcase is measured against](owner-decision-depth-goal-2027-01-01.md): the actions open to everyone are approved; each step passes the depth bar; people and foes act as the player does; learning is unlimited, about eight skills are ready at once.
+- 2027-01-01 [Owner decision: the skill trees are built, all of them](owner-decision-skill-trees-2027-01-01.md): fourteen trees in nine steps, in the showcase; a spell in a fight uses the round; a marked foe may follow one room; a foe may be made to fly; no mind control; a helpless foe teaches nothing
+- 2027-01-01 [Owner decision: Claude may draft the skill lines](owner-decision-skill-line-drafts-2027-01-01.md): a skill's name, description and printed lines only, marked as drafts until the owner edits them; the rest of the story stays the owner's
 - 2026-12-31 [Owner decision: how fighting skills grow](owner-decision-fighting-skills-2026-12-31.md): wins give practice, a teacher or quest opens the next box, a box gives a move; no cap yet; the four combat questions answered yes.
 - 2026-12-31 [PM decision: no fault of a rule stops time](pm-decision-no-rule-stops-time-2026-12-31.md): any fault of a rule's answer to a due job drops that answer with its record; the engine's own jobs are mended, never skipped
 - 2026-12-31 [Owner decision: combat closer to LegendMUD](owner-decision-combat-legend-2026-12-31.md): every set-aside combat idea is worked on, with a queue of skills; one design of the round first, after the save work.

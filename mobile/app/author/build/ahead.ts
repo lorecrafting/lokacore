@@ -5,11 +5,12 @@
 // a slow save ever meets one.
 import { asSaved, paragraphed, unwritten } from '../prose_rules.ts';
 import { ahead as catching, AHEAD, leaves } from './focus.ts';
-import { cursor, drafts, hiding, over, typeIn, uncursor } from './formwrite.ts';
+import { cursor, drafts, hiding, holding, over, typeIn, uncursor, unmade } from './formwrite.ts';
 import { isBox, landing, typing } from './hold.ts';
 import { paused, pressing } from './press.ts';
 import { known } from './known.ts';
 import { dropLine, keepLine, keptLine } from './linedraft.ts';
+import { fileOf } from './newborn.ts';
 
 /** A box off sight, not on the page yet. */
 function offSight(id: string, label: string) {
@@ -70,8 +71,6 @@ export function typeOut(id: string) {
 
 const [ENTER, TAB] = ['\u2028', '\u2029']; // as pressed in the box below; a pasted line break is none
 const words = (typed: string) => typed.replace(/[\u2028\u2029]/g, ' ').trim();
-type Unmade = { by: string; typed: string } | undefined;
-let unmade: Unmade; // typed for what was then refused: for the next press of the same
 /** The boxes of the page that can be typed in, in their order. */
 export const boxes = () =>
   [...document.querySelectorAll<HTMLTextAreaElement>('[data-box]')].filter(
@@ -84,10 +83,10 @@ function newCursor() {
 }
 /** Enter and Tab in `box` are kept as marks among its words. */
 function marks(box: HTMLTextAreaElement) {
-  // before the first letter these are the press again, not words
+  const first = box.value; // before the first letter these are the press again, not words
   box.onbeforeinput = (e) => {
     const enter = e.inputType === 'insertLineBreak';
-    if (enter || (!box.value && e.data === ' ')) e.preventDefault();
+    if (enter || (box.value === first && e.data === ' ')) e.preventDefault();
     if (enter && box.value) mark(ENTER);
   };
   const mark = (key: string) => box.setRangeText(key, box.selectionStart, box.selectionEnd, 'end');
@@ -130,17 +129,19 @@ function composes(box: HTMLTextAreaElement) {
 }
 /** The draft box `box` shows: its page's copy and its sheet's (form.tsx `box`) have one. */
 const draftOf = (box: string) => box.slice(0, box.lastIndexOf(']') + 1) || box;
-/** What goes between `text` and the words `typed` after it: those kept from an earlier Add, to field `will`, are not run into the
- * next one's. With no `will` they are typed on, as in any box. */
-const between = (text: string, typed: string, will?: string) =>
-  will && /\S$/.test(text) && /^\S/.test(typed) ? ' ' : '';
+/** What goes between `text` and the words `typed` after it: those an Add (`adds`) finds kept from an earlier one are not run into
+ * its own. Enter and Tab type on in a box that is there, as any typing does. */
+const between = (text: string, typed: string, adds: boolean) =>
+  adds && /\S$/.test(text) && /^\S/.test(typed) ? ' ' : '';
 /** What is typed for box `to`, kept as its draft: typed on after that, the draft has it whole, and once. A page gone before the
- * Add went through keeps what is in `box`, or `waits` for the Add pressed again, as field `will`'s, where it would stand, typed
- * over nothing: a line another program made there is asked about (theirs.tsx; loka-kl6f7). */
+ * Add went through keeps what is in `box`, or `waits` for the Add pressed again, as field `will`'s, where it would stand. Kept
+ * for what is not known to be made, it is typed over nothing: a line another program made there is asked about (theirs.tsx;
+ * loka-kl6f7). */
 function keptFor(
   to: () => string | undefined,
   box: HTMLTextAreaElement,
   waits: () => boolean,
+  adds: boolean,
   will?: string,
 ) {
   let kept: { key: string; typed: string } | undefined;
@@ -150,14 +151,14 @@ function keptFor(
   const cut = () => {
     const typed = words(box.value);
     if (!will || !typed || !(waits() || (box.isConnected && !key()))) return;
-    const had = drafts.has(will);
-    put(will, typed);
-    if (!had) over.set(will, '~');
+    put(will, typed, true);
   };
-  const put = (at: string, typed: string) => {
-    const [its, draft] = [draftOf(at), drafts.get(draftOf(at)) ?? ''];
+  const put = (at: string, typed: string, anew = false) => {
+    const its = draftOf(at);
+    const [is, draft] = [drafts.has(its), drafts.get(its) ?? ''];
     const first = draft.slice(0, draft.length - had(draft));
-    typeIn(at, its, first + between(first, typed, will) + typed);
+    typeIn(at, its, first + between(first, typed, adds) + typed);
+    if (anew && !is) over.set(its, '~');
     kept = { key: at, typed };
   };
   hiding.add(cut);
@@ -174,13 +175,24 @@ function into(box: HTMLTextAreaElement) {
   box.focus({ preventScroll: true });
   box.setSelectionRange(box.value.length, box.value.length);
 }
-/** Which press `left` was: its page, its words and its value. */
+/** Which press `left` was: its page (sheet.tsx `spot`), its words and its value. */
 const pressOf = (left: HTMLElement | null) =>
   JSON.stringify([
-    known.sheets(),
+    left?.closest<HTMLElement>('[data-spot]')?.dataset.spot,
     left?.ariaLabel ?? left?.textContent,
     (left as HTMLInputElement | null)?.value,
   ]);
+/** The pages that press `by` of an Add may stand in: its own, `<room>:<its page>`, and that room's. */
+export const pagesOf = (by: string) => {
+  const [room = '', ...its] = ((JSON.parse(by) as [string | null])[0] ?? '').split(':');
+  return [[room, ...its].join(':'), its.join(':'), `room:${room}`];
+};
+/** `files` were deleted: one there later may be another, which nothing held or typed for an Add goes into. */
+export const gone = (files: string[]) => {
+  holding.forEach((h) => files.includes(h.file) && (h.gone = true));
+  for (const by of unmade.keys())
+    if (pagesOf(by).some((p) => files.includes(fileOf(p) ?? ''))) unmade.delete(by);
+};
 /** Takes what is typed from a press that opens a page with a box to write in, till that box, `to`, is drawn and nothing is
  * `busy`. The answer is told whether the page was made; what is typed for a `to` given is kept for it, made or not. The
  * Hold is taken at once, as the reload would come between. The author gone from it by then, the box keeps the words as its
@@ -191,22 +203,23 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
   const [to, find] = [given ?? newCursor(), drawnBox(given ? [] : boxes())];
   const left = document.activeElement as HTMLElement | null;
   const box = offSight(AHEAD, 'Words for the new page');
-  const early = { by: pressOf(left), typed: '' }; // the author left before the answer, while it is `unmade`
-  box.value = unmade?.by === early.by ? unmade.typed : '';
-  unmade = undefined;
+  const [by, early] = [pressOf(left), { typed: '' }]; // the author left before the answer, while it is `unmade`
+  box.value = unmade.get(by)?.typed.concat(' ') ?? ''; // what is typed next is not run into them; a save trims it
+  unmade.delete(by);
+  const takes = () => unmade.get(by) === early && unmade.delete(by);
   let [made, ended]: [boolean?, boolean?] = []; // `ended`: the words are in their box, or never will be
-  const its = keptFor(to, box, () => unmade === early, will);
+  const its = keptFor(to, box, takes, !given, will);
   const keeps = () => {
     hiding.delete(keeps);
     const [key, typed] = [its.key(), words(box.value)];
     if (!typed) return;
-    if (!key || (!given && made === false)) return void (unmade = Object.assign(early, { typed }));
-    its.put(key, typed);
-    if (document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
+    const waits = !key || (!given && made === false && !its.stands());
+    if (waits) unmade.set(by, Object.assign(early, { typed }));
+    else its.put(key, typed, !given && !made);
+    if (!waits && document.activeElement !== box) uncursor(key); // the author is gone: only a box they go into is theirs again
     known.redraw();
   };
-  hiding.add(keeps);
-  const composing = (marks(box), composes(box));
+  const composing = (hiding.add(keeps), marks(box), composes(box));
   box.onblur = () => {
     if (catching()) return; // the window's own blur
     keeps();
@@ -227,21 +240,20 @@ export function typeNew(busy: () => boolean, given?: () => string | undefined, w
     if (!on && tries) return void setTimeout(() => land(away ? tries : tries - 1), 50);
     const cursorBack = backTo(at);
     if (!on) box.blur();
-    else goesIn(box.value, on, its.had(on.value), will);
+    else goesIn(box.value, on, its.had(on.value), !given);
     end(); // after its blur
     if (on && gone) cursorBack();
   };
   const answer = (ok: boolean) => {
     made = ok;
     if (!ok) return (end(), giveBack(box, left));
-    if (unmade === early) ((unmade = undefined), keeps());
+    if (takes()) keeps();
     land();
   };
   return Object.assign(answer, {
     back: () => {
       if (ended) return undefined;
-      if (unmade === early) unmade = undefined;
-      hiding.add(keeps);
+      (takes(), hiding.add(keeps));
       into(box);
       return !!words(box.value);
     },
@@ -256,10 +268,10 @@ function giveBack(box: HTMLTextAreaElement, left: HTMLElement | null): void {
 }
 /** What was typed goes to box `on` as if typed there: Enter and Tab too, each on to where that key goes from there
  * (onward.tsx), and no further than a box that has nowhere to go on to. The last `had` letters there are these already. */
-function goesIn(typed: string, on: HTMLTextAreaElement, had: number, will?: string) {
+function goesIn(typed: string, on: HTMLTextAreaElement, had: number, adds: boolean) {
   on.focus();
   on.setSelectionRange(on.value.length - had, on.value.length);
-  const parts = `${had ? '' : between(on.value, typed, will)}${typed}`.split(/([\u2028\u2029])/);
+  const parts = `${had ? '' : between(on.value, typed, adds)}${typed}`.split(/([\u2028\u2029])/);
   for (const [i, part] of parts.entries()) {
     if (part !== ENTER && part !== TAB) {
       if (part) document.execCommand('insertText', false, part);

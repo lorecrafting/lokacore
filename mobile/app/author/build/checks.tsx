@@ -18,11 +18,11 @@ import {
   type Refused,
 } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
-import { aim, aimAt, discardField, drafts, id, unaim, type At, type Step } from './formwrite.ts';
+import { aim, aimAt, discardField, drafts, id, unaim, unmade, type At } from './formwrite.ts';
 import { heading } from './homes.tsx';
+import { opens } from './one.ts';
 import { onward, sheetOf, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
-import { cutPages } from './cutpages.tsx';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { linkWord } from './linkword.tsx';
@@ -31,9 +31,8 @@ import { openSource } from './source.ts';
 import { asName, led, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
-import { io } from './roomedit.tsx';
 import { PROSE } from './sentence.tsx';
-import { act, rare } from './sheet.tsx';
+import { act, called, parts, rare } from './sheet.tsx';
 import type { Said } from './play.tsx';
 
 const WORDS = {
@@ -46,6 +45,7 @@ const WORDS = {
   unconfirmed: 'not confirmed.',
   unwritten: 'unwritten',
   discard: 'Discard',
+  add: 'Add',
   putBack: 'Restore',
   world: 'The world',
   editor: 'Open the file in the code editor',
@@ -86,6 +86,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const said = why.map((r, i) => ({ ...r, i, row: refusalRow(r, rows[i]!, i, to) }));
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
   const typed = [...open.map((l) => typedRow(l, to)), ...fields.map((l) => leftRow(l, to))];
+  for (const [by, u] of unmade) typed.push(unmadeRow(by, u.typed, to));
   const odd = untaken.map(({ key }) => keyRow(key, to));
   const found = findings(heard).map((f, i) => foundRow(f, `found ${i}`, to));
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
@@ -250,25 +251,23 @@ function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fi
     typedWords(l.typed, rare(WORDS.discard, drop, 'discard')),
   );
 }
-let read: unknown; // the /story the files were last read under
-/** Reads the files with words not saved, once under each /story: those they have by now were saved after all, the page gone
- * before its answer, and are not to come back once undone (loka-kl6f7). */
-export function landed() {
-  for (const at of drafts.keys()) if (at.includes('.cut page ')) cutPages(at.split(' page ')[0]!); // each box drops its own
-  if (read === known.files) return;
-  read = known.files;
-  for (const file of new Set(leftFields().map((l) => l.file)))
-    void io
-      .source(file)
-      .then(({ bytes }) => {
-        for (const { key, path, typed, ...l } of leftFields()) {
-          if (l.file !== file) continue;
-          const has = path.reduce((v: any, s) => v?.[s], JSON.parse(bytes));
-          if (has !== undefined && String(has?.prose ?? has) === typed) drafts.delete(key);
-        }
-        known.redraw();
-      })
-      .catch(() => {}); // gone, not reached or no JSON: read again under the next
+/** What was typed for an Add that made nothing, or was not answered: the way to the page it is on, where the same press has it. */
+function unmadeRow(by: string, typed: string, to: Act) {
+  const [spot, label, value] = JSON.parse(by) as (string | null)[];
+  const at = `typed ${by}`;
+  const on = spot && parts(spot)[0] ? spot : undefined; // else in the Book: under what stands open there (one.ts), or none
+  const press = pressed(at, to, () => {
+    to.close();
+    if (on) known.open(on);
+    else if (spot?.includes(':')) opens(spot);
+  });
+  const what = value || label || WORDS.add;
+  const drop = () => (unmade.delete(by), known.redraw(), to.redraw());
+  return row(
+    at,
+    [led(on ? called(on) : what, by, press), `: ${on ? `${what} ` : ''}${WORDS.unsaved}`],
+    typedWords(typed, rare(WORDS.discard, drop, 'discard')),
+  );
 }
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */
 let refusal = { at: '', note: '' };

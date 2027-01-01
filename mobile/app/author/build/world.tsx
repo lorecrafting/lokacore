@@ -1,4 +1,4 @@
-// size: allow 404, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 410, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -40,7 +40,11 @@ import {
   id,
   makes as newFor,
   keep,
+  mine,
+  sends,
   set,
+  still,
+  typeIn,
   type At,
   type Block,
   type Ops,
@@ -49,6 +53,7 @@ import {
 import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { KEYED, NAMED, nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { offers, ordered } from './refs.ts';
+import { asks, conflicts } from './theirs.tsx';
 import { CARET } from './hold.ts';
 import { known } from './known.ts';
 import { note } from './note.tsx';
@@ -292,6 +297,7 @@ const keyed = ({ keys, name }: Pick, text: string) =>
   keys.find((k) => name?.(k).toLowerCase() === text.trim().toLowerCase()) ?? text;
 /** A field naming a definition, `key` its id, shown by its name (`pick.name`): typing a name or a key sends (`send`) its key,
  * and any other is refused at the field. */
+// size: allow 47, one field: its draft, what it says of it, its write and its box read one another
 export function field(
   key: string,
   label: string,
@@ -299,6 +305,8 @@ export function field(
   pick: Pick,
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
+  const shown = value && pick.name ? pick.name(value) : value;
+  still(key, shown); // what it was typed over, and whether it was saved as the page went
   const text = drafts.get(key);
   const none = text ? refused(pick, keyed(pick, text)) : undefined;
   const no = none && (pick.left?.(text!) ?? none);
@@ -308,11 +316,23 @@ export function field(
     told.delete(key);
     if (k === value) return known.redraw();
     // not written: a typed key is kept to write on leaving unless newer typing replaced it; a press says and keeps nothing
-    void send(k, busy)?.then((ok) => ok || !busy || keep(key, pick.name?.(k) ?? k));
+    const v = pick.name?.(k) ?? k;
+    void sends(send(k, busy), { key, v, was: shown })?.then((ok) =>
+      ok ? mine(key, shown, v) : busy && keep(key, v, key, shown),
+    );
+  };
+  const leave = () => {
+    const t = drafts.get(key);
+    if (pressing === key || t === undefined) return;
+    if (conflicts(key, shown)) return known.redraw(); // kept, and asked about below
+    const k = keyed(pick, t);
+    if (t === '' || pick.keys.includes(k))
+      write(t === '' ? value : k); // emptied: the key shows again
+    else (told.add(key), known.redraw());
   };
   const small = (tone: 'danger' | 'dim') => ({ ...buildType.note, color: ink(tone) });
   return [
-    input(key, label, value, text, pick, write),
+    input(key, label, text ?? shown, leave),
     no && !told.has(key) ? (
       <Text key={`no ${key}`} style={small('danger')}>
         {no}
@@ -321,6 +341,7 @@ export function field(
     <Text key={`told ${key}`} aria-live="polite" style={small('danger')}>
       {told.has(key) ? no : ''}
     </Text>,
+    no ? null : asks(key, key, shown, leave),
     ...picks(key, value, pick, text ?? '', write),
   ];
 }
@@ -362,28 +383,13 @@ function picks(
 }
 
 /** The field's input: blur writes an exact key, else holds its refusal. */
-function input(
-  key: string,
-  label: string,
-  value: string,
-  text: string | undefined,
-  pick: Pick,
-  write: (k: string) => void,
-) {
-  const { keys, name } = pick;
-  const kept = focusing(key, () => {
-    const t = drafts.get(key);
-    if (pressing === key || t === undefined) return;
-    const k = keyed(pick, t);
-    if (t === '' || keys.includes(k))
-      write(t === '' ? value : k); // emptied: the key shows again
-    else (told.add(key), known.redraw());
-  });
+function input(key: string, label: string, value: string, leave: () => void) {
+  const kept = focusing(key, leave);
   return (
     <TextInput
       key={key}
       accessibilityLabel={label}
-      value={text ?? (value && name ? name(value) : value)}
+      value={value}
       style={INPUT}
       autoFocus={kept.autoFocus} // the field with the cursor when the web page reloaded
       {...CARET}
@@ -395,7 +401,7 @@ function input(
         (e.target as unknown as Element | null)?.scrollIntoView?.({ block: 'start' });
       }}
       onChangeText={(t) => {
-        drafts.set(key, t);
+        typeIn(key, key, t);
         told.delete(key);
         known.redraw();
       }}

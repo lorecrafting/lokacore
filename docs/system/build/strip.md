@@ -93,7 +93,9 @@
   confirmed. `Discard` on a line not saved drops its words and turns, in its place, into `Restore` (`discarded.`), until
   the line is next edited or the page reloads. A field left with words it or the compile refused is such a line too
   (`<name>: weight (grams) not saved.`; loka-mgcff.19): the name opens its page at the field, and `Discard` drops the
-  words for good. A refusal of no file is `The world: …`, plain text. A description or room line with no word that leads
+  words for good. The first words typed for an Add that was refused, or not answered before the page was read anew, are one
+  too (`<page>: <button> not saved.`; loka-utsro): the name opens the page, where the same button has them. A refusal of no file is `The world: …`,
+  plain text. A description or room line with no word that leads
   to its thing says so (`Attic: No word of its description leads to “iron stove”, so the player cannot press it.`), and
   `Link a word` under it asks which: the line's own words stand there as presses, and the one chosen is linked, one
   write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for. `Worth a look`: what the compile warns of,

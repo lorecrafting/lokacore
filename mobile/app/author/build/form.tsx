@@ -30,7 +30,6 @@ import {
   type Step,
   BUSY,
   fieldName,
-  about,
   folds,
   isSaved,
   mine,
@@ -50,7 +49,7 @@ import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
 import { newest } from './latest.ts';
 import { setNew } from './newstep.ts';
-import { note, refusal } from './note.tsx';
+import { about, note, refusal } from './note.tsx';
 import { numbered, worded } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
 import { asks, conflicts } from './theirs.tsx';
@@ -333,7 +332,7 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
     if (v !== undefined && v !== '' && its.v !== shown)
       void sends(set(own.at, own.path, prose ? { prose: v } : v, BUSY), its)?.then(
         (ok) =>
-          ok ? (mine(box, shown, its.v, key), wrote(id(at, path))) : keep(key, t!, box, shown), // not written: leaving the field again writes it
+          ok ? (mine(box, shown, its.v, key), wrote(id(at, path))) : keep(key, its.v, box, shown), // not written: leaving the field again writes it
       );
     else takenBack(box, key);
   };

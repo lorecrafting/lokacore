@@ -5,9 +5,11 @@ import { say as asks, told } from '../../../../kernel/ts/play/say.ts';
 import type { Message } from '../live.ts';
 import { keyOf, tidy } from './checksaid.ts';
 import { hasName, toName } from './conversation.tsx';
-import { aimAt, type Step } from './formwrite.ts';
+import { aimAt, id, opened, type At, type Step } from './formwrite.ts';
 import { given, refKey, said } from './given.ts';
+import { rootDoc } from './generic.tsx'; // a cycle: read at press time only
 import { fileOf } from './homes.tsx';
+import { addsKey } from './itempage.tsx'; // a cycle, as generic.tsx's
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { stem } from './refs.ts';
@@ -39,19 +41,25 @@ function me({ file, key }: Finding): Part {
   return ref ? asName(ref) : fileSaid(file);
 }
 const its = (f: Finding) => (f.detail ? `, “${spaced(f.detail)}”` : '');
+const inArea = (file: string) => /^areas\/\w+\.json$/.test(file);
 /** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
 export function openAt(ref: string, path: Step[]) {
   const file = fileOf(ref);
   const [node, key = ''] = ref.split(':').at(-1)!.split('/');
   const dir = KINDS.find((k) => k.node === node)?.dir;
-  aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
+  aimAt(file, inArea(file) && dir ? [dir, key, ...path] : path);
   known.open(`def:${file}`);
 }
-/** Opens field `key`, at `path` of `file`, with the words left in it. */
+/** Opens field `key`, at `path` of `file`, with the words left in it; of a part the file has not, at the Add that has them again. */
 export function openLeft(l: { ref: string; key: string; file: string; path: Step[] }) {
   if (l.path.join() === 'name' && hasName(l.ref)) return toName(l.ref);
   reveal(l.key, true); // typed in on a page that draws it unwritten, as All settings does not
   aimAt(l.file, l.path);
+  const its = l.path.slice(0, inArea(l.file) ? 2 : 0); // where the thing is in its file
+  const part = l.path.slice(0, its.length + 1);
+  const has = part.reduce((v: any, s) => v?.[s], rootDoc(l.file)) !== undefined;
+  if (!has && l.path.length > part.length)
+    opened.add(addsKey(l.file)).add(id({ file: l.file } as At, [...its, '+'])); // whichever its page has
   known.open(`def:${l.file}`);
 }
 type Talk = {

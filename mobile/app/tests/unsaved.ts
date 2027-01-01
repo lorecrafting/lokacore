@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { cart, quiet, search, sheet, until } from './builder.ts';
+import { book, cart, quiet, search, sheet, until } from './builder.ts';
 
 /** The files of the world whose text has `words`. */
 export const has = (words: string) =>
@@ -78,4 +78,24 @@ export const described = async (p: Page, name: string) => {
   await quiet();
   await p.getByRole('button', { name: 'Edit the words', exact: true }).last().click();
   return has(`plain ${name}`)[0]!;
+};
+export const BLANK = [1274, 400] as const; // the window's right edge: nothing to press there
+/** The author server answers this page no more, till it is read anew; or refuses it, a second later: what is typed has begun by
+ * then. A route would not do: a reload refuses what waits there. */
+export const unanswered = (p: Page, refused = false) =>
+  p.evaluate((no) => {
+    globalThis.fetch = () =>
+      new Promise((_, cut) => void (no && setTimeout(() => cut(new TypeError('cut')), 1000)));
+  }, refused);
+/** A new conversation with an answer added, whose words are typed next. */
+export const conversation = async () => {
+  const p = await book(1280);
+  await STEPS.answer!(p, 1280);
+  return p;
+};
+export const answer = async (p: Page, words: string) => {
+  await type(p, words);
+  await p.mouse.click(...BLANK);
+  await until(() => !!has(words).length, words);
+  await quiet();
 };

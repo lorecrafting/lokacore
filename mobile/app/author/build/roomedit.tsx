@@ -13,11 +13,11 @@ import {
 } from '../../../../kernel/ts/play/mapedit.ts';
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { space } from '../../book/tokens.ts';
-import { typeNew } from './ahead.ts';
+import { gone, typeNew } from './ahead.ts';
 import { ink, inRow } from './build.ts';
 import { journaled, landed } from './undos.ts';
 import type { Hooks } from './field.tsx';
-import { BUSY, gone, nameFirst } from './formwrite.ts';
+import { BUSY, nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';

@@ -6,7 +6,7 @@ import { tagOf } from '../../../../kernel/ts/play/say.ts';
 import { ink } from './build.ts';
 import { ABOUT, fresh, keeps, refusedValue, settable, suited, takes } from './factrow.ts';
 import { INPUT } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, mine, set, still, takenBack, typeIn, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, mine, sends, set, still, takenBack, typeIn, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
 import { newest } from './latest.ts';
 import { asks, conflicts } from './theirs.tsx';
@@ -62,15 +62,15 @@ export function factValue(
   if (kind?.type === 'bool') return picks(l, path, at, [true, false]);
   if (kind?.values) return picks(l, path, at, kind.values);
   const shown = typeof value === 'boolean' || value === undefined ? '' : String(value);
-  const t = drafts.get(key)?.trim();
-  const no = t ? refusedValue(fact, read(t)) : undefined;
+  const no = (t = drafts.get(key)?.trim()) => (t ? refusedValue(fact, read(t)) : undefined);
   const write = () => {
     const t = drafts.get(key)?.trim();
-    if ((t && refusedValue(fact, read(t))) || conflicts(key, shown)) return known.redraw(); // kept, and said below
+    if (no(t) || conflicts(key, shown)) return known.redraw(); // kept, and said below
     drafts.delete(key);
     if (!t || t === shown) return takenBack(box, key);
-    void set(at, path, read(t), BUSY)?.then((ok) =>
-      ok ? (mine(box, shown, t, key), openOnly()) : keep(key, t, box, shown),
+    const v = String(read(t)); // as it will be shown
+    void sends(set(at, path, read(t), BUSY), { key, v, was: shown })?.then((ok) =>
+      ok ? (mine(box, shown, v, key), openOnly()) : keep(key, v, box, shown),
     );
   };
   return [
@@ -85,6 +85,6 @@ export function factValue(
       onChangeText={(t) => typeIn(box, key, t)}
       {...focusing(box, write)}
     />,
-    no ? refusal(no) : asks(box, key, shown, write),
+    no() ? refusal(no()!) : asks(box, key, shown, write),
   ];
 }

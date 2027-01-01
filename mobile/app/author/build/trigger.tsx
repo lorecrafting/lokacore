@@ -16,7 +16,7 @@ import { firstWords } from '../../../../kernel/ts/play/script.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
-import { BUSY, drafts, id, keep, opened, ops, send, toggle, type At, type Step } from './formwrite.ts'; // prettier-ignore
+import { BUSY, discardField, drafts, focusing, id, keep, mine, opened, ops, send, sends, still, takenBack, toggle, typeIn, type At, type Step } from './formwrite.ts'; // prettier-ignore
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
 import { given, said } from './given.ts';
 import { areaName } from './homes.tsx'; // a cycle: read at render time only
@@ -25,6 +25,7 @@ import { row, tell } from './roomedit.tsx';
 import { ordered } from './refs.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
 import { act } from './sheet.tsx';
+import { asks, conflicts } from './theirs.tsx';
 import { field as pick } from './world.tsx';
 
 export const WORDS = {
@@ -148,6 +149,11 @@ export function plays(on: On, kind = kindOf(on)) {
   return WORDS.quest(called('quest', on.quest), spaced(keyOf(on.outcome)));
 }
 
+/** Writes the whole on; an ending typed for the quest it left, and not taken, goes with that. */
+const switched = (at: At, path: Step[], next: On, busy?: string) =>
+  send(at, ops(path, next), undefined, busy).then(
+    (ok) => (ok && discardField(id(at, [...path, 'outcome'])), ok),
+  );
 /** What `kind`'s `offered` start on, by name: a bed and an area in a row, the rest a long-list field (world.tsx). */
 function values(at: At, path: Step[], kind: Kind, offered: On[], on: On, put: Put) {
   if (kind === 'start' || !Object.keys(on).length) return null;
@@ -170,7 +176,7 @@ function values(at: At, path: Step[], kind: Kind, offered: On[], on: On, put: Pu
     { kind: kind === 'entered' ? 'room' : kind, ...all },
     (k, busy) => {
       const next = offered.find((o) => keyOf(o[kind]) === k);
-      return next && send(at, ops(path, next), undefined, busy);
+      return next && switched(at, path, next, busy);
     },
   );
 }
@@ -190,7 +196,7 @@ export function triggers(at: At, path: Step[], on: On = {}, end?: unknown) {
   const all = offers(t, key, known.nodes, on, end);
   const set = Object.keys(on).length > 0;
   const kind = kindOf(on);
-  const put = (next: On | undefined) => next && send(at, ops(path, next));
+  const put = (next: On | undefined) => next && switched(at, path, next);
   const offered = KINDS.filter((k) => all[k].length || (set && k === kind));
   return (
     <View key={id(at, path)} style={{ paddingHorizontal: space.md }}>
@@ -250,25 +256,29 @@ function ending(at: At, path: Step[], on: On, points: On[], put: Put) {
 
 /** A quest trigger's outcome, typed; written on blur unless outcomeRefused refuses it. */
 function questOutcome(at: At, path: Step[], on: On) {
-  const k = `outcome ${id(at, path)} ${on.quest} ${on.outcome}`;
+  const k = id(at, [...path, 'outcome']);
+  const box = `${k}${at.spot ?? ''}`;
+  const was = String(on.outcome ?? '');
   const write = () => {
     const o = drafts.get(k)?.trim();
+    if (conflicts(k, was)) return known.redraw(); // kept, and asked about below
+    if (o === undefined || o === was) return (drafts.delete(k), takenBack(box, k)); // untyped or unchanged
+    if (outcomeRefused(known.story!.triggers, sceneOf(at), on, o))
+      return (tell(WORDS.badOutcome), known.redraw()); // kept
     drafts.delete(k);
-    if (o === undefined || o === on.outcome) return; // untyped or unchanged
-    if (outcomeRefused(known.story!.triggers, sceneOf(at), on, o)) tell(WORDS.badOutcome);
-    else
-      void send(at, ops(path, { quest: on.quest, outcome: o }), undefined, BUSY).then(
-        (ok) => ok || keep(k, o), // not written: leaving again writes it
-      );
+    const ran = send(at, ops(path, { quest: on.quest, outcome: o }), undefined, BUSY);
+    const s = { key: k, v: o, was };
+    void sends(ran, s)!.then((ok) => (ok ? mine(box, was, o, k) : keep(k, o, box, was))); // not written: leaving again writes it
   };
-  return (
+  return [
     <TextInput
-      key={k}
+      key={`${on.quest} ${still(box, was, k)}`}
       accessibilityLabel={WORDS.outcome}
-      defaultValue={drafts.get(k) ?? String(on.outcome ?? '')}
+      defaultValue={drafts.get(k) ?? was}
       style={INPUT}
-      onChangeText={(v) => void drafts.set(k, v)}
-      onBlur={write}
-    />
-  );
+      onChangeText={(v) => typeIn(box, k, v)}
+      {...focusing(box, write)}
+    />,
+    asks(box, k, was, write),
+  ];
 }
