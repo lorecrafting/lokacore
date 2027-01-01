@@ -191,6 +191,22 @@ test('wisp attempts compose to their literal answers', () => {
     }
   });
 
+  // Breaks (loka-v1wne.3): an aimed spell's word offered bare, or its mark missing its key or label.
+  test("an aimed spell's word is never available, and names its offers", () => {
+    const aimed = { action_key: 'lux', label: 'spell.lux' };
+    const word = { word: 'lux', available: false, reason: { code: 'invalid_target' }, aimed };
+    assert.deepEqual(validate('SpellWord', word), []);
+    const { reason: _, ...open } = { ...word, available: true };
+    assert.notDeepEqual(validate('SpellWord', open), []);
+    for (const [kept, missing] of [
+      [{ label: aimed.label }, 'action_key'],
+      [{ action_key: 'lux' }, 'label'],
+    ] as const)
+      assert.deepEqual(validate('SpellWord', { ...word, aimed: kept }), [
+        { path: `/aimed/${missing}`, code: 'missing_property' },
+      ]);
+  });
+
   // Breaks: a compiled status definition missing one field, or with a zero duration or cadence,
   // loads (the compiler's own checks are not the contract).
   test('a status definition requires every field and positive times', () => {

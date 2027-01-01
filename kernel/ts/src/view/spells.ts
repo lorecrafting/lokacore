@@ -22,7 +22,7 @@ export function wordViews(world: World, actor: CharacterId, steps: Steps, set: A
 function spellWords(world: World, actor: CharacterId, steps: Steps, set: ActionSet): SpellWord[] {
   const body = bodyOf(world, actor);
   return Object.values(world.cartridge.scripted_actions ?? {}).flatMap((r): SpellWord[] => {
-    if (r.target.kind !== 'spell' || r.target.aimed) return []; // an aimed spell is offered on its target
+    if (r.target.kind !== 'spell') return [];
     if (factValue(world, actor, r.target.learned) !== true) return [];
     const word = r.target.word;
     const cast = { type: 'cast', actor_id: actor, word: word as string as Word } as const;
@@ -34,6 +34,10 @@ function spellWords(world: World, actor: CharacterId, steps: Steps, set: ActionS
         ? { code: admitted, ...(body && unpaid(world, body, admitted, r.costs ?? [])) }
         : undefined);
     const cooled = reason?.code === 'cooldown' && cooling(world, r, actor);
-    return [reason ? { word, available: false, reason, ...cooled } : { word, available: true }];
+    // An aimed spell's bare word is always refused: its offers are on its targets (loka-v1wne.3).
+    const aimed = r.target.aimed && { aimed: { action_key: r.key, label: r.name } };
+    return [
+      reason ? { word, available: false, reason, ...cooled, ...aimed } : { word, available: true },
+    ];
   });
 }

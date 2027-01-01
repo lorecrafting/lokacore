@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-zdq12.10: one spare copy of the save a day, independent review (save)](2027-01-01-spare-copy-review.md): **CHANGES REQUIRED**
+- [loka-v1wne.3 and .5: Skills keeps every learned word, independent review (GameView schema)](2027-01-01-skills-words-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.22 slice 2: an older save opens in a newer version, independent review (save)](2027-01-01-save-fit-review.md): **CHANGES REQUIRED**
 - [loka-kgd.201: practice by wins and the helpless foe, independent review (engine, save)](2027-01-01-practice-by-wins-review.md): **CHANGES REQUIRED**
 - [loka-tf2yw.22 slice 1: a save opens when only words changed, independent review (save)](2026-12-31-save-survives-review.md): **APPROVE WITH NOTES**
