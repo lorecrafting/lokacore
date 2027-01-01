@@ -82,9 +82,9 @@ export function load(file: string) {
       settle(file, got.get(file)!.doc);
       known.redraw();
     })().catch(
-      () => (
+      (e) => (
         missed.add(file),
-        gone([file]),
+        (e as Error).cause === 404 && gone([file]), // no other failure says that it is not there
         file === 'text.json' && got.delete(file),
         known.redraw()
       ),

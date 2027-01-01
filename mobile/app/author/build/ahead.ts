@@ -182,14 +182,16 @@ const pressOf = (left: HTMLElement | null) =>
     left?.ariaLabel ?? left?.textContent,
     (left as HTMLInputElement | null)?.value,
   ]);
-/** `files` were deleted, or cannot be read: one there later may be another, which nothing held or typed for an Add goes into. */
+/** The pages that press `by` of an Add may stand in: its own, `<room>:<its page>`, and that room's. */
+export const pagesOf = (by: string) => {
+  const [room = '', ...its] = ((JSON.parse(by) as [string | null])[0] ?? '').split(':');
+  return [[room, ...its].join(':'), its.join(':'), `room:${room}`];
+};
+/** `files` were deleted: one there later may be another, which nothing held or typed for an Add goes into. */
 export const gone = (files: string[]) => {
   holding.forEach((h) => files.includes(h.file) && (h.gone = true));
-  for (const by of unmade.keys()) {
-    const [room = '', ...its] = ((JSON.parse(by) as [string | null])[0] ?? '').split(':'); // a page's, or `<room>:<its page>`
-    const pages = [[room, ...its].join(':'), its.join(':'), `room:${room}`];
-    if (pages.some((p) => files.includes(fileOf(p) ?? ''))) unmade.delete(by);
-  }
+  for (const by of unmade.keys())
+    if (pagesOf(by).some((p) => files.includes(fileOf(p) ?? ''))) unmade.delete(by);
 };
 /** Takes what is typed from a press that opens a page with a box to write in, till that box, `to`, is drawn and nothing is
  * `busy`. The answer is told whether the page was made; what is typed for a `to` given is kept for it, made or not. The

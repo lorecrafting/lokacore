@@ -136,6 +136,40 @@ test('an Undo that cannot learn whether a thing stands closes no page', async ()
   assert.deepEqual(shut, []);
 });
 
+// Break (loka-utsro): the words kept for an Add on a thing outlive it, its New undone, and go into the next of its name; or go
+// though it stands, moved back or not heard of.
+test('words for an Add go with a thing whose New is undone, and only then', async () => {
+  const { unmade } = await import('../author/build/formwrite.ts');
+  assert.equal(await open(world), '');
+  await io.post('new', { kind: 'areas', name: 'cove' });
+  await io.post('new', { kind: 'items', name: 'vat' });
+  const [, , made] = take().at(-1)!;
+  const [at] = made.files;
+  const [its, other] = [`def:${at}`, 'def:rooms/start.json'].map((p) =>
+    JSON.stringify([p, 'Add', null]),
+  );
+  for (const by of [its, other, JSON.stringify(['item:vat', 'Add', null])])
+    unmade.set(by!, { typed: 'psi' });
+  const undoes = async (id: number, left: number) => {
+    await io.post('undo', { id });
+    await settle();
+    assert.equal(unmade.size, left);
+  };
+  await io.post('move', { file: at, was: sha256(files().get(at)!), area: 'cove' });
+  await undoes(take().at(-1)![2].id, 3);
+  assert.equal(await compiles(), '');
+  await reload(); // the world lists it: it is no more a thing just made
+  const down: typeof api = async (path, body) =>
+    path.startsWith('/source') ? [502, null] : api(path, body);
+  story(down as never, () => {}, () => {}, () => {}); // prettier-ignore
+  await undoes(made.id, 3);
+  await reload();
+  await io.post('undo', { id: take().at(-1)![2].id }); // made again
+  await undoes(take().at(-1)![2].id, 1);
+  assert.deepEqual([...unmade.keys()], [other]);
+  unmade.clear();
+});
+
 // Breaks (the last look, S2): the page of a kind New makes is known by another id than its file is looked for by (a fact's
 // stands in facts.json, which may outlive it), so Undo leaves it open, saying "Not in the game now".
 test('Undo of New closes the page it opened, whatever kind it made', async () => {

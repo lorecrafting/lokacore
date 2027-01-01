@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle } from '../tests/blankworld.ts'; // prettier-ignore
+import { api, buttons, compiles, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { drafts, opened, over } = await import('./build/formwrite.ts');
 const { landed } = await import('./build/landed.ts');
@@ -181,6 +181,32 @@ test('words for an Add on a page go with its thing, and no others', async () => 
     assert.deepEqual([...unmade.keys()], left.map((n) => all[n]!), files[0]); // prettier-ignore
   }
   unmade.clear();
+});
+
+// Break: a read cut off, one the server fails, or a file half written is taken for a file deleted, and the words for its Add go.
+test('words for an Add go when their file is not there, and not when it cannot be read', async () => {
+  const { unmade } = await import('./build/formwrite.ts');
+  const { story } = await import('./build/room.tsx');
+  const { load } = await import('./build/generic.tsx');
+  const by = JSON.stringify([`def:${TALK}`, 'Add answer', null]);
+  unmade.set(by, { typed: 'psi' });
+  const half = { bytes: files().get(TALK)!.slice(0, -9), sha256: 'S', kind: 'dialogues' };
+  for (const [what, answer, left] of [
+    ['cut off', () => Promise.reject(new TypeError('cut')), [by]],
+    ['failed', async () => [500, null], [by]],
+    ['half written', async () => [200, half], [by]],
+    ['deleted', async () => [404, null], []],
+  ] as [string, () => Promise<[number, any]>, string[]][]) {
+    let asked = 0;
+    const its = `/source?file=${encodeURIComponent(TALK)}`;
+    const told: typeof api = (path, body) => (path === its ? (asked++, answer()) : api(path, body));
+    story(told, () => {}, () => {}, () => {}); // prettier-ignore
+    await settle();
+    load(TALK);
+    await settle();
+    assert.ok(asked, `${what}: asked`);
+    assert.deepEqual([...unmade.keys()], left, what);
+  }
 });
 
 // Break: a write refused, or landed unanswered, keeps another spelling than the one it sent: once the file has it, the box calls it

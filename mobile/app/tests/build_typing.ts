@@ -398,7 +398,7 @@ test('what is typed for an item that is refused is there on the next press', LON
 });
 
 // Breaks (loka-mgcff.29): the words typed before Escape not on the page that then comes, or the cursor before them; or
-// those of a refused quest given to the person made after it.
+// those of a refused quest given to the person made after it; or the first, once on their page, still kept for its Add.
 test('words left before their page comes are on it, and on no other', LONG, async () => {
   const p = await book(1280);
   let answer = () => {};
@@ -415,11 +415,11 @@ test('words left before their page comes are on it, and on no other', LONG, asyn
   await name.focus(); // by no press, which would put the caret where it lands
   await p.keyboard.type(' whistle');
   assert.equal(await name.inputValue(), 'a tin whistle', 'the cursor after them');
-
   await p.unroute(route);
-  await p.route(route, (r) => r.fulfill({ status: 400, json: { error: 'refused here' } }));
+  await p.route(route, (r) => void setTimeout(() => void r.fulfill({ status: 400 }), 1000)); // once typed
   await make(p, 'New quest');
   await p.keyboard.type('Old debts');
+  assert.equal(await p.locator(':focus').inputValue(), 'Old debts', 'not after the first ones');
   await p.getByRole('alert').filter({ visible: true }).waitFor();
   await p.unroute(route);
   await make(p, 'New person');
