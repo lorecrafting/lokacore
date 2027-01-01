@@ -6,8 +6,12 @@ react), part [B](depth-study-b-muds-and-online-worlds-2027-01-01.md) (MUDs and o
 part B, section 22.5. The studies mark a claim [read], [snippet] or [known] (from memory, no source). Where a ruling
 leans on [known], it says so.
 
-This is a proposal. The owner's decisions stand until he answers section 8. Section 3's fights were worked by hand,
-then run in a model over the kernel's real rounds: section 6 says what it showed and what it left out.
+The owner answered section 8 with yes to all six ([record](../decisions/owner-decision-depth-study-2027-01-01.md)), and the
+[skill trees](../design/skill-trees-2026-12-31.md#10-build-order-nine-steps-each-worth-playing) and the
+[combinations](../design/combinations-2027-01-01.md) now follow it. Section 3's fights were worked by hand, then run in a
+model over the kernel's real rounds: section 6 says what it showed and what it left out. A fresh agent then broke the
+reworked fights in four places; [what broke and the mend](fight-break-2027-01-01.md) moved some of section 3 later, and
+section 10 says what.
 
 Words used. A **box** is one skill in a tree. A **state** is a word on a body, a thing or a place that rules read
 (Wet, Stunned). An **open action** is something anybody may do without a skill (Pour, Shove). A **warning** is the
@@ -71,9 +75,12 @@ foe may flee or yield (C 7.5).
 
 ## 3. The smallest whole: steps 1 to 3
 
+As first approved. Since then five parts moved to steps 5 and 6 and Guard became an open action: 32 boxes, 7 open
+actions and 2 kinds of place ([section 10](#10-what-was-added-after-the-study), row 12).
+
 **Boxes: 35.**
 
-- Step 1, 23 boxes, as it is being built: Scout 5, Healer 4, Herbalist 6, Provider 3, Singer 3, Listener 2.
+- Step 1, 23 boxes, as it is being built: Scout 5, Healer 4, Herbalist 6, Homesteader 3, Singer 3, Listener 2.
   **Nothing in step 1 must change.**
 - Step 2, 3 boxes: Kindle, Douse, Shock.
 - Step 3, 9 boxes:
@@ -189,7 +196,7 @@ Still nine steps, each played before the next, [by agents](../decisions/owner-de
 
 | Trees | First boxes | More | Last |
 |---|---|---|---|
-| Scout, Healer, Herbalist, Provider, Singer, Listener | Step 1 | 5: Hush, Unsaying word, a bandage in a fight. 6: powders, oils, Veil. 7: songs, Care, Beasts | 9: Rig, Carry word, Fields |
+| Scout, Healer, Herbalist, Homesteader, Singer, Listener | Step 1 | 5: Hush, Unsaying word, a bandage in a fight. 6: powders, oils, Veil. 7: songs, Care, Beasts | 9: Rig, Carry word, Fields |
 | Elementalist | Step 2 | 5: Frost, Mist, Stone skin, Quake | 9: Ring of fire |
 | Fighter, Guardian, Open hand | Step 3 | 5: Overhead. 6: Shield, Lock, Disarm, Sealing touch. 7: Rally | 9: Hold the gap |
 | Hunter | Step 4 | 5: Bow | 9: Snares |
@@ -231,17 +238,10 @@ This changes the owner's order of 2026-11-06 in two places (question 5).
 Four tests that decide. Three need the fight tool, `kernel/ts/play/fight.ts`: it runs real rounds, but its player only
 waits until combat slice 5. The margins are first targets, corrected once by the model run below.
 
-| Test | What runs | Passes when | Step |
-|---|---|---|---|
-| **The ladder** (C 7.2) | Five scripted players, 300 fights a foe, against a dangerous foe (swings alone win under a third): swings only; always Guard on a warning; reads the kind; spends the opening; uses the place | Each character has three rungs that each win 10 points more than the rung below | 3, then every step |
-| **Knowing beats numbers** | A level 1 player who reads, against a level 3 player who only swings | Level 1 wins more often against each foe, in two places of three | 3 |
-| **No best line** | The nine fights of section 3, against dangerous foes. At step 4 again with six ready, and with eight | No character best against all three foes; against a foe with two kinds or more, no single answer within 10 points of the reader; a player who answers no warning wins under 10 points more than swings alone; random choice among moves whose need is met does no worse than waiting. From step 4: no line best in more than four of nine | 3, 4 |
-| **Say why** (A part H, C 7.2) | A blind agent plays ten fights or events and says after each, from the page alone, why it ended so; a second agent marks it ([how](../SHOWCASE.md#say-why-the-scored-part)). From step 4: three late results must name their cause (`play/consequences.ts`) | Eight of ten | Every step |
-
-Steps 1 and 2 have no fight. They take Say why, and the rule already in the bar: a fresh reader finds three ways
-through one problem.
-
-**Stop rule.** If step 3 fails "No best line" after one mending, step 4 is not built on it.
+The tests are written once, as they now stand, in the
+[combinations](../design/combinations-2027-01-01.md#7-the-depth-bar): the ladder, knowing beats numbers, no best line
+and say
+why. As first written here the ladder asked three rungs and no test had a player who flees or one with every box.
 
 **Dropped from the bar:** the full table with no blank (A G3); the count of 120; chains counted by a tool (none
 exists); "foes learn", now the remembered outcome of step 7.
@@ -295,11 +295,11 @@ Step 3 is about six medium pieces and five small: the largest step, so it is pla
 pieces (fights that travel, people against people) stay in step 9.
 
 **Writing.** The trees are built in the showcase, whose words are not the owner's, and skill lines are drafted for
-him to mend. So steps 1 to 3 ask him to write nothing and to read about 135 drafted lines, by the combat round
+them to mend. So steps 1 to 3 ask them to write nothing and to read about 135 drafted lines, by the combat round
 design's own counts (a move 4 to 6 lines, a state 3, each kind of big attack 3): step 2 about 25, step 3 about 110.
 
-In his own story, later, a dangerous foe costs 5 to 11 lines: 3 for each kind of big attack, 2 for fleeing or
-yielding. The dear part is teaching: each box needs a teacher or a quest in his words, 35 for 35 boxes (question 4).
+In their own story, later, a dangerous foe costs 5 to 11 lines: 3 for each kind of big attack, 2 for fleeing or
+yielding. The dear part is teaching: each box needs a teacher or a quest in their words, 35 for 35 boxes (question 4).
 Words for each thing can be afforded; words for each pair cannot (C 6.3), so no line here hangs on a pair.
 
 ## 8. Questions only the owner can answer
@@ -308,13 +308,13 @@ Words for each thing can be afforded; words for each pair cannot (C 6.3), so no 
    three times for each kind of foe. If no: the rule stays as built, the first time writes a journal line (A part
    H), and the owner's own example pays less than a plain fight.
 2. **May steps 1 to 3 hold 35 boxes, 8 actions and the three places, with the rest kept in section 4's list?**
-   This reorders what he approved. Recommended: yes. If no: step 3 is built as designed and places wait for step 9.
-3. **May one marked foe follow one room from step 5, not step 9?** He agreed to the rule; only the step moves.
-   Recommended: yes. If no: in step 5 his example is played in one room beside water, with Shove in place of leading.
+   This reorders what they approved. Recommended: yes. If no: step 3 is built as designed and places wait for step 9.
+3. **May one marked foe follow one room from step 5, not step 9?** They agreed to the rule; only the step moves.
+   Recommended: yes. If no: in step 5 their example is played in one room beside water, with Shove in place of leading.
 4. **May a box also open a third way: a foe used it on you, and you beat him** (B 22.5 row 17)? Today only a teacher
-   or a quest opens one. Recommended: yes, from step 6. If no: every box needs a teaching written by him.
+   or a quest opens one. Recommended: yes, from step 6. If no: every box needs a teaching written by them.
 5. **May people hear and yield before they gather and sweep, and may people against people come last, decided in one
-   step?** Recommended: yes. If no: his order of 2026-11-06 stands, and "somebody comes" arrives later.
+   step?** Recommended: yes. If no: their order of 2026-11-06 stands, and "somebody comes" arrives later.
 6. **May the four tests of section 6 replace the seven layers of the depth bar?** None of the four needs the owner. Recommended: yes. If no: the seven
    stay and the ladder is added as the lead test.
 
@@ -332,3 +332,42 @@ Words for each thing can be afforded; words for each pair cannot (C 6.3), so no 
 - **The owner's example was not found in writing** as something players did; each rule it needs was (B 23).
 - **I read each part's crossing sections**, single games only for section 2's rulings, and the plan for people's
   behaviours by its slices, not in full.
+
+## 10. What was added after the study
+
+After the answers the owner asked what else would make it better. The PM brought nine ideas; each is ruled on here, and
+two are added from the playtest of step 1 ([report](../playtests/2027-01-01-withy-end/report.md)). "Mend" is work on what
+is built; S and M are small and medium. Rows 1 to 11 change no decision of the owner; row 12 changes the counts they
+approved, and is listed for their record.
+
+| # | Idea | Ruling | Where and when | Size |
+|---|---|---|---|---|
+| 1 | People notice a state on you, or a thing you did | **Take, as content.** A person's greeting or card may already read the player's state and a quest's end. A person whose trade reads a state has one line for it: the healer for Bleeding and Poisoned, the watch for wanted, the village for a cure. At most one such line on arrival. One shared rule for whoever is present was not found; decide it with the arbiter | Step 1 mend; the shared rule at step 4 | S; unknown |
+| 2 | Every refusal names who or what stopped you; every lesson is felt | **Take both.** The first is Beads loka-3vv5d.14, an engine change. The second is an authoring rule: a lesson is given beside something that failed or cost before and now works or costs less, and the blind agent's report marks each lesson felt or not | Step 1 mend; every step | S; none |
+| 3 | No way needs a long wait | **Take, for the showcase.** A way bound to an hour comes round within a few real minutes, or the place has something to do meanwhile that serves the same problem. The blind report gives the longest idle wait. No time skip and no wait button, as decided | Step 1 mend; every step | S |
+| 4 | The end of a fight says why; the journal keeps a combination once done | **Take the first:** the fixed sentences of section 7, which "Say why" needs. **Change the second:** the journal keeps the two lines already printed when one state met another, after the first time and never before; no line is written for a pair (C 6.3) | Step 3c; step 4 | S; unknown, not checked against the Chronicle |
+| 5 | Fights that differ by situation, and by aim | **Take.** Every fight is placed with one situation: a place, the dark or a second foe. One only until step 5: in the model two together were only deadlier. Other aims are already in the [combat design](../design/combat-round-2026-12-31.md#3-the-ten-items): take alive is yielding, hold until help comes, protect, end it by words. **Get past is refused:** Flee is one action without a direction, by the [specification](../system/mechanics.md) | The situation: step 3c. Yielding 3c; holding out 4; protecting 7 | S |
+| 6 | Every character can spend an opening | **Taken, then narrowed.** A move now asks for its line's weapon, so the blade spends with Finishing blow, bare hands with Throw and the Storm-reader with Shock. The staff has no spender: its Trip answers a heavy blow instead | Step 3b | None |
+| 7 | The ledge is too strong, the shallows too weak | **Ledge: mended by the foe, not the fall.** A boar that only charged lost to one line there 99 times in 100 under every fall rule tried; with two kinds, 64 to 89 ([numbers](fight-break-2027-01-01.md)). **Shallows: moved to step 6,** which builds states that pass by water: in step 3 Wet had one reader, Shock, so the place served one character of three. The rule stands that each place must change the best line of two characters of three, or it is scenery | Step 3c; step 6 | S |
+| 8 | Each of the 35 skills has a use outside a fight | **Take the table below as a check at every step; refuse to invent eight uses now.** A box that has none says so in its step's design | Step 3 | None |
+| 9 | A fixed set of small problems, played blind at the end of every step | **Take,** as the standing form of "three ways through one problem": a guarded door, a river, a sick person, a locked chest, a pack on the road, a quarrel. Each enters at the step whose content first holds it and is not changed after; Withy End has the door, the sickbed and the chest. Reported, not a fifth deciding test. The report gives the ways found and the way taken first: if most take the same way first and it is also the cheapest, that is a fault (at Withy End stealing awake always paid, and the bare-hand climb was the cheapest and the easiest) | From step 2 | S |
+| 10 | Mine: states are counted as built | At each step's end list who sets and who reads each state in the showcase. A state that nobody reads is given a reader or removed: "wanted" was read by nobody, and a rain-soaked player was not Wet | Step 1 mend; every step | S |
+| 11 | Mine: a hint waits for its problem | A person gives a way only after the player has met what it answers. At Withy End one person gave three before the problem was known | Step 1 mend | S |
+| 12 | The fights were broken in four places by a fresh agent | **Mended, in part** ([page](fight-break-2027-01-01.md)): a move asks for its line's weapon; Guard is open to everyone; Brace deals the hand's own swings; the boar has two kinds. **Not mended: leaving.** A foe the player fled from is whole again, and a player who leaves and comes back still wins up to 36 points more than the reader; the owner is asked whether a foe swings as the player turns. Moved later, none dropped: Bash (step 5); Set your feet, the shallows, Throw a thing and Push over (step 6). So steps 1 to 3 hold 32 boxes, 7 open actions and 2 kinds of place, not 35, 8 and 3 | Step 3 | M |
+
+**The 32 outside a fight.** Step 1's 23 were built and played without a fight. Of the other nine:
+
+| Has a use | Box | The use |
+|---|---|---|
+| Yes | Kindle | A lamp, a campfire; its warmth ends Wet |
+| Yes | Douse | Puts out a fire, a lamp or a burning friend; fills a skin |
+| Yes | Trip | With a staff it tests the ground for traps |
+| None | Shock, Strong blow, Finishing blow, Brace, Break, Throw | |
+
+Six of 32 are blank, all of them fighting boxes, so the design's first principle is not yet true of step 3. What
+there is works by tree, not by box: the Fighter and the Open hand do Shove better. The Guardian has nothing in step 3
+now that Guard is everybody's, and nothing outside a fight until Drag, Carry and Block come.
+
+**For the owner.** The words: every line above is drafted in the showcase for them to mend, and is theirs to write in
+their own story. Two questions: whether a way bound to an hour in their own story should be checked as in row 3, and
+what to call the word Lift, since the Scout's theft is also called Lift.

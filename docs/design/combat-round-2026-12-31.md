@@ -4,19 +4,20 @@ Design only: no engine code, no spec edit. Head read: `9144f6e7d`. Lines the pla
 Every number below is a cartridge's; "showcase" marks a proposed value, never an engine default.
 
 Brought in line on 2027-01-01 with [section 3 of the depth study](../rnd/depth-study-2027-01-01.md#3-the-smallest-whole-steps-1-to-3)
-and its two measured rounds ([what would make a fight a choice](../rnd/fight-choice-2027-01-01.md)).
+and its two measured rounds ([what would make a fight a choice](../rnd/fight-choice-2027-01-01.md)); mended the same
+day after a fresh agent [broke it](../rnd/fight-break-2027-01-01.md).
 
 ## 1. In short
 
-- A **move** is a scripted action with a new kind of target, `move`. Pressing one lines it up; the round uses one.
+- A **move** is a scripted action with a new kind of target, `move`. Pressing one lines it up; the round uses one. A box's move asks for its kind of weapon in the hand.
 - The **queue** is a short list of move keys on the saved encounter row, without targets: a move goes to the foe being fought.
 - A foe's **big attacks** are a list on its `attack`. Each has a **kind** (showcase: charge, heavy blow, lunge), is warned of at a round's end and lands in the next.
 - A move has **cases**: what it does against a kind, or in a kind of place, in place of what it does otherwise. Against each kind one answer is best, one safe, one wrong.
 - An **opening** is a status: Off balance or Stunned on the foe, or his own Guarded to be broken. One a move forces leaves him **Steadied**; one he hands over by attacking is never refused.
-- A **place** is a room tag (narrow, ledge, shallows) that a case reads. The engine knows no kind, opening or move by name.
+- A **place** is a room tag (narrow, ledge) that a case reads; a room with neither is open ground. The engine knows no kind, opening or move by name.
 - Measured: waiting beats the boar 63 times in 100, reading the warnings 93; raider 86 and 98. Reading is a lookup and [stays one](../rnd/fight-choice-2027-01-01.md#recommendation).
 
-New, all optional: the `move` target; `cases`; `queue`, `winding` and `warned` on the encounter row; `attack.big`; `refuses` and a length in rounds on a status; `wind_up` among what a status blocks; three room tags; settings `queue`, `kinds`, `repeat`, `flee_choices`, `pack_strikes`, `skirmishes`; the step `end_fight`; `goes_for` and `may_die` on a person.
+New, all optional: the `move` target; `cases`; `queue`, `winding` and `warned` on the encounter row; `attack.big`; `refuses` and a length in rounds on a status; `wind_up` among what a status blocks; two room tags; `running` on a case; `wields` in a policy; `ready` on the player; `foe_kind` on a person; settings `queue`, `kinds`, `repeat`, `flee_choices`, `pack_strikes`, `skirmishes`; the step `end_fight`; `goes_for` and `may_die` on a person.
 
 From the approved [skill trees](skill-trees-2026-12-31.md#1-urgent-what-the-combat-round-must-leave-room-for), unchanged:
 a status that lasts rounds counts its holder's turns, never seconds of a separate job; `winding` is a list of
@@ -57,7 +58,11 @@ The owner's ten: reads clearly (section 6); four to six rounds (built, #1039); m
 - *Protect someone:* `goes_for`, plus the Protect objective that exists.
 - *Hold until help comes:* content today, by two rules (`attack_result` with `after` sets a fact; the fact moves the foe away with `npc.move`). Not tried in play.
 - *End it by words:* a move with an opposed check; success runs `end_fight` and sets the fact that ends his hostility.
-- *A badly hurt foe alone flees or yields.* Fleeing exists (a pack member's flight). Yielding (loka-kgd.80) is `end_fight` in a rule on his health.
+- *A badly hurt foe alone flees or yields.* Both are new (slice 13): today only a pack member flees. Yielding (loka-kgd.80) is `end_fight` in a rule on his health. Either is a win for practice, credited to the skill of the player's last blow that struck. A foe credits one win: after flight or yielding he credits no other until he has been whole again, or a hurt foe followed from room to room would pay each time he ran.
+
+**Leaving a fight** (slice 17). Flee is sure where a way is open. New: when a fight closes with a foe alive who has not fled or yielded (the player fled, left by another way, or fell), that foe is whole again in the same commit: full health, and its passing statuses ended. The dead stay dead. A foe that flees keeps its wounds, so its trail can be followed. So a shot or a blow from hiding that is followed by flight leaves nothing behind. Harm done with no fight open (a snare, a fire lit and left) stays, and the [safe-kill rule](skill-trees-2026-12-31.md#25-four-general-limits-instead-of-patches) judges it.
+
+**The whole foe alone does not hold** (measured). Today Flee takes no blow, so the best player leaves whenever a big attack is warned, comes back, and keeps only the lucky starts. In the lane at double health a sword then beats the raider 96 times in 100 where the reader wins 77, and a staff 78 where the reader wins 42; with no box at all the boar that ships is beaten 99 times in 100. **Proposed, and the owner's to decide** (section 11): the foe's own swings land as the player turns to go, and flight stays sure. Then leaving adds 1 to 6 points to a hand's best play, inside the [bar of ten](combinations-2027-01-01.md#7-the-depth-bar). Free the first time and his swings after: 5 to 12. Until they answer, slice 17 builds the whole foe only, and the test player who flees is expected to fail.
 
 **Not in, by measurement.** None made the answer to a warning a choice for all three characters.
 - *Breath* (a number every move spends): 5, 1 and 14 points of choice, and all three grow weaker ([results](../rnd/fight-choice-2027-01-01.md#results), rule 1).
@@ -71,7 +76,7 @@ The owner's ten: reads clearly (section 6); four to six rounds (built, #1039); m
 
 ```
 <action>.target:     { kind: "move", at?: "foe", strike?: { attacks, chance, damage } }
-<action>.cases:      [{ kind?, policy?, stops?, strike?, steps? }]
+<action>.cases:      [{ kind?, policy?, stops?, running?, strike?, steps? }]
 <person>.attack.big: [{ kind, warn, attack?, steps?, narration: { warned, hit, missed } }]
 <status>.refuses:    [<status>]
 world.combat:        { queue: 3, kinds: [charge, heavy_blow, lunge, guard_up], repeat: 2 }
@@ -81,7 +86,7 @@ world.combat:        { queue: 3, kinds: [charge, heavy_blow, lunge, guard_up], r
 
 ### What the engine knows, what the cartridge sets
 
-**The engine knows** six things, and no name among them:
+**The engine knows** seven things, and no name among them:
 
 1. **A kind** is a name from `world.combat.kinds`.
 2. **A big attack** begins at a round's end and is saved in `winding`; in the foe's next turn it lands in place of his swings. An entry without `attack` lands nothing: its `steps` run as it begins and it uses up that turn (the shield man's guard). Not a status that blocks `attack`: #1043 would count him helpless.
@@ -89,6 +94,7 @@ world.combat:        { queue: 3, kinds: [charge, heavy_blow, lunge, guard_up], r
 4. **The limit.** `warned` on the row keeps each foe's last kind and how many times running. An entry at `repeat` is left out of the draw.
 5. **A case.** The first case that fits replaces the action's own `strike` and steps. `kind` fits when the foe fought is winding up that kind; `policy` is any policy. `stops: true`: his big attack does not land.
 6. **Refusal.** A status with `refuses` keeps the statuses it lists from landing on its holder. The steps of a case with a `kind` are not refused: he handed that opening over.
+7. **Running.** A case with `running: n` stops the same foe at most n times running; `warned` keeps the key. The time after, it does not fit: he has seen it, drops the attack and swings.
 
 **The cartridge sets** the kinds and the limit; each foe's entries, chances, numbers and lines; each move's cases, strikes, costs and cooldown; each status's length and what it refuses; each room's tags. "Best, safe, wrong" is the author's reading of the cases, shown by Simulate fights.
 
@@ -96,51 +102,51 @@ world.combat:        { queue: 3, kinds: [charge, heavy_blow, lunge, guard_up], r
 
 | Kind | Best: makes an opening | Safe | Wrong |
 |--|--|--|--|
-| `charge` | Step aside: `stops`; he goes past. Or Brace | Guard: no case, its own status: a quarter of the harm | Break: a case with no steps |
-| `heavy_blow` | Break: `stops`, Stunned | Step aside: `stops` | Guard: a case without the guard, Off balance on `self` |
+| `charge` | At a ledge, Step aside: `stops`, Off balance on the foe at the edge. With a spear or staff, Brace: `stops`, and the hand's swings land | Step aside elsewhere: `stops`. Guard: no case, its own status: a quarter of the harm | Break: a case with no steps |
+| `heavy_blow` | Break: `stops`, Stunned. With a spear or staff where there is room, Trip: `stops`, Off balance on the foe | Step aside: `stops` | Guard: a case without the guard, Off balance on `self` |
 | `lunge` | Guard: `stops`, Off balance on the foe | Break: `stops` | Step aside: no case, it lands |
 
-**Foes:** the boar charges; the raider has the heavy blow and the lunge; the shield man has all three and `guard_up`, since against two kinds one answer is never wrong ([measured](../rnd/fight-choice-2027-01-01.md#the-three-left-open)). `warn` is 35 a foe, shared among his kinds: a fixed beat could be queued by heart. `winding` and `warned` are saved, so the warning stays true if the player turns on another foe or closes the app.
+**Foes:** the boar has the charge and a heavy blow (a toss of the head), since a foe with one kind is beaten by one line (section 5); the raider has the heavy blow and the lunge; the shield man has all three and `guard_up`, since against two kinds one answer is never wrong ([measured](../rnd/fight-choice-2027-01-01.md#the-three-left-open)). `warn` is 35 a foe, shared among his kinds: a fixed beat could be queued by heart. `winding` and `warned` are saved, so the warning stays true if the player turns on another foe or closes the app.
 
 ### Moves (showcase)
 
-Step 3's nine boxes ([their trees](skill-trees-2026-12-31.md)) and two actions open to everyone. Cooldown two rounds (600) unless said: no move twice running, as measured. Cases beyond the table above are in italics.
+Step 3's six boxes ([their trees](skill-trees-2026-12-31.md)) and three actions open to everyone. Cooldown two rounds (600) unless said: no move twice running, as measured. Cases beyond the table above are in italics.
 
-| Move | What it does |
-|--|--|
-| Strong blow | `strike {attacks 1, chance +5, damage +3}` |
-| Finishing blow | Policy: the foe is Off balance or Stunned. A sure strike, damage +5; cures Off balance |
-| Bash | `at: foe`: cures Guarded; Off balance, then Steadied |
-| Trip | `at: foe`: Off balance, then Steadied. *Ledge, the foe Off balance: he falls. Shallows: also Wet* |
-| Brace | Nothing by itself. *`charge`: `stops`, strike 95%, damage +3; no Steadied after* |
-| Guard | Status with `resistances {physical 75}` |
-| Set your feet | Cures her own Off balance; Steadied on `self` |
-| Break | `at: foe`: he loses this turn. Cooldown three rounds |
-| Throw | Policy: the foe is Off balance. **The sure blow:** 5 to 7, never missing; cures Off balance. *Shallows: also Wet* |
-| Step aside (open) | Nothing by itself. Policy: the room is not narrow |
-| Shove (open) | Nothing by itself. Policy: the foe is Off balance, the room not narrow. *Ledge: he falls. Shallows: Wet* |
+**A box's move asks for its weapon** (slice 16): the policy `wields` names a weapon skill, or `none` for bare hands, and reads the `wield` slot alone. Today nothing does: slice 1's three moves ask for no box and no weapon, and the equipment rule never reads the fight, so a weapon is changed between rounds for nothing. So any change of what the hand holds in a fight (draw, put away, drop, hand over) uses the round, like a move, and the weapon drawn makes no move until the next round: an opening is gone before a second weapon can spend it. Measured at double health: every box in one hand won 100 in 100 against each foe; one hand's boxes are a reader's, in section 5.
+
+| Move | Hand | What it does |
+|--|--|--|
+| Strong blow | Blade | `strike {attacks 1, chance +5, damage +3}` |
+| Finishing blow | Blade | Policy: the foe is Off balance or Stunned. A sure strike, damage +5; cures Off balance |
+| Trip | Spear, staff | Policy: the room is not narrow. `at: foe`: Off balance, then Steadied. *`heavy_blow`: `stops`, Off balance on the foe, no Steadied. Ledge, the foe Off balance: he falls* |
+| Brace | Spear, staff | Nothing by itself. *`charge`: `stops`, and the hand's swings land with nothing added; `running: 1`; no Steadied after* |
+| Guard (open) | Any | Status with `resistances {physical 75}` |
+| Break | Bare hands | `at: foe`: he loses this turn. Cooldown three rounds |
+| Throw | Bare hands | Policy: the foe is Off balance. **The sure blow:** 5 to 7, never missing; cures Off balance |
+| Step aside (open) | Any | Nothing by itself. Policy: the room is not narrow. *Ledge, `charge`: Off balance on the foe* |
+| Shove (open) | Any | Nothing by itself. Policy: the foe is Off balance, the room not narrow. *Ledge: he falls* |
 
 ### Openings
 
 | Status | What it does | Who makes it | How long | What spends it |
 |--|--|--|--|--|
-| Off balance, foe | Begins no wind-up (`blocks: [wind_up]`) | Handed: Guard against a lunge; after Stunned. Forced: Bash, Trip | The round it lands and the next | Finishing blow, Throw, Shock; at a ledge Trip or Shove |
+| Off balance, foe | Begins no wind-up (`blocks: [wind_up]`) | Handed: Step aside from a charge at a ledge; Guard against a lunge; Trip against a heavy blow; after Stunned. Forced: Trip | The round it lands and the next | Finishing blow, Throw, Shock. A fall does not spend it |
 | Stunned | Loses his turn and his wind-up (exists: `allows: [look]`) | Break against a heavy blow; Shock on a Wet foe | One round; then Off balance, then Steadied | Nothing |
-| Guarded, foe | A quarter of the harm; he does not strike | His own `guard_up`, about one round in three | His next turn | Bash; Shock passes it |
-| Off balance, player | The foe hits 30 points more often; no move but Set your feet (`modifies`, `blocks`) | Guard against a heavy blow | One round | Set your feet |
-| Steadied | `refuses` Stunned and Off balance | Every forced opening and stun; Set your feet | Three rounds after the opening | Time |
+| Guarded, foe | A quarter of the harm; he does not strike | His own `guard_up`, about one round in three | His next turn | Shock passes it. Bash ends it, from step 5 |
+| Off balance, player | The foe hits 30 points more often; she makes no move (`modifies`, `blocks`) | Guard against a heavy blow | One round | Time |
+| Steadied | `refuses` Stunned and Off balance | Every forced opening and stun | Three rounds after the opening | Time |
 
-- **Forced and handed.** Bash and Trip put Off balance, then Steadied, in one step list, so the next forced opening is refused until Steadied ends; rule 6 lets a handed one land all the same. This replaces the skill trees' "Off balance cannot land in the round after one ended". Measured: Bash then Finishing blow by rote won 43 to 76 against a dangerous foe without it, 29 to 54 with it; the reader loses under a point.
-- **Counted in rounds.** A status counted in turns may last a round or longer. It ends with the round that held its holder's last counted turn, so it covers both sides' turns whoever goes first. Showcase: Stunned 1, Off balance 2, Steadied 5 (the opening's two rounds and three more).
-- **Spending one away from a ledge.** The Fighter has Finishing blow, the Staff Throw, and the Storm-reader's Shock a case for a foe Off balance: it cannot miss and does 3 more (5 to 7). Without the last two an opening was worth nothing to them off a ledge (section 5).
+- **Forced and handed.** Trip puts Off balance, then Steadied, in one step list, so the next forced opening is refused until Steadied ends; rule 6 lets a handed one land all the same. This replaces the skill trees' "Off balance cannot land in the round after one ended". Measured: Bash then Finishing blow by rote won 43 to 76 against a dangerous foe without it, 29 to 54 with it; the reader loses under a point.
+- **Counted in rounds.** A status counted in turns may last a round or longer. It ends with the round that held its holder's last counted turn, so it covers both sides' turns whoever goes first. Showcase: Stunned 1, Off balance 2, Steadied 5 (the opening's two rounds and three more). Step 1's showcase Steadied lasts two rounds in seconds; slice 7 gives it this length.
+- **Spending one.** The blade has Finishing blow, bare hands Throw, and Shock a case for a foe Off balance: it cannot miss and does 3 more (5 to 7). The staff has none: an opening keeps him from winding up, no more.
 
 ### Places
 
-Three new tags on the fixed list, read by a policy (`has_tag`, subject `room`).
+Two new tags on the fixed list, read by a policy (`has_tag`, subject `room`). A room with neither is open ground.
 
-- **`narrow`**: Step aside and Shove are not admitted. The one tag the round reads: with `pack_strikes: all`, only the primary strikes (slice 12).
-- **`ledge`**: Trip or Shove on a foe Off balance is a fall: a strike of 2 to 4 that cannot miss, and the opening is spent. At 6 to 8 the ledge was sure (section 5).
-- **`shallows`**: whoever goes down or past is Wet: Step aside's case against a charge; Trip, Throw and Shove.
+- **`narrow`**: Step aside, Shove and Trip are not admitted. The one tag the round reads: with `pack_strikes: all`, only the primary strikes (slice 12).
+- **`ledge`**: Step aside from a charge leaves him Off balance at the edge. Trip or Shove on a foe Off balance is a fall: a strike of 2 to 4 that cannot miss. He loses that round's turn getting up and the opening stays; one fall an opening. Measured at double health: one answer wins 46 to 68 there against the raider and 64 to 89 against the boar; the reader 92 to 100.
+- **Shallows** wait for step 6, which builds states that pass by water: Wet had one reader in step 3, so the place served one character of three.
 
 Dark is not a tag. A warning told without its kind when the player cannot see the foe (`visible`) waits for a fight in the dark.
 
@@ -170,16 +176,17 @@ Saved on the encounter row: the round runs on the clock without the page, so a l
 
 No single move comes near the reader (the strong blow alone: 67.7 and 85.7); moves at random and always guarding are worse than waiting. Filling the queue and clearing on a warning equals reading.
 
-**Solved exactly** (every state of section 4's rules: a chance is computed, not rolled; waiting wins 63.1 and 81.8 there). Fights won in 100 by the best table-reader; the raider has double health.
+**Solved exactly** (every state of section 4's rules: a chance is computed, not rolled; waiting wins 63.1 and 81.8 there). Fights won in 100 by the best table-reader; the raider has double health. The last four rows are of the mended design, every foe at double health ([all the numbers](../rnd/fight-break-2027-01-01.md)).
 
 | What was set | Found |
 |--|--|
 | Three kinds for the shield man | Lane: with two, Guard for every warning does as well as reading (Fighter 89, Storm-reader 96). With three, one answer wins 58 and 74, the reader 74 and 88 |
-| A sure blow on a foe Off balance | Lane: Staff 78 → 97, Storm-reader 64 → 80 |
-| The fall at 2 to 4 | Ledge: Staff 91, Storm-reader 95; at 6 to 8, over 99 |
-| Both together (the one check made for this document) | Ledge: Fighter 98.7, Staff 98.8, Storm-reader 97.2. The Staff is nearly sure again, by the sure blow (97 in the lane with no fall), not by the fall |
+| A move asks for its line's weapon | Every box in one hand won 100 against each foe. One hand, in the lane against boar, raider and shield man: sword 31, 76, 68; staff 30, 41, 48; bare hands 18, 75, 58. On open ground the staff is best against the boar (93) and the sword against the other two; in the lane the sword leads against all three, by under a point against the boar |
+| Brace deals the hand's swings, and never twice running | Staff against the boar in the lane: 99.9 before; 97.8 with the smaller harm alone; 86.9 when a second Brace running meets swings instead. Open ground 95.5: Brace and Step aside in turn |
+| The fall takes his turn and keeps the opening | Ledge, one answer against a boar that only charges: 94.0 before and 99.9 after; six other fall rules left a sword or a staff at 97 or more. The fall does not decide it: the single kind does |
+| The boar has two kinds | One answer at double health: 4 to 23 in the lane, 10 to 64 on open ground, 64 to 89 at a ledge; no line passes 90 against any foe. Bare hands against the boar that ships, lane: 5.5 before, 78 after. The reader one band up: 28 to 39 in the lane, 75 to 92 on open ground |
 
-Not modelled: `guard_up` as a chance (it rose every third round); Set your feet; a foe Off balance that takes more or hits less.
+Not modelled: `guard_up` as a chance (it rose every third round); a foe Off balance that takes more or hits less; a change of weapon in a fight.
 
 **Whole packs** (a small model, a player who waits). Two goblins at 45% to hit, one striking: 93 won. Both striking: 65, or 93 at 30%. Three at 30%: 29. So `pack_strikes: all` needs weaker members, and the showcase keeps packs of two.
 
@@ -205,16 +212,25 @@ Heights are a sketch; the designer sets the tokens.
 
 **The points of the design round** (every press keeps its own 44 by 44):
 1. *Cards moving.* Flee, the queue and the attack card leave the scroll for the dock. A second foe's card appears above the queue and stays until the fight ends, barred when no other foe is left.
-2. *The four slots.* **The moves fill them:** the first three in the author's order, then the opener. The queue never does. No captions, as the owner chose: names come from the queue row and the opener's list.
+2. *The four slots.* Three moves, then the opener. **While a warning stands the answers own the three:** the moves with a case for a kind that the hand can make, in the author's order, and any slot left over holds the first attack. **Otherwise attacks:** the first three ready moves that strike or are aimed at the foe and that the hand's weapon allows, in the order the player gave the ready list. A move that is cooling or waits for an opening keeps its slot, barred. The queue never fills a slot. No captions, as the owner chose: names come from the queue row and the opener's list.
 3. *Two foes of one name.* "The other goblin" is right for exactly two. For three or more alike: one card, "Attack another goblin", which turns to the next in roster order.
 
-**The queue row is one button.** It reads as the list, and pressing it clears the list: a button per queued move would shift under the thumb. Answering a warning takes two presses at most: the row, then the move. Empty, it keeps its height and is not pressable.
+The three slots for a player with eight ready (Strong blow, Finishing blow, Trip, Brace, Break, Throw, Douse, Shock, in that order):
 
-**The warning's two lines** are the foe's own line for the kind: the words tell it, no icon. His states (Off balance, Stunned, Guarded, Steadied, Wet) stand there as chips, none pressable. With nine moves the opener's list is long. Both are the designer's to set.
+| In the hand | A warning stands | No warning |
+|--|--|--|
+| A sword | Guard, Step aside, Strong blow | Strong blow, Finishing blow, Douse |
+| A staff | Guard, Step aside, Brace | Trip, Douse, Shock |
+| Nothing | Guard, Step aside, Break | Break, Throw, Douse |
+| A sword, in a narrow room | Guard, Strong blow, Finishing blow | Strong blow, Finishing blow, Douse |
+
+**The queue row is one button.** It reads as the list, and pressing it clears the list: a button per queued move would shift under the thumb. Answering a warning takes two presses: the row, which clears, then the answer in its slot. A move from the opener's list takes three. Empty, it keeps its height and is not pressable.
+
+**The warning's two lines** are the foe's own line for the kind: the words tell it, no icon. His states (Off balance, Stunned, Guarded, Steadied, Wet) stand there as chips, none pressable. The opener's list holds the rest: at most five ready boxes, barred if the hand cannot make them, then the open actions, Bandage and drinks. Both are the designer's to set.
 
 **The rest.** Stand takes Flee's place while the player is down. Bandage, spells and further moves are in the opener's list, which opens over the log and moves nothing. When the fight closes, Back to World or Let go appears in the warning's place, which was never pressable, so a tap meant for a move cannot leave the page.
 
-**Pace.** A round is 20 to 40 words: 6 to 12 seconds of reading. So six seconds suits a quick reader only, and **"Fights wait for me"** belongs in Settings: after each round the elapsed driver holds the world clock until the player presses "Next round", a fixed row in the dock. The rules see the same rounds. Held time must not be credited afterwards.
+**Pace.** A round is 20 to 40 words: 6 to 12 seconds of reading. So six seconds suits a quick reader only, and **"Fights wait for me"** belongs in Settings: after each round the elapsed driver holds the world clock until the player presses "Next round", a fixed row in the dock. The rules see the same rounds. Held time must not be credited afterwards. Step 3's played tests run with it on, since they test reading; whether it starts on for everyone is the owner's, who chose six seconds.
 
 **Screen reader.** Order: log, warning, attack card, queue, Flee, slots. One polite announcement a round, the warning last. The queue row: "Lined up: Guard, then Strong blow. Clear." Speech cannot keep up with six seconds, so waiting is on by default with a screen reader.
 
@@ -249,19 +265,23 @@ In the order the player can play them. Each is one PR with its schema, compiler,
 | 2 | The dock, "the other goblin", the closing foot | designer | M | Flee moves after a round; a tap as the fight closes leaves the page |
 | 3 | Moves and queue on the page; their Build labels | 1, 2 | M | A press during the round's commit is lost; clear leaves a move |
 | 4 | Spells line up (owner, 2027-01-01) | 1 | M | A cast in a fight acts at once and the round swings too; a cartridge without `queue` casts differently |
-| 5 | A big attack: the list, the warning, `winding`, `warned`, landing; the boar charges, the raider has two kinds | 1 | L | No warning after turning on another foe or reopening; a stunned foe still lands it; one kind three times running |
-| 6 | Answers: `cases` by kind, `stops`; Step aside; the fight tool's two players | 5 | M | A stopped attack still harms; a second fitting case runs too; the move's own steps run beside the case's |
-| 7 | Openings: statuses counted in turns, `refuses`, `wind_up`; Finishing blow, Throw, Shock's case, Set your feet | 4, 6 | L | A status ends before the other side's turn; a handed opening is refused; a foe Off balance winds up; a reload restarts the count |
-| 8 | Forced openings and the shield man: Bash, Trip, Brace; an entry without `attack` | 7 | M | Bash then Finishing blow works every second round; a guarding foe killed in round 2 counts as helpless; he strikes while guarding |
-| 9 | Places: three tags, `cases` by policy, the fall, Shove | 7 | S | A fall of a foe not Off balance; Step aside admitted in a narrow room |
+| 5 | A big attack: the list, the warning, `winding`, `warned`, landing; the boar and the raider have two kinds each | 1 | L | No warning after turning on another foe or reopening; a stunned foe still lands it; one kind three times running |
+| 6 | Answers: `cases` by kind, `stops`; Step aside; the dock's answers while a warning stands; the fight tool's two players | 5 | M | A stopped attack still harms; a second fitting case runs too; the move's own steps run beside the case's |
+| 7 | Openings: statuses counted in turns, `refuses`, `wind_up`; Finishing blow, Throw, Shock's case | 4, 6 | L | A status ends before the other side's turn; a handed opening is refused; a foe Off balance winds up; a reload restarts the count |
+| 8 | Forced openings and the shield man: Trip, Brace and `running`; an entry without `attack` | 7 | M | A second Trip lands while he is Steadied; Brace stops him twice running; a guarding foe killed in round 2 counts as helpless; he strikes while guarding |
+| 9 | Places: two tags, `cases` by policy, the fall and its lost turn, Shove | 7 | S | A fall of a foe not Off balance; two falls in one opening; Step aside admitted in a narrow room |
 | 10 | Fights wait for me | 2 | M | Held time is credited afterwards; the clock moves while held |
 | 11 | Flee by itself (loka-kgd.199) | none | M | It flees where Flee is barred; the player both flees and strikes |
 | 12 | Whole pack (loka-kgd.198) | 5 | M | Two big attacks at once; the round faults on draws; a dead player is struck |
-| 13 | `end_fight`, a talking move, a foe that yields | 1 | S | The fight ends and the foe attacks again at once |
+| 13 | `end_fight`, a talking move, a foe that yields or flees alone; either is a credited win | 1 | M | The fight ends and the foe attacks again at once; a yield teaches nothing |
 | 14 | A foe goes for someone; `may_die` | none | M | A protected person dies without `may_die` |
 | 15 | Skirmishes (loka-ni2zd.17, smaller) | 14 | M | A long absence runs many; a death without both permissions |
+| 16 | Who may make a move: `wields` in a policy; any change of what the hand holds in a fight uses the round; the ready list (`ready`, showcase eight), set at a fire or a bed; the fight tool's player with every box | 3, 6 | L | A sword makes a staff's move; a weapon is dropped and Throw made in one round; a ninth box is ready; a box not ready is offered |
+| 17 | Leaving: a foe left alive by a fight's end is whole (his swings as the player turns wait for the owner); `foe_kind` on a person, read by the practice caps (N6); the fight tool's player who flees when it helps | 13 | M | A fled fight leaves him wounded; a foe that fled comes back whole; the dead of a pack stand up; a foe that runs twice pays two wins |
 
-Slice 7 is the largest: if it will not fit one review, the turn count and `refuses` go first, with Set your feet alone.
+Slice 7 is the largest: if it will not fit one review, the turn count and `refuses` go first, with Finishing blow alone.
+
+Slices 16 and 17 undo nothing of slice 1 (PR #1049): its three showcase moves ask for no box and no weapon, so Guard is already open to everyone. Slice 16 adds one policy line each to Strong blow (a blade) and Break (empty hands).
 
 ## 9. Slice 1: brief
 
@@ -316,18 +336,24 @@ Red control for each, and `bin/mutate_diff.sh origin/main`.
 - **The round's end is a busy moment.** The page commits a round just as the player presses. A stale press must be sent again, not lost: slice 3's first test.
 - **The dock takes height:** with large text it may pass half the screen.
 - **A lookup.** Once the kinds are known the answer is read off the warning: the best possible player gains 0 to 6 over a table of 4 to 11 lines. Accepted: what a fight asks is which foe, where, with what ready, and when to yield.
-- **The ledge with a sure blow** is nearly certain for the Staff. If play agrees, weaken the sure blow there, not the fall.
+- **Leaving is free today,** and the whole foe does not mend it alone (section 3): the owner's question.
+- **A foe with one kind is beaten by one line** wherever an answer stops it whole, so every foe meant as a fight has two kinds. The compiler does not check it.
+- **The lane is hard:** against the boar at double health the best reader wins 31 there, and the sword leads all three foes. Numbers for the fight tool to tune.
 - **Balance is measured on three foes at level 1.** Better weapons shorten fights again.
+- **Words ask for no weapon.** Shock on a Wet foe stuns, and a stun ends any wind-up. With a sword and no limit on words the best player wins 94 in the lane against the boar, where the sword alone wins 46; with two words a fight 82, and as a reader 46. So a fight's pool must pay for about two words: the showcase's pool is 5 and its built words cost 1 or 2 [read].
+- **The dock changes as a warning comes,** so a thumb already moving may land on an answer. The designer tests this first.
 - **Skirmish draws** use the world's random numbers: adding one changes later fights in the same save.
 
 ## 11. Questions for the owner
 
 **Answered 2026-12-31, yes to all four** ([record](../decisions/owner-decision-fighting-skills-2026-12-31.md)): six seconds a round; a fight may stand still while the reader asks and while the app is closed; bare hands hurt, weakly; nobody in the prologue dies in a fight with others until the owner names them.
 
-**Still open:** the depth study's [six](../rnd/depth-study-2027-01-01.md#8-questions-only-the-owner-can-answer). This text fits either answer to each:
-- *Question 2, whether steps 1 to 3 hold the smaller set.* Boxes and places are cartridge data: section 4's engine parts are the same for nine boxes or for the approved trees. If no, slice 9 waits for the study's step 9 and nothing depends on it: Throw and Shock spend an opening without any place.
-- *Question 5, whether people yield early.* Yielding is `end_fight` in a rule: slice 13, which needs only slice 1.
-- *Questions 1, 3, 4 and 6* change nothing here.
+**Answered 2027-01-01, yes to all six** of the depth study's
+([record](../decisions/owner-decision-depth-study-2027-01-01.md)): steps 1 to 3 hold the smaller set, and people yield early (slice 13).
+
+**For their record.** The [mend](../rnd/fight-break-2027-01-01.md) moved Bash to step 5 and Set your feet, the shallows, Throw a thing and Push over to step 6, and made Guard an open action. Steps 1 to 3 now hold 32 boxes, 7 open actions and 2 kinds of place; they approved 35, 8 and 3. Nothing is dropped. Whether fights wait for the player unless they switch it off is also theirs: step 3's tests assume they wait.
+
+**Asked 2027-01-01.** May a foe swing at a player who turns to run? Running would still always work. Without it a player who leaves and comes back beats foes far above them, though the foe is whole again (section 3).
 
 ## 12. Lines to write
 
@@ -339,7 +365,7 @@ In the showcase Claude writes them; in the prologue the owner does.
 - Each big attack of a foe: warning, hit, miss: 3; `guard_up` 1.
 - Flee by itself: 2. A talking move: 2 more. Each skirmish: 2.
 
-Slice 1's three moves: 20 lines, as before. Step 3's fights come to 93: eleven moves 44, their strikes 4, fifteen cases 16, three new statuses and the chip "Winding up" 10, the three foes' seven entries 19. Steadied, Wet and Shock's own lines are step 1's. Labels of the page and of Build are not story lines.
+Slice 1's three moves: 20 lines, as before. Step 3's fights come to about 85: nine moves 36, their strikes 4, fourteen cases 15, three new statuses and the chip "Winding up" 10, the three foes' seven entries 19, and one line for an answer he has seen twice. Steadied, Wet and Shock's own lines are step 1's. Labels of the page and of Build are not story lines.
 
 ## 13. Not checked
 
@@ -349,6 +375,8 @@ Slice 1's three moves: 20 lines, as before. Step 3's fights come to 93: eleven m
 - The model refused Stunned on a Steadied foe even when he handed it over; rule 6 does not, which can only help the reader.
 - Any case of slices 6 to 9 in the kernel.
 - Whether a policy on a case, and a move's steps inside a round's proposal, fit the step runner as it is: read, not tried.
+- Whether the equipment rule can use up a round, and a policy read the `wield` slot alone: the existing tool rule also counts a carried thing.
+- A fight that the player's fall closes: whether the foe should be whole then too.
 - Levels above 1, allies in fights with moves, a pack with kinds, a pack of eight on Hermes.
 
 ## 14. The fighting skill tree
@@ -366,12 +394,12 @@ struck, and the view carries the count and the next threshold (#1043). So a tree
 |--|--|--|--|
 | Blade (taught with the training sword) | a win with a blade; levels at 3, 8 and 15 | Strong blow: Blade 2 | Quick cuts, more swings for less damage: Blade 3 and Strong blow |
 | Bare hands | a win without a weapon, or work at the drill post up to level 2 | Break, which stops a big attack: Bare hands 2 or Blade 2 | none until Break has been played |
-| Stand | none of its own | Guard: free with the first lesson in either line | Hold firm, a longer guard: Guard, and Blade 3 or Bare hands 3 |
+| Stand | none of its own | Hold firm, a longer guard: Blade 3 or Bare hands 3 | none yet |
 
-- **Guard is free** because a new player must have one answer to a big attack before any practice.
-- **A box without `growth` is a move:** the move's policy asks for its box, nothing else.
+- **Guard is open to everyone,** with no box and any weapon: a new player must have one answer to a big attack before any practice, and without it there was none in a narrow place.
+- **A box without `growth` is a move:** the move's policy asks for its box and for its line's weapon in the hand (slice 16): Strong blow a blade, Break empty hands.
 - **The post stops teaching at level 2** by its policy.
-- **Section 4's nine boxes** sit in the proposed trees; which of them a cartridge holds is the owner's open question 2.
+- **Section 4's six boxes** sit in the approved trees.
 
 **Prologue.** The owner's. Its roster already has the Guarding basic with Staff and Stand
 ([abilities design, section 11](../game-design/abilities-design-2026-10-23.md#11-the-prologue-aboard-the-forest-ark-added-2026-10-23)).
