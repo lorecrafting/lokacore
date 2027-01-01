@@ -95,7 +95,7 @@ async function checkpoints(
     steps = (JSON.parse(await body(request)) as { steps?: unknown }).steps;
   } catch {}
   if (!Array.isArray(steps)) return json(response, 400, 'a checkpoint is {"steps": [...]}');
-  put(source, `checkpoints/${name}.json`, `${JSON.stringify({ steps }, null, 2)}\n`);
+  put(source, `checkpoints/${name}.json`, `${JSON.stringify({ steps }, null, 2)}\n`); // mutate-skip: the indent
   return response.writeHead(204).end();
 }
 
