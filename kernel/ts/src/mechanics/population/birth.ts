@@ -1,5 +1,5 @@
 import type { CommandId, DefinitionRef, DeltaOp, EntityId } from '../../contracts.gen.ts';
-import type { Mint, World } from '../../runtime/decision.ts';
+import type { MintNamed, World } from '../../runtime/decision.ts';
 import { key } from '../../foundation/compose.ts';
 import { KernelError } from '../../foundation/error.ts';
 
@@ -11,12 +11,12 @@ export function birth(
   generation: number,
   occurrence_id: CommandId,
   at: number,
-  mint: Mint,
+  mint: MintNamed,
   writer_group = 0,
 ): DeltaOp[] {
   const spec = world.populationSpecs[key(plan)];
   if (!spec) throw new KernelError('precondition_failed');
-  const member_id = mint() as EntityId;
+  const member_id = mint('member') as EntityId;
 
   const origin = {
     kind: 'spawned' as const,
@@ -33,7 +33,11 @@ export function birth(
       writer_group,
     ),
     ...(spec.loot
-      ? spawnPair(identity(mint() as EntityId, spec.loot, 'loot', origin), member_id, writer_group)
+      ? spawnPair(
+          identity(mint('loot') as EntityId, spec.loot, 'loot', origin),
+          member_id,
+          writer_group,
+        )
       : []),
     hpBirth(plan, member_id, spec.hp.start, at, writer_group),
   ];

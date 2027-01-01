@@ -37,6 +37,7 @@ import { effectStores, pageLight, readingSize } from './book/reading.ts';
 import { LABEL } from './book/labels.ts';
 import { locked } from './book/words.ts';
 import chapter from '../../protocol/fixtures/toolbox_showcase_hash.json';
+import carries from './carries.json'; // the older releases this one opens the saves of (docs/system/save.md)
 import { SaveError } from './SaveError';
 
 // The bundled fonts (OFL, book/fonts/OFL-*.txt); the shell loads them, the renderer only names them.
@@ -92,7 +93,7 @@ const createSession = (open: () => Db) =>
       close();
       deleteDatabaseSync(NAME);
     },
-    chapter,
+    { ...chapter, carries },
     // Each NEW decision's kernel.decision_latency (11 §13), on the iPhone (Android descoped): select
     // the actual platform before Android evidence resumes.
     {

@@ -130,12 +130,16 @@ export const FoeCast: StoryObj = {
 };
 
 // The Combat hotbar (book-ui.md, Combat hotbar): word slots under the scroll, day and night by the
-// palette toolbar. The showcase has no untargeted scripted action, so the slots are its spell words: ward
+// palette toolbar. The showcase's moves are left out, so the slots are its spell words: ward
 // cools and mend is barred, under their own marks; flamma and lux (no drawing yet) take the neutral mark.
 // Breaks: no strip, a slot with no name, a barred or cooling slot exposed as enabled.
 const worded = (spell_words: object[]) => ({
   ...CombatOneFoeView,
-  view: { ...CombatOneFoeView.view, spell_words },
+  view: {
+    ...CombatOneFoeView.view,
+    actions: CombatOneFoeView.view.actions.filter((a) => !a.label.startsWith('move.')),
+    spell_words,
+  },
 });
 const time = CombatOneFoeView.view.time;
 const ready = { word: 'flamma', available: true };

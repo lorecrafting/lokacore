@@ -18,7 +18,7 @@ const DOORS: { readonly [module: string]: readonly string[] } = {
   'foundation/compose': ['compose'],
   'commands/target': ['resolve'],
   'runtime/world': ['step', 'stepElapsed', 'stepDev'],
-  'runtime/fresh': ['newWorld'],
+  'runtime/fresh': ['newWorld', 'startWorld'],
   'view/view': ['gameView'],
 };
 const OFTEN: ReadonlySet<string> = new Set([

@@ -1,4 +1,4 @@
-// size: allow 341, the detail index; initial visible knowledge and an opening scene's line 1 join existing genesis before the first receipt; the clock-0 currency rows share genesis
+// size: allow 364, the names that keep a save's ids; the detail index; initial visible knowledge and an opening scene's line 1 join existing genesis before the first receipt; the clock-0 currency rows share genesis
 import { record } from '../mechanics/knowledge/shared.ts';
 import { apply } from './apply.ts';
 import { assigned } from '../mechanics/fact.ts';
@@ -16,6 +16,7 @@ import {
   type Cartridge,
   type Detail,
   type Entity,
+  type MintNamed,
   type World,
 } from './decision.ts';
 import { firstJobs } from '../mechanics/schedule/daily.ts';
@@ -38,9 +39,35 @@ export const NIL = '00000000-0000-0000-0000-000000000000';
  * regenerates from 0); at clock 0 only opted (standing rate, no remainder) and currency rows.
  */
 export function newWorld(cartridge: Cartridge, context: WorldContextId, seed: RngState): World {
-  let ordinal = 0;
-  const mint = () => id(context, NIL, ordinal++) as EntityId;
-  const world = initialPopulation(baseWorld(cartridge, context, seed, mint), mint, NIL as never);
+  return startWorld(cartridge, context, seed).world;
+}
+/**
+ * The fresh world at `clock` and the names of its ids, in ordinal order. A save keeps that list (`saved`): built
+ * with it, a name keeps its place and so its id, and a new one goes to the end, whatever else the cartridge now
+ * holds (numeric profile, Initial world ids).
+ */
+export function startWorld(
+  cartridge: Cartridge,
+  context: WorldContextId,
+  seed: RngState,
+  saved?: readonly string[],
+  clock = cartridge.calendar?.start ?? 0,
+) {
+  const names = [...(saved ?? [])];
+  const places = Object.fromEntries(names.map((name, i) => [name, i]));
+  const mint = (ref: string) => {
+    const name = ref.split(':').at(-1)!; // without the cartridge's id and version
+    if (places[name] === undefined) {
+      places[name] = names.length;
+      names.push(name);
+    }
+    return id(context, NIL, places[name]);
+  };
+  const base = baseWorld(cartridge, context, seed, clock, mint);
+  return { world: opened(initialPopulation(base, mint, NIL as never, saved)), names };
+}
+function opened(world: World): World {
+  const { cartridge } = world;
   // scene@1 opening scene: play starts on its first line (mechanics.md scene@1).
   const opening = values(cartridge.scenes ?? {}).find(
     (s) => s.control === 'modal' && 'start' in s.on,
@@ -65,19 +92,19 @@ function baseWorld(
   cartridge: Cartridge,
   context: WorldContextId,
   seed: RngState,
-  mint: () => EntityId,
+  clock: number,
+  mint: MintNamed,
 ): World {
-  const [character, body] = [mint() as string as CharacterId, mint()];
+  const [character, body] = [mint('character') as CharacterId, mint('body') as EntityId];
   const refs = Object.keys(cartridge.rooms).sort(cmp);
-  const roomIds = Object.fromEntries(refs.map((r) => [r, mint()]));
+  const roomIds = Object.fromEntries(refs.map((r) => [r, mint(r) as EntityId]));
   const details = roomDetails(cartridge, refs, roomIds, mint);
   const { entities, entityIds, containers, capacities } = place(cartridge, roomIds, mint);
   containers[body] = roomIds[refString(cartridge.entry)];
   const { liquids, liquidSpecs } = initialLiquids(cartridge, entities);
-  const clock = cartridge.calendar?.start ?? 0;
   const jobs = firstJobs(cartridge, clock, mint);
   const slots = holders(cartridge, mint);
-  const consumed = cartridge.lock.capabilities.food ? mint() : undefined;
+  const consumed = cartridge.lock.capabilities.food ? (mint('consumed') as EntityId) : undefined;
   for (const [k, h] of Object.entries(slots)) [containers[h], capacities[h]] = [body, holds(k)];
   const { resources, entityResourceSpecs } = started(cartridge, body, clock, entities);
   const { fuelSpecs, fuel } = initialFuel(entities, clock);
@@ -135,11 +162,7 @@ const byRef = <D extends { key: string }, V>(
 
 // Each NPC, then each item, in DefinitionRefString order, with its minted id, its container (an
 // NPC's room, an item's location) and its declared capacity.
-function place(
-  cartridge: Cartridge,
-  roomIds: Readonly<Record<string, EntityId>>,
-  mint: () => EntityId,
-) {
+function place(cartridge: Cartridge, roomIds: Readonly<Record<string, EntityId>>, mint: MintNamed) {
   const sorted = <T>(m?: Readonly<Record<string, T>>) =>
     Object.entries(m ?? {}).sort(([a], [b]) => cmp(a, b));
   const defs: [string, Entity][] = [
@@ -150,7 +173,7 @@ function place(
       .filter(([, d]) => d.location.in !== 'template')
       .map(([r, { name, ...d }]): [string, Entity] => [r, { ...d, short: name, kind: 'item' }]),
   ];
-  const entityIds = Object.fromEntries(defs.map(([r]) => [r, mint()]));
+  const entityIds = Object.fromEntries(defs.map(([r]) => [r, mint(r) as EntityId]));
   const ids = { ...roomIds, ...entityIds };
   const containers: Record<string, EntityId> = {};
   for (const [r, e] of defs) {
@@ -294,9 +317,9 @@ function populationSpecs(
   );
 }
 
-function holders(cartridge: Cartridge, mint: () => EntityId) {
+function holders(cartridge: Cartridge, mint: MintNamed) {
   const keys = [...new Set(Object.values(cartridge.items ?? {}).flatMap((i) => i.slot ?? []))];
-  return Object.fromEntries(keys.sort(cmp).map((k) => [k, mint()]));
+  return Object.fromEntries(keys.sort(cmp).map((k) => [k, mint(`slot/${k}`) as EntityId]));
 }
 // A slot holder's capacity: two fingers (toolbox row 3), one item in every other slot.
 const holds = (slot: string) => (slot === 'finger' ? 2 : 1);
@@ -305,14 +328,14 @@ function roomDetails(
   cartridge: Cartridge,
   refs: string[],
   roomIds: World['roomIds'],
-  mint: () => EntityId,
+  mint: MintNamed,
 ) {
   const details: Record<string, Detail> = {};
   for (const r of refs)
     for (const [key, d] of Object.entries(cartridge.rooms[r].details ?? {}).sort(([a], [b]) =>
       cmp(a, b),
     ))
-      details[mint()] = { ...d, room: roomIds[r], key };
+      details[mint(`${r}/${key}`)] = { ...d, room: roomIds[r], key };
   return details;
 }
 

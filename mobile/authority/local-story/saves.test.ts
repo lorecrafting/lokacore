@@ -133,6 +133,8 @@ const PIN = encode({
   capability_lock: JSON.parse(kat.canonical).lock,
   rule_ir: 1,
   world_context_id: '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f',
+  // The fixture's room, then its details by key: the order of numeric-profile.md, Initial world ids.
+  names: ['character', 'body', 'room/churchyard', 'room/churchyard/bell', 'room/churchyard/gate'],
   numeric_profile: null,
   rng_profile: null,
 });

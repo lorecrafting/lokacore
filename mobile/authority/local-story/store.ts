@@ -20,7 +20,7 @@ import {
 // Every write is one transaction opened and committed here, never by a driver helper (mobile
 // lessons).
 import { encode, type Json } from '../../../kernel/ts/src/foundation/canonical.ts';
-import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
+import type { State, World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { recoveryFault } from '../../../kernel/ts/src/mechanics/resource.ts';
 
@@ -97,7 +97,14 @@ const whole = (m: Record<string, Json>) =>
  * or lacks a field play relies on: the head's numbers, the receipt scope and replay ids (03 §14),
  * the binding (null: a guest) (OFF-07). A corrupt save is reported, never replaced by `fresh`.
  */
-export function load(db: Db, fresh: World, first: () => Meta, dev = false) {
+// size: allow 46, one read of the whole save, in the order that tells an empty one from a damaged one
+export function load(
+  db: Db,
+  fresh: World,
+  first: () => Meta,
+  dev = false,
+  grow?: (state: State) => State, // adds what a fit would (fit.ts); nothing is written then
+) {
   // Inside one, a read would take this handle's own uncommitted rows as saved (03 §15).
   if (db.isInTransactionSync()) throw new Error('a transaction is open; outcome unknown');
   // Classified before any table is created: empty only when no table holds progress (the trace
@@ -108,7 +115,7 @@ export function load(db: Db, fresh: World, first: () => Meta, dev = false) {
   if (!head && !save && !['state_row', 'receipt'].some(any)) return firstSave(db, fresh, first());
   // Half a save (rows or receipts without their table too): never taken for a new one, unwritten.
   if (!head || !save || !['state_row', 'receipt'].every(table)) return undefined;
-  db.execSync(SCHEMA); // a whole save: adds only a derived table it lacks (trace, report, observation)
+  if (!grow) db.execSync(SCHEMA); // a whole save: adds only a derived table it lacks (trace, report, observation)
   // ponytail: a corrupt receipt page fails here, at open, only on the path to its first row.
   db.getFirstSync('SELECT * FROM receipt LIMIT 1'); // the table, not its index
   const m = db.getFirstSync<Record<string, Json>>('SELECT * FROM save')!;
@@ -123,9 +130,10 @@ export function load(db: Db, fresh: World, first: () => Meta, dev = false) {
     const rng = JSON.parse(h.rng!);
     const [parent, seed, pin] = [m.parent, m.seed, m.pin].map((v) => JSON.parse(v as string));
     if ([rng, seed].some((r) => validate('RngState', r).length)) return undefined; // no RNG state
+    const rows = { ...state, clock: h.clock, rng } as unknown as State;
     return restored(
       fresh,
-      { ...state, clock: h.clock, rng },
+      grow ? grow(rows) : rows,
       h.revision,
       { ...m, parent, seed, pin } as Meta,
       db,
@@ -140,8 +148,8 @@ export function load(db: Db, fresh: World, first: () => Meta, dev = false) {
 /** In dev a parsed save the cartridge cannot restore is the cartridge's fault, not a damaged save (save.md). */
 export class CartridgeError extends Error {}
 
-function restored(fresh: World, state: object, revision: number, meta: Meta, db: Db, dev: boolean) {
-  const world = hydrate(fresh, state as World['state'], true);
+function restored(fresh: World, state: State, revision: number, meta: Meta, db: Db, dev: boolean) {
+  const world = hydrate(fresh, state, true);
   if (!world || !restorable(world)) {
     if (dev) throw new CartridgeError('the saved world does not fit the cartridge');
     throw new SyntaxError('malformed JSON: the saved world does not fit the cartridge');
@@ -252,14 +260,6 @@ export function replace(db: Db, fresh: World, meta: Meta): boolean {
     db.execSync('DROP TABLE IF EXISTS elapsed');
     db.runSync('DELETE FROM receipt');
   });
-}
-
-/** The save's identity once its pin has moved, in one transaction, to a release with the same rules (save.md). */
-export function repin(db: Db, meta: Meta, content_hash: string): Meta {
-  const pin = { ...meta.pin, content_hash };
-  if (!transaction(db, () => db.runSync('UPDATE save SET pin = ?', encode(pin))))
-    throw new Error('outcome of the pin move unknown; reopen the story');
-  return { ...meta, pin };
 }
 
 export function persistElapsed(db: Db, row: Checkpoint) {

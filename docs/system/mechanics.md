@@ -14,7 +14,7 @@ Planned selections do not change these installed clauses; each consumer amends t
 ## A fresh world
 
 `newWorld(cartridge, context, seed)` (`kernel/ts/src/runtime/fresh.ts`) mints ids under the nil
-CommandId in a fixed order: the player's CharacterId, its body, each room (DefinitionRefString
+CommandId, each under a [starting name](../spec/conformance/numeric-profile.md) that a save keeps, in a fixed order: the player's CharacterId, its body, each room (DefinitionRefString
 order), each room's details, one instance from each ordinary NPC definition,
 one from each ordinarily placed item definition, then one job per NPC with a daily schedule,
 then one slot holder per distinct `slot` some item declares, in slot-key order (UTF-8 bytes;

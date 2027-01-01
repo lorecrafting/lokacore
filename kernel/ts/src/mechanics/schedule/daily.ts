@@ -8,6 +8,7 @@ import {
   type Cartridge,
   type JobRow,
   type Mint,
+  type MintNamed,
   type Steps,
   type World,
   type NpcEntity,
@@ -57,13 +58,13 @@ export function placeOf(world: World, npc: EntityId, due: number, steps: Steps) 
  * non-empty daily schedule, in DefinitionRefString order, its id the next of `mint`, pending at
  * the schedule's first listed hour strictly after `clock` (04 §5.4: strictly later than now).
  */
-export function firstJobs(cartridge: Cartridge, clock: number, mint: Mint) {
+export function firstJobs(cartridge: Cartridge, clock: number, mint: MintNamed) {
   const { id: cartridge_id, version: cartridge_version } = cartridge.manifest;
   const jobs: Record<string, JobRow> = {};
   for (const [, n] of Object.entries(cartridge.npcs ?? {}).sort(([a], [b]) => cmp(a, b)))
     if (Object.keys(n.daily_schedule ?? {}).length) {
       const job = { cartridge_id, cartridge_version, kind: 'npc', key: n.key };
-      jobs[mint()] = {
+      jobs[mint(`job/npc/${n.key}`)] = {
         job,
         due_time: nextHour(cartridge, n.daily_schedule!, clock),
         status: 'pending',
@@ -126,12 +127,14 @@ const hourAfter = (cartridge: Cartridge, time: number) => {
 export function firstClock(
   cartridge: Cartridge,
   clock: number,
-  mint: Mint,
+  mint: MintNamed,
 ): Record<string, JobRow> {
   if (!Object.values(cartridge.reactions ?? {}).some((r) => r.on.event === 'clock_hour')) return {};
   const { id: cartridge_id, version: cartridge_version } = cartridge.manifest;
   const job = { cartridge_id, cartridge_version, kind: CLOCK_JOB, key: 'clock_hour' };
-  return { [mint()]: { job, due_time: hourAfter(cartridge, clock), status: 'pending' } };
+  return {
+    [mint(`job/${CLOCK_JOB}`)]: { job, due_time: hourAfter(cartridge, clock), status: 'pending' },
+  };
 }
 
 /** One due calendar job: clock_hour at `now`, then the next hour boundary after it. */

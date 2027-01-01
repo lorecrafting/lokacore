@@ -3,13 +3,15 @@ import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 // The local Story authority (07 §§8-9; 03 §§14-15; ADR-072; 10 §§31-32): the world in memory,
 // one SQLite save, and 03 §14's admission order. invoke is synchronous on one connection, so
 // commands run one at a time, as WorldInstance serializes them online (07 §8).
-import type { Json } from '../../../kernel/ts/src/foundation/canonical.ts';
+import { encode, type Json } from '../../../kernel/ts/src/foundation/canonical.ts';
 import type { ErrorCode, HostKind } from '../../../kernel/ts/src/contracts.gen.ts';
 import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { rulesHash } from '../../../kernel/ts/src/content/cartridge.ts';
-import { INSTALLED, newWorld } from '../../../kernel/ts/src/runtime/world.ts';
-import { CartridgeError, corrupt, identityOf, load, reconcile, repin, replace } from './store.ts';
+import { startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
+import { newWorld } from '../../../kernel/ts/src/runtime/world.ts';
+import { CartridgeError, corrupt, identityOf, load, reconcile, replace } from './store.ts';
 import type { Db, Meta } from './store.ts';
+import { fitted, listed, opens, pinOf, repin, type Carried } from './fit.ts';
 import { chronicle } from './chronicle.ts';
 import { narration } from './narration.ts';
 import { opener } from './combat-receipt.ts';
@@ -42,7 +44,7 @@ export type Reply =
   | Saved;
 
 /** An installed release (10 §16); the app bundles them newest first and downloads none (PREP-03). */
-export type Release = { content_hash: string; fresh: World };
+export type Release = { content_hash: string; fresh: World; carries?: readonly Carried[] };
 
 /**
  * What the host supplies besides the releases: the build's kernel version (ADR-075 RunIds) and a
@@ -59,13 +61,15 @@ export type Host = {
   time?: Clocks;
   latency?: { host: HostKind; now: () => number }; // ms; each NEW decision's (11 §13), else none
   random?: (words: Uint32Array) => Uint32Array;
+  spare?: (db: Db) => void; // a whole copy of the save, or it throws; without it no save is fitted (fit.ts)
   dev?: boolean; // the author preview (`?dev=1`) and `bin/loka check`; a release never sets it
 };
 const SAVE_FORMAT = 'loka-save-v2';
 
 /**
  * The story saved in `db`, on the installed release its pin names (10 §32, OFF-11) or one whose words alone
- * differ, to which the pin then moves (save.md, When only words changed), or the newest
+ * differ, to which the pin then moves (save.md, When only words changed), or one that carries it and it fits
+ * (When the rules changed), or the newest
  * release's fresh world saved at revision 0 as a new save pinning it. Its idempotency scope is
  * the save's lineage and the world's character; its actor is the character. Not opened, nothing
  * written: a newer format (`unsupported_save_format`, checked first; the player updates the app,
@@ -97,18 +101,18 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
       };
     if (saved && (problem || !saved.pin)) return refuse({ kind: 'save_corrupt' as const });
     // No save row: a new save, or half a save that load reports corrupt.
-    const release = saved ? named(releases, saved.pin!) : releases[0];
+    const pin = saved?.pin && fitted(db, releases, saved.pin, host);
+    const release = pin ? opens(releases, pin) : releases[0];
     const installed = releases.map((r) => r.content_hash);
-    // Any other kernel_api, or none (a pin from before loka-daha), replays under another contract.
-    if (!release || (saved && saved.pin!.kernel_api !== INSTALLED.kernel_api))
-      return refuse({ kind: 'pinned_release_missing' as const, pinned: saved!.pin!, installed });
-    const base = saved ? pinned(release, saved.pin!) : drawn(release, host);
+    if (!release)
+      return refuse({ kind: 'pinned_release_missing' as const, pinned: pin!, installed });
+    const base = pin ? pinned(release, pin) : drawn(release, host);
     const loaded = base && load(db, base, () => first(release.content_hash, base, host), host.dev);
     if (!loaded) return refuse({ kind: 'save_corrupt' as const });
     Object.assign(s, { fresh: base, ...loaded });
     // The trace and the reports name the release that runs.
     if (s.meta.pin.content_hash !== release.content_hash)
-      s.meta = repin(db, s.meta, release.content_hash);
+      s.meta = repin(db, s.meta, { content_hash: release.content_hash });
     s.recoveryHeader = undefined;
   } catch (e) {
     if (e instanceof CartridgeError)
@@ -119,11 +123,6 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
   }
   return opened(s);
 }
-
-/** The release `pin` names, else one whose words alone differ from it (save.md, When only words changed). */
-const named = (releases: readonly Release[], pin: Meta['pin']) =>
-  releases.find((r) => r.content_hash === pin.content_hash) ??
-  releases.find((r) => rulesHash(r.fresh.cartridge) === pin.rules_hash);
 
 // The rows the author column replays; absorbed ticks defer their entry, so catch up first.
 function trace(s: Story) {
@@ -189,28 +188,32 @@ function drawn({ fresh }: Release, { random }: Host): World {
 }
 
 /**
- * A saved lineage's initial world: the release's cartridge under its pinned context (ADR-075 §4
- * A4), or the release's own when the pin has none (a save from before c1-host); its rng is the
- * head's once loaded. Undefined for a context that is not a WorldContextId (corrupt).
+ * A saved lineage's initial world: the release's cartridge under its pinned context (ADR-075 §4 A4) and starting
+ * names, its rng the head's once loaded. Undefined (corrupt) for no WorldContextId, no list of names, or one that
+ * lacks a name of the release. A save from before either is pinned opens as it began.
  */
-function pinned({ fresh }: Release, { world_context_id: context }: Meta['pin']) {
-  if (context === undefined || context === fresh.context) return fresh;
+function pinned({ fresh }: Release, pin: Meta['pin']) {
+  const { world_context_id: context = fresh.context } = pin;
   if (validate('WorldContextId', context).length) return undefined;
-  return newWorld(fresh.cartridge, context as never, fresh.state.rng);
+  const start = (names?: readonly string[]) =>
+    startWorld(fresh.cartridge, context as never, fresh.state.rng, names);
+  const own = context === fresh.context;
+  if (pin.names === undefined) return own ? fresh : start().world;
+  if (own && encode(pin.names) === encode(start().names)) return fresh;
+  const names = listed(pin);
+  const built = names && start(names);
+  return built && built.names.length === names.length ? built.world : undefined;
 }
 
 /** A new save's identity: no parent, its initial RNG and context, the release it pins (10 §32), its binding. */
 function first(content_hash: string, fresh: World, host: Host): Meta {
-  const { id, version, requires } = fresh.cartridge.manifest;
+  const { cartridge, context } = fresh;
   const pin = {
-    cartridge_id: id,
-    cartridge_version: version,
-    content_hash,
-    rules_hash: rulesHash(fresh.cartridge),
-    kernel_api: INSTALLED.kernel_api,
-    capability_lock: fresh.cartridge.lock,
-    rule_ir: requires.rule_ir,
-    world_context_id: fresh.context,
+    cartridge_id: cartridge.manifest.id,
+    cartridge_version: cartridge.manifest.version,
+    ...pinOf({ content_hash, fresh }),
+    world_context_id: context,
+    names: startWorld(cartridge, context, fresh.state.rng).names,
     numeric_profile: null, // ponytail: the kernel exports no profile version yet
     rng_profile: null,
   };
