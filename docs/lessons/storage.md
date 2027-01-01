@@ -37,6 +37,9 @@ Hard-won lessons for SQLite and persistence. Persistence lessons from R6 onward 
   content hash alone, so a kernel contract bump (1.124 dialogue receipts gained `speaker`) left
   unbumped cartridges' old saves reopening as `save_corrupt`; #514 bumped `at_least` on every
   dialogue cartridge by hand. The pin now carries `kernel_api`, compared by equality (loka-daha).
+- The pin's content hash also covered what no rule reads, so a corrected typo refused every save. The pin now has a
+  second hash without the words ([save](../system/save.md#when-only-words-changed)); what it leaves out is a short
+  list, so a field nobody thought of refuses instead of passing (loka-tf2yw.22).
 - Reopen refuses a row only when it doesn't parse or validate, its identity doesn't bind, or the
   kernel would throw or hang on the next command. If any sequence of accepted commands can reach
   the state, the check goes, and if the kernel then throws, fix the kernel. Facts and holders are

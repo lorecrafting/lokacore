@@ -254,6 +254,14 @@ export function replace(db: Db, fresh: World, meta: Meta): boolean {
   });
 }
 
+/** The save's identity once its pin has moved, in one transaction, to a release with the same rules (save.md). */
+export function repin(db: Db, meta: Meta, content_hash: string): Meta {
+  const pin = { ...meta.pin, content_hash };
+  if (!transaction(db, () => db.runSync('UPDATE save SET pin = ?', encode(pin))))
+    throw new Error('outcome of the pin move unknown; reopen the story');
+  return { ...meta, pin };
+}
+
 export function persistElapsed(db: Db, row: Checkpoint) {
   const changed = changedRun(identityOf(db), row.run_id);
   if (changed) throw changed;

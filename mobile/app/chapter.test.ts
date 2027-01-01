@@ -165,12 +165,12 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
     assert.equal(session.startOver(), undefined);
     assert.equal(pin().cartridge_id, 'toolbox_showcase');
 
-    // A later showcase build: the same file, pinned to a release this app does not bundle.
+    // A later showcase build: the same file, pinned to a release of other rules this app does not bundle.
     for (const c of connections) if (c.isOpen) c.close();
     const edit = new DatabaseSync(showcasePath);
     edit
       .prepare('UPDATE save SET pin = ?')
-      .run(JSON.stringify({ ...pin(), content_hash: '0'.repeat(64) }));
+      .run(JSON.stringify({ ...pin(), content_hash: '0'.repeat(64), rules_hash: '0'.repeat(64) }));
     edit.close();
     session = run();
     assert.equal(session.game(), undefined);

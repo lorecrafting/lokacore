@@ -40,7 +40,7 @@ chapter: the [artifact](../../protocol/fixtures/toolbox_showcase_hash.json) comp
 `cartridges/toolbox_showcase`, under the
 [retirement decision](../decisions/owner-decision-retire-first-chapter-2026-10-21.md). The
 first release will bundle the real game's chapter. The app's save has one fixed name,
-`loka-showcase.db` (the web build keeps a storage slot per save file); after a content change or a kernel_api bump the
+`loka-showcase.db` (the web build keeps a storage slot per save file); after a change of more than [words](save.md#when-only-words-changed) or a kernel_api bump the
 app shows the pinned-release refusal with [explicit Start over](save.md#opening-a-story), with no
 save compatibility in pre-production.
 Earlier saves, the retired chapter's save included, stay on the device untouched and
@@ -95,7 +95,10 @@ the artifact and prints warnings as plain lines, or prints every diagnostic and 
 stages accepted, so one bad file hides no other diagnostic; diagnostics are unique and sorted by
 path, code, then canonical text (`:73`). The artifact is the canonical encoding of
 `{"cartridge": …, "content_hash": sha256(canonical cartridge)}` (`:53`), at most 4 MiB
-(`ARTIFACT_TOO_LARGE`, `:67`). Every v2 cartridge gets the pools hp, ma, mv and
+(`ARTIFACT_TOO_LARGE`, `:67`). A new kind of word players or authors read and no rule does is listed in the app's
+[`rulesHash`](save.md#when-only-words-changed), or its first correction refuses every save. One listed word is read by a
+rule: a blank sale line makes the receipt name the general line (`told`, `kernel/ts/src/mechanics/commerce/rule.ts`), and no
+state follows from it. Every v2 cartridge gets the pools hp, ma, mv and
 `resource@1` and `schedule@1` in its lock, with or without `resources.json`
 (`lib/loka/content/resources.ex:141`, `def requires`); the engine defaults are hp 0..20 start 20 gain 5, ma
 0..100 start 100 gain 4, mv 0..82 start 82 gain 18 per game hour (`:15`), and
@@ -1043,7 +1046,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   intent, its targets as definition refs `cartridge@version:kind/key`, and each dev-clock advance
   in milliseconds) under the artifact's hash. The preview keeps one save file per kernel_api and
   clock, never `loka-showcase.db`: the browser's save pool holds six files, so a file per edit filled
-  it within four edits (loka-wfrgk.58). On a save pinned to another edit it starts over without
+  it within four edits (loka-wfrgk.58). On a save pinned to an edit of other rules it starts over without
   asking (the file and its trace stay); the release build keeps the refusal above. After a reload
   into a different hash it replays the path through the normal command path, one step at a time; the first step the session does not
   save and accept stops the replay and is named by its ordinal and reply. Nothing writes state directly.
