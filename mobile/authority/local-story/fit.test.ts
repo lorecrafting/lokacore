@@ -203,6 +203,38 @@ test('a room removed while nobody is in it leaves the other names their places',
   assert.deepEqual(saved(dir).pin.names, before.pin.names);
 });
 
+// Breaks: the words beside a lock, or what a door needs to close, taken for a thing of the world (a row or a name more),
+// or never told in a game begun before they were written.
+test('a lock and a door gain their words: no row, no name, and the played game tells them', (t) => {
+  const never = { op: 'not', item: { op: 'all', items: [] } };
+  const way = (c: any) =>
+    c.rooms[`${c.manifest.id}@${c.manifest.version}:room/village_green`].exits.south;
+  const from = edited(ferry, (c, ref) => {
+    const at = `${c.manifest.id}@${c.manifest.version}:barrier/gate`;
+    c.barriers = { [at]: { key: 'gate', name: 'gate', keywords: ['gate'], initial: 'open' } };
+    c.text.gate = 'gate';
+    for (const { capabilities } of [c.manifest.requires, c.lock]) capabilities.barrier = 1;
+    Object.assign(way(c), { barrier: ref('barrier', 'gate'), locks: { traverse: never } });
+  });
+  const next = edited(from, (c) => {
+    c.text.why = 'why';
+    way(c).locks.traverse_reason = 'why';
+    const [gate] = Object.values<object>(c.barriers);
+    Object.assign(gate!, { closes_when: never, closes_reason: 'why' });
+  });
+  const dir = played(t, from);
+  const before = saved(dir);
+  const app = launch(dir, LATER, carry(from, next));
+  const south = view(app).exits.find((e) => e.direction === 'south')!;
+  const message = { key: 'why' };
+  assert.deepEqual(!south.available && south.reason, { code: 'permission_denied', message });
+  const close = { code: 'invalid_state', message };
+  assert.deepEqual(south.door!.actions.map((a) => !a.available && a.reason), [close]); // prettier-ignore
+  app.close();
+  const after = saved(dir);
+  assert.deepEqual([after.rows, after.rest, after.pin.names], [before.rows, before.rest, before.pin.names]); // prettier-ignore
+});
+
 /** A closed save of the dream cartridge, whose clock starts at 0: asleep, at the fourth line of a dream. */
 function dreaming(t: TestContext) {
   const dir = folder(t);
