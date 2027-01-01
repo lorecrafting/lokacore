@@ -352,6 +352,43 @@ test('damage met in play: Start over first offers the copy, and only a new game 
   app.close();
 });
 
+// Breaks: a copy that cannot be opened just now is taken for a refused one, and Start over, offered alone, deletes it.
+test('a good copy that cannot be opened now is never started over', (t) => {
+  // EXCLUSIVE: its day cannot be read. IMMEDIATE: it reads, and the game's open cannot write.
+  for (const lock of ['EXCLUSIVE', 'IMMEDIATE'])
+    for (const inPlay of [false, true]) {
+      const where = `${lock}, in play: ${inPlay}`;
+      const { dir, app, id } = played(t);
+      app.close();
+      const other = new DatabaseSync(join(dir, 'save.db.a'));
+      if (!inPlay) {
+        header(dir);
+        other.exec(`BEGIN ${lock}`);
+      }
+      const at = launch(dir, JAN1);
+      if (inPlay) {
+        page(at.sql(), 'receipt');
+        other.exec(`BEGIN ${lock}`);
+      }
+      const said = at.session.startOver();
+      assert.match(inPlay ? said! : at.session.failed()!.message!, /locked/, where);
+      assert.ok(!at.session.failed()?.startOver, where);
+      other.exec('ROLLBACK');
+      other.close();
+      assert.equal(day(dir, '.a'), 20261231, where);
+      let then = at;
+      if (inPlay) at.session.startOver();
+      else {
+        at.close();
+        then = launch(dir, JAN1);
+      }
+      assert.equal(then.session.failed()!.spare, 20261231, where);
+      then.session.restore();
+      assert.equal(run(then), id, where);
+      then.close();
+    }
+});
+
 // Breaks: looking for the second name, which fails on a full disk, hides the good copy under the first.
 test('a name that cannot be read hides no good copy under the other', (t) => {
   const { dir, app, id } = played(t);

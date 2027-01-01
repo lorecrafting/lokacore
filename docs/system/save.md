@@ -290,14 +290,15 @@ parent) pinned to it, with its own drawn world context and seed as in a new save
 and `head` tables whatever shape a corrupt save left them in; `report` rows and the trace stay
 (`start_over.test.ts` "an intact report table survives Start over in place"). If SQLite reports
 the file, or the report table or its index, corrupt, `replace` throws (`store.ts:186`) and the
-host's Start over deletes the whole file (`mobile/authority/local-story/session.ts:312`), so pending reports and the trace are
+host's Start over deletes the whole file (`mobile/authority/local-story/session.ts:321`), so pending reports and the trace are
 lost (`start_over.test.ts` "a corrupt … page: Start over gives a working save"; a PM decision in
 the [R6P plan](../archive/decisions/owner-decision-r6p-plan-2026-10-01.md); index-only damage is carried
 to [R12](future.md#production-story-app)). Memory adopts only after the commit; an
 unknown COMMIT fences like an invocation's. The host confirms with the player first. Start over also removes the
 [spare copies](#the-spare-copy) and the damaged save set aside: after the new game is saved, or before the file is deleted. A new game
 that is refused removes nothing. Where the damage is first met here, in a game that was open, the page offers the copy before anything
-is deleted.
+is deleted; damage to the file's header, its schema page or the `save` table's page shows `start_over_pending` instead, deletes
+nothing, and the next open offers the copy.
 
 ## The spare copy
 
@@ -324,7 +325,9 @@ Stopped anywhere, a good copy is there, or the good save alone on the first day.
 nothing; the next hide tries again. A wrong value that still parses and passes every check at open is copied too.
 
 **Offering it.** Only when the save is `save_corrupt`, unreadable to SQLite, empty or gone, and only a copy that `openGame` has just
-opened, the newest first; a name that cannot be read hides no good copy under the other. A copy the game refuses (other rules) stays and is not offered. Opening a copy may move its pin to
+opened, the newest first; a name that cannot be read hides no good copy under the other. A copy the game refuses (other rules) stays and is not offered.
+One that cannot be opened just now (a full disk, a lock, an I/O error) may be good: the page shows that error without Start over, which
+would delete it, and the next open looks again. Opening a copy may move its pin to
 [other words](#when-only-words-changed) and adds the time away, each in one transaction of its own, so it still opens after a kill there. No other refusal offers
 one: another tab, a full disk, an I/O error, a newer format, other rules, a cartridge error and an unconfirmed Start over
 have nothing wrong with the save.

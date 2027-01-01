@@ -1,4 +1,4 @@
-// size: allow 365, the dev cartridge_error classification (loka-hcnlh.100.1) and the spare copy's offer (loka-zdq12.10) sit beside the refusals they split
+// size: allow 372, the dev cartridge_error classification (loka-hcnlh.100.1) and the spare copy's offer (loka-zdq12.10) sit beside the refusals they split
 import { ElapsedRecoveryError } from './elapsed-store.ts';
 import type {
   GameSubscription,
@@ -277,9 +277,13 @@ function reopen(s: Held, open: () => Db, play: (db: Db) => Held['game'], spare?:
     const { message, cause } = e as Error & { cause?: Local };
     const replace = corrupt(e) || !!cause?.replace;
     const damaged = replace || cause?.kind === 'save_corrupt';
-    const copy = damaged ? quietly(() => spare?.find()) : undefined;
     s.game = undefined;
-    s.failed = { ...(cause as Local), message, replace, copy };
+    try {
+      const copy = damaged ? spare?.find() : undefined;
+      s.failed = { ...(cause as Local), message, replace, copy };
+    } catch (busy) {
+      s.failed = { message: (busy as Error).message }; // no Start over, which would delete that copy
+    }
   }
 }
 
@@ -300,7 +304,12 @@ function startOver(s: Held, remove: () => void, again: () => void, spare?: Spare
     const { message } = e as Error;
     if (!corrupt(e)) return s.game ? message : fail({ ...s.failed, message });
     // Damage first met in play: its copy is offered before the file and the copies go.
-    const copy = s.game && quietly(() => spare?.find());
+    let copy: Copy | undefined;
+    try {
+      copy = s.game && spare?.find();
+    } catch (busy) {
+      return (busy as Error).message;
+    }
     if (copy) {
       s.game = undefined;
       return fail({ kind: 'save_corrupt', message, replace: true, copy });

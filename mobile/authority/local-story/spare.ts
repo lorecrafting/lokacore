@@ -103,14 +103,17 @@ export function quietly<T>(f: () => T): T | undefined {
 export const spareCopy = (files: Files, opens: (db: Db) => void, now: () => number) => ({
   /** Makes today's copy of the open save, once a day. A failure leaves the older copy; the next hide tries again. */
   copy: (db: Db) => quietly(() => make(files, opens, new Date(now()), db)),
-  /** The newest good copy the game opens now; one it refuses stays. */
+  /** The newest good copy the game opens now; one it refuses stays. Throws where one may be good but cannot be opened now. */
   find: () =>
-    marked(files).find(({ suffix }) =>
-      quietly(() => {
+    marked(files).find(({ suffix }) => {
+      try {
         use(files, suffix, opens);
         return true;
-      }),
-    ),
+      } catch (e) {
+        if (corrupt(e) || (e as { cause?: { kind?: string } }).cause?.kind) return false;
+        throw e; // a full disk, a lock: Start over would delete it unseen
+      }
+    }),
   /** A save without tables beside a good copy was lost: refused, never a new game without a word. */
   refuseLost(db: Db) {
     const none = quietly(() => !db.getFirstSync('SELECT 1 FROM sqlite_master')); // a damaged file: the open says so
