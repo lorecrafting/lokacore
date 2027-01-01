@@ -137,9 +137,10 @@ test('an Undo that cannot learn whether a thing stands closes no page', async ()
 });
 
 // Break (loka-utsro): the words kept for an Add on a thing outlive it, its New undone, and go into the next of its name; or go
-// though it stands, moved back or not heard of.
+// though it stands, moved back, the page read anew since or not (loka-5vqgw), or not heard of.
 test('words for an Add go with a thing whose New is undone, and only then', async () => {
   const { unmade } = await import('../author/build/formwrite.ts');
+  const { moves, restored } = await import('../author/build/undos.ts');
   assert.equal(await open(world), '');
   await io.post('new', { kind: 'areas', name: 'cove' });
   await io.post('new', { kind: 'items', name: 'vat' });
@@ -157,6 +158,8 @@ test('words for an Add go with a thing whose New is undone, and only then', asyn
   };
   await io.post('move', { file: at, was: sha256(files().get(at)!), area: 'cove' });
   const moved = take().at(-1)![2].id;
+  moves.clear(); // a reload, no Undo showing: what is stored is all there is
+  await restored(api as never);
   const mute: typeof api = async (path, body) => {
     const [status, told] = await api(path, body);
     return [status, path === '/undo' ? null : told]; // where it went back to is not heard

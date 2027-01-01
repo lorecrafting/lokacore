@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nodes } from './book/__tests__/polish-book.test.ts';
+import { book, nodes } from './book/__tests__/polish-book.test.ts';
+import { LABEL } from './book/labels.ts';
 import type { Failed } from '../packages/game-view/session.ts';
 
 const { SaveError } = await import('./SaveError.tsx');
-const draw = (failed: Failed, tried: string[], dev = false) => {
+const draw = (failed: Failed, tried: string[], dev = false, playOn?: () => void) => {
   const g = globalThis as any;
   g[Symbol.for('loka-book-test-state')] = (v: unknown) => [v, () => {}];
   g[Symbol.for('loka-book-test-effect')] = () => {};
@@ -13,6 +14,7 @@ const draw = (failed: Failed, tried: string[], dev = false) => {
       failed,
       startOver: () => tried.push('start over'),
       tryAgain: () => tried.push('try again'),
+      playOn,
       dev,
     }),
   ).filter((n) => n.type === 'Pressable');
@@ -105,4 +107,39 @@ test('a dev build names the failure and offers Try again; a player keeps the pla
   assert.doesNotMatch(words({ ...pending, startOver: true }, true), /Try again/);
   const kindOnly = words({ kind: 'save_corrupt', message: 'save_corrupt', startOver: true }, true);
   assert.equal(kindOnly.match(/save_corrupt/g)?.length, 1, kindOnly);
+});
+
+// Breaks: a damaged save's spare copy is not offered, is offered under Start over or without saying its day, one is
+// offered where the session found none, or under words that do not call the save damaged (a page met late has no kind).
+test('a spare copy of a damaged save is offered above Start over, with its day', (t) => {
+  const { copyFrom, playOnFromCopy } = LABEL;
+  t.after(() => Object.assign(LABEL, { copyFrom, playOnFromCopy }));
+  // Words of the test's own: the owner's are not written yet.
+  Object.assign(LABEL, { copyFrom: 'The copy of {day}.', playOnFromCopy: 'Use the copy' });
+  const tried: string[] = [];
+  const playOn = () => void tried.push('copy');
+  const failed = { kind: 'save_corrupt', message: '', startOver: true } as const;
+  const shown = draw({ ...failed, spare: 20261231 }, tried, false, playOn);
+  assert.deepEqual(labels(shown), ['Use the copy', 'Start over']);
+  shown[0].props.onPress();
+  assert.deepEqual(tried, ['copy']);
+  const line = nodes(
+    SaveError({ failed: { ...failed, kind: undefined, spare: 20261231 }, startOver() {}, playOn }),
+  ).flatMap((n) => [n.props?.children].flat());
+  const day = new Date(2026, 11, 31).toLocaleDateString(undefined, { dateStyle: 'long' });
+  assert.ok(line.includes(`The copy of ${day}.`));
+  assert.ok(line.includes('The save is damaged and cannot be read.'));
+  assert.deepEqual(labels(draw(failed, tried, false, playOn)), ['Start over']);
+});
+
+// Breaks (loka-oehox): a rule that failed offers to delete a save with nothing wrong with it at the foot of the page,
+// from a press or from the clock. A failed read keeps Start over there (polish.test.ts, postcommit).
+test('a rule that failed says the save is kept and offers no Start over at the foot', () => {
+  const h = book();
+  h.game.invoke = () => ({ kind: 'fault', code: 'budget_exceeded' }) as never;
+  h.go('north');
+  assert.ok(h.text().includes('Time stopped: budget_exceeded'));
+  assert.ok(h.text().includes("Your save is kept. Please don't delete the app."));
+  assert.ok(!h.labels().includes('Start over'));
+  h.sql.close();
 });

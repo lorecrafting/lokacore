@@ -10,6 +10,7 @@ import { ink, keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
 import { known } from './known.ts';
+import { asksFirst } from './linedraft.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import type { Value } from './quiet.tsx';
 import { card, rowOf } from './settingsrows.tsx';
@@ -61,6 +62,7 @@ async function go(sent: { name: string; new?: true; from?: string; title?: strin
     keep(localStorage, { on: true });
     opening = '';
     if (sent.new) ['project', 'worlds'].forEach((on) => drafts.delete(naming(on)));
+    globalThis.removeEventListener?.('beforeunload', asksFirst); // what is typed is kept for this world (formwrite.ts)
     return void location.reload();
   }
   opening = '';

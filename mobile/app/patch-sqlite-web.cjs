@@ -103,6 +103,18 @@ const syncBuffers = new WeakMap<Worker, { lockBuffer: SharedArrayBuffer; resultB
 }
 if (patched !== source) fs.writeFileSync(file, patched);
 
+// finalize() repeats the error the failed step already threw. Thrown again it hides SQLite's own words
+// (`malformed`), and a damaged save reads as one the app could not open (loka-zdq12.10).
+const worker = path.join(moduleRoot, 'web/worker.ts');
+const workerSource = fs.readFileSync(worker, 'utf8');
+const again = `  if ((await sqlite3.finalize(stmt.pointer)) !== SQLITE_OK) {
+    throw new Error('Error finalizing statement');
+  }
+`;
+const once = '  await sqlite3.finalize(stmt.pointer);\n';
+if (workerSource.includes(again)) fs.writeFileSync(worker, workerSource.replace(again, once));
+else if (!workerSource.includes(once)) throw new Error('Review the SQLite web worker upstream');
+
 // WebKit grants a sync access handle's write capacity through the page's main thread, which a sync
 // call keeps busy: a write that grows a file waits out the timeout (loka-hcnlh.19.2). So on WebKit
 // each pool handle takes headroom while the open is still async, then truncates back to its size.

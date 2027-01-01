@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { Worker } from 'node:worker_threads';
 import ts from 'typescript';
 
@@ -13,7 +14,7 @@ after(() => rmSync(fixture, { recursive: true, force: true }));
 const installed = dirname(createRequire(import.meta.url).resolve('expo-sqlite/package.json'));
 const moduleRoot = join(fixture, 'node_modules/expo-sqlite');
 mkdirSync(join(moduleRoot, 'web/wa-sqlite'), { recursive: true });
-for (const name of ['WorkerChannel', 'Deferred', 'SyncSerializer', 'SQLiteModule']) {
+for (const name of ['WorkerChannel', 'Deferred', 'SyncSerializer', 'SQLiteModule', 'worker']) {
   cpSync(join(installed, 'web', `${name}.ts`), join(moduleRoot, 'web', `${name}.ts`));
 }
 cpSync(join(installed, 'package.json'), join(moduleRoot, 'package.json'));
@@ -134,4 +135,45 @@ test('patched worker never returns a timed-out reply to the next call', async ()
   ]);
   assert.equal(timedOut.error, 'Sync operation timeout');
   assert.equal(next.result, 'next reply');
+});
+
+// Breaks: closing the statement throws over SQLite's own words, so a damaged save reads as one the app
+// could not open and no spare copy is offered.
+test('patched worker reports a damaged page in the words of SQLite', async () => {
+  const malformed = 'Error code 11: database disk image is malformed';
+  const sqlite3 = {
+    vfs_register() {},
+    step: () => Promise.reject(new Error(malformed)),
+    finalize: async () => 11, // the code of the step that failed
+  };
+  const stubs = {
+    AccessHandlePoolVFS: { create: async () => ({}) },
+    MemoryVFS: { create: async () => ({}) },
+    Factory: () => sqlite3,
+    default: async () => ({}),
+    SQLITE_OK: 0,
+  };
+  const exports: {
+    finalize?: (db: number, statement: number) => Promise<void>;
+    getAllRows?: (db: number, statement: number) => Promise<unknown>;
+  } = {};
+  const source = readFileSync(join(moduleRoot, 'web/worker.ts'), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  });
+  runInNewContext(
+    `${outputText}
+    databaseIdMap.set(1, { pointer: 1 }); statementIdMap.set(1, { pointer: 1 });
+    Object.assign(exports, { getAllRows, finalize });`,
+    { exports, self: {}, require: () => ({ __esModule: true, ...stubs }), Map, Error },
+  );
+  // As expo-sqlite's getAllSync: the rows, and the statement closed whatever they did.
+  const read = async () => {
+    try {
+      return await exports.getAllRows!(1, 1);
+    } finally {
+      await exports.finalize!(1, 1);
+    }
+  };
+  await assert.rejects(read, { message: malformed });
 });

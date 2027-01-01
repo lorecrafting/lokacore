@@ -61,9 +61,17 @@
   over a page read anew too (`formwrite.ts` `unmade`; loka-utsro). Where a new thing's file was named already and never
   made, Checks says its first field not saved, and the thing added again has the words in its box. What is typed next
   stands after the kept words, a space between. Words for an Add on the page of a thing go with it when it is deleted or its
-  New is undone, which only its file being gone says: one that cannot be read, or is half written, keeps them. A
+  New is undone, which only its file being gone says: one that cannot be read, or is half written, keeps them, and so
+  does one only moved back by Undo of a Move to area, the page read anew since or not (`undos.ts` `moves`; loka-5vqgw). A
   name typed for a New (a behaviour, a world, a room on an empty side, a beat's number) stands in its box over a page
   read anew (`drafts`).
+- **Closing the tab asks first while words are not saved** (`build/linedraft.ts` `asksFirst`; loka-skkwo). Kept words go
+  with the tab, so the browser's own question comes while something typed is not in the file or is still being sent: in a
+  field or a Book line, for an Add, in something begun and not yet written (a pick in it too), a part's or a beat's title
+  until its Rename, or a name for a New with the cursor in its box. It does not come for a name left for another box, for
+  words kept for another world, for an emptied box, for what is typed in a search, nor as Build reloads the
+  page itself (a compile, a switch of world). The browser does not tell its own reload from a close: it asks then too,
+  though nothing would be lost.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is
@@ -105,12 +113,12 @@
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
-  this page is behind the cartridge.` Nothing opens.
+this page is behind the cartridge.` Nothing opens.
 - **No field.** A double-click on a line that is not words, or on words two keys draw alike (either key's field would
   write the other's line), opens nothing; a note under it, in a row of its own (the lines below move down by its height
   while it shows and back when it goes, with no motion; a note never covers a line, loka-wfrgk.39), until the next click
   or key, read politely: `A choice's words are edited in the scene card. Alt-click opens the scene.`, `The engine writes
-  this line.`, else `Not a line of words. Alt-click opens its source.` While the author server has another world open
+this line.`, else `Not a line of words. Alt-click opens its source.` While the author server has another world open
   than the page shows (one that does not compile keeps the page before it), the note says so, and nothing is read or
   written.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../../rnd/in-game-builder-mode-2026-11-19.md)).
@@ -125,10 +133,10 @@
   (loka-mgcff.14). A write of what the file already holds is no write: no Undo, no compile. `Recent changes` lists the
   journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit F11.3): the name of the thing its file
   defines (else the file's key in words; a row deleted from a list file, that row's key in words), then `<fields>
-  changed` for a sheet's write (the fields its ops touch, as the journal records them), else `new`, `deleted`, `moved`,
+changed` for a sheet's write (the fields its ops touch, as the journal records them), else `new`, `deleted`, `moved`,
   `undone`, `changed outside` or `changed`. Never a path.
 - **Unwritten links.** In Build a link whose words are unwritten draws as an unwritten line
-  does (*In-place field*): a blank ruled line with the caption `name`, never `~`, named
+  does (_In-place field_): a blank ruled line with the caption `name`, never `~`, named
   `Unwritten name, open`. It keeps its own press. Out of Build such a link draws the same blank
   captioned line, named `Unwritten name, open`, and still plays: never `~`, never a key (F5.1, ruling 9).
 - **Unwritten words.** No Book line ever shows `~` (owner 2026-12-10): wherever the owner's `~`

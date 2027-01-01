@@ -9,7 +9,7 @@ import { InkText, Reanimated } from './fade.ts';
 import { logMark, markDrawn, type DetailLine } from './logs.ts';
 import { GiltLine } from './GiltLine.tsx';
 import { useDry } from './press.ts';
-import { lineText, worded } from './words.ts';
+import { KEPT, lineText, worded } from './words.ts';
 import { grouped, type RecapLine } from './recap.ts';
 import { Control, Tap } from './pages.tsx';
 import { narrated, note, prose, usePalette, useType } from './palette.ts';
@@ -277,14 +277,22 @@ export const unseen = {
  * - Use: Passing, after a press throws.
  * - Rules: the message sits outside the button, since its accessibilityLabel replaces the
  *   children it reads. Its error haptic is BookView's, which no page turn mounts again; no sound.
+ *   `stopped`, a rule of ours that failed: the save is good, so it says so, and Start over is in Settings (loka-oehox), or here where a fight, a
+ *   scene or the ancestry choice leaves no way to Settings (`noSettings`).
  * - Story: Live.stories.tsx
  */
-export function Fault(p: { fault: string; startOver: () => void }) {
+export function Fault(p: {
+  fault: string;
+  stopped?: boolean;
+  noSettings?: boolean;
+  startOver: () => void;
+}) {
   const c = usePalette();
   return (
     <View style={{ alignItems: 'center' }}>
       <Text style={{ ...useType().small, color: c.dim }}>{p.fault}</Text>
-      <Control label={LABEL.startOver} onPress={p.startOver} />
+      {p.stopped && <Text style={{ ...useType().small, color: c.dim }}>{KEPT}</Text>}
+      {(!p.stopped || p.noSettings) && <Control label={LABEL.startOver} onPress={p.startOver} />}
     </View>
   );
 }

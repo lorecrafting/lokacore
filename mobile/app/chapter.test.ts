@@ -1,4 +1,4 @@
-// size: allow 540, its cases share one app module run with its native parts replaced
+// size: allow 572, its cases share one app module run with its native parts replaced
 // Execute the app shell with native APIs replaced by controlled Node equivalents.
 // This checks the real App -> localSession -> SQLite path, without rendering a phone UI.
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ import { runInNewContext } from 'node:vm';
 import { compiled } from '../authority/local-story/__tests__/compiled.ts';
 import { checkpoint, elapsedHost } from '../authority/local-story/__tests__/elapsed-host.test.ts';
 import { localSession, openGame } from '../authority/local-story/session.ts';
+import type { Files } from '../authority/local-story/spare.ts';
 import type { Db } from '../authority/local-story/store.ts';
 import { LABEL } from './book/labels.ts';
 import { locked } from './book/words.ts';
@@ -116,6 +117,7 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
     'expo-sqlite/kv-store': {},
     '../authority/local-story/session': { localSession, KERNEL_ID: 'loka-kernel' },
     './sqlite-web.ts': { webDb },
+    './spare-files.ts': { phoneFiles: () => undefined },
     './clock-tick': { hidePulses, tickPulse },
     './book/Book.tsx': {},
     './book/model.ts': { hint: () => ({}) },
@@ -243,7 +245,7 @@ test('a save from a different cartridge is refused intact until explicit Start o
 
 // The actual App module receives controlled platform clocks/events and real rollback-journal SQLite.
 // Native scheduling is controlled input; assertions concern confirmed worlds/checkpoints, not calls.
-function appHost() {
+function appHost(files?: Files) {
   const chapter = compiled('cartridges/toolbox_showcase');
   const a = elapsedHost(':memory:', { wall: 10000, mono: 0 }, chapter);
   const state: any[] = [],
@@ -307,6 +309,7 @@ function appHost() {
     'expo-sqlite/kv-store': {},
     '../authority/local-story/session': { localSession, KERNEL_ID: 'loka-kernel' },
     './sqlite-web.ts': { webDb },
+    './spare-files.ts': { phoneFiles: () => files },
     './clock-tick': { hidePulses, tickPulse },
     './book/Book.tsx': { default: 'Book' },
     './book/model.ts': { hint: () => ({}) },
@@ -399,6 +402,30 @@ test('actual App pause and resume preserve 9ms plus 11ms as exactly one logical 
     assert.deepEqual(checkpoint(h.sql), { wall_ms: 10020, remainder: 0, target: 25201 });
     h.change('active');
     assert.deepEqual(checkpoint(h.sql), { wall_ms: 10020, remainder: 0, target: 25201 });
+  } finally {
+    h.close();
+  }
+});
+
+// Breaks: App makes no spare copy when it is hidden, or makes it before the pause is saved, so that playing on from the
+// copy counts the time just before the hide twice (save.md, The spare copy).
+test('actual App copies the save on its first hide of the day, after the pause is saved', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'loka-app-spare-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = (suffix: string) => join(dir, `save.db${suffix}`);
+  const open = (suffix: string) => {
+    const sql = new DatabaseSync(path(suffix));
+    return { ...adapt(sql), closeSync: () => sql.close() };
+  };
+  const remove = (suffix: string) => rmSync(path(suffix), { force: true });
+  const h = appHost({ path, open, remove, keep: () => assert.fail('nothing is damaged') });
+  try {
+    h.next();
+    [h.clock.wall, h.clock.mono] = [10009, 9];
+    h.change('inactive');
+    const copy = new DatabaseSync(path('.a'));
+    assert.deepEqual(checkpoint(copy), { wall_ms: 10009, remainder: 450, target: 25200 });
+    copy.close();
   } finally {
     h.close();
   }
@@ -521,6 +548,7 @@ test('Build stands over a save that does not open, but not over one open in anot
       './book/reading.ts': stores,
       './book/words.ts': { locked },
       './SaveError': { SaveError: 'the error alone' },
+      './spare-files.ts': { phoneFiles() {} },
       './author/panel.tsx': { ...panel, Building: 'Build over it' },
     };
     runInNewContext(js, {
