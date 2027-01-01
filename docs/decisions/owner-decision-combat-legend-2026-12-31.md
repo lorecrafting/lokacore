@@ -22,4 +22,5 @@ This lifts the earlier holds on those issues, and the direction of 2026-11-04 ag
 
 **The PM's order:** one design of the whole round first, tried with the fight tool; the save protection work goes
 before the code. The owner writes every fight line of the story; the showcase's lines are Claude's (owner, 2026-12-31).
-Beads: epic `loka-yv6fu`.
+Beads: epic `loka-yv6fu`. The design: [one round, moves, a queue](../design/combat-round-2026-12-31.md), approved by the
+PM on 2026-12-31; its four questions in section 11 wait for the owner.
