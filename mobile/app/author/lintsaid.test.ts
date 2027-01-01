@@ -152,7 +152,7 @@ test('Build has its own words for what the linter prints, the quests no one can 
     });
     const dawn = all.map(said).find((x) => x.includes('finishes the quest'));
     Object.assign(known, { nodes: [], story: undefined });
-    assert.match(dawn!, /quest “The Lost Chime”\. .* “the goal of The Lost Chime is met”\.$/);
+    assert.match(dawn!, /quest “The Lost Chime” .* “the goal of The Lost Chime is met”\.$/);
     assert.equal(all.length, 37, stderr); // no kind planted above went unfound
   } finally {
     rmSync(dir, { recursive: true });

@@ -280,12 +280,16 @@ field of the op; a list names the only fields run besides `op`.
 
 <a id="when-a-rule-cannot-do-its-step"></a>
 **When a rule cannot do its step.** A rule's steps happen all together or not at all. If one cannot be done after the
-player's own act, the act is refused. If time set the rule off (an hour, a status, a delay), only the rule is left out: none of
-its steps happen, the drop is recorded and time goes on. So put steps that belong together, such as the pay and the
-quest's end, in one rule: of two rules the first may pay every hour while the second cannot finish the quest. A rule on
-`clock_hour`, `status_ticked` or `status_expired` that finishes a quest asks `quest_ready` first; Checks
-(`lib/loka/content/lint_clock.ex`) tells of one that does not. It does not follow a chain: a rule of these that emits an event
-whose own rule finishes the quest is not told of.
+player's own act, the act is refused. If it was set off while time passes (an hour, a status, a delay, a round of a fight, a
+person's walk), only the rule is left out: none of its steps happen, the drop is recorded and time goes on. A kill in
+a round is such a case, the player's own too: the Attack was accepted long before. It comes once, so what its rule lost is lost
+for good. (With `combat.initiative` the first round belongs to the Attack, and a kill there refuses it.) So put steps that belong together, such as the pay and the quest's end, in one rule: of two rules the first may pay
+every hour while the second cannot finish the quest. A rule on `clock_hour`, `status_ticked`, `status_expired` or
+`entity_died` that finishes a quest asks `quest_ready` first; Checks (`lib/loka/content/lint_clock.ex`) tells of one that does
+not. After a kill, `quest_ready` already counts the death, its experience and what rules with an earlier key set at it, not what
+a later rule or the same rule sets: let a rule on that fact's `fact_changed` finish the quest. Checks does not follow such a
+chain. A pack's bell (`population.suppress` on a fact) answers only the player's own action or choice that sets the fact, never
+a rule that sets it; Checks tells of such a rule too.
 
 `end_talk` closes the delivery actor's open conversation; the compiler admits it only on a player's own act (`choice_resolved`, `choice_opened`, `check_passed`, `check_failed`, `action_completed`, `story_point_reached`; `end_talk_event`), since any other event's delivery may fall past an NPC subject to whoever acted, or to the tick's root.
 

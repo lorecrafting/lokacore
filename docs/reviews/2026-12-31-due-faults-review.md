@@ -35,6 +35,9 @@ S1 is a gap in the new Check, not in the engine.
   game on a database of their own, not by this helper.
 - **N2** left: an author-side edge case. Whoever writes `quest_ready` under `not` or in one branch of `any` has thought of the goal.
 
+**Second opinion** (head `61e71c709`): merge, no engine finding. Corrected since: a fight's rounds are time too, so Checks also tells of a
+quest finished on a death, and of a pack's bell rung by any rule; the decision record names the cost of a lost one-time answer.
+
 ## Checked
 
 - **Time standing still.** Random rules (1 to 5 a world, about 25 kinds of step on 20 events, some with `after`) on 113 public worlds: about 600,000
