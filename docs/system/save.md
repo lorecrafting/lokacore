@@ -11,7 +11,8 @@ rows plus a receipt in one transaction, then adopts the result, then replies (AD
 (each a content hash and a fresh world) and the host: its `kernel_version`, a random UUID per
 call (`newId`), an optional account binding read once when a run starts, an optional clock
 for latency, and an optional random source shaped like `getRandomValues` (`:57`). It opens the
-save on the release its pin names, under the kernel_api the pin names (`INSTALLED.kernel_api`,
+save on the release its pin names, or on one that differs from it [in words only](#when-only-words-changed), under the
+kernel_api the pin names (`INSTALLED.kernel_api`,
 `kernel/ts/src/runtime/world.ts`, written into every new pin; loka-daha), or saves a fresh world of the newest release at revision 0 as
 a new save: with a random source, under a world context and RNG seed drawn for the new lineage
 (below), else the release's own fresh world.
@@ -39,8 +40,30 @@ Refusals, nothing written:
 | `unsupported_save_format` | the `save` row's format is `loka-save-vN` with N above 2 (a newer app's; checked first) | no: the player updates the app |
 | `save_corrupt` | the head, a state row, the identity or the RNG does not parse; half a save (rows or receipts without their tables) | yes, in place; reports and the trace survive |
 | `save_corrupt` | SQLite says the file is not a database or a page is malformed (`store.ts:178`) | yes, but `newGame` throws: the host deletes the file (below) |
-| `pinned_release_missing` | the pin names a release the app does not carry, or a kernel_api other than the installed one | yes, on the newest release |
+| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one | yes, on the newest release |
 | `cartridge_error` | dev only (`host.dev`: `?dev=1`, `bin/loka check`): the bundled cartridge does not load, its genesis or first screen throws (drawn before the save is opened, so nothing is written), or a save whose rows parse does not restore under it or fails one of its checks (`session.ts` `built`, `store.ts` `restored`); the reply's message is the error's own text, naming the file when the error does (a failed check drops the shared `malformed JSON: ` tag); a release reports these as above | for a save that does not restore, yes, in place: a fresh save of the same files, which it never touches; for a cartridge that does not load, build or draw, no: the author fixes the files; the Build strip stays above it |
+
+### When only words changed
+
+A save opens in a release whose words changed and nothing else ([way to release](../decisions/owner-decision-way-to-release-2026-12-30.md), item 3).
+The pin keeps two hashes of the cartridge: `content_hash`, over all of it, and `rules_hash`
+(`rulesHash`, `kernel/ts/src/content/cartridge.ts`), over all of it but its words. The words are three places, listed in
+that function only: each `text` value (its key stays), `manifest.title` and each fact's `meaning`. Whatever is not listed
+counts as rules, a new field or a new text key too, so a mistake there refuses a save and never lets one in.
+
+The artifact claims no `rules_hash`. The app works it out itself, from the cartridge whose `content_hash` the loader has
+checked, when it writes a new pin and when no bundled release has the pinned `content_hash`.
+
+1. With the same `rules_hash` and the same kernel_api the save loads under the new release, every check below included.
+2. Then one transaction sets the pin's `content_hash` to the new release's (`repin`, `store.ts`), so the trace and the
+   story point reports name the release that runs. No row, receipt or head changes.
+3. If that COMMIT fails or its outcome is unknown, the open throws and offers no Start over. The save holds the old pin
+   or the new one, and either opens next time.
+
+A press from before the change, sent again, gets its stored answer: a receipt is found by ids and digest, never by the
+cartridge. Saved rows and receipts hold text keys, so an old line is drawn in the new words. A change of anything else is
+refused ([design](../design/save-across-updates-2026-12-31.md) for the next slices). Tests: `words.test.ts`, and
+"a field nobody listed as a word" in `kernel/ts/test/cartridge.test.ts`.
 
 ### What reopen proves
 
@@ -112,8 +135,8 @@ newest", "a save of an unknown format is refused with nothing written and no new
 `recovery.test.ts`, `start_over.test.ts`, `release_pin.test.ts` (the kernel_api pin), `open_catch_up.test.ts`.
 
 During [pre-production development](../decisions/owner-decision-preproduction-compatibility-2026-10-04.md), old release/save
-compatibility is not required. A save opens only when its exact release pin (content hash and kernel_api) is available;
-a mismatch is explicitly refused, never silently migrated, retargeted or deleted.
+compatibility is not required. A save opens only when its release pin (content hash and kernel_api) is available or differs
+[in words only](#when-only-words-changed); any other mismatch is explicitly refused, never silently migrated, retargeted or deleted.
 
 The [active chapter cutover](../decisions/owner-decision-actual-chapter-cutover-2026-10-05.md)
 uses a distinct save file from the old sampler preview. It does not migrate or delete that
@@ -213,7 +236,7 @@ use these same changed containers/facts/quests/choices/head/receipt rows, with n
 | `head` | one row: `revision`, `clock`, `rng` |
 | `state_row` | `(section, key) → value`, the State sections as canonical JSON |
 | `receipt` | the receipts above; unique `(scope, invocation_id)` and `(scope, command_id)` |
-| `save` | one row: `format`, `lineage_id`, `run_id`, `parent` (null: every save is a new game), `seed` (the run's initial RNG), `pin` (cartridge id, version, content hash, capability lock, rule_ir, `world_context_id`; numeric and RNG profile null), `binding` (account or null) |
+| `save` | one row: `format`, `lineage_id`, `run_id`, `parent` (null: every save is a new game), `seed` (the run's initial RNG), `pin` (cartridge id, version, content hash, rules hash, kernel_api, capability lock, rule_ir, `world_context_id`; numeric and RNG profile null), `binding` (account or null) |
 | `report` | story point reports: `report_id`, `lineage_id`, `binding`, `report`, `disposition` (pending, accepted, rejected, needs_attention), `acceptance`, `tried` |
 | `trace` | the game trace, `(ordinal, command_id, commit_state, record)` |
 | `observation` | capped diagnostics and operations records |
@@ -344,7 +367,7 @@ atomically to at least the accepted head, preserving wall/remainder.
 Before D11 selection a capture re-anchors wall and monotonic evidence with zero credit; the
 target stays at the confirmed head, so no elapsed command is delivered.
 A same-pin elapsed v1 upgrade initializes at its saved clock without prior credit. Missing
-pins stay refused; no save is retargeted. A managed elapsed session without clock functions refuses
+pins stay refused; no save is retargeted, but for [a change of words](#when-only-words-changed). A managed elapsed session without clock functions refuses
 `elapsed_clock_missing`, before writing an invented anchor. Missing/malformed v2 checkpoints are corrupt.
 
 Accounting uses exact checked integer arithmetic, retaining fractions and existing target debt.

@@ -127,6 +127,8 @@ const PIN = encode({
   cartridge_id: 'check_sampler',
   cartridge_version: '0.0.1',
   content_hash: kat.sha256,
+  // save.md's definition, worked out in Python: another value would refuse every kept save at its first changed word.
+  rules_hash: 'd22efd3345693e45a3bdf7998be385394a2cfa6374b138ceb1531fb1e2ed53cc',
   kernel_api: INSTALLED.kernel_api, // the kernel's, not the authority's: a bump must not edit this
   capability_lock: JSON.parse(kat.canonical).lock,
   rule_ir: 1,

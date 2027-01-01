@@ -3,7 +3,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { DEFINITION_MAPS, loadCartridge, type Installed } from '../src/content/cartridge.ts';
+import {
+  DEFINITION_MAPS,
+  loadCartridge,
+  rulesHash,
+  type Installed,
+} from '../src/content/cartridge.ts';
 import { INSTALLED } from '../src/runtime/world.ts';
 import { read } from './read.ts';
 
@@ -55,6 +60,25 @@ test('the known-answer cartridge loads and its hash is the fixture literal', () 
   assert.ok(result.ok);
   assert.equal(result.hash, sha256);
   assert.deepEqual(JSON.parse(JSON.stringify(result.cartridge)), value); // plain prototypes
+});
+
+// Breaks (save.md, When only words changed): the rules hash taken over the fields it knows, so that a field added
+// later, listed by nobody, passes as a word and lets a save in under rules it was not made for.
+test('a field nobody listed as a word counts as rules, wherever it stands; so does a new text key', () => {
+  const { value } = read('protocol/fixtures/harvest_sampler_hash.json');
+  const first = (c: any, map: string) => Object.values(c[map])[0] as any;
+  const places: Record<string, (c: any) => any> = {
+    cartridge: (c) => c,
+    manifest: (c) => c.manifest,
+    fact: (c) => first(c, 'facts'),
+    room: (c) => first(c, 'rooms'),
+    text: (c) => c.text,
+  };
+  for (const [name, at] of Object.entries(places)) {
+    const c = structuredClone(value);
+    at(c).unlisted = 'A new field.';
+    assert.notEqual(rulesHash(c), rulesHash(value), name);
+  }
 });
 
 // One test per corpus case; each case's `break` names the bug it catches.

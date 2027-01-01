@@ -1,7 +1,8 @@
 # A save survives an app update: design (loka-tf2yw.22)
 
-Proposal; no product code yet. Carries out item 3 of the [way to release](../decisions/owner-decision-way-to-release-2026-12-30.md).
-Lines are `origin/main` at 409f5ded8; "tried" means run on public worlds (last section).
+Approved by the PM on 2026-12-31. **Slice 1 (words, sections 2 and 3) is built**: [save.md](../system/save.md#when-only-words-changed)
+is its contract now. Slices 2 and 3 are not. Carries out item 3 of the [way to release](../decisions/owner-decision-way-to-release-2026-12-30.md).
+Lines are `origin/main` at 409f5ded8, before slice 1; "tried" means run on public worlds (last section).
 
 **In short.** Word changes are easy: compare a hash that leaves the words out. The danger is a new room: ids are
 numbered by position, so one room added today can open a save **in the wrong room, without an error** (tried). Let the
@@ -20,9 +21,10 @@ save remember its names, add what is new when it opens, and let a release carry 
 
 ## 2. "Only words changed"
 
-**Definition: the same `rules_hash` and the same `kernel_api`.** The compiler hashes the cartridge a second time with
-every `text` value emptied (keys stay), and without `manifest.title` and each fact's `meaning`. Anything else, a new text
-key too, counts as rules: the safe side.
+**Definition: the same `rules_hash` and the same `kernel_api`.** A second hash of the cartridge leaves out
+every `text` value (keys stay), `manifest.title` and each fact's `meaning`. Anything else, a new text
+key too, counts as rules: the safe side. As built, the app works the hash out from the cartridge it has just checked,
+not the compiler: nothing is claimed that the phone must trust, and the artifact keeps its shape.
 
 Where a word could still matter:
 - *Decision or row:* none found. The one kernel read of words is a shop's sale line (`mechanics/commerce/rule.ts:63`):
@@ -86,7 +88,7 @@ Slices 1 and 2 must be in the **first** release: a save without `rules_hash` and
 
 | PR | Files | Tests, by the break each catches | Rough size |
 |---|---|---|---|
-| 1. Words | `content.ex`, the bundle, `authority.ts`, `store.ts`, `save.md` | a corrected word refuses; a changed number passes as words; a failed commit loses the save; a retried press decides twice | 80 lines + tests |
+| 1. Words (built) | `cartridge.ts` in the kernel, `authority.ts`, `store.ts`, `save.md` | a corrected word refuses; a changed number passes as words; a failed commit loses the save; a retried press decides twice | 80 lines + tests |
 | 2. Names and the fit | `fresh.ts` and its job and population callers, `authority.ts`, `store.ts`, `created.ts`, `save.md`, numeric profile | a new room moves the player; a new person has no row or a job in the past; a misfit writes something; a failed commit leaves half a fit | 150 lines + tests |
 | 3. The release check | `kernel/ts/play`, `bin/loka`, kept showcase saves, `CHECKS.md` | a removed name passes; a save that opens and then sticks is listed; an old row is altered | 150 lines + tests |
 
@@ -96,10 +98,10 @@ a misfit shows; it should land before the release.
 
 ## 7. For the owner
 
-1. After release, no name is removed or renamed, only put out of reach. *Recommended: yes.*
+1. After release, no name is removed or renamed, only put out of reach. *Recommended: yes.* Asked of the owner; slice 2 needs it.
 2. When kept saves do not pass, the release waits, rather than players starting over (a phone cannot go back to
-   the old app). *Recommended: wait.*
-3. Kept saves of the prologue live with its private source and are tested only on his computer. *Recommended: yes.*
+   the old app). *Yes, it waits: it follows from the way to release (PM).*
+3. Kept saves of the prologue live with its private source and are tested only on his computer. *Yes, likewise (PM).*
 
 ## What was tried
 
