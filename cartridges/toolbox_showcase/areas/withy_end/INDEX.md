@@ -60,10 +60,10 @@ quill_talk  choices.climb.policy.items.1.skill -> skills/stealth, choices.climb.
 climb_slips  steps.0.status -> statuses/wet
 corm_finds_it_open @hospice_gate
 corm_hears  steps.1.status -> statuses/steadied, steps.2.status -> statuses/unseen
-corm_naps  steps.0.status -> statuses/asleep
-corm_shuts_it
+corm_naps @withy_hearth  steps.0.status -> statuses/asleep
+corm_shuts_it @withy_green
 corm_sleeps @withy_hearth  steps.0.status -> statuses/asleep
-corm_wakes  steps.0.status -> statuses/steadied
+corm_wakes @withy_green  steps.0.status -> statuses/steadied
 dagna_hears  steps.1.status -> statuses/steadied, steps.2.status -> statuses/unseen
 dagna_nods @hospice_gate  steps.0.status -> statuses/asleep
 dagna_sleeps @withy_hearth  steps.0.status -> statuses/asleep

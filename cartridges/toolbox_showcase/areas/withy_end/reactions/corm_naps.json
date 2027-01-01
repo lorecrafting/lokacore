@@ -1,6 +1,8 @@
 {
   "on": {
-    "event": "clock_hour"
+    "event": "entity_entered_room",
+    "room": "withy_hearth",
+    "npc": "dagna"
   },
   "when": {
     "op": "time_window",

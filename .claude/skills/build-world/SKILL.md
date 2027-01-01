@@ -80,6 +80,8 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 - **A card nobody can open.** A detail's page opens only when it has an action, a `readable`, a bed or the like. Text that
   changes goes in the description's `variants`; a `readable`'s own text is fixed.
 - **Two rules that write one thing at once** (a fact, a door) stop the game: let one write, and gate the other on it.
+- **Never begin or end a state on `clock_hour` alone.** It fires once for a whole absence, at its last hour, so the hours
+  between are missed. Hang it on a stop in somebody's `daily_schedule` (`entity_entered_room`) or on `after`.
 - **Somebody who moves by the hour** needs a `room_line_variants` entry for every room but their first, or the page says only
   that they are here. `clock_hour` fires once however long the player was away: start from `entity_entered_room` instead.
 - **A typed word is a plain word** (`aliases`): one with `_` in it reaches the author's page in Build as a file key.

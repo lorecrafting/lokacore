@@ -1,6 +1,8 @@
 {
   "on": {
-    "event": "clock_hour"
+    "event": "entity_entered_room",
+    "room": "withy_green",
+    "npc": "dagna"
   },
   "when": {
     "op": "all",
@@ -8,7 +10,7 @@
       {
         "op": "time_window",
         "from": 14,
-        "to": 22
+        "to": 15
       },
       {
         "op": "barrier_state",
