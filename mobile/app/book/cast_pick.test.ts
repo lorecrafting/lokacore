@@ -170,7 +170,8 @@ test('Spells keeps every learned word, in one order, whatever can be cast', () =
     ['Lux, cast on…', false],
     ['mend, cast', false],
   ]);
-  assert.deepEqual(cards(drawn([open('ember'), lux])), [
+  const look = { ...cast, action_key: 'look', label: 'Look' }; // no Cast in this room
+  assert.deepEqual(cards(drawn([open('ember'), lux], [look])), [
     ['ember, cast', false],
     ['Lux, cast on…', false],
   ]);
