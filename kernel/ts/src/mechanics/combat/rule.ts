@@ -33,7 +33,7 @@ export const decide: Rule<'combat'> = (world, command, mint, steps = { n: 0 }) =
 // Every move lined up is dropped; none was paid for, so nothing else changes and nothing is told.
 function cleared(world: World, actor: CharacterId) {
   const fight = engaged(world, bodyOf(world, actor)!);
-  if (!fight?.row.queue) return rejected('invalid_state');
+  if (!fight?.row.queue) return rejected('invalid_state'); // mutate-skip: type narrowing; step refused it
   return accepted<never>(
     world,
     'queue_cleared',

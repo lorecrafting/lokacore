@@ -12,7 +12,7 @@ type CheckEvent = Extract<EventPayload, { type: 'check_passed' | 'check_failed' 
 
 // ponytail: at most 8 draws; at bound 100 one is rejected with probability 96 / 2^32, so
 // rng_budget_exhausted (which throws and discards the decision) is practically unreachable.
-const DRAWS = 8;
+const DRAWS = 8; // mutate-skip: see above
 
 // The check's result, its event at position 1 and the RNG after it: luck draws one uniform
 // integer in [0, 100) and passes below chance; threshold draws nothing and passes when the
@@ -41,7 +41,7 @@ export function resolve(
       : check.kind === 'attribute_threshold'
         ? attributeValue(world, actor, check.attribute) >= check.difficulty
         : check.kind === 'opposed'
-          ? opposed(world, actor, check, world.details[subject_id]?.rating ?? 0)
+          ? opposed(world, actor, check, world.details[subject_id]?.rating ?? 0) // mutate-skip: the compiler asks a rating or an npc
           : check.kind === 'track'
             ? lead !== undefined
             : level(world, body, check.resource)! >= check.difficulty;

@@ -267,7 +267,7 @@ function bonused(
 /** `base` with its chance and damage raised (or lowered), each clamped. */
 const raised = (base: Profile, chance: number, damage: number): Profile => ({
   ...base,
-  chance: Math.min(100, Math.max(0, add(base.chance, chance))),
+  chance: Math.min(100, Math.max(0, add(base.chance, chance))), // mutate-skip: a roll is below 100
   damage_min: Math.max(0, saturate(base.damage_min + damage)),
   damage_max: Math.max(0, saturate(base.damage_max + damage)),
 });

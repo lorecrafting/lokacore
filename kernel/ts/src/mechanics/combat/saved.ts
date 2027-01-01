@@ -63,7 +63,7 @@ function queueValid(world: World, { queue, status }: EncounterRow) {
   return (
     !queue ||
     status !== 'open' ||
-    (queue.length <= (world.cartridge.world!.combat!.queue ?? 0) &&
+    (queue.length <= (world.cartridge.world!.combat!.queue ?? 0) && // mutate-skip: no queue, no moves
       queue.every((action) => moveOf(world, action)))
   );
 }

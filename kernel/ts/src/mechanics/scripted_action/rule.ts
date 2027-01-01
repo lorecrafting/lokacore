@@ -81,7 +81,7 @@ export const decide: Rule<'scripted_action'> = (world, command, mint, steps = { 
   const admitted = admission(world, scripted, actor_id, body);
   if (typeof admitted === 'string') return rejected(admitted);
   const run = performed(world, command, mint, scripted, subject_id, body, admitted, steps);
-  if ('code' in run) return rejected(run.code);
+  if ('code' in run) return rejected(run.code); // mutate-skip: step refused it (craftRefused)
   return accepted(world, run.outcome, run.ops, run.events, run.lines, run.rng);
 };
 
@@ -94,7 +94,7 @@ function linedUp(
   body: EntityId,
 ) {
   const fight = engaged(world, body);
-  if (!fight) return rejected('invalid_state');
+  if (!fight) return rejected('invalid_state'); // mutate-skip: type narrowing; step refused it
   if (p.target_id !== undefined || (p.type === 'perform' && p.item_id !== undefined))
     return rejected('invalid_target');
   const full = queueRefused(world, body);
@@ -124,7 +124,7 @@ export function performed(
   const { actor_id } = command.payload;
   const action = scripted.key;
   const craft = crafted(world, scripted, body, steps); // Homestead hs-10
-  if ('code' in craft) return craft;
+  if ('code' in craft) return craft; // mutate-skip: step refused it (craftRefused)
   const { check, duration } = scripted;
   const rolled = check && resolve(world, command, mint, check, subject_id, body);
   const { steps: outcome, narration } = scripted.outcomes[rolled?.outcome ?? 'success']!;

@@ -1718,7 +1718,7 @@ The optional `time_policy.away_cap_hours` (an integer from 1 to 168, in-game hou
 - a move in a cartridge without `world.combat.queue` (missing_property there);
 - a move that neither strikes nor has a success step (too_few_items; the schema lets `outcomes.success.steps` be empty for moves, and the compiler still refuses it on every other action), and `at: "foe"` with no step to send (invalid_value at `target.at`);
 - a step other than `status.apply`, an `npc` on that step, and a status that is permanent or lasts `world.combat.interval` or longer;
-- `duration`, `craft` or a luck check on a move;
+- `duration`, `craft`, a luck check, or an opposed check without an `npc` on a move (no detail, so no rating);
 - a move without `reason`, which its round tells when it drops the move (missing_property);
 - an unknown key in `strike.narration` (UNRESOLVED_REFERENCE).
 

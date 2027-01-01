@@ -60,6 +60,7 @@ function told(w: World, seconds = 150) {
     w: r.world,
     lines: d.narration!.map((t) => t.key as string),
     events: d.events.map((e) => e.payload.type),
+    left: d.delta.ops.flatMap((o) => (o.op === 'encounter.advance' ? [o.queue] : [])),
   };
 }
 const turn = 'combat.player_hit';
@@ -95,6 +96,11 @@ test('each round uses the first move in place of the turn', () => {
   assert.deepEqual(first.lines, ['move.blow', turn, bite]);
   assert.deepEqual(first.events, ['action_completed', 'attack_result', 'attack_result']);
   const rest = wait(wait(first.w));
+  assert.deepEqual(
+    told(press(fight(), 'guard')).left,
+    [undefined],
+    'an empty list leaves no field',
+  );
   assert.deepEqual([health(rest), queue(rest)], [[57, 9], undefined]);
   assert.deepEqual(health(wait(rest)), [51, 8]);
   const at_once = wait(press(fight(), 'blow', 'trip', 'guard'), 450);
@@ -161,6 +167,21 @@ test('a failed check gives its steps and no blow', () => {
   const won = told(press(fight(even), 'gamble'));
   assert.deepEqual(health(won.w), [57, 9]);
   assert.ok(won.events.includes('action_completed'));
+  // strength starts at 10, and an archer has 1 more
+  const strong = (difficulty: number) => (c: any) =>
+    (c.scripted_actions[`${at}:action/gamble`].check = {
+      key: 'gamble',
+      kind: 'attribute_threshold',
+      attribute: {
+        cartridge_id: 'ranged_sampler',
+        cartridge_version: '0.0.1',
+        kind: 'attribute',
+        key: 'str',
+      },
+      difficulty,
+    });
+  const tried = [11, 12].map((n) => told(press(fight(strong(n)), 'gamble')).events[0]);
+  assert.deepEqual(tried, ['check_passed', 'check_failed']);
 });
 
 // Breaks: a strike's chance or damage is lost, or goes past its bounds; its own words are not told, or are told for
@@ -190,7 +211,7 @@ test("a strike changes the blow's chance and damage, and has its own words", () 
       ['move.blow', 'move.guard', bite],
     ],
   );
-  assert.deepEqual(health(blow({ damage: -9 }).w), [60, 9]);
+  assert.deepEqual(health(blow({ damage: -9, attacks: 5 }).w), [60, 9]);
 });
 
 // Breaks: a move pressed outside a fight, at a target, beyond the queue's length or with its policy failing is taken;
@@ -206,11 +227,17 @@ test('a press that cannot wait is refused, and shown so', () => {
   );
   const w = fight();
   assert.equal(offered(w)!.available, true);
-  assert.deepEqual(refused(w, { ...blow, target_id: npc(w, 'wolf') }), { code: 'invalid_target' });
+  for (const on of [{ target_id: npc(w, 'wolf') }, { item_id: npc(w, 'wolf') }])
+    assert.deepEqual(refused(w, { ...blow, ...on }), { code: 'invalid_target' });
   const full = press(w, 'blow', 'guard', 'trip');
   const reason = { code: 'invalid_state', cause: 'queue_full' };
   assert.deepEqual([refused(full, blow), why(full)], [reason, reason]);
   assert.deepEqual(validate('GameView', gameView(full)), []);
+  const one = press(
+    fight((c) => (c.world.combat.queue = 1)),
+    'blow',
+  );
+  assert.deepEqual([queue(one), refused(one, blow)], [['blow'], reason]);
   const barred = fight(
     (c) =>
       (c.scripted_actions[`${at}:action/blow`].policy = {
@@ -236,7 +263,8 @@ test('Clear empties the list', () => {
   assert.deepEqual(refused(w, { type: 'clear_queue' }), { code: 'invalid_state' });
 });
 
-// Breaks: a move lined up against a foe that died, or was gone when the round came, is lost or runs on that foe.
+// Breaks: a move lined up against a foe that died, or was gone when the round came, is lost or runs on that foe; in a
+// pack fight the player strikes as well.
 test('a move goes to the next foe when its foe has died', () => {
   let w = field((c) => (c.populations[`${at}:population/goblins`].pack.flight_below_percent = 1));
   w = c.play(c.play(w, { type: 'move', direction: 'north' }), { type: 'move', direction: 'east' });
@@ -251,6 +279,7 @@ test('a move goes to the next foe when its foe has died', () => {
   assert.equal(hp(one.w, goblins[0]!), 0);
   assert.ok(trips(one.w, goblins[1]!));
   assert.ok(one.lines.includes('trip.skipped'));
+  assert.equal(hp(one.w, goblins[1]!), hp(opened, goblins[1]!), 'the move took the turn');
   const gone = structuredClone(press(opened, 'trip'));
   (gone.state.containers as Record<string, string>)[goblins[0]!] = w.roomIds[`${at}:room/hall`]!;
   const other = wait(gone);

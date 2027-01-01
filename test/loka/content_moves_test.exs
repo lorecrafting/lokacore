@@ -2,7 +2,7 @@ defmodule Loka.ContentMovesTest do
   use ExUnit.Case, async: true
 
   # Breaks (cartridge.md "Move declarations"): the compiler takes a move no round could use as written. One row
-  # each: no length for the queue; a duration, a craft or a luck check; no reason; a step that is not status.apply,
+  # each: no length for the queue; a duration, a craft, a luck check or one against a detail's rating; no reason; a step that is not status.apply,
   # names its own npc, or applies a status that outlives the round (by a second, or for good); steps sent to the foe
   # where there are none; neither a strike nor a step; an unknown line. And an action that is no move has no step.
   test "a move the round cannot use is refused" do
@@ -37,6 +37,7 @@ defmodule Loka.ContentMovesTest do
     worded = put.(["target", "strike"], Map.put(strike, "narration", words))
     hall = %{"in" => "room", "room" => "hall"}
     craft = %{"yield" => %{"items" => ["glowdust"], "from" => hall}}
+    rated = %{"key" => "ward", "kind" => "opposed", "attribute" => "might"}
     luck = %{"key" => "ward", "kind" => "luck", "chance" => 50}
 
     for {change, rest, want} <- [
@@ -59,6 +60,7 @@ defmodule Loka.ContentMovesTest do
           {worded, [], [{move <> ".target.strike.narration.hit", "UNRESOLVED_REFERENCE"}]},
           {put.(["craft"], craft), [], [{move <> ".craft", "invalid_value"}]},
           {put.(["check"], luck), [], [{move <> ".check.kind", "invalid_value"}]},
+          {put.(["check"], rated), [], [{move <> ".check", "invalid_value"}]},
           {fn _ -> bare.(ward) end, [], [none]}
         ] do
       got = refused.(change, rest)
