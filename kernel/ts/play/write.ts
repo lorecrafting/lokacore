@@ -1,4 +1,4 @@
-// size: allow 380, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
+// size: allow 386, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`,
 // `/side` and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -85,8 +85,14 @@ export function put(root: string, rel: string, after: Bytes) {
 }
 function written(t: Tree, what: string, changes: Change[], of?: number) {
   // what goes, last: a server killed midway leaves a moved file in both places, never in none
-  for (const last of [false, true])
-    for (const c of changes) if ((c.after === null) === last) put(t.root, c.file, c.after);
+  const order = [...changes].sort((a, b) => Number(a.after === null) - Number(b.after === null));
+  const wrote: Change[] = [];
+  try {
+    for (const c of order) (put(t.root, c.file, c.after), wrote.push(c));
+  } catch (e) {
+    for (const c of wrote) put(t.root, c.file, c.before); // all or none
+    throw e;
+  }
   return record(t, what, 'editor', changes, of);
 }
 function done(t: Tree, what: string, changes: Change[], of?: number): Answer {
@@ -219,7 +225,7 @@ function undo(t: Tree, { id, ids = [id] }: Sent) {
 
 const kindOf = (dir: string) => KINDS.find((k) => k.dir === dir);
 /** loka.new on a copy, and what it wrote there written here in one go: the entry holds nothing another program saved
- * meanwhile. One of these files it saved too is not written over: New is made again, on what it holds now. */
+ * meanwhile. When it saved anything, New is made again on that: it may be in these files, take the name, or remove what New names. */
 async function create(t: Tree, sent: Sent): Promise<Answer> {
   const { kind, name, from, area, extends: up } = sent;
   const fromOk =
@@ -253,7 +259,7 @@ async function create(t: Tree, sent: Sent): Promise<Answer> {
     });
     const changes = diff(before, after);
     seen(t);
-    if (changes.some((c) => (t.cache.get(c.file) ?? null) !== c.before)) return create(t, sent);
+    if (diff(before, t.cache).length) return create(t, sent);
     const files = changes.map((c) => c.file);
     return [200, { id: written(t, `new ${kind} ${name}`, changes), files }];
   } finally {

@@ -94,7 +94,26 @@ for (const at of ['reads', 'wrote'] as const) {
     assert.equal(w.read('cartridge.json'), readFileSync(join(SAMPLE, 'cartridge.json'), 'utf8'));
     assert.deepEqual(await entries(w), ['outside npcs/pip.json']);
   });
+
+  // Break: New written beside the same name saved in an area's own file, where none of New's files is: two of it, and no compile.
+  test(`the new name taken in an area as loka.new ${at} is refused`, async (t) => {
+    const w = world(t);
+    const made = await making(w, at, { 'areas/mill.json': '{"npcs": {"pip": {}}}' });
+    assert.deepEqual(made, { status: 400, body: 'npcs/pip exists in areas/mill.json' });
+    assert.equal(w.read('npcs/pip.json'), null);
+  });
 }
+
+// Break: a New that fails midway leaves some of its files, with no Undo and taken for another program's. The fault is real: its
+// folder is read-only.
+test('a New whose second file cannot be written leaves none', async (t) => {
+  const w = world(t);
+  mkdirSync(join(w.root, 'npcs'), { mode: 0o555 });
+  await assert.rejects(making(w, 'reads', {}), /EACCES/);
+  w.seen();
+  assert.equal(w.read('cartridge.json'), readFileSync(join(SAMPLE, 'cartridge.json'), 'utf8'));
+  assert.deepEqual(await entries(w), []);
+});
 
 const PLAY = join(import.meta.dirname, '../play');
 // Break (loka-hcnlh.179): the Undo of a move takes the moved file away before the old one is written back, so a server killed

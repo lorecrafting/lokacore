@@ -1126,8 +1126,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   `/new {kind, name, from?, area?, extends?}` runs `mix loka.new` (`area` its `--area`, `extends`
   its `--extends`, `from` its `--from`, the room a cutscene, rule or action is for; refused while any symlink is in the tree) on
   a copy, then writes and journals here the files it changed there, all in one go. What another program saves meanwhile
-  is journaled apart as `outside`, and the Undo of the new thing leaves it. When that save is in one of the same files,
-  the new thing is made again on top of it, or refused when the name is now taken; `/undo {id}`, or `{ids}` for a gesture of several writes, taken back all or none. `GET /templates` lists the abstract NPC and item sources
+  is journaled apart as `outside`, and the Undo of the new thing leaves it: the new thing is made again on
+  top of it, or refused when the name is now taken; `/undo {id}`, or `{ids}` for a gesture of several writes, taken back all or none. `GET /templates` lists the abstract NPC and item sources
   (`dir`, `key`), which the compile drops; templates inside an area bundle file are not listed.
   `GET /world` lists the sibling cartridge folders (`name`, the `cartridge.json` title) and the
   `current` one; `POST /world {name, new?, from?, title?}` switches to a listed sibling, or with `new`
@@ -1140,7 +1140,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   every path a body names: a normal relative path under the real source root (not the root as a
   string prefix), no symlink on the way to it, for a read a listed regular file, for a create a free
   place a source file may take. Each write, a checkpoint's and `bin/loka new`'s into a
-  file that stands too, is a `.tmp` and a rename, and a write that moves a file removes the old one last. The journal keeps one entry per
+  file that stands too, is a `.tmp` and a rename, and a write
+  of several files removes last and, when one fails, puts the others back. The journal keeps one entry per
   editor write and one per watcher burst of outside saves (`by: outside`), with each file's before
   and after, capped at 64M characters (the oldest go first); `/undo` refuses when any of its files
   changed since. Each write and burst pushes `changed: [{file, sha256, by}]` to the page. `POST
