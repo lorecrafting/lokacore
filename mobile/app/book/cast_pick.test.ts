@@ -171,14 +171,15 @@ test('Spells keeps every learned word, in one order, whatever can be cast', () =
     ['mend, cast', false],
   ]);
   const look = { ...cast, action_key: 'look', label: 'Look' }; // no Cast in this room
-  const barred = drawn([open('ember'), lux], [look]);
+  const barred = drawn([open('ember'), shut('mend', 'unsupported_capability'), lux], [look]);
   assert.deepEqual(cards(barred), [
     ['ember, cast', false],
+    ['mend, cast', false],
     ['Lux, cast on…', false],
   ]);
   const reasons = (d: any[]) => d.map((n) => n.props?.accessibilityHint).filter(Boolean);
   const elsewhere = "You can't do that here.";
-  assert.deepEqual(reasons(barred), [elsewhere, elsewhere]);
+  assert.deepEqual(reasons(barred), [elsewhere, elsewhere, elsewhere]);
   const talking = drawn([open('ember'), lux], [], { choice: {} });
   const now = "You can't do that—not now.";
   assert.deepEqual(reasons(talking), [now, now]);

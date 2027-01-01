@@ -175,7 +175,7 @@ test('Skills groups profession boxes under their title, acquired then not learne
 });
 
 // Breaks (loka-v1wne.5): a skill raised by practice alone left off the page or read "not learned",
-// its level missing, or an unraised one drawn.
+// its level missing, an unraised one drawn, or one a teacher still refuses read as learned.
 test('a practised skill reads as learned, with its level', () => {
   const skill = (key: string, more: object) => ({
     skill: { key },
@@ -190,6 +190,7 @@ test('a practised skill reads as learned, with its level', () => {
     skills: [
       skill('locks', { level: 1, uses: 1 }),
       skill('stealth', { level: 0, uses: 2, next: 3 }),
+      skill('climb', { level: 1, locked: true }),
       skill('carving', { profession: 'Woodcraft', level: 2, uses: 4, next: 9 }),
       skill('turning', { profession: 'Woodcraft', level: 0, uses: 0, next: 1 }),
     ],
@@ -197,6 +198,7 @@ test('a practised skill reads as learned, with its level', () => {
   assert.deepEqual(words(SkillsPage({ view, text, world: () => {} })), [
     'Skills',
     'locks, level 1 — learned',
+    'climb, level 1 — locked. climb req',
     'Woodcraft',
     'carving, level 2  4 / 9 — learned',
     'turning — not learned. turning req',
