@@ -19,7 +19,7 @@ import {
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
 import { opened } from '../play/breaks.ts';
 import { refusal, release } from '../play/release.ts';
-import { spoiled } from '../play/release_diff.ts';
+import { rowsOf, spoiled } from '../play/release_diff.ts';
 import { INSTALLED } from '../src/index.ts';
 
 const folder = (t: TestContext) => {
@@ -64,6 +64,8 @@ test('each release keeps its saves, and the next carries every older one', (t) =
   assert.deepEqual(list(dir), []);
   const kept = ['0-presses.db.gz', '200-presses.db.gz', '50-presses.db.gz', 'cartridge.json.gz'];
   assert.deepEqual(named(dir), [...kept.map((f) => `releases/1/${f}`), 'releases/carries.json']);
+  for (const name of ['50-presses.db.gz', '200-presses.db.gz'])
+    assert.ok(rowsOf(gunzipSync(readFileSync(join(dir, 'releases/1', name)))).rows.receipt!.length);
   one(dir, 1);
   const second = withRoom(ferry, 'alcove');
   passes(dir, second);
@@ -97,7 +99,7 @@ const renamed = (defs: Record<string, any>, from: string, to: string) => {
 };
 
 // Breaks: a name removed or renamed passes, of a definition, a part of one, a fact's value or a text; a save that does not open, or
-// opens and then sticks, as time passes or at a press, is listed; a failed run writes the list or keeps saves.
+// opens and then sticks, as time passes or at a press, is listed; a new game that sticks is kept; a failed run writes the list or keeps saves.
 test('a release that an older save does not survive stops, says why, and writes nothing', (t) => {
   const dir = folder(t);
   passes(dir, ferry);
@@ -109,7 +111,7 @@ test('a release that an older save does not survive stops, says why, and writes 
     [(c) => renamed(c.text, 'item.lantern.room', 'item.lantern.lies'), /: text item.lantern.room$/],
     [(c) => (c.facts[at('fact', 'search_plan')].value_type.values[1] = 'later'), /: facts search_plan, value \w+$/], // prettier-ignore
     [(c) => (c.manifest.version = '0.0.2'), /: version 0.0.1$/],
-    [(c) => renamed(c.npcs[at('npc', 'bram')].daily_schedule, '19', '20'), /^releases\/1\/0-presses.db.gz does not open: /], // prettier-ignore
+    [(c) => renamed(c.npcs[at('npc', 'bram')].daily_schedule, '19', '20'), /^releases\/1\/0-presses.db.gz does not open: it holds something the new version removed/], // prettier-ignore
     [flood({ event: 'clock_hour' }), /^releases\/1\/0-presses.db.gz opens, then: .*fault/],
     [flood({ event: 'item_acquired', item: lantern }), /^releases\/1\/0-presses.db.gz opens, then at press \d+: .*fault/], // prettier-ignore
   ] as [(c: any) => void, RegExp][]) {
@@ -118,9 +120,14 @@ test('a release that an older save does not survive stops, says why, and writes 
     assert.match(out.failed[0]!, why);
     assert.deepEqual(files(dir), before, `${why} wrote`);
   }
+  const sticks = edited(ferry, flood({ event: 'item_acquired', item: lantern }));
+  assert.throws(
+    () => release(folder(t), sticks),
+    /a new game breaks at press \d+ \(seed 2\): .*fault/,
+  );
 });
 
-// Breaks: a save put there by hand stands for a release it was not made in, or a damaged one for none.
+// Breaks: a save put there by hand stands for a release it was not made in, or a damaged one, or a folder with no save, for none.
 test('a kept save of another release, and a damaged one, are refused', (t) => {
   const dir = folder(t);
   passes(dir, ferry);
@@ -133,6 +140,8 @@ test('a kept save of another release, and a damaged one, are refused', (t) => {
   assert.deepEqual(files(dir), before);
   writeFileSync(save, readFileSync(save).subarray(0, -9));
   assert.throws(() => release(dir, ferry), /releases\/1\/0-presses.db.gz/);
+  for (const name of named(dir)) if (name.endsWith('.db.gz')) rmSync(join(dir, name));
+  assert.throws(() => release(dir, ferry), /releases\/1 has no whole cartridge or no save/);
 });
 
 /** A save of `from` opened in `into` and then altered by `sql`, as `spoiled` judges it. */
@@ -155,7 +164,7 @@ const hp = (value: number) =>
   `UPDATE state_row SET value = json_set(value, '$.value', ${value}) WHERE section = 'resources' AND key LIKE '%"key":"hp"%' AND value LIKE '%rate%'`; // prettier-ignore
 
 // Breaks: an old row is altered that no changed number forbids, and the save passes; or a changed number, of each kind
-// that corrects a row, is taken for damage and the release never goes out.
+// that corrects a row, is taken for damage and the release never goes out; an error on the way is not a reason.
 test('an old row may change only where a number of its own did, and never upward', (t) => {
   const more = withRoom(ferry, 'alcove');
   assert.equal(judged(t, ferry, more), undefined);
@@ -171,24 +180,36 @@ test('an old row may change only where a number of its own did, and never upward
     vessel.capacity = vessel.initial.quantity = 3;
   });
   assert.equal(judged(t, showcase, numbers), undefined);
+  const pace = edited(
+    showcase,
+    (c) => (c.resources[of('resource', 'hp')].regen.by_position.standing = 1),
+  );
+  assert.equal(judged(t, showcase, pace), undefined); // the same amount, from another time
+  assert.match(judged(t, showcase, numbers, gone('resources'))!, /lost or changed: resources /);
   assert.match(judged(t, showcase, numbers, hp(21))!, /no number of it was: resources .*"hp"/);
   const first = opened(showcase);
   const save = readFileSync(first.file);
   first.close();
   // the same save, said to be of a release that had these numbers already
   assert.match(refusal(carry(showcase, numbers), numbers, save, 1)!, /^opens, then: an old row was changed/); // prettier-ignore
+  const unread = { ...numbers, canonical: '' };
+  assert.match(refusal(carry(showcase, numbers), unread, save, 1)!, /^opens, then: threw /);
   const other = edited(showcase, (c) => (c.npcs[of('npc', 'gil')].hp.maximum = 30));
   assert.match(judged(t, showcase, other, hp(3))!, /no number of it was: resources .*"hp"/);
 });
 
-// Breaks: a release that fails exits as one that passes; a cartridge kept outside the repository, as a private one is,
+// Breaks: a release that fails exits as one that passes; a word it does not know is passed over; a cartridge kept outside the repository, as a private one is,
 // has its files written elsewhere.
 test('bin/loka release, on a cartridge outside the repository', (t) => {
   const source = join(folder(t), 'private');
   const root = resolve(import.meta.dirname, '../../..');
   cpSync(join(root, 'cartridges/scene_sampler'), source, { recursive: true });
-  const run = () =>
-    spawnSync(join(root, 'bin/loka'), ['release', source], { cwd: source, encoding: 'utf8' });
+  const run = (...more: string[]) =>
+    spawnSync(join(root, 'bin/loka'), ['release', source, ...more], {
+      cwd: source,
+      encoding: 'utf8',
+    });
+  assert.equal(run('--dry').status, 2);
   const first = run();
   assert.equal(first.status, 0, first.stderr);
   const before = named(source);

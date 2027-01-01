@@ -17,7 +17,7 @@ import { removedNames, rowsOf, spoiled } from './release_diff.ts';
 import { walk } from './walk.ts';
 
 /** Presses played on from each kept save, and those each new save is made with. */
-const ON = 200;
+const ON = 200; // mutate-skip: a chosen amount
 const LENGTHS = [0, 50, 200];
 const ARTIFACT = 'cartridge.json.gz';
 
@@ -58,7 +58,7 @@ function carriedFrom(older: readonly Release[], into: string): Carried[] {
     const rules_hash = rulesHash(cartridgeIn(built));
     for (const { name, bytes } of saves) {
       const { pin } = rowsOf(bytes);
-      if (pin.content_hash !== built.sha256 || pin.rules_hash !== rules_hash)
+      if (pin.content_hash !== built.sha256)
         throw new Error(`${name} was not made in releases/${n}`);
       pairs.set(`${rules_hash} ${pin.kernel_api}`, {
         rules_hash,
@@ -75,7 +75,7 @@ function carriedFrom(older: readonly Release[], into: string): Carried[] {
 
 /** The furthest a kept save's jobs are waited for, in game seconds: a hundred days. */
 // ponytail: a job due later is not met; authors write a thousand million seconds for "never" (replenish).
-const HORIZON = 100 * 86_400;
+const HORIZON = 100 * 86_400; // mutate-skip: a chosen amount
 
 /** Time passes, in one wait, until every job the save holds has met its hour. */
 function waited(open: Opened): string | undefined {
@@ -167,7 +167,8 @@ export function release(source: string, built: Bundled): { failed: string[] } | 
   const same = last && rulesHash(cartridgeIn(last.built)) === into && sameEngine(last, saves);
   const n = (last?.n ?? 0) + 1;
   if (!same) keep(join(at, `${n}`), built, saves);
-  put(join(at, 'carries.json'), (to) => writeFileSync(to, `${JSON.stringify(carries, null, 2)}\n`));
+  const text = `${JSON.stringify(carries, null, 2)}\n`; // mutate-skip: layout
+  put(join(at, 'carries.json'), (to) => writeFileSync(to, text));
   const tried = older.map((r) => `releases/${r.n} (${r.saves.length} saves)`).join(', ');
   return {
     said:

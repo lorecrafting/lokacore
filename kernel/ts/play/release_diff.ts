@@ -116,5 +116,5 @@ export function spoiled(before: Uint8Array, after: Uint8Array, last: Cartridge, 
       return `an old row was ${is ? 'changed, and no number of it was' : 'lost or changed'}: ${name}`;
     }
   }
-  return undefined;
+  return undefined; // mutate-skip: what no return gives too
 }
