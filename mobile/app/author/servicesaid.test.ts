@@ -35,7 +35,7 @@ test('a door says what it takes to open and to close, each with the words of its
       .filter((s) => s.includes('only if'));
   assert.deepEqual(said({ opens_when: 'forced', closes_when: 'whole', closes_reason: 'It hangs.' }), [
     'The player can open it only if [opens_when: forced]. If not, they read [opens_reason: the game’s own words].',
-    'The player can close it only if [closes_when: whole]. If not, they read [closes_reason: “It hangs.”].',
+    'The player can close it only if [closes_when: whole]. If not, they read [closes_reason: “It hangs.”]',
   ]); // prettier-ignore
   assert.deepEqual(said({}), []);
 });

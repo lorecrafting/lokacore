@@ -60,7 +60,7 @@ function gate(d: Obj, v: Value, named: Named, verb: 'open' | 'close'): Piece[][]
   const [when, why] = [`${verb}s_when`, `${verb}s_reason`];
   if (!d[when]) return [];
   const words = d[why] ? `“${named('text', d[why])}”` : 'the game’s own words';
-  return [[`The player can ${verb} it only if `, v(named('condition', d[when]), when), '. If not, they read ', v(words, why), '.']]; // prettier-ignore
+  return [[`The player can ${verb} it only if `, v(named('condition', d[when]), when), '. If not, they read ', v(words, why), d[why] ? '' : '.']]; // prettier-ignore
 }
 
 /** A door or a lid. */
