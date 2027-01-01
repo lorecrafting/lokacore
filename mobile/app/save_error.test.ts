@@ -91,6 +91,10 @@ test('a dev build names the failure and offers Try again; a player keeps the pla
   const player = words(corrupt, false);
   assert.match(player, /The save could not be opened\./);
   assert.doesNotMatch(player, /row 4|save_corrupt|Try again/);
+  // Break (loka-zsnco): a sound save fails to open and nothing says it is kept, or a damaged one says so.
+  assert.doesNotMatch(player, /kept/);
+  const sound = words({ message: 'disk I/O error', startOver: false }, false);
+  assert.match(sound, /opened\. Your save is kept\. Please don't delete the app\./);
   const untyped = words({ message: 'disk I/O error', startOver: false }, true);
   assert.ok(untyped.includes('disk I/O error'), untyped);
   const lock = words({ message: 'The object is in an invalid state.', startOver: false }, true);
