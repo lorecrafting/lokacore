@@ -14,6 +14,16 @@ Every number below is a cartridge's; "showcase" marks a proposed value, never an
 
 New concepts, all optional: the `move` target; `queue` and `winding` on the encounter row; `attack.big`; four settings (`queue`, `flee_choices`, `pack_strikes`, a skill on the unarmed attack); a skill as a derived-stat term; the step `end_fight`; `goes_for` and `may_die` on a person; `skirmishes`.
 
+**Changed on 2027-01-01** by the approved [skill trees](skill-trees-2026-12-31.md#1-urgent-what-the-combat-round-must-leave-room-for);
+where the text below differs, this holds. Slice 3 builds the spell in the queue and leaves room for the rest:
+
+1. A status that lasts rounds is refused by one compiler check, and by nothing in the round or the save. When it comes it
+   counts the holder's next turns inside the round, never seconds of a separate job.
+2. `winding` is a short list of `{who, what, lands_in}`, and `who` may be the player. One key is taken a round when the
+   player is not winding up.
+3. In a fight a move's policy reads the foe as `target` and the player as `self`; `status.cure` is on a move's step list;
+   `attack.big` may carry steps.
+
 ## 2. The round, in order
 
 One round is one due job and one commit, as now (`kernel/ts/src/mechanics/combat/round.ts`).
@@ -30,7 +40,7 @@ One round is one due job and one commit, as now (`kernel/ts/src/mechanics/combat
 
 The move's steps come before initiative, so a guard protects even when the foe goes first. Statuses, bleeding and cooldowns tick on their own jobs, after the round at one instant, as now. A fight's opening round (inside Attack) has no queue yet.
 
-**What a move replaces:** the player's swings of that round, whether or not it strikes. Not Flee, Stand, Bandage or a spell word: those stay immediate presses.
+**What a move replaces:** the player's swings of that round, whether or not it strikes. Not Flee, Stand or Bandage: those stay immediate presses, with at most one quick thing (Bandage, a drink) a round. A spell cast in a fight is lined up and uses the round ([owner](../decisions/owner-decision-skill-trees-2027-01-01.md), 2027-01-01).
 
 **Draws.** Budget today: 8, plus 4 for each extra swing. New: plus 4 for each extra pack striker, plus 1 when a foe present has a big attack. Moves add none: a `luck` check on a move is refused by the compiler, and the other checks draw nothing. A cartridge using none of it keeps 8 and its exact draws. Eight strikers with two swings: at most about 100 draws, no concern; what costs is reading the world again before each turn, so the pack slice measures that on the phone.
 
@@ -66,7 +76,7 @@ Sizes: S under a day of an agent's work, M one ordinary PR, L a PR with a contra
 **Not built, or smaller:**
 - *Full people-against-people rounds* (npc-behaviours slice 17). It needs slices 1, 2 and 6, none built, and a job per pair per round. The skirmish gives what the player can notice.
 - *Aim lists for moves.* Turning on a foe already chooses.
-- *Bandage and spell words in the queue.* Bandage is an immediate press today and stays one. A spell that should cost the turn is written as a move with a mana cost.
+- *Bandage in the queue.* It is an immediate press today and stays one. (A spell goes in the queue since 2027-01-01.)
 - *Drag to reorder, or taking out one move.* Clear and press again: at most three presses.
 - *Repeating the last move by itself.* That is the fight playing itself again.
 - *A mark on `attack_result` for a big hit.* Add it when a story rule needs it.
