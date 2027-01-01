@@ -60,6 +60,7 @@ function told(w: World, seconds = 150) {
     w: r.world,
     lines: d.narration!.map((t) => t.key as string),
     events: d.events.map((e) => e.payload.type),
+    positions: d.events.map((e) => e.position),
   };
 }
 const turn = 'combat.player_hit';
@@ -82,7 +83,7 @@ test('a press only waits in the list', () => {
 });
 
 // Breaks: two keys used in one round; the blade's swings land beside the move's; a move without a strike swings; the
-// keys go out of order, or the last one stays in the row.
+// keys go out of order, or the last one stays in the row; the move's event and a blow's share a position.
 test('each round uses the first move in place of the turn', () => {
   const first = told(press(fight(), 'blow', 'trip', 'guard'));
   assert.deepEqual(
@@ -94,6 +95,7 @@ test('each round uses the first move in place of the turn', () => {
   );
   assert.deepEqual(first.lines, ['move.blow', turn, bite]);
   assert.deepEqual(first.events, ['action_completed', 'attack_result', 'attack_result']);
+  assert.deepEqual(first.positions, [1, 2, 3]);
   const rest = wait(wait(first.w));
   assert.deepEqual([health(rest), queue(rest)], [[57, 9], undefined]);
   assert.deepEqual(health(wait(rest)), [51, 8]);
@@ -236,7 +238,7 @@ test('Clear empties the list', () => {
   assert.deepEqual(refused(w, { type: 'clear_queue' }), { code: 'invalid_state' });
 });
 
-// Breaks: a move lined up against a foe that died is lost, or runs on the dead one.
+// Breaks: a move lined up against a foe that died, or was gone when the round came, is lost or runs on that foe.
 test('a move goes to the next foe when its foe has died', () => {
   let w = field((c) => (c.populations[`${at}:population/goblins`].pack.flight_below_percent = 1));
   w = c.play(c.play(w, { type: 'move', direction: 'north' }), { type: 'move', direction: 'east' });
@@ -245,10 +247,16 @@ test('a move goes to the next foe when its foe has died', () => {
     .filter((id) => w.entities[id]?.kind === 'npc' && w.state.containers[id as EntityId] === den)
     .sort() as EntityId[];
   const opened = c.play(w, { type: 'attack', target_id: goblins[0]! });
+  const trips = (v: World, goblin: EntityId) =>
+    Object.keys(v.state.statuses ?? {}).some((k) => k.includes(goblin));
   const one = told(press(wait(opened), 'trip')); // round 1 kills the first
   assert.equal(hp(one.w, goblins[0]!), 0);
-  assert.ok(Object.keys(one.w.state.statuses!).some((k) => k.includes(goblins[1]!)));
+  assert.ok(trips(one.w, goblins[1]!));
   assert.ok(one.lines.includes('trip.skipped'));
+  const gone = structuredClone(press(opened, 'trip'));
+  (gone.state.containers as Record<string, string>)[goblins[0]!] = w.roomIds[`${at}:room/hall`]!;
+  const other = wait(gone);
+  assert.deepEqual([trips(other, goblins[0]!), trips(other, goblins[1]!)], [false, true]);
 });
 
 // Breaks: a long absence writes a move's status, its help or its end twice or from two groups (a fault).
