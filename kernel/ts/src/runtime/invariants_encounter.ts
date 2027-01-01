@@ -71,8 +71,7 @@ function openEncounter(
     !participants(op, containers, state.known_entities ?? {}) ||
     opted !== (op.active_ids !== undefined) ||
     (op.active_ids === undefined) !== (op.next_opponent_id === undefined) ||
-    (op.active_ids !== undefined && !packMembers(op, state, containers)) ||
-    !heldFrom(op.helpless_ids, op.active_ids ?? [op.npc_id])
+    (op.active_ids !== undefined && !packMembers(op, state, containers))
   )
     return undefined;
   if (busy(op, encounters)) return undefined;
@@ -88,7 +87,6 @@ function openEncounter(
       active_ids: op.active_ids,
       next_opponent_id: op.next_opponent_id,
     }),
-    ...(op.helpless_ids !== undefined && { helpless_ids: op.helpless_ids }),
   };
 }
 
@@ -138,7 +136,9 @@ function changeEncounter(
     (row.active_ids !== undefined && !advancePack(op, row, containers, slots, state, preceding)) ||
     !heldFrom(
       op.helpless_ids,
-      (row.helpless_ids ?? []).filter((id: string) => (op.active_ids ?? [id]).includes(id)),
+      (op.active_ids ?? [row.npc_id]).filter(
+        (id: string) => row.round === 1 || row.helpless_ids?.includes(id),
+      ),
     )
   )
     return undefined;

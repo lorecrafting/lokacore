@@ -30,7 +30,6 @@ export function openEncounter(
     pack !== (op.next_opponent_id !== undefined) ||
     (pack && !packMembers(state, roster!, op.npc_id, op.next_opponent_id!)) ||
     (pack && roster!.some((id) => roomOf(id) !== op.room_id)) ||
-    !among(op.helpless_ids, participants) ||
     participantsBusy(encounters, op.body_id, participants)
   )
     return failed;
@@ -44,7 +43,6 @@ export function openEncounter(
       status: 'open',
       round: 1,
       ...(pack && { active_ids: [...roster!], next_opponent_id: op.next_opponent_id }),
-      ...(op.helpless_ids && { helpless_ids: [...op.helpless_ids] }),
     },
   };
 }
@@ -162,9 +160,11 @@ export function changeEncounter(
 
 function advanced(op: Extract<EncounterOp, { op: 'encounter.advance' }>, row: Row): Outcome {
   const { helpless_ids, ...rest } = row;
-  const active = op.active_ids as readonly string[] | undefined;
-  const held = ((helpless_ids ?? []) as string[]).filter((id) => active?.includes(id) ?? true);
-  if (!among(op.helpless_ids, held)) return failed;
+  const foes: readonly string[] = op.active_ids ?? [row.npc_id as string];
+  const listed = (helpless_ids ?? []) as string[];
+  // round 1 writes the list, a later round only shortens it
+  if (!among(op.helpless_ids, row.round === 1 ? foes : foes.filter((id) => listed.includes(id))))
+    return failed;
   try {
     return {
       value: {

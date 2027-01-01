@@ -13,7 +13,6 @@ import { attackRefused, npcRef, encounterId, retarget } from './shared.ts';
 import { flee } from './flee.ts';
 import { admission, helperNotes, packPlan } from './behavior.ts';
 import { attacked } from '../crow/behavior.ts';
-import { held } from './win.ts';
 import { openingRound } from '../combat/round.ts'; // the allowed path to the round helper
 
 export const decide: Rule<'combat'> = (world, command, mint, steps = { n: 0 }) => {
@@ -53,7 +52,6 @@ function engage(
       room_id: world.state.containers[bodyOf(world, payload.actor_id)!],
       job_id,
       ...(roster && { active_ids: roster, next_opponent_id: payload.target_id }),
-      ...held(world, roster ?? [payload.target_id]),
     },
   ];
   const notes = helperNotes(world, payload.target_id, roster) ?? [];

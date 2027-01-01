@@ -31,10 +31,7 @@ export function successor(
         npc_id: primary!,
         next_opponent_id: cursor!,
       }),
-      ...held(
-        world,
-        row.helpless_ids?.filter((id) => active?.includes(id) ?? true),
-      ),
+      ...held(world, row, active ?? [row.npc_id]),
     },
     {
       op: 'job.schedule',

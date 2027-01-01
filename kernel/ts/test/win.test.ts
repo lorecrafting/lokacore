@@ -11,6 +11,7 @@ import { key } from '../src/foundation/compose.ts';
 import { targetOf, value } from '../src/mechanics/fact.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { asStruck } from '../src/mechanics/combat/win.ts';
+import { statusKey } from '../src/mechanics/status/shared.ts';
 import { commands, ctx } from './harness.ts';
 import { at, winCartridge } from './win_world.ts';
 
@@ -138,30 +139,72 @@ test('a spell outside a fight pays only for a foe that could have been fought', 
   assert.deepEqual(left(say(safe, 'bolt')), nothing);
 });
 
-// Breaks: a fight the player's Attack did not open, or one the spell itself held the foe in, forgets the hold.
-test('a fight opened by a spell or by a hostile foe lists the held foe too', () => {
-  const stung = say(field(), 'sting');
-  assert.deepEqual(held(stung).helpless_ids, [npc(stung, 'wolf')]);
+// Breaks: a foe held after the fight opens, before its first turn, counts as one that could strike; or a fight a spell
+// or a hostile foe opened forgets the hold.
+test('a foe held before its first turn teaches and pays nothing, whoever opened the fight', () => {
   const hostile = (c: any) =>
     (c.npcs[`${at}:npc/wolf`].disposition = {
       hostile: { op: 'all', items: [] },
       engage: 'win.word',
     });
-  const met = field(hostile, true, (w) => say(w, 'hold'));
-  assert.deepEqual(held(met).helpless_ids, [npc(met, 'wolf')]);
+  const slow = attack(field((c) => delete c.world.combat.initiative)); // its first round is 150 later
+  const fights = {
+    'Attack, then hold': say(slow, 'hold'),
+    'a spell that holds and hurts': say(field(), 'sting'),
+    'a hostile foe, then hold': say(field(hostile), 'hold'),
+    'hold, then a hostile foe': field(hostile, true, (w) => say(w, 'hold')),
+  };
+  for (const [name, fight] of Object.entries(fights))
+    assert.deepEqual([name, left(wait(fight, 450))], [name, nothing]);
+  assert.deepEqual(left(wait(field(hostile), 450)), won);
+});
+
+/** In the goblins' den, and the goblins there. */
+function inDen(w: World) {
+  const den = c.play(c.play(w, { type: 'move', direction: 'north' }), {
+    type: 'move',
+    direction: 'east',
+  });
+  const room = den.roomIds[`${at}:room/den`];
+  const goblins = Object.keys(den.entities).filter(
+    (id) => den.entities[id]?.kind === 'npc' && den.state.containers[id as EntityId] === room,
+  ) as EntityId[];
+  return { den, goblins: goblins.sort() };
+}
+
+// Breaks: the list keeps a held pack member that fled, in round 1 or later, so the round faults.
+test('a held pack member that flees leaves the list', () => {
+  for (const [below, rounds] of [
+    [90, 1],
+    [60, 3], // 5, 4, then 3 of 6 health
+  ]) {
+    const { den, goblins } = inDen(
+      say(
+        field((c) => {
+          delete c.world.combat.initiative; // the player strikes first in odd rounds
+          c.populations[`${at}:population/goblins`].pack.flight_below_percent = below;
+          const { attack } = c.items[`${at}:item/bow`].weapon;
+          attack.damage_min = attack.damage_max = 1;
+        }),
+        'hold',
+      ),
+    );
+    const mine = Object.values(den.state.statuses!)[0]!;
+    const statuses = Object.fromEntries(
+      goblins.map((id) => [statusKey(id, ref('status', 'held')), mine]),
+    );
+    const numb = { ...den, state: { ...den.state, statuses } } as World;
+    let end = c.play(numb, { type: 'attack', target_id: goblins[0]! });
+    for (let n = 0; n < rounds!; n++) end = wait(end, 150);
+    const { row } = engaged(end, goblins[1]!)!;
+    assert.deepEqual([row.active_ids, row.helpless_ids], [[goblins[1]], [goblins[1]]]);
+  }
 });
 
 // Breaks: two wins in one advance write the count from two groups (a fault), or one of them is lost.
 test('two wins in one advance both count', () => {
-  const den = c.play(c.play(field(), { type: 'move', direction: 'north' }), {
-    type: 'move',
-    direction: 'east',
-  });
-  const goblin = Object.entries(den.entities).find(
-    ([id, e]) =>
-      e?.kind === 'npc' && den.state.containers[id as EntityId] === den.roomIds[`${at}:room/den`],
-  )![0];
-  const both = wait(c.play(den, { type: 'attack', target_id: goblin }), 750);
+  const { den, goblins } = inDen(field());
+  const both = wait(c.play(den, { type: 'attack', target_id: goblins[0]! }), 750);
   assert.deepEqual([uses(both, 'archery'), gameView(both).levelling!.experience], [2, 10]);
 });
 

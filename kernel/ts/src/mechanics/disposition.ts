@@ -19,7 +19,6 @@ import { level, resourceRef } from './resource.ts';
 import { living } from './death/shared.ts';
 import { admission, helperNotes } from './combat/behavior.ts';
 import { attackable, engaged, encounterId, keptOff, npcRef } from './combat/shared.ts';
-import { held } from './combat/win.ts';
 import { jobId } from './schedule/daily.ts';
 import { attacked } from './crow/behavior.ts';
 import { running } from './scene/shared.ts';
@@ -220,7 +219,6 @@ export function opened(
       room_id: world.state.containers[npc]!,
       job_id,
       ...(roster && { active_ids: roster, next_opponent_id: npc }),
-      ...held(world, roster ?? [npc]),
     },
     {
       op: 'job.schedule',

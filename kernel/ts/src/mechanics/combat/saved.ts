@@ -46,11 +46,13 @@ function encounterValid(world: World, id: string, row: EncounterRow, occupied: S
   return row.status !== 'open' || openValid(world, row, job!, pack, occupied);
 }
 
-/** An open row's helpless foes are some of its own, each once in id order. */
-function heldValid({ helpless_ids: ids, active_ids, npc_id, status }: EncounterRow) {
+/** An open row's helpless foes, written as round 1 ends, are some of its own, each once in id order. */
+function heldValid({ helpless_ids: ids, active_ids, npc_id, round, status }: EncounterRow) {
   const foes = active_ids ?? [npc_id];
   return (
-    !ids || status !== 'open' || ids.every((id, i) => foes.includes(id) && !(ids[i - 1]! >= id))
+    !ids ||
+    status !== 'open' ||
+    (round > 1 && ids.every((id, i) => foes.includes(id) && !(ids[i - 1]! >= id)))
   );
 }
 

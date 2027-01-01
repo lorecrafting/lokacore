@@ -16,15 +16,22 @@ import { attackRefused, engaged } from './shared.ts';
 
 const barred = (world: World, foe: EntityId) => !!barring(world, foe)('attack');
 
-/** The foes among `ids` a status bars from attacking, as an encounter op carries them: no field for none. */
-export function held(world: World, ids: readonly EntityId[] = []) {
-  const helpless_ids = ids.filter((id) => barred(world, id));
+/**
+ * The foes still without a chance to strike back as a round ends, `world` being as it ends and `foes` those left in
+ * the fight, as `encounter.advance` carries them: no field for none. Round 1 draws from all of them, a later round
+ * from the list so far.
+ */
+export function held(world: World, row: EncounterRow, foes: readonly EntityId[]) {
+  const helpless_ids = foes.filter((id) => noChanceYet(row, id) && barred(world, id));
   return helpless_ids.length ? { helpless_ids } : {};
 }
 
+const noChanceYet = (row: EncounterRow, foe: EntityId) =>
+  row.round === 1 || !!row.helpless_ids?.includes(foe);
+
 /**
  * Whether `foe` had no chance to strike back, `world` being the one the killing blow (or the whole cast)
- * found: in the fight `row`, held since it opened and still held; in none, held, or not one `actor` could
+ * found: in the fight `row`, held at each round's end so far and still held; in none, held, or not one `actor` could
  * have attacked (a sanctuary, a seat, an unseen or unattackable foe).
  */
 export const helpless = (
@@ -34,7 +41,7 @@ export const helpless = (
   row: EncounterRow | undefined = engaged(world, foe)?.row,
 ) =>
   row
-    ? !!row.helpless_ids?.includes(foe) && barred(world, foe)
+    ? noChanceYet(row, foe) && barred(world, foe)
     : barred(world, foe) || !visible(world, actor, foe) || !!attackRefused(world, actor, foe);
 
 /** `world` with the statuses `victim`'s death ended, `after` its fatal op, still on it. */
