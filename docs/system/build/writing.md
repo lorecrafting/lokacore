@@ -91,7 +91,8 @@
   those saved after all are not, whether or not a page draws their box (`build/formwrite.ts` `sends`, `build/landed.ts`),
   and of two saves of one field cut off, the first is not asked about (loka-kl6f7). A fact's value and a length are kept
   the same way; a name or key typed for its Add, an ending or a place's name stands in its box again, to be added
-  (`unsent`; loka-utsro). A row of Checks for words not saved opens the page with the field drawn, or its Add open where
+  (`unsent`; loka-utsro). An ending that was refused has `Not saved.` under it too, and another quest picked drops it
+  (`build/trigger.tsx`). A row of Checks for words not saved opens the page with the field drawn, or its Add open where
   the file has not that part yet (`build/lintsaid.ts` `openLeft`; loka-utsro). Words refused because their file changed
   elsewhere ask Keep mine or Take theirs in the box typed in, once the page has read that change, never `Save`, which
   would write over it unasked (loka-mgcff.37). A field open on two pages, a thing's own and its Build page, has one
