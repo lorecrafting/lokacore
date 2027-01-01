@@ -162,6 +162,30 @@ test('a resting Put draws as its unavailable card', async () => {
   );
 });
 
+// Breaks: a lock's own words are dropped (no card: Put, Open) or lose to the code's word (Take: "It's not yours."), a
+// line of speech is framed ("You can't do that—“Not yet,”…") or stopped twice, or a use pair's words get a card.
+test('a refused Take, Put or Open reads the words its author wrote', async () => {
+  const v = nellView();
+  const text = (k: string) => (k === 'lock.why' ? '“Not that one,” the lid says. “Not yet.”' : k);
+  const reason = { code: 'permission_denied', message: { key: 'lock.why' } };
+  const no = (key: string, more = {}) => action(key, { available: false, reason, ...more });
+  const offers = [
+    no('take'),
+    no('put', { target_ids: [ID.coin, ID.box] }),
+    no('open'),
+    no('fish_in', { reason: { ...reason, code: 'invalid_state' }, target_ids: [ID.box, ID.coin] }),
+  ];
+  const view = { ...v, entities: [thing('coin', []), thing('box', offers)] } as GameView;
+  const { Item } = await import('./Menu.tsx');
+  const screen = screenOf(view, text);
+  const g = group(screen.buttons);
+  const drawn = Item({ id: ID.box, screen, g, press() {}, open() {}, world() {} } as never);
+  const hints = nodes(drawn as never)
+    .map((n) => (n.props as { accessibilityHint?: string }).accessibilityHint)
+    .filter(Boolean);
+  assert.deepEqual(hints, offers.slice(0, 3).map(() => text('lock.why'))); // prettier-ignore
+});
+
 // Breaks: an item page with no actions, contents or notes draws a filler line instead of title,
 // description, Leave (owner pick mvlyb5x2m9i3); or a cartridge without action label text prints the
 // refusal's raw key, "action.take" (loka-x6t.53).
