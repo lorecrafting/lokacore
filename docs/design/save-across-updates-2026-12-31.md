@@ -60,7 +60,8 @@ Not in the list: refused as today.
 | removed room, player in it; removed item | | refused (tried) |
 | removed room, nobody in it | | opens, plays on (tried) |
 | removed quest in progress, population or one of its places; lowered population cap | refused (tried, its row planted by hand) | refused |
-| lowered limit (carrying, a pool) | by reading: refused if the save is above it | same |
+| lowered limit on carrying, a fuel or a liquid | by reading: refused if the save is above it | same |
+| lowered maximum of a pool | | opens; the old row stays and reads as the new maximum (tried) |
 | cartridge `version` changed | `save_corrupt` (tried) | never do it: it is in every saved key |
 
 So the author's rule after release is **add and change, never remove or rename**; put a room out of reach instead.

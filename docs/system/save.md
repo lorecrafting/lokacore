@@ -105,7 +105,8 @@ were kept. Damage SQLite finds while reading is still `save_corrupt`. A failed o
 Start over: the save is the old one or the fitted one, and either opens next time.
 
 So the author adds and changes, and never removes or renames. A removed room nobody is in opens; a removed thing, a
-lowered population cap or a changed cartridge `version` refuses. Tests: `fit.test.ts`.
+lowered population cap or a changed cartridge `version` refuses. Under a pool's lowered maximum the old row stays and
+reads as the new maximum. Tests: `fit.test.ts`.
 
 ### What reopen proves
 
