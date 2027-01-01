@@ -1,4 +1,4 @@
-// size: allow 695, the Book keyboard, tooltip and status-icon cases share one set of React and native shims
+// size: allow 697, the Book keyboard, tooltip and status-icon cases share one set of React and native shims
 import { reactShim } from './__tests__/react-shim.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -298,11 +298,11 @@ test('the chapter title page leaves only Continue', () => {
   });
   const bottom =
     book.props.children.props.children.props.children[0].props.children[1].props.children; // after the page, in its measured View
-  const [navigation, status] = bottom.type(bottom.props).props.children;
+  const [passing, navigation, status] = bottom.type(bottom.props).props.children;
+  assert.deepEqual(passing.type(passing.props).props.children.filter(Boolean), []);
   assert.equal(navigation, false);
   assert.equal(status.props.locked, true);
-  // the row, its two wrap units (line one; the button)
-  const button = StatusLine(status.props).props.children[0].props.children[1].props.children;
+  const button = StatusLine(status.props).props.children[0].props.children[1]; // the line's last part
   const contents = button.type(button.props);
   const colours = (e: any): string[] =>
     !e || typeof e !== 'object'
@@ -327,10 +327,9 @@ test('status shows hp, ma and mv only; Character bands those only, never pennies
     resources: [pool('hp', 'danger'), pool('mv', 'warning'), pool('pennies', 'danger')],
     text: (key: string) => key,
     locked: false,
-    pending: false,
     open: () => {},
   } as any);
-  const button = status.props.children[0].props.children[1].props.children;
+  const button = status.props.children[0].props.children[1];
   const contents = button.type(button.props);
   const text = (e: any): string =>
     e && typeof e === 'object' ? [e.props.children].flat().map(text).join('') : String(e ?? '');
@@ -425,6 +424,11 @@ test('the spirit state and the reverie hide the status row, bleeding included', 
   assert.equal(bottom({ treatment: 'reverie' }), null);
 });
 
+// StatusIcons' row: [the icons, the +N icon].
+const iconRow = (p: any) => {
+  const [items, more] = StatusIcons(p).props.children[2].props.children;
+  return [items, more && more.type(more.props)];
+};
 // Breaks: icons in projected order rather than debuffs, neutral, buffs; a disc at six or none at
 // seven (or a sixth icon beside it); a name losing its polarity or giving a permanent status a time,
 // a label's drawing not its own, an unknown label not falling back by polarity, chilled not drawn
@@ -445,7 +449,7 @@ test('status icons: debuffs first, six or five then +N, drawn by label, time and
   ];
   const text = (key: string) => (key === 'condition.fed' ? 'fed' : key);
   const icons = (conditions: any[], open?: () => void) => {
-    const [, items, more] = StatusIcons({ conditions, time: 720, text, open }).props.children;
+    const [items, more] = iconRow({ conditions, time: 720, text, open });
     const shown = items.filter((arrival: any) => !arrival.props.hidden);
     return [...shown.map((arrival: any) => arrival.props.children), more]
       .filter(Boolean)
@@ -493,8 +497,7 @@ test('status icons: debuffs first, six or five then +N, drawn by label, time and
   assert.deepEqual(seven.map(glyphOf), [down, down, ring, fed, up, '+2']);
   assert.equal(seven[5].props.accessibilityLabel, '+2 more, mighty, sharp, opens Character');
   // Behind the disc, no drawing: a canvas laid out at zero size throws when it draws.
-  const behind = StatusIcons({ conditions: [...six, at('sharp', 'buff')], time: 720, text, open })
-    .props.children[1];
+  const [behind] = iconRow({ conditions: [...six, at('sharp', 'buff')], time: 720, text, open });
   assert.deepEqual(
     behind.filter((a: any) => a.props.hidden).map((a: any) => a.props.children.props.d),
     [undefined, undefined],
@@ -504,8 +507,7 @@ test('status icons: debuffs first, six or five then +N, drawn by label, time and
   // Reduced motion (the fade stub): the tip shows at once, no fade started (no Animated.timing here).
   assert.equal(Tooltip({ text: 'fed' }).props.style.opacity.v, 1);
   const row = (props: object) =>
-    StatusLine({ time: 720, resources: [], text, open: () => {}, openCharacter: open, ...props })
-      .props.children[2];
+    StatusLine({ time: 720, resources: [], text, open: () => {}, openCharacter: open, ...props });
   assert.equal(row({ conditions: five }).props.open, open);
   assert.equal(row({ conditions: five, locked: true }).props.open, undefined);
   assert.deepEqual(row({ conditions: [] }).props.conditions, []);
@@ -546,13 +548,13 @@ test('bleeding is the first status icon: debuff look, no ring, inside the cap', 
   const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(at);
   const text = (key: string) => key.replace('condition.', '');
   const line = StatusLine({ time: 720, resources: [], text, bleeding, conditions: six } as any);
-  const [statusRow, , row] = line.props.children;
-  assert.equal(row.props.bleeding, bleeding);
+  const [statusRow] = line.props.children;
+  assert.equal(line.props.bleeding, bleeding);
   assert.deepEqual(
     statusRow.props.children[0].props.children.map((e: any) => e.key),
     ['time'],
   );
-  const [, items, more] = StatusIcons(row.props).props.children;
+  const [items, more] = iconRow(line.props);
   const first = items[0].props.children.props;
   assert.deepEqual(
     [first.name, first.look, first.fraction, first.d],
@@ -593,12 +595,12 @@ test('status icon countdown ring: remaining share of the duration, clockwise fro
       {
         props: { children: icon },
       },
-    ] = StatusIcons({
+    ] = iconRow({
       conditions: [at(ends_at, duration)],
       time: 720,
       text: (k: string) => k,
       open: locked ? undefined : () => {},
-    }).props.children[1];
+    })[0];
     return unpress(icon.type(icon.props));
   };
   const halves = (e: any) => {
@@ -667,12 +669,12 @@ test('status icon countdown ring: drains between views, capped, jumps up and und
       {
         props: { children: icon },
       },
-    ] = StatusIcons({
+    ] = iconRow({
       conditions: [{ label: 'fed', kind: 'buff', ends_at: 3600, duration: 3600 }] as any,
       time: 732,
       text: (k: string) => k,
       open: () => {},
-    }).props.children[1];
+    })[0];
     const e = unpress(icon.type(icon.props));
     return e.type(e.props);
   };

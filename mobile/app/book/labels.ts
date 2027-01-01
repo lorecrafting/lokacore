@@ -105,6 +105,7 @@ export const LABEL = {
   // A page's empty states and notes (sections.tsx, journal.tsx).
   nothingKnown: 'Nothing is known about you yet.',
   saveNotConfirmed: 'save not confirmed',
+  catchingUp: 'Catching up…',
   carryingNothing: 'You are carrying nothing.',
   empty: 'Empty',
   noWayOut: 'No way out is known.',

@@ -1,4 +1,4 @@
-// size: allow 526, status icon motion and press cases share this file's hook rig and cue publisher
+// size: allow 528, status icon motion and press cases share this file's hook rig and cue publisher
 // Press feedback, ink drying, status and head arrivals, error haptics: real components on a small hook
 // rig that keeps slots and honours effect deps, as React does.
 import assert from 'node:assert/strict';
@@ -373,6 +373,8 @@ for (const [reduced, popped] of [
 
 // Breaks: a repeated status shares a key, or an icon going remounts those after it; one icon's blur
 // lets go of another's held tip.
+// StatusIcons' parts, as [tip, the icons, +N]: the line above the icons (none here) left out.
+const iconRow = (part: any, i: number) => (i === 1 ? [] : i ? part.props.children : [part]);
 test('status icons key by label and count; only the held icon lets go of its tip', (t) => {
   effects(t);
   const c = (label: string) => ({ label, ends_at: 100 });
@@ -386,7 +388,7 @@ test('status icons key by label and count; only the held icon lets go of its tip
           text: (s: any) => s,
           open: () => {},
         } as never) as any,
-    ).props.children;
+    ).props.children.flatMap(iconRow);
   const keys = (conditions: unknown[]) => row(conditions)[1].map((e: any) => e.key);
   assert.deepEqual(keys([c('a'), c('b'), c('a')]), ['a-0', 'b-0', 'a-1']);
   assert.deepEqual(keys([c('b'), c('a')]), ['b-0', 'a-0']);
@@ -446,7 +448,7 @@ test('status icons: a pushed icon stays mounted, hidden; the +N tip lists the hi
           open: () => {},
           ...more,
         } as never) as any,
-    ).props.children;
+    ).props.children.flatMap(iconRow);
   const shown = (conditions: unknown[]) =>
     row(conditions)[1].map((e: any) => [e.key, e.props.hidden]);
   assert.deepEqual(shown(six).at(-1), ['f-0', false]);

@@ -275,7 +275,7 @@ export const unseen = {
 /**
  * A press that threw (a damaged page, a full disk): its message, and Start over beside the retry
  * that any press still sends (03 §14).
- * - Use: Book's foot, after a press throws.
+ * - Use: Passing, after a press throws.
  * - Rules: the message sits outside the button, since its accessibilityLabel replaces the
  *   children it reads. An error haptic once per fault, no sound.
  * - Story: Live.stories.tsx

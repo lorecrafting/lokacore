@@ -154,7 +154,7 @@ test('the Book hands its measured foot to the page', () => {
   const measured = () => h.draw().find((n: any) => n.type === footContext).props.value;
   assert.equal(measured(), 0);
   h.draw()
-    .find((n: any) => n.props?.onLayout)
+    .find((n: any) => n.type === 'View' && n.props.onLayout) // the page's scroll has its own
     .props.onLayout({ nativeEvent: { layout: { height: 64 } } });
   assert.equal(measured(), 64);
 });

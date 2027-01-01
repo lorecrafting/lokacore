@@ -68,7 +68,7 @@ const missing = (key: string): never => {
 };
 
 // PageTurn (inside BookView) builds its shader at import, so the Book loads after CanvasKit.
-const loadBook = async () => {
+export const loadBook = async () => {
   const { LoadSkiaWeb } = await import('@shopify/react-native-skia/lib/module/web/LoadSkiaWeb');
   await LoadSkiaWeb({ locateFile: () => wasm });
   return { BookView: (await import('../book/Book.tsx')).BookView };
@@ -110,6 +110,34 @@ export const settled = async (
     await waitFor(() => expect(inkOf(b)).toBe(1), { timeout: 3000 });
   }
 };
+type Context = { loaded: unknown; globals: Record<string, unknown> };
+/** The saved view's whole page, for a story that loads `loadBook`. */
+export const drawn = (
+  saved: Saved,
+  shell: Partial<Screen> | undefined,
+  { loaded, globals }: Context,
+  words?: Words,
+) => {
+  const { BookView } = loaded as { BookView: typeof View_ };
+  return (
+    <View style={{ height: '100vh' as never }}>
+      <BookView
+        palette={color[globals.palette as keyof typeof color] ?? color.light}
+        screen={screenFrom(saved, shell, words)}
+        stack={saved.stack}
+        flip={{ turn: 0, dir: 1 }}
+        go={fn()}
+        press={fn()}
+        refused={fn()}
+        startOver={fn()}
+        rise={fn()}
+        reading={readingOf(globals.reading)}
+        light={{ held: 'sky', choose: fn() }}
+        shell={{ confirm: (go) => go(), learned: { seen: () => true, see: () => {} } }}
+      />
+    </View>
+  );
+};
 // Page stories carry `tags: ['!autodocs']` inline (the CSF indexer reads only a literal array): a Docs
 // page would mount every page's BookView at once.
 export const pageStory = (
@@ -120,26 +148,6 @@ export const pageStory = (
   args: { words: Object.fromEntries(keys.map((k) => [k, table[k] ?? missing(k)])) },
   argTypes: { words: { control: 'object' } },
   loaders: [loadBook],
-  render: (args, { loaded, globals }) => {
-    const { BookView } = loaded as { BookView: typeof View_ };
-    const view = saved as Saved;
-    return (
-      <View style={{ height: '100vh' as never }}>
-        <BookView
-          palette={color[globals.palette as keyof typeof color] ?? color.light}
-          screen={screenFrom(view, shell, (args as { words?: Words | null }).words ?? {})}
-          stack={view.stack}
-          flip={{ turn: 0, dir: 1 }}
-          go={fn()}
-          press={fn()}
-          refused={fn()}
-          startOver={fn()}
-          rise={fn()}
-          reading={readingOf(globals.reading)}
-          light={{ held: 'sky', choose: fn() }}
-          shell={{ confirm: (go) => go(), learned: { seen: () => true, see: () => {} } }}
-        />
-      </View>
-    );
-  },
+  render: (args, context) =>
+    drawn(saved as Saved, shell, context, (args as { words?: Words | null }).words ?? {}),
 });

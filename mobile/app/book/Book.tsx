@@ -2,7 +2,6 @@
 // The Book draws GameView through its presenter; App injects the shell.
 import { useEffect, useRef, useState } from 'react';
 import { SafeAreaView, View } from 'react-native';
-import { Text } from './Text.tsx';
 import type { Game } from '../../packages/game-view/session.ts';
 import { Footer } from './Footer.tsx';
 import { StatusLine } from './Status.tsx';
@@ -35,11 +34,11 @@ import { useCueSounds } from './useCueSounds.ts';
 import { Leaf } from './Leaf.tsx';
 import { useSettings, type SettingStores } from './useSettings.ts';
 import { color, size, space } from './tokens.ts';
-import { Fault, Heard } from './lines.tsx';
+import { Heard } from './lines.tsx';
+import { Passing, quiet } from './Passing.tsx';
 import { presenter, type Button, type DetailLine } from './presenter.ts';
 import { footContext } from './UnderInk.tsx';
 import { NightSky } from './NightSky.tsx';
-import { LABEL } from './labels.ts';
 import { HapticPulse } from './HapticPulse.tsx';
 import { PageTurn } from './PageTurn.tsx';
 import {
@@ -261,42 +260,36 @@ type BottomProps = {
 };
 
 function Bottom(p: BottomProps) {
-  const [c, t] = [usePalette(), useType()];
+  const c = usePalette();
   const ruleDrawn = useRef<RuleDrawn['current']>(undefined);
-  const { view, text, pending, fault, ended } = p.screen;
+  const { view, pending, fault, ended } = p.screen;
   const shut = !!view.combat || !!ended;
   const nav = !p.page && !view.ancestry_choices && !view.scene && !view.closed && !shut;
   const detail = !shut && (detailPage(p.page) || !!view.closed);
   if (detail && !pending && !p.screen.catchingUp && !fault) return null;
-  // Dead, the page shows only Let go (the dead page and the spirit state, Rise, catching up
-  // included): no status line (owner 2026-11-04). A fault ends both (spirit.ts haunt, fallen).
-  const fell = p.screen.dead || (p.screen.fell && !p.screen.catchingUp);
-  if ((p.screen.spirit || !!p.screen.treatment || fell) && !fault) return null;
+  if (quiet(p.screen)) return null;
+  const status = !view.ancestry_choices && !detail;
   return (
     <View
       style={{
         paddingTop: space.sm,
         paddingHorizontal: space.xl,
-        paddingBottom: space.lg,
+        paddingBottom: status ? 0 : space.lg, // the status icons' row holds its own air
         // The footer's own flanking rules divide it from the page (owner, mvl8dz3dy36l).
         borderTopWidth: nav || detail ? 0 : size.rule, // a detail's PageFoot draws the rule
         borderTopColor: c.line,
       }}
     >
+      {!shut && <Passing {...p} />}
       {nav && navigation(p)}
-      {!view.ancestry_choices && !detail && statusLine(p, ruleDrawn)}
-      {detail && pending && (
-        <Text style={{ ...t.small, color: c.dim }}>{LABEL.saveNotConfirmed}</Text>
-      )}
-      {p.screen.catchingUp && <Text style={{ ...t.small, color: c.dim }}>Catching up…</Text>}
-      {fault && <Fault fault={fault} startOver={p.startOver} />}
+      {status && statusLine(p, ruleDrawn)}
     </View>
   );
 }
 
 // The status line under the footer.
 function statusLine(p: BottomProps, ruleDrawn: RuleDrawn) {
-  const { view, text, pending, ended } = p.screen;
+  const { view, text, ended } = p.screen;
   // A tap on the position line acts only on the open World page.
   const position = !p.page && !view.scene && !ended && nextPosition(view.position, p.g.position);
   return (
@@ -311,7 +304,6 @@ function statusLine(p: BottomProps, ruleDrawn: RuleDrawn) {
       text={text}
       locked={!!view.scene || !!view.combat || !!ended || p.page?.kind === 'chapter'}
       openPosition={position ? () => p.press(position) : undefined}
-      pending={pending}
       open={() => p.open({ kind: 'contents' })}
       openCharacter={() => p.open({ kind: 'character' })}
     />

@@ -13,9 +13,11 @@ type Drawn = NonNullable<GameView['map']>;
 type Room = Drawn['rooms'][number];
 type At = { x: number; y: number };
 // A drawing (BOOK-UI-COMPONENTS.md, design tokens: exempt from space tokens): one grid cell per
-// room, a dot's radius, the current room's ring, and a stub's length toward an exit's open dot (open
-// dots on neighbouring stubs stay 24 apart). The margin keeps an edge stub's touch target inside.
-const [CELL, DOT, HERE, STUB] = [72, 6, 11, 32];
+// room, a dot's radius, the current room's ring, and a stub's reach toward an exit's open dot. Rooms
+// and open dots lie whole touches apart, so no two dots' boxes meet. The margin keeps an edge stub's
+// touch target inside. ponytail: an up dot and a down dot of rooms one above the other can land on
+// one point; part them if a world ever has such a pair.
+const [CELL, DOT, HERE, STUB] = [2 * size.touch, 6, 11, size.touch];
 const MARGIN = STUB + size.touch / 2 - CELL / 2;
 // Up and down point up-right and down-right, as the minimap's stair nodes do.
 const AIM: Record<string, At> = {
@@ -23,8 +25,8 @@ const AIM: Record<string, At> = {
   south: { x: 0, y: 1 },
   east: { x: 1, y: 0 },
   west: { x: -1, y: 0 },
-  up: { x: Math.SQRT1_2, y: -Math.SQRT1_2 },
-  down: { x: Math.SQRT1_2, y: Math.SQRT1_2 },
+  up: { x: 1, y: -1 },
+  down: { x: 1, y: 1 },
 };
 // ponytail: Start over keeps this set, so a replay's rooms appear without ink; reset it if asked.
 // What this Map has shown since launch: the first opening draws nothing on, a reload replays nothing.
@@ -59,7 +61,7 @@ function spread(rooms: Room[]) {
  *   A filled dot per visited room on the shown level, the current one ringed; a line per
  *   known exit; each unexplored exit a short line to an open dot, an up or down one drawn
  *   aslant. A tapped dot's room name, or "Unexplored", shows in the caption under the drawing.
- *   Every dot is a touch-sized button named by its room title. Colours are the minimap's roles.
+ *   Every dot is a touch-sized button named by its room title, and no two dots' boxes meet. Colours are the minimap's roles.
  * - States: one level; two levels; unexplored exits; a dot tapped.
  * - Story: MapPage.stories.tsx
  */
