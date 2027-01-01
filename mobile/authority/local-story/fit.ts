@@ -9,7 +9,7 @@ import { NIL, startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
 import { gameView, INSTALLED } from '../../../kernel/ts/src/runtime/world.ts';
 import type { Release } from './authority.ts';
 import { damaged } from './shape-save.ts';
-import { load, transaction, unreadable, type Db, type Meta } from './store.ts';
+import { load, transaction, type Db, type Meta } from './store.ts';
 
 /**
  * An older release whose kept saves were played in this one before it went out. `into` is this one's rules_hash as
@@ -118,7 +118,7 @@ function tried(db: Db, { fresh }: Release, { world_context_id }: Pin, names: rea
     if (!loaded || !plays(loaded.world, start.world)) return undefined;
     return { meta: loaded.meta, names: start.names, added };
   } catch (e) {
-    if (unreadable(e) || e instanceof TypeError || e instanceof KernelError) return undefined;
+    if (e instanceof TypeError || e instanceof KernelError) return undefined;
     throw e; // SQLite's own, or I/O: it says nothing of the fit
   }
 }
