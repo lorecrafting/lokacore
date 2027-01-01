@@ -119,3 +119,37 @@ test('a page follows its end for a press on it, not for one on what the builder 
   authorSeam.still = (pressed) => pressed === 'pencil';
   assert.deepEqual([moved('pencil'), moved('page')], [false, true]);
 });
+
+// Breaks: the foot takes room from the page, a late scroll sample sees the newest line under it
+// before the new layout is told, and the page stops following; or it pulls a reader who scrolled up.
+test('a page that gets shorter keeps its newest line, and a reader scrolled up their place', (t) => {
+  const rat = { encounter_id: 'fight', opponent_id: 'rat', name: 'npc.rat', interval: 150 };
+  const fighting = view({
+    combat: { ...rat, active_opponents: [{ id: 'rat', name: 'npc.rat' }] },
+  });
+  const h = mounted(fighting);
+  t.after(() => h.close());
+  h.publish(fighting, 'combat.hit');
+  const list = () => h.node((n) => n.props?.onContentSizeChange);
+  let ends = 0;
+  list().ref.current = { scrollToEnd: () => ends++ };
+  const sample = (y: number, height: number) =>
+    list().props.onScroll({
+      nativeEvent: {
+        contentOffset: { y },
+        layoutMeasurement: { height },
+        contentSize: { height: 1000 },
+      },
+    });
+  const laid = (height: number) => {
+    ends = 0;
+    list().props.onLayout({ nativeEvent: { layout: { height } } });
+    return ends;
+  };
+  laid(600);
+  sample(400, 600); // at the end
+  sample(400, 540); // 60 shorter, not yet told
+  assert.equal(laid(540), 1);
+  sample(100, 540); // the reader scrolls up
+  assert.equal(laid(500), 0);
+});

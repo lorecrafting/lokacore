@@ -1,15 +1,10 @@
 id: mobile-book-bleed-only-tap
 language: tsx
 severity: error
-message: 'Only `Tap` bleeds (docs/BOOK-UI-COMPONENTS.md, Where each fact lives): a negative marginVertical elsewhere pulls a box over its neighbours; give it visible space or render it through `Tap`.'
+message: 'No box bleeds (docs/BOOK-UI-COMPONENTS.md, Where each fact lives): a negative vertical margin pulls a box over its neighbours, so a press near their edge reaches the wrong one; give it visible space.'
 files: [mobile/app/book/*.tsx, mobile/app/SaveError.tsx, mobile/app/App*.tsx, mobile/app/stories/*.tsx, mobile/app/.storybook/*.tsx]
 rule:
   kind: pair
-  has: { field: key, regex: '^marginVertical$' }
   all:
+    - has: { field: key, regex: '^margin(Vertical|Top|Bottom)$' }
     - has: { field: value, kind: unary_expression, regex: '^-' }
-    - not:
-        inside:
-          kind: function_declaration
-          has: { field: name, regex: '^Tap$' }
-          stopBy: end

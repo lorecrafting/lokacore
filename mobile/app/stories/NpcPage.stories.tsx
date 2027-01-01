@@ -190,6 +190,24 @@ export const Shelf: StoryObj = {
     await canvas.findByText(/It's sold out\./, { selector: '[role=button] *' });
   },
 };
+// Breaks: two wares share a press, which spends money at once (stories/boxes.ts).
+export const ShelfSeveral: StoryObj = {
+  ...pageStory({
+    ...NpcShelfView,
+    view: {
+      ...NpcShelfView.view,
+      entities: NpcShelfView.view.entities.map((e) =>
+        e.shop
+          ? { ...e, shop: [...e.shop, { ...e.shop[0]!, item_id: 'skin', name: 'item.loaf.short' }] }
+          : e,
+      ),
+    },
+  }),
+  name: 'Shop, several wares',
+  play: async ({ canvas }) => {
+    await expect(await canvas.findAllByRole('button', { name: / Buy for / })).toHaveLength(2);
+  },
+};
 // The story's page turns are spies, so the sell page is its own stack.
 const keeper = NpcShelfView.stack[0]!.id;
 // Breaks: a bought cob not offered back on the sell page with its price.

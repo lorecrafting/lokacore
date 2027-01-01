@@ -148,7 +148,7 @@ export function AncestryPage(p: {
 /**
  * The Carrying section: Held and Worn items as Entity lines.
  * - Use: Contents.
- * - Rules: an empty Worn slot is a Note; a Worn item's target is its shown line (the next slot covers its bleed).
+ * - Rules: an empty Worn slot is a Note; a Worn item's target is its shown line.
  * - Story: SectionPages.stories.tsx
  */
 export function CarryingPage(p: Carrying) {

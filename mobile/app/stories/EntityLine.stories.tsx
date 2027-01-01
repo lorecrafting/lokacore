@@ -70,8 +70,8 @@ export const ContentsRow: Story = {
   args: { name: 'Character', rest: undefined, note: undefined },
 };
 
-// A run of touching lines, as in Here. Breaks: the bleed shows as space (pitch over the body
-// line) or the note line's bleed is lost. Also pins line 2's 44 box and its overlap tap.
+// A run of lines, as in Here. Breaks: a line's box meets the next one's, so a tap near an edge opens
+// its neighbour; or the note line loses the space above and below its two lines.
 export const Run: Story = {
   render: (args) => (
     <View>
@@ -81,24 +81,16 @@ export const Run: Story = {
     </View>
   ),
   play: async ({ canvas, args, userEvent, globals }) => {
-    // Per Reading size: type.body's line height (28 x 1, 1.15, 1.3, 1.5, rounded) and the note
-    // line's box (two lines plus Tap's bleed, which tops one line up to 44).
-    const sizes: Record<string, [number, number]> = {
-      Standard: [28, 72],
-      Large: [32, 76],
-      Larger: [36, 80],
-      Max: [42, 86],
-    };
-    const [line, two] = sizes[globals.reading as string]!; // preview's initialGlobals always sets reading
+    // The note line's box per Reading size: two of type.body's lines (28 x 1, 1.15, 1.3, 1.5,
+    // rounded) and the space that tops one line up to 44.
+    const two = { Standard: 72, Large: 76, Larger: 80, Max: 86 }[globals.reading as string];
     const [first, second, third] = canvas.getAllByRole('button');
     const box = (e: Element) => e.getBoundingClientRect();
     await expect(box(second).height).toBe(size.touch);
-    const textTop = (e: Element) => box(e.firstElementChild!).top;
-    await expect(textTop(second) - textTop(first)).toBe(line);
+    await expect(box(second).top).toBe(box(first).bottom);
+    await expect(box(third).top).toBe(box(second).bottom);
     await expect(box(third).height).toBe(two);
-    const edge = document.elementFromPoint(box(second).left + 4, box(second).top + 4);
-    await expect(edge?.closest('[role=button]')).toBe(second);
-    await userEvent.click(edge!);
+    await userEvent.click(second);
     await expect(args.onPress.mock.calls).toEqual([[]]); // the component sends no press event
   },
 };
