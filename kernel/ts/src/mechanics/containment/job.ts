@@ -15,6 +15,7 @@ import {
   type Cartridge,
   type JobRow,
   type Mint,
+  type MintNamed,
   type Steps,
   type World,
 } from '../../runtime/decision.ts';
@@ -22,12 +23,12 @@ import { cmp } from '../../foundation/validate.ts';
 import { selected } from './stock.ts';
 
 /** A fresh world's replenish jobs, in DefinitionRefString order, each first due at clock + every. */
-export function firstReplenish(cartridge: Cartridge, clock: number, mint: Mint) {
+export function firstReplenish(cartridge: Cartridge, clock: number, mint: MintNamed) {
   const { id: cartridge_id, version: cartridge_version } = cartridge.manifest;
   const jobs: Record<string, JobRow> = {};
   for (const [, r] of entries(cartridge.replenish ?? {}).sort(([a], [b]) => cmp(a, b))) {
     const job = { cartridge_id, cartridge_version, kind: 'replenish', key: r.key };
-    jobs[mint()] = { job, due_time: clock + r.every, status: 'pending' };
+    jobs[mint(`job/replenish/${r.key}`)] = { job, due_time: clock + r.every, status: 'pending' };
   }
   return jobs;
 }
