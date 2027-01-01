@@ -58,7 +58,9 @@ refuses every save. Keep the old key when you correct one: `- Ask their name` be
 The artifact claims no `rules_hash`. The app works it out itself, from the cartridge whose `content_hash` the loader has
 checked, when it writes a new pin and when no bundled release has the pinned `content_hash`.
 
-1. With the same `rules_hash` and the same kernel_api the save loads under the new release, every check below included.
+1. With the same `rules_hash` and the same kernel_api the save loads under the new release, every check of the load included.
+   Only the first screen's check (`checked`, below) runs after step 2: a save it refuses has its pin moved already, and is
+   refused the same under either release.
 2. Then one transaction sets the pin's `content_hash` to the new release's (`repin`, `store.ts`), so the trace and the
    story point reports name the release that runs. No row, receipt or head changes.
 3. If that COMMIT fails or its outcome is unknown, the open throws and offers no Start over. The save holds the old pin

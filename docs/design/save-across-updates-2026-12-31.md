@@ -28,7 +28,7 @@ not the compiler: nothing is claimed that the phone must trust, and the artifact
 
 Where a word could still matter:
 - *Decision or row:* none found. The one kernel read of words is a shop's sale line (`mechanics/commerce/rule.ts:63`):
-  a blank one picks the generic line, so the receipt gets another key; no state differs.
+  a blank one picks the generic line, so the receipt gets another key; no state differs, except at the query budget's edge (a condition of some 33,000 parts).
 - *Replayed receipt:* the same decision, drawn with the new words.
 - Words a player types or says (keywords, speech, ask topics) are outside `text`, so they count as rules.
 
