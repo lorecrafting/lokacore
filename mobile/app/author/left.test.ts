@@ -182,12 +182,13 @@ test('words for an Add on a page go with its thing, and no others', async () => 
 });
 
 // Break: a write refused, or landed unanswered, keeps another spelling than the one it sent: once the file has it, the box calls it
-// not saved and asks about the author's own.
-for (const [what, via, at, typed, sent] of [
+// not saved and asks about the author's own; or what was refused is in its box no more.
+for (const [what, via, at, typed, sent, adds] of [
   ['a length', ['Edit how often', '1 hour'], key(RULE, 'after'), '180 minutes', '3 hours'],
   ['a fact’s value', ['Edit only if', '3'], key(RULE, 'when', 'equals'), '06', '6'],
   ['a number', [], key(ITEM, 'mass_grams'), '06', '6'],
-] as [string, string[], string, string, string][])
+  ['an answer', [], key(TALK, 'choices', '+'), ' late', 'late', 'add answer'],
+] as [string, string[], string, string, string, string?][])
   test(`${what} not answered is kept as it was sent`, async () => {
     const file = at.slice(0, at.indexOf(':'));
     page.at = `def:${file}`;
@@ -196,10 +197,12 @@ for (const [what, via, at, typed, sent] of [
     (await box(at))!.props.onChangeText(typed);
     const was = files().get(file)!;
     put(file, `${was}\n`); // changed since it was read: refused
-    (await box(at))!.props.onBlur();
+    if (adds) await press1((n) => String(n.key).startsWith(`${adds} `));
+    else (await box(at))!.props.onBlur();
     await settle();
     await settle();
     assert.equal(drafts.get(at), sent);
+    assert.equal((await box(at))!.props.defaultValue, sent);
   });
 
 // Break: a key typed that stands already, its Add not pressed yet, is taken for one that landed and dropped as the page is drawn.
