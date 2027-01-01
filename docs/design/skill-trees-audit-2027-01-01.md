@@ -1,6 +1,6 @@
 # Skill trees audited: the whole list, and the power curve (2027-01-01)
 
-Status: **an audit for the owner to read; nothing here is approved or built.** By a fresh auditor who wrote none of
+Status: **approved by the owner on 2027-01-01 ([record](../decisions/owner-decision-skill-tree-expansion-2027-01-01.md)); nothing here is built.** By a fresh auditor who wrote none of
 the [skill trees](skill-trees-2026-12-31.md), the [combinations](combinations-2027-01-01.md) or the
 [depth study](../rnd/depth-study-2027-01-01.md), and changes none of them. It keeps the owner's decisions, the
 [progression record](../decisions/owner-decision-progression-2027-01-01.md) included. Names are working names and
