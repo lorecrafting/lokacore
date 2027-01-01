@@ -62,7 +62,7 @@ function refusal(w: World, payload: object) {
   assert.deepEqual(validate('GameView', view), []);
   const { decision } = stream.send(w, payload);
   const command = { payload: { actor_id: w.character, ...payload }, world_context_id: w.context };
-  assert.ok(check('gameview_agrees_with_admission', { view, command, decision }));
+  assert.ok(check('gameview_agrees_with_admission', { view, command, decision, resolves }));
   return decision.kind === 'rejected' ? decision.error : decision.kind;
 }
 const exit = (w: World, direction: string) =>
@@ -81,6 +81,7 @@ const offer = (
   );
   return a && (a.available ? 'available' : a.reason);
 };
+const resolves = { open: 'open', close: 'close', take: 'take', put: 'put' };
 const said = (code: string, key: string) => ({ code, message: { key } });
 /** The sampler with the hut open to all, the player in it with the pebble: the chest alone refuses. */
 const atChest = (edit: (c: any) => void = () => {}) => {
@@ -200,4 +201,44 @@ test('closes_when keeps an open door open, with its line, and lets it close whil
   assert.equal(offer(exit(w, 'north')!.door, 'close'), 'available');
   w = stream.play(w, close);
   assert.equal(offer(exit(w, 'north')!.door, 'open'), 'available');
+});
+
+// Breaks: a chest's lid that will not open silent in the view, or a lid without a line listed with a dead Open.
+test('a lid that will not open says why on its chest', () => {
+  const key = 'barrier.iron_door.opens_reason';
+  for (const line of [key, undefined]) {
+    const w = fresh(barriers, (c) => {
+      if (line) c.barriers[B('barrier', 'chest_lid')].opens_reason = line;
+    });
+    const chest = w.entityIds[B('item', 'chest')];
+    const view = gameView(w).entities.find((e) => e.id === chest);
+    const why = line && said('invalid_state', line);
+    assert.deepEqual(
+      refusal(w, { type: 'open', target_id: chest }),
+      why ?? { code: 'invalid_state' },
+    );
+    assert.deepEqual(offer(view, 'open'), why);
+  }
+});
+
+// Breaks: the invariant passes a door verb the view refuses and step accepts, or one it offers and step refuses.
+test('the view and step disagreeing on a door verb fails the invariant', () => {
+  const agrees = (initial: string, decision: object) => {
+    const w = fresh(barriers, (c) => (c.barriers[B('barrier', 'iron_door')].initial = initial));
+    const type = initial === 'open' ? 'close' : 'open';
+    const payload = { type, direction: 'east', actor_id: w.character };
+    const command = { payload, world_context_id: w.context };
+    return check('gameview_agrees_with_admission', {
+      view: gameView(w),
+      command,
+      decision,
+      resolves,
+    });
+  };
+  const refused = { kind: 'rejected', error: { code: 'invalid_state' } };
+  assert.deepEqual(
+    [agrees('closed', { kind: 'accepted' }), agrees('open', refused)],
+    [false, false],
+  );
+  assert.deepEqual([agrees('closed', refused), agrees('open', { kind: 'accepted' })], [true, true]);
 });

@@ -20,7 +20,7 @@ export const door = (a: Offered) =>
 // Why step would refuse door verb `a` by `actor` at `site` (an exit's direction or an item's id)
 // now, else undefined: admission (refusal), then barrier@1's checks (barrier.transition).
 function refused(...[world, actor, a, set, site]: Ask): ErrorCode | GameError | undefined {
-  const steps = { n: 0 };
+  const steps = { n: 0 }; // mutate-skip: one step of the limit
   const payload = { type: a.command, ...site, actor_id: actor } as CommandPayload;
   const code = refusal(world, payload, steps, a.key, set);
   if (code) return code;
