@@ -20,3 +20,5 @@ The editor's chrome (dev only, never the Book): [editor chrome rulings](editor-c
 
 Rules: [component catalogue](../BOOK-UI-COMPONENTS.md). Values: [tokens](../../mobile/app/book/tokens.ts).
 Behaviour: [Book UI](../system/book-ui.md). Earlier explorations and the foundation audit: [archive](../archive/README.md).
+
+Proposed, waiting for a yes: [a save survives an app update](save-across-updates-2026-12-31.md) (loka-tf2yw.22).
