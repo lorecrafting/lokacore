@@ -37,5 +37,6 @@
         "actor": "narration.search_cellar"
       }
     }
-  }
+  },
+  "reason": "reason.search_cellar"
 }

@@ -1,0 +1,21 @@
+{
+  "op": "all",
+  "items": [
+    {
+      "op": "status_active",
+      "subject": "self",
+      "status": "night_eyes"
+    },
+    {
+      "op": "light_off"
+    },
+    {
+      "op": "not",
+      "item": {
+        "op": "fact_compare",
+        "fact": "shelf_found",
+        "equals": true
+      }
+    }
+  ]
+}

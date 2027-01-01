@@ -71,6 +71,31 @@
           }
         ]
       }
+    },
+    "jug": {
+      "label": "dialogue.hanne_talk.jug",
+      "narration": "narration.hanne_talk.jug",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "has_item",
+              "item": "ale_jug"
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "watch_wise",
+              "equals": true
+            }
+          }
+        ]
+      }
     }
   }
 }

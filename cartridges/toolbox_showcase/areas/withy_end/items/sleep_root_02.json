@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "root"
+  ],
+  "name": "item.sleep_root.short",
+  "room_line": "item.sleep_root.room",
+  "description": "item.sleep_root.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 50,
+  "words": {
+    "bare": "item.sleep_root.bare",
+    "article": "a",
+    "plural": "item.sleep_root.plural"
+  }
+}

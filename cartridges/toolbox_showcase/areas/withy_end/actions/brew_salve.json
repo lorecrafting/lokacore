@@ -1,0 +1,70 @@
+{
+  "name": "actions.brew_salve",
+  "aliases": [
+    "salve"
+  ],
+  "reason": "reason.no_bottle",
+  "target": {
+    "kind": "detail",
+    "room": "hedge_house",
+    "detail": "ibb_bench"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_at_least",
+      "fact": "salve_made",
+      "at_least": 3
+    }
+  },
+  "check": {
+    "key": "brew_salve",
+    "kind": "opposed",
+    "skill": "salves"
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "wound_leaf_01",
+        "wound_leaf_02"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.needs_wound_leaf"
+    },
+    "yield": {
+      "items": [
+        "salve_01",
+        "salve_02",
+        "salve_03"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.brew_salve.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.brew.failure"
+      }
+    }
+  }
+}

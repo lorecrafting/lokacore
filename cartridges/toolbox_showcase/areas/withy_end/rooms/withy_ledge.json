@@ -14,9 +14,55 @@
         "fact": "ledge_climbed",
         "equals": true
       }
+    },
+    "down": {
+      "to": "hospice_drain",
+      "locks": {
+        "traverse": {
+          "op": "any",
+          "items": [
+            {
+              "op": "fact_compare",
+              "fact": "drain_open",
+              "equals": true
+            },
+            {
+              "op": "all",
+              "items": [
+                {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "water_breath"
+                },
+                {
+                  "op": "light_off"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   },
   "variants": [
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "ledge_climbed",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "drain_open",
+            "equals": true
+          }
+        ]
+      },
+      "description": "room.withy_ledge.both"
+    },
     {
       "when": {
         "op": "fact_compare",
@@ -24,6 +70,14 @@
         "equals": true
       },
       "description": "room.withy_ledge.known"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "drain_open",
+        "equals": true
+      },
+      "description": "room.withy_ledge.drained"
     }
   ],
   "details": {
@@ -70,6 +124,117 @@
             "at_least": 1
           },
           "description": "detail.ledge_rock.learned"
+        }
+      ]
+    },
+    "ledge_drain": {
+      "aliases": [
+        "drain"
+      ],
+      "description": "detail.ledge_drain",
+      "title": "detail.ledge_drain.title",
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "drain_open",
+            "equals": true
+          },
+          "description": "detail.ledge_drain.open"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "water_breath"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "light_off"
+                }
+              }
+            ]
+          },
+          "description": "detail.ledge_drain.flame"
+        },
+        {
+          "when": {
+            "op": "status_active",
+            "subject": "self",
+            "status": "water_breath"
+          },
+          "description": "detail.ledge_drain.breath"
+        }
+      ]
+    },
+    "ledge_pocket": {
+      "aliases": [
+        "earth",
+        "pocket",
+        "plant"
+      ],
+      "description": "detail.ledge_pocket",
+      "title": "detail.ledge_pocket.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "time_since",
+              "fact": "root_picked",
+              "at_least": 21600
+            }
+          },
+          "description": "detail.ledge_pocket.picked"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "sky",
+                "season": "winter"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "skill_compare",
+                  "skill": "rare_herbs",
+                  "at_least": 1
+                }
+              }
+            ]
+          },
+          "description": "detail.ledge_pocket.winter"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "sleep_root_01"
+              },
+              {
+                "op": "has_item",
+                "item": "sleep_root_02"
+              }
+            ]
+          },
+          "description": "detail.ledge_pocket.two"
+        },
+        {
+          "when": {
+            "op": "skill_compare",
+            "skill": "herbs",
+            "at_least": 1
+          },
+          "description": "detail.ledge_pocket.taught"
         }
       ]
     }

@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "brew_warming_draught"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.adjust",
+      "fact": "warming_draught_made",
+      "amount": 1
+    }
+  ]
+}

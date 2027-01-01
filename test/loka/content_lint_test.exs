@@ -414,7 +414,7 @@ defmodule Loka.ContentLintTest do
           into: %{},
           do: {"#{rel} #{tag}", Enum.sort(holders.(tag))}
 
-    metal = ~w(anvil attic_lantern axe gate_winch lantern training_sword)
+    metal = ~w(anvil attic_lantern axe gate_winch lantern sisters_knife training_sword)
     holding = ~w(items/loft_bucket items/oilcan items/smithy_bucket items/watering_can)
 
     assert matches == %{

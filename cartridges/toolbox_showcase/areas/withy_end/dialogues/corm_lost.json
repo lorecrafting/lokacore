@@ -1,0 +1,55 @@
+{
+  "npc": "corm",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "corm_whistle"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.corm_lost.prompt",
+  "roles": {
+    "corm": {
+      "role": "npc",
+      "npc": "corm"
+    },
+    "corm_whistle": {
+      "role": "item",
+      "item": "corm_whistle"
+    }
+  },
+  "choices": {
+    "whistle": {
+      "label": "dialogue.corm_lost.whistle",
+      "narration": "narration.corm_lost.whistle",
+      "hand_over": {
+        "item": "corm_whistle",
+        "to": "corm"
+      },
+      "then": "end",
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "corm_friend",
+          "value": true
+        }
+      ]
+    },
+    "walk_on": {
+      "label": "dialogue.corm_lost.walk_on",
+      "narration": "narration.corm_lost.walk_on",
+      "then": "corm_talk"
+    }
+  }
+}

@@ -85,20 +85,14 @@ test('homestead 1: west from fell_gate, the sign, the skill tree', () => {
   assert.equal(here(w), room(w, 'holding_lane'));
   const sign = note(play(w, { type: 'read', target_id: detail(w, 'sign_homestead') }));
   assert.deepEqual(sign.lines, ['readable.sign_homestead']);
-  assert.deepEqual(tree(valid(w)), [
-    ['blade', 0, null], // grows by wins (loka-kgd.201)
-    ['carpentry', 0, true],
-    ['carving', 0, true],
-    ['climb', 0, true],
-    ['cooking', 0, null],
-    ['disarm', 0, null],
-    ['intimidate', 0, null],
-    ['pick', 0, null],
-    ['stealth', 0, null],
-    ['wayfinding', 0, null],
-    ['whittling', 0, null],
-    ['woodcutting', 0, null],
-  ]);
+  // skill:level:lock; blade grows by wins (loka-kgd.201)
+  const rows = tree(valid(w)).map(
+    ([k, level, locked]) => `${k}:${level}:${locked ? 'locked' : 'open'}`,
+  );
+  assert.equal(
+    rows.join(' '),
+    'blade:0:open break_fever:0:locked careful:null:locked carpentry:0:locked carving:0:locked changing:0:locked climb:0:locked cooking:0:open disarm:0:open draw_poison:0:locked herbs:0:open intimidate:0:open pick:0:open rare_herbs:null:locked restoring:0:open salves:0:locked stealth:0:open tend:0:open wayfinding:0:open whittling:0:open woodcutting:0:open',
+  );
 });
 
 // Breaks: a lesson not taught, the paid carving lesson offered before whittling 2, the hidden

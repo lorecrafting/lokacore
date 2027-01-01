@@ -1,0 +1,32 @@
+{
+  "name": "actions.uncover_flowers",
+  "aliases": [
+    "lift"
+  ],
+  "reason": "reason.uncover_flowers",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_garden",
+    "detail": "garden_pot"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "fact_compare",
+    "fact": "pot_over",
+    "equals": true
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "pot_over",
+          "value": false
+        }
+      ],
+      "narration": {
+        "actor": "narration.uncover_flowers"
+      }
+    }
+  }
+}

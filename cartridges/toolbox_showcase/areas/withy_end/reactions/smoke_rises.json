@@ -1,0 +1,19 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "smoke_brazier"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "sleep_smoke",
+      "room": "hospice_gate"
+    },
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "co_present": true
+    }
+  ]
+}

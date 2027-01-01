@@ -1,0 +1,99 @@
+{
+  "name": "actions.pick_frost_berry",
+  "aliases": [
+    "gather"
+  ],
+  "reason": "reason.pick_herb",
+  "target": {
+    "kind": "detail",
+    "room": "withy_road",
+    "detail": "road_hedge"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "all",
+          "items": [
+            {
+              "op": "has_item",
+              "item": "frost_berry_01"
+            },
+            {
+              "op": "has_item",
+              "item": "frost_berry_02"
+            }
+          ]
+        }
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "time_since",
+            "fact": "berry_picked",
+            "at_least": 21600
+          },
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "skill_compare",
+                "skill": "careful",
+                "at_least": 1
+              },
+              {
+                "op": "time_since",
+                "fact": "berry_picked",
+                "at_least": 3600
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "named",
+        "key": "berry_out"
+      }
+    ]
+  },
+  "check": {
+    "key": "pick_frost_berry",
+    "kind": "opposed",
+    "skill": "herbs"
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "frost_berry_01",
+        "frost_berry_02"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_frost_berry.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_herb.failure"
+      }
+    }
+  }
+}

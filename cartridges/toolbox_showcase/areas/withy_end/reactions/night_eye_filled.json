@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "brew_night_eye"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.adjust",
+      "fact": "night_eye_made",
+      "amount": 1
+    }
+  ]
+}

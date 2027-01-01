@@ -1,0 +1,12 @@
+{
+  "duration": 1800,
+  "tick_every": 900,
+  "resource": "hp",
+  "name": "condition.sleep_smoke",
+  "narration": {
+    "applied": "narration.sleep_smoke.applied",
+    "tick": "narration.sleep_smoke.tick",
+    "expired": "narration.sleep_smoke.expired"
+  },
+  "per_tick": -1
+}

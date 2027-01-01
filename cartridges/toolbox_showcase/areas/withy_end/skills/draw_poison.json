@@ -1,0 +1,13 @@
+{
+  "name": "skill.draw_poison.label",
+  "requirement": "skill.draw_poison.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "tend",
+    "at_least": 2
+  },
+  "growth": [
+    3
+  ],
+  "profession": "profession.healer"
+}

@@ -1,0 +1,28 @@
+{
+  "keywords": [
+    "jug",
+    "ale"
+  ],
+  "name": "item.ale_jug.short",
+  "room_line": "item.ale_jug.room",
+  "description": "item.ale_jug.description",
+  "location": {
+    "in": "room",
+    "room": "withy_hearth"
+  },
+  "mass_grams": 900,
+  "description_variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "jug_steeped",
+        "equals": true
+      },
+      "description": "item.ale_jug.steeped"
+    }
+  ],
+  "words": {
+    "bare": "item.ale_jug.bare",
+    "article": "a"
+  }
+}

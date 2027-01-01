@@ -1,0 +1,58 @@
+{
+  "name": "actions.steep_ale",
+  "aliases": [
+    "steep"
+  ],
+  "reason": "reason.steep_ale",
+  "target": {
+    "kind": "detail",
+    "room": "withy_hearth",
+    "detail": "withy_fire"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "ale_jug"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "jug_steeped",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "sleep_root_01",
+        "sleep_root_02"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.steep_ale.needs"
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "jug_steeped",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.steep_ale"
+      }
+    }
+  }
+}
