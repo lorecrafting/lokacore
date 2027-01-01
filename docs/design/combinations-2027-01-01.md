@@ -360,10 +360,10 @@ seven layers, each with a test that can fail.
 | Layer | Known for it | Loka now | What is missing | Test |
 |--|--|--|--|--|
 | 1. **The world answers everything** | NetHack; Breath of the Wild, whose few elements act on all materials | 22 states, 9 places, things and rooms hold states | Blank squares: what does *each* state do to a person, beast, thing, room, door? | The full table has no blank; "nothing happens" is written on purpose and said in play |
-| 2. **Others can do what you can** | Divinity: Original Sin 2, whose foes taught its players the tricks | Foes have big attacks and flight | **The largest gap.** People who take, close, douse, hide and lie in wait by themselves: planned in November, set aside; its return needs the owner's go | In one evening's play, a foe or villager uses at least three combinations unprompted |
+| 2. **Others can do what you can** | Divinity: Original Sin 2, whose foes taught its players the tricks | Foes have big attacks and flight | **The largest gap.** People who take, close, douse, hide and lie in wait by themselves: planned in November, set aside; brought back by the owner on 2027-01-01 | In one evening's play, a foe or villager uses at least three combinations unprompted |
 | 3. **People want things** | Dwarf Fortress, whose people have likes and needs | Standing, rumours, hours, feelings between two people | Two wants and one fear for each important person, picked by the author, that their plans read. Not a simulation of needs, which the owner ruled out | The same request is won in three ways from three people |
 | 4. **Consequences stay** | Dwarf Fortress; LegendMUD's towns | Witnesses, rumours, a chronicle | Land that stays changed; names that travel | After ten hours two players' villages differ in five things a visitor would notice |
-| 5. **Choosing costs something** | Ultima Online, Star Wars Galaxies | No limit: in time everyone can do everything | A limit on what is *ready*, not on what is learned (open, below) | Two players with the same boxes prepare differently for the same road |
+| 5. **Choosing costs something** | Ultima Online, Star Wars Galaxies | No limit: in time everyone can do everything | A limit on what is *ready*, not on what is learned (approved, below) | Two players with the same boxes prepare differently for the same road |
 | 6. **Foes learn** | | Nothing | A foe that survives remembers one trick; its pack hears of it | The same trick works less well the third time, and the page says why |
 | 7. **Knowing beats numbers** | NetHack; LegendMUD | Hints from teachers, foes and books | Notes that keep what the player has seen work | A low character played by someone who knows beats a high one who does not |
 
@@ -378,6 +378,6 @@ seven layers, each with a test that can fail.
 4. **Cut.** An action nobody uses in two steps goes.
 5. **The owner plays it.** Fun is not a thing the tools can measure, and depth nobody enjoys does not count.
 
-**Open for the owner: what is ready.** Learn everything, but carry only so many arts and moves ready at once (first guess
-eight), changed at a fire or a bed. Recommended: it makes preparing a choice, keeps the page small on a phone, and takes
+**What is ready** (approved by the owner, 2027-01-01). Learn everything, but carry only so many arts and moves ready at once (first guess
+eight), changed at a fire or a bed. It makes preparing a choice, keeps the page small on a phone, and takes
 nothing away. Without it, the strongest character is simply the one who has played longest.
