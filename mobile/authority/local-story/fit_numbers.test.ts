@@ -86,17 +86,21 @@ test('hens born in the evening, whose health is lowered: each has the new maximu
   assert.deepEqual(values(added(before, saved(dir))), hens.map(({ at }) => ({ at, value: 1 }))); // prettier-ignore
 });
 
-// Breaks: a value raised to a new minimum; a row written after the clock, which is damage, put right by the way.
-for (const [name, edit, row] of [
-  ['a minimum above the value', (regen, hp) => (hp.minimum = 15), '{"at":3600,"rate":0,"remainder":0,"value":12}'], // prettier-ignore
-  ['a new pace for a row from the future', (regen) => (regen.by_position.standing = 3), '{"at":99999,"rate":0,"remainder":0,"value":12}'], // prettier-ignore
-] as [string, (regen: any, hp: any) => void, string][])
+// Breaks: a value raised to a new minimum; a damaged row, one written after the clock too, put right by the way.
+const stand3 = (c: any) => (c.resources[HP].regen.by_position.standing = 3);
+for (const [name, edit, damage] of [
+  ['a minimum above the value', (c) => (c.resources[HP].minimum = 15), pool('hp', '{"at":3600,"rate":0,"remainder":0,"value":12}')], // prettier-ignore
+  ['a new pace for a row from the future', stand3, pool('hp', '{"at":99999,"rate":0,"remainder":0,"value":12}')], // prettier-ignore
+  ['a new pace for a row without its time', stand3, pool('hp', '{"at":null,"rate":0,"remainder":0,"value":12}')], // prettier-ignore
+  ['a new pace for a row without its old one', stand3, pool('hp', '{"at":3600,"remainder":0,"value":12}')], // prettier-ignore
+  ['a new pace for a row with a fraction below none', stand3, pool('hp', '{"at":3600,"rate":0,"remainder":-1,"value":12}')], // prettier-ignore
+] as [string, (c: any) => void, (dir: string) => void][])
   test(`${name}: the plain refusal, and nothing is written`, (t) => {
     const dir = folder(t);
     launch(dir, START, showcase).close();
-    pool('hp', row)(dir);
+    damage(dir);
     const bytes = readFileSync(join(dir, 'save.db'));
-    const next = edited(showcase, (c) => edit(c.resources[HP].regen, c.resources[HP]));
+    const next = edited(showcase, edit);
     const app = launch(dir, START, carry(showcase, next));
     assert.equal(app.session.failed()?.kind, 'pinned_release_missing');
     app.close();

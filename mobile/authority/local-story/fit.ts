@@ -25,6 +25,7 @@ import { NIL, startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
 import { gameView, INSTALLED } from '../../../kernel/ts/src/runtime/world.ts';
 import type { Host, Release } from './authority.ts';
 import { CatchUpRefusedError, ClockDriver } from './elapsed.ts';
+import { natural } from './elapsed-store.ts';
 import type { Story } from './save.ts';
 import { damaged } from './shape-save.ts';
 import { load, transaction, UPSERT, type Db, type Meta } from './store.ts';
@@ -101,6 +102,11 @@ function lacking(saved: Rows, start: Rows, now: Rows, isNew: (id: string) => boo
   );
 }
 
+// Damage is never put right by the way: a row no release could have written is left for the load to refuse.
+const paced = (row: Stored) =>
+  natural(row.at) &&
+  (!('rate' in row || 'remainder' in row) || (natural(row.rate!) && natural(row.remainder!)));
+
 /**
  * A pool's row as the release's numbers allow it. Above the maximum it is the maximum. One that recovers at another
  * pace than the player's position has here starts that pace now, from its stored value: what it earned since then
@@ -116,7 +122,7 @@ function pool(world: World, at: string, row: Stored): Stored {
     born?.kind === 'spawned'
       ? world.populationSpecs[key(born.by)]?.hp
       : resourceSpec(world, entity_id, resource);
-  if (!spec) return row;
+  if (!spec || !paced(row)) return row;
   const fit = capped(row, spec.maximum)!;
   const regen = entity_id === bodyOf(world, world.character) ? spec.regen : undefined;
   const rate = regen?.by_position[positionOf(world, world.character) as 'standing'];
