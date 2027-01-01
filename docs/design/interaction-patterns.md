@@ -111,7 +111,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 
 - Order: Contents lists exactly Character, Skills, Inventory, Map, Journal, Settings; each section
   ends with Back to Contents when opened from Contents, else "Back to World". Character: resources, levelling and Raise cards. Skills: skills and
-  professions, Spells (refused words with reasons). Journal: quests, then Lore. Settings: Reading size, Page,
+  professions, Spells (every learned word; one that cannot be cast, with its reason). Journal: quests, then Lore. Settings: Reading size, Page,
   Sound, Music, Haptics, Flashes, Credits, Start over. Credits opens a child page of Settings listing
   each non-null `credit` in `mobile/app/book/sounds/manifest.json`; it is not a Contents section.
 - Never appears: a further section without an owner decision; game actions other than Raise and
@@ -171,7 +171,8 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 ### Aimed spells
 
 - Rule: Cast a spell… appears on person and item pages, on the Skills Spells block ("Flamma,
-  cast on…") and per foe on the Combat page; a refused spell lists its reason under Spells. An
+  cast on…") and per foe on the Combat page; one that cannot be cast keeps its place
+  under Spells with its reason. An
   untargeted spell word is a Spells card `lux, cast`; an accepted cast turns to World.
 - Why: a spell is aimed like any other targeted action; the Spells block is the only place to read
   why one is refused.

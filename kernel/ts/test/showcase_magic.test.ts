@@ -130,7 +130,7 @@ test('magic 2: taught lux; it needs ash; the cast spends 2 ma and 1 ash and ligh
 });
 
 // Breaks: the hush is not applied on entry or ends early or late, it leaves the cast, the say or
-// the shout open, the grimoire does not teach flamma, an aimed spell is listed in spell_words, the
+// the shout open, the grimoire does not teach flamma, an aimed spell's word is not marked aimed, the
 // errand ends at the book or on the way back, or the level-up or handover line is missing or doubled (M6).
 test('magic 3: the reading room hushes for 120 s; the grimoire teaches flamma; the wizard ends the errand', () => {
   w = go(perform(w, 'gather_ash').world, 'north').world; // ash in hand: the hush, not the cost, refuses
@@ -152,10 +152,10 @@ test('magic 3: the reading room hushes for 120 s; the grimoire teaches flamma; t
   const r = act(w, { type: 'read', target_id: id(w, 'item', 'grimoire') });
   assert.equal(r.decision.kind, 'accepted');
   w = r.world;
-  // aimed spells are offered on their targets, never as words
+  // aimed spells are offered on their targets, their words only marked so
   assert.deepEqual(
-    (words(w) ?? []).filter((s) => ['flamma', 'lux'].includes(s.word)),
-    [],
+    (words(w) ?? []).flatMap((s) => ('aimed' in s && s.aimed ? [s.aimed.action_key] : [])),
+    ['flamma', 'lux'],
   );
   assert.equal(fact(w, 'flamma_known'), true);
   w = go(w, 'south').world;

@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
-import { book } from './__tests__/polish-book.test.ts';
+import { book, nodes } from './__tests__/polish-book.test.ts';
+
+const { SkillsPage } = await import('./skills.tsx');
 
 // The showcase with flamma and lux known from the start, the game starting in a lit crypt beside the wight (8 hp,
 // one flamma kills it) and the lantern, with `ash` ash for lux. `den` starts in the goblin den
@@ -111,6 +113,76 @@ test("Skills' Cast on… lists a spell's targets; the pick turns to World with i
   b.tap('Cast a spell…');
   b.refuse('Lux');
   assert.match(b.text().join('\n'), /Lux\s+You can't do that—need 1 ash\./);
+});
+
+// Breaks (loka-v1wne.3): a learned aimed spell leaves Skills with its last target, comes back in
+// another place, or is pressable with nothing to cast it on.
+test('Skills keeps an aimed spell with nothing to cast it on, unavailable and in its place', (t) => {
+  const b = book(cartridge(1) as never);
+  t.after(() => b.sql.close());
+  const spells = () => {
+    b.tap(/opens Contents/);
+    b.tap('Skills, open');
+    return b.text().filter((l) => /, cast on…$/.test(l));
+  };
+  const both = ['Flamma, cast on…', 'Lux, cast on…'];
+  assert.deepEqual(spells(), both);
+  b.refuse('Lux, cast on…'); // the lantern lies on the floor
+  assert.match(b.text().join('\n'), /Lux, cast on…\s+You can't do that here\./);
+  b.tap('Back to Contents');
+  b.tap('Back to World');
+  b.tap('lantern, open');
+  b.tap('Take the lantern');
+  assert.deepEqual(spells(), both);
+  b.tap('Lux, cast on…');
+  assert.ok(b.labels().includes('The lantern, cast lux on the lantern'));
+});
+
+// Breaks (loka-v1wne.3): a learned word dropped or moved when it can or cannot be cast here, or one
+// offered with no Cast here to send it; or the room blamed for what an open conversation bars.
+test('Spells keeps every learned word, in one order, whatever can be cast', () => {
+  const open = (word: string) => ({ word, available: true });
+  const shut = (word: string, code: string) => ({ word, available: false, reason: { code } });
+  const lux = { ...shut('lux', 'invalid_target'), aimed: { action_key: 'lux', label: 'Lux' } };
+  const drawn = (spell_words: object[], buttons?: object[], more = {}) =>
+    nodes(
+      SkillsPage({
+        view: { spell_words, entities: [], inventory: [], ...more } as any,
+        text: (k) => k,
+        world: () => {},
+        buttons: buttons as any,
+        press: () => {},
+      }),
+    );
+  const cast = { action_key: 'cast', label: 'Cast', input: {}, available: true };
+  const cards = (d: any[]) =>
+    d
+      .filter((n) => /, cast/.test(n.props?.accessibilityLabel ?? ''))
+      .map((n) => [n.props.accessibilityLabel, !n.props.accessibilityState?.disabled]);
+  const here = (a: object, b: object) => cards(drawn([a, lux, b], [cast]));
+  assert.deepEqual(here(shut('ember', 'invalid_state'), open('mend')), [
+    ['ember, cast', false],
+    ['Lux, cast on…', false],
+    ['mend, cast', true],
+  ]);
+  assert.deepEqual(here(open('ember'), shut('mend', 'invalid_state')), [
+    ['ember, cast', true],
+    ['Lux, cast on…', false],
+    ['mend, cast', false],
+  ]);
+  const look = { ...cast, action_key: 'look', label: 'Look' }; // no Cast in this room
+  const barred = drawn([open('ember'), shut('mend', 'unsupported_capability'), lux], [look]);
+  assert.deepEqual(cards(barred), [
+    ['ember, cast', false],
+    ['mend, cast', false],
+    ['Lux, cast on…', false],
+  ]);
+  const reasons = (d: any[]) => d.map((n) => n.props?.accessibilityHint).filter(Boolean);
+  const elsewhere = "You can't do that here.";
+  assert.deepEqual(reasons(barred), [elsewhere, elsewhere, elsewhere]);
+  const talking = drawn([open('ember'), lux], [], { choice: {} });
+  const now = "You can't do that—not now.";
+  assert.deepEqual(reasons(talking), [now, now]);
 });
 
 // Breaks: one list per foe each with its own open state, so two lists open at once
