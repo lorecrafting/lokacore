@@ -359,6 +359,9 @@ expect quest.bell_rope.name (active)
 - After the paths, `no path takes <kind>/<key>` lists each choice, action, quest and reaction that none of them reached.
   It is a list to read, not a failure.
 
+To read one path's output: `bin/loka play <compiled file> --path <path file>`. Its seed is fixed, so a chance roll comes out
+the same every run.
+
 ## Before each release
 
 Run `bin/loka release cartridges/<name>`. It opens the saves it kept of your older releases in this one and plays on for about a
@@ -366,9 +369,6 @@ minute. When it passes, commit the cartridge's `releases/` folder (a private car
 build the app. When it fails it names what is wrong and nothing is written: put back the name you
 removed or renamed, or mend what the save ran into, and run it again. After a release, add and change, and never remove or rename: close a
 room off instead ([what it checks](../system/save.md#the-release-check)).
-
-To read one path's output: `bin/loka play <compiled file> --path <path file>`. Its seed is fixed, so a chance roll comes out
-the same every run.
 
 ## Read the area index
 
