@@ -12,7 +12,7 @@ import type { Step } from '../place.ts';
 import { ink, sheets } from './build.ts';
 import { cheatRows, fieldOf, maybe, said } from './cheats.tsx';
 import { tabbed } from './focus.ts';
-import { opened, toggle } from './formwrite.ts';
+import { opened, toggle, world } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
@@ -91,9 +91,11 @@ const typed: Record<string, string> = { minutes: '60' };
 const field = fieldOf(typed);
 let names: string[] | undefined; // GET /__author/checkpoints, asked when the page first draws
 
+/** Names this play's world: its steps are that one's, and the server refuses them (421) once it has another open. */
+const mine = () => ({ 'x-loka-world': world.page ?? '' });
 // not through run: save awaits it inside its own run, which a nested run would skip as busy
 const list = async () => {
-  const r = await fetch('/__author/checkpoints');
+  const r = await fetch('/__author/checkpoints', { headers: mine() });
   names = r.ok ? ((await r.json()) as string[]) : [];
   known.redraw();
 };
@@ -101,6 +103,7 @@ const save = (steps: Step[]) =>
   run(async () => {
     const r = await fetch(`/__author/checkpoints/${typed.name}`, {
       method: 'PUT',
+      headers: mine(),
       body: JSON.stringify({ steps }),
     });
     if (!r.ok) return WORDS.notSaved(r.status);
@@ -108,7 +111,7 @@ const save = (steps: Step[]) =>
   });
 const replay = (name: string) =>
   run(async () => {
-    const r = await fetch(`/__author/checkpoints/${name}`);
+    const r = await fetch(`/__author/checkpoints/${name}`, { headers: mine() });
     if (!r.ok) return WORDS.notReplayed(r.status);
     const { steps } = (await r.json()) as { steps?: Step[] };
     if (!Array.isArray(steps)) return WORDS.noSteps;
@@ -125,7 +128,7 @@ export function startPinned(game: Game) {
   const name = localStorage.getItem(START);
   if (started || !name || game.place().steps.length) return;
   started = true;
-  void fetch(`/__author/checkpoints/${name}`)
+  void fetch(`/__author/checkpoints/${name}`, { headers: mine() })
     .then((r) => r.json())
     .then(({ steps }: { steps?: Step[] }) => Array.isArray(steps) && game.jump(steps))
     .catch(() => {}); // a missing pin starts as unpinned

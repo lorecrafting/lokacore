@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { lintLines } from '../../../kernel/ts/play/live.ts';
 
 const root = join(import.meta.dirname, '../../..');
 const tide = { op: 'sky', tide: 'high' };
@@ -128,11 +129,11 @@ test('Build has its own words for what the linter prints, the quests no one can 
       mkdirSync(dirname(join(dir, file)), { recursive: true });
       writeFileSync(join(dir, file), JSON.stringify(doc));
     }
-    const { stderr } = spawnSync('mix', ['loka.lint', dir, '--faults'], {
+    const { status, stderr } = spawnSync('mix', ['loka.lint', dir, '--faults'], {
       cwd: root,
       encoding: 'utf8',
     });
-    const all = findings({ lint: stderr.trim().split('\n') });
+    const all = findings({ lint: lintLines(status, stderr) }); // mix says more there, as that it waits for a lock
     assert.deepEqual(
       all.slice(0, 4).map((f) => f.file),
       Object.keys(world).slice(0, 4),

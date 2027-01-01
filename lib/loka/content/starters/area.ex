@@ -12,6 +12,13 @@ defmodule Loka.Content.Starters.Area do
     end
   end
 
+  @doc "Writes `bytes` beside `path`, then in its place: a run cut short leaves the author's file whole."
+  def write!(path, bytes) do
+    File.rm("#{path}.tmp")
+    File.write!("#{path}.tmp", bytes, [:exclusive])
+    File.rename!("#{path}.tmp", path)
+  end
+
   @doc "The decoded JSON at `path`, `%{}` when it is missing; throws `{:bad_json, path}`."
   def read(path) do
     case File.read(path) do
