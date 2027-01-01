@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { useState } from 'react';
 import { PickLists } from '../book/actions.tsx';
+import { SkillsPage } from '../book/skills.tsx';
 import { Text } from '../book/Text.tsx';
 import { useTitleFocus } from '../book/title.ts';
 import type { GameView } from '../../packages/game-view/session.ts';
@@ -138,5 +139,44 @@ export const AnswerKeepsOption: Story = {
   play: async ({ canvas, userEvent }) => {
     await pickFirst(canvas, userEvent);
     await expect(canvas.getByRole('button', { name: 'Use an item…' })).toHaveFocus();
+  },
+};
+
+// A cast whose answer leaves the spell no target: its list goes, its unavailable card stays.
+// Breaks: focus is lost with the list (loka-v1wne.3).
+const flamma = button('Flamma', {
+  action_key: 'flamma',
+  command: 'cast',
+  target_ids: ['bucket'],
+  pick: {},
+});
+const flammaWord = {
+  word: 'flamma',
+  available: false,
+  reason: { code: 'invalid_target' },
+  aimed: { action_key: 'flamma', label: 'Flamma' },
+};
+const Spells = () => {
+  const [cast, setCast] = useState(false);
+  return (
+    <SkillsPage
+      view={{ ...view, spell_words: [flammaWord] } as unknown as GameView}
+      text={(k) => k}
+      world={fn()}
+      buttons={cast ? [] : [flamma]}
+      press={() => setCast(true)}
+    />
+  );
+};
+export const CastEmptiesList: Story = {
+  render: () => <Spells />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Flamma, cast on…' }));
+    await userEvent.click(canvas.getByRole('button', { name: /^Bucket/ }));
+    await expect(canvas.getByRole('button', { name: 'Flamma, cast on…' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await expect(canvas.getByText('Skills')).toHaveFocus();
   },
 };

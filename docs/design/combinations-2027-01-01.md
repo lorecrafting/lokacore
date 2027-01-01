@@ -376,7 +376,10 @@ seven layers, each with a test that can fail.
    five different ways through is a fault.
 3. **No best trick.** One way winning more than half of the fights is too strong.
 4. **Cut.** An action nobody uses in two steps goes.
-5. **The owner plays it.** Fun is not a thing the tools can measure, and depth nobody enjoys does not count.
+5. **A blind agent plays it and says why** ten fights or events ended as they did; a second agent marks it, eight of ten
+   ([how](../SHOWCASE.md#say-why-the-scored-part)). It took the place of the owner's own play on 2027-01-01
+   ([record](../decisions/owner-decision-trees-tested-by-agents-2027-01-01.md)). Fun is still not a thing the tools can measure: where the player was
+   bored is reported, not scored.
 
 **What is ready** (approved by the owner, 2027-01-01). Learn everything, but carry only so many arts and moves ready at once (first guess
 eight), changed at a fire or a bed. It makes preparing a choice, keeps the page small on a phone, and takes

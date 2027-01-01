@@ -1114,7 +1114,8 @@ Each is a section of [mechanics.md](../system/mechanics.md) and, where I opened 
 
 ## 10. Build order: nine steps, each worth playing
 
-Each step ends with play, and the next is cut or changed by what play shows. Masters come last of all.
+Each step ends with play, [by agents, not the owner](../decisions/owner-decision-trees-tested-by-agents-2027-01-01.md), and the next is
+cut or changed by what play shows. Masters come last of all.
 
 | # | Step | New engine work | What can be played |
 |--|--|--|--|
