@@ -133,7 +133,7 @@ goes back to the batch as a finding, not into the showcase.
    turns UI findings into polish-lane Beads under `loka-x6t` and spec changes; fixes batch on
    the owner's go.
 8. **Archive:** keep the reports, the triage and a few key shots under `docs/playtests/`
-   ([pass 1](playtests/2026-10-21-pass1/README.md), [pass 2](playtests/2026-12-30-pass2/README.md)); tag each row with a cause family and add
+   ([pass 1](playtests/2026-10-21-pass1/README.md), [pass 2](playtests/2026-12-30-pass2/README.md), [Withy End](playtests/2027-01-01-withy-end/README.md)); tag each row with a cause family and add
    new authoring rules to the [area authoring checklist](guides/area-authoring.md).
 
 ## Coverage limits
