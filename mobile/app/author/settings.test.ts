@@ -1,4 +1,4 @@
-// size: allow 576, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 578, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 // mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
@@ -384,7 +384,8 @@ test('the first setting makes `world`, the last takes it away', async () => {
 });
 
 // Breaks: a new row of what adds to a blow sent before it says whose value it reads, with a resource's least number for
-// both of its own, which the compiler refuses: the world stops compiling at the press.
+// both of its own, which the compiler refuses: the world stops compiling at the press. Or the row held out of sight, the
+// table of skills alone taken for one the Fights sentence says.
 test('a new row of what adds to a hit waits for its attribute or skill', async () => {
   posts.splice(0);
   opened.clear();
@@ -392,8 +393,9 @@ test('a new row of what adds to a hit waits for its attribute or skill', async (
   const terms = ['world', 'derived', 'damage', 'terms'];
   const ids = [terms.slice(0, 2), terms.slice(0, 3), terms].map((p) => `cartridge.json:${JSON.stringify(p)}`); // prettier-ignore
   for (const id of ids) opened.add(id);
-  const row = { attribute: 'str', per_point: 1, pivot: 10 };
-  const s = await page({ ...CART, world: { derived: { damage: { terms: [row] } } } });
+  const row = { skill: 'blade', per_point: 5, pivot: 1 };
+  const combat = { player_attack: { chance: 40, damage_min: 1, damage_max: 1 } };
+  const s = await page({ ...CART, world: { combat, derived: { damage: { terms: [row] } } } });
   s.drawn().find((n) => n?.key === `item ${ids[2]}`).props.onPress(); // prettier-ignore
   await settle();
   assert.deepEqual(posts, []);

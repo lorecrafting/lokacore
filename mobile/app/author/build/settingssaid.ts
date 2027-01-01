@@ -25,7 +25,7 @@ function clock(at: number, c: Obj) {
  * A skill's share is not of these numbers: it counts only for what is struck with it. */
 const more = (w: Obj, v: Value, keys: Record<string, string>): Piece[] => {
   const all = Object.keys(keys).filter(
-    (k) => w.derived?.[k] && !w.derived[k].terms?.every((t: Obj) => t.skill),
+    (k) => w.derived?.[k] && !w.derived[k].terms?.every((t: Obj) => !t.attribute),
   );
   return all.length
     ? [
