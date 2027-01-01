@@ -1,9 +1,8 @@
-// The showcase traps district (Sappers' Stair) walked step by step (docs/showcase/traps-district.md,
-// guided loop, steps 1 to 9; slices T1 to T3). Steps 1 to 6 and 8 continue one world; steps 7 and 9
-// branch from step 1's world and the sandbox starts fresh. Every attack is chance 100. Disarm starts at 0 against the flagstones' rating 1 and grows by 1 per use.
+// The showcase traps district (Sappers' Stair) walked step by step (docs/showcase/traps-district.md, guided loop,
+// steps 1 to 9). Steps 1 to 6 and 8 continue one world; steps 7 and 9 branch from step 1's world. The sandbox starts fresh. Every attack is chance 100. Disarm starts at 0 against the flagstones' rating 1 and grows by 1 per use.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, stepElapsed } from '../src/index.ts';
+import { gameView } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { describe } from '../src/mechanics/description_variant/shared.ts';
 import { decode } from '../src/foundation/canonical.ts';
@@ -38,6 +37,7 @@ import {
   ROUND_2,
   seeded,
 } from './showcase_fixture.ts';
+import { stepElapsed } from './harness.ts';
 
 const WORLD = '5ca5e000-0000-4000-8000-0000000007a1';
 const C = { cartridge_id: 'toolbox_showcase', cartridge_version: '0.0.1' };

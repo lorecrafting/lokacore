@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, step, stepElapsed } from '../src/index.ts';
+import { gameView } from '../src/index.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
@@ -19,6 +19,7 @@ import {
   spawned,
 } from './c4_pack_fixture.ts';
 import { rooted } from './combat_fixture.ts';
+import { step, stepElapsed } from './harness.ts';
 
 // Breaks (loka-kgd.102, status reader 4): a wounded goblin whose statuses bar `move` still flees.
 test('a rooted wounded goblin holds its room instead of fleeing', () => {

@@ -278,6 +278,19 @@ field of the op; a list names the only fields run besides `op`.
 | `skill.acquire`, `topic.grant` | | | | all | |
 | `entitlement`, `meal`, `drink`, `repair`, `claim`, `cancel`, `deposit`, `withdraw`, `mend`, `raze` | | | | | all |
 
+<a id="when-a-rule-cannot-do-its-step"></a>
+**When a rule cannot do its step.** A rule's steps happen all together or not at all. If one cannot be done after the
+player's own act, the act is refused. If it was set off while time passes (an hour, a status, a delay, a round of a fight, a
+person's walk), only the rule is left out: none of its steps happen, the drop is recorded and time goes on. A kill in
+a round is such a case, the player's own too: the Attack was accepted long before. It comes once, so what its rule lost is lost
+for good. (With `combat.initiative` the first round belongs to the Attack, and a kill there refuses it.) So put steps that belong together, such as the pay and the quest's end, in one rule: of two rules the first may pay
+every hour while the second cannot finish the quest. A rule on `clock_hour`, `status_ticked`, `status_expired` or
+`entity_died` that finishes a quest asks `quest_ready` first; Checks (`lib/loka/content/lint_clock.ex`) tells of one that does
+not. After a kill, `quest_ready` already counts the death, its experience and what rules with an earlier key set at it, not what
+a later rule or the same rule sets: let a rule on that fact's `fact_changed` finish the quest. Checks does not follow such a
+chain. A pack's bell (`population.suppress` on a fact) answers only the player's own action or choice that sets the fact, never
+a rule that sets it; Checks tells of such a rule too.
+
 `end_talk` closes the delivery actor's open conversation; the compiler admits it only on a player's own act (`choice_resolved`, `choice_opened`, `check_passed`, `check_failed`, `action_completed`, `story_point_reached`; `end_talk_event`), since any other event's delivery may fall past an NPC subject to whoever acted, or to the tick's root.
 
 `end_story` ends the story ([Ending declarations](#ending-declarations)); it takes only `action_completed`, `check_passed`, `check_failed` and `choice_resolved` (`end_story_event`): a story point or an opening choice may come with the clock.
@@ -1009,8 +1022,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   then a hit count per node, as one canonical JSON document. It reads the Book's own buttons
   (`view()` plus the choices and notices it offers), so a button the Book does not show is never pressed.
   The clock runs between presses, now and then for ten minutes, and the save is closed and opened again
-  every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), an
-  error thrown, a save that does not reopen to the same page and the same order of people and things, or
+  every 25 presses. A break is a button on offer that is refused, a fault (of a press or of the clock), a
+  rule whose answer was [dropped](#when-a-rule-cannot-do-its-step), an error thrown, a save that does not reopen to the same page and the same order of people and things, or
   a page with nothing to press however long the player waits. Rows drawn unavailable, and Say, Shout, Whisper and Cast without a word the player
   knows, are not on offer. The first run that breaks for a
   reason writes `checkpoints/roam-<seed>.json` holding that run's steps, shrunk by deletion (none when it breaks
@@ -1057,7 +1070,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   watcher's rebuild skip the directory. The playtest's page lists them; `Play from <name>` starts the game over
   and replays one, and a refused step offers dropping it and going on ([Book UI](book-ui.md)). `bin/loka check
   <cartridge>` replays each one headless on a fresh session through the same replay, without the
-  browser's advance budget, and exits 1 on any refusal; CI runs it for every cartridge with the directory.
+  browser's advance budget, and exits 1 on any refusal or [dropped answer](#when-a-rule-cannot-do-its-step); CI runs it for every cartridge with the directory.
 - **Path files.** `paths/<name>.txt` is a script of typed commands with `expect <text>` lines
   ([form](../guides/writing-the-game.md#keep-the-paths-you-play)). `bin/loka check` plays each on a fixed seed with
   `bin/loka play --path`, which prints text keys in place of words, and exits 1 on a missing `expect`, an unread command
@@ -1624,7 +1637,7 @@ Author rule: an NPC listed in `world.combat.allies` only ever strikes the oppone
 
 A new game starts with one pending job per restock (`replenish/`), population and NPC with a `daily_schedule`, one for all `clock_hour` rules together and one for the group's wage. The engine holds at most `pending_jobs` (1,024, `docs/spec/conformance/composition-profile.json`), counting those play adds: a status, a bleed, a delayed rule, a fight, a decaying corpse. Past half of it the compiler warns (TIMERS_CROWDED, severity warning, at `cartridge`, data `{timers, limit}`) and the build succeeds; past the whole of it the same code is an error, since the world's time could never move ([schedule@1](mechanics.md#schedule1-calendar1-mechanicsschedulerulets-kerneltssrcmechanicsscheduledailyts)). It counts only what the source fixes; what play adds is a guess it does not make. `lib/loka/content/timers.ex`; the loader does not check it.
 
-All that one rule writes at one instant, in answer to every timer due then, shares one [budget](protocol.md#budgets). Past it that answer is dropped and recorded (`evaluation.delivery_dropped`) and the rule rests until the next instant, so a busy rule can stop part-way: about 1,430 writes of one fact fill `output_bytes` (one rule answering 960 events with two writes each was cut at 1,432), and 4,096 writes of any kind fill `operations`. A delayed rule (`after`) that passes either in its own run is not dropped: the tick faults each time and the world's time stops. Split such work over several rules or instants. No check warns of it.
+All that one rule writes at one instant, in answer to every timer due then, shares one [budget](protocol.md#budgets). Past it that answer is dropped and recorded (`evaluation.delivery_dropped`) and the rule rests until the next instant, so a busy rule can stop part-way: about 1,430 writes of one fact fill `output_bytes` (one rule answering 960 events with two writes each was cut at 1,432), and 4,096 writes of any kind fill `operations`. A delayed rule (`after`) is judged so for each run. Split such work over several rules or instants. No check warns of it.
 
 When several things fall due at the same instant, they happen one after the other in a fixed order: first bodies and fights, then the world's own routines, then the story's rules, and quest deadlines last. If two of them change the same thing, the later one has the last word. So a rule at six that sends Maud to the green beats the shop her own day gives her at six, and a quest resolved at the very hour of its deadline counts. [Every kind in order](protocol.md#order-of-one-instant).
 
@@ -1703,7 +1716,7 @@ The optional `time_policy.away_cap_hours` (an integer from 1 to 168, in-game hou
 
 ## Witness and move declarations
 
-[Witness ledger and reaction moves](mechanics.md#witness-ledger-and-reaction-moves-toolbox-row-fd5-loka-kgd22) add two optional declarations (`protocol/reaction.schema.json`). A `witness` filter on an `item_acquired`, `item_dropped`, `action_completed`, `check_passed`, `check_failed`, `entity_died` or `attack_result` trigger names an NPC of this cartridge (UNRESOLVED_REFERENCE at `on.witness`), never a spawn template (SCHEMA_VIOLATION at `on.witness`); on any other kind it is UNKNOWN_FIELD. The step `npc.move {npc?, room?}` names an NPC and a room of this cartridge when present (UNRESOLVED_REFERENCE at `steps[i].npc` or `steps[i].room`), the NPC never a spawn template (SCHEMA_VIOLATION at `steps[i].npc`); a delayed rule (`after`) may not carry it (SCHEMA_VIOLATION `invalid_value` at the step's `op`). The compiler refuses each. Settle S4-1: `npc.move {plan, room}` names a population plan of this cartridge (UNRESOLVED_REFERENCE at `steps[i].plan`), never with `npc` and never without `room` (SCHEMA_VIOLATION `invalid_value` at `steps[i].plan`).
+[Witness ledger and reaction moves](mechanics.md#witness-ledger-and-reaction-moves-toolbox-row-fd5-loka-kgd22) add two optional declarations (`protocol/reaction.schema.json`). A `witness` filter on an `item_acquired`, `item_dropped`, `action_completed`, `check_passed`, `check_failed`, `entity_died` or `attack_result` trigger names an NPC of this cartridge (UNRESOLVED_REFERENCE at `on.witness`), never a spawn template (SCHEMA_VIOLATION at `on.witness`); on any other kind it is UNKNOWN_FIELD. The step `npc.move {npc?, room?}` names an NPC and a room of this cartridge when present (UNRESOLVED_REFERENCE at `steps[i].npc` or `steps[i].room`), the NPC never a spawn template (SCHEMA_VIOLATION at `steps[i].npc`); a delayed rule (`after`) may not carry it (SCHEMA_VIOLATION `invalid_value` at the step's `op`). The compiler refuses each. Settle S4-1: `npc.move {plan, room}` names a population plan of this cartridge (UNRESOLVED_REFERENCE at `steps[i].plan`), never with `npc` and never without `room` (SCHEMA_VIOLATION `invalid_value` at `steps[i].plan`). An animal a rule puts in a room outside its plan's `area` stays there until a rule brings it back: a crow or a wandering animal does not come home, and one that flees from the player does not flee. Only a hunter goes on, along a fresh trail.
 
 ## Identity declarations
 

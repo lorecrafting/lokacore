@@ -9,12 +9,13 @@ import { resolved } from '../src/commands/actions.ts';
 import { identify, resolve } from '../src/commands/invocation.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
-import { gameView, holds, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { gameView, holds, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { read } from './read.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { opening } from './opening_fixture.ts';
 import { starts } from '../src/mechanics/scene/shared.ts';
 import { bodyOf } from '../src/runtime/decision.ts';
+import { step } from './harness.ts';
 
 const equal = (actual: unknown, expected: unknown) =>
   assert.deepEqual(actual === undefined ? undefined : JSON.parse(JSON.stringify(actual)), expected);

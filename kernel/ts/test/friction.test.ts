@@ -14,9 +14,9 @@ import { fileURLToPath } from 'node:url';
 import { after, test } from 'node:test';
 import type { Policy } from '../play/flows.ts';
 import { friction, tally } from '../play/friction.ts';
-import { INSTALLED, loadCartridge, newWorld, step, type Cartridge } from '../src/index.ts';
+import { INSTALLED, loadCartridge, newWorld, type Cartridge } from '../src/index.ts';
 import type { Payload } from './sim.ts';
-import { ctx } from './harness.ts';
+import { ctx, step } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-friction-'));
 after(() => rmSync(scratch, { recursive: true, force: true }));

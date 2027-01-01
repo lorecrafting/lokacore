@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, step, stepElapsed } from '../src/index.ts';
+import { gameView } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
@@ -22,7 +22,7 @@ import {
   due,
   spawned,
 } from './c4_pack_fixture.ts';
-import { ended } from './harness.ts';
+import { ended, step, stepElapsed } from './harness.ts';
 
 // Breaks: admission scans only the day target or cap minus one and silently omits a sixth live helper.
 test('night admission visits each of six fixed slots once', () => {

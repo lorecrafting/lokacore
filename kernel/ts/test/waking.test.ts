@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { newWorld, stepElapsed } from '../src/index.ts';
+import { newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { wakeDue } from '../src/mechanics/death/job.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
-import { cmd, commands, ctx, reload } from './harness.ts';
+import { cmd, commands, ctx, reload, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-waking-'));
 let source: any;

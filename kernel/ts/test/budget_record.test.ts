@@ -117,3 +117,17 @@ test('a dropped reaction in a run is one valid diagnostics record', () => {
   });
   assert.deepEqual(validate('ObservationRecord', record), []);
 });
+
+// Breaks (loka-biqt2): the contract refuses the code of a drop that is no limit, and the invalid record ends the run.
+// At 19:00 the rule starts a quest that is not there, which no hourly rule can.
+test('a rule dropped by a fault in a run is one valid diagnostics record', () => {
+  const { r, command, path } = run((c) => {
+    const rule = c.reactions[`${G}:reaction/lamps_lit`];
+    rule.on = { event: 'clock_hour' };
+    rule.steps = [{ op: 'quest.activate', quest: { ...rule.steps[0].fact, kind: 'quest' } }];
+  });
+  const payload = { type: 'wait', until: 70_000, actor_id: r.world.character };
+  assert.equal(decide(r, { ...command, payload } as Command).decision.kind, 'accepted');
+  const { due_time, rule, code } = JSON.parse(readFileSync(path, 'utf8')).data;
+  assert.deepEqual([due_time, rule, code], [68_400, 'lamps_lit', 'precondition_failed']);
+});

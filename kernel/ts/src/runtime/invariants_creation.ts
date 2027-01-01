@@ -241,9 +241,8 @@ function flightSlot(state: Any, ops: Any[], s: Any) {
         op.op === 'entity.transfer' &&
         op.writer_group === s.writer_group &&
         op.entity_id === id &&
-        op.source_id === state.containers?.[id] &&
         op.destination_id !== op.source_id,
-    ).length === 1
+    ).length > 0
   );
 }
 
@@ -257,7 +256,10 @@ function flightTime(state: Any, ops: Any[], s: Any, id: string) {
       selectedFlight(state, op.expected, id) &&
       (op.op === 'encounter.close' || !op.active_ids?.includes(id)),
   );
-  const sight = s.expected?.sight_job_id && state.jobs?.[s.expected.sight_job_id];
+  const sight =
+    s.expected?.sight_job_id &&
+    (state.jobs?.[s.expected.sight_job_id] ??
+      ops.find((op) => op.op === 'job.schedule' && op.job_id === s.expected.sight_job_id));
   const deerFlight =
     origin?.role === 'prey' &&
     sight?.sight &&

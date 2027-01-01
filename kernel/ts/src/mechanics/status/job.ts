@@ -21,7 +21,6 @@ import {
   type World,
 } from '../../runtime/decision.ts';
 import { currentRound } from '../combat/round.ts';
-import { CLOCK_JOB } from '../schedule/daily.ts';
 import { replenishMovers } from '../containment/job.ts';
 import { adjust, level, resourceSpec, spared } from '../resource.ts';
 import { visible } from '../light/shared.ts';
@@ -164,7 +163,7 @@ function foldedTicks(
   for (const [id, { due_time }] of queue.slice(self + 1)) {
     const other = visit.state.jobs?.[id];
     if (due_time > horizon || !other) continue;
-    if (other.job.kind !== CLOCK_JOB && !folds(visit, id as JobId, other)) horizon = due_time - 1;
+    if (!folds(visit, id as JobId, other)) horizon = due_time - 1;
   }
   return Math.max(1, Math.floor((horizon - tick) / spec.tick_every) + 1);
 }
@@ -175,11 +174,18 @@ function foldedTicks(
  * emits status_ticked.
  */
 function amounts(visit: World, body: EntityId, spec: StatusDefinition) {
-  const inert = visit.entities[body]?.kind === 'item' || !!visit.rooms[body];
+  const e = visit.entities[body];
+  const inert = e?.kind === 'item' || !!visit.rooms[body];
   return ticksOf(spec).map(({ resource, per_tick }) => {
     const current = level(visit, body, resource);
     const pool = resourceSpec(visit, body, resource);
-    if (inert || current === undefined || !pool) return { resource, by: 0, fatal: false };
+    if (
+      inert ||
+      current === undefined ||
+      !pool ||
+      (resource.key === 'hp' && e?.kind === 'npc' && !e.hp)
+    )
+      return { resource, by: 0, fatal: false };
     const least = Math.max(pool.minimum - current, Math.min(pool.maximum - current, per_tick));
     const by = spared(visit, body, resource, least);
     return { resource, by, fatal: by < 0 && resource.key === 'hp' && current + by === 0 };
@@ -252,19 +258,15 @@ const successor = (
 // hp settle (row 2c) also writes; every roster member counts, as the player's or an ally's blow
 // falls on another member when the primary is gone (row 6b); a bleed tick on its body joins too, so
 // a round and its equal-due bleed (C5 pair) share one; a replenish run joins the groups of the items
-// it moves (replenishMovers, row 41); a delayed reaction's run joins the groups of every row it
-// writes through the same holders map an ordinary reaction uses (reaction.ts holders, row FD1). A
-// round joins all of those groups: the lowest is kept and the others are returned for the caller to
-// merge into it (loka-x2gv).
+// it moves (replenishMovers, row 41). A round joins all of those groups: the lowest is kept and the
+// others are returned for the caller to merge into it (loka-x2gv).
 export function statusGroup(
   at: World,
   id: JobId,
   job: JobRow,
   holders: Map<string, number>,
   next: number,
-  ops: readonly DeltaOp[] = [],
 ) {
-  if (job.job.kind === 'reaction') return joined(ops); // its run took the holders' groups
   const round = currentRound(at, id, job);
   const held = round
     ? [round.body_id, ...(round.active_ids ?? [round.npc_id])]
@@ -279,15 +281,6 @@ export function statusGroup(
   found.delete(group);
   for (const b of bodies) holders.set(b, group);
   return { group, merged: found as Set<number> };
-}
-
-// A delayed reaction's run (row FD1) wrote each row in the group its holder already had, else in
-// the run's fresh one: the lowest is the job's, the others merge into it.
-function joined(ops: readonly DeltaOp[]) {
-  const found = new Set(ops.map((o) => o.writer_group));
-  const group = Math.min(...found);
-  found.delete(group);
-  return { group, merged: found };
 }
 
 // Relabel a proposal's writes so far, and each group map, from the merged groups to `to`, so the

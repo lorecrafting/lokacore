@@ -16,14 +16,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { gameView, INSTALLED, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, INSTALLED, loadCartridge, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { encode } from '../src/foundation/canonical.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { units } from '../src/mechanics/calendar.ts';
 import * as patrol from './patrol_fixture.ts';
 import * as water from './water_fixture.ts';
-import { cmd, ctx } from './harness.ts';
+import { cmd, ctx, step, stepElapsed } from './harness.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 

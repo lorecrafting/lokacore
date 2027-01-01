@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { INSTALLED, gameView, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { INSTALLED, gameView, loadCartridge, newWorld } from '../src/index.ts';
 import { refString, type Cartridge, type World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { encode } from '../src/foundation/canonical.ts';
@@ -17,7 +17,7 @@ import { statusKey } from '../src/mechanics/status/shared.ts';
 import { dark, illuminated, unlit, visible } from '../src/mechanics/light/shared.ts';
 import { darkSight } from '../src/mechanics/attribute/shared.ts';
 import { sight } from '../src/mechanics/movement/rule.ts';
-import { ctx } from './harness.ts';
+import { ctx, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-room-status-'));
 let artifact: Uint8Array;

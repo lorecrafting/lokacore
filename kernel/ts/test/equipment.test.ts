@@ -16,9 +16,10 @@ import { resolved } from '../src/commands/actions.ts';
 import { identify, resolve } from '../src/commands/invocation.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { holds as policyHolds } from '../src/mechanics/policy.ts';
-import { gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { gameView, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { holds } from '../src/runtime/invariants_world.ts';
 import { read } from './read.ts';
+import { step } from './harness.ts';
 
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const ID = [

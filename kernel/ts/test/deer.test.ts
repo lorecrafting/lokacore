@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, step, stepElapsed, type World } from '../src/index.ts';
+import { gameView, type World } from '../src/index.ts';
 import { elapsedCommandId, jobCommandId } from '../src/foundation/id_source.ts';
 import { sightRebindValid } from '../src/foundation/compose_sight_rebind.ts';
 import { compose } from '../src/foundation/compose.ts';
@@ -8,7 +8,7 @@ import { base } from '../src/runtime/apply.ts';
 import { runSight } from '../src/mechanics/population/behavior.ts';
 import { sightsValid } from '../src/mechanics/population/saved.ts';
 import { fresh, ref, shoo } from './deer_fixture.ts';
-import { ended } from './harness.ts';
+import { ended, step, stepElapsed } from './harness.ts';
 const run = 'bbbbbbbb-0000-4000-8000-000000000001' as never;
 // Every player swing misses, so the deer survives the rounds a test needs.
 const missing = () => shoo.genesis((c) => void (c.world.combat.player_attack.chance = 0));

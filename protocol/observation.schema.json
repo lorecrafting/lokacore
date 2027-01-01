@@ -1008,10 +1008,7 @@
           "$ref": "action.schema.json#/$defs/Key"
         },
         "code": {
-          "enum": [
-            "budget_exceeded",
-            "evaluator_error"
-          ]
+          "$ref": "error.schema.json#/$defs/ErrorCode"
         },
         "limit": {
           "enum": [

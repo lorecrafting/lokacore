@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, stepElapsed } from '../src/index.ts';
+import { gameView } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { value } from '../src/mechanics/fact.ts';
 import { genesis, journey, patrol, npc, room, ref, fresh } from './patrol_fixture.ts';
 import { escortSource } from './escort_fixture.ts';
 import { hp, rooted } from './combat_fixture.ts';
+import { stepElapsed } from './harness.ts';
 
 // Breaks: leader departures earn player credit, connector repeats count twice, or success grants a skill/item/payment.
 test('original leader earns zero until real player joins four unique checkpoints', () => {

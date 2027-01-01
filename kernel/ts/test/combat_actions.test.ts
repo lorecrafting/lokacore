@@ -11,10 +11,11 @@ import {
   ref,
   room,
 } from './combat_fixture.ts';
-import { gameView, step, type World } from '../src/index.ts';
+import { gameView, type World } from '../src/index.ts';
 import { resolved } from '../src/commands/actions.ts';
 import { identify, resolve } from '../src/commands/invocation.ts';
 import type { CommandPayload, Key } from '../src/contracts.gen.ts';
+import { step } from './harness.ts';
 
 function offeredWorld(): World {
   let w = combatWorld();

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { genesis, ref, room, START } from './bell_fixture.ts';
-import { step, stepElapsed, type World } from '../src/index.ts';
+import { type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { apply } from '../src/runtime/apply.ts';
 import { allocator } from '../src/runtime/decision.ts';
@@ -12,6 +12,7 @@ import { suppress } from '../src/mechanics/population/shared.ts';
 import { deathSequence } from '../src/mechanics/death/sequence.ts';
 import { adjust, level, resourceRef } from '../src/mechanics/resource.ts';
 import type { Command, EntityId } from '../src/contracts.gen.ts';
+import { step, stepElapsed } from './harness.ts';
 
 function ready(start = START): World {
   return genesis((c) => (c.calendar.start = start));
