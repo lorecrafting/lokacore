@@ -31,6 +31,16 @@ export const SaveErrorCorrupt: StoryObj = {
   ...failed('save_corrupt', 'row 4 failed its hash'),
   name: 'Save error: corrupt',
 };
+export const SaveErrorCopy: StoryObj = {
+  render: () => (
+    <SaveError
+      failed={{ kind: 'save_corrupt', message: '', startOver: true, spare: 20261231 }}
+      startOver={fn()}
+      playOn={fn()}
+    />
+  ),
+  name: 'Save error: corrupt, with a spare copy',
+};
 export const SaveErrorKept: StoryObj = {
   ...failed(undefined, 'disk I/O error', false),
   name: 'Save error: sound save',
@@ -51,6 +61,10 @@ export const SaveErrorLocked: StoryObj = {
 export const Fault: StoryObj = {
   ...pageStory(firstRoom, { fault: 'The save file is full.' }),
   name: 'Fault',
+};
+export const Stopped: StoryObj = {
+  ...pageStory(firstRoom, { fault: 'Time stopped: budget_exceeded', stopped: true }),
+  name: 'Fault: a rule that failed',
 };
 export const Pending: StoryObj = {
   ...pageStory(firstRoom, { pending: true }),

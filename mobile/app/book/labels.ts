@@ -62,6 +62,10 @@ export const LABEL = {
   music: 'Music',
   haptics: 'Haptics',
   flashes: 'Flashes',
+  // A damaged save's spare copy (SaveError.tsx; book-ui.md, Chapters, scenes and recovery): the button that plays on
+  // from it, and the line that says its {day} and that what was played after it is lost; words to come from the owner.
+  playOnFromCopy: '~',
+  copyFrom: '~',
   credits: 'Credits',
   on: 'On',
   off: 'Off',

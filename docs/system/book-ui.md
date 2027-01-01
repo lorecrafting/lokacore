@@ -756,7 +756,10 @@ is bounded in this presenter session and adds no persistence schema.
 
 Pending save status says save not confirmed; no unconfirmed result is presented as success. A later
 invocation retries the original attempt before acting on its new button, preserving original
-NPC/item context. Fault details remain visible with Start over recovery. Settings Start over
+NPC/item context. Fault details remain visible with Start over recovery, except where a rule failed
+(`Time stopped: <code>`): nothing is wrong with the save, so the foot says "Your save is kept. Please don't delete the app."
+instead, and Start over is in Settings only, except in a fight, a scene or the ancestry choice: no Settings opens there, so the foot
+has both (loka-oehox). Settings Start over
 requires destructive confirmation; failure retains the existing game/retry, while successful
 replacement remounts the book. Save-open errors expose only existing permitted recovery, plus, for
 players, a retry where a retry can clear the cause. The
@@ -775,6 +778,10 @@ message, and every cause except `cartridge_error` (its own text and controls, [s
 offers **Try again**, even one a reload cannot clear (a damaged or newer save); the lock keeps its
 sentence. That tab has no Build either: the save is open in another, and Build in both would write over each other. A reload that takes both tabs at once can hand the save, and Build, to the other; and two addresses of one world (`localhost` and the phone’s) have a save each, so both have Build; there, words changed under a box being typed in are asked about before they are written over (Changed on disk, below) (loka-mgcff.20, loka-mgcff.21). Start over shows only where `failed.startOver` allows it and always asks first
 (loka-hcnlh.125).
+A damaged, empty or missing save with a good [spare copy](save.md#the-spare-copy) has one line and one Control more, above Start
+over: the copy's day, written the reader's own way, with what is lost, and the press that plays on from it. It asks nothing, since the
+line says the loss first. The owner has not written these two yet (`copyFrom`, whose `{day}` is the day, and `playOnFromCopy`): until
+then both are `~`, a ruled gap; the check that stops a release with a `~` in it is still to build (loka-zdq12.4).
 [words](../../mobile/app/book/words.ts) owns the sentences. Those
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
 [app](../../mobile/app/App.tsx) and [save error](../../mobile/app/SaveError.tsx).
