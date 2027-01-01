@@ -40,6 +40,14 @@ Question (not blocking): a fight left and begun again is judged afresh. A wolf h
 and 10 for one stroke after the hold ends; one fought fairly to 2 health, fled from, then held, pays nothing. If that is meant, add
 it to Known limits.
 
+### After the review
+
+- **1** fixed in `27152c803` as proposed: round 1 is judged by the status alone, its end writes the list, and `encounter.open` carries none.
+  The save check also refuses a list on an open row in round 1.
+- **2** fixed in `27152c803`: a held goblin that flees in round 1, and one in round 3, in `win.test.ts`. `95c3c04cb` adds a fled member listed
+  (`c4_pack_composition.json`) and a foe tripped for one round's end.
+- **Question** accepted by the PM; both examples are in Known limits.
+
 ## Checked
 
 - **Save.** On an open row an empty list, null, a string, an object, a repeated id, a foe not in the fight and a bad id are each
