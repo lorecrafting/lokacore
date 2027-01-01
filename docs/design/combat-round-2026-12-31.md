@@ -208,7 +208,7 @@ The rule: **the log is the only thing that grows, and it grows inside its own sc
  844 └──────────────────────────────┘
 ```
 
-Heights are a sketch; the designer sets the tokens.
+Heights are a sketch. **[The fight page](fight-page-2027-01-01.md) is the design to build from**, and wins where this section differs: fixed round buttons, and the queue row between Flee and them.
 
 **The points of the design round** (every press keeps its own 44 by 44):
 1. *Cards moving.* Flee, the queue and the attack card leave the scroll for the dock. A second foe's card appears above the queue and stays until the fight ends, barred when no other foe is left.
