@@ -95,7 +95,7 @@ test('traps 2: the search finds the plate; the first disarm fails and poisons', 
   assert.ok(labels(w).includes('condition.poisoned'));
   assert.deepEqual(gameView(w).cues, [{ sense: 'smell', text: 'cue.poison' }]);
   assert.notEqual(fact(w, 'plate_sprung'), true);
-  assert.equal(pool(w, 'hp'), 10);
+  assert.equal(pool(w, 'hp'), 20);
   validate('GameView', gameView(w));
 });
 
@@ -218,14 +218,14 @@ test('traps 6: the wheels open the east door at 3, 1, 2; the bitters cure the po
   w = play(w, { type: 'open', direction: 'west' }).world;
   w = take(w, 'bitters_skin');
   assert.ok(poisoned(w)?.ends_at, 'still poisoned before the drink');
-  assert.equal(pool(w, 'hp'), 10);
+  assert.equal(pool(w, 'hp'), 20);
   const skin = id(w, 'item', 'bitters_skin');
   const r = play(w, { type: 'consume', item_id: skin });
   assert.ok(!r.lines.includes('narration.poisoned.tick'), r.lines.join());
   w = r.world;
   assert.equal(poisoned(w)?.ends_at, undefined);
   assert.deepEqual(labels(w), []);
-  assert.equal(pool(w, 'hp'), 10);
+  assert.equal(pool(w, 'hp'), 20);
   assert.equal(w.state.liquids?.[skin]?.quantity, 1);
   validate('GameView', gameView(w));
 });
@@ -305,11 +305,11 @@ test('traps 7: left alone, the poison ticks at +1800, +3600, +5400 and expires a
     x = wait(x, E + t).world;
     hp.push(pool(x, 'hp'));
   }
-  assert.deepEqual(hp, [9, 8, 7]);
+  assert.deepEqual(hp, [19, 18, 17]);
   const end = wait(x, E + 7200);
   assert.ok(end.lines.includes('narration.poisoned.expired'), end.lines.join());
   assert.equal(poisoned(end.world)?.ends_at, undefined);
-  assert.equal(pool(end.world, 'hp'), 7);
+  assert.equal(pool(end.world, 'hp'), 17);
 });
 
 /** The pack members spawned in `roomKey`, lower id first. */
@@ -326,29 +326,28 @@ const afraidEnds = (x: World, e: string) =>
 /** Attack `target` (round 1, the player first), then round 2 (the foe first); each round's lines. */
 function flight(x: World, target: string) {
   const r1 = play(seeded(x, MISS), { type: 'attack', target_id: target });
-  const r2 = wait(seeded(r1.world, ROUND_2), r1.world.state.clock + 150);
+  const r2 = wait(seeded(r1.world, ROUND_2), r1.world.state.clock + 300);
   return { r1, r2 };
 }
 /** The pack in the den, afraid, flees south one goblin a round; no hit on the player; the plate
- * (disarmed or not) poisons no goblin. Round 1: the sword's 83 and 92 miss, 34 hits for 2; calm A
- * rolls 97, 4 (1 hit). Round 2: calm A rolls 58, 49 (1 hit); the sword's 19, 10 hit for 1, 69 misses. */
+ * (disarmed or not) poisons no goblin. Round 1: the sword's 83 and 92 miss; calm A's 34 and 49 hit
+ * for 1 each. Round 2: calm A's 58 misses, 49 hits for 1; the sword's 19 hits for 1, 69 misses. */
 function assertFlight(x: World) {
   const [a, b] = goblinsIn(x, 'chief_den');
   const { r1, r2 } = flight(x, a!);
   assert.deepEqual(r1.lines, [
     'combat.goblin_joined',
-    'combat.player_volley_one',
-    'combat.player_hit_30', // 2 of A's 6 hp; A then flees on its turn
-    'combat.condition_50', // A's, the foe struck: 4 of 6 (400 >= 50 × 6, 400 < 75 × 6), not B's
+    'combat.player_miss',
+    'combat.condition_100', // A's, the foe swung at; A then flees on its turn
     'combat.goblin_fled_south',
     'combat.goblin_targeted',
   ]);
-  assert.deepEqual([hp(r1.world, a!), goblinsIn(r1.world, 'chief_den')], [4, [b]]);
+  assert.deepEqual([hp(r1.world, a!), goblinsIn(r1.world, 'chief_den')], [6, [b]]);
   assert.deepEqual(r2.lines, ['combat.goblin_fled_south', 'combat.goblins_gone']);
   assert.deepEqual(goblinsIn(r2.world, 'plate_passage'), [a, b]);
   assert.deepEqual([statuses(r2.world, a!), statuses(r2.world, b!)], [['afraid'], ['afraid']]);
   assert.equal(engaged(r2.world, r2.world.body), undefined);
-  assert.equal(pool(r2.world, 'hp'), 10);
+  assert.equal(pool(r2.world, 'hp'), 20);
   return r2.world;
 }
 let den: World;
@@ -384,16 +383,16 @@ test('traps 8: in the den the shout frightens both goblins, not the chief; they 
 });
 
 // Breaks: a calm pack flees too (the flight is not off fear), or the control's numbers move.
-test('traps 8 control: without the shout the pack stands; two rounds leave 8 and 2', () => {
+test('traps 8 control: without the shout the pack stands; two rounds leave 17 and 5', () => {
   const [a, b] = goblinsIn(den, 'chief_den');
   const { r2 } = flight(den, a!);
-  assert.deepEqual([pool(r2.world, 'hp'), hp(r2.world, a!), hp(r2.world, b!)], [8, 2, 6]);
+  assert.deepEqual([pool(r2.world, 'hp'), hp(r2.world, a!), hp(r2.world, b!)], [17, 5, 6]);
   assert.deepEqual(goblinsIn(r2.world, 'chief_den'), [a, b]);
 });
 
 // Breaks: a pack's flight_below_percent drops (a calm goblin under a quarter of its hp stands)
 // or rises (a calm goblin at a third of its hp flees).
-test('traps 8 wounded: a calm goblin struck to 1 of 6 hp flees, to 2 of 6 stands, in each pack', () => {
+test('traps 8 wounded: a calm goblin at 1 of 6 hp flees, at 2 of 6 stands, in each pack', () => {
   for (const [x, home] of [
     [den, 'chief_den'],
     [go(stair, 'down').world, 'sapper_cellar'],
@@ -407,9 +406,9 @@ test('traps 8 wounded: a calm goblin struck to 1 of 6 hp flees, to 2 of 6 stands
         resources: { ...x.state.resources, [at]: { value, at: x.state.clock } },
       },
     });
-    assert.deepEqual([hp(hurt(3), a!), statuses(hurt(3), a!)], [3, []]);
-    assert.deepEqual(goblinsIn(flight(hurt(3), a!).r1.world, home), [b], home);
-    const stands = flight(hurt(4), a!).r1.world;
+    assert.deepEqual([hp(hurt(1), a!), statuses(hurt(1), a!)], [1, []]);
+    assert.deepEqual(goblinsIn(flight(hurt(1), a!).r1.world, home), [b], home);
+    const stands = flight(hurt(2), a!).r1.world;
     assert.deepEqual([hp(stands, a!), goblinsIn(stands, home)], [2, [a, b]], home);
   }
 });
@@ -419,7 +418,7 @@ test('traps 8 wounded: a calm goblin struck to 1 of 6 hp flees, to 2 of 6 stands
 test('traps 9: the chief falls to one blow; its fall frightens the pack, which then flees', () => {
   const r1 = play(seeded(den, PLAYER_FIRST), { type: 'attack', target_id: npc(den, 'chief') });
   assert.deepEqual(r1.lines, [
-    'combat.player_volley', // initiative 0; the sword's 0 and 0 hit for 1 + 0 and 1 + 1, 92 misses
+    'combat.player_volley_all', // initiative 0; the sword's 0 and 0 hit for 1 + 0 and 1 + 2
     'combat.player_hit_100', // 2 of the chief's 2 hp
     'combat.npc_died',
     'narration.afraid.applied',

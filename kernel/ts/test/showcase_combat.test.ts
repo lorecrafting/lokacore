@@ -53,11 +53,13 @@ const where = (w: World, k: string) => w.state.containers[k];
 const room = (w: World, k: string) => w.roomIds[ref('room', k)];
 const hp = (w: World, entity: string) => level(w, entity as never, resourceRef(w, 'hp'));
 const cues = (w: World) => gameView(w).cues;
-const withHp = (w: World, value: number): World => {
-  const k = key({ kind: 'resource', entity_id: w.body, resource: resourceRef(w, 'hp') });
+const withHp = (w: World, value: number, entity_id = w.body): World => {
+  const k = key({ kind: 'resource', entity_id, resource: resourceRef(w, 'hp') });
   const row = { ...w.state.resources![k]!, value, at: w.state.clock };
   return { ...w, state: { ...w.state, resources: { ...w.state.resources, [k]: row } } };
 };
+/** The raider at his last hp, and the Attack's round seeded so that only Gil hits him (combat 3a). */
+const gilFells = (w: World) => attack(seeded(withHp(w, 1, npc(w, 'raider')), MISS), 'raider');
 const conditions = (w: World) => gameView(w).conditions;
 const levelling = (w: World) => gameView(w).levelling;
 const inside = (w: World, holder: string) =>
@@ -158,17 +160,18 @@ test('combat 3: Shout a warning in the yard warns Gil; the inn offers no such ca
 
 // Breaks (loka-kgd.202, S1): the foe's condition line sits after the FIRST strike at it (the player's
 // miss counts) instead of the LAST (Gil's), between the two. Hand-checked: unarmed, seed MISS: the
-// player misses (player first), the raider swings at the player, Gil hits once (raider 2 of 3 hp: the 50 cut).
+// player misses (player first), the raider's 34 hits 2 of 20 and 97 misses, Gil's 4 hits 1 of the raider's
+// 11 hp, 53 misses (raider 10 of 11: the 90 cut).
 test('combat 3a: the raider condition follows Gil strike, the last at it, not the first', () => {
   const bare = play(w, { type: 'remove', item_id: id(w, 'item', 'training_sword') }).world;
   const r = fight(seeded(bare, MISS), 'raider');
   assert.deepEqual(r.lines, [
     'combat.player_miss',
-    'combat.npc_volley_all',
-    'combat.npc_hit_20',
+    'combat.npc_volley_one',
+    'combat.npc_hit_10',
     'combat.ally_volley_one',
-    'combat.ally_hit_30',
-    'combat.condition_50',
+    'combat.ally_hit_1',
+    'combat.condition_90',
   ]);
 });
 
@@ -176,15 +179,15 @@ test('combat 3a: the raider condition follows Gil strike, the last at it, not th
 // the bounty's resolve or its reward is missing from the elapsed round, or the level-up line is
 // missing, doubled or not last, or Aldous still offers the bounty once the raider is dead.
 test('combat 4: Gil kills the raider; the bounty resolves and the player reaches level 2', () => {
-  // rng_steps[2]: initiative 0; sword 83, 92 miss, 34 hits 2 (raider 1); raider 97, 4 (hp 9); Gil 53, 43.
-  const r = fight(seeded(w, MISS), 'raider');
+  // The raider at his last hp. rng_steps[2] as in 3a: the sword misses, the raider hits 2, Gil hits 1.
+  const r = fight(seeded(withHp(w, 1, npc(w, 'raider')), MISS), 'raider');
   w = r.world;
   const raider = npc(w, 'raider');
   const died = r.events.find((e) => e.type === 'entity_died');
   assert.deepEqual([died?.killer_id, died?.credited_character_id], [npc(w, 'gil'), w.character]);
   const gil = r.said.find((l) => l.key === 'combat.ally_volley_one');
   assert.deepEqual(gil?.bindings, { attacker: 'npc.gil.short', count: 2, hits: 1 });
-  assert.deepEqual([hp(w, raider), pool(w, 'hp'), fact(w, 'raider_slain')], [0, 9, true]);
+  assert.deepEqual([hp(w, raider), pool(w, 'hp'), fact(w, 'raider_slain')], [0, 18, true]);
   assert.equal(gameView(w).journal[0]?.state, 'resolved');
   assert.deepEqual(levelling(w), {
     level: 2,
@@ -202,7 +205,7 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
   assert.ok(refused(after.world, { type: 'choose', choice_id: 'bounty', continuation_id }));
 });
 
-// Breaks: Raise keeps the point or does not raise str (step 8's damage 3 holds the derived bonus).
+// Breaks: Raise keeps the point or does not raise str (step 9 holds the bonus the second point gives).
 test('combat 5: Raise str spends the point', () => {
   w = play(w, {
     type: 'raise_attribute',
@@ -229,7 +232,7 @@ test('combat 6a: a fall with no strike at the boar puts its condition before the
   const r = fight(seeded(withHp(boar, 1), FOE_FIRST), 'boar');
   assert.deepEqual(r.lines.slice(0, 4), [
     'combat.npc_volley_one',
-    'combat.npc_hit_10',
+    'combat.npc_hit_1',
     'combat.condition_100',
     'combat.player_died',
   ]);
@@ -242,7 +245,7 @@ test('combat 6a: a fall with no strike at the boar puts its condition before the
 test('combat 6: unarmed, the boar gores the player to death; the scar survives the return', () => {
   const sword = id(w, 'item', 'training_sword');
   w = play(w, { type: 'remove', item_id: sword }).world;
-  w = go(go(w, 'east').world, 'north').world;
+  w = withHp(go(go(w, 'east').world, 'north').world, 5); // each round the boar's 34 hits 2
   assert.equal(where(w, w.body), room(w, 'boar_run'));
   assert.deepEqual(cues(w), [{ sense: 'sound', text: 'cue.boar' }]);
   const start = w.state.clock;
@@ -254,7 +257,7 @@ test('combat 6: unarmed, the boar gores the player to death; the scar survives t
     'narration.gored.applied',
   ])
     assert.ok(first.lines.includes(line), line);
-  assert.equal(pool(w, 'hp'), 7);
+  assert.equal(pool(w, 'hp'), 3);
   assert.deepEqual(conditions(w), [bleeding(start), GORED]);
   assert.deepEqual(cues(w), [
     { sense: 'smell', text: 'cue.blood' },
@@ -290,7 +293,7 @@ test('combat 6: unarmed, the boar gores the player to death; the scar survives t
   assert.deepEqual(woke.lines, ['death.woke', 'npc.keeper.revived_1']);
   assert.equal(engaged(w, w.body), undefined);
   assert.equal(where(w, w.body), room(w, 'wayside_shrine'));
-  assert.deepEqual([pool(w, 'hp'), pool(w, 'mv')], [10, 100]);
+  assert.deepEqual([pool(w, 'hp'), pool(w, 'mv')], [20, 100]);
   assert.deepEqual(conditions(w), [GORED]);
   assert.deepEqual(levelling(w), {
     level: 2,
@@ -304,7 +307,7 @@ test('combat 6: unarmed, the boar gores the player to death; the scar survives t
   const corpse = corpseOf(w, w.body);
   assert.equal(where(w, corpse), room(w, 'boar_run'));
   assert.deepEqual(inside(w, corpse).sort(), [sword, id(w, 'item', 'waterskin')].sort());
-  assert.equal(hp(w, npc(w, 'boar')), 8);
+  assert.equal(hp(w, npc(w, 'boar')), 13);
 });
 
 // Breaks: the owner cannot take back from the corpse, or the boar engages on entry.
@@ -317,29 +320,29 @@ test('combat 7: back at the run, the corpse gives back the sword and the watersk
   w = wield(w);
 });
 
-// Breaks: the derived damage is not added to the sword (four rounds), the boar's own statuses
+// Breaks: the sword's hits or damage, or the boar's hp, move (another round count), the boar's own statuses
 // land on it, a permanent status is re-applied, the kill gives no experience or no tusk, a dead boar is still heard, the poultice
 // does not cure the bleed or cures the scar, or the bleed's tick or expiry times are wrong.
 test('combat 8: armed, the boar falls in three rounds; the poultice stops the bleeding', () => {
   const boar = npc(w, 'boar');
   const start = w.state.clock;
-  // Rounds 1-2 from rng_steps[2]: initiative 0; sword 83, 92 miss, 34 hits 3; boar 97, 4 hits 2.
-  const first = fight(seeded(w, MISS), 'boar');
-  assert.deepEqual([hp(first.world, boar), pool(first.world, 'hp')], [5, 8]);
+  // Rounds 1-2 from [1, 2, 3, 4]: initiative 0; sword 0 hits 1, 0 hits 3; boar 92 misses, 34 hits 2.
+  const first = fight(seeded(w, PLAYER_FIRST), 'boar');
+  assert.deepEqual([hp(first.world, boar), pool(first.world, 'hp')], [9, 18]);
   assert.ok(first.lines.includes('narration.bleeding.applied'));
   assert.ok(!first.lines.includes('narration.gored.applied'));
   assert.equal(bleedRow(first.world)?.generation, 2);
   assert.deepEqual(activeStatuses(first.world, boar), []);
-  const second = wait(seeded(first.world, MISS), start + 150).world;
-  assert.deepEqual([hp(second, boar), pool(second, 'hp')], [2, 6]);
-  // Kill round: initiative, 3 swings, tusk, purse 50. [1, 2, 3, 4]: purse 49 drops; 13 on: 70 kept.
-  const killed = (rng: number[]) =>
-    wait({ ...second, state: { ...second.state, rng: rng as never } }, start + 300);
-  const noPurse = killed([2513962628, 2405082575, 1798846713, 2692066803]).world;
-  const withPurse = killed([1, 2, 3, 4]);
+  const second = wait(seeded(first.world, PLAYER_FIRST), start + 300).world;
+  assert.deepEqual([hp(second, boar), pool(second, 'hp')], [5, 16]);
+  // Kill round, [1, 2, 3, 4] some draws on: initiative 0, the sword's two hits for 5, tusk, purse 50.
+  // 37 on: 49 hits 3, 2 hits 2; purse 62 kept. 234 on: 21 hits 3, 13 hits 2; purse 38 drops.
+  const killed = (rng: number[]) => wait(seeded(second, rng), start + 600);
+  const noPurse = killed([589712264, 1627924485, 1295314335, 897176877]).world;
+  const withPurse = killed([3566931421, 1840428014, 4157510597, 875679540]);
   w = withPurse.world;
   assert.ok(withPurse.lines.includes('combat.npc_died'));
-  assert.equal(pool(w, 'hp'), 6);
+  assert.equal(pool(w, 'hp'), 16);
   const corpse = corpseOf(w, boar);
   assert.deepEqual(
     inside(w, corpse).sort(),
@@ -354,11 +357,11 @@ test('combat 8: armed, the boar falls in three rounds; the poultice stops the bl
     level_up: LEVEL_UP,
   });
   assert.deepEqual(cues(w), [{ sense: 'smell', text: 'cue.blood' }]);
-  // Without the poultice: ticks at +900 and +1800, expiry at +1950 (round 1 refreshes it at the Attack).
+  // Without the poultice: ticks at +900 and +1800, expiry at +2100 (the boar's last hit, at +300, refreshes it).
   const tick1 = wait(w, start + 900).world;
   const tick2 = wait(tick1, start + 1800).world;
-  const over = wait(tick2, start + 1950);
-  assert.deepEqual([pool(tick1, 'hp'), pool(tick2, 'hp')], [5, 4]);
+  const over = wait(tick2, start + 2100);
+  assert.deepEqual([pool(tick1, 'hp'), pool(tick2, 'hp')], [15, 14]);
   // Breaks (loka-3w3q): a status tick that kills the player outside a fight writes no fall
   // line, or writes it out of order (combat 6 holds the waking).
   const fallen = wait(withHp(w, 1), start + 900);
@@ -370,18 +373,21 @@ test('combat 8: armed, the boar falls in three rounds; the poultice stops the bl
   w = take(go(w, 'south').world, 'poultice');
   const mv = pool(w, 'mv')!;
   w = play(w, { type: 'consume', item_id: id(w, 'item', 'poultice') }).world;
-  assert.deepEqual([pool(w, 'hp'), pool(w, 'mv'), conditions(w)], [6, mv + 1, [GORED]]);
+  assert.deepEqual([pool(w, 'hp'), pool(w, 'mv'), conditions(w)], [16, mv + 1, [GORED]]);
 });
 
-// Breaks: the pit's pack or target choice is missing (the second Attack is refused or plays a
+// Breaks: the derived damage is not added to the sword at str 12, the pit's pack or target choice is missing (the second Attack is refused or plays a
 // round), round 1 does not strike A at the Attack, the switch does not move the next blow off A, the goblin kill entry is lost, or a
 // non-final pack kill earns nothing (loka-lpq6: 70 at B's death, 80 at A's).
 test('combat 9: in the pit the player turns on the second goblin; each kill pays', () => {
+  const str = { ...C, kind: 'attribute', key: 'str' };
+  w = play(w, { type: 'raise_attribute', attribute: str }).world;
   w = go(w, 'south').world;
   const [a, b] = goblinsIn(w, 'goblin_pit');
   assert.ok(a && b, 'two goblins in the pit');
-  // Rounds from rng_steps[2] as in combat 8: one sword hit (3); the goblin's 97, 4 hits 1.
-  const joined = play(seeded(w, MISS), { type: 'attack', target_id: a });
+  // Every round from [1, 2, 3, 4]: the player first; the sword's two hits for 1 + 1 and 3 + 1 (str 12);
+  // the goblin's 92 misses, 34 hits 2.
+  const joined = play(seeded(w, PLAYER_FIRST), { type: 'attack', target_id: a });
   assert.ok(joined.lines.includes('combat.goblin_joined'));
   const start = joined.world.state.clock;
   const turned = play(joined.world, { type: 'attack', target_id: b });
@@ -391,28 +397,28 @@ test('combat 9: in the pit the player turns on the second goblin; each kill pays
     [start, joined.world.state.rng],
   );
   const hps = (x: World) => [hp(x, a), hp(x, b), pool(x, 'hp')];
-  assert.deepEqual(hps(joined.world), [3, 6, 5]); // round 1 strikes A at the Attack
-  const { world: unswitched, lines } = wait(seeded(joined.world, MISS), start + 150);
-  assert.deepEqual([hp(unswitched, a), hp(unswitched, b)], [0, 6]);
-  // A, the foe struck, died (3 of 6): no condition line, and not B's (6 of 6, condition_100)
+  assert.deepEqual(hps(joined.world), [4, 10, 14]); // round 1 strikes A at the Attack
+  const { world: unswitched, lines } = wait(seeded(joined.world, PLAYER_FIRST), start + 300);
+  assert.deepEqual([hp(unswitched, a), hp(unswitched, b)], [0, 10]);
+  // A, the foe struck, died: no condition line, and not B's (10 of 10, condition_100)
   assert.ok(!lines.some((l) => l.startsWith('combat.condition')), lines.join());
-  const r1 = wait(seeded(turned.world, MISS), start + 150).world;
-  assert.deepEqual(hps(r1), [3, 3, 4]);
-  const r2 = wait(seeded(r1, FOE_FIRST), start + 300).world; // B 92, 34 hits; sword 49, 4, 43 hit
-  assert.deepEqual(hps(r2), [3, 0, 3]);
+  const r1 = wait(seeded(turned.world, PLAYER_FIRST), start + 300).world;
+  assert.deepEqual(hps(r1), [4, 4, 12]);
+  const r2 = wait(seeded(r1, PLAYER_FIRST), start + 600).world; // B falls; it is A's turn to strike
+  assert.deepEqual(hps(r2), [4, 0, 10]);
   assert.equal(levelling(r2)?.experience, 70);
-  // Sword 0 hits 2, 0 hits 3, 92 misses: A loses 3 (50% of 6) and falls before it strikes.
-  const r3 = wait(seeded(r2, PLAYER_FIRST), start + 450);
-  assert.equal(r3.lines[0], 'combat.player_volley');
-  assert.deepEqual(r3.lines.slice(1, 3), ['combat.player_hit_50', 'combat.npc_died']);
+  // A loses its last 4 (40% of 10) and falls before it strikes.
+  const r3 = wait(seeded(r2, PLAYER_FIRST), start + 900);
+  assert.equal(r3.lines[0], 'combat.player_volley_all');
+  assert.deepEqual(r3.lines.slice(1, 3), ['combat.player_hit_40', 'combat.npc_died']);
   w = r3.world;
-  assert.deepEqual(hps(w), [0, 0, 3]);
+  assert.deepEqual(hps(w), [0, 0, 10]);
   assert.equal(engaged(w, w.body), undefined);
   assert.deepEqual(levelling(w), {
     level: 3,
     experience: 80,
     from: 60,
-    unspent: 1,
+    unspent: 0,
     level_up: LEVEL_UP,
   });
 });
@@ -430,7 +436,7 @@ test('combat 10: with the sword, the Warden takes hits for no loss; Flee holds',
   s = go(s, 'east').world;
   const warden = npc(s, 'warden');
   assert.equal(engaged(s, s.body)?.row.npc_id, warden);
-  const round = wait(s, s.state.clock + 150);
+  const round = wait(seeded(s, PLAYER_FIRST), s.state.clock + 300);
   const blow = round.events.find((e) => e.type === 'attack_result' && e.target_id === warden);
   assert.deepEqual([blow?.hit, blow?.loss], [true, 0]);
   assert.equal(hp(round.world, warden), 5);
@@ -443,8 +449,7 @@ test('combat 10: with the sword, the Warden takes hits for no loss; Flee holds',
 // ends), or the kill credits experience it should not.
 test('combat 11: the raider falls before the bounty is taken; the fight ends normally', () => {
   let s = play(go(fresh(CTX), 'west').world, { type: 'perform', action: 'shout_warning' }).world;
-  s = attack(go(s, 'west').world, 'raider');
-  s = wait(s, s.state.clock + 450).world; // unarmed: Gil alone takes the raider's 3 hp
+  s = gilFells(go(s, 'west').world);
   assert.equal(fact(s, 'raider_slain'), true);
   assert.equal(engaged(s, s.body), undefined);
   assert.deepEqual(gameView(s).journal, []);
@@ -473,19 +478,12 @@ test('combat 11b: Aldous offers exactly one Talk before the lesson, after it, an
   s = choose(talk(s, 'aldous').world, 'learn').world;
   assert.equal(talks(s), 1);
   s = play(s, { type: 'perform', action: 'shout_warning' }).world;
-  s = attack(go(s, 'west').world, 'raider');
-  s = wait(s, s.state.clock + 450).world;
+  s = gilFells(go(s, 'west').world);
   assert.equal(fact(s, 'raider_slain'), true);
   assert.equal(talks(go(s, 'east').world), 1);
   // The raider dies before the lesson: still one Talk, the lesson.
-  s = attack(
-    go(
-      play(go(fresh(CTX), 'west').world, { type: 'perform', action: 'shout_warning' }).world,
-      'west',
-    ).world,
-    'raider',
-  );
-  s = go(wait(s, s.state.clock + 450).world, 'east').world;
+  s = play(go(fresh(CTX), 'west').world, { type: 'perform', action: 'shout_warning' }).world;
+  s = go(gilFells(go(s, 'west').world), 'east').world;
   assert.equal(talks(s), 1);
 });
 
@@ -496,10 +494,10 @@ test('tilt yard: the sandbox pack is two goblins fought together; their hits do 
   const s = go(go(go(fresh(CTX), 'west').world, 'west').world, 'south').world;
   const pack = goblinsIn(s, 'tilt_yard');
   assert.equal(pack.length, 2);
-  const r = play(s, { type: 'attack', target_id: pack[0] });
+  const r = play(seeded(s, FOE_FIRST), { type: 'attack', target_id: pack[0] }); // its 34 hits 2
   assert.ok(r.lines.includes('combat.goblin_joined'));
   assert.deepEqual([...engaged(r.world, r.world.body)!.row.active_ids!].sort(), pack);
-  const hit = wait(r.world, r.world.state.clock + 150).world;
+  const hit = wait(r.world, r.world.state.clock + 300).world;
   assert.ok(pool(hit, 'hp')! < pool(s, 'hp')!); // a goblin's blow landed
   assert.deepEqual(conditions(hit), conditions(s));
 });

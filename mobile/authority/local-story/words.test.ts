@@ -68,31 +68,36 @@ function played(
 // left on the old release. The showcase has every mechanic; 200 presses on the saved game, the same on both.
 test('with every word changed a save opens, and the same presses leave the same rows and decisions', (t) => {
   const old = read('protocol/fixtures/toolbox_showcase_hash.json') as Bundled;
-  const [path, copy] = [file(t), file(t)];
-  const g = gen(5);
-  const intents: Intent[] = [];
-  const any = (_: number, view: () => GameView, game: ReturnType<typeof openGame>) => {
-    const offered = presses(view(), game);
-    const kinds = [...new Set(offered.map((o) => o.action_key))]; // by kind: one with many buttons is not pressed most
-    const kind = kinds.includes('move' as never) && !g.int(3) ? 'move' : g.pick(kinds);
-    intents.push(g.pick(offered.filter((o) => o.action_key === kind)));
-    return intents.at(-1)!;
-  };
-  played(path, old, any);
-  copyFileSync(path, copy);
-  intents.length = 0;
-  const before = played(path, old, any);
   const words = reworded(old);
-  const after = played(copy, words, (i) => intents[i]!);
-  assert.deepEqual(after.decisions, before.decisions);
-  assert.deepEqual(after.rows, before.rows);
-  assert.deepEqual([before.runs, after.runs], [old.sha256, words.sha256]);
-  // Seed 5's walk fights, flees, buys, takes an errand, dresses and plays dice: a walk that stays in bed proves little.
-  for (const kind of ['attack', 'buy_plot', 'wizard_errand', 'wear', 'throw_bones'])
-    assert.ok(
-      intents.some((i) => i.action_key === kind),
-      kind,
-    );
+  const reached = new Set<string>();
+  for (const seed of [4, 18]) {
+    const [path, copy] = [file(t), file(t)];
+    const g = gen(seed);
+    const intents: Intent[] = [];
+    const any = (_: number, view: () => GameView, game: ReturnType<typeof openGame>) => {
+      const offered = presses(view(), game);
+      const kinds = [...new Set(offered.map((o) => o.action_key))]; // by kind: one with many buttons is not pressed most
+      const untried = kinds.filter((k) => !intents.some((i) => i.action_key === k));
+      const kind =
+        kinds.includes('move' as never) && !g.int(3)
+          ? 'move'
+          : g.pick(untried.length ? untried : kinds);
+      intents.push(g.pick(offered.filter((o) => o.action_key === kind)));
+      return intents.at(-1)!;
+    };
+    played(path, old, any);
+    copyFileSync(path, copy);
+    intents.length = 0;
+    const before = played(path, old, any);
+    const after = played(copy, words, (i) => intents[i]!);
+    assert.deepEqual(after.decisions, before.decisions);
+    assert.deepEqual(after.rows, before.rows);
+    assert.deepEqual([before.runs, after.runs], [old.sha256, words.sha256]);
+    for (const i of intents) reached.add(i.action_key);
+  }
+  // The two walks fight, flee, buy, take an errand, dress and play dice: a walk that stays in bed proves little.
+  for (const kind of ['attack', 'flee', 'buy_plot', 'wizard_errand', 'wear', 'throw_bones'])
+    assert.ok(reached.has(kind), kind);
 });
 
 const ferry = elapsedBundle();

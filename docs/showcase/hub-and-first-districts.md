@@ -85,7 +85,7 @@ slice A builds alone; west is reserved for the combat district (no exit yet; the
 - **waterskin** (vessel, 4 units of `water`, `fed_sampler`) and a **loaf** (edible, `mv` +5,
   applies `well_fed` as `fed_sampler/items/bread.json` does) on the bar.
 
-Expected: a new character starts here at 07:00 day 1 with hp 10, mv 100, str 10,
+Expected: a new character starts here at 07:00 day 1 with hp 20, mv 100, str 10,
 dex 10, cha 6, pennies 10; the room lists two exits in slice A and three once slice B lands;
 before 06:00 Hob's name reads the asleep variant.
 
@@ -153,7 +153,7 @@ Day 1 is a frost day in the test's world; the day 2 branch is rain.
 |---|---|---|---|
 | 1 | In `fell_gate`, read `sign_body`. | The text above; no topic granted. | |
 | 2 | North to `fell_top` at 07:00 with no garment worn. | `chilled` applied (its applied line); Character page shows the condition; the room's frost variant shows. | statuses x reactions; sky x exposure x equipment |
-| 3 | Wait to 09:00 (two game hours, 7200). | One chilled tick: hp 9; the 08:00 `clock_hour` refreshed `chilled` silently (no second applied line). | statuses x reactions |
+| 3 | Wait to 09:00 (two game hours, 7200). | One chilled tick: hp 19; the 08:00 `clock_hour` refreshed `chilled` silently (no second applied line). | statuses x reactions |
 | 4 | South to `fell_gate` at 09:00; wait to 11:30. | No refresh under the roof: the 09:00 refresh set the end to 11:30 (32400 + 9000); the 11:00 tick puts hp at 8; at 11:30 the expired line, with no cure. The developer pins these two times from row 1's refresh rule in the test. | |
 | 5 | Wear `cloak`, north to `fell_top`. | Nothing applies (the `not wearing warm` leaf fails); the frost variant still shows. | sky x exposure x equipment |
 | 6 | Same step on a rain day wearing only the cloak, then wearing the oilskin. | `soaked` applies with the cloak; nothing with the oilskin. | sky x exposure x equipment |
@@ -227,8 +227,8 @@ their description why the door is shut (a `sky` variant).
 |---|---|---|---|
 | 1 | Read `sign_world`; `look_about` twelve times; step west into the inn and back (visit 2 of the shore). | All three lines appear; the same command ids give the same lines on replay. | |
 | 2 | Open `tidegate` at 07:00 day 1. | Refused `invalid_state` (tide high from 06:00 to 12:00: 21600..43200 of the 43200 cycle); the room's high-tide variant says so; no Open offered. | tide gate x hidden exit x time window x climb |
-| 3 | North twice to `cliff_top`; move down without the rope. | The move happens; the fall line; hp 7 (10 - 3); the player is on `smugglers_stair`. | tide gate x hidden exit x time window x climb |
-| 4 | Up (plain), take `rope`, down. | No fall, no line, hp 7. | |
+| 3 | North twice to `cliff_top`; move down without the rope. | The move happens; the fall line; hp 17 (20 - 3); the player is on `smugglers_stair`. | tide gate x hidden exit x time window x climb |
+| 4 | Up (plain), take `rope`, down. | No fall, no line, hp 17. | |
 | 5 | Down to `sea_cave`; `search_cleft` at 10:00. | Unavailable (outside the window); a typed `search` is refused; the cave's Exits list only west. | tide gate x hidden exit x time window x climb |
 | 6 | Wait to 12:00; open `tidegate`; west. | Opens at low tide; this is the shore's third visit, so its description is the familiar one-liner. | tide gate x hidden exit x time window x climb |
 | 7 | Wait to 20:00; east (the gate stays open at high tide); `search_cleft`. | Success line plus the tip once; Exits now list up; the map links the cave to the stair; a move up succeeds. | tide gate x hidden exit x time window x climb |
@@ -401,5 +401,5 @@ Combat x loot x levelling x death waits for the combat district.
 1. The hp pool minimum 1 stands: a fall stops at 1 (row 30) and ticks saturate at the pool
    minimum (row 1); the combat district brief lowers it to 0 when death arrives.
 2. The body loop's chilled arithmetic holds under row 1 (a refresh moves only `ends_at`):
-   refreshes at 08:00 and 09:00, ticks at 09:00 (hp 9) and 11:00 (hp 8), end 41400 (11:30).
+   refreshes at 08:00 and 09:00, ticks at 09:00 (hp 19) and 11:00 (hp 18), end 41400 (11:30).
 3. `time_window` wraps at day end, so the night search uses `{from: 20, to: 5}`.

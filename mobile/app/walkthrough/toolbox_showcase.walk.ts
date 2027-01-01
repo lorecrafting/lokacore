@@ -291,7 +291,7 @@ walk('4-traps', "Traps: the shout at the chief's den bones; the goblins flee", a
   await fixture('gnawed bones', 'Shout "Begone!"'); // the bones' card (loka-eyk7)
   await tap(/^two cowering goblins, open$/i); // both afraid: one link, their mood words (W6)
   await tap(/Attack/);
-  // A round is 150 game s, 3 s of wall time at rate 50.
+  // A round is 300 game s, 6 s of wall time at rate 50.
   await expect(screen.getByText(/A goblin flees south/).first()).toBeVisible({ timeout: 10_000 });
   await r.note('The pack flees');
 });

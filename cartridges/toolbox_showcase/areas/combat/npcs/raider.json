@@ -8,14 +8,15 @@
   "room": "gate_yard",
   "hp": {
     "minimum": 0,
-    "maximum": 3,
-    "start": 3,
+    "maximum": 11,
+    "start": 11,
     "gain": 0
   },
   "attack": {
-    "chance": 50,
+    "chance": 55,
     "damage_min": 1,
-    "damage_max": 1,
+    "damage_max": 2,
+    "kind": "physical",
     "attacks": 2
   },
   "words": {

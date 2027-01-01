@@ -207,7 +207,7 @@
             "pivot": 10
           }
         ],
-        "divisor": 1
+        "divisor": 2
       }
     },
     "death": {
@@ -221,7 +221,7 @@
         "woke": "death.woke"
       },
       "restore": {
-        "hp": 10,
+        "hp": 20,
         "mv": 100
       },
       "revival": {
@@ -237,12 +237,13 @@
     },
     "combat": {
       "player_attack": {
-        "chance": 0,
+        "chance": 40,
         "damage_min": 1,
         "damage_max": 1,
+        "kind": "physical",
         "attacks": 2
       },
-      "interval": 150,
+      "interval": 300,
       "sleep_multiplier": 2,
       "flee_multiplier": 2,
       "narration": {
