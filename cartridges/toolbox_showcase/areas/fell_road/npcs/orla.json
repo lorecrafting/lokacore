@@ -18,7 +18,7 @@
       "when": {
         "op": "status_active",
         "subject": "target",
-        "status": "inspired"
+        "status": "heartened"
       },
       "description": "npc.orla.description_inspired"
     }

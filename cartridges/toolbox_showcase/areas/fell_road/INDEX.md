@@ -72,7 +72,7 @@ windburnt_hour
 ## Other (16)
 statuses/burning
 statuses/chilled
-statuses/inspired
+statuses/heartened
 actions/lift_store_bar
 statuses/overheated
 statuses/parched

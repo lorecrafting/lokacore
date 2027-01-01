@@ -6,7 +6,7 @@
   "steps": [
     {
       "op": "status.apply",
-      "status": "hidden"
+      "status": "unseen"
     }
   ]
 }

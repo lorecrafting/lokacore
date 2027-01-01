@@ -72,13 +72,13 @@ services/forge_cancel
 services/forge_claim
 services/forge_commission
 barriers/grate
-statuses/hidden
 actions/hide
 barriers/hoard_chest_lid
 replenish/shelf from crate
 skills/stealth
 barriers/strongroom_chest_lid
 barriers/strongroom_door
+statuses/unseen
 services/withdraw_a
 services/withdraw_b
 barriers/yard_crate_lid
