@@ -307,7 +307,8 @@ admission adds `cooldown` and `insufficient_resource`
 ([scripted_action@1](mechanics.md#scripted_action1-mechanicsscripted_actionrulets49)).
 The door verbs (`open`, `close`, `lock`, `unlock`) stay in the set and admission is unchanged;
 the GameView lists them only on the exits they act on and on the items with a barrier
-(containers, c1-locks), never with the place's actions. On an item each is advertised with the
+(containers, c1-locks), never with the place's actions: each one Step would accept now, and Open or
+Close refused by a condition that has [its own words](mechanics.md#locks-own-words), unavailable with them. On an item each is advertised with the
 item's scope as its entity target and no input, so a client invokes it with `target_ids`
 `[item]` and resolve fills `target_id` (`kernel/ts/src/commands/invocation.ts` `TARGETS`).
 `wear` and `remove` (equipment@1) take an `inventory` item target in the set (an engine verb's
@@ -406,7 +407,7 @@ then `exit_closed`, `exit_locked` (a closed or locked
 barrier), `invalid_state` (position@1: the actor is not standing; after the barrier, before the
 fare) or `insufficient_resource` (the body cannot pay a move); an exit through a barrier
 carries `door` (the barrier's short name, its state and the door verbs the actor may use on it
-now: those admission and barrier@1's check accept, all available), also when passable; an exit
+now, those admission and barrier@1's check accept, and the one a lock's own words refuse), also when passable; an exit
 whose barrier does not bar the way carries `sight` (the destination room id and title and the
 NPCs and items directly in it, in the order of `entities`), also when the move is unaffordable
 (04 §15 as amended by c1-doors); `actions` of the place, without the door verbs, `wear` or `remove`
@@ -426,9 +427,11 @@ dialogue choice whose `lesson_payment` the body cannot pay, carries `reason.mess
 the ones before it, by resource key (pass-1 R1). `resource.short` is an engine key the Book words
 itself, never a cartridge text key; an authored refusal message wins, and a payment the NPC owes
 names nothing. A shop row's `sell` refused by a fence for an honest item stays `invalid_state`
-and carries `message {key: "shop.not_stolen"}`, the cartridge's line (pass-1 GE3). An item with a barrier also
-carries its `state` and the container verbs admission and barrier@1's check accept now, all
-available; an item without a barrier or with an open one carries `contents` when it holds an
+and carries `message {key: "shop.not_stolen"}`, the cartridge's line (pass-1 GE3). A refusal by an
+access lock or a door's condition carries the lock's line the same way, on an exit, a Take, a Put
+pair and a door verb ([rules](mechanics.md#locks-own-words)). An item with a barrier also
+carries its `state` and the container verbs admission and barrier@1's check accept now, or
+a lock's own words refuse; an item without a barrier or with an open one carries `contents` when it holds an
 item: every item inside it in reach (containment@1 custody: no closed or locked lid on the way),
 at any depth, flattened in DefinitionRefString order, each with its `container_id` (its direct
 container), its `state` if it has a barrier, and as actions only `take` and its container verbs

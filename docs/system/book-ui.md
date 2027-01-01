@@ -645,7 +645,7 @@ A container with a lid (cartridge item `barrier`, loka-x6t.121) draws its state 
 An item action advertised unavailable is an [unavailable card](#unavailable-actions) under its
 actual catalog label; pressed, `too_heavy` reads **It's too heavy to carry.** and `over_load` (the
 load is full) **That's more than you can carry.** (pass-1 R3); `permission_denied` reads **It's not
-yours.** Available actions retain their existing buttons. The card follows the latest GameView,
+yours.** A Take, Put, Open or Close refused with [its lock's own words](mechanics.md#locks-own-words) reads them instead. Available actions retain their existing buttons. The card follows the latest GameView,
 including Take aliases and Contents, and becomes Take when shedding held load makes Take legal. An item or NPC page with nothing to do
 draws no filler line ("Nothing to do here.", "<Name> has nothing to say just now."): title,
 description, then Leave (owner pick mvlyb5x2m9i3, 2026-10-23).

@@ -276,7 +276,7 @@ function harvestOffered(
   return code ?? harvest(world, actor, target, steps, method);
 }
 
-// Only an item with a barrier can take a door verb; skips usable's admission for every other entity.
+// Only an item with a barrier can take a door verb; skips doorOffered's admission for every other entity.
 const lidded = (world: World, id: string) => {
   const e = world.entities[id];
   return e?.kind === 'item' && e.barrier !== undefined;

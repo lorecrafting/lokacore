@@ -145,7 +145,7 @@
   said by what it means, where it has a meaning with no key in it; a topic's leads to it on the Facts page, which leaves
   out a service's own, as the engine writes it. A door says the rooms it stands between, a lid the item it is on, or a
   line says it is on neither yet; then how it starts, what locks it (with no key, nothing does), what the player must
-  meet to open it, and what they call it. A topic says the fact the player knows it by. Each name is a way to its page.
+  meet to open it and to close it, each with the words they read if not, and what they call it. A topic says the fact the player knows it by. Each name is a way to its page.
   A person's services, a way's door, an item's lid and Project lead here.
 - **A behaviour's own page** (`behaviourpage.tsx`; loka-mgcff.23). Its head counts the lines still to write, as any
   page's does. How many rules it has, each then under its own name as a rule's page has one: when it happens, only if,
