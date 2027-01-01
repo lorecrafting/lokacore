@@ -1,7 +1,7 @@
 {
   "name": "actions.climb_rope",
   "aliases": [
-    "climb_by_rope"
+    "rope"
   ],
   "reason": "reason.climb_rope",
   "target": {

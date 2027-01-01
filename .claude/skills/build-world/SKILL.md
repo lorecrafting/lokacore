@@ -79,6 +79,7 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 - **An action is always listed**, refused or not, so its label must not name what has not been found yet.
 - **Somebody who moves by the hour** needs a `room_line_variants` entry for every room but their first, or the page says only
   that they are here. `clock_hour` fires once however long the player was away: start from `entity_entered_room` instead.
+- **A typed word is a plain word** (`aliases`): one with `_` in it reaches the author's page in Build as a file key.
 - **Eaten and drunk things are gone for good.** Replenish cannot bring them back.
 - **A JSON dialogue lists its choices by key**, in alphabetical order, so name the leaving one to sort last (`walk_on`).
 - **A world on the real clock** (`time_policy` `real_elapsed`) refuses `wait` in a path file, and no path file can steal or

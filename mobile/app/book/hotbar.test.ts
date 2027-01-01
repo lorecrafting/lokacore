@@ -295,7 +295,7 @@ function points(d: string) {
 // The showcase's scripted actions left to the neutral mark on purpose (icon-style-guide.md, "Drawings":
 // none is offered in a room a hostile NPC stands in, so none reaches a slot today).
 const neutral =
-  'carve_spoon chop disarm_cellar disarm_plate fish_croft raise_timbered_hut saw shove_drover'.split(
+  'carve_spoon chop climb_rock climb_rope disarm_cellar disarm_plate disarm_snare find_stones fish_croft force_press hide_hedge hide_pillars hide_reeds hide_stack pick_press pick_wicket raise_timbered_hut saw search_path shove_drover'.split(
     ' ',
   );
 

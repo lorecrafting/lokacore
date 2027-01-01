@@ -70,7 +70,7 @@ test('with every word changed a save opens, and the same presses leave the same 
   const old = read('protocol/fixtures/toolbox_showcase_hash.json') as Bundled;
   const words = reworded(old);
   const reached = new Set<string>();
-  for (const seed of [4, 18]) {
+  for (const seed of [4, 8, 14]) {
     const [path, copy] = [file(t), file(t)];
     const g = gen(seed);
     const intents: Intent[] = [];
@@ -95,7 +95,7 @@ test('with every word changed a save opens, and the same presses leave the same 
     assert.deepEqual([before.runs, after.runs], [old.sha256, words.sha256]);
     for (const i of intents) reached.add(i.action_key);
   }
-  // The two walks fight, flee, buy, take an errand, dress and play dice: a walk that stays in bed proves little.
+  // The walks fight, flee, buy, take an errand, dress and play dice: a walk that stays in bed proves little.
   for (const kind of ['attack', 'flee', 'buy_plot', 'wizard_errand', 'wear', 'throw_bones'])
     assert.ok(reached.has(kind), kind);
 });

@@ -14,7 +14,7 @@ north
 east
 climb rock
 expect reason.climb_rock
-climb by rope rock
+rope rock
 expect narration.climb_rope.success
 north
 north
