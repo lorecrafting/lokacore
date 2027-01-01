@@ -36,6 +36,14 @@
       "narration_variants": [
         {
           "when": {
+            "op": "fact_compare",
+            "fact": "corm_looks_away",
+            "equals": true
+          },
+          "description": "narration.corm_talk.let_in_back"
+        },
+        {
+          "when": {
             "op": "quest_state",
             "quest": "sisters_book",
             "state": "resolved"
@@ -47,7 +55,14 @@
     "hours": {
       "label": "dialogue.corm_talk.hours",
       "narration": "narration.corm_talk.hours",
-      "asked": true
+      "asked": true,
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "corm_lied",
+          "value": true
+        }
+      ]
     },
     "press_key": {
       "label": "dialogue.corm_talk.press_key",
@@ -169,6 +184,481 @@
             "equals": true
           }
         ]
+      }
+    },
+    "feel": {
+      "label": "dialogue.corm_talk.feel",
+      "narration": "narration.corm_talk.feel",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_feel_mood",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "corm_read",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "corm_read",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "corm_talk_feel",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.corm_talk.feel_failed"
+      }
+    },
+    "boy": {
+      "label": "dialogue.corm_talk.boy",
+      "narration": "narration.corm_talk.boy",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "fact_compare",
+            "fact": "corm_read",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "target",
+              "status": "calm"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.adjust",
+          "fact": "corm_boy",
+          "amount": 1
+        }
+      ]
+    },
+    "tale": {
+      "label": "dialogue.corm_talk.tale",
+      "narration": "narration.corm_talk.tale",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_tales",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "target",
+              "status": "calm"
+            }
+          }
+        ]
+      },
+      "check": {
+        "key": "corm_talk_tale",
+        "kind": "opposed",
+        "skill": "tales",
+        "rating": 2,
+        "failure": "narration.corm_talk.tale_failed"
+      }
+    },
+    "win": {
+      "label": "dialogue.corm_talk.win",
+      "narration": "narration.corm_talk.win",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "time_since",
+            "fact": "corm_hushed",
+            "at_least": 3600
+          },
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "any",
+                "items": [
+                  {
+                    "op": "status_active",
+                    "subject": "target",
+                    "status": "calm"
+                  },
+                  {
+                    "op": "status_active",
+                    "subject": "self",
+                    "status": "heartened"
+                  }
+                ]
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "cursed"
+                }
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "wanted"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "corm_looks_away",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "corm_talk_win",
+        "kind": "opposed",
+        "skill": "win_over",
+        "rating": 1,
+        "failure": "narration.corm_talk.win_failed"
+      }
+    },
+    "win_hard": {
+      "label": "dialogue.corm_talk.win",
+      "narration": "narration.corm_talk.win",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "time_since",
+            "fact": "corm_hushed",
+            "at_least": 3600
+          },
+          {
+            "op": "time_since",
+            "fact": "corm_shut",
+            "at_least": 3600
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_win_over",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "all",
+              "items": [
+                {
+                  "op": "any",
+                  "items": [
+                    {
+                      "op": "status_active",
+                      "subject": "target",
+                      "status": "calm"
+                    },
+                    {
+                      "op": "status_active",
+                      "subject": "self",
+                      "status": "heartened"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "item": {
+                    "op": "status_active",
+                    "subject": "self",
+                    "status": "cursed"
+                  }
+                },
+                {
+                  "op": "not",
+                  "item": {
+                    "op": "status_active",
+                    "subject": "self",
+                    "status": "wanted"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "any",
+              "items": [
+                {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "cursed"
+                },
+                {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "wanted"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "corm_looks_away",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "corm_talk_win_hard",
+        "kind": "opposed",
+        "skill": "win_over",
+        "rating": 3,
+        "failure": "narration.corm_talk.win_hard_failed"
+      }
+    },
+    "win_no": {
+      "label": "dialogue.corm_talk.win_no",
+      "narration": "narration.corm_talk.win_no",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "any",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "skill_win_over",
+                "equals": true
+              },
+              {
+                "op": "status_active",
+                "subject": "target",
+                "status": "calm"
+              },
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "heartened"
+              }
+            ]
+          },
+          {
+            "op": "any",
+            "items": [
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "cursed"
+              },
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "wanted"
+              }
+            ]
+          }
+        ]
+      },
+      "asked": true,
+      "narration_variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "self",
+              "status": "cursed"
+            }
+          },
+          "description": "narration.corm_talk.win_no_wanted"
+        }
+      ]
+    },
+    "lie": {
+      "label": "dialogue.corm_talk.lie",
+      "narration": "narration.corm_talk.lie",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "time_window",
+                "from": 6,
+                "to": 22
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "corm_looks_away",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "time_since",
+            "fact": "corm_hushed",
+            "at_least": 3600
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_know_lie",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "corm_lied",
+            "equals": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "corm_looks_away",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "corm_talk_lie",
+        "kind": "opposed",
+        "skill": "know_lie",
+        "rating": 2,
+        "failure": "narration.corm_talk.lie_failed"
       }
     }
   }

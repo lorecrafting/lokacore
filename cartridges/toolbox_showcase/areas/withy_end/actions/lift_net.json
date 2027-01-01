@@ -1,0 +1,69 @@
+{
+  "name": "actions.lift_net",
+  "aliases": [
+    "draw"
+  ],
+  "reason": "reason.lift_net",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ford",
+    "detail": "ford_net"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_since",
+        "fact": "net_drawn",
+        "at_least": 3600
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "all",
+          "items": [
+            {
+              "op": "has_item",
+              "item": "perch_01"
+            },
+            {
+              "op": "has_item",
+              "item": "perch_02"
+            },
+            {
+              "op": "has_item",
+              "item": "perch_03"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "perch_01",
+        "perch_02",
+        "perch_03"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.lift_net"
+      }
+    }
+  }
+}

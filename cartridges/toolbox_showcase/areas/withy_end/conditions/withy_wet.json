@@ -1,0 +1,15 @@
+{
+  "op": "any",
+  "items": [
+    {
+      "op": "status_active",
+      "subject": "self",
+      "status": "wet"
+    },
+    {
+      "op": "status_active",
+      "subject": "self",
+      "status": "soaked"
+    }
+  ]
+}

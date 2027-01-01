@@ -1,0 +1,36 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_green",
+    "player": true
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "village_thanked",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.village_thanks"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "village_thanked",
+      "value": true
+    }
+  ]
+}

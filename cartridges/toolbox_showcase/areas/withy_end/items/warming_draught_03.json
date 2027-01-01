@@ -16,7 +16,8 @@
     "narration": "narration.use_warming_draught",
     "cures": [
       "chilled",
-      "wet"
+      "wet",
+      "soaked"
     ]
   },
   "words": {

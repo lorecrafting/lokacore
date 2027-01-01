@@ -1032,6 +1032,221 @@
         "instance"
       ],
       "meaning": "How many of the three bottles of antidote have been filled."
+    },
+    "corm_looks_away": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Corm has his back to the wicket for the player, until he leaves the gate."
+    },
+    "corm_read": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has heard what is under what Corm says."
+    },
+    "corm_lied": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Corm told the player that he never sleeps on the watch."
+    },
+    "corm_napping": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Corm sleeps on his feet only while Dagna is indoors."
+    },
+    "osk_asked": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player knows that Osk used to cart stone under the ledge."
+    },
+    "osk_read": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has heard that Osk is frightened."
+    },
+    "osk_told": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Osk told what he heard in the drain."
+    },
+    "drain_echo": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has shouted into the drain and heard it answer."
+    },
+    "knows_tune": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has a verse of Orla's that nobody in Withy End knows."
+    },
+    "lamp_blessed": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The curse has been washed off the chapel lamp."
+    },
+    "village_thanked": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The village has cheered the player for the cure."
+    },
+    "net_drawn": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When the player last drew in the net at the ford."
+    },
+    "corm_hushed": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When Corm, at his ease, last refused to be talked round."
+    },
+    "corm_shut": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When Corm, on his guard, last refused to be talked round."
+    },
+    "osk_hushed": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When Osk, at his ease, last kept his secret."
+    },
+    "osk_shut": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When Osk, on his guard, last kept his secret."
+    },
+    "osk_pressed": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "How often the player has asked Osk why he goes round."
+    },
+    "osk_sat_with": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "How often the player has sat with Osk and said nothing."
+    },
+    "corm_boy": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "How often the player has asked Corm after his boy."
     }
   }
 }

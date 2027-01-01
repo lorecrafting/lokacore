@@ -1,0 +1,153 @@
+{
+  "npc": "sela",
+  "prompt": "dialogue.sela_talk.prompt",
+  "roles": {
+    "sela": {
+      "role": "npc",
+      "npc": "sela"
+    }
+  },
+  "choices": {
+    "feel": {
+      "label": "dialogue.sela_talk.feel",
+      "narration": "narration.sela_talk.feel",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "skill_feel_mood",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "feel_mood"
+        }
+      ]
+    },
+    "try_corm": {
+      "label": "dialogue.sela_talk.try_corm",
+      "narration": "narration.sela_talk.try_corm",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_feel_mood",
+        "equals": true
+      },
+      "check": {
+        "key": "sela_talk_try_corm",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.sela_talk.try_corm_failed"
+      }
+    },
+    "try_osk": {
+      "label": "dialogue.sela_talk.try_osk",
+      "narration": "narration.sela_talk.try_osk",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_feel_mood",
+        "equals": true
+      },
+      "check": {
+        "key": "sela_talk_try_osk",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.sela_talk.try_osk_failed"
+      }
+    },
+    "try_dagna": {
+      "label": "dialogue.sela_talk.try_dagna",
+      "narration": "narration.sela_talk.try_dagna",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_feel_mood",
+        "equals": true
+      },
+      "check": {
+        "key": "sela_talk_try_dagna",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.sela_talk.try_dagna_failed"
+      }
+    },
+    "lie": {
+      "label": "dialogue.sela_talk.lie",
+      "narration": "narration.sela_talk.lie",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_know_lie",
+              "equals": true
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "feel_mood",
+            "at_least": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "know_lie"
+        }
+      ]
+    },
+    "game": {
+      "label": "dialogue.sela_talk.game",
+      "narration": "narration.sela_talk.game",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_know_lie",
+        "equals": true
+      },
+      "check": {
+        "key": "sela_talk_game",
+        "kind": "opposed",
+        "skill": "know_lie",
+        "rating": 1,
+        "failure": "narration.sela_talk.game_failed"
+      }
+    },
+    "night": {
+      "label": "dialogue.sela_talk.night",
+      "narration": "narration.sela_talk.night",
+      "policy": {
+        "op": "visited_count",
+        "room": "hospice_gate",
+        "at_least": 1
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "heard_gate_empty",
+          "value": true
+        }
+      ]
+    },
+    "news": {
+      "label": "dialogue.sela_talk.news",
+      "narration": "narration.sela_talk.news",
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.sela_talk.walk_on",
+      "narration": "narration.sela_talk.walk_on",
+      "then": "end"
+    }
+  }
+}

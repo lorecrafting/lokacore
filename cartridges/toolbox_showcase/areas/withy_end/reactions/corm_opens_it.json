@@ -1,0 +1,19 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "corm_looks_away"
+  },
+  "when": {
+    "op": "fact_compare",
+    "fact": "corm_looks_away",
+    "equals": true
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "barrier.set",
+      "barrier": "withy_wicket",
+      "to": "open"
+    }
+  ]
+}

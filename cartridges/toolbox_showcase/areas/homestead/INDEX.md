@@ -83,7 +83,7 @@ watering_can @farm_yard  vessel.initial.kind -> liquids/water
 
 ## Dialogues and scenes (2)
 carpenter_lessons
-cook_lesson
+cook_lesson  choices.cooking.steps.0.skill -> skills/cooking
 
 ## Reactions (22)
 cot_rest @holding_lane
@@ -109,7 +109,7 @@ water_plot
 wither_croft  on.status -> statuses/growing_croft
 wither_plot  on.status -> statuses/growing
 
-## Other (46)
+## Other (45)
 services/buy_pen
 services/buy_plot
 skills/carpentry
@@ -117,10 +117,9 @@ actions/carve_spoon
 skills/carving
 actions/chop
 services/claim
-actions/cook_feast
-actions/cook_stew
-actions/cook_stew_croft
-skills/cooking
+actions/cook_feast  check.skill -> skills/cooking, policy.skill -> skills/cooking
+actions/cook_stew  check.skill -> skills/cooking, policy.skill -> skills/cooking
+actions/cook_stew_croft  check.skill -> skills/cooking, policy.skill -> skills/cooking
 replenish/croft_fish @pond_deep
 replenish/crop_croft @larder
 replenish/crop_plot @larder
@@ -159,4 +158,4 @@ skills/woodcutting
 
 ## Crosses the border
 Names other areas' rooms: holding_lane.exits.east.to -> fell_road/fell_gate
-Names the root: statuses/growing (croft_plot, nest, plot, sack, trough, ripen_plot, sow, wither_plot); statuses/well_fed (feast_01, stew_hearty_01, stew_hearty_02, stew_hearty_03, stew_plain_01); statuses/growing_croft (nest, plot, sack, trough, ripen_croft, sow, wither_croft); liquids/water (watering_can); items/npc_corpse (hens)
+Names the root: skills/cooking (cook_lesson, cook_feast, cook_stew, cook_stew_croft); statuses/growing (croft_plot, nest, plot, sack, trough, ripen_plot, sow, wither_plot); statuses/well_fed (feast_01, stew_hearty_01, stew_hearty_02, stew_hearty_03, stew_plain_01); statuses/growing_croft (nest, plot, sack, trough, ripen_croft, sow, wither_croft); liquids/water (watering_can); items/npc_corpse (hens)

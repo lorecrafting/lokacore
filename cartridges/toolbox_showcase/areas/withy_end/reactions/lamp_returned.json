@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "return_lamp"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.cure",
+      "status": "cursed"
+    }
+  ]
+}

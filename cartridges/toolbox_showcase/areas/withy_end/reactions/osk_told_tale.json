@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "osk_talk_tale"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "npc": "osk"
+    }
+  ]
+}

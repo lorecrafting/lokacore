@@ -1,0 +1,38 @@
+{
+  "name": "actions.return_lamp",
+  "aliases": [
+    "return"
+  ],
+  "target": {
+    "kind": "detail",
+    "room": "hospice_chapel",
+    "detail": "chapel_step"
+  },
+  "priority": 5,
+  "craft": {
+    "consume": {
+      "items": [
+        "chapel_lamp"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "room",
+        "room": "hospice_chapel"
+      },
+      "reason": "craft.return_lamp.needs"
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.return_lamp"
+      }
+    }
+  }
+}

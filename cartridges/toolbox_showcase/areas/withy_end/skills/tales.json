@@ -1,0 +1,8 @@
+{
+  "name": "skill.tales.label",
+  "requirement": "skill.tales.requirement",
+  "growth": [
+    2
+  ],
+  "profession": "profession.singer"
+}

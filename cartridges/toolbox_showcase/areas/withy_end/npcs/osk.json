@@ -1,0 +1,55 @@
+{
+  "keywords": [
+    "osk",
+    "carter"
+  ],
+  "name": "npc.osk.short",
+  "room_line": "npc.osk.room",
+  "description": "npc.osk.description",
+  "room": "withy_hearth",
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 1
+    }
+  ],
+  "daily_schedule": {
+    "6": "withy_hearth",
+    "22": "withy_road"
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "status_active",
+        "subject": "target",
+        "status": "afraid"
+      },
+      "description": "npc.osk.afraid"
+    },
+    {
+      "when": {
+        "op": "status_active",
+        "subject": "target",
+        "status": "calm"
+      },
+      "description": "npc.osk.calm"
+    },
+    {
+      "room": "withy_road",
+      "description": "npc.osk.night"
+    }
+  ],
+  "description_variants": [
+    {
+      "when": {
+        "op": "status_active",
+        "subject": "target",
+        "status": "afraid"
+      },
+      "description": "npc.osk.shaken"
+    }
+  ],
+  "words": {
+    "bare": "npc.osk.bare"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "osk_sat_with"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "npc": "osk"
+    }
+  ]
+}

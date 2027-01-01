@@ -11,16 +11,16 @@
      "z": 0
     },
     {
-     "id": "48e925e9-3e80-821a-961b-285dfd4c0f7f",
-     "title": "room.shepherd_hut.title",
-     "x": 1,
+     "id": "58ee172d-aa6f-8023-a3c1-a1d46af6d167",
+     "title": "room.fell_top.title",
+     "x": 0,
      "y": -2,
      "z": 0
     },
     {
-     "id": "58ee172d-aa6f-8023-a3c1-a1d46af6d167",
-     "title": "room.fell_top.title",
-     "x": 0,
+     "id": "c2911a55-31ab-8851-9e0d-a41f68dc9df8",
+     "title": "room.shepherd_hut.title",
+     "x": 1,
      "y": -2,
      "z": 0
     },
@@ -39,19 +39,19 @@
      "direction": "north"
     },
     {
-     "from": "48e925e9-3e80-821a-961b-285dfd4c0f7f",
-     "to": "58ee172d-aa6f-8023-a3c1-a1d46af6d167",
-     "direction": "west"
-    },
-    {
      "from": "58ee172d-aa6f-8023-a3c1-a1d46af6d167",
-     "to": "48e925e9-3e80-821a-961b-285dfd4c0f7f",
+     "to": "c2911a55-31ab-8851-9e0d-a41f68dc9df8",
      "direction": "east"
     },
     {
      "from": "58ee172d-aa6f-8023-a3c1-a1d46af6d167",
      "to": "f14e477f-cecc-897a-bee7-c573aa5c76c3",
      "direction": "south"
+    },
+    {
+     "from": "c2911a55-31ab-8851-9e0d-a41f68dc9df8",
+     "to": "58ee172d-aa6f-8023-a3c1-a1d46af6d167",
+     "direction": "west"
     },
     {
      "from": "f14e477f-cecc-897a-bee7-c573aa5c76c3",
@@ -105,12 +105,12 @@
   },
   "known_npcs": [
    {
-    "id": "17ebdbed-759e-8d08-9ef8-f9742608718a",
-    "name": "npc.wat.short"
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "name": "npc.hob.short"
    },
    {
-    "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
-    "name": "npc.hob.short"
+    "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
+    "name": "npc.wat.short"
    }
   ],
   "levelling": {
@@ -155,21 +155,6 @@
     "next": 3,
     "locked": true,
     "profession": "profession.healer"
-   },
-   {
-    "skill": {
-     "cartridge_id": "toolbox_showcase",
-     "cartridge_version": "0.0.1",
-     "kind": "skill",
-     "key": "careful"
-    },
-    "label": "skill.careful.label",
-    "requirement": "skill.careful.requirement",
-    "acquired": false,
-    "qualified": true,
-    "usable": false,
-    "locked": true,
-    "profession": "profession.herbalist"
    },
    {
     "skill": {
@@ -258,7 +243,7 @@
     "level": 0,
     "uses": 0,
     "next": 2,
-    "profession": "profession.kitchen"
+    "profession": "profession.homesteader"
    },
    {
     "skill": {
@@ -300,6 +285,23 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "feel_mood"
+    },
+    "label": "skill.feel_mood.label",
+    "requirement": "skill.feel_mood.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.listener"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "herbs"
     },
     "label": "skill.herbs.label",
@@ -333,6 +335,24 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "know_lie"
+    },
+    "label": "skill.know_lie.label",
+    "requirement": "skill.know_lie.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "locked": true,
+    "profession": "profession.listener"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "pick"
     },
     "label": "skill.pick.label",
@@ -350,15 +370,18 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
-     "key": "rare_herbs"
+     "key": "preserve"
     },
-    "label": "skill.rare_herbs.label",
-    "requirement": "skill.rare_herbs.requirement",
+    "label": "skill.preserve.label",
+    "requirement": "skill.preserve.requirement",
     "acquired": false,
     "qualified": true,
     "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
     "locked": true,
-    "profession": "profession.herbalist"
+    "profession": "profession.homesteader"
    },
    {
     "skill": {
@@ -382,24 +405,6 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
-     "key": "salves"
-    },
-    "label": "skill.salves.label",
-    "requirement": "skill.salves.requirement",
-    "acquired": false,
-    "qualified": true,
-    "usable": false,
-    "level": 0,
-    "uses": 0,
-    "next": 4,
-    "locked": true,
-    "profession": "profession.herbalist"
-   },
-   {
-    "skill": {
-     "cartridge_id": "toolbox_showcase",
-     "cartridge_version": "0.0.1",
-     "kind": "skill",
      "key": "stealth"
     },
     "label": "skill.stealth.label",
@@ -411,6 +416,23 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "tales"
+    },
+    "label": "skill.tales.label",
+    "requirement": "skill.tales.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.singer"
    },
    {
     "skill": {
@@ -462,6 +484,24 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.woodcraft"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "win_over"
+    },
+    "label": "skill.win_over.label",
+    "requirement": "skill.win_over.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "locked": true,
+    "profession": "profession.singer"
    },
    {
     "skill": {
@@ -533,7 +573,7 @@
    }
   ],
   "place": {
-   "id": "48e925e9-3e80-821a-961b-285dfd4c0f7f",
+   "id": "c2911a55-31ab-8851-9e0d-a41f68dc9df8",
    "title": {
     "key": "room.shepherd_hut.title"
    },
@@ -645,7 +685,7 @@
   ],
   "entities": [
    {
-    "id": "17ebdbed-759e-8d08-9ef8-f9742608718a",
+    "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
     "name": "npc.wat.short",
     "words": {
      "bare": "npc.wat.bare"
@@ -687,7 +727,7 @@
     "room_line": "npc.wat.room"
    },
    {
-    "id": "c355767e-cdb9-8d96-988b-73404033b50a",
+    "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
     "name": "item.hut_loaf.short",
     "words": {
      "article": "a",
@@ -713,7 +753,7 @@
     "room_line": "item.hut_loaf.room"
    },
    {
-    "id": "5f68484d-c062-813a-9633-e938ec62035d",
+    "id": "739eb063-ccde-8058-8a89-fbf83c8d91f3",
     "name": "item.trough_skin.short",
     "words": {
      "article": "a",
@@ -865,7 +905,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "17ebdbed-759e-8d08-9ef8-f9742608718a"
+   "id": "fe91520e-73f4-8409-a933-1ef6d86a4055"
   }
  ],
  "log": [

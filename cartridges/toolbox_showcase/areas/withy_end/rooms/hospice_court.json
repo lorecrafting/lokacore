@@ -8,6 +8,9 @@
     },
     "east": {
       "to": "hospice_garden"
+    },
+    "west": {
+      "to": "hospice_chapel"
     }
   },
   "details": {

@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "status_applied",
+    "status": "calm"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.cure",
+      "status": "afraid"
+    }
+  ]
+}

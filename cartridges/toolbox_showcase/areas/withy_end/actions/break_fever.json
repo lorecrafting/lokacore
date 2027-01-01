@@ -19,9 +19,8 @@
         "status": "chilled"
       },
       {
-        "op": "status_active",
-        "subject": "self",
-        "status": "wet"
+        "op": "named",
+        "key": "withy_wet"
       }
     ]
   },

@@ -1,0 +1,40 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "share_perch"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "dagna"
+      },
+      {
+        "op": "time_window",
+        "from": 22,
+        "to": 2
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "dagna",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.dagna_full"
+    },
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "npc": "dagna"
+    }
+  ]
+}

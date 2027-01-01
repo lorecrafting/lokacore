@@ -64,6 +64,46 @@
           "description": "detail.ford_stones.found"
         }
       ]
+    },
+    "ford_net": {
+      "aliases": [
+        "net"
+      ],
+      "description": "detail.ford_net",
+      "title": "detail.ford_net.title",
+      "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "perch_01"
+              },
+              {
+                "op": "has_item",
+                "item": "perch_02"
+              },
+              {
+                "op": "has_item",
+                "item": "perch_03"
+              }
+            ]
+          },
+          "description": "detail.ford_net.full"
+        },
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "time_since",
+              "fact": "net_drawn",
+              "at_least": 3600
+            }
+          },
+          "description": "detail.ford_net.empty"
+        }
+      ]
     }
   }
 }
