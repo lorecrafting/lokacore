@@ -14,6 +14,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-v1wne.3 and .5: Skills keeps every learned word, independent review (GameView schema)](2027-01-01-skills-words-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.22 slice 2: an older save opens in a newer version, independent review (save)](2027-01-01-save-fit-review.md): **CHANGES REQUIRED**
 - [loka-kgd.201: practice by wins and the helpless foe, independent review (engine, save)](2027-01-01-practice-by-wins-review.md): **CHANGES REQUIRED**
+- [loka-yv6fu.2: fight moves and a queue of them, independent review (kernel, protocol, save)](2027-01-01-fight-moves-review.md): **APPROVE WITH NOTES**
 - [loka-tf2yw.22 slice 1: a save opens when only words changed, independent review (save)](2026-12-31-save-survives-review.md): **APPROVE WITH NOTES**
 - [loka-6tddw: what falls due at one instant runs in a fixed order, independent review (engine, protocol)](2026-12-31-one-instant-review.md): **APPROVE WITH NOTES**
 - [loka-t8yic: a save opens wherever the rules took a creature, independent review (save loading)](2026-12-31-hunter-save-review.md): **APPROVE WITH NOTES**
