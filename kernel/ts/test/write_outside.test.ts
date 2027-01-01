@@ -44,7 +44,9 @@ async function making(w: World, at: 'reads' | 'wrote', saves: Record<string, str
   const made = w.post('/new', { kind: 'npcs', name: 'pip' });
   const other = at === 'reads' ? 'wrote' : 'reads';
   writeFileSync(join(bin, `go-${other}`), '');
-  while (!existsSync(join(bin, at))) await new Promise((r) => setTimeout(r, 20));
+  let ended = false; // loka.new may fail before it is there
+  void made.catch(() => {}).then(() => (ended = true));
+  while (!ended && !existsSync(join(bin, at))) await new Promise((r) => setTimeout(r, 20));
   const save = 'mkdir -p "$(dirname "$1")" && printf %s "$2" > "$1"';
   for (const [rel, bytes] of Object.entries(saves))
     execFileSync('sh', ['-c', save, 'sh', join(w.root, rel), bytes]);
