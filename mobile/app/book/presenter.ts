@@ -259,7 +259,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
     catchingUp: s.status.kind === 'catching_up',
     fault: s.fault,
     stopped: s.fault?.startsWith('Time stopped'), // a rule of ours that failed: the save is good
-    noSettings: !!(view.scene || view.combat || s.ended || view.ancestry_choices), // no way there: Book.tsx statusLine
+    noSettings: !!(view.scene || view.combat || view.ancestry_choices), // no way there: Book.tsx statusLine
     returnWorld: s.returnWorld,
     returnDetail: s.returnDetail,
     confirmedRead: s.confirmedRead,
