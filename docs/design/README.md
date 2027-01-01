@@ -22,3 +22,5 @@ Rules: [component catalogue](../BOOK-UI-COMPONENTS.md). Values: [tokens](../../m
 Behaviour: [Book UI](../system/book-ui.md). Earlier explorations and the foundation audit: [archive](../archive/README.md).
 
 Approved, its first slice built: [a save survives an app update](save-across-updates-2026-12-31.md) (loka-tf2yw.22).
+
+Combat and skills: [the combat round](combat-round-2026-12-31.md), [the skill trees](skill-trees-2026-12-31.md) and [combinations and actions](combinations-2027-01-01.md), which adds the actions open to everyone (loka-3vv5d).
