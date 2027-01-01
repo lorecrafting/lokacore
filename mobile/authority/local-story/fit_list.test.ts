@@ -87,6 +87,18 @@ test('a save that is damaged when an update comes offers its copy and Start over
   }
 });
 
+// Breaks: a release without a clock, which no check lets out, calls a sound save damaged and offers to delete it.
+test('a release without a clock keeps a save that has one', (t) => {
+  const dir = played(t);
+  const still = edited(ferry, (c) => delete c.manifest.time_policy);
+  for (const next of [still, carry(ferry, still)]) {
+    const app = launch(dir, LATER, next);
+    const { kind, startOver } = app.session.failed()!;
+    assert.deepEqual([kind, startOver], ['pinned_release_missing', false]);
+    app.close();
+  }
+});
+
 // Breaks: the day's copy from before the update left standing, so the updated save has none that day; the copy of the
 // save as it was before an update replaced by a later day's, kept past the next update, or not
 // offered by the release that mends the update.

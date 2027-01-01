@@ -118,10 +118,11 @@ clock from the stored value. What it earned since the row was written is lost: t
 not in the save. A changed interval (`every`) at the same rate cannot be seen in the save: the time since the row was
 written counts at the new one.
 
-Still refused: a value below a raised minimum, a lowered carrying limit the save is above, a new thing in a container the
-player's save has filled, an NPC's hour moved while its old one waits, `sight` given to a population that had none, and a first use of `knowledge`; while a fight is
-open with moves lined up, a lined-up move taken out of the cartridge, or a queue made shorter than that list. Opened as it
-stands: a new thing on an NPC who is dead in the save stays with him, out of reach, so a needed one goes elsewhere.
+Still refused: a value below a raised minimum, a new thing in a container the player's save has filled, an NPC's hour
+moved while its old one waits, `sight` given to a population that had none, and a first use of `knowledge`; while a
+fight is open with moves lined up, a lined-up move taken out of the cartridge, or a queue made shorter than that list.
+Opened as it stands: a player above a lowered carrying limit, who only cannot take more; a new thing on an NPC who is
+dead in the save stays with him, out of reach, so a needed one goes elsewhere.
 
 Tests: `fit.test.ts`, `fit_numbers.test.ts`, `fit_list.test.ts`.
 
@@ -138,15 +139,16 @@ are as private. The showcase's are in git: `releases/1` was built from commit `f
 1. **Names.** It stops on a name the last release had and this one has not: the cartridge's id or version, a definition, a
    choice, detail, outcome or role inside one, a value of a fact, or a text key. It prints names, never prose.
 2. **Saves.** Each kept save must be of the release in its folder. It is opened in the new build with the list that would
-   be written. Every old row must be there as it was, except for an amount whose own limit changed and that did not grow
+   be written. Every old name must stand in its place, and every old row be there as it was, except for an amount whose own limit changed and that did not grow
    (`release_diff.ts`). Then the first page is drawn, and one wait passes the time of every job the save holds; then
    it is opened again. From the same save 200 random presses are played, as by [`bin/loka roam`](cartridge.md),
    opened again every 25.
 3. **The list.** When all pass it writes an entry for each kept release, and keeps this release and new saves of it. A
    release with the rules and the kernel_api of the last one (words only, or a second run) keeps nothing new.
 
-Anything else writes nothing, names the save and the reason, and exits 1: the release waits. To stop carrying an old release, delete
-its folder; its players' saves are then refused, and kept. A wait ends at a hundred game days: a job later than that, as authors
+Anything else leaves the list as it was, names the save and the reason, and exits 1: the release waits. For a save that
+does not open, the reason is the fewest changed definitions that must go back for it to open, by name and field. To stop carrying an old release, or to
+forget a trial that never went out, delete its folder; its players' saves are then refused, and kept. A wait ends at a hundred game days: a job later than that, as authors
 write for "never", is not met. Kept saves show only what they hold: a fact's smaller range, say, passes when none of
 them holds a value outside it. The app reads the list beside the cartridge it is built with, so build it from the files this command
 left: after any later change of the rules the list carries nothing, and older saves wait, until the command is run again.

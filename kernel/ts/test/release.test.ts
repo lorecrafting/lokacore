@@ -18,7 +18,7 @@ import {
 } from '../../../mobile/authority/local-story/__tests__/fit-host.test.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
 import { opened } from '../play/breaks.ts';
-import { refusal, release } from '../play/release.ts';
+import { halted, refusal, release } from '../play/release.ts';
 import { rowsOf, spoiled } from '../play/release_diff.ts';
 import { INSTALLED } from '../src/index.ts';
 
@@ -111,7 +111,7 @@ test('a release that an older save does not survive stops, says why, and writes 
     [(c) => renamed(c.text, 'item.lantern.room', 'item.lantern.lies'), /: text item.lantern.room$/],
     [(c) => (c.facts[at('fact', 'search_plan')].value_type.values[1] = 'later'), /: facts search_plan, value \w+$/], // prettier-ignore
     [(c) => (c.manifest.version = '0.0.2'), /: version 0.0.1$/],
-    [(c) => renamed(c.npcs[at('npc', 'bram')].daily_schedule, '19', '20'), /^releases\/1\/0-presses.db.gz does not open: it holds something the new version removed/], // prettier-ignore
+    [(c) => renamed(c.npcs[at('npc', 'bram')].daily_schedule, '19', '20'), /^releases\/1\/0-presses.db.gz does not open: this version does not allow what changed in npcs bram \(daily_schedule\)$/], // prettier-ignore
     [flood({ event: 'clock_hour' }), /^releases\/1\/0-presses.db.gz opens, then: .*fault/],
     [flood({ event: 'item_acquired', item: lantern }), /^releases\/1\/0-presses.db.gz opens, then at press \d+: .*fault/], // prettier-ignore
   ] as [(c: any) => void, RegExp][]) {
@@ -127,16 +127,45 @@ test('a release that an older save does not survive stops, says why, and writes 
   );
 });
 
-// Breaks: time is waited for no longer than a player's long wait (8 hours here), so what a save's later job does is never met.
+// Breaks: time is waited for no longer than a player's long wait (8 hours here), or as time away, which the story caps (1
+// hour here), so what a save's later job does is never met.
 test('a save is played on until its furthest job', (t) => {
   const dir = folder(t);
   const green = { cartridge_id: 'ferry_sampler', cartridge_version: '0.0.1', kind: 'room', key: 'village_green' }; // prettier-ignore
-  const late = edited(ferry, (c) => (c.npcs[at('npc', 'bram')].daily_schedule = { 17: green })); // 23 hours on
+  const late = edited(ferry, (c) => {
+    c.npcs[at('npc', 'bram')].daily_schedule = { 17: green }; // 23 hours on
+    c.manifest.time_policy.away_cap_hours = 1;
+  });
   passes(dir, late);
   one(dir, 1);
   const out = release(dir, edited(late, flood({ event: 'entity_entered_room', room: green })));
   assert.ok('failed' in out);
   assert.match(out.failed[0]!, /^releases\/1\/0-presses.db.gz opens, then: .*fault/);
+});
+
+// Breaks: a save whose page has no button once its jobs are met, or that no longer opens as it was then, is listed.
+test('a save that stops after its jobs are met is refused', () => {
+  const open = opened(ferry);
+  assert.equal(halted(open), undefined);
+  assert.match(halted({ ...open, offered: () => [] })!, /^nothing to press/);
+  assert.equal(halted({ ...open, reopen: () => 'another game' }), 'another game');
+  open.close();
+});
+
+// Breaks: a save refused for a number, where no name is gone, is told of a removal or of nothing;
+// or every change of the release is blamed for it.
+test('a save that does not open names what the new version changed', () => {
+  const first = opened(showcase);
+  const save = readFileSync(first.file);
+  first.close();
+  const next = edited(showcase, (c) => {
+    c.npcs[of('npc', 'goblin')].hp.start = 6; // a change that it does open with
+    c.populations[of('population', 'hens')].cap = 1;
+  });
+  assert.equal(
+    refusal(carry(showcase, next), showcase, save, 1),
+    'does not open: this version does not allow what changed in populations hens (cap)',
+  );
 });
 
 // Breaks: a save put there by hand stands for a release it was not made in, or a damaged one, or a folder with no save, for none.
@@ -175,12 +204,16 @@ const gone = (section: string) => `DELETE FROM state_row WHERE section = '${sect
 const hp = (value: number) =>
   `UPDATE state_row SET value = json_set(value, '$.value', ${value}) WHERE section = 'resources' AND key LIKE '%"key":"hp"%' AND value LIKE '%rate%'`; // prettier-ignore
 
-// Breaks: an old row is altered that no changed number forbids, and the save passes; or a changed number, of each kind
+// Breaks: an old row is altered that no changed number forbids, or two names trade places (the player then stands in
+// another room), and the save passes; or a changed number, of each kind
 // that corrects a row, is taken for damage and the release never goes out; an error on the way is not a reason.
 test('an old row may change only where a number of its own did, and never upward', (t) => {
   const more = withRoom(ferry, 'alcove');
   assert.equal(judged(t, ferry, more), undefined);
   assert.match(judged(t, ferry, more, gone('containers'))!, /lost or changed: containers /);
+  const swapped =
+    "json_set(pin, '$.names[2]', 'room/village_green', '$.names[3]', 'room/ferry_landing')";
+  assert.match(judged(t, ferry, more, `UPDATE save SET pin = ${swapped}`)!, /lost its place: room\/ferry_landing$/); // prettier-ignore
   assert.match(judged(t, ferry, more, 'UPDATE head SET clock = clock + 1')!, /: head$/);
   const numbers = edited(showcase, (c) => {
     Object.assign(c.npcs[of('npc', 'gil')].hp, { maximum: 8, start: 8 });

@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { join, resolve } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { rulesHash } from '../src/content/cartridge.ts';
+import { encode, hash, type Json } from '../src/foundation/canonical.ts';
 import type { Cartridge } from '../src/index.ts';
 import { carriedInto, type Carried } from '../../../mobile/authority/local-story/fit.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
@@ -87,6 +88,48 @@ function waited(open: Opened): string | undefined {
   return open.send({ advance: Math.ceil((last * 1000) / rate) + LONG }).why;
 }
 
+/** Why a save that opened does not go on once its jobs are met: the walk, which starts before them, may not get there. */
+export const halted = (open: Opened) => waited(open) ?? stuck(open) ?? open.reopen();
+
+/**
+ * The fewest parts of the cartridge that must be as `from` had them for the save to open, each with the fields that
+ * changed; none when it does not open even so. Names and field names only, never the words.
+ */
+// ponytail: one open a changed part, only once a save is refused; halve the list if a release ever changes hundreds.
+function blamed(next: Bundled, from: Bundled, save: Uint8Array): string[] {
+  const [was, is] = [cartridgeIn(from), cartridgeIn(next)] as unknown as Parts[];
+  const differ = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+  const changed = Object.entries(was!)
+    .filter(([section]) => !['text', 'lock', 'format', 'layout'].includes(section))
+    .flatMap(([section, defs]) => Object.keys(defs).map((name) => [section, name] as const))
+    .filter(([section, name]) => differ(was![section]![name], is![section]?.[name]));
+  const opensWith = (back: typeof changed) => {
+    const mixed = structuredClone(is!);
+    for (const [section, name] of back) (mixed[section] ??= {})[name] = was![section]![name];
+    const into = rulesHash(mixed as unknown as Cartridge);
+    const carries = carriedInto(rulesHash(cartridgeIn(next)), next.carries).map((c) => ({ ...c, into })); // prettier-ignore
+    const json = mixed as unknown as Json;
+    try {
+      opened({ canonical: encode(json), sha256: hash(json), carries }, save).close();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!opensWith(changed)) return [];
+  let back = changed;
+  for (const part of changed) {
+    const fewer = back.filter((other) => other !== part);
+    if (opensWith(fewer)) back = fewer;
+  }
+  return back.map(([section, name]) => {
+    const [a, b] = [was![section]![name], is![section]?.[name]] as Record<string, unknown>[];
+    const fields = Object.keys({ ...a, ...b }).filter((field) => differ(a?.[field], b?.[field]));
+    return `${section} ${name.split('/').pop()} (${fields.join(', ')})`;
+  });
+}
+type Parts = Record<string, Record<string, unknown>>;
+
 /** Why a save kept of an older release does not open in `next`, or does not play on. */
 export function refusal(next: Bundled, from: Bundled, save: Uint8Array, seed: number) {
   let open: Opened;
@@ -94,13 +137,13 @@ export function refusal(next: Bundled, from: Bundled, save: Uint8Array, seed: nu
     open = opened(next, save);
   } catch (e) {
     const { message } = e as Error;
-    return message === 'pinned_release_missing'
-      ? 'does not open: it holds something the new version removed, or does not allow'
-      : `does not open: ${message}`;
+    if (message !== 'pinned_release_missing') return `does not open: ${message}`;
+    const why = blamed(next, from, save).join('; ');
+    return `does not open: this version does not allow ${why ? `what changed in ${why}` : 'something the save holds'}`;
   }
   try {
     const changed = spoiled(save, readFileSync(open.file), cartridgeIn(from), open.game().world());
-    const why = changed ?? waited(open) ?? stuck(open) ?? open.reopen();
+    const why = changed ?? halted(open);
     if (why) return `opens, then: ${why}`;
   } catch (e) {
     return `opens, then: ${thrown(e)}`;
@@ -152,7 +195,12 @@ export function release(source: string, built: Bundled): { failed: string[] } | 
   const last = older.at(-1);
   const gone = last ? removedNames(cartridgeIn(last.built), cartridge) : [];
   if (gone.length)
-    return { failed: gone.map((name) => `removed or renamed since releases/${last!.n}: ${name}`) };
+    return {
+      failed: [
+        ...gone.map((name) => `removed or renamed since releases/${last!.n}: ${name}`),
+        `If releases/${last!.n} was only a trial and never went out, delete that folder.`,
+      ],
+    };
   const into = rulesHash(cartridge);
   const carries = carriedFrom(older, into);
   const next = { ...built, carries };
@@ -188,7 +236,9 @@ if (import.meta.main) {
     process.exit(2);
   }
   const stop = (why: string[]): never => {
-    console.error(`${why.join('\n')}\nNothing was written: this version may not go out yet.`);
+    console.error(
+      `${why.join('\n')}\nreleases/carries.json was not changed: this version may not go out yet.`,
+    );
     process.exit(1);
   };
   try {

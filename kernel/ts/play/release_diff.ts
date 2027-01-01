@@ -85,11 +85,14 @@ function most(c: Cartridge, section: string, key: string, of: string): string {
   return JSON.stringify(spec ?? null);
 }
 
-/** Why a save opened in `world` is not the one it was: every row of `before` is there as it was, but for an amount
- * whose limit differs from the one in `last`, and that did not grow. Nothing when it is. */
+/** Why a save opened in `world` is not the one it was: its names stand in their places (a name's place is its id), and
+ * every row of `before` is there as it was, but for an amount whose limit differs from the one in `last`, and that did
+ * not grow. Nothing when it is. */
 // ponytail: an amount lowered by too much passes; fit_numbers.test.ts holds each to its new limit.
 export function spoiled(before: Uint8Array, after: Uint8Array, last: Cartridge, world: World) {
-  const [old, now] = [rowsOf(before).rows, rowsOf(after).rows];
+  const [{ pin, rows: old }, { pin: to, rows: now }] = [rowsOf(before), rowsOf(after)];
+  const moved = (pin.names as string[]).find((name, i) => name !== to.names[i]);
+  if (moved) return `a saved name lost its place: ${moved}`;
   const owner = (key: string) => {
     const id = key.startsWith('{') ? JSON.parse(key).entity_id : key;
     const born = world.state.created?.[id as never]?.definition;
