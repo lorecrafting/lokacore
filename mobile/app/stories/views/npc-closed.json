@@ -133,7 +133,10 @@
     "requirement": "skill.blade.requirement",
     "acquired": false,
     "qualified": true,
-    "usable": false
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3
    },
    {
     "skill": {
@@ -148,6 +151,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 2,
     "locked": true,
     "profession": "profession.forestry"
    },
@@ -164,6 +169,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 2,
     "locked": true,
     "profession": "profession.woodcraft"
    },
@@ -180,6 +187,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "locked": true,
     "profession": "profession.scout"
    },
@@ -196,6 +205,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 2,
     "profession": "profession.kitchen"
    },
    {
@@ -211,6 +222,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.scout"
    },
    {
@@ -225,7 +238,9 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "uses": 0,
+    "next": 1
    },
    {
     "skill": {
@@ -240,6 +255,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.scout"
    },
    {
@@ -255,6 +272,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.scout"
    },
    {
@@ -270,6 +289,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.scout"
    },
    {
@@ -285,6 +306,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.woodcraft"
    },
    {
@@ -300,6 +323,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.forestry"
    }
   ],

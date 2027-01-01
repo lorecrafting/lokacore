@@ -850,6 +850,15 @@
             },
             "next_opponent_id": {
               "$ref": "identity.schema.json#/$defs/EntityId"
+            },
+            "helpless_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "identity.schema.json#/$defs/EntityId"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "description": "The foes a status bars from attacking as the round ends: of all in the fight in round 1, of the row's list later; absent when there are none."
             }
           },
           "required": [
@@ -2452,6 +2461,15 @@
               "type": "null"
             }
           ]
+        },
+        "helpless_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "identity.schema.json#/$defs/EntityId"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "description": "The foes a status barred from attacking at each round's end so far, so that had no chance yet to hit back; absent before round 1 ends and when there are none."
         }
       },
       "required": [

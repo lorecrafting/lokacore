@@ -19,13 +19,11 @@ defmodule Loka.Content.Derived do
 
   def settings(settings, _), do: settings
 
-  defp expand(stat, m),
-    do:
-      Map.update!(
-        stat,
-        "terms",
-        &Enum.map(&1, fn t -> Map.update!(t, "attribute", fn a -> ref(a, "attribute", m) end) end)
-      )
+  defp expand(stat, m), do: Map.update!(stat, "terms", &Enum.map(&1, fn t -> term(t, m) end))
+
+  # A skill's name is already whole (Resolve.expand).
+  defp term(%{"attribute" => a} = t, m), do: %{t | "attribute" => ref(a, "attribute", m)}
+  defp term(t, _), do: t
 
   def check(nil, _, _), do: []
 
@@ -144,7 +142,30 @@ defmodule Loka.Content.Derived do
 
     needs ++
       for {term, i} <- Enum.with_index(stat["terms"]),
-          d <- Refs.reference("cartridge.json", path ++ ["terms", i], "attribute", term, m, defs),
+          d <- reads(path ++ ["terms", i], term, m, defs),
           do: d
+  end
+
+  defp reads(path, %{"skill" => _} = term, m, defs), do: grown(path, term, m, defs)
+
+  defp reads(path, term, m, defs),
+    do: Refs.reference("cartridge.json", path, "attribute", term, m, defs)
+
+  @doc "A skill cartridge.json names for practice or its level (loka-kgd.201): a real one, with growth."
+  def grown(steps, holder, m, defs) do
+    case Refs.resolve(holder["skill"], "skill", m, defs) do
+      {_, _, %{"growth" => _}} ->
+        []
+
+      {_, _, _} ->
+        [
+          diag("SCHEMA_VIOLATION", at("cartridge.json", steps ++ ["skill"]), %{
+            "error" => "invalid_value"
+          })
+        ]
+
+      _ ->
+        Refs.reference("cartridge.json", steps, "skill", holder, m, defs)
+    end
   end
 end

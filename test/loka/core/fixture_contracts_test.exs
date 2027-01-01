@@ -78,6 +78,9 @@ defmodule Loka.Core.FixtureContractsTest do
 
   defp check(result, c, _errors), do: assert(result == :ok == c["valid"], c["name"] || c["id"])
 
+  # The one case whose op is malformed on purpose (MALFORMED in kernel/ts/test/composition.test.ts).
+  @malformed "advance-helpless-never-empty"
+
   # Breaks: a delta op, a fault or a mutation target that the engine writes is refused by its contract.
   for name <-
         ~w(bleed_composition composition c4_pack_composition crow_composition crow_review_composition
@@ -85,7 +88,8 @@ defmodule Loka.Core.FixtureContractsTest do
                  population_composition population_suppression water_composition) do
     test "#{name}: every case's delta and answer satisfy their contracts" do
       for c <- fixture(unquote(name))["cases"] do
-        assert Contracts.validate("StateDelta", %{"ops" => c["ops"]}) == :ok, c["id"]
+        valid = Contracts.validate("StateDelta", %{"ops" => c["ops"]}) == :ok
+        assert valid == (c["id"] != @malformed), c["id"]
 
         case c["expected"] do
           %{"fault" => f} ->

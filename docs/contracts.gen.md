@@ -154,6 +154,7 @@ The compiled cartridge, its artifact file and the compiler and loader diagnostic
 - **ArtifactSize**: The byte length of a cartridge artifact file, checked before decoding: at most 4 MiB (owner decision, docs/archive/decisions/owner-decisions-r4-2026-09-25.md, item 2). bin/contracts.exs emits the maximum into kernel/ts/src/contracts.gen.ts as ARTIFACT_MAX_BYTES; Elixir reads it here.
 - **AttributeSpec**: attribute@1 (00 §4.3 and 06 §21 amendments 2026-10-03): an attribute and its starting value, content and never an engine default. Every actor's value is start while nothing writes attributes (no state). In source, attributes.json's {"attributes": {key: {start}}}, the key taken from the map (an authored key is UNKNOWN_FIELD).
 - **BleedDefinition**: A body bleed: how long it lasts, how often it bleeds and the HP each bleed costs.
+- **BlowStat**: A bonus to a blow, from attributes, skills or both: for each term, the attribute's value or the skill's level minus pivot, times `per_point`; the sum is divided by divisor (default 1) and rounded down. A skill's term counts only for the player's blows struck with that skill.
 - **Calendar**: The game's clock: how many time units make an hour, hours in a day, the parts of the day shown to the player, and optional sun and moon phases. Seasons, tides and a weather table can be added.
 - **CalendarCut**: An inclusive phase start within one authored solar day or lunar period.
 - **CalendarCycle**: A repeating cycle, such as the moon, seasons or tides: a period and the phases it passes through, each starting at a point in the cycle (the first at 0).
@@ -169,6 +170,7 @@ The compiled cartridge, its artifact file and the compiler and loader diagnostic
 - **EmoteDefinition**: A canned social expression an NPC performs in the room, with different text for observers and targets.
 - **EndingSettings**: The end of the story. With it, one rule's `end_story` step closes the story for good in that save.
 - **MapPosition**: Static integer drawing coordinates for one room; exits remain the sole connection graph.
+- **PlayerAttack**: The player's attack with bare hands: an attack's numbers and, when it can be trained, its skill.
 - **PopulationPlan**: One fixed-slot, two-room bounded population with an owned wander and replacement job.
 - **ReplenishPlan**: A periodic restocking rule that transfers items from a source container to a destination up to a target count. Runs repeatedly on a timer to keep shops or containers supplied.
 - **Revival**: What the player sees between dying and waking: lines shown in order, over a number of real seconds. It changes nothing in the game.

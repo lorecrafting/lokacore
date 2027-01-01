@@ -6,8 +6,8 @@ react), part [B](depth-study-b-muds-and-online-worlds-2027-01-01.md) (MUDs and o
 part B, section 22.5. The studies mark a claim [read], [snippet] or [known] (from memory, no source). Where a ruling
 leans on [known], it says so.
 
-This is a proposal. The owner's decisions stand until he answers section 8. Nothing here was measured: the fights in
-section 3 were worked by hand, and every number in section 6 is a first target.
+This is a proposal. The owner's decisions stand until he answers section 8. Section 3's fights were worked by hand,
+then run in a model over the kernel's real rounds: section 6 says what it showed and what it left out.
 
 Words used. A **box** is one skill in a tree. A **state** is a word on a body, a thing or a place that rules read
 (Wet, Stunned). An **open action** is something anybody may do without a skill (Pour, Shove). A **warning** is the
@@ -39,7 +39,7 @@ thin on the other three, and we build too much before any of it is played.
 2. **The fight asks three questions, not one.** Three kinds of warning. Each has a best answer, a second answer and a
    wrong answer.
 3. **Openings come from reading.** Guard opens a foe only when it turns a lunge. Break opens a foe only when it stops
-   a heavy blow. No opener works by the clock.
+   a heavy blow. Bash and Trip open by the clock, so an opening you force leaves the foe Steadied (section 3).
 4. **The place enters the first fights.** Narrow, ledge and shallows move from step 9 to step 3. The owner's own
    example (make a foe fly, take it over water, end the spell) moves from step 9 to step 5.
 5. **The clever way must pay, and be measured.** Practice goes to the line that did the work. The depth bar becomes
@@ -119,8 +119,9 @@ Each answer is best once, second once and wrong once. Other boxes add answers: B
 a Wet foe that is winding up.
 
 **Foes: three.** A boar: it charges. A raider: heavy blow and lunge. A shield man: he guards, as the player does,
-rushes with the shield (a charge) and lunges. A foe with two kinds never gives the same one three times running
-(A H1). A badly hurt foe alone flees or yields.
+rushes with the shield (a charge), lunges and, since the measuring, strikes overhead (a heavy blow): against two
+kinds one answer is never wrong, and Guard alone nearly matched the reader in four of his nine fights. A foe never
+gives the same kind three times running (A H1). A badly hurt foe alone flees or yields.
 
 **The chains.**
 
@@ -130,21 +131,40 @@ rushes with the shield (a charge) and lunges. A foe with two kinds never gives t
 | Guard, Finishing blow | Lunge warned, Guard, Off balance, Finishing blow |
 | Step aside, shallows, Shock | Charge, Step aside, he is in the water and Wet, Shock, Stunned |
 | Trip or Throw, ledge | Off balance at the edge, then a fall |
-| Bash, Finishing blow | Guarded, Bash, guard gone and Off balance, Finishing blow |
+| Bash, Finishing blow | Guarded, Bash, guard gone and Off balance, Finishing blow, then he is Steadied |
 | Douse, Shock | Wet, Shock, Stunned: two rounds, and no warning needed |
 | Pour, Kindle | Oil on a floor or a foe, then Burning |
 | Brace | Charge warned, he runs onto the point, and no Steadied after |
 
-**Three foes, three characters, by hand.** Fighter: Strong blow, Finishing blow, Bash, Set your feet. Staff and hand:
-Trip, Brace, Break, Throw. Storm-reader: Douse, Shock, Kindle, a flask of oil. All have Guard and the open actions.
+**Forced openings.** As first written, a Fighter who answered no warning and only repeated Bash, then Finishing blow,
+won 92 to 98 fights in 100. So an opening you force (Bash, Trip) now leaves the foe Steadied, and Steadied refuses the
+next forced one; an opening he hands you is never refused. Against a dangerous foe that player falls from 43 to 76
+down to 29 to 54; the reader loses under a point.
+
+**Three foes, three characters, measured.** Fighter: Strong blow, Finishing blow, Bash. Staff and hand: Trip, Brace,
+Break. Storm-reader: Douse, Shock. All have Guard and the open actions. At equal level the approved foes are too easy
+to tell anything: the best scripted player wins 98 to 100 everywhere but the boar's lane (95, 100, 85). So the table
+gives the foes double health. Fights won in 100 by the best scripted player:
 
 | | Fighter | Staff and hand | Storm-reader |
 |---|---|---|---|
-| Boar in a narrow lane | Guard each charge, Strong blow between. Slow. **Hard** | Brace: it runs onto the point. **Best** | Douse, then Shock as it winds up. Once only, then Guard |
-| Raider on a ledge | Guard the lunge, Finishing blow. Step aside from the heavy blow | Break the heavy blow, Trip at the edge: a fall. **Best** | Nothing is wet: two rounds of set-up under blows. **Hard** |
-| Shield man at a ford | Bash opens the guard, Finishing blow | Throw and Trip land, but the guard holds. **Hard** | He is Wet and in metal: Shock from the bank. **Best**. In the water it strikes her too |
+| Boar, narrow lane | 61 | 99 | 31 |
+| Boar, ledge | 99 | 100 | 100 |
+| Boar, ford | 99 | 100 | 94 |
+| Raider, lane | 88 | 75 | 61 |
+| Raider, ledge | 98 | 100 | 100 |
+| Raider, ford | 98 | 83 | 91 |
+| Shield man, lane | 97 | 96 | 95 |
+| Shield man, ledge | 100 | 100 | 100 |
+| Shield man, ford | 100 | 96 | 100 |
 
-No character is best in all three, and each finds a different foe hard. The fight tool must confirm this (section 6).
+My hand table was right that the Staff owns the boar (Brace) and that no character is best against all three foes. It
+was wrong elsewhere:
+
+- **The place decides more than the foe.** The lane is hard, hardest for the Storm-reader, who has only Guard there.
+  The ledge makes everybody win: the fall is too strong. The shallows helped nobody: only Shock reads Wet.
+- **Only the Fighter can spend an opening away from a ledge.** Finishing blow lifts her 12 points. The others need a
+  way to spend one (not measured).
 
 ## 4. The nine steps, as I would now order them
 
@@ -205,15 +225,14 @@ This changes the owner's order of 2026-11-06 in two places (question 5).
 
 ## 6. The depth bar, rewritten
 
-Four tests that decide. Three need the fight tool, `kernel/ts/play/fight.ts`. It exists and runs real rounds; today
-its player only waits, and one that reads comes with combat slice 5. The scripted players below are new and small.
-The margins are first targets.
+Four tests that decide. Three need the fight tool, `kernel/ts/play/fight.ts`: it runs real rounds, but its player only
+waits until combat slice 5. The margins are first targets, corrected once by the model run below.
 
 | Test | What runs | Passes when | Step |
 |---|---|---|---|
-| **The ladder** (C 7.2) | Five scripted players, 300 fights a foe: swings only; always Guard on a warning; reads the kind; spends the opening; uses the place | At least three rungs each win 10 points more than the rung below | 3, then every step |
-| **Knowing beats numbers** | A level 1 player who reads, against a level 3 player who only swings | Level 1 wins more often, against each foe | 3 |
-| **No best line** | The nine fights of section 3. At step 4 again with six ready, and with eight | No line is best in more than four of nine; no character is best against all three foes; no fixed answer comes within 10 points of the reader; random moves do no worse than waiting (today 59 against 63 on the boar) | 3, 4 |
+| **The ladder** (C 7.2) | Five scripted players, 300 fights a foe, against a dangerous foe (swings alone win under a third): swings only; always Guard on a warning; reads the kind; spends the opening; uses the place | Each character has three rungs that each win 10 points more than the rung below | 3, then every step |
+| **Knowing beats numbers** | A level 1 player who reads, against a level 3 player who only swings | Level 1 wins more often against each foe, in two places of three | 3 |
+| **No best line** | The nine fights of section 3, against dangerous foes. At step 4 again with six ready, and with eight | No character best against all three foes; against a foe with two kinds or more, no single answer within 10 points of the reader; a player who answers no warning wins under 10 points more than swings alone; random choice among moves whose need is met does no worse than waiting. From step 4: no line best in more than four of nine | 3, 4 |
 | **Say why** (A part H, C 7.2) | The owner plays ten fights or events and says after each, from the page alone, why it ended so. From step 4: three late results must name their cause (`play/consequences.ts`) | Eight of ten | Every step |
 
 Steps 1 and 2 have no fight. They take Say why, and the rule already in the bar: a fresh reader finds three ways
@@ -223,6 +242,34 @@ through one problem.
 
 **Dropped from the bar:** the full table with no blank (A G3); the count of 120; chains counted by a tool (none
 exists); "foes learn", now the remembered outcome of step 7.
+
+**What the model showed (2027-01-01).** Nine fights, three characters, 300 fights a cell, fixed seeds, the kernel's
+real rounds and approved numbers, section 3 as first written. Waiting gives the approved model's own result (boar
+63.0). Fights won in 100, mean of 27 cells:
+
+| Player | Equal level | Foe with double health |
+|---|---|---|
+| Waits; swings only | 73; 79 | not run; 24 |
+| One answer always: Guard; Step aside | 86; 85 | 40; 43 |
+| Reads the kind | 98 | 82 |
+| Also spends the opening; forces openings; uses the place | 98; 99; 99 | 86; 89; 91 |
+| Random: any ready move; only moves whose need is met | 41; 77 | not run |
+
+- **Ladder: fails.** Reading is one great rung; those above it top out. Against double health the Fighter has three
+  rungs (26, 44, 75, 87, 93), the others two.
+- **One answer.** Within 10 points of the reader in 22 of 27 cells at equal level; in 10 against double health (six
+  the boar, four the shield man).
+- **Knowing beats numbers: holds** in 24 of 27 cells; three in the lane tie.
+- **No line best in more than four: fails.** With four boxes a character has one line; the test moves to step 4.
+- **Looking ahead wins nothing** over reading the table (double health, ford): 94 against 94. With one rule added:
+  slow answers, 1 to 2 points; a feint, 2; a second foe, 5; a dark room, 7 to 9.
+
+**What the model left out.** All characters swing the practice sword's numbers; a move replaces the round's swings;
+set-up moves never fail; Off balance lasts one round. The shield man is the raider's body with two kinds, guarding
+every third round. Finishing blow and the fall (each sure, 6 to 8), Brace and Shock carry my numbers: the ledge, the
+Staff and the Storm-reader hang on them. The shallows only make Wet. Throw, Kindle, oil, Set your feet, fleeing and
+yielding are out. The second foe is one body with double health and doubled plain blows. The feint shows a blow a
+round early; an early answer turns its kind.
 
 ## 7. What this costs
 
@@ -270,14 +317,14 @@ Words for each thing can be afforded; words for each pair cannot (C 6.3), so no 
 
 ## 9. Where I may be wrong
 
-- **The three warnings may be a lookup.** Once the kinds are known, the best answer is a table of three, and a fight
-  is over when you know his next move (B 20.3). Places, boxes not ready and mixed kinds should keep it a choice.
-  Nobody has measured that.
-- **Nothing was measured.** The model behind the combat numbers is not in this branch, and I ran no fight. Section
-  3's table is hand work.
+- **The three warnings are a lookup, not a choice.** Measured: once the kinds are known, looking ahead wins nothing,
+  and no small rule I tried adds 10 points. Step 3's depth is learning the table and making the opening. Choice each
+  round must come from what is ready (step 4), a second foe or the dark: none proven.
+- **The model is not play.** Its players are scripts and several numbers are mine. The shield man's third kind and a
+  way to spend an opening for each character are not measured.
 - **Step 3 may be too large** even in three parts. If so, yielding moves to step 4 first, then the ledge.
-- **The evidence fits us badly in places.** B's fights are mostly between people (B 22.9). A's best fights have
-  pictures and timing, and much there is [known] (A part J). Few of the games are text with one author.
+- **The evidence fits us badly in places.** B's fights are mostly between people (B 22.9). A's best have pictures
+  and timing, and much there is [known] (A part J).
 - **Yielding may become the one best ending** if sparing pays more than the kill. It must pay differently, not more.
 - **The owner's example was not found in writing** as something players did; each rule it needs was (B 23).
 - **I read each part's crossing sections**, single games only for section 2's rulings, and the plan for people's

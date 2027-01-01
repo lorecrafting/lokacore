@@ -47,6 +47,10 @@ export function openEncounter(
   };
 }
 
+/** No helpless foe (no field), or some of `foes`, each once in id order. */
+const among = (ids: readonly string[] | undefined, foes: readonly string[]) =>
+  !ids || (!!ids.length && ids.every((id, i) => foes.includes(id) && !(ids[i - 1]! >= id)));
+
 function openParticipants(op: EncounterOp & { op: 'encounter.open' }, state: State) {
   const known = (state.known_entities ?? {}) as Record<string, Row>;
   return (
@@ -151,17 +155,28 @@ export function changeEncounter(
   if (op.op === 'encounter.target') return retarget(op, row, pack, present);
   if (row.round !== op.round || op.next_job_id === op.job_id) return failed;
   if (pack && !packAdvanceValid(op, row, present, initiallyPresent)) return failed;
+  return advanced(op, row);
+}
+
+function advanced(op: Extract<EncounterOp, { op: 'encounter.advance' }>, row: Row): Outcome {
+  const { helpless_ids, ...rest } = row;
+  const foes: readonly string[] = op.active_ids ?? [row.npc_id as string];
+  const listed = (helpless_ids ?? []) as string[];
+  // round 1 writes the list, a later round only shortens it
+  if (!among(op.helpless_ids, row.round === 1 ? foes : foes.filter((id) => listed.includes(id))))
+    return failed;
   try {
     return {
       value: {
-        ...row,
+        ...rest,
         round: add(op.round, 1),
         job_id: op.next_job_id,
-        ...(pack && {
+        ...(row.active_ids !== undefined && {
           active_ids: [...op.active_ids!],
           npc_id: op.npc_id,
           next_opponent_id: op.next_opponent_id,
         }),
+        ...(op.helpless_ids && { helpless_ids: [...op.helpless_ids] }),
       },
     };
   } catch (error) {

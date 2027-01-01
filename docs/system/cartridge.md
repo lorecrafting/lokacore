@@ -1333,7 +1333,7 @@ that ended are not built yet, so Build does not offer the block. `cartridges/end
 
 `world.combat` requires combat@1, schedule@1, death@1, valid `world.death`
 corpse/shrine settings. It owns
-`player_attack {chance, damage_min, damage_max, attacks?}` ([swings](#swing-declarations)), positive `interval`,
+`player_attack {chance, damage_min, damage_max, attacks?, skill?}` ([swings](#swing-declarations); [`skill`](#skill-growth-and-rating-declarations), what bare hands train), positive `interval`,
 `sleep_multiplier` and `flee_multiplier`, and `narration` text keys for player_hit,
 player_miss, npc_hit, npc_miss, player_died and npc_died. All six resolve in the
 cartridge catalog. An NPC's optional `attack` profile explicitly
@@ -1475,7 +1475,7 @@ The `statuses` and `bleeds` maps take the bare key pattern of their sibling maps
 
 ## Derived stat declarations
 
-[Derived stats](mechanics.md#stats-derived-from-attributes-toolbox-row-2) read the optional `world.derived` in `cartridge.json` (`WorldSettings.derived`, owned by `attribute@1`): up to four tables, `hit_chance`, `damage`, `carry_grams` and `hp_max`, each `{terms: [{attribute, per_point, pivot}, ...], divisor?}` (`DerivedStat`). `attribute` names an attribute of this cartridge; `per_point` and `pivot` are ResourceInts; `divisor` is a positive integer, 1 when absent. `hit_chance` and `damage` need `world.combat`; `carry_grams` needs `world.carry`. The compiler (`lib/loka/content/derived.ex`) refuses an unresolved attribute (UNRESOLVED_REFERENCE at the term's `attribute`), a missing `attribute@1` (UNDECLARED_CAPABILITY at `world.derived`) and a table without its settings (SCHEMA_VIOLATION at the table). `cartridges/derived_sampler` is the sampler. A cartridge without `world.derived` keeps its bytes, hash and behavior.
+[Derived stats](mechanics.md#stats-derived-from-attributes-toolbox-row-2) read the optional `world.derived` in `cartridge.json` (`WorldSettings.derived`, owned by `attribute@1`): up to four tables, `hit_chance`, `damage`, `carry_grams` and `hp_max`, each `{terms: [{attribute, per_point, pivot}, ...], divisor?}` (`DerivedStat`; `BlowStat` for the first two, whose term may name a `skill` in place of `attribute`). `attribute` names an attribute of this cartridge; `per_point` and `pivot` are ResourceInts; `divisor` is a positive integer, 1 when absent. `hit_chance` and `damage` need `world.combat`; `carry_grams` needs `world.carry`. The compiler (`lib/loka/content/derived.ex`) refuses an unresolved attribute (UNRESOLVED_REFERENCE at the term's `attribute`), a term of `hit_chance` or `damage` that names neither or both (SCHEMA_VIOLATION at the term), an unknown skill (UNRESOLVED_REFERENCE at the term's `skill`) or one without `growth` (SCHEMA_VIOLATION there), a missing `attribute@1` (UNDECLARED_CAPABILITY at `world.derived`) and a table without its settings (SCHEMA_VIOLATION at the table). `cartridges/derived_sampler` is the sampler. A cartridge without `world.derived` keeps its bytes, hash and behavior.
 
 ## Item affect declarations
 
@@ -1528,6 +1528,8 @@ A cartridge without them keeps its bytes, hash and behavior. `cartridges/diku_sa
 ## Skill growth and rating declarations
 
 [Skill growth and opposed checks](mechanics.md#skill-growth-and-opposed-checks-toolbox-rows-5-and-g5) read a skill's optional `growth` (`SkillDefinition.growth`, 1 to 8 strictly increasing positive integers), a detail's optional `rating` (`InspectableDetail.rating`, an integer) and the action check `{kind: "opposed", key}` with exactly one of `skill` or `attribute` (source: short keys, expanded like `attribute_threshold`'s). The compiler (`lib/loka/content/skills.ex`, `lib/loka/content/scripted_actions.ex`) synthesizes the reserved fact `uses_<key>` for each skill with growth (an authored fact of that key is RESERVED_FACT) and refuse growth not strictly increasing (SCHEMA_VIOLATION at `growth`), an unresolved skill or attribute (UNRESOLVED_REFERENCE at the check member), an opposed check whose target detail has no `rating` (SCHEMA_VIOLATION at `check`). `cartridges/skills_sampler` is the sampler. A cartridge without these fields keeps its bytes, hash and behavior.
+
+[A win](mechanics.md#a-win-loka-kgd201) is a use too. An item's `weapon.skill` and the optional `world.combat.player_attack.skill` (bare hands) name what it trains; `player_attack.skill` must have `growth` (`Loka.Content.Derived.grown/4`: UNRESOLVED_REFERENCE for an unknown skill, SCHEMA_VIOLATION for one without growth, both at `world.combat.player_attack.skill`), a weapon's skill need not. Give the foes that teach a `world.levelling.kills` entry.
 
 [Skill ranks](mechanics.md#skill-ranks-level-up-rush) add two optional skill fields: `learned`, a TextKey, and `ranks`, a list of `{name, reached?}` TextKeys, one per level. `ranks` needs `growth` and exactly `growth.length + 1` entries (`Loka.Content.Skills.ranks/1`; otherwise SCHEMA_VIOLATION `invalid_value` at `skills/<key>.ranks`); an unknown text is UNRESOLVED_REFERENCE at `skills/<key>.learned` or `skills/<key>.ranks[i].name` or `.reached`. A cartridge without them keeps its bytes and hash.
 
