@@ -371,14 +371,12 @@ test('a copy from before the update is offered as it is, and fits when it is pla
   assert.equal(saved(dir).pin.content_hash, attic.sha256);
 });
 
-// Breaks: a fit of a world with every mechanic: a population without its slots or job, or with a job gone by; a
-// replenishing shelf without its job; an old row changed; a world that stops within 200 presses or does not reopen.
 const showcase = read('protocol/fixtures/toolbox_showcase_hash.json') as Bundled;
 const of = (kind: string, key: string) => `toolbox_showcase@0.0.1:${kind}/${key}`;
 const HENS = of('population', 'hens');
 
-// Breaks: a population without its slots or job, or with a job or a flight of a new game, gone by; a shelf without its
-// job; a raised number of hens without the slots for it, or never born; an old row changed; a world with every
+// Breaks: a population without its members, slots or job, or with a job or a flight of a new game, gone by; a lamp
+// without its fuel, a skin without its drink, a shelf without its job; a raised number of hens without the slots for it, or never born; an old row changed; a world with every
 // mechanic that stops within 200 presses or does not reopen.
 test('the showcase, grown by a population, a shelf and two more hens, plays on', (t) => {
   const next = edited(showcase, (c, ref) => {
@@ -392,6 +390,8 @@ test('the showcase, grown by a population, a shelf and two more hens, plays on',
     };
     Object.assign(hens, { cap: 6, day_target: 6, night_target: 6 });
     c.items[of('item', 'a_loaf')] = { ...c.items[of('item', 'apple')], key: 'a_loaf', location: { in: 'room', room: ref('room', 'midden') } }; // prettier-ignore
+    c.items[of('item', 'a_lamp')] = { ...c.items[of('item', 'attic_lantern')], key: 'a_lamp' };
+    c.items[of('item', 'a_skin')] = { ...c.items[of('item', 'fold_skin')], key: 'a_skin' };
     c.replenish[of('replenish', 'a_loaves')] = { ...c.replenish[of('replenish', 'grain_return')], key: 'a_loaves', every: 7200, items: [ref('item', 'a_loaf')] }; // prettier-ignore
   });
   const walk = (app: App, seed: number) => {
@@ -413,6 +413,10 @@ test('the showcase, grown by a population, a shelf and two more hens, plays on',
   const rows = added(before, after);
   assert.equal(after.rows.length, before.rows.length + rows.length);
   assert.deepEqual(after.rest, before.rest);
+  const count: Record<string, number> = {};
+  for (const { section } of rows) count[section] = (count[section] ?? 0) + 1;
+  // Two ducks and the feather each holds; the loaf, the lamp, the skin; the ducks' two pools of health.
+  assert.deepEqual(count, { containers: 7, created: 4, fuel: 1, jobs: 2, liquids: 1, population_plans: 1, population_slots: 6, resources: 2 }); // prettier-ignore
   assert.deepEqual(due(rows, 'a_ducks'), [57600]); // their first flight, at 16:00
   assert.deepEqual(due(rows, 'a_loaves'), [55200 + 7200]);
   const slots = rows
