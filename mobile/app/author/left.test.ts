@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, hides, label, meanwhile, open, page, press, reload, settle } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, draw, files, hides, label, meanwhile, nodes, open, page, press, put, reload, settle } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { drafts, over } = await import('./build/formwrite.ts');
 const { landed } = await import('./build/landed.ts');
@@ -31,6 +31,8 @@ for (const [file, doc] of Object.entries({
   [ENDS]: { on: { quest: 'quest_1', outcome: 'done' }, control: 'modal', steps: [{ type: 'narrate', text: t }, { type: 'await_ack' }, { type: 'end' }] }, // prettier-ignore
   [TALK]: { npc: 'npc_1', quest: 'quest_1', prompt: t, roles: { npc_1: { npc: 'npc_1', role: 'npc' } }, choices: { done: answer, lost: answer } }, // prettier-ignore
   'quests/quest_1.json': { name: t, objective: { evidence: 'current_state', policy: { item: 'item_1', op: 'has_item' } } }, // prettier-ignore
+  'quests/quest_2.json': { name: t, objective: { evidence: 'current_state', policy: { item: 'item_1', op: 'has_item' } } }, // prettier-ignore
+  'areas/town.json': { items: { lamp: JSON.parse(w.get(ITEM)!) } },
   [ACTION]: { aliases: ['hum'], name: t, priority: 5, target: { kind: 'detail', detail: 'hum', room: 'start' }, outcomes: { success: { narration: { actor: t }, steps } } }, // prettier-ignore
 }))
   w.set(file, JSON.stringify(doc));
@@ -104,7 +106,53 @@ test('words of a field the file has not lead to its box, or to its Add', async (
   };
   const its = await leads(key(ACTION, 'reason'));
   assert.equal((await box(its))?.props.defaultValue, 'psi');
-  await leads(key(ITEM, 'words', 'bare'));
-  await press1((n) => label(n) === 'Name inside a sentence');
-  assert.equal((await box(key(ITEM, 'words', 'bare')))?.props.defaultValue, 'psi');
+  for (const its of [[ITEM], ['areas/town.json', 'items', 'lamp']] as [string, ...string[]][]) {
+    const bare = await leads(key(...its, 'words', 'bare')); // one in an area's one file too
+    await press1((n) => label(n) === 'Name inside a sentence');
+    assert.equal((await box(bare))?.props.defaultValue, 'psi', its[0]);
+  }
+});
+
+// Breaks: an ending refused (no key) cannot be discarded, still stands in its box once it is, or stays typed for the next quest picked.
+test('a refused ending is gone once discarded, or with its quest', async () => {
+  const at = key(ENDS, 'on', 'outcome');
+  page.at = `def:${ENDS}`;
+  for (const name of ['Edit when it plays', 'quest 1 ends as done'])
+    await press1((n) => label(n) === name);
+  for (const name of ['Discard', 'quest 2']) {
+    const { props, key: drawn } = (await box(at)) ?? assert.fail('no box');
+    props.onFocus?.({});
+    props.onChangeText('Psi!');
+    await draw();
+    (await box(at))!.props.onBlur();
+    await settle();
+    assert.equal(drafts.get(at), 'Psi!', 'refused, and kept');
+    await press1((n) => label(n) === name);
+    assert.equal(drafts.has(at), false, name);
+    assert.notEqual((await box(at))?.key, drawn, `${name}: drawn anew, without it`);
+  }
+});
+
+// Break: typed as `not done`, the key `not_done` is taken for it, saved, and the words are dropped.
+test('a key that only reads like what was typed is not it', async () => {
+  const at = key(ENDS, 'on', 'outcome');
+  put(ENDS, files().get(ENDS)!.replace('"done"', '"not_done"'));
+  drafts.set(at, 'not done');
+  landed();
+  await settle();
+  hides();
+  assert.equal(drafts.get(at), 'not done');
+});
+
+// Break: the row of words for an Add pressed in a room's own page (a person's there, its Add) opens no page, or a wrong one.
+test('words for an Add in the room lead to what was open there', async () => {
+  const { opened } = await import('./build/one.ts');
+  const { unmade } = await import('./build/formwrite.ts');
+  unmade.set(JSON.stringify(['start:npc:npc_1', 'Add answer', null]), { typed: 'psi' });
+  const { checked } = await import('./build/checks.tsx');
+  const [none, was] = [() => {}, page.at];
+  const rows = nodes(checked({ text: {}, said: [] }, async () => [200, []], none, none));
+  await press(buttons(rows).find((n) => /Add answer/.test(label(n))) ?? assert.fail('no row'));
+  assert.equal(opened(), 'start:npc:npc_1');
+  assert.equal(page.at, was, 'no other page');
 });

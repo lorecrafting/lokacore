@@ -20,6 +20,7 @@ import {
 import { go, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, discardField, drafts, id, unaim, unmade, type At } from './formwrite.ts';
 import { heading } from './homes.tsx';
+import { opens } from './one.ts';
 import { onward, sheetOf, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
@@ -31,7 +32,7 @@ import { asName, led, plain, thingIn, visit } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
 import { PROSE } from './sentence.tsx';
-import { act, called, rare } from './sheet.tsx';
+import { act, called, parts, rare } from './sheet.tsx';
 import type { Said } from './play.tsx';
 
 const WORDS = {
@@ -254,8 +255,12 @@ function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fi
 function unmadeRow(by: string, typed: string, to: Act) {
   const [spot, label, value] = JSON.parse(by) as (string | null)[];
   const at = `typed ${by}`;
-  const on = spot && spot !== 'book' ? spot : undefined;
-  const press = pressed(at, to, () => (to.close(), on && known.open(on)));
+  const on = spot && parts(spot)[0] ? spot : undefined; // else in the Book: under what stands open there (one.ts), or none
+  const press = pressed(at, to, () => {
+    to.close();
+    if (on) known.open(on);
+    else if (spot?.includes(':')) opens(spot);
+  });
   const what = value || label || WORDS.add;
   const drop = () => (unmade.delete(by), known.redraw(), to.redraw());
   return row(

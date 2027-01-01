@@ -9,13 +9,15 @@ import { leftFields } from './linedraft.ts';
 import { io, working } from './roomedit.tsx';
 
 let read: unknown; // the /story the files were last read under
+const isThing = (path: Step[], v: unknown) =>
+  known.nodes.some((n) => n.kind === pickKind(path) && n.ref.endsWith(`/${v}`));
 /** `v` at `path` as its box may have it: a length and a thing named are not typed as the file has them. */
 const saidOf = (path: Step[], v: any) =>
   v === undefined // a field the file has not
     ? []
     : [
         String(v?.prose ?? v),
-        typeof v === 'number' ? timed(v) : typeof v === 'string' && nameOf(pickKind(path), v),
+        typeof v === 'number' ? timed(v) : isThing(path, v) && nameOf(pickKind(path), v),
       ];
 /** Reads the files with words not saved, once under each /story: those they have by now were saved after all, the page gone
  * before its answer, and are not to come back once undone (loka-kl6f7). A page of a file never made has no box for the
