@@ -24,12 +24,12 @@ const KEY = { op: 'has_item', item: 'key' };
 const SHOWN = { applied: 'cut', refreshed: 'anew', tick: 'drip', expired: 'heal' };
 /** One of each kind with every field, but a spawn's chance: the kernel takes no floor with it. */
 const WHOLE = {
-  barriers: { name: 'gate', initial: 'locked', keywords: ['gate', 'bars'], key_item: 'key', opens_when: KEY, tags: ['iron'] }, // prettier-ignore
+  barriers: { name: 'gate', initial: 'locked', keywords: ['gate', 'bars'], key_item: 'key', opens_when: KEY, opens_reason: 'worn', closes_when: KEY, closes_reason: 'plain', tags: ['iron'] }, // prettier-ignore
   bleeds: { duration: 60, hp_loss: 1, tick_every: 6, narration: SHOWN },
   liquids: { name: 'ale', applies: ['merry'], cures: ['chill'], drink_amount: 1, resource: 'hp', amount: 2, grams_per_unit: 1, unit_label: 'cups' }, // prettier-ignore
   populations: { npc: 'bram', area: ['hall', 'yard'], home: 'hall', cap: 3, day_target: 1, night_target: 2, night_start: 20, night_end: 6, replacement_delay: 60, wander_interval: 60, birth_when: KEY, wander_when: KEY, floor: 1, item: 'key', corpse: 'body', pack: { assist: true }, scavenge: { chance: 5, narration: 'cut' }, sight: 'day', hunts: ['flock'], member_role: 'prey', trail: 'spoor', walks: true }, // prettier-ignore
   services: { provider: 'bram', action: 'buy', name: 'ride', narration: 'cut', currency: 'coin', price: 3, benefit: { op: 'entitlement', fact: 'paid', escrow: { items: ['key', 'pole'], quantity: 2, custody: 'yard', output: 'boat', ready_after: 3600 } } }, // prettier-ignore
-  structures: { name: 'hut', description: 'plain', variants: [{ when: KEY, description: 'worn' }], locks: { enter: KEY }, ruin: 'fallen', weathering: 'new', max_per_owner: 1, tags: ['shelter'] }, // prettier-ignore
+  structures: { name: 'hut', description: 'plain', variants: [{ when: KEY, description: 'worn' }], locks: { enter: KEY, enter_reason: 'plain' }, ruin: 'fallen', weathering: 'new', max_per_owner: 1, tags: ['shelter'] }, // prettier-ignore
   topics: { name: 'hut', fact: 'heard' },
   transports: { room: 'hall', detail: 'cart', destination: 'yard', reverse: 'back', fare: 5, currency: 'coin', recipient: 'bram', recovery_rooms: ['hall'], name: 'ride', narration: 'cut', action: 'board' }, // prettier-ignore
 } as const;
@@ -154,7 +154,7 @@ async function reached(p: Page) {
 
 /** Every field of these kinds, by hand. `abstract` and `extends` are in the Add. */
 const COVERED: Record<Kind, string> = {
-  barriers: 'name initial keywords key_item opens_when tags',
+  barriers: 'name initial keywords key_item opens_when opens_reason closes_when closes_reason tags',
   services: 'provider action name narration currency price benefit',
   topics: 'name fact',
   bleeds: 'duration hp_loss narration tick_every',
@@ -183,7 +183,7 @@ const bare = (s: string) => s.replaceAll(/, about [^,.]*real time/g, '');
 const only = (doc: object, keys: string) =>
   Object.fromEntries(Object.entries(doc).filter(([k]) => keys.split(' ').includes(k)));
 const ADDS: Partial<Record<Kind, string[]>> = {
-  barriers: ['Opens only if', 'Tags'],
+  barriers: ['Opens only if', 'Closes only if', 'Tags'],
   liquids: ['Statuses it gives', 'Statuses it cures'],
   populations: ['Chance one comes at each move', 'Always kept alive', 'Item each carries', 'Hunter or prey', 'Fights as a pack', 'Picks things up', 'Goes through doors', 'Spawns only if', 'Moves only if'], // prettier-ignore
   structures: ['Who can go in', 'Most one player can own', 'Status that mending cures', 'Tags', 'Other descriptions', 'Status it has when new or mended'], // prettier-ignore

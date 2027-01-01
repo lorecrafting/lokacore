@@ -132,6 +132,20 @@
       "delete": "world.tsx"
     }
   },
+  "barriers.closes_reason": {
+    "book": {
+      "create": "world.tsx",
+      "edit": "world.tsx",
+      "delete": "world.tsx"
+    }
+  },
+  "barriers.closes_when": {
+    "book": {
+      "create": "world.tsx",
+      "edit": "world.tsx",
+      "delete": "world.tsx"
+    }
+  },
   "barriers.initial": {
     "book": {
       "create": "world.tsx",
@@ -154,6 +168,13 @@
     }
   },
   "barriers.name": {
+    "book": {
+      "create": "world.tsx",
+      "edit": "world.tsx",
+      "delete": "world.tsx"
+    }
+  },
+  "barriers.opens_reason": {
     "book": {
       "create": "world.tsx",
       "edit": "world.tsx",

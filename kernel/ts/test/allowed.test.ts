@@ -23,6 +23,11 @@ test('a field waits for the field it needs; a seeded one carries every key the c
     [pass('liquids', 'amount', {}), pass('liquids', 'amount', { resource: 'hp' })],
     [false, true],
   );
+  for (const verb of ['opens', 'closes'])
+    assert.deepEqual(
+      [{}, { [`${verb}_when`]: {} }].map((doc) => pass('barriers', `${verb}_reason`, doc)),
+      [false, true],
+    );
   assert.deepEqual(
     [pass('skills', 'hidden', {}), pass('skills', 'hidden', { prerequisite: {} })],
     [false, true],
@@ -104,6 +109,7 @@ test('a field waits for the field it needs; a seeded one carries every key the c
 test('a policy field waits for policy and an ambient for emote', () => {
   const rows = [
     ['barriers', 'opens_when', 'policy'],
+    ['barriers', 'closes_when', 'policy'],
     ['dialogues', 'policy', 'policy'],
     ['dialogues.choices', 'policy', 'policy'],
     ['populations', 'birth_when', 'policy'],

@@ -64,6 +64,7 @@ const OWN: Record<string, Record<string, string>> = {
     'variants.description': 'Description',
     locks: 'Who can go in',
     'locks.enter': 'Only if',
+    'locks.enter_reason': 'Words when they cannot',
     max_per_owner: 'Most one player can own',
     weathering: 'Status it has when new or mended',
     ruin: 'Status that mending cures',

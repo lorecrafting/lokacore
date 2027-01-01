@@ -55,6 +55,14 @@ export function serviceSaid(d: Obj, v: Value, named: Named, short: Short, clock:
   ];
 }
 
+/** What must hold for a door to open or close, and the words the player reads when it does not. */
+function gate(d: Obj, v: Value, named: Named, verb: 'open' | 'close'): Piece[][] {
+  const [when, why] = [`${verb}s_when`, `${verb}s_reason`];
+  if (!d[when]) return [];
+  const words = d[why] ? `“${named('text', d[why])}”` : 'the game’s own words';
+  return [[`The player can ${verb} it only if `, v(named('condition', d[when]), when), '. If not, they read ', v(words, why), '.']]; // prettier-ignore
+}
+
 /** A door or a lid. */
 export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const key = d.key_item
@@ -63,9 +71,8 @@ export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
   return [
     ['It starts ', v(n(d.initial), 'initial'), '.'],
     key,
-    ...(d.opens_when
-      ? [['The player can open it only if ', v(named('condition', d.opens_when), 'opens_when'), '.']] // prettier-ignore
-      : []),
+    ...gate(d, v, named, 'open'),
+    ...gate(d, v, named, 'close'),
     ...(each(d.tags).length
       ? [['It is tagged ', v(list(each(d.tags).map(words)), 'tags'), '.']]
       : []),
