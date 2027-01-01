@@ -15,7 +15,7 @@
   "steps": [
     {
       "op": "status.apply",
-      "status": "asleep"
+      "status": "drowsed"
     }
   ]
 }

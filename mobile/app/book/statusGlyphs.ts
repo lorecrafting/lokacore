@@ -68,6 +68,7 @@ export const glyphs: Record<string, string> = {
   'condition.steadied':
     'M10 6.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 8.5v10.5M9 11.5h6M5 13.5a7 5.5 0 0 0 14 0',
   'condition.night_eyes': `M5 12c1.8-3.2 4.2-5 7-5s5.2 1.8 7 5c-1.8 3.2-4.2 5-7 5s-5.2-1.8-7-5z${dot(12, 12)}`,
+  'condition.drowsed': 'M7.5 10h9l2.5 9h-14zM9.5 10a2.5 2.5 0 1 1 5 0',
   'condition.water_breath': `M9 12.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14 7a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M5 18.5${wave}`,
   'condition.clear_mind': `M7.5 16v-5a4.5 4.5 0 0 1 9 0v5M5 16h14${dot(12, 18.5)}`,
   'condition.mending': 'M5 12h14M8.5 9v6M12 9v6M15.5 9v6',

@@ -87,6 +87,14 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 - **A typed word is a plain word** (`aliases`): one with `_` in it reaches the author's page in Build as a file key.
 - **Eaten and drunk things are gone for good.** Replenish cannot bring them back.
 - **A JSON dialogue lists its choices by key**, in alphabetical order, so name the leaving one to sort last (`walk_on`).
+- **A talk whose `roles` name a thing** opens only for a player who holds it, all of it. A hand-over inside a longer talk
+  needs a dialogue of its own: a `has_item` policy, a key that sorts before the long one, and a `walk_on` whose `then` is it.
+- **Some steps belong to rules, not actions:** stamping or adjusting a fact, and any state. Let the action emit an event and a
+  rule on `action_completed` do them. One lesson to a choice.
+- **A rule with `after` reads its `when` at the event**, not when it fires. To end a state in time, give it that `duration`.
+- **A blind state on the player** (`asleep`) reads "too dark to see", and people seem to leave. To hold a player still, use a
+  state that only `allows` `wait`.
+- **Spare copies of a thing** go in one container in a sealed room; loose in the room they are lint findings.
 - **A world on the real clock** (`time_policy` `real_elapsed`) refuses `wait` in a path file, and no path file can steal or
   light a lamp. Prove those ways in a kernel test, and say so.
 

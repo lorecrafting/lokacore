@@ -89,6 +89,7 @@ Status `planned (plan N)` means that showcase plan ([plan 1](showcase/hub-and-fi
 | puzzles x barriers x readables | traps | `lever_hall`, `lever_vault`, `dial_vault` | `showcase_traps.test.ts` (traps 5, 6) | built |
 | fear x pack x offered action x death | traps | `chief_den` (the bones' Shout begone card) | `showcase_traps.test.ts` (traps 8, 9) | built |
 | shared states (asleep, unseen, wet, poisoned) x theft x lock x skills taught by a person | Withy End | `hospice_gate` (the keepers, the nap at one and the wicket), `withy_ledge` (rope, hands), `hospice_garden` (the snare), `hospice_cellar` (the press) | `kernel/ts/test/showcase_withy.test.ts`, `paths/withy_gate_seen.txt`, `paths/withy_rope.txt`, `paths/withy_well_rope.txt` | built |
+| herbs by hour and season x skills taught by a person x draughts (breath, night eyes, clear head) x shared states x cures | Withy End | `hedge_house` (Ibb's bench and bed), `withy_ledge` (sleep-root, the drain), `hospice_drain` (the chain), `hospice_gate` (the brazier, the ale), `hospice_garden` (the pot), `hospice_cellar` (the marks), `withy_sickroom` (the healer) | `kernel/ts/test/showcase_withy.test.ts` | built |
 
 ## How a batch adds a district
 

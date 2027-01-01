@@ -9,6 +9,33 @@
       "to": "hospice_ward"
     }
   },
+  "variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "pot_over",
+        "equals": true
+      },
+      "description": "room.hospice_garden.pot"
+    },
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "named",
+            "key": "flower_open"
+          },
+          {
+            "op": "time_since",
+            "fact": "flower_picked",
+            "at_least": 21600
+          }
+        ]
+      },
+      "description": "room.hospice_garden.open"
+    }
+  ],
   "details": {
     "night_flowers": {
       "aliases": [
