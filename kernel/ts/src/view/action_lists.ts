@@ -22,6 +22,7 @@ import type {
   CommandPayload,
   EntityId,
   ErrorCode,
+  GameError,
   Key,
   TargetSpec,
 } from '../contracts.gen.ts';
@@ -38,12 +39,12 @@ import { bodyOf, type Steps, type World, type NpcEntity } from '../runtime/decis
 import { oneTalk } from '../mechanics/dialogue/fall_through.ts';
 import { MODAL, speaks, talkRefused } from '../mechanics/dialogue/shared.ts';
 import { holds } from '../mechanics/policy.ts';
-import * as barrier from '../mechanics/barrier/rule.ts';
 import * as equipment from '../mechanics/equipment/rule.ts';
 import * as position from '../mechanics/position/shared.ts';
 import { cmp } from '../foundation/validate.ts';
 import { carrying } from '../mechanics/containment/shared.ts';
 import { unpaid } from '../mechanics/resource.ts';
+import { door, doorOffered, doorTold, exitDoor } from './doors.ts';
 import { giveAdmission, itemPairs, unmetered } from './item_pairs.ts';
 import { theftRefused } from '../mechanics/containment/theft.ts';
 import { movable as movableItem } from '../runtime/created.ts';
@@ -135,7 +136,7 @@ export function lists(world: World, actor: CharacterId, steps = unmetered()) {
         foodActions(world, actor, id, set, steps),
         useActions(world, actor, id, set, steps, use),
       ),
-    door: (direction: Key) => listed((a) => door(a) && usable(world, actor, a, set, { direction })),
+    door: (direction: Key) => exitDoor(listed, world, actor, set, { direction }),
   };
 }
 
@@ -178,7 +179,7 @@ function entityOffered(
   return door(a)
     ? a.command !== 'knock' &&
         lidded(world, id) &&
-        usable(world, actor, a, set, { target_id: id as EntityId })
+        doorOffered(world, actor, a, set, { target_id: id as EntityId })
     : nested
       ? !!a.engine && a.command === 'take'
       : a.target.kind === 'entity' &&
@@ -200,7 +201,7 @@ function advertise(
   actor: CharacterId,
   a: Offered,
   set: ActionSet,
-  admit: Record<'take' | 'give', (item: EntityId) => ErrorCode | undefined>,
+  admit: Record<'take' | 'give', (item: EntityId) => ErrorCode | GameError | undefined>,
   steps: { n: number },
   id?: string,
   scope?: string,
@@ -275,7 +276,6 @@ function harvestOffered(
   return code ?? harvest(world, actor, target, steps, method);
 }
 
-const door = (a: Offered) => a.command === 'knock' || Object.hasOwn(barrier.MOVES, a.command);
 // Only an item with a barrier can take a door verb; skips usable's admission for every other entity.
 const lidded = (world: World, id: string) => {
   const e = world.entities[id];
@@ -304,25 +304,13 @@ const isMove = (a: Offered) => a.scripted?.target.kind === 'move';
 const admittedNow = (world: World, actor: CharacterId, a: Offered) =>
   a.scripted && !isMove(a) ? admission(world, a.scripted, actor, bodyOf(world, actor)!) : undefined;
 // The curse holding a worn item on (mechanics.md Held on): its Remove stays listed with it (loka-x6t.38);
-// or the full queue a move cannot join.
+// or the full queue a move cannot join; or the author's words for a door that will not open or close.
 function heldOn(world: World, actor: CharacterId, a: Offered, set: ActionSet, item?: string) {
   if (isMove(a)) return queueRefused(world, bodyOf(world, actor)!);
+  if (door(a)) return doorTold(world, actor, a, set, { target_id: item as EntityId });
   const r =
     a.command === 'remove' && item !== undefined && equipRefused(world, actor, a, set, item);
   return typeof r === 'object' && r.cause === 'cursed' ? r : undefined;
-}
-
-// True when step would accept door verb `a` by `actor` at `site` (an exit's direction or an
-// item's id) now: admission (refusal), then barrier@1's checks (barrier.transition).
-function usable(world: World, actor: CharacterId, a: Offered, set: ActionSet, site: barrier.Site) {
-  const steps = { n: 0 };
-  const payload = { type: a.command, ...site, actor_id: actor } as CommandPayload;
-  return (
-    !refusal(world, payload, steps, a.key, set) &&
-    typeof (a.command === 'knock'
-      ? barrier.knock(world, actor, site.direction!)
-      : barrier.transition(world, actor, a.command, site, steps)) !== 'string'
-  );
 }
 
 function movable(world: World, a: Offered, id?: string): boolean {

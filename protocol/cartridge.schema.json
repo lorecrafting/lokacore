@@ -2726,7 +2726,15 @@
           "properties": {
             "enter": {"description":"The policy a character must meet to enter the built room.",
               "$ref": "policy.schema.json#/$defs/Policy"
+            },
+            "enter_reason": {"description":"What the player reads when the built room's condition refuses them, in place of the engine's words.",
+              "$ref": "text.schema.json#/$defs/TextKey"
             }
+          },
+          "dependentRequired": {
+            "enter_reason": [
+              "enter"
+            ]
           },
           "additionalProperties": false
         },

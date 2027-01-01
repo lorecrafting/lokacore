@@ -1173,11 +1173,20 @@
         },
         "locks": {
           "additionalProperties": false,
+          "dependentRequired": {
+            "traverse_reason": [
+              "traverse"
+            ]
+          },
           "description": "A condition the player must meet to go through this exit; otherwise the move is refused.",
           "properties": {
             "traverse": {
               "$ref": "#/$defs/Policy",
               "description": "A condition the player must meet to go through this exit."
+            },
+            "traverse_reason": {
+              "$ref": "#/$defs/TextKey",
+              "description": "What the player reads when this exit's condition refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -6429,6 +6438,10 @@
             "traverse": {
               "$ref": "#/$defs/partial.Policy",
               "description": "A condition the player must meet to go through this exit."
+            },
+            "traverse_reason": {
+              "$ref": "#/$defs/partial.TextKey",
+              "description": "What the player reads when this exit's condition refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -9062,6 +9075,14 @@
       "additionalProperties": false,
       "description": "A door, gate, or passage between rooms that can be opened, closed, locked, or unlocked. Exits name the barrier to control passage; an optional key item lets players lock and unlock it.",
       "properties": {
+        "closes_reason": {
+          "$ref": "#/$defs/partial.TextKey",
+          "description": "What the player reads when closes_when keeps the barrier open, in place of the engine's words."
+        },
+        "closes_when": {
+          "$ref": "#/$defs/partial.Policy",
+          "description": "A condition that must be met before the player can close the barrier; a broken door has one that fails. Nothing else is affected, and a reaction may still close it."
+        },
         "extends": { "$ref": "#/$defs/Key" },
         "initial": {
           "$ref": "#/$defs/BarrierState",
@@ -9081,6 +9102,10 @@
         "name": {
           "$ref": "#/$defs/partial.TextKey",
           "description": "The words for the barrier's short description."
+        },
+        "opens_reason": {
+          "$ref": "#/$defs/partial.TextKey",
+          "description": "What the player reads when opens_when keeps the barrier shut, in place of the engine's words."
         },
         "opens_when": {
           "$ref": "#/$defs/partial.Policy",
@@ -9410,9 +9435,17 @@
               "$ref": "#/$defs/partial.Policy",
               "description": "A condition the player must meet to take this item or anything inside it."
             },
+            "get_reason": {
+              "$ref": "#/$defs/partial.TextKey",
+              "description": "What the player reads when the condition to take refuses them, in place of the engine's words."
+            },
             "put": {
               "$ref": "#/$defs/partial.Policy",
               "description": "A condition the player must meet to put something into this container."
+            },
+            "put_reason": {
+              "$ref": "#/$defs/partial.TextKey",
+              "description": "What the player reads when the condition to put refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -9839,6 +9872,10 @@
             "get": {
               "$ref": "#/$defs/partial.Policy",
               "description": "A condition the player must meet to take an item this NPC holds."
+            },
+            "get_reason": {
+              "$ref": "#/$defs/partial.TextKey",
+              "description": "What the player reads when the condition refuses them. With it, the player sees what the condition keeps from them; without it, those things stay unseen."
             }
           },
           "type": "object"
@@ -11121,6 +11158,10 @@
             "enter": {
               "$ref": "#/$defs/partial.Policy",
               "description": "A condition the player must meet to come into this room."
+            },
+            "enter_reason": {
+              "$ref": "#/$defs/partial.TextKey",
+              "description": "What the player reads when this room's condition refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -11814,6 +11855,10 @@
             "enter": {
               "$ref": "#/$defs/partial.Policy",
               "description": "The policy a character must meet to enter the built room."
+            },
+            "enter_reason": {
+              "$ref": "#/$defs/partial.TextKey",
+              "description": "What the player reads when the built room's condition refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -11976,8 +12021,24 @@
     "source.BarrierDefinition": {
       "$comment": "21 §5 Barrier",
       "additionalProperties": false,
+      "dependentRequired": {
+        "closes_reason": [
+          "closes_when"
+        ],
+        "opens_reason": [
+          "opens_when"
+        ]
+      },
       "description": "A door, gate, or passage between rooms that can be opened, closed, locked, or unlocked. Exits name the barrier to control passage; an optional key item lets players lock and unlock it.",
       "properties": {
+        "closes_reason": {
+          "$ref": "#/$defs/TextKey",
+          "description": "What the player reads when closes_when keeps the barrier open, in place of the engine's words."
+        },
+        "closes_when": {
+          "$ref": "#/$defs/Policy",
+          "description": "A condition that must be met before the player can close the barrier; a broken door has one that fails. Nothing else is affected, and a reaction may still close it."
+        },
         "initial": {
           "$ref": "#/$defs/BarrierState",
           "description": "The barrier's state in a fresh world."
@@ -11996,6 +12057,10 @@
         "name": {
           "$ref": "#/$defs/TextKey",
           "description": "The words for the barrier's short description."
+        },
+        "opens_reason": {
+          "$ref": "#/$defs/TextKey",
+          "description": "What the player reads when opens_when keeps the barrier shut, in place of the engine's words."
         },
         "opens_when": {
           "$ref": "#/$defs/Policy",
@@ -12353,15 +12418,31 @@
         },
         "locks": {
           "additionalProperties": false,
+          "dependentRequired": {
+            "get_reason": [
+              "get"
+            ],
+            "put_reason": [
+              "put"
+            ]
+          },
           "description": "Conditions to take this item (get) or put things into it (put); a player who fails one is refused.",
           "properties": {
             "get": {
               "$ref": "#/$defs/Policy",
               "description": "A condition the player must meet to take this item or anything inside it."
             },
+            "get_reason": {
+              "$ref": "#/$defs/TextKey",
+              "description": "What the player reads when the condition to take refuses them, in place of the engine's words."
+            },
             "put": {
               "$ref": "#/$defs/Policy",
               "description": "A condition the player must meet to put something into this container."
+            },
+            "put_reason": {
+              "$ref": "#/$defs/TextKey",
+              "description": "What the player reads when the condition to put refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -12818,11 +12899,20 @@
         },
         "locks": {
           "additionalProperties": false,
+          "dependentRequired": {
+            "get_reason": [
+              "get"
+            ]
+          },
           "description": "A condition the player must meet to take an item this NPC holds; otherwise taking it is refused.",
           "properties": {
             "get": {
               "$ref": "#/$defs/Policy",
               "description": "A condition the player must meet to take an item this NPC holds."
+            },
+            "get_reason": {
+              "$ref": "#/$defs/TextKey",
+              "description": "What the player reads when the condition refuses them. With it, the player sees what the condition keeps from them; without it, those things stay unseen."
             }
           },
           "type": "object"
@@ -14353,11 +14443,20 @@
         },
         "locks": {
           "additionalProperties": false,
+          "dependentRequired": {
+            "enter_reason": [
+              "enter"
+            ]
+          },
           "description": "A condition the player must meet to enter this room; otherwise the move is refused.",
           "properties": {
             "enter": {
               "$ref": "#/$defs/Policy",
               "description": "A condition the player must meet to come into this room."
+            },
+            "enter_reason": {
+              "$ref": "#/$defs/TextKey",
+              "description": "What the player reads when this room's condition refuses them, in place of the engine's words."
             }
           },
           "type": "object"
@@ -15162,11 +15261,20 @@
         },
         "locks": {
           "additionalProperties": false,
+          "dependentRequired": {
+            "enter_reason": [
+              "enter"
+            ]
+          },
           "description": "Rules for the built room; enter is the policy a mover must meet to come in.",
           "properties": {
             "enter": {
               "$ref": "#/$defs/Policy",
               "description": "The policy a character must meet to enter the built room."
+            },
+            "enter_reason": {
+              "$ref": "#/$defs/TextKey",
+              "description": "What the player reads when the built room's condition refuses them, in place of the engine's words."
             }
           },
           "type": "object"

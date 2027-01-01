@@ -314,7 +314,21 @@
             },
             "put": {"description":"A condition the player must meet to put something into this container.",
               "$ref": "policy.schema.json#/$defs/Policy"
+            },
+            "get_reason": {"description":"What the player reads when the condition to take refuses them, in place of the engine's words.",
+              "$ref": "text.schema.json#/$defs/TextKey"
+            },
+            "put_reason": {"description":"What the player reads when the condition to put refuses them, in place of the engine's words.",
+              "$ref": "text.schema.json#/$defs/TextKey"
             }
+          },
+          "dependentRequired": {
+            "get_reason": [
+              "get"
+            ],
+            "put_reason": [
+              "put"
+            ]
           },
           "additionalProperties": false
         }
@@ -787,7 +801,15 @@
           "properties": {
             "get": {"description":"A condition the player must meet to take an item this NPC holds.",
               "$ref": "policy.schema.json#/$defs/Policy"
+            },
+            "get_reason": {"description":"What the player reads when the condition refuses them. With it, the player sees what the condition keeps from them; without it, those things stay unseen.",
+              "$ref": "text.schema.json#/$defs/TextKey"
             }
+          },
+          "dependentRequired": {
+            "get_reason": [
+              "get"
+            ]
           },
           "additionalProperties": false
         },

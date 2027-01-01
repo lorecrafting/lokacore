@@ -23,6 +23,7 @@ import * as patrol from '../patrol/sequence.ts';
 import * as expedition from '../expedition/sequence.ts';
 import { exitOf, exitTo, hidden } from '../lookups.ts';
 import { lockRefused } from '../locks.ts';
+import { transition } from '../barrier/rule.ts';
 import { notStanding, standing } from '../position/shared.ts';
 import { closeEncounter } from '../combat/shared.ts';
 import { settled as crowSettled } from '../crow/behavior.ts';
@@ -158,6 +159,18 @@ type Planned = Extract<ReturnType<typeof movementPlan>, { body: unknown }>;
 export const planned = (plan: Planned | ErrorCode | GameError): plan is Planned =>
   typeof plan !== 'string' && 'body' in plan;
 
+/** What bars an exit; a closed door the actor cannot open says why, in the words Open is refused with. */
+function shut(
+  world: World,
+  actor: CharacterId,
+  direction: Key,
+  code: ErrorCode,
+  steps: { n: number },
+): ErrorCode | GameError {
+  const t = code === 'exit_closed' && transition(world, actor, 'open', { direction }, steps);
+  return typeof t === 'object' && 'message' in t ? { ...t, code } : code;
+}
+
 /** Read-only ordinary movement checks, reused before random escape selection. */
 export function movementPlan(
   world: World,
@@ -174,11 +187,11 @@ export function movementPlan(
   const there = to && world.roomIds[refString(to)];
   if (!there || hidden(world, world.rooms[here], direction, actor_id)) return 'not_found' as const;
   const barred = passage(world, world.rooms[here], direction, actor_id, steps);
-  if (barred) return barred;
+  if (barred) return shut(world, actor_id, direction, barred, steps);
   const exit = exitOf(world.rooms[here], direction)!;
   const locked =
-    lockRefused(world, actor_id, exit.locks?.traverse, undefined, steps) ??
-    lockRefused(world, actor_id, world.rooms[there].locks?.enter, undefined, steps);
+    lockRefused(world, actor_id, exit.locks, 'traverse', undefined, steps) ??
+    lockRefused(world, actor_id, world.rooms[there].locks, 'enter', undefined, steps);
   if (locked) return locked;
   if (!crossable(world, body, there)) return 'invalid_state' as const;
   const horse = mounted(world, actor_id);
