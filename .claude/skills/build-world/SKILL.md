@@ -77,6 +77,9 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
   actions teach nothing. Each `check` needs its own `key`; for one rule over many actions, let each emit the same event.
 - **An untrained player fails the first check at rating 1 and passes the second.** It is not luck: say so in the lines.
 - **An action is always listed**, refused or not, so its label must not name what has not been found yet.
+- **A card nobody can open.** A detail's page opens only when it has an action, a `readable`, a bed or the like. Text that
+  changes goes in the description's `variants`; a `readable`'s own text is fixed.
+- **Two rules that write one thing at once** (a fact, a door) stop the game: let one write, and gate the other on it.
 - **Somebody who moves by the hour** needs a `room_line_variants` entry for every room but their first, or the page says only
   that they are here. `clock_hour` fires once however long the player was away: start from `entity_entered_room` instead.
 - **A typed word is a plain word** (`aliases`): one with `_` in it reaches the author's page in Build as a file key.

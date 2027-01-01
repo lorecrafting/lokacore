@@ -66,7 +66,12 @@
           },
           "description": "detail.withy_board.new"
         }
-      ]
+      ],
+      "readable": {
+        "label": "actions.read_sign",
+        "text": "readable.withy_board",
+        "title": "detail.withy_board.title"
+      }
     }
   }
 }

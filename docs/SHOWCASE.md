@@ -88,7 +88,7 @@ Status `planned (plan N)` means that showcase plan ([plan 1](showcase/hub-and-fi
 | traps x statuses x reset x senses | traps | `sapper_stair` (search, disarm), `plate_passage` | `kernel/ts/test/showcase_traps.test.ts` (traps 1-4, 7) | built |
 | puzzles x barriers x readables | traps | `lever_hall`, `lever_vault`, `dial_vault` | `showcase_traps.test.ts` (traps 5, 6) | built |
 | fear x pack x offered action x death | traps | `chief_den` (the bones' Shout begone card) | `showcase_traps.test.ts` (traps 8, 9) | built |
-| shared states (asleep, unseen, wet, poisoned) x theft x lock x skills taught by a person | Withy End | `hospice_gate` (the keepers and the wicket), `withy_ledge` (rope, hands), `hospice_garden` (the snare), `hospice_cellar` (the press) | `kernel/ts/test/showcase_withy.test.ts`, `paths/withy_gate_seen.txt`, `paths/withy_rope.txt` | built |
+| shared states (asleep, unseen, wet, poisoned) x theft x lock x skills taught by a person | Withy End | `hospice_gate` (the keepers, the nap at one and the wicket), `withy_ledge` (rope, hands), `hospice_garden` (the snare), `hospice_cellar` (the press) | `kernel/ts/test/showcase_withy.test.ts`, `paths/withy_gate_seen.txt`, `paths/withy_rope.txt`, `paths/withy_well_rope.txt` | built |
 
 ## How a batch adds a district
 
