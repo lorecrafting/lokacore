@@ -1349,7 +1349,7 @@
   "narration.nell_ash.press": "Nell lowers her voice and says to you, \"Tam saw Wat at the toll gate, asking after his brother. Hal has sat in the toll cell since the fair on the Reeve's word, and the paper that would let him out never came down the fell.\"",
   "narration.nell_rumour.press": "Nell lowers her voice and says to you, \"Tam saw the mill loft burn, and the miller's lost son watching it.\"",
   "narration.nell_talk.leave": "You take your leave.",
-  "narration.off_balance.applied": "{actor} staggers, off balance.",
+  "narration.off_balance.applied": "Your foe staggers, off balance.",
   "narration.off_balance.expired": "The footing comes back.",
   "narration.oil_winch": "You work oil into it.",
   "narration.on_guard.applied": "Your guard is up.",

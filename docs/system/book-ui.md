@@ -1070,7 +1070,7 @@ the World log. A new encounter replaces the ended page; nothing is stored, so re
 after a closure shows the World. A pending save keeps the confirmed
 encounter and existing retry behavior; a refusal remains visible on the combat page. The UI
 never presents an unconfirmed hit, death, escape or encounter end as committed. Results
-narrate once through the existing subscription and cartridge text. Combat narration draws on the
+narrate once through the existing subscription and cartridge text. Combat narration, a [move](mechanics.md#moves-loka-yv6fu2)'s words, its strike's and its reason when dropped among it, draws on the
 combat page and its retained history and also lands in the World room event log, the full record
 (owner 2026-10-24), including the engage line, closure, death and Flee; a closure that changes room
 leaves the fight's lines (including "You flee north." or "You fall.") in the fight room's log, and the room reached

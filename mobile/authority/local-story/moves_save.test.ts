@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { gameView, newWorld } from '../../../kernel/ts/src/index.ts';
 import { at, movesCartridge } from '../../../kernel/ts/test/moves_world.ts';
 import { openStory } from './authority.ts';
+import { combatLines } from './combat-lines.ts';
 import { bundled, coldReopen, elapsedHost } from './__tests__/elapsed-host.test.ts';
 
 // Breaks: the list is gone after a reopen; a press sent again lines its move up twice; a round sent again uses a
@@ -66,4 +67,17 @@ test('the moves lined up survive a reopen, and each press and round counts once'
   reopen();
   assert.equal(queue(), undefined);
   coldReopen(path, bundle);
+});
+
+// Breaks (book-ui.md "Live combat response"): the fight's page loses a move's words, its strike's (told in place of the fight's
+// own) or why its round dropped it.
+test("a move's lines are its fight's", () => {
+  const strike = { attacks: 1, chance: 0, damage: 1, narration: { hit: 'on', miss: 'off' } };
+  const cartridge = movesCartridge(
+    (c) => (c.scripted_actions[`${at}:action/blow`].target.strike = strike),
+  );
+  const w = newWorld(cartridge, '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f' as never, [1, 2, 3, 4]);
+  const round = { outcome: 'job_ran', events: [], delta: { ops: [] } } as never;
+  const keys = ['move.blow', 'on', 'off', 'move.blow.no', 'move.gamble.no', 'narration.ambient'];
+  assert.deepEqual(combatLines(w, round, keys.map((key) => ({ key })) as never), [0, 1, 2, 3, 4]);
 });
