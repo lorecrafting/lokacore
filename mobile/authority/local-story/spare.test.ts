@@ -1,3 +1,4 @@
+// size: allow 530, one file of real damage to one pair of names; its helpers are used by every test
 // The daily spare copy (docs/system/save.md, The spare copy) on real files: real SQLite, a real rename for the phone's
 // move, real damage, and a process killed at each step. Days are local ones: the clock starts a second before midnight.
 import assert from 'node:assert/strict';
@@ -389,6 +390,32 @@ test('a good copy that cannot be opened now is never started over', (t) => {
     }
 });
 
+// Breaks: a save whose identity was damaged in play is taken for a new game, and the next hide deletes its good copy or
+// puts an empty game in its place.
+test('a hide after the save lost its identity in play keeps the good copy', (t) => {
+  for (const wall of [DEC31, JAN1])
+    for (const damage of ['run', 'emptied']) {
+      const { dir, app, id } = played(t);
+      app.close();
+      const at = launch(dir, wall);
+      if (damage === 'run') {
+        const other = new DatabaseSync(join(dir, 'save.db'));
+        const digit = String(id).startsWith('0') ? '1' : '0';
+        other.prepare('UPDATE save SET run_id = ?').run(digit + String(id).slice(1));
+        other.close();
+      } else {
+        truncateSync(join(dir, 'save.db'));
+        at.sql().exec('PRAGMA shrink_memory');
+      }
+      at.session.copy();
+      at.close();
+      const then = launch(dir, JAN1);
+      then.session.restore();
+      assert.equal(run(then), id, `${damage} ${wall}`);
+      then.close();
+    }
+});
+
 // Breaks: looking for the second name, which fails on a full disk, hides the good copy under the first.
 test('a name that cannot be read hides no good copy under the other', (t) => {
   const { dir, app, id } = played(t);
@@ -419,6 +446,7 @@ test('an only copy that cannot be read is not replaced', (t) => {
 // Breaks: an app stopped between the new game and the forgetting keeps the old run's copy as the new game's for the day.
 test('a copy the last Start over left behind is replaced by the new game on its first hide', (t) => {
   const { dir, app, id } = played(t);
+  copyFileSync(join(dir, 'save.db'), join(dir, 'save.db.kept'));
   app.close();
   const step = (q: string) => {
     if (q === 'remove .a') throw new Error('stopped');
@@ -431,6 +459,7 @@ test('a copy the last Start over left behind is replaced by the new game on its 
   const at = launch(dir, DEC31);
   at.session.copy();
   at.close();
+  assert.deepEqual(names(dir), ['save.db', 'save.db.b']);
   header(dir);
   const damaged = launch(dir, DEC31);
   damaged.session.restore();

@@ -319,7 +319,8 @@ tear the save; the copy is the answer to that.
 4. Mark it with the day.
 5. Remove the older copy.
 
-A copy of another run (`run_id`) is one that a killed Start over left: it and `.kept` are removed first, and today's is made.
+A copy of another run (`run_id`) is one that a killed Start over left: today's is made, and only then it and `.kept` are removed,
+since a save whose own `run_id` was damaged in play looks the same. A save emptied in play is not copied.
 
 Stopped anywhere, a good copy is there, or the good save alone on the first day. A failure removes the new file and says
 nothing; the next hide tries again. A wrong value that still parses and passes every check at open is copied too.
@@ -334,7 +335,7 @@ have nothing wrong with the save.
 
 **Playing on from it.** The damaged save is set aside as `<save>.kept`, over an earlier one; an empty file is removed.
 Then `VACUUM INTO` writes the copy to the save's name, and the game opens it. The copy stays. Whatever fails, the same page
-offers it again. `.kept` is not opened again; it is there so that a sound save which a check of ours refused is not lost.
+offers it again, or after a full disk the next open does. `.kept` is not opened again; it is there so that a sound save which a check of ours refused is not lost.
 
 - **Phone:** expo-file-system moves the file, so every kind of damage is kept. Its journal moves with it, to
   `<save>.kept-journal`: it belongs to those bytes, and is never left beside the new save.

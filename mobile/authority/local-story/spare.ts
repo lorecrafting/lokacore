@@ -62,12 +62,10 @@ function abandoned(files: Files, db: Db, { suffix }: Copy) {
 
 function make(files: Files, opens: (db: Db) => void, at: Date, db: Db) {
   const today = at.getFullYear() * 10000 + (at.getMonth() + 1) * 100 + at.getDate();
-  let copies = marked(files);
-  if (copies.some((copy) => abandoned(files, db, copy))) {
-    forget(files);
-    copies = [];
-  }
-  if (copies.some(({ day }) => day === today)) return;
+  const copies = marked(files);
+  if (!identityOf(db)) return; // emptied while it was played: its copy would open as a new game
+  const stale = copies.some((copy) => abandoned(files, db, copy)); // or a damaged run_id reads as another run's
+  if (!stale && copies.some(({ day }) => day === today)) return;
   const old = copies[0]?.suffix;
   const to = old === '.a' ? '.b' : '.a';
   files.remove(to);
@@ -85,6 +83,7 @@ function make(files: Files, opens: (db: Db) => void, at: Date, db: Db) {
     db.execSync('PRAGMA fullfsync = OFF');
   }
   if (old) files.remove(old);
+  if (stale) ['.kept', '.kept-journal'].forEach(files.remove);
 }
 
 /** Start over: nothing of the old run is offered in the new game. */
