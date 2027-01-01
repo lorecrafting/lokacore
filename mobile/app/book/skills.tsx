@@ -2,25 +2,43 @@ import { cap, plain, why } from './model.ts';
 import { View } from 'react-native';
 import { LABEL } from './labels.ts';
 import { amountWords, liquidWords } from './pick.ts';
-import { castWords, commandOf } from './buttons.ts';
-import { Fragment } from 'react';
+import { commandOf } from './buttons.ts';
+import { Fragment, useState } from 'react';
 import { Text } from './Text.tsx';
 import { home, type Home, Page, SectionTitle } from './pages.tsx';
 import { Note } from './lines.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import type { Thing } from './model.ts';
 import { note, prose, usePalette, useType, type Palette, type Type } from './palette.ts';
-import { ActionCard, Cards, PickLists } from './actions.tsx';
+import { ActionCard, Cards, PickLists, type Shown } from './actions.tsx';
+import { castOn } from './pick.ts';
 import type { Button } from './presenter.ts';
 import { cardKey } from './presenter.ts';
 
+type Skill = NonNullable<GameView['skills']>[number];
+type SpellWord = NonNullable<GameView['spell_words']>[number];
+
 // pass-1 H3 (book-ui.md Skill tree details): a qualified learned box has nothing left to meet.
-const learned = (s: NonNullable<GameView['skills']>[number], text: (key: string) => string) =>
+const learned = (s: Skill, text: (key: string) => string) =>
   s.qualified ? 'learned' : `learned, unqualified. ${text(s.requirement)}`;
 
 // The uses a growing skill has and those its next level needs, as the xp line says them; none at the top level.
-const practice = (s: NonNullable<GameView['skills']>[number]) =>
-  s.next === undefined ? '' : `  ${s.uses} / ${s.next}`;
+const practice = (s: Skill) => (s.next === undefined ? '' : `  ${s.uses} / ${s.next}`);
+
+// Taught, or raised by practice alone (loka-v1wne.5): both read as learned.
+const known = (s: Skill) => s.acquired || !!s.level;
+
+function SkillLine({ s, text }: { s: Skill; text: (key: string) => string }) {
+  const c = usePalette();
+  const t = useType();
+  return (
+    <Text style={prose(c, t)}>
+      {text(s.label)}
+      {s.rank ? ` — ${text(s.rank.label)}` : s.level === undefined ? '' : `, level ${s.level}`}
+      {practice(s)} — {learned(s, text)}
+    </Text>
+  );
+}
 
 /**
  * The Character page's topics and attributes.
@@ -47,49 +65,39 @@ export function SkillDetails(p: { view?: GameView; text: (key: string) => string
   );
 }
 
-// A profession box is drawn even unacquired (book-ui.md Skill tree details), so it counts as known.
-const knownSkill = (s: { acquired: boolean; profession?: string }) => s.acquired || !!s.profession;
-
 /**
- * Plain skills, professions, then Spells: each spell word castable here as an ActionCard
- * `<word>, cast` (an accepted cast turns to World with its line), each refused here in its unavailable
- * form (book-ui.md, Unavailable actions), and each aimed spell's Cast on… list (book-ui.md, Skill tree
- * details; Word bar). One Note when there is none of them.
+ * Plain skills, professions, then Spells: every learned word, in the GameView's order
+ * (book-ui.md, Skill tree details; Word bar). One Note when there is none of them.
  * - Use: Contents.
  * - Rules: no status line; its only actions are the Spells block's casts.
  * - Story: SectionPages.stories.tsx
  */
-export function SkillsPage(p: Parameters<typeof spells>[0] & Home) {
-  const c = usePalette();
-  const t = useType();
-  const words = spells(p);
+export function SkillsPage(p: SpellsProps & Home) {
+  const skills = p.view?.skills ?? [];
+  const words = p.view?.spell_words ?? [];
   return (
     <Page title={LABEL.skills} foot={home(p)}>
-      {!p.view?.skills?.some(knownSkill) && !words && <Note>{LABEL.nothingKnown}</Note>}
-      {p.view?.skills
-        ?.filter((s) => s.acquired && !s.profession)
+      {!skills.some((s) => known(s) || s.profession) && !words.length && (
+        <Note>{LABEL.nothingKnown}</Note>
+      )}
+      {skills
+        .filter((s) => known(s) && !s.profession)
         .map((s) => (
-          <Text key={s.skill.key} style={prose(c, t)}>
-            {p.text(s.label)}
-            {s.rank && ` — ${p.text(s.rank.label)}`}
-            {practice(s)} — {learned(s, p.text)}
-          </Text>
+          <SkillLine key={s.skill.key} s={s} text={p.text} />
         ))}
       <Professions view={p.view} text={p.text} />
-      {words}
+      {words.length > 0 && <Spells {...p} />}
     </Page>
   );
 }
 
 /**
- * Each profession in first-listed order, acquired boxes as body text, unacquired as a Note
+ * Each profession in first-listed order, known boxes as body text, the others as a Note
  * (book-ui.md, Skill tree details).
  * - Use: SkillsPage only.
  * - Story: SectionPages.stories.tsx
  */
 export function Professions(p: { view?: GameView; text: (key: string) => string }) {
-  const c = usePalette();
-  const t = useType();
   const listed = p.view?.skills?.filter((s) => s.profession) ?? [];
   return [...new Set(listed.map((s) => s.profession!))].map((profession) => (
     <Fragment key={profession}>
@@ -97,16 +105,8 @@ export function Professions(p: { view?: GameView; text: (key: string) => string 
       {listed
         .filter((s) => s.profession === profession)
         .map((s) =>
-          s.acquired ? (
-            <Text key={s.skill.key} style={prose(c, t)}>
-              {p.text(s.label)}
-              {s.rank
-                ? ` — ${p.text(s.rank.label)}`
-                : s.level === undefined
-                  ? ''
-                  : `, level ${s.level}`}
-              {practice(s)} — {learned(s, p.text)}
-            </Text>
+          known(s) ? (
+            <SkillLine key={s.skill.key} s={s} text={p.text} />
           ) : (
             <Note key={s.skill.key}>
               {`${p.text(s.label)} — ${s.locked ? 'locked' : 'not learned'}. ${p.text(s.requirement)}`}
@@ -185,59 +185,60 @@ export function ItemDetails(p: { thing?: Thing; text: (key: string) => string })
   );
 }
 
-// The spell words castable here, each a card sending Cast's wordless twin with that word (loka-evzt);
-// marked a pick so an accepted cast turns to World with its line, as an aimed pick does.
-const castCards = (
-  words: ReturnType<typeof castWords>,
-  buttons?: Button[],
-  press?: (b: Button) => void,
-) => {
-  const cast = buttons?.find((b) => b.action_key === 'cast' && !('word' in b.input));
-  if (!cast || !press) return [];
-  return words
-    .filter((s) => s.available)
-    .map(({ word }) => (
-      <ActionCard
-        key={word}
-        b={{ ...cast, label: LABEL.wordCast(word), input: { word }, pick: {} }}
-        press={press}
-      />
-    ));
-};
-
-// The castable cards, then those refused here, each with its reason (owner, mvl9qy5ut2x2), then
-// each aimed spell's Cast on… list of its targets (loka-x6t.109.5): the target pages' Cast a
-// spell… rows (buttons.ts).
-export function spells(p: {
+type SpellsProps = {
   view?: GameView;
   text: (key: string) => string;
   buttons?: Button[];
   press?: (b: Button) => void;
   pending?: boolean;
-}) {
-  const words = p.view?.spell_words?.length ? castWords(p.view) : [];
-  const cards = castCards(words, p.buttons, p.press);
-  const refused = words.filter((s) => !s.available);
-  const aimed = (p.buttons ?? []).filter((b) => b.pick && commandOf(b) === 'cast');
-  if (!cards.length && !refused.length && !aimed.length) return null;
+};
+
+// The refusals that only mean a spell has no use here: an aimed one's bare word, and no Cast in this room.
+const ELSEWHERE = ['invalid_target', 'unsupported_capability'];
+
+// Every learned word in the GameView's order, whatever can be cast now (loka-v1wne.3).
+function Spells(p: SpellsProps) {
+  const state: Shown = useState(); // one for every list: one open at a time
   return (
     <View>
       <SectionTitle>{LABEL.spells}</SectionTitle>
-      {cards}
-      {refused.map((s) => (
-        <ActionCard key={s.word} label={LABEL.wordCast(s.word)} reason={why(s, p.text)} />
+      {p.view!.spell_words!.map((s) => (
+        <Spell key={s.word} {...p} s={s} state={state} />
       ))}
-      {p.view && p.press && aimed.length > 0 && (
-        <PickLists
-          page="skills"
-          view={p.view}
-          buttons={aimed}
-          text={p.text}
-          press={p.press}
-          pending={p.pending}
-        />
-      )}
     </View>
+  );
+}
+
+// An aimed spell with targets is its Cast on… list; a castable word a card sending Cast's wordless twin
+// with that word (loka-evzt), marked a pick so an accepted cast turns to World as an aimed pick does;
+// any other is unavailable.
+function Spell({ s, state, ...p }: SpellsProps & { s: SpellWord; state: Shown }) {
+  const { view, text, buttons = [], press } = p;
+  const label = LABEL.wordCast(s.word);
+  if (s.available) {
+    const cast = buttons.find((b) => b.action_key === 'cast' && !('word' in b.input));
+    if (!cast || !press) return <ActionCard label={label} reason={LABEL.notHere} />;
+    return <ActionCard b={{ ...cast, label, input: { word: s.word }, pick: {} }} press={press} />;
+  }
+  const { aimed, reason } = s;
+  const at = buttons.filter(
+    (b) => b.pick && commandOf(b) === 'cast' && b.action_key === aimed?.action_key,
+  );
+  if (at.length && press)
+    return (
+      <PickLists
+        {...{ text, press, state }}
+        page="skills"
+        view={view!}
+        buttons={at}
+        pending={p.pending}
+      />
+    );
+  return (
+    <ActionCard
+      label={aimed ? castOn(text(aimed.label)) : label}
+      reason={ELSEWHERE.includes(reason.code) ? LABEL.notHere : why(s, text)}
+    />
   );
 }
 

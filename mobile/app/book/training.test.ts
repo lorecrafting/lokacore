@@ -174,6 +174,36 @@ test('Skills groups profession boxes under their title, acquired then not learne
   ]);
 });
 
+// Breaks (loka-v1wne.5): a skill raised by practice alone left off the page or read "not learned",
+// its level missing, or an unraised one drawn.
+test('a practised skill reads as learned, with its level', () => {
+  const skill = (key: string, more: object) => ({
+    skill: { key },
+    label: key,
+    requirement: `${key} req`,
+    acquired: false,
+    qualified: true,
+    usable: true,
+    ...more,
+  });
+  const view: any = {
+    skills: [
+      skill('locks', { level: 1, uses: 1 }),
+      skill('stealth', { level: 0, uses: 2, next: 3 }),
+      skill('carving', { profession: 'Woodcraft', level: 2, uses: 4, next: 9 }),
+      skill('turning', { profession: 'Woodcraft', level: 0, uses: 0, next: 1 }),
+    ],
+  };
+  assert.deepEqual(words(SkillsPage({ view, text, world: () => {} })), [
+    'Skills',
+    'locks, level 1 — learned',
+    'Woodcraft',
+    'carving, level 2  4 / 9 — learned',
+    'turning — not learned. turning req',
+    'Back to World',
+  ]);
+});
+
 // Breaks: a blank Skills page, a Note above real content, or an unlearned plain skill counted as known.
 test('Skills draws the one Note only when it has nothing else to draw', () => {
   const note = ['Skills', 'Nothing is known about you yet.', 'Back to World'];

@@ -66,6 +66,9 @@ export const liquidWords = (
 const state = (e: Thing | undefined, text: (key: string) => string) =>
   e?.state ? cap(e.state) : e?.liquid && liquidWords(e.liquid, text);
 
+/** A spell's option off its targets' pages, by its label: "Lux, cast on…". */
+export const castOn = (label: string) => `${label}, ${lower(LABEL.castOn)}`;
+
 // The option a pair is listed under on page `id`. A spell: one list of spells on its target's page,
 // elsewhere (Skills) one list per spell.
 const option = (b: Button, id: string) =>
@@ -73,7 +76,7 @@ const option = (b: Button, id: string) =>
     ? OPTION[commandOf(b) === 'give' ? 'give' : 'use'][b.target_ids.indexOf(id)]!
     : b.target_ids.includes(id)
       ? LABEL.castASpell
-      : `${b.label}, ${lower(LABEL.castOn)}`;
+      : castOn(b.label);
 
 export function picks(v: GameView, buttons: Button[], id: string, text: (key: string) => string) {
   const all = new Map<string, Thing>(things(v).map((e) => [e.id, e]));

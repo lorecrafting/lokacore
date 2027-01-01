@@ -536,7 +536,7 @@ The portable GameView envelope and its freshness (04 §14-§16; 00 §4.10; pre-r
 - **ShopItemView**: An exact shop item identity and visible name with current Buy and Sell offers; the projection reserves no stock (B3).
 - **SightView**: What is seen through an exit whose door does not bar the way (04 §15 as amended by c1-doors; 00 §4.1 scan adjacent rooms): the destination room and its title, and the NPCs and items directly in it, NPCs first, then in DefinitionRefString order. Absent beyond a closed or locked door.
 - **SkillView**: A skill's permanent acquisition and current qualification as projected for the actor.
-- **SpellWord**: Word bar S2: one learned spell's word and whether a cast of it is admitted now; reason is present exactly when it is not.
+- **SpellWord**: Word bar S2: one learned spell's word and whether a cast of the bare word is admitted now; reason is present exactly when it is not. An aimed spell's bare word never is: its entry carries aimed.
   - `true`
   - `false`
 - **TransportOffer**: Exact endpoint route and base quote, effective charge and waiver, and admitted keyed action.

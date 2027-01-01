@@ -84,7 +84,7 @@ const sends = (h: ReturnType<typeof mounted>) => {
 };
 
 // Breaks: a page verb (look, cast) or an aimed action in a slot, spell words before the scripted
-// actions, a barred filler dropped so the next one takes its place, or a word slot that sends no word.
+// actions, an aimed spell's word, a barred filler dropped so the next one takes its place, or a word slot that sends no word.
 test('the slots fill in GameView order; a barred one keeps its place', () => {
   const h = mounted(
     fight(
@@ -95,6 +95,12 @@ test('the slots fill in GameView order; a barred one keeps its place', () => {
         act('flamma', { command: 'cast', target: { kind: 'entity', scopes: ['room_occupants'] } }),
       ],
       [
+        {
+          word: 'flamma',
+          available: false,
+          reason: { code: 'invalid_target' },
+          aimed: { action_key: 'flamma', label: 'action.flamma' },
+        },
         { word: 'ward', available: true },
         { word: 'lux', available: true },
       ],

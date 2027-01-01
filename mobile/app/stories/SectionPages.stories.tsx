@@ -1,5 +1,5 @@
 // C row Pages, Sections; routes: stories/routes.ts.
-// size: allow 325, one story per Carrying and Character state the view can reach
+// size: allow 340, one story per Carrying and Character state the view can reach
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, fn, userEvent, waitFor, type Mock } from 'storybook/test';
 import { ContentsPage } from '../book/Menu.tsx';
@@ -102,12 +102,13 @@ export const Skills: StoryObj = { ...pageStory(SkillsFullView), name: 'Skills' }
 export const SkillsEmpty: StoryObj = {
   ...pageStory({
     ...SkillsFullView,
-    view: { ...SkillsFullView.view, skills: [] },
+    view: { ...SkillsFullView.view, skills: [], spell_words: [] },
   }),
   name: 'Skills, nothing known',
 };
-// An aimed spell (loka-x6t.109.5): the Spells block draws a Cast on… list of its targets, never a
-// Spells-section line. Breaks: the list is missing, or the spell shows as `lux, cast: …`.
+// Aimed spells (loka-x6t.109.5): the Spells block draws a Cast on… list of each one's targets, and one
+// with no target here unavailable in its place (loka-v1wne.3). Breaks: the list is missing, the
+// spell shows as `lux, cast: …`, or the targetless one is gone or pressable.
 const sword = SkillsFullView.view.inventory[0]!;
 const lux = {
   action_key: 'lux',
@@ -117,16 +118,27 @@ const lux = {
   target_ids: [sword.id],
   available: true,
 };
+const aimedWord = (word: string) => ({
+  word,
+  available: false,
+  reason: { code: 'invalid_target' },
+  aimed: { action_key: word, label: `spell.${word}` },
+});
 export const SkillsAimedSpell: StoryObj = {
   ...pageStory({
     ...SkillsFullView,
     view: {
       ...SkillsFullView.view,
       inventory: [{ ...sword, actions: [...sword.actions, lux] }],
+      spell_words: [aimedWord('flamma'), aimedWord('lux')],
     },
   }),
   name: 'Skills with an aimed spell',
   play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole('button', { name: 'Flamma, cast on…' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     await userEvent.click(canvas.getByRole('button', { name: 'Lux, cast on…' }));
     await expect(
       canvas.getByRole('button', { name: /^A training sword, cast lux on/i }),
