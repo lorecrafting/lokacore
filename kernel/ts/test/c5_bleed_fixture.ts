@@ -1,9 +1,9 @@
 import { fragment } from './fragment.ts';
-import { step, stepElapsed } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import type { World } from '../src/runtime/decision.ts';
+import { step, stepElapsed } from './harness.ts';
 
 // The frozen bleed_sampler KAT; literal HP/time answers in the tests are independent of it.
 export const sampler = fragment('protocol/fixtures/bleed_sampler_hash.json');

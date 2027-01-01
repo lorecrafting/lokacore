@@ -2,7 +2,12 @@
 // Expected values stay in each test; ids keep each file's own prefix because minted ids derive from them.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { INSTALLED, loadCartridge, step, stepElapsed } from '../src/index.ts';
+import {
+  INSTALLED,
+  loadCartridge,
+  step as rawStep,
+  stepElapsed as rawElapsed,
+} from '../src/index.ts';
 import type { World } from '../src/runtime/decision.ts';
 import type {
   Command,
@@ -23,6 +28,15 @@ export function ended({ decision, world }: ReturnType<typeof step>, job_id: stri
     (o) => (o.op === 'job.complete' || o.op === 'job.cancel') && o.job_id === job_id,
   )?.op;
 }
+
+// The engine drops a rule's answer to a due job whatever its fault, a bug of its own too, so a test that does not
+// expect a drop fails on one here. A test that expects some takes `step` and `stepElapsed` from src.
+const undropped = <R extends ReturnType<typeof rawStep>>(r: R) => {
+  assert.equal(r.dropped, undefined, `dropped: ${JSON.stringify(r.dropped)}`);
+  return r;
+};
+export const step: typeof rawStep = (...args) => undropped(rawStep(...args));
+export const stepElapsed: typeof rawElapsed = (...args) => undropped(rawElapsed(...args));
 
 // Typed ids for literals, so a test needs no `as never`.
 export const eid = (s: string) => s as EntityId;

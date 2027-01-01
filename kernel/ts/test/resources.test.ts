@@ -11,9 +11,10 @@ import { test } from 'node:test';
 import { validate } from '../src/foundation/validate.ts';
 import type { Command } from '../src/contracts.gen.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
-import { gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { gameView, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { read } from './read.ts';
 import { noticeAction } from './notice_action.ts';
+import { step } from './harness.ts';
 
 const why = (a: { available: boolean; reason?: unknown }) => (a.available ? undefined : a.reason);
 

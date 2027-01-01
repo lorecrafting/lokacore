@@ -15,12 +15,13 @@ import { test } from 'node:test';
 import type { Command, DecisionResult, DefinitionRef, EntityId } from '../src/contracts.gen.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
 import { encode } from '../src/foundation/canonical.ts';
-import { gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { gameView, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { decide } from '../play/run.ts';
 import { key } from '../src/foundation/compose.ts';
 import { resourceRef } from '../src/mechanics/resource.ts';
 import { choiceIds, spokenBy } from '../src/mechanics/dialogue/selection.ts';
 import { read } from './read.ts';
+import { step } from './harness.ts';
 
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const F = 'ferry_sampler@0.0.1';

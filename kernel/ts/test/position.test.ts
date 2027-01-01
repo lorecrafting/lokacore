@@ -14,21 +14,13 @@ import { resolved } from '../src/commands/actions.ts';
 import { identify, resolve } from '../src/commands/invocation.ts';
 import { check } from '../src/runtime/invariants.ts';
 import { validate } from '../src/foundation/validate.ts';
-import {
-  admit,
-  adopt,
-  gameView,
-  holds,
-  INSTALLED,
-  newWorld,
-  step,
-  stepElapsed,
-} from '../src/runtime/world.ts';
+import { admit, adopt, gameView, holds, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { read } from './read.ts';
 import { allocator } from '../src/runtime/decision.ts';
 import { base } from '../src/runtime/apply.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { level } from '../src/mechanics/resource.ts';
+import { step, stepElapsed } from './harness.ts';
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const BODY = '3d4829ad-9e43-81ef-bc10-66b1b267e157'; // 1
 const R = 'position_sampler@0.0.1';

@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 416, the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 435, a delayed rule goes out as a delivery (loka-biqt2); the waking ends the silence (loka-czoln); an attacker on arrival, typed quest reactions and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { apply, type Own } from './apply.ts';
 import { over, type Limit } from '../foundation/compose.ts';
@@ -17,6 +17,7 @@ import { factChanged, type Base } from '../mechanics/fact.ts';
 import { jobCommandId } from '../foundation/id_source.ts';
 import { begun, earned, stamp } from '../mechanics/quest/lifecycle.ts';
 import { sequence, triggered } from '../mechanics/reaction.ts';
+import { lateRule, type Late } from '../mechanics/delayed.ts';
 import { levelsReached, oneWrite, quiet } from '../mechanics/levelling/shared.ts';
 import { poolWriters } from '../mechanics/resource.ts';
 import { partings } from '../mechanics/escort/shared.ts';
@@ -45,7 +46,13 @@ type Assign = Extract<DeltaOp, { op: 'fact.assign' }>;
 type Corr = DomainEvent['correlation_id'];
 
 type Rule = ReturnType<typeof triggered>[number];
-export type Queued = { cause: DomainEvent; depth: number; mint: Mint; earns: QuestInstanceId[] };
+export type Queued = {
+  cause: DomainEvent;
+  depth: number;
+  mint: Mint;
+  earns: QuestInstanceId[];
+  late?: Late; // the one rule it goes to: a delayed one, at its own time
+};
 // A proposal being built: its ops and events so far, the queue of events awaiting their
 // deliveries, the last writer group and delivery count, and `at`, the world with ops[0, applied).
 export type P = {
@@ -295,12 +302,15 @@ function react(p: P, ran?: Ran): Admitted | undefined {
     const crow = crowDelivery(p, next);
     if (crow) return crow;
     const events = [...p.events]; // once per delivery
-    for (const rule of triggered(p.world, next.cause)) {
+    for (const rule of next.late ? [next.late.rule] : triggered(p.world, next.cause)) {
       const own = ran && charged(p); // the job's own work
       if (own) return own;
       const answer = () => deliver(p, next, rule, events, !!ran);
-      const failed = ran ? spared(p, ran, rule.key, () => answer() ?? charged(p)) : answer();
-      if (failed) return failed;
+      if (ran) spared(p, ran, rule.key, () => answer() ?? charged(p), next.late && ran[0]);
+      else {
+        const failed = answer();
+        if (failed) return failed;
+      }
     }
   }
 }
@@ -311,13 +321,20 @@ function deliver(p: P, next: Queued, rule: Rule, events: DomainEvent[], ran: boo
   if (!('cartridge' in at)) return at;
   const own = sequence(
     at,
-    p.command.payload.actor_id,
+    next.late?.actor_id ?? p.command.payload.actor_id,
     rule,
     next.cause,
     p.group + 1,
     p.steps,
     next.mint,
-    { holders: poolWriters(p.ops, p.holders), events, ran, roots: p.roots, written: p },
+    {
+      holders: poolWriters(p.ops, p.holders),
+      events,
+      ran,
+      fired: !!next.late,
+      roots: p.roots,
+      written: p,
+    },
   );
   const depth = next.depth + 1;
   p.limit = over({ deliveries: ++p.deliveries, reaction_depth: depth, query_steps: p.steps.n });
@@ -374,7 +391,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     p.meter = metered(p, p.meter.jobs);
     p.narration.push(...unsaid(at, job_id as JobId, p.narration, ran.narration));
     const fresh = groups.get(job_id) ?? p.group + 1; // an earlier crossed hour's group
-    const joined = statusGroup(at, job_id as JobId, current, p.holders, fresh, ran.delta.ops);
+    const joined = statusGroup(at, job_id as JobId, current, p.holders, fresh);
     if (joined) merge(p.ops, joined.merged, joined.group, [p.holders, groups]);
     const group = joined?.group ?? fresh;
     groups.set(job_id, group);
@@ -382,6 +399,7 @@ function jobs(p: P, root: Admitted & { kind: 'accepted' }): Admitted | undefined
     const mark = p.ops.length;
     p.group++;
     const by = cause(p, due_time, run.id);
+    p.queue.push(...lateRule(p.world, run.id, current, m)); // its run has no events to go before it
     const failed = join(p, own, ran.events, by, 0, m) ?? react(p, [job_id, due_time]) ?? charged(p);
     if (failed) return failed;
     const tail = joinTail(p.ops, w, mark, [p.holders, groups]);

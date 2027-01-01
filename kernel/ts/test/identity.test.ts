@@ -9,12 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { gameView, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { pending } from '../src/mechanics/dialogue/shared.ts';
 import { value } from '../src/mechanics/fact.ts';
-import { cartridgeOf, ctx, reload } from './harness.ts';
+import { cartridgeOf, ctx, reload, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-identity-sampler-'));
 let artifact: Uint8Array;

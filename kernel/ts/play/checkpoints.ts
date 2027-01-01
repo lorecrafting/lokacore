@@ -29,7 +29,18 @@ export function memory(sql: DatabaseSync): Db {
   };
 }
 
-/** `undefined` when the whole path is accepted, else why it stopped. */
+/** The first answer of a rule this save took back so that time goes on (docs/system/protocol.md,
+ * Budgets): no press refuses for it, so play has to look for it. */
+export function dropped(sql: DatabaseSync): string | undefined {
+  const row = sql
+    .prepare(`SELECT record FROM observation WHERE record LIKE '%"evaluation.delivery_dropped"%'`)
+    .get();
+  if (!row) return undefined;
+  const { data } = JSON.parse(row.record as string) as { data: { rule: string; code: string } };
+  return `a fault (${data.code}) dropped what the rule ${data.rule} does`;
+}
+
+/** `undefined` when the whole path is accepted and no rule's answer was dropped, else why not. */
 export function replayed(bundled: Bundled, steps: Step[]): string | undefined {
   return play(bundled, steps).failed;
 }
@@ -65,7 +76,7 @@ export function play(bundled: Bundled, steps: Step[], each?: Each): { failed?: s
         }
       : game;
     const { failed } = replay(steps, watched, (ms) => (moved += ms), undefined); // off the browser: no budget
-    return { failed };
+    return { failed: failed ?? dropped(sql) };
   } finally {
     sql.close();
   }

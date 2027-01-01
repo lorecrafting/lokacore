@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { gameView, INSTALLED, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, INSTALLED, loadCartridge, newWorld } from '../src/index.ts';
 import { encode } from '../src/foundation/canonical.ts';
 import { key } from '../src/foundation/compose.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
@@ -14,7 +14,7 @@ import { holds } from '../src/mechanics/policy.ts';
 import { status } from '../src/mechanics/skills.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { ancestrySource as source } from './derived_fixture.ts';
-import { ctx } from './harness.ts';
+import { ctx, step, stepElapsed } from './harness.ts';
 
 const ref = (kind: string, name: string) =>
   ({ cartridge_id: 'derived_sampler', cartridge_version: '0.0.1', kind, key: name }) as never;

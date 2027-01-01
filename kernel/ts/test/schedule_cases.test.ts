@@ -8,9 +8,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { newWorld, step } from '../src/index.ts';
+import { newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
-import { ctx, reload } from './harness.ts';
+import { ctx, reload, step } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-schedule-cases-'));
 let artifact: Uint8Array;

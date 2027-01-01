@@ -7,13 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { INSTALLED, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { INSTALLED, loadCartridge, newWorld, stepElapsed as dropping } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { living } from '../src/mechanics/death/shared.ts';
-import { ctx } from './harness.ts';
+import { ctx, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-elements-'));
 let artifact: Uint8Array;
@@ -82,11 +82,11 @@ function drop(w: World, item: string): World {
       : [];
   return r.world;
 }
-function advance(w: World, seconds: number) {
+function advance(w: World, seconds: number, run = stepElapsed) {
   n += 1;
   const run_id = 'aaaaaaaa-0000-4000-8000-000000000010';
   const until = w.state.clock + seconds;
-  const r = stepElapsed(
+  const r = run(
     w,
     {
       id: elapsedCommandId(run_id, w.context, w.state.clock, until) as never,
@@ -121,10 +121,10 @@ test('lightning landing on a wet golem stuns it and ends shocked and wet', () =>
 // the shocked row), or a crossed sub-step reads the row's stale next tick (the advance faults), or
 // ticks at the end it shares with the last tick. Job by job: ticks at 60 and 120, ends at 180.
 // The golem shocked for 180 s at `per_tick`, then one advance of 180 s.
-function shockedFor180(per_tick: number, c = content) {
+function shockedFor180(per_tick: number, c = content, run = stepElapsed) {
   const statuses = structuredClone(content.statuses!) as Record<string, any>;
   Object.assign(statuses[`${C}:status/shocked`], { duration: 180, per_tick });
-  return advance(drop(fresh({ ...c, statuses } as Cartridge), 'jar'), 180);
+  return advance(drop(fresh({ ...c, statuses } as Cartridge), 'jar'), 180, run);
 }
 test('one advance across every tick and the end of a status matches job-by-job play', () => {
   const w = shockedFor180(-1).world;
@@ -184,7 +184,7 @@ test('a reaction that faults on two ticks one advance crosses is recorded for ea
     const full = { version: 1, key: 'full', meaning: 'full', scopes: ['instance'] };
     facts[`${C}:fact/full`] = { ...full, value_type: int };
   });
-  const { world, dropped = [] } = shockedFor180(-1, bad);
+  const { world, dropped = [] } = shockedFor180(-1, bad, dropping);
   assert.deepEqual(
     dropped.map((d) => [d.rule, world.state.clock - d.due_time]),
     [

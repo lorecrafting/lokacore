@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { INSTALLED, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { INSTALLED, loadCartridge, newWorld, stepElapsed as dropping } from '../src/index.ts';
 import { bodyOf, type Cartridge, type World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { encode } from '../src/foundation/canonical.ts';
@@ -30,11 +30,10 @@ import { resourceRef } from '../src/mechanics/resource.ts';
 import { levelsReached, levelUp, oneWrite } from '../src/mechanics/levelling/shared.ts';
 import { decide } from '../src/mechanics/attribute/rule.ts';
 import { closing, say } from '../src/mechanics/death/lines.ts';
-import { type Joins, runDelayed } from '../src/mechanics/delayed.ts';
 import { sequence } from '../src/mechanics/reaction.ts';
 import { gameView } from '../src/view/view.ts';
 import { validate } from '../src/foundation/validate.ts';
-import { ctx } from './harness.ts';
+import { ctx, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-levelling-sampler-'));
 let artifact: Uint8Array;
@@ -83,10 +82,10 @@ function wait(w: World, seconds: number) {
   assert.equal(r.decision.kind, 'accepted', JSON.stringify(r.decision));
   return r;
 }
-function elapse(w: World, seconds: number) {
+function elapse(w: World, seconds: number, run = stepElapsed) {
   const run_id = `aaaaaaaa-0000-4000-8000-${String(++n).padStart(12, '0')}`;
   const until = w.state.clock + seconds;
-  return stepElapsed(
+  return run(
     w,
     {
       id: elapsedCommandId(run_id, w.context, w.state.clock, until) as never,
@@ -534,7 +533,7 @@ test('a chain of level rules runs to reaction_depth 32 and drops one past it', (
     }
     const w = play(holding(20, c), { type: 'move', direction: 'east' }).world;
     const target_id = w.entityIds['levelling_sampler@0.0.1:npc/rat_a'];
-    return elapse(play(w, { type: 'attack', target_id }).world, 150);
+    return elapse(play(w, { type: 'attack', target_id }).world, 150, dropping);
   };
   const edge = chain(33); // level L's rule runs at depth L - 1
   assert.equal(edge.decision.kind, 'accepted', JSON.stringify(edge.decision));
@@ -555,7 +554,7 @@ test('a dropped level rule does not move the level lines', () => {
   c.reactions.told = { key: 'told', on: { event: 'custom_event', custom: 'told' }, steps: [line] };
   const w = play(holding(20, c), { type: 'move', direction: 'east' }).world;
   const target_id = w.entityIds['levelling_sampler@0.0.1:npc/rat_a'];
-  const r = elapse(play(w, { type: 'attack', target_id }).world, 150);
+  const r = elapse(play(w, { type: 'attack', target_id }).world, 150, dropping);
   assert.deepEqual(
     r.dropped?.map((d) => d.limit),
     ['operations'],
@@ -592,36 +591,6 @@ test('one levelling write per character keeps the last value and the first expec
     oneWrite([set(1, a, null, 10), other, set(1, b, 5, 15), set(2, a, 10, 20), set(3, a, 20, 40)]),
     [other, set(1, b, 5, 15), set(3, a, null, 40)],
   );
-});
-
-// Breaks: a delayed refill ignores a pool written earlier in the same due batch by a job that holds
-// no body, so the composer faults a second group on the pool.
-test('a delayed refill joins the group that wrote its pool earlier in the batch', () => {
-  const w = bitten(3);
-  const earlier = {
-    op: 'resource.adjust',
-    writer_group: 5,
-    entity_id: w.body,
-    resource: resourceRef(w, 'hp'),
-  } as unknown as DeltaOp;
-  const job: DefinitionRef = { ...resourceRef(w, 'hp'), kind: 'reaction', key: 'level_two' as Key };
-  const steps = { n: 0 };
-  const joins: Joins = {
-    holders: new Map(),
-    group: 7,
-    deliveries: 0,
-    steps,
-    ops: [earlier],
-    from: 0,
-    cut: 0,
-    events: [],
-  };
-  const row = { job, actor_id: w.character, due_time: w.state.clock };
-  const ran = runDelayed(w, { id: id() }, id(), row, id, steps, joins);
-  assert.equal(ran.kind, 'accepted');
-  const ops = (ran as unknown as { delta: { ops: any[] } }).delta.ops;
-  const refill = ops.find((o) => o.op === 'resource.adjust')!;
-  assert.equal(refill.writer_group, 5);
 });
 
 // Breaks: a fact write that changes nothing takes a causal position, leaving a gap before the event
