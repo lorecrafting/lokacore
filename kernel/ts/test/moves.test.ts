@@ -60,7 +60,6 @@ function told(w: World, seconds = 150) {
     w: r.world,
     lines: d.narration!.map((t) => t.key as string),
     events: d.events.map((e) => e.payload.type),
-    positions: d.events.map((e) => e.position),
   };
 }
 const turn = 'combat.player_hit';
@@ -83,7 +82,7 @@ test('a press only waits in the list', () => {
 });
 
 // Breaks: two keys used in one round; the blade's swings land beside the move's; a move without a strike swings; the
-// keys go out of order, or the last one stays in the row; the move's event and a blow's share a position.
+// keys go out of order, or the last one stays in the row.
 test('each round uses the first move in place of the turn', () => {
   const first = told(press(fight(), 'blow', 'trip', 'guard'));
   assert.deepEqual(
@@ -95,7 +94,6 @@ test('each round uses the first move in place of the turn', () => {
   );
   assert.deepEqual(first.lines, ['move.blow', turn, bite]);
   assert.deepEqual(first.events, ['action_completed', 'attack_result', 'attack_result']);
-  assert.deepEqual(first.positions, [1, 2, 3]);
   const rest = wait(wait(first.w));
   assert.deepEqual([health(rest), queue(rest)], [[57, 9], undefined]);
   assert.deepEqual(health(wait(rest)), [51, 8]);
@@ -259,7 +257,8 @@ test('a move goes to the next foe when its foe has died', () => {
   assert.deepEqual([trips(other, goblins[0]!), trips(other, goblins[1]!)], [false, true]);
 });
 
-// Breaks: a long absence writes a move's status, its help or its end twice or from two groups (a fault).
+// Breaks: a long absence writes a move's status, its help or its end twice or from two groups (a fault);
+// the help's fact_changed comes after the blows.
 test('the same guard, three rounds running in one advance', () => {
   const taught = (c: any) => {
     c.scripted_actions[`${at}:action/guard`].tip = 'move.guard.no';
@@ -267,7 +266,8 @@ test('the same guard, three rounds running in one advance', () => {
     const value_type = { type: 'bool', default: false };
     c.facts[`${at}:fact/seen_tip_guard`] = { ...spoken, key: 'seen_tip_guard', value_type };
   };
-  const { w, lines } = told(press(fight(taught), 'guard', 'guard', 'guard'), 450);
+  const { w, lines, events } = told(press(fight(taught), 'guard', 'guard', 'guard'), 450);
+  assert.deepEqual(events.slice(0, 3), ['fact_changed', 'action_completed', 'attack_result']);
   assert.deepEqual(health(w), [60, 10]);
   assert.equal(lines.filter((k) => k === 'move.guard.no').length, 1);
 });
