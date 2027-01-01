@@ -399,7 +399,7 @@ defmodule Loka.Content.Starters do
       merged ->
         hook.(path, if(File.exists?(path), do: File.read!(path)))
         File.mkdir_p!(Path.dirname(path))
-        File.write!(path, Parts.pretty_over(merged, path))
+        Area.write!(path, Parts.pretty_over(merged, path))
         [path]
     end
   end
