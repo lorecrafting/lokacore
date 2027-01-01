@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gameView, newWorld } from '../src/index.ts';
+import type { DefinitionRef, DeltaOp, EntityId } from '../src/contracts.gen.ts';
 import type { World } from '../src/runtime/decision.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
@@ -16,7 +17,7 @@ import { at, winCartridge } from './win_world.ts';
 const c = commands('aaaaaaaa-2010-4010-8010', 'bbbbbbbb-2010-4010-8010');
 const npc = (w: World, key: string) => w.entityIds[`${at}:npc/${key}`]!;
 const ref = (kind: string, key: string) =>
-  ({ cartridge_id: 'ranged_sampler', cartridge_version: '0.0.1', kind, key }) as never;
+  ({ cartridge_id: 'ranged_sampler', cartridge_version: '0.0.1', kind, key }) as DefinitionRef;
 const uses = (w: World, skill: string) => value(w, w.character, ref('fact', `uses_${skill}`));
 const hp = (w: World, id = npc(w, 'wolf')) => level(w, id, resourceRef(w, 'hp'));
 
@@ -105,14 +106,14 @@ test("the foe is judged by its own statuses, not another body's", () => {
   const wolf = npc(w, 'wolf');
   const mine = Object.entries(w.state.statuses!).find(([at]) => at.includes(wolf))!;
   const freed = { ...w, state: { ...w.state, statuses: {} } } as World;
-  const ended = (body_id: string) =>
+  const ended = (body_id: EntityId) =>
     asStruck(freed, wolf, [
       {
         op: 'status.transition',
         body_id,
         status: ref('status', 'held'),
         expected: mine[1],
-      } as never,
+      } as DeltaOp,
     ]).state.statuses;
   assert.deepEqual(ended(npc(w, 'guard')), {});
   assert.deepEqual(ended(wolf), Object.fromEntries([mine]));
@@ -158,7 +159,7 @@ test('two wins in one advance both count', () => {
   });
   const goblin = Object.entries(den.entities).find(
     ([id, e]) =>
-      e?.kind === 'npc' && den.state.containers[id as never] === den.roomIds[`${at}:room/den`],
+      e?.kind === 'npc' && den.state.containers[id as EntityId] === den.roomIds[`${at}:room/den`],
   )![0];
   const both = wait(c.play(den, { type: 'attack', target_id: goblin }), 750);
   assert.deepEqual([uses(both, 'archery'), gameView(both).levelling!.experience], [2, 10]);
