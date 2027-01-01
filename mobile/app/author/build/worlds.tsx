@@ -8,6 +8,7 @@ import { keyOf, untaken } from '../../../../kernel/ts/play/keys.ts';
 import { size, space } from '../../book/tokens.ts';
 import { ink, keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { drafts } from './formwrite.ts';
 import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import type { Value } from './quiet.tsx';
@@ -40,7 +41,7 @@ const LEFT = [
 ];
 let all: Worlds | undefined;
 let asked = false;
-const names: Record<string, string> = {}; // the new world's name as typed, by the page it is typed on
+const naming = (on: string) => `new world ${on}`; // the draft of the new world's name, by the page it is typed on
 let opening = ''; // the world a switch waits on
 // a sampler is a mechanic's demonstration, not a world to author (lantern_proof: worlds.ts FROZEN)
 const sample = (name: string) => name.endsWith('_sampler');
@@ -59,6 +60,7 @@ async function go(sent: { name: string; new?: true; from?: string; title?: strin
     LEFT.forEach((k) => localStorage.removeItem(k));
     keep(localStorage, { on: true });
     opening = '';
+    if (sent.new) ['project', 'worlds'].forEach((on) => drafts.delete(naming(on)));
     return void location.reload();
   }
   opening = '';
@@ -88,10 +90,14 @@ const pick = (sent: () => Parameters<typeof go>[0]) => () =>
 
 let wanted = ''; // where the cursor goes to the new world's name when it is next drawn
 /** Asks for the new world's name (New world found by its words, or pressed with none). */
-export const askWorld = (on = 'project') => ((wanted = on), (names[on] ??= ''), known.redraw());
+export const askWorld = (on = 'project') => (
+  (wanted = on),
+  drafts.has(naming(on)) || drafts.set(naming(on), ''),
+  known.redraw()
+);
 /** A new world called as typed, in a folder of a like name: blank, or a copy of world `from`. */
 const make = (on: string, from?: string) => () => {
-  const title = names[on]?.trim();
+  const title = drafts.get(naming(on))?.trim();
   if (!title) return (askWorld(on), tell(WORDS.first));
   const folders = all?.worlds.map((w) => w.name) ?? [];
   const folder = untaken(keyOf(title, 'world'), folders);
@@ -101,15 +107,15 @@ const make = (on: string, from?: string) => () => {
 export const newWorld = (on = 'project') => {
   if (!asked) ask(); // the folders taken
   return [
-    (on !== 'project' || names[on] !== undefined) && (
+    (on !== 'project' || drafts.has(naming(on))) && (
       <TextInput
         key="world name"
         ref={(e) => void (e && wanted === on && ((wanted = ''), e.focus()))}
         accessibilityLabel={WORDS.name}
         placeholder={WORDS.name}
         placeholderTextColor={ink('dim')}
-        defaultValue={names[on]}
-        onChangeText={(v) => void (names[on] = v)}
+        defaultValue={drafts.get(naming(on))}
+        onChangeText={(v) => void drafts.set(naming(on), v)}
         onSubmitEditing={make(on)}
         style={{ ...inRow, flex: 1, minWidth: 4 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />

@@ -260,10 +260,11 @@ export function ending(m: Made, lines: Lines, drop: ReactNode, first?: ReactNode
   const { f, file } = m;
   const [adds, rest] = [addsKey(file), restKey(file)];
   const owed = (k: string) => !has(f.doc, k) && short(file, [k]); // what a thing held still needs is drawn, and open
-  const here = (k: string) => has(f.doc, k) || reveals().includes(id(f.at, [k])) || owed(k);
+  const there = (k: string) => has(f.doc, k) || reveals().includes(id(f.at, [k]));
+  const here = (k: string) => there(k) || owed(k);
   if (Object.keys(f.props).some(owed)) opened.add(rest);
   const whole = (k: string) =>
-    !owed(k) && (said.some((p) => p[0] === k && p.length === 1) || (k in places && !has(f.doc, k)));
+    !owed(k) && (said.some((p) => p[0] === k && p.length === 1) || (k in places && !there(k)));
   const kept = Object.fromEntries(Object.entries(f.props).filter(([k]) => here(k) && !whole(k)));
   const placed = said.some((p) => aimed(m, p)); // its line stands open at the refusal
   if (!placed && Object.keys(kept).some((k) => aimed(m, [k]))) opened.add(rest);

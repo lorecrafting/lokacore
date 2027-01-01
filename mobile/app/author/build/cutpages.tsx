@@ -160,7 +160,7 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
     const ran = run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY);
     void sends(ran, its)!.then((ok) => {
       if (ok) (went(file, s.sha256, i, words, said), wrote(key));
-      else keep(its.key, t!, its.key, shown); // not written: leaving it again writes it
+      else keep(its.key, said, its.key, shown); // not written: leaving it again writes it
     });
   };
   return [

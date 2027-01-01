@@ -14,7 +14,7 @@ import { ink } from './build.ts';
 import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
 import { leastPart } from './cast.ts';
 import { block, field as drawn, INPUT, LABEL } from './form.tsx';
-import { drafts, drop, id, isSaved, keep, opened, set, toggle } from './formwrite.ts';
+import { drafts, drop, id, isSaved, keep, opened, sends, set, toggle, unsent } from './formwrite.ts'; // prettier-ignore
 import type { At, Block, Obj } from './formwrite.ts';
 import { patrols, pays, refKey, world } from './given.ts';
 import { setNew } from './newstep.ts';
@@ -111,12 +111,15 @@ export function adding(at: At, path: Path, all: Record<string, Obj>) {
 /** In a quest's conversation an answer's key names the ending: typed, then Add answer (refuseKey checks it). */
 export function keyed(at: At, path: Path, all: Record<string, Obj>) {
   const typed = id(at, [...path, '+']);
+  const text = unsent(typed, (k) => Object.hasOwn(all, k));
   const add = () => {
     const k = (drafts.get(typed) ?? '').trim();
     const why = k && refuseKey(k, all);
     if (why) return tell(why);
     drafts.delete(typed);
-    if (k) void least(at, path, k)?.then((ok) => ok || keep(typed, k)); // not written: the typed key waits for another Add
+    if (!k) return;
+    const s = { key: typed, v: k, was: '' };
+    void sends(least(at, path, k), s)?.then((ok) => ok || keep(typed, k)); // not written: the typed key waits for another Add
   };
   return (
     <View key={typed} style={{ ...row, paddingHorizontal: 0 }}>
@@ -125,7 +128,7 @@ export function keyed(at: At, path: Path, all: Record<string, Obj>) {
         placeholder={WORDS.key}
         placeholderTextColor={ink('dim')}
         style={INPUT}
-        defaultValue={drafts.get(typed)}
+        defaultValue={text}
         onChangeText={(t) => drafts.set(typed, t)}
         onSubmitEditing={add}
       />

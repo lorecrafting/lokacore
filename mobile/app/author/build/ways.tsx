@@ -11,6 +11,7 @@ import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
+import { drafts } from './formwrite.ts';
 import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
@@ -45,8 +46,8 @@ const WORDS = {
 };
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const SHOWN = 5; // rooms a typed name offers: never the whole list
-let typed = ''; // the name being looked for
-const press = (id: string) => ((typed = ''), turn(id));
+const typed = () => drafts.get('way') ?? ''; // the name being looked for
+const press = (id: string) => (drafts.delete('way'), turn(id));
 /** Escape in an empty side's field: as `Close`, the focus on the side it stood under. */
 function shuts(e: { nativeEvent: { key: string }; target: unknown }) {
   if (e.nativeEvent.key !== 'Escape') return;
@@ -138,7 +139,7 @@ function way(r: MapRoom, dir: string, to: string, walk?: Walk) {
 }
 /** The rooms an empty side offers: those the typed name finds, else the one the map has on that cell. */
 function offered(r: MapRoom, dir: string) {
-  const asked = typed.trim().toLowerCase();
+  const asked = typed().trim().toLowerCase();
   if (asked)
     return known.rooms.filter(
       (o) => o.key !== r.key && [named(o), o.key].some((w) => w.toLowerCase().includes(asked)),
@@ -167,11 +168,11 @@ async function called(r: MapRoom, dir: string, name: string) {
 /** Makes a room `dir` of `r`: one called as typed opens as its page, one with no name yet at its name. */
 const grow = (r: MapRoom, dir: string) => () =>
   void runNew(async () => {
-    const name = typed.trim();
+    const name = typed().trim();
     const key = name ? await called(r, dir, name) : freeKey('room', 'room', known.nodes, []);
     const file = name ? known.made[`room:${key}`] : await ed.grow(r, dir, key);
     openNamed(key, file, known.open, name && 'description'); // the first still to write
-    typed = '';
+    drafts.delete('way');
   });
 const join = (r: MapRoom, dir: string, o: MapRoom) => () =>
   void run(() => ed.link(r, dir, o), '', WORDS.join);
@@ -185,7 +186,7 @@ function joins(r: MapRoom, dir: string, o: MapRoom) {
 /** An empty side: a new room there, or one that stands already, by name; a name of none is a new room's. */
 function free(r: MapRoom, dir: string) {
   const found = offered(r, dir);
-  const name = typed.trim();
+  const name = typed().trim();
   const may = !r.at || grows(r, known.rooms).includes(dir);
   const is = known.rooms.some((o) => named(o).toLowerCase() === name.toLowerCase());
   const offers = found.filter((o) => !exitOf(o, BACK[dir])).map((o) => join(r, dir, o));
@@ -196,11 +197,11 @@ function free(r: MapRoom, dir: string) {
       {may && !name ? act(WORDS.grow, grow(r, dir)) : null}
       <TextInput
         key={`${r.key}:${dir}`}
-        defaultValue={typed}
+        defaultValue={typed()}
         placeholder={WORDS.find}
         placeholderTextColor={ink('dim')}
         accessibilityLabel={WORDS.find}
-        onChangeText={(v) => ((typed = v), known.redraw())}
+        onChangeText={(v) => (drafts.set('way', v), known.redraw())}
         onKeyPress={shuts}
         onSubmitEditing={() => offers.length === 1 && offers[0]!()} // Enter does what the only press would
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout

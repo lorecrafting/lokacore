@@ -24,7 +24,7 @@ const { openCard } = await import('./build/settingsrows.tsx');
 const { WORDS: TURN } = await import('./build/worldtab.tsx');
 const { found, seek } = await import('./build/search.tsx');
 const { pick } = await import('./build/palette.tsx');
-const { BUSY, opened: trays } = await import('./build/formwrite.ts');
+const { BUSY, drafts, opened: trays } = await import('./build/formwrite.ts');
 const { keyOf } = await import('./build/saidline.tsx');
 
 const root = new URL('../../../', import.meta.url);
@@ -624,7 +624,7 @@ test('a cartridge entry with 6 rooms offers all six; with 7, r shows six and +1 
 test('a room is typed, shown and picked by its name', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyNames = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }]), files.set('cartridge.json', cart))); // prettier-ignore
-  storyNames = { room_1: 'Barn', room_2: 'The Mill', room_3: 'Barn' };
+  (drafts.clear(), (storyNames = { room_1: 'Barn', room_2: 'The Mill', room_3: 'Barn' })); // the last test left letters typed
   const rooms = ['r1', 'room_1', 'room_2', 'room_3'].map((ref) => ({ ref, kind: 'room' }));
   const g = await compiled(rooms, 'cartridge.json', 'entry');
   assert.deepEqual(g.picks(['entry']), ['Barn (1 of 2)', 'Barn (2 of 2)', 'r1', 'The Mill']);
@@ -641,7 +641,7 @@ test('a room is typed, shown and picked by its name', async (t) => {
   );
   assert.equal(g.input().props.dataSet?.box, 'cartridge.json:["entry"]'); // a tray's box: Escape leaves it
   g.input().props.ref({ value: 'Barn', setSelectionRange: (at: number) => assert.equal(at, 4) }); // drawn anew by a reload, its caret before its words
-  storyNames = { room_1: 'The Barn', room_2: 'the barn', room_3: 'room_2' };
+  (drafts.clear(), (storyNames = { room_1: 'The Barn', room_2: 'the barn', room_3: 'room_2' })); // as another world
   const h = await compiled(rooms, 'cartridge.json', 'entry');
   assert.deepEqual(h.picks(['entry']).toSorted(), ['The Barn (1 of 2)', 'r1', 'room_2', 'the barn (2 of 2)']); // prettier-ignore
   for (const t of ['The Barn', 'THE BARN']) await h.typed(t);

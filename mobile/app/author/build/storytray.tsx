@@ -58,7 +58,7 @@ const WORDS = {
 };
 
 let binding: string | undefined; // the beat whose Link… fold is open
-const numbers = new Map<string, string>(); // a part's new beat number, as typed
+const number = (id: string) => `number:${id}`; // a part's new beat number, as typed, kept so too
 let go = (_room: string) => {};
 
 const keyOf = (ref: string) => L.fromRef(ref)?.key ?? ref;
@@ -80,7 +80,6 @@ export const title = (id: string) => `title:${id}`; // a beat's or part's typed 
 const TWO = { flex: 0, width: size.touch }; // mutate-skip: layout; two digits, as Schedule's hour field
 const field = (
   label: string,
-  typed: Map<string, string>,
   id: string,
   shown?: string,
   width: object = { flex: 1 }, // mutate-skip: layout
@@ -91,8 +90,8 @@ const field = (
     accessibilityLabel={label}
     placeholder={empty}
     placeholderTextColor={ink('dim')}
-    defaultValue={typed.get(id) ?? shown}
-    onChangeText={(v) => void typed.set(id, v)}
+    defaultValue={drafts.get(id) ?? shown}
+    onChangeText={(v) => void drafts.set(id, v)}
     style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
   />
 );
@@ -163,7 +162,7 @@ export function beatTray(b: L.Beat, s: L.Story) {
   const now = b.title ?? '';
   return [
     <View key="edit" style={ACTS}>
-      {field(WORDS.name, drafts, title(id), now)}
+      {field(WORDS.name, title(id), now)}
       {act(
         WORDS.retitle,
         () => void run(() => ed.titleBeat(b.part, b.n, drafts.get(title(id)) ?? now)),
@@ -194,19 +193,19 @@ export function partTray(part: number, s: L.Story) {
     await ed.dropPart(part); // refused: throws, the pick and drafts stay
     // every later part takes the next lower id: drop the part-keyed drafts rather than shift them
     openTray();
-    numbers.clear();
-    [...drafts.keys()].filter((k) => k.startsWith(title('part:'))).forEach((k) => drafts.delete(k));
+    for (const k of [...drafts.keys()])
+      if ([title, number].some((of) => k.startsWith(of('part:')))) drafts.delete(k);
     for (const b of L.outlineOf(s)?.beats ?? [])
       b.part === part && drafts.delete(title(`beat:${b.n}`));
   };
   const add = async () => {
-    await ed.addBeat(part, Number(numbers.get(id)?.trim() || next(s))); // refused: throws, the typed number stays
-    numbers.delete(id);
+    await ed.addBeat(part, Number(drafts.get(number(id))?.trim() || next(s))); // refused: throws, the typed number stays
+    drafts.delete(number(id));
     openTray();
   };
   return [
     <View key="edit" style={ACTS}>
-      {field(WORDS.name, drafts, title(id), now)}
+      {field(WORDS.name, title(id), now)}
       {act(WORDS.retitle, () => void run(() => ed.titlePart(part, drafts.get(title(id)) ?? now)))}
       {rare(WORDS.remove, () => void run(drop))}
     </View>,
@@ -214,7 +213,7 @@ export function partTray(part: number, s: L.Story) {
       {note(WORDS.numbers(next(s)))}
     </View>,
     <View key="add" style={ACTS}>
-      {field(WORDS.number, numbers, id, undefined, TWO, `${next(s)}`)}
+      {field(WORDS.number, number(id), undefined, TWO, `${next(s)}`)}
       {act(WORDS.add, () => void run(add))}
     </View>,
   ];

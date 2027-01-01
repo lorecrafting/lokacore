@@ -151,7 +151,7 @@ test('every kind an author picks has a plain name', async () => {
 
 // Breaks: a note written for whoever reads the schema (its fields, its JSON) shown under a field in Build; or every note gone.
 test("a field's note is shown only in an author's words", async () => {
-  const { about } = await import('./build/formwrite.ts');
+  const { about } = await import('./build/note.tsx');
   const note = (description: string) => about({ notes: true } as Parameters<typeof about>[0], { description }); // prettier-ignore
   assert.equal(note('Holds while the room is dark.'), 'Holds while the room is dark.');
   for (const said of [

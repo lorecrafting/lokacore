@@ -2,6 +2,8 @@
 // or its file is taken back.
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { standing } from './build.ts';
+import { pagesOf } from './ahead.ts';
+import { unmade } from './formwrite.ts';
 import { hold } from './hold.ts';
 import { known } from './known.ts';
 import { openIn, shutOne } from './one.ts';
@@ -36,7 +38,7 @@ export function bear(compiled = false) {
  * made itself, in no file. */
 const factOf = (id: string) => /^facts:(\w+)$/.exec(id)?.[1];
 /** The file of the thing sheet `id` (`def:<file>`, `npc:<key>`, `facts:<key>`) is of. */
-const fileOf = (id: string) => {
+export const fileOf = (id: string) => {
   if (factOf(id)) return FACTS;
   if (id.startsWith('def:')) return id.slice(4);
   const ref = Object.keys(known.files).find((r) => r.endsWith(`:${id.replace(':', '/')}`));
@@ -61,7 +63,7 @@ export function wrote(route: string, sent: unknown, told: unknown, source: Sourc
   }
   bear();
 }
-/** What an undo took back is no longer listed, and its page closes, to the page before it. */
+/** What an undo took back is no longer listed, the words for its Adds go, and its page closes, to the page before it. */
 function undone({ id, ids = [id] }: { id: number; ids?: number[] }, done: Done, source: Source) {
   const back = ids.flatMap((n) => moves.get(n) ?? []);
   for (const { from, to } of back) if (done) shift(done.id, to, from);
@@ -87,6 +89,9 @@ function undone({ id, ids = [id] }: { id: number; ids?: number[] }, done: Done, 
       known.files = without(ref);
       known.redraw();
     });
+  for (const by of back.length ? [] : unmade.keys())
+    for (const page of pagesOf(by))
+      gone(fileOf(page), () => (unmade.delete(by), known.redraw()), factOf(page));
   for (const page of back.length ? [] : [openIn(known.here() ?? ''), ...known.sheets()])
     gone(fileOf(page), () => (shutOne(page), known.close(page)), factOf(page));
 }

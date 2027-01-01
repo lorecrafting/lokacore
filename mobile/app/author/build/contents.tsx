@@ -1,4 +1,4 @@
-// size: allow 311, the Book's kinds, their rows, search and New share the page's open state
+// size: allow 312, the Book's kinds, their rows, search and New share the page's open state
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, what was opened last, and every kind of thing the
 // world has with its count, one open at a time to its names. At the foot, always in sight, New for every kind and what was
@@ -12,7 +12,7 @@ import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { arrives } from './focus.ts';
 import { namePage } from './cutdrafts.tsx';
-import { focusing, nameFirst, opened, toggle, type Step } from './formwrite.ts';
+import { drafts, focusing, nameFirst, opened, toggle, type Step } from './formwrite.ts';
 import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
 import { KIND, kindList, REST } from './kindlist.ts';
@@ -46,7 +46,7 @@ const WORDS = {
   first: (k: Kind) =>
     `Type ${k.dir === 'spell' ? WORDS.typed(k) : `the ${WORDS.typed(k)}`} first, then press New ${k.one}.`,
 };
-const names = new Map<string, string>(); // a NAMED kind's key, as typed: its field stands from the press that asks for it
+const naming = (kind: string) => `new ${kind}`; // the draft of a NAMED kind's key: its field stands from the press that asks for it
 let wanted = ''; // whose field takes the cursor when it is next drawn
 /** What the starter guessed of a thing just made: its picker stands open on the page, the stop and the field. */
 const GUESSED: Record<string, string[]> = {
@@ -72,11 +72,11 @@ export const adding = () => {
 
 /** New `kind`: its starter under a free key (or the typed one), then its sheet: a person's or item's, else its file's. */
 export const made = (kind: string) =>
-  NAMED.includes(kind) && !names.get(kind)?.trim() ? asked(kind) : making(kind);
+  NAMED.includes(kind) && !drafts.get(naming(kind))?.trim() ? asked(kind) : making(kind);
 /** Asks for the name `kind` needs first: the Project panel at its field, saying so (New pressed, or picked by its words). */
 function asked(kind: string) {
-  for (const [k, typed] of names) if (!typed.trim()) names.delete(k); // asked for before, and left
-  names.set((wanted = kind), '');
+  for (const k of NAMED.map(naming)) if (!drafts.get(k)?.trim()) drafts.delete(k); // asked for before, and left
+  drafts.set(naming((wanted = kind)), '');
   adding();
   tell(WORDS.first(KINDS.find((k) => k.dir === kind)!));
 }
@@ -93,8 +93,9 @@ const making = (kind: string) =>
     };
     const here = known.here(); // a cutscene plays on entering it, when this world defines it
     const room = kind === 'cutscene' && known.rooms.some((r) => r.key === here) ? here : undefined;
-    const key = await create({ ...noted, post }, kind, known.nodes, held, names.get(kind), room);
-    names.delete(kind);
+    const typed = drafts.get(naming(kind));
+    const key = await create({ ...noted, post }, kind, known.nodes, held, typed, room);
+    drafts.delete(naming(kind));
     if (key) opened.delete(ADD); // made: the page is its contents again
     // its own file (a transport's, not its action's of the same key; a cutscene's scenes/<key>.json), else the one it changed
     const own =
@@ -113,7 +114,7 @@ const making = (kind: string) =>
 
 /** New for `kind`; one whose key is the author's takes it in a field once pressed. */
 const maker = (k: Kind) => [
-  names.has(k.dir) ? (
+  drafts.has(naming(k.dir)) ? (
     <TextInput
       key={`name ${k.dir}`}
       ref={(e) => void (e && wanted === k.dir && ((wanted = ''), e.focus()))}
@@ -121,8 +122,8 @@ const maker = (k: Kind) => [
       placeholder={WORDS.typed(k)}
       placeholderTextColor={ink('dim')}
       autoCapitalize="none"
-      defaultValue={names.get(k.dir)}
-      onChangeText={(v) => void names.set(k.dir, v)}
+      defaultValue={drafts.get(naming(k.dir))}
+      onChangeText={(v) => void drafts.set(naming(k.dir), v)}
       onSubmitEditing={() => void made(k.dir)}
       style={{ ...inRow, width: (k.dir === 'spell' ? 5 : 3) * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />

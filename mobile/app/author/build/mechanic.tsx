@@ -6,7 +6,6 @@ import { Text } from 'react-native';
 import { least, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { LABEL, side, WORDS } from './form.tsx';
 import {
-  about,
   id,
   opened,
   ops,
@@ -21,6 +20,7 @@ import { ownCaption } from './captions.ts';
 import { waitGoes } from './given.ts';
 import { unmarked } from './lengths.ts';
 import { setNew } from './newstep.ts';
+import { about } from './note.tsx';
 import { calendar, hourOf } from './play.tsx'; // a cycle: read at render time only
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';

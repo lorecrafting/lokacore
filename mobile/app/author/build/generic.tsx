@@ -23,15 +23,8 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
-import {
-  gone,
-  runs,
-  type At,
-  type Block,
-  type Mechanics,
-  type Obj,
-  type Ops,
-} from './formwrite.ts';
+import { gone } from './ahead.ts';
+import { runs, type At, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
 import { dry, stopped } from './fits.ts';
 import { refOf, stem } from './refs.ts';
@@ -89,9 +82,9 @@ export function load(file: string) {
       settle(file, got.get(file)!.doc);
       known.redraw();
     })().catch(
-      () => (
+      (e) => (
         missed.add(file),
-        gone([file]),
+        (e as Error).cause === 404 && gone([file]), // no other failure says that it is not there
         file === 'text.json' && got.delete(file),
         known.redraw()
       ),
