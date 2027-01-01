@@ -155,7 +155,7 @@ that write one target into one group before it composes ([step 6](#order-of-one-
 | `job.schedule` / `job.complete` | job | schedule: new id, `due_time` later than the due time of the last preceding `job.complete` in op order, else than the advance's target; `job.cancel` does not move it (`nonfuture_job`, `foundation/compose_job.ts:24`); a job scheduled due by the target completes in the same advance, else `nonfuture_job` on the first such job in target-key order, after the choice limit check (`compose.ts:80`); complete: pending and due by the target |
 | `time.advance` | clock | `from` is the clock, `to` later |
 | `resource.adjust` | resource of an entity | `from` is the current (regenerated) value; `to` within the spec's bounds |
-| `cooldown.start` | actor's action | `from` is the stored start; `at` is the clock |
+| `cooldown.start` | actor's action | `from` is the stored start; `at` is from the clock to the advance's end: a [move](mechanics.md#moves-loka-yv6fu2) starts its cooldown at its round's due time, every other at the clock |
 | `barrier.transition` | barrier | `from` is the state; the transition is legal (`:32`; [mechanics](mechanics.md#barrier1-kerneltssrcmechanicsbarrierrulets)) |
 
 A resource's `from` is its regenerated value ([resource@1](mechanics.md#resource1-kerneltssrcmechanicsresourcets));
@@ -336,11 +336,12 @@ current API and generated schemas together under the
 the resulting API version and wire shape remain unset until implementation.
 
 An open encounter restricts the fully composed ActionSet to actions whose resolved Command
-is exactly `flee`, `stand`, `look` or `scan`, with the sole later C5 `bandage`
-exception under its [exact-item/current-effect admission](#bleed-and-bandage-composition).
+is exactly `flee`, `stand`, `look` or `scan`, with the later C5 `bandage`
+exception under its [exact-item/current-effect admission](#bleed-and-bandage-composition)
+and, in a cartridge with [moves](mechanics.md#moves-loka-yv6fu2), its moves (`perform`) and `clear_queue` while one is lined up.
 This final restriction follows engine, cartridge, room and pending-choice contributions;
 a key or alias cannot change the allowed command set.
-Scripted actions (`perform`), repeated Attack, Move, dialogue/choices, other inventory/equipment/door actions,
+Other scripted actions (`perform`), repeated Attack, Move, dialogue/choices, other inventory/equipment/door actions,
 Wait and nonstanding position changes are unavailable. Projection, invocation resolution and
 direct Command admission use this same restricted set. Excluded invocation keys use the
 existing `unsupported_capability` result; a known direct Command excluded during combat
@@ -561,13 +562,17 @@ they were made, so rules and views read the same order in play as after a reopen
 ## Encounter and round supplements (M6-A)
 
 Combat adds nominal EncounterId and optional State `encounters` keyed by that ID.
-EncounterRow is `{character_id, body_id, npc_id, room_id, status, round, job_id, helpless_ids?}`:
+EncounterRow is `{character_id, body_id, npc_id, room_id, status, round, job_id, helpless_ids?, queue?}`:
 status open/closed; round is a positive integer; `helpless_ids` names the foes that have
 had no chance to strike back ([A win](mechanics.md#a-win-loka-kgd201)), sorted, unique and
 never empty. `encounter.advance` writes it, absent for none: from round 1, some of the
 encounter's own foes; from a later round, some of the row's list still in the fight.
 Composition refuses any other list; the save check refuses on an open row a list in round 1,
-a foe not in the fight and one named twice. `encounter.open` requires an absent ID
+a foe not in the fight and one named twice. `queue` holds the keys of the [moves](mechanics.md#moves-loka-yv6fu2)
+lined up, first to be used first, absent when empty. `encounter.queue {encounter_id, queue}` replaces it on an open
+row (an empty list leaves no field), and `encounter.advance` carries it on: the row's own list or the list without its
+first key, absent for none; composition refuses any other. The save check refuses on an open row a list longer than
+`world.combat.queue` and a key that is no move. `encounter.open` requires an absent ID
 and validated distinct participants in a real room, with no other open encounter for
 either participant. `encounter.advance` compares the open row's current job and round,
 then replaces both with the next occurrence; `encounter.close` compares the current job
@@ -588,7 +593,7 @@ none of it. Due-job narration joins the root narration in due/event order and is
 in the same receipt for the existing subscription/reopen narration path. Direct ownership is schedule→combat/death (and existing movement); the
 combat Flee command uses a shared movement sequence and declares combat→movement.
 
-`attack {actor_id, target_id}` and `flee {actor_id}` are complete engine verbs.
+`attack {actor_id, target_id}`, `flee {actor_id}` and `clear_queue {actor_id}` are complete engine verbs. `CombatView.queue?` shows the keys lined up, in order.
 `attack_result {encounter_id, attacker_id, target_id, hit, loss}` is instance-scoped and
 actor-free when caused by run_job. Loss is nonnegative actual clamped HP loss; miss
 requires zero. Event IDs use the existing due command allocator. The credit delivery
@@ -792,7 +797,7 @@ stands for, so a client can tell the player. `not_standing` is a move while the 
 standing (`invalid_state`, position@1); `cursed` is a remove a curse holds on (`invalid_state`,
 equipment@1, loka-x6t.38); `cannot_be_hurt` is an Attack on an NPC that cannot be hurt, today one
 with no hp of its own (`invalid_target`, combat@1, loka-xyyd); `sanctuary` is an Attack in a sanctuary
-room (`invalid_state`, combat@1, loka-g5hh.2.9), whose error and offer also carry `message {key: "combat.sanctuary"}`, one line for every sanctuary; `purse_full` is a Buy or Sell the payer can pay whose payee cannot hold the price, its resource at its maximum (`insufficient_resource`, commerce@1, loka-hcnlh.107), on the error and on the ShopAction. The code stays the contract; a
+room (`invalid_state`, combat@1, loka-g5hh.2.9), whose error and offer also carry `message {key: "combat.sanctuary"}`, one line for every sanctuary; `purse_full` is a Buy or Sell the payer can pay whose payee cannot hold the price, its resource at its maximum (`insufficient_resource`, commerce@1, loka-hcnlh.107), on the error and on the ShopAction; `queue_full` is a [move](mechanics.md#moves-loka-yv6fu2) pressed when no more can be lined up (`invalid_state`, scripted_action@1). The code stays the contract; a
 reader that does not know `cause` reads the code alone, and a value without it stays valid.
 The actual bed is an inspectable detail with `bed {title, entitlement}`; its
 local projection emits ordinary targetless Rest and never changes raw Rest admission.

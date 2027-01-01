@@ -241,7 +241,8 @@
     "residency": "portable_capability",
     "commands": [
       "attack",
-      "flee"
+      "flee",
+      "clear_queue"
     ],
     "events": [
       "attack_result"

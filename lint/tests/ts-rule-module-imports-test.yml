@@ -23,6 +23,7 @@ valid:
   - "import { runWage } from '../escort/job.ts';"
   - "import { runDecay } from '../death/job.ts';"
   - "import { flee } from './flee.ts';"
+  - "import { resolve } from './check.ts';"
   - "import { exchangeTransfers } from './exchange.ts';"
   - "import { decideHarvest } from './harvest.ts';"
   - "import { recover } from './recovery.ts';"

@@ -135,7 +135,7 @@ function packMember(
 }
 
 export function changeEncounter(
-  op: Exclude<EncounterOp, { op: 'encounter.open' }>,
+  op: Exclude<EncounterOp, { op: 'encounter.open' | 'encounter.queue' }>,
   value: Json | undefined,
   present: (id: string, room: string) => boolean,
   initiallyPresent: (id: string, room: string) => boolean,
@@ -158,6 +158,20 @@ export function changeEncounter(
   return advanced(op, row);
 }
 
+/** A press or Clear between rounds: an open row's whole new list. */
+export const linedUp = (
+  op: EncounterOp & { op: 'encounter.queue' },
+  value: Json | undefined,
+): Outcome => {
+  const row = value as Row | undefined;
+  return row?.status === 'open' ? { value: queued(row, op.queue) } : failed;
+};
+
+/** The row with `queue` lined up; an empty list leaves no field. */
+function queued({ queue: _, ...rest }: Row, queue: readonly string[] = []): Row {
+  return queue.length ? { ...rest, queue: [...queue] } : rest;
+}
+
 function advanced(op: Extract<EncounterOp, { op: 'encounter.advance' }>, row: Row): Outcome {
   const { helpless_ids, ...rest } = row;
   const foes: readonly string[] = op.active_ids ?? [row.npc_id as string];
@@ -165,10 +179,12 @@ function advanced(op: Extract<EncounterOp, { op: 'encounter.advance' }>, row: Ro
   // round 1 writes the list, a later round only shortens it
   if (!among(op.helpless_ids, row.round === 1 ? foes : foes.filter((id) => listed.includes(id))))
     return failed;
+  const [lined, left] = [(row.queue ?? []) as string[], op.queue ?? []];
+  if (![lined, lined.slice(1)].some((q) => encode(q) === encode([...left]))) return failed;
   try {
     return {
       value: {
-        ...rest,
+        ...queued(rest, op.queue),
         round: add(op.round, 1),
         job_id: op.next_job_id,
         ...(row.active_ids !== undefined && {

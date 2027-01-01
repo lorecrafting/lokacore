@@ -1989,6 +1989,12 @@
           },
           "minItems": 1
         },
+        "queue": {
+          "description": "How many moves the player may line up in a fight, 1 to 5; each round uses the first. Required when any action is a move; absent, no fight has a queue.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
         "conditions": {
           "description": "Condition lines, highest `at_percent` first: after each round, the first row the player's living foe's hp reaches is told, binding {target}.",
           "type": "array",

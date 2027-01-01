@@ -37,10 +37,10 @@ An action the player can take, such as ring the bell: the words that start it, w
 | outcomes.success | object | yes | Runs when the check passes, or when the action has no check. |
 | outcomes.success.cues | [Cues](source-kinds.gen.md#cues) |  | Transient cues of this outcome, from the actor's room: perceived only by a `cue_perceived` condition of a reaction this outcome's `check_passed`, `check_failed` or `action_completed` causes; never stored or shown. |
 | outcomes.success.narration | [ActionNarration](source-kinds.gen.md#actionnarration) | yes | The line the player reads on success. |
-| outcomes.success.steps | list of [Step](vocabulary.gen.md#steps) | yes | What happens on success, in order. |
+| outcomes.success.steps | list of [Step](vocabulary.gen.md#steps) | yes | What happens on success, in order. Only a move may have none. |
 | policy | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet; while it fails, the action is shown unavailable and refused. |
 | priority | integer | yes | Its place among the actions offered: higher comes first. |
-| reason | [TextKey](source-kinds.gen.md#textkey) |  | The refusal text shown when the action's policy fails. |
+| reason | [TextKey](source-kinds.gen.md#textkey) |  | The refusal text shown when the action's policy fails. A move must have one: it is also told when its round cannot use the move. |
 | target | [ScriptedTarget](source-kinds.gen.md#scriptedtarget) | yes | Its target. |
 | tip | [TextKey](source-kinds.gen.md#textkey) |  | A line the actor reads once, after the outcome's lines, on the first accepted perform. |
 
@@ -951,6 +951,7 @@ How fights run: the player's unarmed attack, the time between rounds, extra dama
 | narration.shot_hit | [TextKey](source-kinds.gen.md#textkey) |  | Told when a ranged first strike hits. Required when any item declares weapon.ranged. |
 | narration.shot_miss | [TextKey](source-kinds.gen.md#textkey) |  | Told when a ranged first strike misses. Required when any item declares weapon.ranged. |
 | player_attack | [PlayerAttack](source-kinds.gen.md#playerattack) | yes | The player's unarmed attack: chance to hit, damage range and, optionally, its skill. |
+| queue | integer |  | How many moves the player may line up in a fight, 1 to 5; each round uses the first. Required when any action is a move; absent, no fight has a queue. |
 | sleep_multiplier | integer | yes | Multiplies an NPC's damage against a sleeping player. |
 | target_choice | `true` |  | Opts into target choice: during a roster encounter the player's attack on another present active member makes it the primary the player strikes. |
 | tiers | list of object |  | Damage tiers, highest `at_percent` first: a hit whose hp loss reaches `at_percent` of the target's hp maximum is told with the first such tier's key for that perspective instead of the plain hit key. |
@@ -1556,7 +1557,7 @@ Other lines an NPC has in a room, each for the room it names, while its conditio
 
 ### ScriptedTarget
 
-What the action works on: a detail in a room (offered while the player is there), a tool used on another item, or a spell's word.
+What the action works on: a detail in a room (offered while the player is there), a tool used on another item, a spell's word, or a move in a fight.
 
 Type: object.
 
@@ -1572,6 +1573,15 @@ Type: object.
 | {kind=spell}.aimed.scopes | list of `room_occupants` or `room_contents` or `inventory` | yes | Where the target is looked for: the caster's room occupants, room contents or inventory. |
 | {kind=spell}.learned | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | A true-or-false fact; the word works for a caster only while it is true for them. |
 | {kind=spell}.word | [SpokenKeyword](source-kinds.gen.md#spokenkeyword) | yes | The word the player types to cast it. |
+| {kind=move} | variant |  | A move: it waits in the fight's queue until the player's turn in a round uses it. Offered only in a fight, and only where `world.combat.queue` is set. Its steps go to the player, or with `at: foe` to the foe being fought. |
+| {kind=move}.at | `foe` |  | Sends the move's steps to the foe the player fights when it is used; absent, they go to the player. |
+| {kind=move}.strike | object |  | The move strikes with whatever the hand holds. Absent, the move takes the player's turn and no blow is made. |
+| {kind=move}.strike.attacks | integer | yes | The swings of this turn, in place of the weapon's own. |
+| {kind=move}.strike.chance | integer | yes | Added to the chance to hit, in percent. |
+| {kind=move}.strike.damage | integer | yes | Added to the damage of each swing that hits. |
+| {kind=move}.strike.narration | object |  | The move's own words for the player's blow, in place of the fight's hit, tier and miss lines. Absent, the fight's lines are told. |
+| {kind=move}.strike.narration.hit | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the move's strike hits. |
+| {kind=move}.strike.narration.miss | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the move's strike misses. |
 
 ### Shop
 

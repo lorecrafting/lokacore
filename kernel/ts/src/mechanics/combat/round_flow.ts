@@ -18,6 +18,7 @@ import { standing } from '../position/shared.ts';
 import { ally, allyOf, participantsPresent } from './shared.ts';
 import { afraid, eligible, flight, next, packPlan } from './behavior.ts';
 import { attack, playerFirst, prefix } from './round_attack.ts';
+import { useMove } from './queued.ts';
 import { volleyLine } from './swings.ts';
 import { statusAllows } from '../status/bars.ts';
 import { successor } from './successor.ts';
@@ -83,6 +84,7 @@ function resolvePack(ctx: PackContext) {
       key: ctx.settings.narration.primary_changed,
       participants: { enemy: ctx.current.npc_id },
     });
+  useMove(ctx.world, ctx.command, ctx.mint, ctx.row, ctx.current.npc_id, ctx.r);
   packTurns(ctx);
   finishPack(ctx);
 }
@@ -93,8 +95,11 @@ function selectedFrom(present: readonly EntityId[], cursor: EntityId) {
 
 function packResult(world: World, row: EncounterRow, job: JobRow, r: Round) {
   const timed = r.ops.map((op) => (op.op === 'resource.adjust' ? { ...op, at: job.due_time } : op));
-  return accepted(world, 'job_ran', timed, r.events, told(world, row, r), r.rng);
+  return accepted(world, 'job_ran', timed, happened(r), told(world, row, r), r.rng);
 }
+
+/** A round's events in causal order: its move's, then the blows' and deaths'. */
+export const happened = (r: Round) => [...(r.move?.events ?? []), ...r.events];
 
 function packTurns({
   world,
@@ -126,7 +131,7 @@ function packTurns({
       !living(at, row.body_id)
     )
       continue;
-    if (attacker === row.body_id && !standing(at, row.character_id)) continue;
+    if (attacker === row.body_id && (r.move?.idle || !standing(at, row.character_id))) continue;
     if (attacker === selected && (r.shot || maybeFlight(at, selected, job, r, settings))) continue;
     attack(at, command, mint, encounter_id, { ...current, npc_id: target }, attacker, r, close);
   }
@@ -195,7 +200,7 @@ const striker = (world: World, row: EncounterRow, r: Round, attacker: EntityId) 
       ? 'ally'
       : 'npc';
 
-/** A round's lines (loka-kgd.197 names, tiers and the foe's condition when declared), then its notes. */
+/** A round's lines: its move's words, the blows (loka-kgd.197 names, tiers and the foe's condition when declared), then its notes. */
 export function told(world: World, row: EncounterRow, r: Round): Text[] {
   const combat = world.cartridge.world!.combat!;
   const words = combat.narration;
@@ -212,6 +217,7 @@ export function told(world: World, row: EncounterRow, r: Round): Text[] {
     const s = striker(world, row, r, e.attacker_id);
     const max = resourceSpec(world, e.target_id, hp).maximum;
     // a miss or a fully resisted hit loses 0, below every cut (at_percent >= 1)
+    const own = ['player', 'shot'].includes(s) ? r.move?.strike?.narration : undefined;
     const tier = combat.tiers?.find((t) => t[`${s}_hit`] && 100 * e.loss >= t.at_percent * max);
     return [
       ...volleyLine(words, s, r.volleys?.[i], named(e.attacker_id, null)),
@@ -219,7 +225,9 @@ export function told(world: World, row: EncounterRow, r: Round): Text[] {
         key:
           'prevented_by' in e && e.prevented_by
             ? words[e.prevented_by]!
-            : (tier?.[`${s}_hit`] ?? words[`${s}_${e.hit ? 'hit' : 'miss'}`]!),
+            : (own?.[e.hit ? 'hit' : 'miss'] ??
+              tier?.[`${s}_hit`] ??
+              words[`${s}_${e.hit ? 'hit' : 'miss'}`]!),
         ...named(e.attacker_id, e.target_id),
       },
     ];
@@ -229,7 +237,7 @@ export function told(world: World, row: EncounterRow, r: Round): Text[] {
     const target = describeEntity(world, row.character_id, state.foe, 'short', r.steps) as TextKey;
     lines.splice(state.at, 0, [{ key: state.text, bindings: { target } }]);
   }
-  return [...lines.flat(), ...r.notes];
+  return [...(r.move?.lines ?? []), ...lines.flat(), ...r.notes];
 }
 
 // Diku rounds (loka-kgd.197): a line's {attacker}/{target} bind each non-player participant's short name.

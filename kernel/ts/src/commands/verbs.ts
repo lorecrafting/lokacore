@@ -35,6 +35,7 @@ export const VERBS: Readonly<Record<string, [TargetSpec, ActionInputParameter[]]
   attack: [{ kind: 'entity', scopes: ['room_occupants'] }, []],
   shoo: [{ kind: 'entity', scopes: ['room_occupants'] }, []],
   flee: [{ kind: 'none' }, []],
+  clear_queue: [{ kind: 'none' }, []],
   buy: [entity('room_contents'), ['quoted_price']],
   sell: [entity('inventory'), ['quoted_price']],
   harvest: [{ kind: 'entity', scopes: ['inspectable_details'] }, []],

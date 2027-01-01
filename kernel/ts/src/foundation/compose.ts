@@ -1,4 +1,4 @@
-// size: allow 321, death@1 corpse decay's custody exception sits with the other transfer preconditions (loka-kgd.203)
+// size: allow 325, a move lined up and its cooldown at the round's time (loka-yv6fu.2); death@1 corpse decay's custody exception sits with the other transfer preconditions (loka-kgd.203)
 import { recordKnowledge } from './compose_knowledge.ts';
 import { cmp } from './validate.ts';
 import { choice, pendingAtLimit } from './compose_choice.ts';
@@ -18,7 +18,7 @@ import {
   crowTransition,
 } from './compose_population.ts';
 import { packMemberRemains, packMemberInitiallyPresent } from './compose_pack.ts';
-import { openEncounter, changeEncounter } from './compose_encounter.ts';
+import { openEncounter, changeEncounter, linedUp } from './compose_encounter.ts';
 import { composeJob, unrunJob } from './compose_job.ts';
 import { target } from './compose_target.ts';
 import { completeBirths, creationValid, initialPair, initialPlacement } from './creation.ts';
@@ -119,7 +119,7 @@ const fault = (code: ErrorCode, t: MutationTarget): Result => ({
 export const check = (ok: boolean, value: Json): Outcome =>
   ok ? { value } : { code: 'precondition_failed' };
 const put = (row: Json | undefined, extra: Obj): Json => ({ ...((row ?? {}) as Obj), ...extra });
-// size: allow 41, one dispatch over the closed delta op union
+// size: allow 42, one dispatch over the closed delta op union
 function apply(op: DeltaOp, row: Json | undefined, ctx: Ctx): Outcome {
   if ('continuation_id' in op)
     return choice(op, row, section(ctx.state, 'choices')[op.continuation_id]);
@@ -153,6 +153,7 @@ function apply(op: DeltaOp, row: Json | undefined, ctx: Ctx): Outcome {
     case 'encounter.advance':
     case 'encounter.close':
     case 'encounter.target':
+    case 'encounter.queue':
       return encounter(op, row, ctx);
     case 'patrol.transition':
       return transitionPatrol(op, row);
@@ -196,7 +197,11 @@ function applyWorld(op: WorldOp, row: Json | undefined, ctx: Ctx): Outcome {
     case 'resource.initialize':
       return initializePopulationResource(op, row, ctx);
     case 'cooldown.start':
-      return check(same(row, op.from) && op.at === ctx.state.clock, op.at);
+      // a fight round starts one at its own due time inside an advance (mechanics.md "Moves")
+      return check(
+        same(row, op.from) && op.at >= (ctx.state.clock as number) && op.at <= ctx.horizon,
+        op.at,
+      );
     case 'barrier.transition':
       return barrier(op, row, ctx);
   }
@@ -217,6 +222,7 @@ function encounter(
   row: Json | undefined,
   ctx: Ctx,
 ): Outcome {
+  if (op.op === 'encounter.queue') return linedUp(op, row);
   if (op.op !== 'encounter.open')
     return changeEncounter(
       op,

@@ -48,7 +48,7 @@ let compiled: object;
 try {
   cpSync(join(root, 'cartridges/ranged_sampler'), dir, { recursive: true });
   edit('cartridge.json', (c) => {
-    c.requires.kernel_api.at_least = '1.168';
+    c.requires.kernel_api.at_least = '1.169';
     for (const k of [
       'scripted_action',
       'status',

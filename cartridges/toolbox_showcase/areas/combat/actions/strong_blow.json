@@ -1,0 +1,30 @@
+{
+  "name": "move.strong_blow",
+  "aliases": [
+    "strong"
+  ],
+  "reason": "reason.strong_blow",
+  "target": {
+    "kind": "move",
+    "strike": {
+      "attacks": 1,
+      "chance": 5,
+      "damage": 3,
+      "narration": {
+        "hit": "combat.strong_blow_hit",
+        "miss": "combat.strong_blow_miss"
+      }
+    }
+  },
+  "priority": 5,
+  "cooldown": 600,
+  "outcomes": {
+    "success": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.strong_blow"
+      }
+    }
+  },
+  "tip": "tip.strong_blow"
+}

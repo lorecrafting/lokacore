@@ -106,9 +106,9 @@ defmodule Loka.Content.CheckKinds do
     end
   end
 
-  # An unresolved room or detail is the target's own diagnostic; a use or spell target
-  # (rows G4, 29a) has no detail and so no rating.
-  defp rated?(%{"kind" => kind}, _, _) when kind in ~w(use spell), do: false
+  # An unresolved room or detail is the target's own diagnostic; a use, spell or move target
+  # (rows G4, 29a; "Moves") has no detail and so no rating.
+  defp rated?(%{"kind" => kind}, _, _) when kind in ~w(use spell move), do: false
 
   defp rated?(t, m, defs) do
     case resolve(t["room"], "room", m, defs) do

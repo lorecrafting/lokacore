@@ -1,4 +1,4 @@
-# size: allow 405, a reaction's source-only once/cooldown lowering is call wiring and the write refusal joins the diagnostic list (pun_kt2b), the source schema accessors, a reaction's lint-only silent mark stripped on compile, craft consume expansion, ancestry, static map, status source, levelling settings, replenish, trail, theft, asks, speech, construction, mounts, timers wiring and the refused-bundle reference hold join the existing compiler boundary
+# size: allow 406, moves (loka-yv6fu.2), a reaction's source-only once/cooldown lowering is call wiring and the write refusal joins the diagnostic list (pun_kt2b), the source schema accessors, a reaction's lint-only silent mark stripped on compile, craft consume expansion, ancestry, static map, status source, levelling settings, replenish, trail, theft, asks, speech, construction, mounts, timers wiring and the refused-bundle reference hold join the existing compiler boundary
 defmodule Loka.Content.Compiler do
   @moduledoc "Validates source files and builds the CompiledCartridge (05 §3–§8, 06 §20–21)."
   alias Loka.Content.{
@@ -126,12 +126,13 @@ defmodule Loka.Content.Compiler do
     ])
   end
 
-  # Food, bleed and status in their original order, one call to keep `checks` within ABC.
+  # Food, bleed, status and moves, one call to keep `checks` within ABC.
   defp timed_checks(manifest, defs, v2, {_, settings}),
     do:
       Loka.Content.Food.check(manifest, defs, v2) ++
         Loka.Content.Bleed.check(manifest, defs, v2) ++
-        Loka.Content.Status.check(manifest, defs, v2, settings)
+        Loka.Content.Status.check(manifest, defs, v2, settings) ++
+        Loka.Content.Moves.check(manifest, defs, settings, elem(v2, 1))
 
   defp final_checks(manifest, defs, v2, located, registry, reserved),
     do:
