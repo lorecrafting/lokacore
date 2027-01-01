@@ -44,6 +44,8 @@ export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = tr
     reload();
   }
 };
+/** Build's own reload is under way. */
+export const reloading = () => !!going;
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
 let watch: ReturnType<typeof setInterval> | undefined;
 /** Words typed for a box still to be drawn, the author gone from them (ahead.ts): no update comes before they are in it. */
@@ -78,7 +80,8 @@ export const redrawn = (first?: (box: Box) => void) => {
 };
 /** On a search box: it saves nothing, so a compile does not wait for it. */
 export const FINDS = { dataSet: { finds: '' } } as object;
-const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
+export const saves = (t: unknown): t is HTMLTextAreaElement =>
+  isBox(t) && t.dataset?.finds === undefined;
 // straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
 globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */

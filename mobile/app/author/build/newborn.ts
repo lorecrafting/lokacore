@@ -7,12 +7,10 @@ import { unmade } from './formwrite.ts';
 import { hold } from './hold.ts';
 import { known } from './known.ts';
 import { openIn, shutOne } from './one.ts';
+import { moves } from './undos.ts';
 
 const FACTS = 'facts.json';
 const born = new Map<string, string>(); // each one's file, by ref
-// ponytail: each Move to area by its journal id, and each Undo of one: taken back, the thing is only elsewhere. Not kept
-// over the window's reload, where that Undo closes the page; keep it with the chip's ids if that is ever missed.
-const moves = new Map<number, { from: string; to: string }>();
 const deleted = new Map<number, [ref: string, file: string][]>(); // by each Delete's journal id: its Undo lists them again
 /** Write `id` put what is known to be in file `from` in `to`: no /story says so before it compiles. */
 function shift(id: number, from: string, to: string) {

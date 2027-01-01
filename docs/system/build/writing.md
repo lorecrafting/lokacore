@@ -61,9 +61,16 @@
   over a page read anew too (`formwrite.ts` `unmade`; loka-utsro). Where a new thing's file was named already and never
   made, Checks says its first field not saved, and the thing added again has the words in its box. What is typed next
   stands after the kept words, a space between. Words for an Add on the page of a thing go with it when it is deleted or its
-  New is undone, which only its file being gone says: one that cannot be read, or is half written, keeps them. A
+  New is undone, which only its file being gone says: one that cannot be read, or is half written, keeps them, and so
+  does one only moved back by Undo of a Move to area, the page read anew since or not (`undos.ts` `moves`; loka-5vqgw). A
   name typed for a New (a behaviour, a world, a room on an empty side, a beat's number) stands in its box over a page
   read anew (`drafts`).
+- **Closing the tab asks first while words are not saved** (`build/linedraft.ts` `asksFirst`; loka-skkwo). Kept words go
+  with the tab, so the browser's own question comes while something typed is not in the file or is still being sent: in a
+  field or a Book line, for an Add, in something begun and not yet written, or in the box with the cursor, a name for a
+  New too. It does not come for a name left for another box, for words kept for another world, for an emptied box, nor as
+  Build reloads the page itself (a compile, a switch of world). The browser does not tell its own reload from a close: it asks
+  then too, though nothing would be lost.
 - **A press behind a save waits for it.** A button pressed while the box it left is being saved is done after that save
   (`build/roomedit.tsx` `run`; loka-mgcff.29). If the save is refused, or nothing answers, the button is not done, and
   says so beside itself: `What was pressed after it was not done. Press it again.` A second button pressed meanwhile is

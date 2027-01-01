@@ -120,11 +120,11 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.equal(sheet(), true);
     toggle();
     assert.equal(undo(), undefined, 'leaving Build keeps the chip');
-    assert.equal(s.getItem('loka-build-undo'), 'null', 'the next reload shows the chip again');
+    assert.doesNotMatch(s.getItem('loka-build-undo')!, /"w"/, 'a reload shows the chip again');
     toggle(); // Build on, a chip stored but not shown (an unread journal hid it, loka-hcnlh.167)
     s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [1], what: 'shop' } }));
     toggle();
-    assert.equal(s.getItem('loka-build-undo'), 'null', 'leaving Build keeps a hidden chip');
+    assert.doesNotMatch(s.getItem('loka-build-undo')!, /"w"/, 'leaving Build keeps a hidden chip');
 
     // Breaks: a kept chip shown after the server restarted (its id gone), after a later write (an undo
     // included) or with Build off, so it names or undoes another write (loka-hcnlh.132)

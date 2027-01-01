@@ -9,22 +9,27 @@ export type Gesture = { ids: number[]; what: string }; // a sheet's gesture: its
 export type Done = Wrote | Gesture;
 const idsOf = (d: Done) => ('ids' in d ? d.ids : [d.id]);
 let past: Done[] = []; // oldest first
+/** Each Move to area by its journal id, and each Undo of one: taken back, the thing is only elsewhere (newborn.ts `undone`).
+ * ponytail: none is ever dropped, some 100 bytes each; one undone in Recent changes with no chip up is kept from the next write on. */
+export const moves = new Map<number, { from: string; to: string }>();
+const store = (w?: Done) =>
+  localStorage.setItem(KEPT, JSON.stringify({ w, past, moves: [...moves] }));
 
 /** `w` is the last write now; a gesture is told of again with each of its writes. */
 export function keepLast(w: Done) {
   past = past.filter((p) => idsOf(p)[0] !== idsOf(w)[0]);
-  localStorage.setItem(KEPT, JSON.stringify({ w, past }));
+  store(w);
 }
 /** The last write's chip is put away: `w`, if one showed, stands behind what comes next. */
 export function setBehind(w?: Done) {
   if (w) past = [...past, w].slice(-LEVELS);
-  localStorage.setItem(KEPT, JSON.stringify({ past }));
+  store();
 }
 /** Build is left: none is kept, a hidden one included (loka-hcnlh.167). */
 export function forgetAll() {
   if (!localStorage.getItem(KEPT)) return;
   past = [];
-  localStorage.setItem(KEPT, 'null');
+  store();
 }
 type Row = { id: number; by: string; of?: number };
 /** The ids of Build's own writes that no undo has taken back, newest first. */
@@ -57,8 +62,10 @@ export async function landed(ask: typeof api, sent: { kind: string; name: string
 /** The last write a reload kept, while `journaled` still holds it; those before it are kept either way. */
 export async function restored(ask: typeof api) {
   let w: Done | undefined;
+  let moved: Iterable<[number, { from: string; to: string }]>;
   try {
-    ({ w, past = [] } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') ?? {});
+    ({ w, past = [], moves: moved = [] } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') ?? {});
+    for (const [id, m] of moved) moves.set(id, m);
   } catch {} // a damaged entry: no chip
   return w && (await journaled(ask, idsOf(w))) ? w : undefined;
 }
