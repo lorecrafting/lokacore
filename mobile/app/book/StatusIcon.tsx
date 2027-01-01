@@ -1,4 +1,4 @@
-// size: allow 435, the icon, its arrival, its ring and its tooltip are one component's parts
+// size: allow 440, the icon, its arrival, its ring and its tooltip are one component's parts
 // The status icon row below the status line.
 import {
   lazy,
@@ -44,6 +44,7 @@ type Props = {
   time: number;
   text: Say;
   open?: () => void; // absent while locked
+  children?: ReactNode; // the status line above the row; a tip stands over both
 };
 
 const CAP = 6; // icons that show whole; past it, one fewer and the +N disc
@@ -110,7 +111,7 @@ export const ringFraction = (c: Condition, time: number) =>
 
 /**
  * The status icon row: one round, graphic-only icon per status (book-ui.md, Conditions details).
- * - Use: below the status line and its experience rule; no height while no icon shows.
+ * - Use: below the status line and its experience rule (its children); the row is always touch-high.
  * - Rules: a tap opens Character; a hold, hover or focus shows a Tooltip; cap, order and ring are
  *   Conditions details. A 22 px disc in a 44 px box, boxes abutting (no gap, no hitSlop). Its
  *   drawing, keyed by label (statusGlyphs.ts), is a Skia stroke path in the look's ink: viewBox 24,
@@ -134,34 +135,40 @@ export function StatusIcons(p: Props) {
   // An icon that unmounts or hides (locked, expired, pushed) never blurs: its hold is let go here.
   if (held !== undefined && !tip) setHeld(undefined);
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-      {/* First: a Reanimated exit whose next sibling unmounts with it stays on web (Focused story) */}
+    <View>
       {tip && <Tooltip text={tip} />}
-      {items.map((x, i) => (
-        <Arrival key={x.key} label={x.label} hidden={i >= shown}>
-          <Icon
-            look={x.look}
-            name={x.name}
-            fraction={x.fraction}
-            hold={hold(x.key)}
-            open={p.open}
-            d={i < shown ? drawingOf(x.label, x.look) : undefined} // a hidden canvas has no size to draw at
-          />
-        </Arrival>
-      ))}
-      {hidden.length > 0 && (
-        <Icon
-          look="neutral"
-          name={[`+${hidden.length} more`, ...hidden].join(', ')}
-          hold={hold(MORE)}
-          open={p.open}
-        >
-          {`+${hidden.length}`}
-        </Icon>
-      )}
+      {p.children}
+      {/* Mounted when empty too, so the last icon's fade plays. */}
+      <View style={{ flexDirection: 'row', justifyContent: 'center', height: size.touch }}>
+        {items.map((x, i) => (
+          <Arrival key={x.key} label={x.label} hidden={i >= shown}>
+            <Icon
+              look={x.look}
+              name={x.name}
+              fraction={x.fraction}
+              hold={hold(x.key)}
+              open={p.open}
+              d={i < shown ? drawingOf(x.label, x.look) : undefined} // a hidden canvas has no size to draw at
+            />
+          </Arrival>
+        ))}
+        {hidden.length > 0 && <More hidden={hidden} hold={hold(MORE)} open={p.open} />}
+      </View>
     </View>
   );
 }
+
+// The disc that stands for the icons past the cap.
+const More = (p: { hidden: string[]; hold: (on: boolean) => void; open?: () => void }) => (
+  <Icon
+    look="neutral"
+    name={[`+${p.hidden.length} more`, ...p.hidden].join(', ')}
+    hold={p.hold}
+    open={p.open}
+  >
+    {`+${p.hidden.length}`}
+  </Icon>
+);
 
 const popCurve = curveOf(motion.pop.easing);
 
@@ -383,7 +390,7 @@ function Disc(p: { look: Look; d?: string; children?: string }) {
 }
 
 /**
- * The Tip's bubble without Got it, over the icon row.
+ * The Tip's bubble without Got it, over the status block, so it hides no pool.
  * - Use: StatusIcons only.
  * - Rules: fades in (cut under reduced motion); never takes a touch.
  * - Story: StatusIcon.stories.tsx
@@ -408,7 +415,7 @@ export function Tooltip({ text }: { text: string }) {
       pointerEvents="none"
       style={{
         position: 'absolute',
-        bottom: size.touch,
+        bottom: '100%',
         left: 0,
         right: 0,
         alignItems: 'center',

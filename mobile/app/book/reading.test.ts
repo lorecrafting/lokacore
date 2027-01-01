@@ -10,7 +10,7 @@ import {
   readingFactor,
   readingSize,
   readingType,
-  tapBleed,
+  tapSpace,
 } from './reading.ts';
 import { type } from './tokens.ts';
 
@@ -20,7 +20,7 @@ const lines = (f: number) => {
 };
 
 // Breaks: a step or the cap off its value, a size left unrounded, a role left fixed (loka-x6t.86:
-// every role scales, titles and small included), a modifier given a size, or the bleed not clamped
+// every role scales, titles and small included), a modifier given a size, or a Tap's space not clamped
 // at a line taller than a touch target.
 test('each step scales every text role, the system scale stops at the cap, modifiers pass through', () => {
   const max = readingFactor('larger', 2);
@@ -58,10 +58,10 @@ test('each step scales every text role, the system scale stops at the cap, modif
   ]);
   assert.equal(readingType(max).control.fontFamily, type.control.fontFamily);
   assert.deepEqual(
-    steps.map((f) => tapBleed(readingType(f).body.lineHeight)),
+    steps.map((f) => tapSpace(readingType(f).body.lineHeight)),
     [16, 12, 8, 2],
   );
-  assert.equal(tapBleed(48), 0);
+  assert.equal(tapSpace(48), 0);
   const big = readingType(max);
   assert.deepEqual(
     [big.speaker, big.runningHead, big.tile].map((r) => r.fontSize),
@@ -163,7 +163,7 @@ test('Settings chooses the Reading size: saved, shown inverted, and the pages gr
   const title = drawn().find((n) => String(sized(n)) === '39,45');
   assert.equal(title.props.style.textAlign, 'center');
   assert.ok(drawn().some((n) => String(sized(n)) === '20,29'));
-  assert.ok(drawn().some((n) => n.type === 'Pressable' && n.props.style?.paddingBottom === 2));
+  assert.ok(drawn().some((n) => n.type === 'Pressable' && n.props.style?.paddingVertical === 1));
 });
 
 // Breaks: a fresh device or a bad value reads off; a failing store throws into Settings; an off is not kept.

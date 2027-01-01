@@ -178,6 +178,16 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 - Source: [Word bar](../system/book-ui.md#word-bar) (spell words), [Combat interaction](../system/book-ui.md#combat-interaction).
 - Enforcement: `word_bar.test.ts` (spells test).
 
+### Every press has its own box
+
+- Rule: a pressable is at least 44 by 44, and no two boxes meet. One exception: a name inside a
+  room sentence.
+- Why: a shared strip opens the neighbour; on a shop shelf that spends money.
+- Do: lines one box apart (`Tap`), map rooms two boxes apart.
+- Source: [Where each fact lives](../BOOK-UI-COMPONENTS.md#where-each-fact-lives) (loka-v1wne.1).
+- Enforcement: `mobile/app/stories/boxes.ts`, run after every `Pages/` story and its `play`;
+  [mobile-book-bleed-only-tap] forbids a negative vertical margin.
+
 ## 3. Navigation
 
 ### A link opens its page; Leave returns to its origin
@@ -224,6 +234,16 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 - Source: [Item details](../system/book-ui.md#item-details-and-takedrop),
   [Live action freshness](../system/book-ui.md#live-action-freshness).
 - Enforcement: `polish_detail.test.ts:16`, `:123`, `:162`, `:241`; `hostile_refusal.test.ts:43`.
+
+### The foot stands still
+
+- Rule: room for a thing that comes and goes is reserved once, or the thing appears above
+  everything the thumb uses.
+- Why: a status arriving mid-walk moved the compass, and the press landed on the pools.
+- Do: the status icons' row is always there; a fault, catching up or an unconfirmed save draws
+  above the compass and the hotbar (`Passing`).
+- Source: [World and status entry](../system/book-ui.md#world-and-status-entry) (loka-v1wne.1).
+- Enforcement: `mobile/app/stories/FootPages.stories.tsx`.
 
 ### Every line logs; some are quiet
 
@@ -282,8 +302,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
   Chips exist only in the Realm's say field, outside the page; single-player draws none.
 - Why: the page is a printed book; boxes belong to the controls around it.
 - Source: [Word bar](../system/book-ui.md#word-bar), pick mvlyp3gphp2t.
-- Enforcement: `word_bar.test.ts`; [mobile-book-bleed-only-tap]; none yet forbidding a Chip
-  inside a page.
+- Enforcement: `word_bar.test.ts`; none yet forbidding a Chip inside a page.
 
 ### Closed containers
 

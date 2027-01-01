@@ -127,7 +127,7 @@ the eye is on, or scrolls. Ink dries in place; pops appear under the log, not in
 - **NPC background life**: schedules, population births, patrol moves, crow flights out of sight. A wage paid in the player's pennies is the coin cue, as any change to them is.
   The prose says "Nell leaves."; an effect would make the world feel like it is performing for the player.
 - **Facts, knowledge, reputation, disposition, rumour, fear, scars**: narrated or not by content; no cue.
-- **Save**: confirmed saves are silent; "save not confirmed" is a Note (StatusLine pending state). A save
+- **Save**: confirmed saves are silent; "save not confirmed" is a dim line (`Passing`). A save
   sound would teach the player to fear the other case.
 - **Loading, errors, empty states**: stillness is the message (section 4.11).
 - **Say/Shout, Where, Close/Lock**: verbs the Book does not draw stay undrawn.
@@ -510,7 +510,7 @@ chapter card has just played at launch).
 | Launch | the Chapter one card (3.6) once per session; before it, the app's first frame is the paper `bg` with nothing on it (no splash art, no logo motion) | the book opens; nothing precedes the page |
 | First run (ancestry) | 4.10 | |
 | Catching up (`pages-recovery--catching-up`) | the text breathes at `motion.breathe` between `dim` and `fg`; no spinner; silent | a book waiting, not a device working |
-| Pending step (`PickLists` pending, `StatusLine` pending) | pressed colour held; "save not confirmed" Note is still | stillness says "not yet" |
+| Pending step (`PickLists` pending, `Passing`) | pressed colour held; "save not confirmed" Note is still | stillness says "not yet" |
 | Save confirmed | nothing | silence is the good case |
 | Save error (`SaveError.tsx`, four stories) | no motion, no sound; haptic *error* once on arrival | the only haptic the player must not miss |
 | Fault (`lines.tsx Fault`) | as save error | |

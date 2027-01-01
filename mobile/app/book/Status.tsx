@@ -6,20 +6,19 @@ import { ExperienceRule, type ExperienceRuleProps } from './ExperienceRule.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { branch, pools, said, sky, toneOf, type Pool } from './model.ts';
 import { band, Tap } from './pages.tsx';
-import { LABEL } from './labels.ts';
 import { onCue } from './cues.ts';
 import { Reanimated, useReducedMotion } from './fade.ts';
 import { usePress, useThin } from './press.ts';
 import { StatusIcons } from './StatusIcon.tsx';
 import { mixInk, usePalette, useType, washInk, type Palette, type Type } from './palette.ts';
-import { motion, size, space } from './tokens.ts';
+import { motion, size, space, type } from './tokens.ts';
 
 // The line: the sky glyph (sun by day, moon by night), the position, then the resource button,
 // which shows the condition pools coloured by band when GameView carries them (the room-view
 // status line, an owner-ruled departure) and opens Contents, the index of the existing book
-// sections. Too wide, the pools move to a second line, whole; then the position truncates
-// (polish pick mv1j35ltxddx; loka-x6t.86). Below it and its experience rule, the status
-// icon row (StatusIcon.tsx, bleeding first) when any status is on.
+// sections. Standard text keeps it on one line and any larger text on two, the pools on the second,
+// whole; too wide, the position truncates (polish pick mv1j35ltxddx; loka-x6t.86). Below it and its
+// experience rule, the status icon row (StatusIcon.tsx, bleeding first).
 type StatusProps = {
   time: number;
   // NonNullable: react-docgen reads a bare GameView['x'] as a member-less type that Storybook's arg-type conversion throws on.
@@ -31,20 +30,24 @@ type StatusProps = {
   rule?: ExperienceRuleProps;
   text: (key: string) => string;
   locked: boolean;
-  pending: boolean;
   open: () => void;
   openCharacter: () => void; // a status icon's tap
   openPosition?: () => void;
 };
 
-const statusRow = {
+const oneLine = {
   flexDirection: 'row',
   justifyContent: 'center',
   alignItems: 'center',
-  flexWrap: 'wrap',
   columnGap: space.xl,
 } as const;
-const group = { flexDirection: 'row', alignItems: 'center', columnGap: space.sm } as const;
+const twoLines = { alignItems: 'center' } as const;
+const group = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  minHeight: size.touch,
+  columnGap: space.sm,
+} as const;
 const shrink = { flexShrink: 1, minWidth: 0 } as const;
 
 // The calendar in words, the sky glyph's accessible label: day and hour, then the solar term, the
@@ -73,47 +76,41 @@ const skyText = (p: StatusProps) =>
  * A centred line: the sky glyph and weather, position, then hp, ma and mv
  * (book-ui.md, World and status entry); no say icon in single-player (book-ui.md, Word bar).
  * - Use: under the footer on every page.
- * - Rules: at most two lines, nothing dropped: too wide, the pools take the second line whole
- *   (the only break falls before hp); bleeding is the first status icon below (book-ui.md
- *   Conditions details). The glyph and pools never shrink. The pools are one unbreakable
+ * - Rules: the foot stands still, so its height depends on the text size alone: one line at
+ *   Standard, two at any larger size (the pools whole on the second), and the status icons' row
+ *   below, empty or not; a line that comes and goes is Passing's. Bleeding is the first status icon
+ *   (book-ui.md Conditions details). The glyph and pools never shrink. The pools are one unbreakable
  *   run: no-break spaces as text, never a margin, so the shown words lead the button's name. A
  *   gap, not a dot, sets the pools apart.
  *   Every role scales with the Reading size. The sky glyphs are model.ts `sky`: ink is
  *   the moon's dark side, waxing lit on the right; the glyph's name is the time in words (`day 3,
  *   18:05, dusk, waxing crescent moon`). Position and pools are controls named by the
  *   label-in-name rule.
- * - States: enabled; weather; levelling (ExperienceRule under the row); locked (not pressable); pending ("save not confirmed" under the
- *   line); resource tones normal, warning, danger; only pennies (the button says `character`).
+ * - States: enabled; weather; levelling (ExperienceRule under the row); locked (not pressable);
+ *   resource tones normal, warning, danger; only pennies (the button says `character`).
  * - Story: StatusLine.stories.tsx
  */
 export function StatusLine(p: StatusProps) {
   const c = usePalette();
   const t = useType();
   const items = leading(c, t, p);
+  const larger = t.small.lineHeight > type.small.lineHeight;
   return (
-    <View>
-      <View style={statusRow}>
-        {/* Two wrap units, so the only break falls before the pools. */}
-        <View style={{ ...group, ...shrink }}>
+    <StatusIcons
+      conditions={p.conditions ?? []}
+      bleeding={p.bleeding}
+      time={p.time}
+      text={p.text}
+      open={p.locked ? undefined : p.openCharacter}
+    >
+      <View style={larger ? twoLines : oneLine}>
+        <View style={{ ...group, ...shrink, maxWidth: '100%' }}>
           {items.map((item, i) => (i ? joined(c, t, item) : item))}
         </View>
-        <View style={group}>
-          <Contents {...p} resources={pools(p.resources)} />
-        </View>
+        <Contents {...p} resources={pools(p.resources)} />
       </View>
       {p.rule && <ExperienceRule {...p.rule} />}
-      {/* Mounted when empty too, so the last icon's fade plays. */}
-      <StatusIcons
-        conditions={p.conditions ?? []}
-        bleeding={p.bleeding}
-        time={p.time}
-        text={p.text}
-        open={p.locked ? undefined : p.openCharacter}
-      />
-      <View style={{ alignItems: 'center' }}>
-        {p.pending && <Text style={{ ...t.small, color: c.dim }}>{LABEL.saveNotConfirmed}</Text>}
-      </View>
-    </View>
+    </StatusIcons>
   );
 }
 

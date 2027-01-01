@@ -204,7 +204,7 @@ export function PickLists(p: {
  * A stack of Action cards, one block of its page.
  * - Use: every stack of Action cards.
  * - Rules: draws nothing when empty, so an empty list adds no block gap. With `lines`, a run of
- *   shop lines with no gap between them, like a room's entity lines.
+ *   shop lines with no gap between them: each line's own touch-high box is the space.
  * - Story: ActionCard.stories.tsx
  */
 export function Cards({ children, lines }: { children: ReactNode; lines?: boolean }) {

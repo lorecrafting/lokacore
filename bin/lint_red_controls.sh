@@ -63,8 +63,8 @@ echo "export const N = <Text>{why(e, text)}</Text>;" >> mobile/app/book/red_cont
 echo "export const raw = { color: '#7b2d20', fontSize: 17 };" >> mobile/app/book/red_control.tsx
 # React Native's own Text, scaled twice by the system (mobile-book-text).
 echo "import { Text as T } from 'react-native';" >> mobile/app/book/red_control.tsx
-# A negative marginVertical outside Tap (mobile-book-bleed-only-tap).
-echo "export const bleed = { marginVertical: -space.md };" >> mobile/app/book/red_control.tsx
+# A box that bleeds over the next one, as Tap once did (mobile-book-bleed-only-tap).
+echo "export const bleed = { marginBottom: -space.md };" >> mobile/app/book/red_control.tsx
 # The builder reached from a Book file other than Text.tsx (mobile-book-author-seam).
 echo "import { install } from '../author/build/seam.ts';" >> mobile/app/book/red_control.tsx
 # The builder's kernel reach: kernel/ts/play passes in author/build (line 1), kernel/ts/src there

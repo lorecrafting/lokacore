@@ -9,7 +9,7 @@ import { InkText, Reanimated, useAnimatedStyle } from './fade.ts';
 import { LevelWash } from './LevelWash.tsx';
 import { plain, type Pool } from './model.ts';
 import { useDrying, useInk, usePress, useThin } from './press.ts';
-import { tapBleed } from './reading.ts';
+import { tapSpace } from './reading.ts';
 import { usePalette, useType, type Palette } from './palette.ts';
 import { motion, opacity, size, space } from './tokens.ts';
 import { useTitleFocus } from './title.ts';
@@ -32,10 +32,10 @@ export const refusedProps = (hint: string) => ({
   accessibilityState: { disabled: true },
 });
 /**
- * A text pressable whose hit area bleeds onto the paper around it; the only component that bleeds
- * (BOOK-UI-COMPONENTS.md, Where each fact lives).
+ * A text pressable with its own touch-high box: no other press's box meets it (BOOK-UI-COMPONENTS.md,
+ * Where each fact lives).
  * - Use: entity lines, verb lines, the room title, the status position.
- * - Rules: pressed, its ink thins at `opacity.press`, whatever colours the words inside it hold (a
+ * - Rules: a line in a run brings half of `tapSpace` above it and half below. Pressed, its ink thins at `opacity.press`, whatever colours the words inside it hold (a
  *   nested Text cannot animate on native); no haptic unless `pulse` says (on commit), none refused and no thinning.
  * - Story: VerbLine.stories.tsx
  */
@@ -43,16 +43,15 @@ export function Tap(p: {
   label: string;
   onPress: () => void;
   children: ReactNode;
-  shrink?: boolean; // may give up width in a row (the status position truncates)
+  shrink?: boolean; // may give up width in a row, down to a touch (the status position truncates)
+  flush?: boolean; // no space of its own past the touch height (the room title)
   refused?: string; // an unavailable line (book-ui.md, Unavailable actions): disabled yet pressable, this its hint
   pulse?: 'selection'; // the entity line's press
 }) {
   const press = usePress(p.refused === undefined ? p.pulse : undefined);
   const ink = useThin(press, p.refused !== undefined);
-  // Hit area, no shown space; below only, so the next line in a run covers none of this one (loka-462d).
-  const b = tapBleed(useType().body.lineHeight);
-  const bleed = { paddingBottom: b, marginBottom: -b };
-  const shrink = p.shrink ? { flexShrink: 1, minWidth: 0 } : {};
+  const line = useType().body.lineHeight;
+  const shrink = p.shrink && { flexShrink: 1, minWidth: size.touch, alignItems: 'center' as const };
   return (
     <Pressable
       accessibilityRole="button"
@@ -60,9 +59,16 @@ export function Tap(p: {
       {...(p.refused === undefined ? {} : refusedProps(p.refused))}
       onPress={press.commit(p.onPress)}
       {...press.handlers}
-      style={{ minHeight: size.touch, justifyContent: 'center', ...bleed, ...shrink }}
+      style={{
+        minHeight: size.touch,
+        justifyContent: 'center',
+        paddingVertical: p.flush ? 0 : tapSpace(line) / 2,
+        ...shrink,
+      }}
     >
-      <Reanimated.View style={[shrink, ink]}>{p.children}</Reanimated.View>
+      <Reanimated.View style={[p.shrink && { maxWidth: '100%' }, ink]}>
+        {p.children}
+      </Reanimated.View>
     </Pressable>
   );
 }
@@ -132,11 +138,11 @@ type PageProps = {
  * - States: scrolling title; fixed title; no title; centred (no game behind it).
  * - Story: Page.stories.tsx
  */
-// size: allow 41, the scroll and what stays fixed around it (title, strip, foot) read as one layout
 export function Page(p: PageProps) {
   const c = usePalette();
   const scroll = useRef<ScrollView>(null);
-  const { track, grown, press } = useFollow();
+  const { laid, track, grown, press } = useFollow();
+  const toEnd = () => scroll.current?.scrollToEnd({ animated: false });
   const title = p.title !== undefined && (
     <Title title={p.title} fixed={p.fixedTitle} onPress={p.onTitlePress} />
   );
@@ -146,9 +152,7 @@ export function Page(p: PageProps) {
       onStartShouldSetResponderCapture={press}
     >
       <LevelWash />
-      {p.fixedTitle && (
-        <View style={{ paddingHorizontal: space.page, paddingTop: space.xl }}>{title}</View>
-      )}
+      {p.fixedTitle && <View style={fixedBar}>{title}</View>}
       <ScrollView
         ref={scroll}
         style={{ flex: 1 }}
@@ -158,9 +162,8 @@ export function Page(p: PageProps) {
           gap: space.xl,
           ...(p.centred && { flexGrow: 1, justifyContent: 'center' }),
         }}
-        onContentSizeChange={(_, h) =>
-          p.scrollToEnd && grown(h) && scroll.current?.scrollToEnd({ animated: false })
-        }
+        onContentSizeChange={(_, h) => p.scrollToEnd && grown(h) && toEnd()}
+        onLayout={(e) => laid(e.nativeEvent.layout.height) && p.scrollToEnd && toEnd()} // a line arriving in the foot shortens the view
         scrollEventThrottle={motion.quick.duration} // web sends one onScroll without it
         onScroll={track}
         onScrollEndDrag={track} // a sampled scroll can miss where it stopped
@@ -180,16 +183,26 @@ export function Page(p: PageProps) {
 function useFollow() {
   const atEnd = useRef(true);
   const seen = useRef(0); // the bottom of the view at the last sample
+  const tall = useRef(0); // the view, as last laid out
   const near = (h: number) => (atEnd.current = seen.current >= h - size.touch);
   const track: ComponentProps<typeof ScrollView>['onScroll'] = ({ nativeEvent: e }) => {
     seen.current = e.contentOffset.y + e.layoutMeasurement.height;
-    near(e.contentSize.height);
+    // A late sample of a view that just got shorter is no reader scrolling up; `laid` follows it.
+    if (e.layoutMeasurement.height >= tall.current) near(e.contentSize.height);
   };
+  const laid = (h: number) => ((tall.current = h), atEnd.current);
   // A log that shrinks to the view sends no scroll; its size alone re-arms the follow.
   const grown = (h: number) => atEnd.current || near(h);
   const press = (e?: { target: unknown }) => ((atEnd.current = !staysPut(e?.target)), false);
-  return { track, grown, press };
+  return { laid, track, grown, press };
 }
+
+const fixedBar = {
+  paddingHorizontal: space.page,
+  paddingTop: space.xl,
+  minHeight: space.xl + size.touch, // as high when it cannot be pressed
+  justifyContent: 'center',
+} as const;
 
 // A header that takes the arriving focus; the room's is fixed, and a tap on it looks.
 function Title(p: { title: string; fixed?: boolean; onPress?: () => void }) {
@@ -208,7 +221,7 @@ function Title(p: { title: string; fixed?: boolean; onPress?: () => void }) {
     </Text>
   );
   return p.onPress ? (
-    <Tap label={LABEL.look(p.title)} onPress={p.onPress}>
+    <Tap label={LABEL.look(p.title)} onPress={p.onPress} flush>
       {heading}
     </Tap>
   ) : (
