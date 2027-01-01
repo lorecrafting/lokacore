@@ -11,6 +11,8 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2027-01-01 [Owner decision: the depth study's six changes](owner-decision-depth-study-2027-01-01.md): clever wins teach three times a kind; 35 skills first; one foe follows from step 5; a beaten foe's skill can be learned; people hear and yield first; four depth tests
+- 2027-01-01 [Owner decision: the skill-tree steps are tested without the owner](owner-decision-trees-tested-by-agents-2027-01-01.md): agents play each step before the next; a blind player says why, a second agent marks it, eight of ten; fun is reported, not measured
 - 2027-01-01 [Owner decision: depth is the goal the showcase is measured against](owner-decision-depth-goal-2027-01-01.md): the actions open to everyone are approved; each step passes the depth bar; people and foes act as the player does; learning is unlimited, about eight skills are ready at once.
 - 2027-01-01 [Owner decision: the skill trees are built, all of them](owner-decision-skill-trees-2027-01-01.md): fourteen trees in nine steps, in the showcase; a spell in a fight uses the round; a marked foe may follow one room; a foe may be made to fly; no mind control; a helpless foe teaches nothing
 - 2027-01-01 [Owner decision: Claude may draft the skill lines](owner-decision-skill-line-drafts-2027-01-01.md): a skill's name, description and printed lines only, marked as drafts until the owner edits them; the rest of the story stays the owner's

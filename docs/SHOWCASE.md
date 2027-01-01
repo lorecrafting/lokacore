@@ -136,6 +136,23 @@ goes back to the batch as a finding, not into the showcase.
    ([pass 1](playtests/2026-10-21-pass1/README.md), [pass 2](playtests/2026-12-30-pass2/README.md), [Withy End](playtests/2027-01-01-withy-end/README.md)); tag each row with a cause family and add
    new authoring rules to the [area authoring checklist](guides/area-authoring.md).
 
+### Say why: the scored part
+
+Ends every skill-tree step ([record](decisions/owner-decision-trees-tested-by-agents-2027-01-01.md)), in the same blind
+playtest. It asks whether the page tells the player what happened.
+
+1. **The player** writes down the first ten fights or events that end, as they end and without choosing among them: the
+   presses, how it ended, why it ended so, and the line on the page that said it. It writes each reason before it
+   presses on, and never changes one. "I do not know" is an answer.
+2. **The marker** is a second agent that neither played nor built the step. For each of the ten it finds the true cause
+   in the cartridge's source and the rules, playing the same presses in `bin/loka play` where order or chance matters.
+   Right only if the cause is the true one and the quoted line was on the page; "I do not know", a lucky guess with no
+   line, and a cause the marker cannot settle are wrong.
+3. **Eight of ten passes.** Each wrong one is a finding: the page did not say it. Below eight, mend the step and play it
+   again with a new blind agent.
+4. **The report** holds the ten rows with their marks, and says where the player was bored or lost. That last part is
+   not scored.
+
 ## Coverage limits
 
 Death and commerce coverage is limited to what the toolbox has rows for. Row 47 (death penalty

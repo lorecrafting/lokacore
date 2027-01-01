@@ -4,7 +4,7 @@
   "description": "The portable GameView envelope and its freshness (04 §14-§16; 00 §4.10; pre-release-proof.md P5). One schema for Story and Realm hosts; React Native renders it and never re-derives legality (04 §15).",
   "$defs": {
     "SpellWord": {
-      "description": "Word bar S2: one learned spell's word and whether a cast of it is admitted now; reason is present exactly when it is not.",
+      "description": "Word bar S2: one learned spell's word and whether a cast of the bare word is admitted now; reason is present exactly when it is not. An aimed spell's bare word never is: its entry carries aimed.",
       "oneOf": [
         {
           "type": "object",
@@ -42,6 +42,23 @@
               "type": "integer",
               "minimum": 1,
               "description": "loka-x6t.135: the scripted action's authored cooldown length; present exactly when ends_at is."
+            },
+            "aimed": {
+              "type": "object",
+              "description": "loka-v1wne.3: present exactly when the spell is aimed: the action_key and label its offers carry on its targets' entries, listed there only while they are admitted targets.",
+              "properties": {
+                "action_key": {
+                  "$ref": "action.schema.json#/$defs/Key"
+                },
+                "label": {
+                  "$ref": "text.schema.json#/$defs/TextKey"
+                }
+              },
+              "required": [
+                "action_key",
+                "label"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -70,6 +87,17 @@
           "available": false,
           "reason": {
             "code": "invalid_state"
+          }
+        },
+        {
+          "word": "flamma",
+          "available": false,
+          "reason": {
+            "code": "invalid_target"
+          },
+          "aimed": {
+            "action_key": "flamma",
+            "label": "spell.flamma"
           }
         }
       ]
@@ -1334,7 +1362,7 @@
           "$ref": "#/$defs/SceneView"
         },
         "spell_words": {
-          "description": "Word bar S2 (toolbox row 29a): one entry per unaimed spell whose learned fact reads true for the actor (an aimed spell, is offered on its targets' entries as command cast instead), in scripted action key order (canonical); available and reason from the cast's own admission (commands/actions.ts refusal, then the scripted action's cooldown and costs). Absent when the actor has learned none; an unlearned spell is never listed.",
+          "description": "Word bar S2 (toolbox row 29a): one entry per spell whose learned fact reads true for the actor (an aimed one's is marked aimed, its offers being on its targets' entries as command cast), in scripted action key order (canonical); available and reason from the bare word's own admission (commands/actions.ts refusal, then the scripted action's cooldown and costs). Absent when the actor has learned none; an unlearned spell is never listed.",
           "type": "array",
           "minItems": 1,
           "items": {

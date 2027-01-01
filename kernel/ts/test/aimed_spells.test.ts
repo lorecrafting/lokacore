@@ -93,8 +93,9 @@ const entry = (w: World, id: string) =>
   [...gameView(w).entities, ...gameView(w).inventory].find((e) => e.id === id);
 
 // Breaks: the aimed offer is missing from the wight's entry or lacks command cast / its target spec,
-// the spell still shows in spell_words, a refused target lists it, or the view leaves the schema.
-test('flamma is offered on the wight, not in spell_words; lux lists only on the tagged orb', () => {
+// a refused target lists it, a learned aimed spell leaves spell_words, loses its mark or its key order,
+// or reads castable bare (loka-v1wne.3), or the view leaves the schema.
+test('flamma is offered on the wight, its word marked aimed; lux lists only on the tagged orb', () => {
   const w = crypt();
   const wight = w.entityIds[`${P}:npc/wight`]!;
   const view = gameView(w);
@@ -109,7 +110,16 @@ test('flamma is offered on the wight, not in spell_words; lux lists only on the 
     target_ids: [wight],
     available: true,
   });
-  assert.deepEqual(view.spell_words ?? [], []);
+  const aimed = (key: string, label: string) => ({
+    word: key,
+    available: false,
+    reason: { code: 'invalid_target' },
+    aimed: { action_key: key, label },
+  });
+  assert.deepEqual(
+    view.spell_words,
+    ['flamma', 'lux', 'ward'].map((key) => aimed(key, `spell.${key}`)),
+  );
   const keys = (key: string) =>
     entry(w, w.entityIds[`${P}:${key}`]!)!.actions.map((a): string => a.action_key);
   const orb = entry(w, w.entityIds[`${P}:item/orb`]!)!.actions.find((a) => a.action_key === 'lux');

@@ -5,7 +5,7 @@ import type { GameView } from '../../packages/game-view/session.ts';
 import { cuesOf } from './cues.ts';
 import { skillEvents } from './received.ts';
 import { lineWords } from './words.ts';
-import { words } from './__tests__/polish-book.test.ts';
+import { nodes, words } from './__tests__/polish-book.test.ts';
 
 const { Professions, SkillsPage } = await import('./skills.tsx');
 
@@ -107,13 +107,13 @@ test('a bound name that opens the line is capitalised, one inside it is not', ()
 // Breaks: a ranked row keeps ", level N", or an unranked row loses it.
 test('a ranked row reads its rank in place of the level', () => {
   const row = (more: object) => ({ ...s(true, 2, more), profession: 'p' });
-  const profession = (skill: object) =>
-    words(Professions({ view: view(skill), text: say }) as never);
+  const lines = (page: unknown) => words(nodes(page).filter((n) => n.type === 'Text'));
+  const profession = (skill: object) => lines(Professions({ view: view(skill), text: say }));
   assert.match(profession(row(rank)), /label — r — /);
   assert.doesNotMatch(profession(row(rank)), /level 2/);
   assert.match(profession(row({})), /label, level 2 — /);
   assert.match(
-    words(SkillsPage({ view: view(s(true, 2, rank)), text: say, world: () => {} }) as never),
+    lines(SkillsPage({ view: view(s(true, 2, rank)), text: say, world: () => {} })),
     /label — r — /,
   );
 });

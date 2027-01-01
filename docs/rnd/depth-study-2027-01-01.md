@@ -171,7 +171,7 @@ was wrong elsewhere:
 
 ## 4. The nine steps, as I would now order them
 
-Still nine steps, each played by the owner before the next.
+Still nine steps, each played before the next, [by agents](../decisions/owner-decision-trees-tested-by-agents-2027-01-01.md).
 
 | Step | Holds | What moved, and what was added |
 |---|---|---|
@@ -236,7 +236,7 @@ waits until combat slice 5. The margins are first targets, corrected once by the
 | **The ladder** (C 7.2) | Five scripted players, 300 fights a foe, against a dangerous foe (swings alone win under a third): swings only; always Guard on a warning; reads the kind; spends the opening; uses the place | Each character has three rungs that each win 10 points more than the rung below | 3, then every step |
 | **Knowing beats numbers** | A level 1 player who reads, against a level 3 player who only swings | Level 1 wins more often against each foe, in two places of three | 3 |
 | **No best line** | The nine fights of section 3, against dangerous foes. At step 4 again with six ready, and with eight | No character best against all three foes; against a foe with two kinds or more, no single answer within 10 points of the reader; a player who answers no warning wins under 10 points more than swings alone; random choice among moves whose need is met does no worse than waiting. From step 4: no line best in more than four of nine | 3, 4 |
-| **Say why** (A part H, C 7.2) | The owner plays ten fights or events and says after each, from the page alone, why it ended so. From step 4: three late results must name their cause (`play/consequences.ts`) | Eight of ten | Every step |
+| **Say why** (A part H, C 7.2) | A blind agent plays ten fights or events and says after each, from the page alone, why it ended so; a second agent marks it ([how](../SHOWCASE.md#say-why-the-scored-part)). From step 4: three late results must name their cause (`play/consequences.ts`) | Eight of ten | Every step |
 
 Steps 1 and 2 have no fight. They take Say why, and the rule already in the bar: a fresh reader finds three ways
 through one problem.
@@ -315,7 +315,7 @@ Words for each thing can be afforded; words for each pair cannot (C 6.3), so no 
    or a quest opens one. Recommended: yes, from step 6. If no: every box needs a teaching written by him.
 5. **May people hear and yield before they gather and sweep, and may people against people come last, decided in one
    step?** Recommended: yes. If no: his order of 2026-11-06 stands, and "somebody comes" arrives later.
-6. **May the four tests of section 6 replace the seven layers of the depth bar?** Recommended: yes. If no: the seven
+6. **May the four tests of section 6 replace the seven layers of the depth bar?** None of the four needs the owner. Recommended: yes. If no: the seven
    stay and the ladder is added as the lead test.
 
 ## 9. Where I may be wrong
