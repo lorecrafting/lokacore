@@ -54,7 +54,7 @@ actions have one. A `w` waits until those twelve are played; A38 is not an open 
 | A9 | **Cover** a thing | Smothers a flame, hides a light, keeps a thing dry or quiet | Weaver | 2 |
 | A10 | **Heat or chill** a thing | Hot metal burns the holder; hot, then suddenly cold, it is brittle; hot stones and water make fog | Smith, Elementalist | w |
 | A11 | **Hide or bury** | A thing leaves sight until somebody searches, digs or smells it out | Scout | 1 |
-| A12 | **Mix in** | Puts a powder or draught into food, drink, a fire or a gift | Herbalist, Provider | w |
+| A12 | **Mix in** | Puts a powder or draught into food, drink, a fire or a gift | Herbalist, Homesteader | w |
 
 ### 2.2 The body
 
@@ -75,7 +75,7 @@ actions have one. A `w` waits until those twelve are played; A38 is not an open 
 | A20 | **Make a noise** there | A knock or a thrown stone: whoever hears goes to look | Scout | 4 |
 | A21 | **Mimic** | A bird, a beast or a voice you have heard: its kind answers, its prey flees, its pack obeys once | Singer, Hunter | w |
 | A22 | **Flash or shade** a lamp | Blinds what lives in the dark; gives a signal; draws moths and the curious | Elementalist | w |
-| A23 | **Leave or wash off a smell** | Scented with meat, smoke, stable or a person's shirt. Water takes it away | Hunter, Provider | w |
+| A23 | **Leave or wash off a smell** | Scented with meat, smoke, stable or a person's shirt. Water takes it away | Hunter, Homesteader | w |
 | A24 | **Lay or spoil a trail** | Drag a branch, walk a stream, wear another's boots | Hunter, Scout | w |
 
 ### 2.4 People
@@ -95,9 +95,9 @@ actions have one. A `w` waits until those twelve are played; A38 is not an open 
 
 | # | Action | What it does | Better with | Step |
 |--|--|--|--|--|
-| A33 | **Dig** | A pit, a drain, a way under a wall, a shelter in snow | Provider | w |
+| A33 | **Dig** | A pit, a drain, a way under a wall, a shelter in snow | Homesteader | w |
 | A34 | **Turn the water** | Dam, sluice or breach: one room dries, the one below floods | Woodworker | w |
-| A35 | **Burn off** | Clears dry growth on purpose, so a later fire has nothing to eat | Provider | w |
+| A35 | **Burn off** | Clears dry growth on purpose, so a later fire has nothing to eat | Homesteader | w |
 | A36 | **Bring it down** | A bridge, a roof, a snow slope, by axe, fire, Quake or too much weight | Smith, Elementalist | w |
 | A37 | **Lay a word in a thing** | A one-round word waits in a stone, arrow, blade or doorstep for the next touch | Elementalist | w |
 | A38 | **Lift** | The approved word that sets Aloft: on a foe, a friend, a crate or a closed gate. A box of the Elementalist, not an open action | | 5 |

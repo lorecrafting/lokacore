@@ -75,7 +75,7 @@ foe may flee or yield (C 7.5).
 
 **Boxes: 35.**
 
-- Step 1, 23 boxes, as it is being built: Scout 5, Healer 4, Herbalist 6, Provider 3, Singer 3, Listener 2.
+- Step 1, 23 boxes, as it is being built: Scout 5, Healer 4, Herbalist 6, Homesteader 3, Singer 3, Listener 2.
   **Nothing in step 1 must change.**
 - Step 2, 3 boxes: Kindle, Douse, Shock.
 - Step 3, 9 boxes:
@@ -191,7 +191,7 @@ Still nine steps, each played before the next, [by agents](../decisions/owner-de
 
 | Trees | First boxes | More | Last |
 |---|---|---|---|
-| Scout, Healer, Herbalist, Provider, Singer, Listener | Step 1 | 5: Hush, Unsaying word, a bandage in a fight. 6: powders, oils, Veil. 7: songs, Care, Beasts | 9: Rig, Carry word, Fields |
+| Scout, Healer, Herbalist, Homesteader, Singer, Listener | Step 1 | 5: Hush, Unsaying word, a bandage in a fight. 6: powders, oils, Veil. 7: songs, Care, Beasts | 9: Rig, Carry word, Fields |
 | Elementalist | Step 2 | 5: Frost, Mist, Stone skin, Quake | 9: Ring of fire |
 | Fighter, Guardian, Open hand | Step 3 | 5: Overhead. 6: Shield, Lock, Disarm, Sealing touch. 7: Rally | 9: Hold the gap |
 | Hunter | Step 4 | 5: Bow | 9: Snares |

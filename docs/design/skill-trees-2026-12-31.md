@@ -46,7 +46,7 @@ give breadth. The vocabulary gives depth: a new box combines with old ones witho
 | | Listener (mind) | Sense; Calm; Veil |
 | Tending | Healer | Wounds; Cures; Care |
 | | Herbalist | Gathering; Draughts; Powders and oils |
-| | Provider | Fields; Kitchen; Beasts |
+| | Homesteader | Fields; Kitchen; Beasts |
 | Making | Smith | Weapons; Armour; Upkeep |
 | | Woodworker | Timber; Bows and shafts; Fine work |
 | | Weaver | Cloth and cord; Leather; Stitching |
@@ -103,7 +103,7 @@ Seven principles, each with boxes that show it. Sections 3 to 5 carry the detail
 | 4 | **Time is spent, not only mana.** Long moves are strong and fragile | Aimed shot (2), Frost (2), Lullaby (3), Quake (3), picking a lock while the guard walks back (2) |
 | 5 | **The place takes part.** The same fight is different at a ford, on a ledge, in the dark, in a doorway, in rain | Hold the gap in a doorway; Throw on a ledge; Mist in still air but not in wind; Kindle in dry grass |
 | 6 | **Learning is from a person, and partly by being hit.** The teacher shows the move on the player in a practice bout. Foes show combinations by using them, and from step 6 a foe beaten after using a skill on the player opens it | The eel-thing that shocks the player in the ford teaches wet-and-shock better than a page. The spear teacher trips the player, then asks what could have answered it |
-| 7 | **Small daily uses make the world alive.** Skills change what rooms and people say, every day | A Herbalist sees the herb in the room's own text. A Provider knows tomorrow's weather. A Singer eats free at an inn once a day. A Healer sees how hurt anyone is. A Listener gets one more line in a talk |
+| 7 | **Small daily uses make the world alive.** Skills change what rooms and people say, every day | A Herbalist sees the herb in the room's own text. A Homesteader knows tomorrow's weather. A Singer eats free at an inn once a day. A Healer sees how hurt anyone is. A Listener gets one more line in a talk |
 
 What is deliberately **not** here: a box that only raises a number; a recipe nobody uses; a skill that needs another
 player; a state only one box touches (section 4.3 lists the ones I found and fixed).
@@ -512,9 +512,9 @@ are stubs). Practice: a real harvest, a real brew.
 
 Master, **Field still:** brews at a campfire, in small batches.
 
-#### Provider
+#### Homesteader
 
-For the homesteader, the Pioneer of the [player fantasy](../worldbuilding/00-foundations/player-fantasy.md).
+For the settler, the Pioneer of the [player fantasy](../worldbuilding/00-foundations/player-fantasy.md).
 Slow and seasonal; everything made is used by another tree. Learned on a farm. Practice: real work.
 
 | Line | Box | R | The player does and sees | States | Choose it when; cost or limit | Eng |
@@ -713,7 +713,7 @@ Answer: night creatures and anything that hunts by scent. Without the draught th
 
 Answer: the second guard's round, which is on his own hours; mail, which is Loud; a dog, which smells.
 
-**7. The fed witness** (a talk). Provider, Singer and Listener. Fell out.
+**7. The fed witness** (a talk). Homesteader, Singer and Listener. Fell out.
 The player shares a meal with a frightened carter. Fed and at a hearth, the carter is Calm. Feel a mood shows the
 fear under it. Win over is easier on the Calm; Draw out a secret opens because the carter was Afraid and is now
 Calm. What he tells saves a fight at the ford. Nothing here is new engine work: a state that shifts a person's
@@ -761,7 +761,7 @@ Five goblin-things. The hireling is told to guard; the player steps back through
 
 Without the doorway all five strike, the summed harm passes the share, and Quake breaks in round 1.
 
-**12. The quenched blade** (a craft). Smith, Elementalist and Provider. Planned.
+**12. The quenched blade** (a craft). Smith, Elementalist and Homesteader. Planned.
 Read the sky promises a frost night. The smith forges that evening, holds the heat with Kindle instead of a second
 load of charcoal, and quenches in the trough at the coldest hour: the property is Keen. The same blade quenched in
 the Herbalist's oil comes out Quiet. Needs "gear that matters" (N7).
@@ -789,10 +789,10 @@ Every chain ends in something eaten, drunk, thrown, burnt, torn or worn out. Not
 |--|--|--|--|--|--|
 | Metal (source lore open) | see 7.1 | Smith | Blades, mail, tools, arrowheads, wire | Fighter, Guardian, Hunter, Scout, every maker | Worn by blows; whetted, mended, at last salvaged for about half the metal |
 | Timber | Woodworker | Woodworker | Hafts, bows, arrows, planks, ladders, huts, barricades, instruments, charcoal | Fighter, Hunter, Singer, Smith, Scout | Arrows spent, planks left behind, barricades burnt, charcoal burnt |
-| Flax-like fibre, wool | Provider | Weaver | Cord, rope, nets, bandages, clothes | Healer, Hunter, Scout, everyone in winter | Bandages spent, nets torn, clothes worn |
-| Hides | Hunter, Provider | Weaver | Leather armour, packs, skins, quivers | Scout, Hunter, casters | Worn, mended, cut up for straps |
+| Flax-like fibre, wool | Homesteader | Weaver | Cord, rope, nets, bandages, clothes | Healer, Hunter, Scout, everyone in winter | Bandages spent, nets torn, clothes worn |
+| Hides | Hunter, Homesteader | Weaver | Leather armour, packs, skins, quivers | Scout, Hunter, casters | Worn, mended, cut up for straps |
 | Herbs | Herbalist | Herbalist | Draughts, salves, powders, oils | Everyone; Healer most | Drunk, thrown, burnt. The vessel comes back |
-| Grain, fish, meat, eggs | Provider, Hunter | Provider | Meals, rations, bait, feasts | Everyone; Hunter and Listener for bait | Eaten, or spoilt if kept too long |
+| Grain, fish, meat, eggs | Homesteader, Hunter | Homesteader | Meals, rations, bait, feasts | Everyone; Hunter and Listener for bait | Eaten, or spoilt if kept too long |
 
 A player with no maker's tree buys all of it from people, within their shelves' limits. A maker who does not fight
 sells to them and takes their orders, within the limits of 7.7.
@@ -811,7 +811,7 @@ sells to them and takes their orders, within the limits of 7.7.
 | Listener | Ambushers, liars, frightened people, beasts | The mindless and the commanded |
 | Healer | Long roads, companions, poison and cold | It ends no fight |
 | Herbalist | Every plan that needs a state the player cannot speak or strike into being | Wind; an empty belt |
-| Provider | Long journeys, winter, talks at a table | It does nothing inside a fight but feed the hound |
+| Homesteader | Long journeys, winter, talks at a table | It does nothing inside a fight but feed the hound |
 | Smith | Long roads with no forge; armoured foes (the right tool) | A story with few fights |
 | Woodworker | Gaps, rivers, a home under threat | Fire |
 | Weaver | Cold, rain, dark, towns | Little to do once everyone is dressed |
@@ -823,7 +823,7 @@ sells to them and takes their orders, within the limits of 7.7.
 - **The Storm-reader** (Elementalist, Herbalist, a little Open hand) chooses the place and the weather. Signature:
   Douse, Frost, then a long word on a frozen foe.
 - **The Quiet Road** (Scout, Singer, Listener) finishes most quests without a fight. Signature: the sleeping gate.
-- **The Homesteader** (Provider, Hunter, Weaver) lives off the land with a hound. Signature: bait, snare, one arrow.
+- **The Homesteader** (Homesteader, Hunter, Weaver) lives off the land with a hound. Signature: bait, snare, one arrow.
 
 Steps 1 to 3 were measured with three smaller ones: a Fighter, a Staff and hand, and a Storm-reader
 ([study](../rnd/depth-study-2027-01-01.md#3-the-smallest-whole-steps-1-to-3)).
@@ -840,7 +840,7 @@ are stubs, so **what grows where, and where metal comes from, is lore open.**
 | Metal | **Lore open:** ore from the ground, or metal from the wreck of the ark. The design works with either | A finite stock per place. If it is the wreck, it never refills, and Salvage is the only lasting source |
 | Charcoal | Timber, burnt in a pit (Woodworker) | Timber |
 | Timber | Standing trees | A stock per stand, regrown by season. What felling living wood weighs in this world is lore open |
-| Fibre | A field crop (Provider) | Plot size, one season a crop |
+| Fibre | A field crop (Homesteader) | Plot size, one season a crop |
 | Wool, eggs, milk | Kept animals | The herd's size; animals must be fed |
 | Hides, sinew, bone | Hunted beasts; a herd animal at its end | What the hunt gives; beasts return slowly |
 | Bark for tanning | Felled trees | Timber |
@@ -974,7 +974,7 @@ Step 1 has been played once, and steps 1 to 3 were run in a model
 ### 8.3 What a story with few fights leaves idle
 
 Practice by wins starves: Fighter, Open hand's Strike and Grip, the Bow line, Guardian, and the Elementalist's
-fighting words. Still fully alive: Scout, Singer, Listener, Herbalist, Provider, Woodworker, Weaver, the Healer's
+fighting words. Still fully alive: Scout, Singer, Listener, Herbalist, Homesteader, Woodworker, Weaver, the Healer's
 Cures. The owner's rule allows practice bouts with a teacher or companion as an ordinary action; let those carry a
 line to its second box, so a quiet story still opens Break and Guard.
 
@@ -987,7 +987,7 @@ other three quarters are the reason to play again. There is no cap yet, so a pat
 
 ### 8.5 What to cut first
 
-Decided: steps 1 to 3 hold 35 boxes, and the rest waits (section 10). If more must go: Weaver merged into Provider and
+Decided: steps 1 to 3 hold 35 boxes, and the rest waits (section 10). If more must go: Weaver merged into Homesteader and
 Woodworker; Poisoned and Chilled with Blended draught; the Listener's Veil line folded into Quiet step.
 
 ## 9. The engine: today, the combat slices, new work
@@ -1105,7 +1105,7 @@ design's [slices](combat-round-2026-12-31.md#8-slices).
 
 | # | Step | Boxes | Actions, places, rules | People and foes | Engine |
 |--|--|--|--|--|--|
-| 1 | **A village and a ruin without a fight** | 23: Scout 5, Healer 4, Herbalist 6, Provider 3, Singer 3, Listener 2 ([list](trees-step-1-2027-01-01.md#4-skills)) | Hide, Show | | None |
+| 1 | **A village and a ruin without a fight** | 23: Scout 5, Healer 4, Herbalist 6, Homesteader 3, Singer 3, Listener 2 ([list](trees-step-1-2027-01-01.md#4-skills)) | Hide, Show | | None |
 | 2 | **Elements in the world** | 3: Kindle, Douse, Shock | Pour, Cover. What may be laid on a friend may be laid on a foe, and a removal takes its kind of state off anybody. An action is offered where it can be tried. A floor holds one element at a time | | None |
 | 3 | **Set up, then finish, in a place:** (a) moves and three warnings; (b) openings and Steadied; (c) places, fleeing, yielding | 9: Strong blow, Finishing blow, Bash, Trip, Brace, Guard, Set your feet, Break, Throw | Step aside, Shove, Throw a thing, Push over. Narrow, ledge, shallows; in the dark a warning is heard without its kind | A boar, a raider, a shield man. A badly hurt foe flees (built for packs) or yields (new) | Combat slices 1 to 9 and 13; N1; N4's policy and cure |
 | 4 | **Trees that grow** | Hunter's Tracking | Make a noise. Practice by wins (built) and by real use; the line that beat a helpless foe is practised; the ready limit; Read the quarry tells a foe's warnings | The plan runner and the arbiter (1, 2); somebody hears and comes to look (8) | N6 |
