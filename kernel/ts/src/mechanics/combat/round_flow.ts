@@ -1,27 +1,26 @@
-// size: allow 306, the condition line placed after the swing (loka-kgd.202)
-// Pack round orchestration and successor rows; round.ts owns the ordinary occurrence.
+// Pack round orchestration and its successor; round.ts owns the ordinary occurrence.
 import type {
   Command,
   DeltaOp,
   EncounterId,
   EncounterRow,
   EntityId,
-  JobId,
   Text,
   TextKey,
 } from '../../contracts.gen.ts';
 import { accepted, type JobRow, type Mint, type World } from '../../runtime/decision.ts';
-import { add, mul } from '../../foundation/int.ts';
+import { mul } from '../../foundation/int.ts';
 import { encode } from '../../foundation/canonical.ts';
 import { level, resourceRef, resourceSpec } from '../resource.ts';
 import { describeEntity } from '../description_variant/shared.ts';
 import { living } from '../death/shared.ts';
 import { standing } from '../position/shared.ts';
-import { ally, allyOf, npcRef, participantsPresent } from './shared.ts';
+import { ally, allyOf, participantsPresent } from './shared.ts';
 import { afraid, eligible, flight, next, packPlan } from './behavior.ts';
 import { attack, playerFirst, prefix } from './round_attack.ts';
 import { volleyLine } from './swings.ts';
 import { statusAllows } from '../status/bars.ts';
+import { successor } from './successor.ts';
 import type { CombatEvent, Round } from './round.ts';
 
 type PackContext = {
@@ -180,48 +179,11 @@ function finishPack({
     } else {
       const primary = active.includes(current.npc_id) ? current.npc_id : active[0];
       const cursor = next(active, selected);
-      r.ops.push(...successor(world, row, job, mint, active, primary, cursor));
+      r.ops.push(...successor(at, row, job, mint, active, primary, cursor));
       if (active.length !== row.active_ids!.length && primary !== current.npc_id)
         r.notes.push({ key: settings.narration.primary_changed, participants: { enemy: primary } });
     }
   } else if (living(at, row.body_id)) r.notes.push({ key: settings.narration.pack_withdrew });
-}
-
-export function successor(
-  world: World,
-  row: EncounterRow,
-  job: JobRow,
-  mint: Mint,
-  active?: readonly EntityId[],
-  primary?: EntityId,
-  cursor?: EntityId,
-): DeltaOp[] {
-  const next_job_id = mint() as JobId;
-  const encounter_id = job.encounter_id!;
-  return [
-    {
-      op: 'encounter.advance',
-      writer_group: 0,
-      encounter_id,
-      job_id: row.job_id,
-      round: row.round,
-      next_job_id,
-      ...(active && {
-        expected: row,
-        active_ids: active,
-        npc_id: primary!,
-        next_opponent_id: cursor!,
-      }),
-    },
-    {
-      op: 'job.schedule',
-      writer_group: 0,
-      job_id: next_job_id,
-      job: primary ? npcRef(world, primary)! : job.job,
-      encounter_id,
-      due_time: add(job.due_time, world.cartridge.world!.combat!.interval),
-    },
-  ];
 }
 
 const striker = (world: World, row: EncounterRow, r: Round, attacker: EntityId) =>

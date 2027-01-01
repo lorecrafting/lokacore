@@ -7,19 +7,21 @@ import { resourceRef } from '../resource.ts';
 import { value } from '../fact.ts';
 import { grant } from '../levelling/shared.ts';
 import { ally } from './shared.ts';
+import { asStruck, helpless, worth } from './win.ts';
 
 type Death = DomainEvent & { payload: Extract<DomainEvent['payload'], { type: 'entity_died' }> };
 type Attack = Extract<DomainEvent['payload'], { type: 'attack_result' }>;
 type Create = Extract<DeltaOp, { op: 'entity.create' }>;
 type Ending = Extract<DeltaOp, { op: 'encounter.close' | 'encounter.advance' }>;
 
-/** A real fatal delivery consumes its newly hydrated corpse before final adoption. */
+/** A real fatal delivery consumes its newly hydrated corpse before final adoption. `before`: the world the command found. */
 export function deathCredit(
   world: World,
   event: DomainEvent,
   ops: readonly DeltaOp[],
   events: readonly DomainEvent[],
   root: Actor,
+  before: World,
 ): DeltaOp[] {
   const p = event.payload;
   if (p.type !== 'entity_died' || !p.victim_definition || !p.credited_character_id) return [];
@@ -31,12 +33,11 @@ export function deathCredit(
   );
   const fact = mapping && value(world, p.credited_character_id, mapping.fact) === false;
   // Toolbox row 4: a credited kill of a listed NPC definition grants its experience.
-  const kill = world.cartridge.world?.levelling?.kills?.find((k) =>
-    same(k.npc, p.victim_definition),
-  );
+  const kill = worth(world, p.victim_definition);
   if (!fact && !kill) return [];
-  const group = fatalGroup(world, { ...event, payload: p }, ops, events, root);
-  if (group === undefined) return [];
+  const fatal = fatalOf(world, { ...event, payload: p }, ops, events, root);
+  if (!fatal) return [];
+  const { group } = fatal;
   const credited: DeltaOp[] = fact
     ? [
         {
@@ -49,12 +50,26 @@ export function deathCredit(
         },
       ]
     : [];
-  return kill
-    ? [...credited, ...grant(world, p.credited_character_id, kill.experience, group)]
-    : credited;
+  return unmet(world, p, fatal, before)
+    ? credited
+    : [...credited, ...grant(world, p.credited_character_id, kill, group)];
 }
 
-function fatalGroup(
+// Whether the foe never could have struck back, judged as the blow found it: a round's kill in its fight's row, a spell's before the cast.
+function unmet(
+  world: World,
+  p: Death['payload'],
+  { ending, after }: NonNullable<ReturnType<typeof fatalOf>>,
+  before: World,
+) {
+  const actor = p.credited_character_id!;
+  if (!ending) return helpless(before, actor, p.victim_id);
+  const row = ending.expected ?? world.state.encounters![ending.encounter_id];
+  return helpless(asStruck(world, p.victim_id, after), actor, p.victim_id, row);
+}
+
+/** The fatal op's writer group and the ops after it, and for a round's kill the op that ended the round. */
+function fatalOf(
   world: World,
   event: Death,
   ops: readonly DeltaOp[],
@@ -64,9 +79,11 @@ function fatalGroup(
   const p = event.payload;
   const creation = ops.find((o) => o.op === 'entity.create' && o.identity.id === p.corpse_id);
   if (!creation || creation.op !== 'entity.create' || !corpseValid(world, event, creation)) return;
-  if (!spellKill(world, event, root) && !roundKill(world, event, ops, events, creation, root))
-    return;
-  const fatal = ops.some(
+  const ending = spellKill(world, event, root)
+    ? undefined
+    : roundKill(world, event, ops, events, creation, root);
+  if (ending === null) return;
+  const at = ops.findIndex(
     (o) =>
       o.op === 'resource.adjust' &&
       o.writer_group === creation.writer_group &&
@@ -75,7 +92,7 @@ function fatalGroup(
       o.from > 0 &&
       o.to === 0,
   );
-  return fatal ? creation.writer_group : undefined;
+  return at < 0 ? undefined : { group: creation.writer_group, ending, after: ops.slice(at) };
 }
 
 // Row 29b (loka-kgd.101): the root command is the player's cast, its body the killer.
@@ -90,7 +107,7 @@ function spellKill(world: World, event: Death, root: Actor) {
   );
 }
 
-// The round job that ran made the kill, through its attack_result.
+// The op that ended the round the kill was made in, through its attack_result; null when no round made it.
 function roundKill(
   world: World,
   event: Death,
@@ -101,7 +118,7 @@ function roundKill(
 ) {
   const attack = attackOf(event, events);
   const opening = openingKill(world, event, root);
-  if (!attack || attack.payload.type !== 'attack_result') return;
+  if (!attack || attack.payload.type !== 'attack_result') return null;
   const { encounter_id } = attack.payload;
   // The round's own write names the job that ran: its close, or its advance when a pack fights on.
   // Matched by the death's cause, since a merged group may hold another job's close (a status tick).
@@ -112,7 +129,7 @@ function roundKill(
       o.encounter_id === encounter_id &&
       (opening || jobCommandId(o.job_id, event.logical_time) === (event.causation_id as string)),
   );
-  return !!ending && occurrenceValid(world, event, attack.payload, ending, opening);
+  return ending && occurrenceValid(world, event, attack.payload, ending, opening) ? ending : null;
 }
 
 // Diku rounds (loka-kgd.197): an Attack's own round 1 runs on a job never scheduled.

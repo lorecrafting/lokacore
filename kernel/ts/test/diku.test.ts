@@ -165,7 +165,8 @@ test('a killing first blow closes the fight with no successor and no condition',
 
 // Breaks (mechanics.md "First round at Attack"): a save accepts an open encounter with no job,
 // refuses a closed one for it, takes another job for a live row's own, or keeps a closed row whose job
-// still waits.
+// still waits; or the open row's helpless foes (loka-kgd.201) are not some of its own, each once,
+// or stand there before round 1 has ended.
 test('a save lets only a closed encounter lack its job', () => {
   const fatal = attack(
     sampler((c) => (c.player_attack.damage_min = c.player_attack.damage_max = 10)),
@@ -185,8 +186,12 @@ test('a save lets only a closed encounter lack its job', () => {
       edited(live, (_row, job) => (job.encounter_id = 'ffffffff-1970-4970-8970-000000000001')),
       edited(live, (_row, job) => delete job.encounter_id), // the NPC's own schedule job
       edited(live, (row) => (row.status = 'closed')),
+      edited(live, (row) => (row.helpless_ids = [row.npc_id])),
+      edited(live, (row) => (row.helpless_ids = [row.body_id])),
+      edited(live, (row) => (row.helpless_ids = [row.npc_id, row.npc_id])),
+      edited(live, (row) => Object.assign(row, { round: 1, helpless_ids: [row.npc_id] })),
     ],
-    [true, true, false, false, false, false],
+    [true, true, false, false, false, false, true, false, false, false],
   );
 });
 

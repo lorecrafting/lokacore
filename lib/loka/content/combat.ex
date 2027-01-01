@@ -26,6 +26,7 @@ defmodule Loka.Content.Combat do
     credit = get_in(settings, ["world", "death_credit"])
 
     settings_errors(combat, settings, m, text) ++
+      bare_hands(combat, m, defs) ++
       allies(combat, m, defs) ++
       group(settings, combat, m, defs) ++
       npc_profiles(defs, combat) ++
@@ -33,6 +34,11 @@ defmodule Loka.Content.Combat do
       if(credit && !combat, do: [bad("cartridge.world.death_credit")], else: []) ++
       credits(credit || [], m, defs)
   end
+
+  defp bare_hands(%{"player_attack" => %{"skill" => _} = attack}, m, defs),
+    do: Loka.Content.Derived.grown(["world", "combat", "player_attack"], attack, m, defs)
+
+  defp bare_hands(_, _, _), do: []
 
   defp settings_errors(nil, _, _, _), do: []
 

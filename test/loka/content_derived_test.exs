@@ -27,6 +27,48 @@ defmodule Loka.ContentDerivedTest do
     end
   end
 
+  # Breaks (mechanics.md "A win"): bare hands or a blow's bonus naming no skill or one that never grows, a term that
+  # reads both or neither, or a skill adding to what no blow strikes with compiles; or the sound one is refused.
+  test "a skill named for bare hands or a blow's bonus is one that grows" do
+    dir = Loka.ContentSource.copy("cartridges/ranged_sampler")
+    term = %{"skill" => "archery", "per_point" => 1, "pivot" => 0}
+    at = ["world", "derived", "damage", "terms", Access.at(0)]
+    hands = ["world", "combat", "player_attack", "skill"]
+
+    sound = [
+      {"skills/archery.json", &Map.put(&1, "growth", [1])},
+      {"cartridge.json",
+       &(&1
+         |> put_in(hands, "archery")
+         |> put_in(["world", "derived"], %{"damage" => %{"terms" => [term]}}))}
+    ]
+
+    assert {:ok, _, _} = Loka.ContentSource.compile(dir, sound)
+    never = {"skills/archery.json", &Map.delete(&1, "growth")}
+    cartridge = &{"cartridge.json", &1}
+    damage = "cartridge.world.derived.damage.terms[0]"
+    bare = "cartridge.world.combat.player_attack.skill"
+    carry = %{"carry_grams" => %{"terms" => [term]}}
+
+    cases = [
+      {never, {"SCHEMA_VIOLATION", bare}},
+      {never, {"SCHEMA_VIOLATION", damage <> ".skill"}},
+      {cartridge.(&put_in(&1, hands, "luck")), {"UNRESOLVED_REFERENCE", bare}},
+      {cartridge.(&put_in(&1, at ++ ["skill"], "luck")),
+       {"UNRESOLVED_REFERENCE", damage <> ".skill"}},
+      {cartridge.(&put_in(&1, at ++ ["attribute"], "str")), {"SCHEMA_VIOLATION", damage}},
+      {cartridge.(&update_in(&1, at, fn t -> Map.delete(t, "skill") end)),
+       {"SCHEMA_VIOLATION", damage}},
+      {cartridge.(&put_in(&1, ["world", "derived"], carry)),
+       {"UNKNOWN_FIELD", "cartridge.world.derived.carry_grams.terms[0].skill"}}
+    ]
+
+    for {change, {code, path}} <- cases do
+      assert {:error, diags} = Loka.ContentSource.compile(dir, sound ++ [change])
+      assert {code, path} in Enum.map(diags, &{&1["code"], &1["path"]}), inspect(diags)
+    end
+  end
+
   # Breaks: an item affect on an unworn item, naming no attribute, or lacking attribute@1
   # compiles (toolbox row 3).
   test "item affects keep their slot, references and owner" do

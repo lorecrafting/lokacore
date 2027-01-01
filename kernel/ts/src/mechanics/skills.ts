@@ -8,22 +8,26 @@ import { acquisition, level, membership, practice } from './skill_level.ts';
 
 export { acquisition, level, membership, practice };
 
-/**
- * `run` with one use of the skill an opposed check (a scripted action's, row 5; a choice's, row 14) names, unless the check
- * names none, the skill has no growth or its count is at the last threshold.
- */
-export function practised<R extends Assigned>(
+/** `run` with one use of the skill an opposed check (a scripted action's, row 5; a choice's, row 14) names, if it names one. */
+export const practised = <R extends Assigned>(
   world: World,
   actor: CharacterId,
   run: R,
   check: { kind: string; skill?: DefinitionRef } | undefined,
+) => used(world, actor, run, check?.kind === 'opposed' ? check.skill : undefined);
+
+/** `run` with one use of `skill`, unless there is none, it has no growth or its count is at the last threshold. */
+export function used<R extends Assigned>(
+  world: World,
+  actor: CharacterId,
+  run: R,
+  skill: DefinitionRef | undefined,
 ) {
-  const skill = check?.kind === 'opposed' ? check.skill : undefined;
   const growth = skill && world.cartridge.skills![refString(skill)]!.growth;
   if (!growth) return run;
-  const uses = value(world, actor, practice(skill!)) as number;
+  const uses = value(world, actor, practice(skill)) as number;
   if (uses >= growth.at(-1)!) return run;
-  return assigned(world, actor, run, { fact: practice(skill!), value: uses + 1 }, 'skills');
+  return assigned(world, actor, run, { fact: practice(skill), value: uses + 1 }, 'skills');
 }
 
 export function status(world: World, actor: CharacterId, skill: DefinitionRef, steps: Steps) {

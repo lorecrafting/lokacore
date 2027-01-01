@@ -80,7 +80,7 @@ function entry(at: string, value: unknown, named: (kind: string, v: unknown) => 
   if (at === 'world.combat.allies') return of('npc', value);
   if (at === 'world.water.routes') return `${of('room', v.surface)} to ${of('room', v.bottom)}`;
   if (at === 'world.bell_cue.rooms' || at === 'recovery_rooms') return of('room', value);
-  if (/\.terms$/.test(at)) return of('attribute', v.attribute);
+  if (/\.terms$/.test(at)) return v.skill ? of('skill', v.skill) : of('attribute', v.attribute);
   if (/(^|\.)bands$|^world\.combat\.(conditions|tiers)$/.test(at))
     return `From ${v.at_percent ?? '…'}%`;
   if (at === 'applies') return of('status', v.status ?? value);

@@ -262,7 +262,7 @@ function creditDelivery(p: P, next: Queued): Admitted | undefined {
   if (!next.cause.payload.victim_definition) p.wokeAt ??= p.narration.length;
   const at = now(p);
   if (!('cartridge' in at)) return at;
-  const credit = deathCredit(at, next.cause, p.ops, p.events, p.command);
+  const credit = deathCredit(at, next.cause, p.ops, p.events, p.command, p.world);
   if (credit.length)
     return join(
       p,

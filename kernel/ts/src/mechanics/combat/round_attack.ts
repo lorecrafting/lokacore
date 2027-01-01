@@ -1,8 +1,8 @@
 // One round's attack and injury, plus Diku rounds' initiative draw (loka-kgd.197); swings.ts rolls the blows.
-import { status } from '../skills.ts';
+import { status, used } from '../skills.ts';
 import type {
+  BlowStat,
   DefinitionRef,
-  DerivedStat,
   WorldSettings,
   Command,
   DeltaOp,
@@ -26,8 +26,9 @@ import { equipped } from '../lookups.ts';
 import { broken, wear } from './durability.ts';
 import { draw, swings, type Profile } from './swings.ts';
 import type { CombatEvent, Round } from './round.ts';
-import { ally, lastOpponent } from './shared.ts';
+import { ally, lastOpponent, npcRef } from './shared.ts';
 import { barring } from '../status/bars.ts';
+import { helpless, worth } from './win.ts';
 
 export function prefix(world: World, ops: readonly DeltaOp[], due = world.state.clock): World {
   const during =
@@ -83,8 +84,8 @@ export function attack(
   if (count > 1 && hit) (r.volleys ??= {})[r.events.length - 1] = { count, hits };
   if (hit && profile.worn) wear(world, row, profile.worn, r);
   if (!loss && damage > 0 && sleeping) wake(prefix(world, [], r.due_time), row, r); // a blow at the hp floor takes nothing, yet still wakes
-  if (!loss) return;
-  injure(world, command, mint, row, attacker_id, target_id, loss, sleeping, r, close);
+  if (loss && injure(world, command, mint, row, attacker_id, target_id, loss, sleeping, r, close))
+    if (player) learn(world, row, profile.skill, r);
 }
 
 // Toolbox row 17: a shot spends one of the body's ammo pool and makes the foe wait this round.
@@ -125,7 +126,7 @@ function attackEvent(
   };
 }
 
-// Row 6b: an NPC's death, by the player's or an ally's blow, credits the player.
+// Row 6b: an NPC's death, by the player's or an ally's blow, credits the player. Whether the blow killed.
 // size: allow 42, the fatal branch passes the round's RNG to drop rolls and takes it back
 function injure(
   world: World,
@@ -142,10 +143,9 @@ function injure(
   const body = target_id === row.body_id;
   const fatalLoss = damage(world, target_id, loss, r);
   if (fatalLoss.to === 0) {
-    const closing = body || lastOpponent(row);
     const closingOps = [
       fatalLoss,
-      ...(closing ? [close] : []),
+      ...(body || lastOpponent(row) ? [close] : []),
       ...(body ? clearBleed(world, target_id) : []),
     ];
     r.ops.push(...closingOps.slice(1));
@@ -168,6 +168,18 @@ function injure(
     if (body) recordBleed(world, attacker_id, target_id, mint, r);
     if (sleeping) wake(prefix(world, [fatalLoss], r.due_time), row, r);
   }
+  return fatalLoss.to === 0;
+}
+
+// A win by the player's own blow is one use of the skill it was struck with (loka-kgd.201), `world` being as the blow
+// found it; a foe worth no experience, or that could not have struck back, teaches nothing.
+function learn(world: World, row: EncounterRow, skill: DefinitionRef | undefined, r: Round) {
+  const foe = row.npc_id;
+  if (!worth(world, npcRef(world, foe)) || helpless(world, row.character_id, foe, row)) return;
+  const run = { ops: [], position: r.position, facts: {} };
+  const learnt = used(world, row.character_id, run, skill);
+  r.ops.push(...learnt.ops);
+  r.position = learnt.position;
 }
 
 function damage(world: World, target: EntityId, loss: number, r: Round) {
@@ -230,11 +242,14 @@ function attackProfile(
       ? {
           ...weapon.attack,
           tags: wielded!.item.tags,
+          skill: weapon.skill,
           ...(shot && { ammo }),
           ...(weapon.durability && { worn: { ...weapon.durability, id: wielded!.id } }),
         }
       : world.cartridge.world!.combat!.player_attack;
-  return table ? bonused(base, table, (s) => derived(world, row.character_id, s)) : base;
+  return table
+    ? bonused(base, table, (s) => derived(world, row.character_id, s, undefined, base.skill))
+    : base;
 }
 
 // Row 2's hit and damage bonuses on an attack profile, each clamped (an NPC's by its own
@@ -242,7 +257,7 @@ function attackProfile(
 function bonused(
   base: Profile,
   table: NonNullable<WorldSettings['derived']>,
-  bonus: (s?: DerivedStat) => number,
+  bonus: (s?: BlowStat) => number,
 ): Profile {
   const hit = bonus(table.hit_chance);
   const damage = bonus(table.damage);

@@ -25,7 +25,8 @@ import { assigned } from '../fact.ts';
 import { allyOf, npcRef, participantsPresent } from './shared.ts';
 import { eligible, flight, next, packPlan } from './behavior.ts';
 import { attack, playerFirst, prefix } from './round_attack.ts';
-import { packRound, successor, told } from './round_flow.ts';
+import { packRound, told } from './round_flow.ts';
+import { successor } from './successor.ts';
 import { suppressed } from '../population/shared.ts';
 import { settled as crowSettled } from '../crow/behavior.ts';
 
@@ -144,7 +145,8 @@ function ordinaryRound(
       if (attacker === row.npc_id && r.shot) continue;
       attack(at, command, mint, encounter_id, row, attacker, r, close);
     }
-    if (prefix(world, r.ops, r.due_time).state.encounters![encounter_id].status === 'open')
-      r.ops.push(...successor(world, row, job, mint));
+    const at = prefix(world, r.ops, r.due_time);
+    if (at.state.encounters![encounter_id].status === 'open')
+      r.ops.push(...successor(at, row, job, mint));
   }
 }

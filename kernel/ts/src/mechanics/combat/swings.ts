@@ -21,8 +21,13 @@ import type { Round } from './round.ts';
 import { resisted } from './shared.ts';
 
 // `ammo`: the pool a row 17 shot spends, set only on the player's shot profile; `worn`: the
-// wielded weapon a row 21 hit wears, set only on its own durable attack.
-export type Profile = AttackProfile & { tags?: readonly Tag[]; ammo?: DefinitionRef; worn?: Worn };
+// wielded weapon a row 21 hit wears, set only on its own durable attack; `skill`: what the player's blow is struck with.
+export type Profile = AttackProfile & {
+  tags?: readonly Tag[];
+  ammo?: DefinitionRef;
+  worn?: Worn;
+  skill?: DefinitionRef;
+};
 
 export function draw(r: Round, bound: number) {
   const [value, rng, spent] = uniformCounted(r.rng, bound, r.budget - r.draws);

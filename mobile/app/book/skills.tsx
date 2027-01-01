@@ -18,6 +18,10 @@ import { cardKey } from './presenter.ts';
 const learned = (s: NonNullable<GameView['skills']>[number], text: (key: string) => string) =>
   s.qualified ? 'learned' : `learned, unqualified. ${text(s.requirement)}`;
 
+// The uses a growing skill has and those its next level needs, as the xp line says them; none at the top level.
+const practice = (s: NonNullable<GameView['skills']>[number]) =>
+  s.next === undefined ? '' : `  ${s.uses} / ${s.next}`;
+
 /**
  * The Character page's topics and attributes.
  * - Use: CharacterPage only.
@@ -67,7 +71,8 @@ export function SkillsPage(p: Parameters<typeof spells>[0] & Home) {
         .map((s) => (
           <Text key={s.skill.key} style={prose(c, t)}>
             {p.text(s.label)}
-            {s.rank && ` — ${p.text(s.rank.label)}`} — {learned(s, p.text)}
+            {s.rank && ` — ${p.text(s.rank.label)}`}
+            {practice(s)} — {learned(s, p.text)}
           </Text>
         ))}
       <Professions view={p.view} text={p.text} />
@@ -99,8 +104,8 @@ export function Professions(p: { view?: GameView; text: (key: string) => string 
                 ? ` — ${p.text(s.rank.label)}`
                 : s.level === undefined
                   ? ''
-                  : `, level ${s.level}`}{' '}
-              — {learned(s, p.text)}
+                  : `, level ${s.level}`}
+              {practice(s)} — {learned(s, p.text)}
             </Text>
           ) : (
             <Note key={s.skill.key}>
