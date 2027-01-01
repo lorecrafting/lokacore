@@ -126,7 +126,9 @@ test('a reopen rebuilds the ids from the pinned context: first open, Start over,
     ['first open', (path) => close(processOn(path))],
     ['start over', (path) => close(processOn(path), (p) => p.story.newGame())],
     ['app update', (path) => (close(processOn(path)), close(processOn(path, LATER)))],
+    ['no names pinned', (path) => close(processOn(path), (p) => p.sql.exec(UNNAMED))], // from before loka-tf2yw.22
   ];
+  const UNNAMED = "UPDATE save SET pin = json_remove(pin, '$.names')";
   const LATER = { releases: [bell, dusk] as [Release, Release] };
   for (const [source, make] of sources) {
     const path = file();
@@ -183,7 +185,7 @@ test('a save from before c1-host opens unchanged and plays on', () => {
     const newId = counter();
     processOn(path, { random: undefined, newId }).sql.close();
     const sql = new DatabaseSync(path);
-    sql.exec("UPDATE save SET pin = json_remove(pin, '$.world_context_id')");
+    sql.exec("UPDATE save SET pin = json_remove(pin, '$.world_context_id', '$.names')");
     sql.close();
     const p = processOn(path, { random: undefined, newId });
     p.pick(1);
@@ -214,13 +216,19 @@ test('a save from before c1-host opens unchanged and plays on', () => {
   assert.equal(encode(q.pick(2).decision), encode(control));
 });
 
-// Breaks (save.md "Loading"): a pinned context that is not a WorldContextId opened anyway, or
-// thrown as an error that is not save_corrupt (the player could not start over).
-test('a pinned context that is not a WorldContextId is save_corrupt', () => {
-  const path = file();
-  processOn(path).sql.close();
-  const sql = new DatabaseSync(path);
-  sql.exec(`UPDATE save SET pin = json_set(pin, '$.world_context_id', 'not-a-uuid')`);
-  sql.close();
-  assert.equal(processOn(path).opened.kind, 'save_corrupt');
-});
+// Breaks (save.md "Loading"): a pinned context that is not a WorldContextId, or names that are no list or lack one
+// of the release's (its id would move at the next release), opened anyway, or thrown as an error that is not
+// save_corrupt (the player could not start over).
+for (const [what, pin] of [
+  ['context that is not a WorldContextId', "json_set(pin, '$.world_context_id', 'not-a-uuid')"],
+  ['name of the release missing', "json_remove(pin, '$.names[4]')"],
+  ['number for the names', "json_set(pin, '$.names', 7)"],
+])
+  test(`a pinned ${what} is save_corrupt`, () => {
+    const path = file();
+    processOn(path).sql.close();
+    const sql = new DatabaseSync(path);
+    sql.exec(`UPDATE save SET pin = ${pin}`);
+    sql.close();
+    assert.equal(processOn(path).opened.kind, 'save_corrupt');
+  });

@@ -1,7 +1,8 @@
 # A save survives an app update: design (loka-tf2yw.22)
 
-Approved by the PM on 2026-12-31. **Slice 1 (words, sections 2 and 3) is built**: [save.md](../system/save.md#when-only-words-changed)
-is its contract now. Slices 2 and 3 are not. Carries out item 3 of the [way to release](../decisions/owner-decision-way-to-release-2026-12-30.md).
+Approved by the PM on 2026-12-31. **Slices 1 (words, sections 2 and 3) and 2 (names and the fit, section 4) are built**:
+save.md is their contract now ([words](../system/save.md#when-only-words-changed), [the fit](../system/save.md#when-the-rules-changed)).
+Slice 3, the release command, is not, so no release carries a save yet. Carries out item 3 of the [way to release](../decisions/owner-decision-way-to-release-2026-12-30.md).
 Lines are `origin/main` at 409f5ded8, before slice 1; "tried" means run on public worlds (last section).
 
 **In short.** Word changes are easy: compare a hash that leaves the words out. The danger is a new room: ids are
@@ -47,19 +48,24 @@ place and a new one goes to the end. A new game gets exactly today's ids (tried)
 the name would need no list, but change the id contract and about a hundred files.
 
 **The fit, at open.** If the save's `rules_hash` and `kernel_api` are in the release's **carries** list: build the world
-with the saved names plus the new ones; add the starting rows of the new names only, counted from the saved clock; run
-every check, with `custodyValid` and `damaged()` always on; then write rows, names and pin in one transaction. It never
-changes or deletes an old row. Any misfit is `pinned_release_missing` with nothing written, not `save_corrupt`.
+with the saved names plus the new ones; add the starting rows of the new names only, counted from the saved clock; correct
+the old rows a changed number makes impossible, and no other; run every check, with `custodyValid` and `damaged()` always
+on, and settle the time away; then write rows, names and pin in one transaction. It never deletes an old row. Any misfit
+is `pinned_release_missing` with nothing written, not `save_corrupt`. ([As built](../system/save.md#when-the-rules-changed).)
 Not in the list: refused as today.
 
 | Change | Today, if only the pin moved | With the fit |
 |---|---|---|
-| number, new quest | opens right (tried) | same |
+| number, new quest | opens right (tried) | same, but for the numbers below |
 | new room, detail, item, person | wrong room, or `save_corrupt` (tried) | opens in place, plays on (tried) |
 | removed room, player in it; removed item | | refused (tried) |
 | removed room, nobody in it | | opens, plays on (tried) |
-| removed quest in progress | refused (tried, its row planted by hand) | refused |
-| lowered limit (carrying, a pool) | by reading: refused if the save is above it | same |
+| removed quest in progress, population or one of its places; lowered population cap | refused (tried, its row planted by hand) | refused |
+| lowered limit on carrying | by reading: refused if the save is above it | same |
+| lowered maximum of a pool, an NPC's health, a fuel or a liquid | | opens; a value above it becomes it (tried) |
+| changed recovery rate for the player's position | | opens; the new pace starts at the saved clock (tried) |
+| NPC's hour moved; thing added to a full container; `knowledge` first used | | refused (tried) |
+| thing added to an NPC dead in the save | | opens, the thing out of reach (tried) |
 | cartridge `version` changed | `save_corrupt` (tried) | never do it: it is in every saved key |
 
 So the author's rule after release is **add and change, never remove or rename**; put a room out of reach instead.
@@ -67,7 +73,7 @@ So the author's rule after release is **add and change, never remove or rename**
 **"Tested on kept saves."** At each release, on the owner's computer, one command:
 1. compares the new cartridge with the last released one and stops on any removed name;
 2. takes the kept saves, made with the last released build by `bin/loka roam` runs of several lengths;
-3. opens each in the new build and demands that old rows are byte-equal and the first page draws, then plays some
+3. opens each in the new build and demands that old rows are byte-equal, but for those a changed number corrects, and the first page draws, then plays some
    hundred presses, a long wait and a reopen (`kernel/ts/play/breaks.ts` already does these);
 4. only if all pass, writes the old `rules_hash` and `kernel_api` into **carries**, and keeps new saves for next time.
    An older release stays listed while its own kept saves pass, for a player who skipped an update.
@@ -89,8 +95,8 @@ Slices 1 and 2 must be in the **first** release: a save without `rules_hash` and
 | PR | Files | Tests, by the break each catches | Rough size |
 |---|---|---|---|
 | 1. Words (built) | `cartridge.ts` in the kernel, `authority.ts`, `store.ts`, `save.md` | a corrected word refuses; a changed number passes as words; a failed commit loses the save; a retried press decides twice | 80 lines + tests |
-| 2. Names and the fit | `fresh.ts` and its job and population callers, `authority.ts`, `store.ts`, `created.ts`, `save.md`, numeric profile | a new room moves the player; a new person has no row or a job in the past; a misfit writes something; a failed commit leaves half a fit | 150 lines + tests |
-| 3. The release check | `kernel/ts/play`, `bin/loka`, kept showcase saves, `CHECKS.md` | a removed name passes; a save that opens and then sticks is listed; an old row is altered | 150 lines + tests |
+| 2. Names and the fit (built) | `fresh.ts` and its job and population callers, `authority.ts`, `store.ts`, `created.ts`, `save.md`, numeric profile | a new room moves the player; a new person has no row or a job in the past; a misfit writes something; a failed commit leaves half a fit | 150 lines + tests |
+| 3. The release check | `kernel/ts/play`, `bin/loka`, kept showcase saves, `CHECKS.md` | a removed name passes; a save that opens and then sticks is listed; an old row is altered that no changed number forbids | 150 lines + tests |
 
 Slice 2 adds rows to a player's save, so the daily spare copy (`loka-zdq12.10`) comes first, taken before the fit
 writes. Slices 1 and 3 do not need it. `loka-oehox` (wording, not tempting a player to delete a good save) owns the page
