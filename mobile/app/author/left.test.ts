@@ -242,3 +242,47 @@ test('a key typed that stands already stays typed', async () => {
   await draw();
   assert.equal(drafts.get(at), has);
 });
+
+// Break (loka-skkwo): words the page has nowhere but in it go with the tab unasked; or the browser asks for what is no word of the
+// author's: a step begun, a box typed back to what the file has, an emptied one.
+test('closing the tab asks for words not saved, wherever they wait, and for nothing else', async () => {
+  const { holding, lines, unmade } = await import('./build/formwrite.ts');
+  const { asksFirst } = await import('./build/linedraft.ts');
+  const cursorIn = (box?: object) =>
+    Object.assign(globalThis, { document: { activeElement: box ?? null } });
+  const begun = (...values: unknown[]) => () =>
+    void holding.push({ file: RULE, at: ['steps', 1], ops: values.map((value) => ({ path: ['steps', 1], value })), lacks: [] } as never); // prettier-ignore
+  const say = (prose: string) => ({ op: 'say', text: { prose } });
+  const name = (at: string, box: object) => () => (drafts.set(at, 'psi'), cursorIn({ dataset: {}, ...box })); // prettier-ignore
+  const field = (t: string) => () => (drafts.set(key(ITEM, 'name'), t), over.set(key(ITEM, 'name'), 'phi')); // prettier-ignore
+  const CASES: [string, () => void, boolean][] = [
+    ['nothing typed', () => {}, false],
+    ['a line of the Book', () => void lines.set('a', '["phi","psi"]'), true],
+    ['a page of a cutscene', () => void drafts.set('scenes/a.cut page 0 ~', 'psi'), true],
+    ['an Add refused', () => void unmade.set('[]', { typed: 'psi' }), true],
+    ['a field', field('psi'), true],
+    ['a field typed back', field('phi'), false],
+    ['a field emptied', field(' '), false],
+    ['a step begun with words', begun(say('psi')), true],
+    ['a step begun with a number', begun(say('~'), 5), true],
+    ['a step begun', begun(say('~')), false],
+    ['a step begun, its number emptied', begun(say('~'), ''), false],
+    ['a name for a new entry', name(key(TALK, 'choices', '+'), { value: 'psi' }), true],
+    ['a name left', name(key(TALK, 'choices', '+'), { value: '' }), false],
+    ['a name with a box of its own', name('money npc_1', { value: 'psi', dataset: { box: 'money npc_1' } }), true], // prettier-ignore
+    ['words for an Add not answered', () => cursorIn({ id: 'loka-ahead', value: 'psi' }), true],
+    ['a search', name('say a', { value: 'psi', dataset: { finds: '' } }), false],
+    ['a title not renamed', () => void drafts.set('title:part:0', 'psi'), true],
+  ];
+  const was = globalThis.document;
+  for (const [what, leaves, asks] of CASES) {
+    for (const m of [drafts, over, lines, unmade]) m.clear();
+    holding.splice(0);
+    cursorIn();
+    leaves();
+    let asked = false;
+    asksFirst({ preventDefault: () => (asked = true) } as never);
+    assert.equal(asked, asks, what);
+  }
+  Object.assign(globalThis, { document: was });
+});

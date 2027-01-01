@@ -1,4 +1,4 @@
-// size: allow 648, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 677, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -120,11 +120,11 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.equal(sheet(), true);
     toggle();
     assert.equal(undo(), undefined, 'leaving Build keeps the chip');
-    assert.equal(s.getItem('loka-build-undo'), 'null', 'the next reload shows the chip again');
+    assert.doesNotMatch(s.getItem('loka-build-undo')!, /"w"/, 'a reload shows the chip again');
     toggle(); // Build on, a chip stored but not shown (an unread journal hid it, loka-hcnlh.167)
     s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [1], what: 'shop' } }));
     toggle();
-    assert.equal(s.getItem('loka-build-undo'), 'null', 'leaving Build keeps a hidden chip');
+    assert.doesNotMatch(s.getItem('loka-build-undo')!, /"w"/, 'leaving Build keeps a hidden chip');
 
     // Breaks: a kept chip shown after the server restarted (its id gone), after a later write (an undo
     // included) or with Build off, so it names or undoes another write (loka-hcnlh.132)
@@ -645,4 +645,33 @@ test('a new conversation stands open on the page before its first write, for the
     ['npc:smith', 'talking:smith'],
     'refused: it says why there',
   );
+});
+
+// Breaks (review of #1040): with the browser's storage full, a write that landed is taken for refused: the writes before it are
+// undone unasked, or what was to open after it does not.
+test('a full storage undoes and refuses nothing that landed', async () => {
+  const { install, open } = await import('./build/Build.tsx');
+  const { ed, refused, run } = await import('./build/roomedit.tsx');
+  const s = store();
+  keep(s, { on: true });
+  const full = () => {
+    throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
+  };
+  const value = { ...s, setItem: (k: string, v: string) => (posts.length ? full() : s.setItem(k, v)) }; // prettier-ignore
+  Object.defineProperty(globalThis, 'localStorage', { value, configurable: true });
+  Object.assign(globalThis, { document: { activeElement: null }, addEventListener() {} });
+  const posts: string[] = [];
+  const api = async (path: string, sent?: unknown): Promise<[number, unknown]> => {
+    if (sent) posts.push(path);
+    if (path === '/new') return [200, { id: 1, files: ['areas/area/area.json'] }];
+    if (path === '/move') return [200, { id: 2, file: 'areas/area/rooms/hall.json' }];
+    return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
+  };
+  install({ seen: new Map(), said: new Map(), redraw() {}, api });
+  const hall = { key: 'hall', area: null, title: 'Hall', exits: [], file: 'rooms/hall.json' };
+  const moves = () => run(async () => (await ed.moveNew(hall, [], []), open('room:hall')));
+  assert.equal(await moves(), true);
+  assert.equal(await moves(), true, 'over the chip of the one before');
+  assert.deepEqual(posts, ['/new', '/move', '/new', '/move']);
+  assert.equal(refused(), '');
 });
