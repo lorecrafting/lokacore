@@ -1,0 +1,11 @@
+{
+  "name": "skill.rare_herbs.label",
+  "requirement": "skill.rare_herbs.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "herbs",
+    "at_least": 2
+  },
+  "hidden": true,
+  "profession": "profession.herbalist"
+}

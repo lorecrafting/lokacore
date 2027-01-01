@@ -1,0 +1,19 @@
+{
+  "keywords": [
+    "perch",
+    "fish"
+  ],
+  "name": "item.perch.short",
+  "room_line": "item.perch.room",
+  "description": "item.perch.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 200,
+  "words": {
+    "bare": "item.perch.bare",
+    "article": "a",
+    "plural": "item.perch.plural"
+  }
+}

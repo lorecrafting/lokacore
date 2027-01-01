@@ -20,7 +20,53 @@
       ],
       "description": "detail.road_hedge",
       "title": "detail.road_hedge.title",
-      "rating": 1
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "named",
+                "key": "berry_out"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "time_since",
+                  "fact": "berry_picked",
+                  "at_least": 21600
+                }
+              }
+            ]
+          },
+          "description": "detail.road_hedge.picked"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "named",
+                "key": "berry_out"
+              },
+              {
+                "op": "skill_compare",
+                "skill": "herbs",
+                "at_least": 1
+              }
+            ]
+          },
+          "description": "detail.road_hedge.taught"
+        },
+        {
+          "when": {
+            "op": "named",
+            "key": "berry_out"
+          },
+          "description": "detail.road_hedge.berries"
+        }
+      ]
     }
   }
 }

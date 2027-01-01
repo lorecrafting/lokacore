@@ -1,0 +1,13 @@
+{
+  "name": "skill.know_lie.label",
+  "requirement": "skill.know_lie.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "feel_mood",
+    "at_least": 2
+  },
+  "growth": [
+    2
+  ],
+  "profession": "profession.listener"
+}

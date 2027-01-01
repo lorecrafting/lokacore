@@ -1,0 +1,172 @@
+{
+  "npc": "fenn",
+  "prompt": "dialogue.fenn_talk.prompt",
+  "roles": {
+    "fenn": {
+      "role": "npc",
+      "npc": "fenn"
+    }
+  },
+  "choices": {
+    "tales": {
+      "label": "dialogue.fenn_talk.tales",
+      "narration": "narration.fenn_talk.tales",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "skill_tales",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "tales"
+        }
+      ]
+    },
+    "tell": {
+      "label": "dialogue.fenn_talk.tell",
+      "narration": "narration.fenn_talk.tell",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_tales",
+        "equals": true
+      },
+      "check": {
+        "key": "fenn_talk_tell",
+        "kind": "opposed",
+        "skill": "tales",
+        "rating": 1,
+        "failure": "narration.fenn_talk.tell_failed"
+      }
+    },
+    "lesson_win": {
+      "label": "dialogue.fenn_talk.win",
+      "narration": "narration.fenn_talk.win",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_win_over",
+              "equals": true
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "tales",
+            "at_least": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "win_over"
+        }
+      ]
+    },
+    "turn": {
+      "label": "dialogue.fenn_talk.turn",
+      "narration": "narration.fenn_talk.turn",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_win_over",
+        "equals": true
+      },
+      "check": {
+        "key": "fenn_talk_turn",
+        "kind": "opposed",
+        "skill": "win_over",
+        "rating": 1,
+        "failure": "narration.fenn_talk.turn_failed"
+      }
+    },
+    "more": {
+      "label": "dialogue.fenn_talk.more",
+      "narration": "narration.fenn_talk.more",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "skill_compare",
+            "skill": "win_over",
+            "at_least": 2
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "knows_tune",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "asked": true
+    },
+    "secret": {
+      "label": "dialogue.fenn_talk.secret",
+      "narration": "narration.fenn_talk.secret",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "knows_tune",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_draw_secret",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "draw_secret"
+        }
+      ]
+    },
+    "lamp": {
+      "label": "dialogue.fenn_talk.lamp",
+      "narration": "narration.fenn_talk.lamp",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "skill_draw_secret",
+        "equals": true
+      },
+      "check": {
+        "key": "fenn_talk_lamp",
+        "kind": "opposed",
+        "skill": "draw_secret",
+        "rating": 1,
+        "failure": "narration.fenn_talk.lamp_failed"
+      }
+    },
+    "news": {
+      "label": "dialogue.fenn_talk.news",
+      "narration": "narration.fenn_talk.news",
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.fenn_talk.walk_on",
+      "narration": "narration.fenn_talk.walk_on",
+      "then": "end"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "actions.draw_poison",
+  "aliases": [
+    "bleed"
+  ],
+  "reason": "reason.draw_poison",
+  "target": {
+    "kind": "detail",
+    "room": "withy_sickroom",
+    "detail": "sick_basin"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "poisoned"
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "sisters_knife"
+          },
+          {
+            "op": "fact_compare",
+            "fact": "knife_given",
+            "equals": true
+          }
+        ]
+      }
+    ]
+  },
+  "check": {
+    "key": "draw_poison",
+    "kind": "opposed",
+    "skill": "draw_poison"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.draw_poison.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.draw_poison.failure"
+      }
+    }
+  }
+}

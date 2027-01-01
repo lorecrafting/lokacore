@@ -1,0 +1,57 @@
+{
+  "name": "actions.smoke_brazier",
+  "aliases": [
+    "smoke"
+  ],
+  "reason": "reason.smoke_brazier",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_gate",
+    "detail": "gate_brazier"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "any",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "watch_wise",
+          "equals": true
+        }
+      },
+      {
+        "op": "named",
+        "key": "withy_unwatched"
+      }
+    ]
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "sleep_root_01",
+        "sleep_root_02"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.smoke_brazier.needs"
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.smoke_brazier"
+      }
+    }
+  }
+}

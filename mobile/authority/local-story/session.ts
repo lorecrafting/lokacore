@@ -1,4 +1,4 @@
-// size: allow 372, the dev cartridge_error classification (loka-hcnlh.100.1) and the spare copy's offer (loka-zdq12.10) sit beside the refusals they split
+// size: allow 394, a copy that waits for a fit (loka-tf2yw.22); the dev cartridge_error classification (loka-hcnlh.100.1) and the spare copy's offer (loka-zdq12.10) sit beside the refusals they split
 import { ElapsedRecoveryError } from './elapsed-store.ts';
 import type {
   GameSubscription,
@@ -17,13 +17,14 @@ export { INSTALLED, KERNEL_ID } from '../../../kernel/ts/src/index.ts'; // the a
 import type { Cartridge, World } from '../../../kernel/ts/src/index.ts';
 import type { Failed, Game, GameSession, Intent, Reply } from '../../packages/game-view/session.ts';
 import { openStory, type Host } from './authority.ts';
+import type { Carried } from './fit.ts';
 import { damaged } from './shape-save.ts';
 import { quietly, spareCopy, type Copy, type Files } from './spare.ts';
 import { corrupt, unreadable, type Db } from './store.ts';
 import { sessionInvoke, type SessionAttempt } from './invocation.ts';
 
-/** A cartridge fixture: its canonical JSON text and content hash. */
-export type Bundled = { canonical: string; sha256: string };
+/** A cartridge fixture: its canonical JSON text and content hash; and the older releases its app carries (fit.ts). */
+export type Bundled = { canonical: string; sha256: string; carries?: readonly Carried[] };
 
 // The release's own fresh world: the context and seed of every save made before c1-host (whose
 // pin names no context).
@@ -32,7 +33,10 @@ export const SEED = [1, 2, 3, 4];
 
 // The build's commit, its random source (lineage.test.ts proves the app path passes it; tests
 // without one play the template world), its ids and its clock.
-type HostPart = Pick<Host, 'newId' | 'latency' | 'kernel_version' | 'random' | 'time' | 'dev'>;
+type HostPart = Pick<
+  Host,
+  'newId' | 'latency' | 'kernel_version' | 'random' | 'time' | 'dev' | 'spare'
+>;
 
 export function cartridgeOf(bundled: Bundled): Cartridge {
   const artifact = `{"cartridge":${bundled.canonical},"content_hash":"${bundled.sha256}"}`;
@@ -93,7 +97,8 @@ export function openGame(db: Db, bundled: Bundled, host: HostPart) {
   const fresh = built(host.dev, () => newWorld(cartridge, CONTEXT as never, SEED as never));
   // In dev the first screen is drawn before the save opens: failing, it writes and renews nothing.
   if (host.dev) built(true, () => gameView(fresh));
-  const story = openStory(db, [{ content_hash: bundled.sha256, fresh }], host);
+  const { sha256: content_hash, carries } = bundled;
+  const story = openStory(db, [{ content_hash, fresh, carries }], host);
   const why = story.kind === 'cartridge_error' ? story.message : story.kind;
   if (story.kind !== 'open') throw Object.assign(new Error(why), { cause: story });
   checked(story, host.dev);
@@ -325,6 +330,20 @@ function startOver(s: Held, remove: () => void, again: () => void, spare?: Spare
   }
 }
 
+/** Throws on a copy the game refuses. One that only waits for a fit is as good as one that opens, and stays as made. */
+function copyOpens(db: Db, items: Bundled, host: HostPart) {
+  let fits = false;
+  const spare = () => {
+    fits = true;
+    throw new Error('a copy is not fitted');
+  };
+  try {
+    openGame(db, items, { ...host, spare });
+  } catch (e) {
+    if (!fits) throw e;
+  }
+}
+
 /**
  * The game on the save file, or why it does not open, and start over (10 §31: the host has the
  * player confirm first). `open` opens the file (once per process); `remove` closes that handle
@@ -347,8 +366,8 @@ export function localSession(
   files?: Files,
 ) {
   const s: Held = {};
-  const play = (db: Db) => openGame(db, items, host);
-  const spare = files && spareCopy(files, play, host.time!.wall);
+  const spare = files && spareCopy(files, (db) => copyOpens(db, items, host), host.time!.wall);
+  const play = (db: Db) => openGame(db, items, { ...host, spare: spare?.whole });
   const again = () => reopen(s, open, play, spare);
   again();
   return {

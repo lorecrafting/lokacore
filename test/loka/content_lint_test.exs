@@ -414,13 +414,14 @@ defmodule Loka.ContentLintTest do
           into: %{},
           do: {"#{rel} #{tag}", Enum.sort(holders.(tag))}
 
-    metal = ~w(anvil attic_lantern axe gate_winch lantern training_sword)
+    metal = ~w(anvil attic_lantern axe gate_winch lantern sisters_knife training_sword)
     holding = ~w(items/loft_bucket items/oilcan items/smithy_bucket items/watering_can)
 
     assert matches == %{
              "actions/fish.json rod" => ["items/rod", "items/rod_2"],
              "actions/fish.json water" => ["items/pond_water"],
-             "actions/lux.json lamp" => ~w(items/attic_lantern items/lantern items/rushlight),
+             "actions/lux.json lamp" =>
+               ~w(items/attic_lantern items/chapel_lamp items/lantern items/rushlight),
              "actions/oil_winch.json metal" => Enum.map(metal, &"items/#{&1}"),
              "actions/quench.json liquid_holding" => holding,
              "actions/water_croft.json liquid_holding" => holding,

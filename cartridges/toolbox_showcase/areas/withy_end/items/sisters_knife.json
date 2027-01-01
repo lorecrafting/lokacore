@@ -1,0 +1,21 @@
+{
+  "keywords": [
+    "knife"
+  ],
+  "name": "item.sisters_knife.short",
+  "room_line": "item.sisters_knife.room",
+  "description": "item.sisters_knife.description",
+  "location": {
+    "in": "room",
+    "room": "withy_store"
+  },
+  "mass_grams": 60,
+  "tags": [
+    "sharp",
+    "metal"
+  ],
+  "words": {
+    "bare": "item.sisters_knife.bare",
+    "article": "a"
+  }
+}

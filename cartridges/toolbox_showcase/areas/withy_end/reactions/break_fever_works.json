@@ -1,0 +1,21 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "break_fever"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.cure",
+      "status": "chilled"
+    },
+    {
+      "op": "status.cure",
+      "status": "wet"
+    },
+    {
+      "op": "status.cure",
+      "status": "soaked"
+    }
+  ]
+}

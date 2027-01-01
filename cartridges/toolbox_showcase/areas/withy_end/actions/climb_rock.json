@@ -24,9 +24,8 @@
       {
         "op": "not",
         "item": {
-          "op": "status_active",
-          "subject": "self",
-          "status": "wet"
+          "op": "named",
+          "key": "withy_wet"
         }
       },
       {

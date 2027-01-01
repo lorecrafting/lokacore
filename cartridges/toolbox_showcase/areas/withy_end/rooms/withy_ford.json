@@ -19,7 +19,33 @@
       ],
       "description": "detail.ford_reeds",
       "title": "detail.ford_reeds.title",
-      "rating": 1
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "ford_reed_01"
+              },
+              {
+                "op": "has_item",
+                "item": "ford_reed_02"
+              }
+            ]
+          },
+          "description": "detail.ford_reeds.two"
+        },
+        {
+          "when": {
+            "op": "skill_compare",
+            "skill": "herbs",
+            "at_least": 1
+          },
+          "description": "detail.ford_reeds.taught"
+        }
+      ]
     },
     "ford_stones": {
       "aliases": [
@@ -36,6 +62,46 @@
             "equals": true
           },
           "description": "detail.ford_stones.found"
+        }
+      ]
+    },
+    "ford_net": {
+      "aliases": [
+        "net"
+      ],
+      "description": "detail.ford_net",
+      "title": "detail.ford_net.title",
+      "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "perch_01"
+              },
+              {
+                "op": "has_item",
+                "item": "perch_02"
+              },
+              {
+                "op": "has_item",
+                "item": "perch_03"
+              }
+            ]
+          },
+          "description": "detail.ford_net.full"
+        },
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "time_since",
+              "fact": "net_drawn",
+              "at_least": 3600
+            }
+          },
+          "description": "detail.ford_net.empty"
         }
       ]
     }

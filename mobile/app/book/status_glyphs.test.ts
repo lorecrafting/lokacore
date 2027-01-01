@@ -11,6 +11,7 @@ const never = [
   'growing',
   'growing_croft',
   'withered',
+  'sleep_smoke',
   'ruin',
   'weathering',
   'hen_fed',

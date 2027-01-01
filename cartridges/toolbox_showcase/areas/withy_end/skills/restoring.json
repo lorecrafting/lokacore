@@ -1,0 +1,8 @@
+{
+  "name": "skill.restoring.label",
+  "requirement": "skill.restoring.requirement",
+  "growth": [
+    2
+  ],
+  "profession": "profession.herbalist"
+}

@@ -1,0 +1,14 @@
+{
+  "duration": 299,
+  "tick_every": 298,
+  "resource": "hp",
+  "name": "condition.on_guard",
+  "narration": {
+    "applied": "narration.on_guard.applied",
+    "tick": "narration.on_guard.applied",
+    "expired": "narration.on_guard.expired"
+  },
+  "resistances": {
+    "physical": 75
+  }
+}

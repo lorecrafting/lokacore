@@ -45,6 +45,25 @@
           ]
         }
       ]
+    },
+    {
+      "op": "fact_compare",
+      "fact": "corm_friend",
+      "equals": true
+    },
+    {
+      "op": "all",
+      "items": [
+        {
+          "op": "npc_present",
+          "npc": "corm"
+        },
+        {
+          "op": "fact_compare",
+          "fact": "corm_looks_away",
+          "equals": true
+        }
+      ]
     }
   ]
 }

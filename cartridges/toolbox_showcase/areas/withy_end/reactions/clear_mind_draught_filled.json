@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "brew_clear_mind_draught"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.adjust",
+      "fact": "clear_mind_draught_made",
+      "amount": 1
+    }
+  ]
+}

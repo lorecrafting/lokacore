@@ -1,0 +1,55 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "smoke_brazier"
+  },
+  "when": {
+    "op": "any",
+    "items": [
+      {
+        "op": "all",
+        "items": [
+          {
+            "op": "npc_present",
+            "npc": "corm"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "is_asleep",
+              "npc": "corm",
+              "equals": true
+            }
+          }
+        ]
+      },
+      {
+        "op": "all",
+        "items": [
+          {
+            "op": "npc_present",
+            "npc": "dagna"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "is_asleep",
+              "npc": "dagna",
+              "equals": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "watch_wise",
+      "value": true
+    }
+  ]
+}

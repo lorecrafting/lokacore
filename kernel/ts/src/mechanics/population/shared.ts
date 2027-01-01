@@ -1,4 +1,4 @@
-// size: allow 306, one plan job: its births, wander, suppression and resume
+// size: allow 321, one plan job: its births, those a save names, wander, suppression and resume
 import type {
   CharacterId,
   Command,
@@ -16,6 +16,7 @@ import {
   refString,
   type JobRow,
   type Mint,
+  type MintNamed,
   type World,
 } from '../../runtime/decision.ts';
 import { key } from '../../foundation/compose.ts';
@@ -80,11 +81,17 @@ export function suppress(
   ];
 }
 
-export function initialPopulation(world: World, mint: Mint, occurrence_id: CommandId): World {
+/** With the `saved` starting names, a plan starts with the members they name; its new slots fill in play. */
+export function initialPopulation(
+  world: World,
+  mint: MintNamed,
+  occurrence_id: CommandId,
+  saved?: readonly string[],
+): World {
   let current = world;
   for (const plan of Object.values(world.cartridge.populations ?? {})) {
     const ref = planRef(world, plan.key);
-    const ops = initialOps(current, ref, plan, mint, occurrence_id);
+    const ops = initialOps(current, ref, plan, mint, occurrence_id, saved);
     const result = apply(current, ops);
     if ('fault' in result) throw new KernelError(result.fault.code);
     current = result.world;
@@ -96,18 +103,19 @@ function initialOps(
   world: World,
   ref: DefinitionRef,
   plan: World['populationSpecs'][string]['plan'],
-  mint: Mint,
+  mint: MintNamed,
   occurrence_id: CommandId,
+  saved?: readonly string[],
 ): DeltaOp[] {
-  const hour = hourOf(world.cartridge, world.state.clock);
-  const count = plan.chance
-    ? 0
-    : hour >= plan.night_start || hour < plan.night_end
-      ? plan.night_target
-      : plan.day_target;
-  const ops = genesisSlots(world, ref, plan.cap, count, occurrence_id, mint);
+  // Counted at the cartridge's own start, so the names are the same at any clock.
+  const count = plan.chance ? 0 : targetAt(world, plan, world.cartridge.calendar?.start ?? 0);
+  const born = (slot: number) =>
+    saved?.includes(`job/population/${plan.key}`)
+      ? saved.includes(`${memberOf(plan.key, slot)}/member`)
+      : slot <= count;
+  const ops = genesisSlots(world, ref, plan.cap, born, occurrence_id, mint);
   const wander = alignedAfter(world.state.clock, plan.wander_interval);
-  const job_id = mint() as JobId;
+  const job_id = mint(`job/population/${plan.key}`) as JobId;
   ops.push(
     {
       op: 'job.schedule',
@@ -131,17 +139,21 @@ function genesisSlots(
   world: World,
   ref: DefinitionRef,
   cap: number,
-  count: number,
+  born: (slot: number) => boolean,
   occurrence_id: CommandId,
-  mint: Mint,
+  mint: MintNamed,
 ): DeltaOp[] {
   const ops: DeltaOp[] = [];
   const flight = !!(
     world.populationSpecs[key(ref)]?.plan.pack || world.populationSpecs[key(ref)]?.plan.sight
   );
   for (let slot = 1; slot <= cap; slot++) {
-    const made =
-      slot <= count ? birth(world, ref, slot, 1, occurrence_id, world.state.clock, mint) : [];
+    const at = world.state.clock;
+    const made = born(slot)
+      ? birth(world, ref, slot, 1, occurrence_id, at, (part) =>
+          mint(`${memberOf(ref.key, slot)}/${part}`),
+        )
+      : [];
     ops.push(...made, {
       op: 'population.slot',
       writer_group: 0,
@@ -149,9 +161,10 @@ function genesisSlots(
       slot,
       expected: null,
       value: {
-        generation: slot <= count ? 1 : 0,
-        member_id:
-          slot <= count ? (made[0] as Extract<DeltaOp, { op: 'entity.create' }>).identity.id : null,
+        generation: made.length ? 1 : 0,
+        member_id: made.length
+          ? (made[0] as Extract<DeltaOp, { op: 'entity.create' }>).identity.id
+          : null,
         replacement_due: null,
         ...(flight && { last_flight_at: null }),
         ...(world.populationSpecs[key(ref)]?.plan.sight && { sight_job_id: null }),
@@ -160,6 +173,8 @@ function genesisSlots(
   }
   return ops;
 }
+
+const memberOf = (plan: string, slot: number) => `population/${plan}/${slot}`;
 
 const alignedAfter = (at: number, interval: number) => (Math.floor(at / interval) + 1) * interval;
 

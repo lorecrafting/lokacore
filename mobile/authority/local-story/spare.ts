@@ -60,19 +60,27 @@ function abandoned(files: Files, db: Db, { suffix }: Copy) {
   return !!run && run !== identityOf(db)?.run_id;
 }
 
-function make(files: Files, opens: (db: Db) => void, at: Date, db: Db) {
+// The daily open reads the rows it needs and no more; this reads every page and index entry.
+function intact(db: Db) {
+  const [found] = db.getAllSync<{ integrity_check: string }>('PRAGMA integrity_check(1)');
+  if (found?.integrity_check !== 'ok')
+    throw new Error(`the copy is malformed: ${found?.integrity_check}`);
+}
+
+function make(files: Files, opens: (db: Db) => void, at: Date, db: Db, whole = false) {
   const today = at.getFullYear() * 10000 + (at.getMonth() + 1) * 100 + at.getDate();
   const copies = marked(files);
-  if (!identityOf(db)) return; // emptied while it was played: its copy would open as a new game
+  if (!identityOf(db)) throw new Error('no save to copy'); // emptied while it was played: its copy would open as a new game
   const stale = copies.some((copy) => abandoned(files, db, copy)); // or a damaged run_id reads as another run's
-  if (!stale && copies.some(({ day }) => day === today)) return;
+  if (!whole && !stale && copies.some(({ day }) => day === today)) return;
   const old = copies[0]?.suffix;
   const to = old === '.a' ? '.b' : '.a';
   files.remove(to);
   try {
-    db.execSync('PRAGMA user_version = 0'); // a save played on from a copy still has its day
+    if (count(db, 'user_version')) db.execSync('PRAGMA user_version = 0'); // a save played on from a copy still has its day
     write(files, db, to);
     use(files, to, (db) => {
+      if (whole) intact(db);
       opens(db);
       db.execSync(`PRAGMA fullfsync = ON; PRAGMA user_version = ${today}`);
     });
@@ -102,6 +110,8 @@ export function quietly<T>(f: () => T): T | undefined {
 export const spareCopy = (files: Files, opens: (db: Db) => void, now: () => number) => ({
   /** Makes today's copy of the open save, once a day. A failure leaves the older copy; the next hide tries again. */
   copy: (db: Db) => quietly(() => make(files, opens, new Date(now()), db)),
+  /** A copy of the save as it is now, every page of it checked, before a fit writes (fit.ts); throws when none could be made. */
+  whole: (db: Db) => make(files, opens, new Date(now()), db, true),
   /** The newest good copy the game opens now; one it refuses stays. Throws where one may be good but cannot be opened now. */
   find: () =>
     marked(files).find(({ suffix }) => {

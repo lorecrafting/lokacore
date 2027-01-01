@@ -1,0 +1,27 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "set_table"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "co_present": true
+    },
+    {
+      "op": "status.apply",
+      "status": "well_fed",
+      "co_present": true
+    },
+    {
+      "op": "status.apply",
+      "status": "well_fed"
+    },
+    {
+      "op": "status.apply",
+      "status": "calm"
+    }
+  ]
+}

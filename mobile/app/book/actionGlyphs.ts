@@ -25,6 +25,10 @@ export const actionGlyphs: Record<string, string> = {
   // Spell words
   ward: glyphs['condition.warded']!,
   mend: needle,
+  // The showcase's moves, borrowed from the conditions until theirs are drawn (loka-yv6fu, slice 3)
+  guard: glyphs['condition.warded']!,
+  strong_blow: glyphs['condition.mighty']!,
+  break: glyphs['condition.notched']!,
   // Showcase scripted actions, by motif
   shout_warning: bubble,
   shout_begone: bubble,

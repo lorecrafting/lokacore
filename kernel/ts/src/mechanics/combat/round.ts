@@ -8,6 +8,7 @@ import type {
   EncounterRow,
   EntityId,
   JobId,
+  ScriptedTarget,
   Text,
 } from '../../contracts.gen.ts';
 import { accepted, bodyOf, type JobRow, type Mint, type World } from '../../runtime/decision.ts';
@@ -25,14 +26,18 @@ import { assigned } from '../fact.ts';
 import { allyOf, npcRef, participantsPresent } from './shared.ts';
 import { eligible, flight, next, packPlan } from './behavior.ts';
 import { attack, playerFirst, prefix } from './round_attack.ts';
-import { packRound, told } from './round_flow.ts';
+import { useMove } from './queued.ts';
+import { happened, packRound, told } from './round_flow.ts';
 import { successor } from './successor.ts';
+import type { performed } from '../scripted_action/rule.ts';
 import { suppressed } from '../population/shared.ts';
 import { settled as crowSettled } from '../crow/behavior.ts';
 
 export type CombatEvent = DomainEvent & {
   payload: Extract<DomainEvent['payload'], { type: 'attack_result' | 'entity_died' }>;
 };
+type MoveRun = Exclude<ReturnType<typeof performed>, { code: unknown }>;
+type MoveStrike = NonNullable<Extract<ScriptedTarget, { kind: 'move' }>['strike']>;
 export type Round = {
   ops: DeltaOp[];
   events: CombatEvent[];
@@ -48,6 +53,13 @@ export type Round = {
   shot?: boolean;
   /** loka-kgd.200: a multi-swing attack's swing and hit counts, by its index in `events`. */
   volleys?: Record<number, { count: number; hits: number }>;
+  /** The move this round used or dropped (queued.ts), told before the blows; `idle`: it took the player's turn. */
+  move?: {
+    events: MoveRun['events'];
+    lines: readonly Text[];
+    strike?: MoveStrike;
+    idle: boolean;
+  };
 };
 
 /** Current encounter occurrence only; an obsolete callback has no gameplay result. */
@@ -118,7 +130,7 @@ export function roundSequence(
     r.ops.push(...crowSettled(prefix(world, r.ops, job.due_time), row.npc_id, mint));
   const narration = told(world, row, r);
   const timed = r.ops.map((op) => (op.op === 'resource.adjust' ? { ...op, at: job.due_time } : op));
-  return accepted(world, 'job_ran', timed, r.events, narration, r.rng);
+  return accepted(world, 'job_ran', timed, happened(r), narration, r.rng);
 }
 
 function ordinaryRound(
@@ -133,6 +145,7 @@ function ordinaryRound(
 ) {
   if (!participantsPresent(world, row)) r.ops.push(close);
   else {
+    useMove(world, command, mint, row, row.npc_id, r);
     const helper = allyOf(world, row);
     const order = playerFirst(world, row, r)
       ? [row.body_id, row.npc_id]
@@ -141,7 +154,7 @@ function ordinaryRound(
       const at = prefix(world, r.ops, r.due_time);
       if (!participantsPresent(at, row) || at.state.encounters![encounter_id].status !== 'open')
         break;
-      if (attacker === row.body_id && !standing(at, row.character_id)) continue;
+      if (attacker === row.body_id && (r.move?.idle || !standing(at, row.character_id))) continue;
       if (attacker === row.npc_id && r.shot) continue;
       attack(at, command, mint, encounter_id, row, attacker, r, close);
     }

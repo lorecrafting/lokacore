@@ -176,6 +176,7 @@ export function traceAfter(
   states: CommitState[],
   replaces?: string,
 ) {
+  if (s.untraced) return;
   // An absorbed tick writes no trace of its own: the next catch-up swaps in the merged entry.
   if (replaces) {
     s.behind = true;

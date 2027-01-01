@@ -1,0 +1,81 @@
+{
+  "name": "room.hospice_chapel.title",
+  "description": "room.hospice_chapel.description",
+  "exits": {
+    "east": {
+      "to": "hospice_court"
+    }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "status_active",
+        "subject": "self",
+        "status": "cursed"
+      },
+      "description": "room.hospice_chapel.cursed"
+    }
+  ],
+  "details": {
+    "chapel_font": {
+      "aliases": [
+        "font",
+        "water"
+      ],
+      "description": "detail.chapel_font",
+      "title": "detail.chapel_font.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "cursed"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "calm"
+                }
+              }
+            ]
+          },
+          "description": "detail.chapel_font.uneasy"
+        },
+        {
+          "when": {
+            "op": "status_active",
+            "subject": "self",
+            "status": "cursed"
+          },
+          "description": "detail.chapel_font.waits"
+        }
+      ]
+    },
+    "chapel_words": {
+      "aliases": [
+        "words",
+        "wall"
+      ],
+      "description": "detail.chapel_words",
+      "title": "detail.chapel_words.title",
+      "readable": {
+        "label": "actions.read_sign",
+        "title": "detail.chapel_words.title",
+        "text": "readable.chapel_words"
+      }
+    },
+    "chapel_step": {
+      "aliases": [
+        "step"
+      ],
+      "description": "detail.chapel_step",
+      "title": "detail.chapel_step.title"
+    }
+  }
+}

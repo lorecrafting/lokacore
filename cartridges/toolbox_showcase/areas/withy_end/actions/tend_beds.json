@@ -1,0 +1,45 @@
+{
+  "name": "actions.tend_beds",
+  "aliases": [
+    "tend"
+  ],
+  "reason": "reason.tend_beds",
+  "target": {
+    "kind": "detail",
+    "room": "withy_sickroom",
+    "detail": "sick_beds"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "quest_state",
+      "quest": "sisters_book",
+      "state": "resolved"
+    }
+  },
+  "check": {
+    "key": "tend_beds",
+    "kind": "opposed",
+    "skill": "tend"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.tend_beds.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.tend_beds.failure"
+      }
+    }
+  }
+}

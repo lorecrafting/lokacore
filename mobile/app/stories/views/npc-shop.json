@@ -4,33 +4,49 @@
   "map": {
    "rooms": [
     {
+     "id": "311fd11c-f827-8829-93cc-8fb9d45780e7",
+     "title": "room.village_green.title",
+     "x": 0,
+     "y": 2,
+     "z": 0
+    },
+    {
      "id": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "title": "room.crossroads_inn.title",
      "x": 0,
      "y": 0,
      "z": 0
-    },
-    {
-     "id": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
-     "title": "room.village_green.title",
-     "x": 0,
-     "y": 2,
-     "z": 0
     }
    ],
    "links": [
     {
-     "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
-     "to": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
-     "direction": "south"
-    },
-    {
-     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+     "from": "311fd11c-f827-8829-93cc-8fb9d45780e7",
      "to": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "north"
+    },
+    {
+     "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
+     "to": "311fd11c-f827-8829-93cc-8fb9d45780e7",
+     "direction": "south"
     }
    ],
    "unexplored": [
+    {
+     "from": "311fd11c-f827-8829-93cc-8fb9d45780e7",
+     "direction": "east"
+    },
+    {
+     "from": "311fd11c-f827-8829-93cc-8fb9d45780e7",
+     "direction": "south"
+    },
+    {
+     "from": "311fd11c-f827-8829-93cc-8fb9d45780e7",
+     "direction": "up"
+    },
+    {
+     "from": "311fd11c-f827-8829-93cc-8fb9d45780e7",
+     "direction": "west"
+    },
     {
      "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "down"
@@ -50,37 +66,21 @@
     {
      "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "west"
-    },
-    {
-     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
-     "direction": "east"
-    },
-    {
-     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
-     "direction": "south"
-    },
-    {
-     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
-     "direction": "up"
-    },
-    {
-     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
-     "direction": "west"
     }
    ]
   },
   "known_npcs": [
    {
-    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
     "name": "npc.hob.short"
    },
    {
-    "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
-    "name": "npc.reeve.short"
+    "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+    "name": "npc.nell.short"
    },
    {
-    "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
-    "name": "npc.nell.short"
+    "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
+    "name": "npc.reeve.short"
    }
   ],
   "levelling": {
@@ -107,6 +107,24 @@
     "level": 0,
     "uses": 0,
     "next": 3
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "break_fever"
+    },
+    "label": "skill.break_fever.label",
+    "requirement": "skill.break_fever.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.healer"
    },
    {
     "skill": {
@@ -149,6 +167,24 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "changing"
+    },
+    "label": "skill.changing.label",
+    "requirement": "skill.changing.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 4,
+    "locked": true,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "climb"
     },
     "label": "skill.climb.label",
@@ -177,7 +213,7 @@
     "level": 0,
     "uses": 0,
     "next": 2,
-    "profession": "profession.kitchen"
+    "profession": "profession.homesteader"
    },
    {
     "skill": {
@@ -201,6 +237,58 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "draw_poison"
+    },
+    "label": "skill.draw_poison.label",
+    "requirement": "skill.draw_poison.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.healer"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "feel_mood"
+    },
+    "label": "skill.feel_mood.label",
+    "requirement": "skill.feel_mood.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.listener"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "herbs"
+    },
+    "label": "skill.herbs.label",
+    "requirement": "skill.herbs.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "intimidate"
     },
     "label": "skill.intimidate.label",
@@ -211,6 +299,24 @@
     "level": 0,
     "uses": 0,
     "next": 1
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "know_lie"
+    },
+    "label": "skill.know_lie.label",
+    "requirement": "skill.know_lie.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "locked": true,
+    "profession": "profession.listener"
    },
    {
     "skill": {
@@ -234,6 +340,41 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "preserve"
+    },
+    "label": "skill.preserve.label",
+    "requirement": "skill.preserve.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
+    "locked": true,
+    "profession": "profession.homesteader"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "restoring"
+    },
+    "label": "skill.restoring.label",
+    "requirement": "skill.restoring.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.herbalist"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "stealth"
     },
     "label": "skill.stealth.label",
@@ -245,6 +386,40 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "tales"
+    },
+    "label": "skill.tales.label",
+    "requirement": "skill.tales.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.singer"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "tend"
+    },
+    "label": "skill.tend.label",
+    "requirement": "skill.tend.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.healer"
    },
    {
     "skill": {
@@ -279,6 +454,24 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.woodcraft"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "win_over"
+    },
+    "label": "skill.win_over.label",
+    "requirement": "skill.win_over.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "locked": true,
+    "profession": "profession.singer"
    },
    {
     "skill": {
@@ -338,7 +531,7 @@
   ],
   "topics": [],
   "place": {
-   "id": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
+   "id": "311fd11c-f827-8829-93cc-8fb9d45780e7",
    "title": {
     "key": "room.village_green.title"
    },
@@ -352,16 +545,16 @@
     "available": true,
     "direction": "east",
     "sight": {
-     "room": "2de11812-eff4-801c-9a6e-ab526f783330",
+     "room": "478fa0c5-5e19-81ca-964f-9fa745503d4b",
      "title": "room.warden_gate.title",
      "entities": [
       {
-       "id": "04dac7ba-1545-88b2-8e8c-44ab156be014",
+       "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
        "name": "npc.tam.short",
        "kind": "npc"
       },
       {
-       "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
+       "id": "6fae7b67-794e-8f5e-accf-fff819cf4067",
        "name": "npc.warden.short",
        "kind": "npc"
       }
@@ -376,17 +569,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
+       "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "ec6a2b0d-b917-8425-8cac-63c888eed0aa",
+       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "d5a6adf6-dc23-847c-9436-62f3a288bd99",
+       "id": "bee16550-3787-8858-8fd5-961393e5e99e",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -397,21 +590,21 @@
     "available": true,
     "direction": "south",
     "sight": {
-     "room": "635dd81f-7dee-8017-a1ce-ba4049a60174",
+     "room": "44819c06-9e90-8f1f-9f6c-87094560cc30",
      "title": "room.moot_hall.title",
      "entities": [
       {
-       "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
+       "id": "59e11a1f-678f-806b-8298-5d98484981dc",
        "name": "npc.bess.short",
        "kind": "npc"
       },
       {
-       "id": "0b3ebcd4-4cc4-8913-aeb9-7e9def688005",
+       "id": "c9efb5ea-df51-8e53-a6fb-53b0fabfb73a",
        "name": "item.hall_roll.short",
        "kind": "item"
       },
       {
-       "id": "ca479bb2-783b-89b8-8948-2ebc1bd65d0e",
+       "id": "bc3d071f-472b-8655-9e2d-d5d0fe2edc5c",
        "name": "item.hall_strongbox.short",
        "kind": "item"
       }
@@ -422,7 +615,7 @@
     "available": true,
     "direction": "up",
     "sight": {
-     "room": "b03b53e3-456d-8c7a-b056-ff22f4adf06d",
+     "room": "3b60156f-75f9-8424-9ad0-59cbd9c0fd9c",
      "title": "room.mill.title",
      "entities": []
     }
@@ -435,7 +628,7 @@
      "title": "room.church.title",
      "entities": [
       {
-       "id": "2e77ec0a-8470-80dd-9f2e-b9522fb2d664",
+       "id": "4a9bf0dc-3c16-8c2d-ae4f-0821021e5bec",
        "name": "item.parish_roll.short",
        "kind": "item"
       }
@@ -486,7 +679,7 @@
     },
     "input": [],
     "target_ids": [
-     "f6fc60a2-0eb4-8a50-8ed8-38cd3dbd0f1a"
+     "63441f36-3a9b-8b10-9acd-43f4b5e634c7"
     ],
     "available": true
    },
@@ -551,7 +744,7 @@
   ],
   "notices": [
    {
-    "id": "f6fc60a2-0eb4-8a50-8ed8-38cd3dbd0f1a",
+    "id": "63441f36-3a9b-8b10-9acd-43f4b5e634c7",
     "key": "sign_social",
     "title": "detail.sign_social.title",
     "description": "detail.sign_social.description"
@@ -559,7 +752,7 @@
   ],
   "entities": [
    {
-    "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
+    "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
     "name": "npc.nell.short",
     "words": {
      "bare": "npc.nell.bare"
@@ -596,7 +789,7 @@
     ],
     "shop": [
      {
-      "item_id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+      "item_id": "c0cb9608-9c13-82b3-9d76-a4202ff015f5",
       "name": "item.bread.short",
       "buy": {
        "price": 4,
@@ -612,7 +805,7 @@
     "room_line": "npc.nell.room",
     "contents": [
      {
-      "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+      "id": "c0cb9608-9c13-82b3-9d76-a4202ff015f5",
       "name": "item.bread.short",
       "words": {
        "article": "a",
@@ -635,12 +828,12 @@
         "input": []
        }
       ],
-      "container_id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754"
+      "container_id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae"
      }
     ]
    },
    {
-    "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
+    "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
     "name": "npc.reeve.short",
     "words": {
      "article": "the",
@@ -679,7 +872,7 @@
     "room_line": "npc.reeve.room"
    },
    {
-    "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
+    "id": "501c86cf-4ccd-8392-a43b-5e8e9da838dd",
     "name": "item.apple.short",
     "words": {
      "article": "an",
@@ -704,7 +897,7 @@
     "room_line": "item.apple.room"
    },
    {
-    "id": "a73c20e5-6215-859b-a573-fd34b4ffc92d",
+    "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
     "name": "item.letter.short",
     "words": {
      "article": "a",
@@ -843,7 +1036,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754"
+   "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae"
   }
  ],
  "log": [

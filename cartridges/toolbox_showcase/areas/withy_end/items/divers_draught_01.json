@@ -1,0 +1,26 @@
+{
+  "keywords": [
+    "draught",
+    "diver"
+  ],
+  "name": "item.divers_draught.short",
+  "room_line": "item.divers_draught.room",
+  "description": "item.divers_draught.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "edible": {
+    "label": "action.drink",
+    "narration": "narration.use_divers_draught",
+    "applies": [
+      "water_breath"
+    ]
+  },
+  "words": {
+    "bare": "item.divers_draught.bare",
+    "article": "a",
+    "plural": "item.divers_draught.plural"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "actions.call_drain",
+  "aliases": [
+    "shout"
+  ],
+  "reason": "reason.call_drain",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ledge",
+    "detail": "ledge_drain"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "drain_open",
+      "equals": true
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "drain_echo",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.call_drain"
+      }
+    }
+  }
+}

@@ -6,6 +6,17 @@ import type { Accepted, World } from '../../../kernel/ts/src/runtime/decision.ts
 type Lines = NonNullable<Accepted['narration']>;
 const bleedKeys = (w: World) =>
   Object.values(w.cartridge.bleeds ?? {}).flatMap((bleed) => Object.values(bleed.narration));
+// A move's words, its strike's and its reason when dropped: only a round tells them.
+const moveKeys = (w: World) =>
+  Object.values(w.cartridge.scripted_actions ?? {}).flatMap(({ target, reason, outcomes }) =>
+    target.kind === 'move'
+      ? [
+          reason,
+          ...Object.values(outcomes).map((o) => o.narration.actor),
+          ...Object.values(target.strike?.narration ?? {}),
+        ]
+      : [],
+  );
 // A player's death that closes no encounter is the dead page's, whose log is the room's (book-ui.md,
 // Dead page); its key is the room's even on a receipt that also ran rounds (loka-kgd.222).
 const offFightFall = (w: World, d: Accepted) =>
@@ -15,7 +26,7 @@ const offFightFall = (w: World, d: Accepted) =>
     : undefined;
 
 /**
- * Combat lines: a receipt opening an encounter (book-ui.md, Opening), attack, pack, skip, bleed.
+ * Combat lines: a receipt opening an encounter (book-ui.md, Opening), attack, pack, move, skip, bleed.
  * A bleed's and a bandage's are the fight's only while one is on; `ever` leaves them out, for a
  * reader who asks what a line is once no fight is (receipt-keep.ts).
  */
@@ -49,6 +60,7 @@ export function combatLines(w: World, d: Accepted, lines: Lines, ever = false) {
     (root ||
       keys.includes(line?.key) ||
       packKeys.includes(line?.key) ||
+      moveKeys(w).includes(line?.key) ||
       line?.bindings?.status !== undefined || // only a status-skipped blow binds status (x6t.30)
       (!ever && bleedKeys(w).includes(line?.key) && !!engaged(w, w.body)) ||
       (!ever && d.outcome === 'bandaged' && d.encounter_id === engaged(w, w.body)?.id)) &&

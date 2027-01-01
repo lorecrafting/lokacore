@@ -11,7 +11,8 @@ rows plus a receipt in one transaction, then adopts the result, then replies (AD
 (each a content hash and a fresh world) and the host: its `kernel_version`, a random UUID per
 call (`newId`), an optional account binding read once when a run starts, an optional clock
 for latency, and an optional random source shaped like `getRandomValues` (`:57`). It opens the
-save on the release its pin names, or on one that differs from it [in words only](#when-only-words-changed), under the
+save on the release its pin names, on one that differs from it [in words only](#when-only-words-changed), or on one that
+[carries it](#when-the-rules-changed), under the
 kernel_api the pin names (`INSTALLED.kernel_api`,
 `kernel/ts/src/runtime/world.ts`, written into every new pin; loka-daha), or saves a fresh world of the newest release at revision 0 as
 a new save: with a random source, under a world context and RNG seed drawn for the new lineage
@@ -41,7 +42,7 @@ Refusals, nothing written:
 | `save_corrupt` | the head, a state row, the identity or the RNG does not parse; half a save (rows or receipts without their tables) | yes, in place; reports and the trace survive |
 | `save_corrupt` | SQLite says the file is not a database or a page is malformed (`store.ts:178`) | yes, but `newGame` throws: the host deletes the file (below) |
 | `save_corrupt` | a file without any table, or no file, beside a good [spare copy](#the-spare-copy); without a copy it is a first install, and a new game | yes: the host deletes the file |
-| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one | yes, on the newest release |
+| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one; and the save does not [fit](#when-the-rules-changed) a release that lists it | yes, on the newest release |
 | `cartridge_error` | dev only (`host.dev`: `?dev=1`, `bin/loka check`): the bundled cartridge does not load, its genesis or first screen throws (drawn before the save is opened, so nothing is written), or a save whose rows parse does not restore under it or fails one of its checks (`session.ts` `built`, `store.ts` `restored`); the reply's message is the error's own text, naming the file when the error does (a failed check drops the shared `malformed JSON: ` tag); a release reports these as above | for a save that does not restore, yes, in place: a fresh save of the same files, which it never touches; for a cartridge that does not load, build or draw, no: the author fixes the files; the Build strip stays above it |
 
 ### When only words changed
@@ -69,8 +70,58 @@ checked, when it writes a new pin and when no bundled release has the pinned `co
 
 A press from before the change, sent again, gets its stored answer: a receipt is found by ids and digest, never by the
 cartridge. Saved rows and receipts hold text keys, so an old line is drawn in the new words. A change of anything else is
-refused ([design](../design/save-across-updates-2026-12-31.md) for the next slices). Tests: `words.test.ts`, and
+refused, unless the release carries the save (below). Tests: `words.test.ts`, and
 "a field nobody listed as a word" in `kernel/ts/test/cartridge.test.ts`.
+
+### When the rules changed
+
+A save opens in a release with other rules, or another kernel_api, only when that release **carries** it and the save
+fits ([design](../design/save-across-updates-2026-12-31.md), section 4; `fit.ts`). No shipped world carries any yet: the
+release command that plays kept saves and writes the list is the next slice.
+
+**The list** is `mobile/app/carries.json`, beside `App.tsx`, which bundles the cartridge. Each entry names an older
+release's `rules_hash` and `kernel_api`, and `into`, the `rules_hash` of the release the kept saves were played in. It is
+not in the cartridge, since it would change the content hash. The app works out its own `rules_hash` and ignores an
+entry whose `into` is another, so a list left from an earlier release carries nothing. An entry says only that the pair
+was tested: every check below still runs. The cartridge id and version must be the pin's.
+
+**The names.** The pin's `names` are the world's starting names in the order of their
+[ids](../spec/conformance/numeric-profile.md): a name's place is its ordinal. In another release a saved name keeps its
+place, and a new one goes to the end. So a new room cannot move the player.
+
+1. **Try it in memory.** The release's world is built with the saved names and the new ones. The save gets the starting
+   rows it lacks, as they are at its own clock, so no job is in the past. A container, a created thing and a job come
+   with a new name only: play removes such rows, and an old one stays gone. A pool, a fuel, a liquid and a population's
+   plan or slot is added wherever the release has one and the save has none. A new population starts with its first
+   members; a new place in an old one fills in play. Then the old rows a changed number forbids are corrected (below).
+2. **Check it.** Every check of an ordinary load, custody and `damaged()` always on, and the first screen; and no row of a
+   job, an open choice or a population that the release no longer has. Then the time away owed now is settled, by the
+   [clock](#durable-elapsed-sessions) every open uses, on a database that keeps nothing, and the checks run again.
+3. **Copy it.** Today's [spare copy](#the-spare-copy) is made of the save as it is, and read whole. Without one nothing is
+   written and the open throws: the page says the save is kept, and offers no Start over.
+4. **Write it.** The added and corrected rows and the pin (the release's hashes, kernel_api, lock and the longer `names`)
+   go in one transaction. No other row, receipt or head changes. Then the save opens as any does.
+
+A save that does not fit is `pinned_release_missing`, with nothing written. So is one without `names`, from before they
+were kept. Damage SQLite finds while reading is still `save_corrupt`. A failed or unknown COMMIT throws and offers no
+Start over: the save is the old one or the fitted one, and either opens next time.
+
+So the author adds and changes, and never removes or renames. A removed room nobody is in opens; a removed thing, a
+lowered population cap or a changed cartridge `version` refuses.
+
+**A changed number** corrects what it makes impossible in an old row, and nothing else. A pool, an NPC's health, a fuel or
+a liquid above its new maximum becomes that maximum. No value is raised, and one within its bounds stays. When the player's
+pool recovers at another rate in the position he is in, or begins or stops to recover, the new pace starts at the save's
+clock from the stored value. What it earned since the row was written is lost: the old interval, and so the amount, is
+not in the save. A changed interval (`every`) at the same rate cannot be seen in the save: the time since the row was
+written counts at the new one.
+
+Still refused: a value below a raised minimum, a lowered carrying limit the save is above, a new thing in a container the
+player's save has filled, an NPC's hour moved while its old one waits, `sight` given to a population that had none, and a first use of `knowledge`; while a fight is
+open with moves lined up, a lined-up move taken out of the cartridge, or a queue made shorter than that list. Opened as it
+stands: a new thing on an NPC who is dead in the save stays with him, out of reach, so a needed one goes elsewhere.
+
+Tests: `fit.test.ts`, `fit_numbers.test.ts`.
 
 ### What reopen proves
 
@@ -243,13 +294,13 @@ use these same changed containers/facts/quests/choices/head/receipt rows, with n
 | `head` | one row: `revision`, `clock`, `rng` |
 | `state_row` | `(section, key) → value`, the State sections as canonical JSON |
 | `receipt` | the receipts above; unique `(scope, invocation_id)` and `(scope, command_id)` |
-| `save` | one row: `format`, `lineage_id`, `run_id`, `parent` (null: every save is a new game), `seed` (the run's initial RNG), `pin` (cartridge id, version, content hash, rules hash, kernel_api, capability lock, rule_ir, `world_context_id`; numeric and RNG profile null), `binding` (account or null) |
+| `save` | one row: `format`, `lineage_id`, `run_id`, `parent` (null: every save is a new game), `seed` (the run's initial RNG), `pin` (cartridge id, version, content hash, rules hash, kernel_api, capability lock, rule_ir, `world_context_id`, `names`; numeric and RNG profile null), `binding` (account or null) |
 | `report` | story point reports: `report_id`, `lineage_id`, `binding`, `report`, `disposition` (pending, accepted, rejected, needs_attention), `acceptance`, `tried` |
 | `trace` | the game trace, `(ordinal, command_id, commit_state, record)` |
 | `observation` | capped diagnostics and operations records |
 
 The seed and the pin's `world_context_id` are the lineage's initial RngState and world
-context: every id of the initial world is minted from the context ([ADR-075](../archive/decisions/adr-075-observability-proposal.md) §3 `seed`, §4
+context: every id of the initial world is minted from the context and the name's place in the pin's `names` ([ADR-075](../archive/decisions/adr-075-observability-proposal.md) §3 `seed`, §4
 amendment A4; [10 §32](../archive/spec/10-mobile-commerce-release.md), a run pins its release). A
 save from before c1-host has no `world_context_id`; it is never rewritten. The format stays
 `loka-save-v1`, so a build from before c1-host opens a c1-host save under the release's own
@@ -257,9 +308,9 @@ context and rebuilds wrong ids (dev reinstalls only; no app is released).
 
 Loading (`store.ts:99`) rebuilds the world from the release's cartridge under the pinned
 `world_context_id`, or from the release's own fresh world when the pin has none (a save from
-before c1-host), plus the rows: the head restores the saved RNG ([10 §31](../archive/spec/10-mobile-commerce-release.md)),
+before c1-host) and its `names`, plus the rows: the head restores the saved RNG ([10 §31](../archive/spec/10-mobile-commerce-release.md)),
 so a reopen replays the same luck. Reopen refuses a head clock behind the newest committed receipt as `save_corrupt`, bytes unchanged: the check compares the head with the newest row only, for every cartridge (`receipt-save.ts`, `head_rollback.test.ts`; [no replay at open](#what-reopen-proves)). A `world_context_id` that is not a WorldContextId is
-`save_corrupt`. Only sections with rows exist, so the state hash matches a headless run
+`save_corrupt`, and so are `names` that are no list of distinct names or lack one of the release's. Only sections with rows exist, so the state hash matches a headless run
 (`smoke.test.ts`, the Gate R6 reference). Opted recovery player-body rows are required
 and checked at this load boundary against the saved clock and the player's saved/default
 position, using [resource@1's row contract](mechanics.md#resource1-kerneltssrcmechanicsresourcets).
@@ -322,6 +373,9 @@ tear the save; the copy is the answer to that.
 A copy of another run (`run_id`) is one that a killed Start over left: today's is made, and only then it and `.kept` are removed,
 since a save whose own `run_id` was damaged in play looks the same. A save emptied in play is not copied.
 
+Before a [fit](#when-the-rules-changed) the same five steps make one. Step 3 first runs a full `integrity_check`, and its open
+tries the fit without writing it. A copy already made today is replaced, so it holds the save as it was at the update.
+
 Stopped anywhere, a good copy is there, or the good save alone on the first day. A failure removes the new file and says
 nothing; the next hide tries again. A wrong value that still parses and passes every check at open is copied too.
 
@@ -329,7 +383,8 @@ nothing; the next hide tries again. A wrong value that still parses and passes e
 opened, the newest first; a name that cannot be read hides no good copy under the other. A copy the game refuses (other rules) stays and is not offered.
 One that cannot be opened just now (a full disk, a lock, an I/O error) may be good: the page shows that error without Start over, which
 would delete it, and the next open looks again. Opening a copy may move its pin to
-[other words](#when-only-words-changed) and adds the time away, each in one transaction of its own, so it still opens after a kill there. No other refusal offers
+[other words](#when-only-words-changed) and adds the time away, each in one transaction of its own, so it still opens after a kill there.
+A copy that would need a [fit](#when-the-rules-changed) is offered as it is, unwritten: the fit runs when the player plays on from it. No other refusal offers
 one: another tab, a full disk, an I/O error, a newer format, other rules, a cartridge error and an unconfirmed Start over
 have nothing wrong with the save.
 

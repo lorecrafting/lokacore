@@ -1,0 +1,25 @@
+{
+  "keywords": [
+    "antidote"
+  ],
+  "name": "item.antidote.short",
+  "room_line": "item.antidote.room",
+  "description": "item.antidote.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "edible": {
+    "label": "action.drink",
+    "narration": "narration.use_antidote",
+    "cures": [
+      "poisoned"
+    ]
+  },
+  "words": {
+    "bare": "item.antidote.bare",
+    "article": "a",
+    "plural": "item.antidote.plural"
+  }
+}

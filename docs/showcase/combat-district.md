@@ -43,6 +43,9 @@ mail alone:
    a sword or fist hit on him is `hit: true, loss: 0`, narrated as a hit, before and after crits and the
    derived damage bonus (order: damage, crit, resistance). The engagement holds, Flee and the talk
    path stay as social 2-3 pins them. The combat signpost says his mail turns every blade (no trap).
+3. **Three moves may wait** (`queue` 3, Beads `loka-yv6fu.2`): Strong blow, Guard and Break, offered in every fight of the
+   cartridge ([moves](../system/mechanics.md#moves-loka-yv6fu2)). Guard helps only against a foe whose `attack` has
+   `kind: physical`; the sparring partner's has none.
 
 `world.derived.damage` (str, per_point 1, pivot 10, divisor 2; `levelling_sampler/cartridge.json`)
 is added: it changes both damage bounds of whichever profile strikes, so a Raise or `might` bites

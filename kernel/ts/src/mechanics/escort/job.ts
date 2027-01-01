@@ -7,6 +7,7 @@ import {
   type Cartridge,
   type JobRow,
   type Mint,
+  type MintNamed,
   type World,
 } from '../../runtime/decision.ts';
 import { cmp } from '../../foundation/validate.ts';
@@ -17,12 +18,12 @@ import { member } from './shared.ts';
 import { regrid } from '../containment/job.ts';
 
 /** A fresh world's wage job, first due at clock + every, when world.group declares a wage. */
-export function firstWage(cartridge: Cartridge, clock: number, mint: Mint) {
+export function firstWage(cartridge: Cartridge, clock: number, mint: MintNamed) {
   const wage = cartridge.world?.group?.wage;
   if (!wage) return {};
   const { id: cartridge_id, version: cartridge_version } = cartridge.manifest;
   const job = { cartridge_id, cartridge_version, kind: 'wage', key: 'group' };
-  return { [mint()]: { job, due_time: clock + wage.every, status: 'pending' } as JobRow };
+  return { [mint('job/wage')]: { job, due_time: clock + wage.every, status: 'pending' } as JobRow };
 }
 
 // The living NPCs whose member fact is true for `character`, in EntityId order.

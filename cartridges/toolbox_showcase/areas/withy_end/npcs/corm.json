@@ -50,6 +50,24 @@
     {
       "room": "hospice_gate",
       "when": {
+        "op": "fact_compare",
+        "fact": "corm_friend",
+        "equals": true
+      },
+      "description": "npc.corm.friend"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "fact_compare",
+        "fact": "corm_looks_away",
+        "equals": true
+      },
+      "description": "npc.corm.away"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
         "op": "named",
         "key": "withy_hidden"
       },
@@ -63,6 +81,15 @@
         "status": "unseen"
       },
       "description": "npc.corm.spots"
+    },
+    {
+      "room": "hospice_gate",
+      "when": {
+        "op": "status_active",
+        "subject": "target",
+        "status": "calm"
+      },
+      "description": "npc.corm.easy"
     },
     {
       "when": {
@@ -125,6 +152,22 @@
         "equals": true
       },
       "description": "npc.corm.asleep"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "corm_friend",
+        "equals": true
+      },
+      "description": "npc.corm.friendly"
+    },
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "corm_looks_away",
+        "equals": true
+      },
+      "description": "npc.corm.turned"
     },
     {
       "when": {

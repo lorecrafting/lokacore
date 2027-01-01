@@ -1,0 +1,66 @@
+{
+  "npc": "merrin",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "sisters_knife"
+      },
+      {
+        "op": "all",
+        "items": [
+          {
+            "op": "quest_state",
+            "quest": "sisters_book",
+            "state": "resolved"
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_draw_poison",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_break_fever",
+            "equals": true
+          }
+        ]
+      }
+    ]
+  },
+  "prompt": "dialogue.merrin_a_knife.prompt",
+  "roles": {
+    "merrin": {
+      "role": "npc",
+      "npc": "merrin"
+    },
+    "sisters_knife": {
+      "role": "item",
+      "item": "sisters_knife"
+    }
+  },
+  "choices": {
+    "give": {
+      "label": "dialogue.merrin_a_knife.give",
+      "narration": "narration.merrin_a_knife.give",
+      "hand_over": {
+        "item": "sisters_knife",
+        "to": "merrin"
+      },
+      "then": "end",
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "knife_given",
+          "value": true
+        }
+      ]
+    },
+    "walk_on": {
+      "label": "dialogue.merrin_a_knife.walk_on",
+      "narration": "narration.merrin_a_knife.walk_on",
+      "then": "merrin_after"
+    }
+  }
+}

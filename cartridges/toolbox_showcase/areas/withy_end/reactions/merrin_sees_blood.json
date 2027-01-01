@@ -1,0 +1,27 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_sickroom",
+    "player": true
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "merrin"
+      },
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "bleeding"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.merrin_sees_blood"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "keywords": [
+    "perch",
+    "smoked"
+  ],
+  "name": "item.smoked_perch.short",
+  "room_line": "item.smoked_perch.room",
+  "description": "item.smoked_perch.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 150,
+  "words": {
+    "bare": "item.smoked_perch.bare",
+    "article": "a",
+    "plural": "item.smoked_perch.plural"
+  }
+}

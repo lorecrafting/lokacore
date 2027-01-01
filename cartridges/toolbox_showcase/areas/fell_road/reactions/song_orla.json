@@ -12,6 +12,15 @@
       "op": "status.apply",
       "status": "heartened",
       "npc": "orla"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "knows_tune",
+      "value": true
+    },
+    {
+      "op": "narrate",
+      "text": "narration.song_orla"
     }
   ]
 }

@@ -1,0 +1,36 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "jug_steeped"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "jug_steeped",
+          "equals": true
+        }
+      },
+      {
+        "op": "npc_present",
+        "npc": "dagna"
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "npc": "dagna"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "watch_wise",
+      "value": true
+    }
+  ]
+}

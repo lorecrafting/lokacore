@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "pick_night_flower"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.stamp",
+      "fact": "flower_picked"
+    }
+  ]
+}

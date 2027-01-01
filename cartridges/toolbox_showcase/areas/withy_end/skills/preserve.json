@@ -1,0 +1,13 @@
+{
+  "name": "skill.preserve.label",
+  "requirement": "skill.preserve.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "cooking",
+    "at_least": 2
+  },
+  "growth": [
+    3
+  ],
+  "profession": "profession.homesteader"
+}

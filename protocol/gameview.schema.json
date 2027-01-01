@@ -2313,6 +2313,15 @@
           },
           "description": "Every member of the pack being fought now, always in the same order; absent when fighting a single opponent."
         },
+        "queue": {
+          "type": "array",
+          "items": {
+            "$ref": "action.schema.json#/$defs/Key"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "The keys of the moves lined up, in the order the coming rounds use them; absent when there are none."
+        },
         "interval": {
           "type": "integer",
           "minimum": 1,

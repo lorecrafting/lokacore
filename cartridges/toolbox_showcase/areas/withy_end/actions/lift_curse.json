@@ -1,0 +1,66 @@
+{
+  "name": "actions.lift_curse",
+  "aliases": [
+    "wash"
+  ],
+  "reason": "reason.lift_curse",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_chapel",
+    "detail": "chapel_font"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "cursed"
+      },
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "calm"
+      }
+    ]
+  },
+  "check": {
+    "key": "lift_curse",
+    "kind": "opposed",
+    "skill": "lift_curse"
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "night_flower_01",
+        "night_flower_02"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.lift_curse.needs"
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.lift_curse.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.lift_curse.failure"
+      }
+    }
+  }
+}

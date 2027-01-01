@@ -87,8 +87,26 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 - **A typed word is a plain word** (`aliases`): one with `_` in it reaches the author's page in Build as a file key.
 - **Eaten and drunk things are gone for good.** Replenish cannot bring them back.
 - **A JSON dialogue lists its choices by key**, in alphabetical order, so name the leaving one to sort last (`walk_on`).
+- **A talk whose `roles` name a thing** opens only for a player who holds it, all of it. A hand-over inside a longer talk
+  needs a dialogue of its own: a `has_item` policy, a key that sorts before the long one, and a `walk_on` whose `then` is it.
+- **Some steps belong to rules, not actions:** stamping or adjusting a fact, and any state. Let the action emit an event and a
+  rule on `action_completed` do them. One lesson to a choice.
+- **A rule with `after` reads its `when` at the event**, not when it fires. To end a state in time, give it that `duration`.
+- **A blind state on the player** (`asleep`) reads "too dark to see", and people seem to leave. To hold a player still, use a
+  state that only `allows` `wait`.
+- **Spare copies of a thing** go in one container in a sealed room; loose in the room they are lint findings. One
+  rule must still name the room itself (a thing without a twin, lying there), or Build says the player cannot reach it.
 - **A world on the real clock** (`time_policy` `real_elapsed`) refuses `wait` in a path file, and no path file can steal or
   light a lamp. Prove those ways in a kernel test, and say so.
+
+- **A talk's choice can only** set or adjust a fact, teach, grant a topic and narrate. For a state or a door, let a rule on
+  `check_passed`, `check_failed` or `fact_changed` do it; a thing done again and again needs a counting fact (`min`, `max`).
+- **A checked choice ends the talk.** One ask with an easy and a hard form needs two choices and two stamps, or a failed hard
+  ask also shuts the easy one.
+- **A teacher with many lessons** crowds the page with what is not open yet: `hidden: true` on a skill lists it only when its
+  `prerequisite` holds.
+- **A state that changes nothing** is refused: give it a small `modifies`, or make it permanent. List who reads each state
+  before you finish; one that nobody reads goes.
 
 ## Hand back
 

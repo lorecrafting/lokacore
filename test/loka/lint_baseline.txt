@@ -15,7 +15,6 @@ toolbox_showcase areas/fell_road/actions/play_song.json: policy refuses with no 
 toolbox_showcase areas/fell_road/actions/quench.json: policy refuses with no reason
 toolbox_showcase areas/homestead/actions/raise_timbered_hut.json: policy refuses with no reason
 toolbox_showcase areas/homestead/actions/saw.json: policy refuses with no reason
-toolbox_showcase areas/traps/actions/search_cellar.json: policy refuses with no reason
 toolbox_showcase areas/tidewater/actions/search_cleft.json: policy refuses with no reason
 toolbox_showcase areas/traps/actions/search_floor.json: policy refuses with no reason
 toolbox_showcase areas/fell_road/actions/shove_drover.json: policy refuses with no reason
@@ -68,7 +67,6 @@ toolbox_showcase areas/fell_road/reactions/soaked_enter.json: writes state with 
 toolbox_showcase areas/fell_road/reactions/soaked_fold.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/fell_road/reactions/soaked_hour.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/fell_road/reactions/song.json: writes state with no narrate step and no "silent": true
-toolbox_showcase areas/fell_road/reactions/song_orla.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/homestead/reactions/sow.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/magic/reactions/spark.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/homestead/reactions/take_eel_01.json: writes state with no narrate step and no "silent": true
@@ -187,6 +185,7 @@ toolbox_showcase areas/homestead/items/turnip_03.json: nothing takes it out of p
 toolbox_showcase areas/combat/items/tusk.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/watering_can.json: nothing takes it out of play
 toolbox_showcase areas/hub/items/waterskin.json: nothing takes it out of play
+toolbox_showcase areas/withy_end/items/withy_chest.json: nothing takes it out of play
 toolbox_showcase areas/economy_law/items/yard_crate.json: nothing takes it out of play
 toolbox_showcase areas/magic/items/yard_torch.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/egg_01.json: draws "an egg" like egg_02, egg_03, egg_04, egg_05, egg_06 in room larder

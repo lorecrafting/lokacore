@@ -5,9 +5,26 @@
     "npc": "dagna"
   },
   "when": {
-    "op": "time_window",
-    "from": 13,
-    "to": 14
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 2,
+          "to": 8
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        }
+      }
+    ]
   },
   "silent": true,
   "steps": [
@@ -15,6 +32,11 @@
       "op": "status.apply",
       "status": "asleep",
       "npc": "corm"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "corm_napping",
+      "value": true
     }
   ]
 }

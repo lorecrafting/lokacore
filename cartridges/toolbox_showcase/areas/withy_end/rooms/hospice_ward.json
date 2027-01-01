@@ -28,6 +28,80 @@
         "title": "detail.sisters_list.title",
         "text": "readable.sisters_list"
       }
+    },
+    "ward_thyme": {
+      "aliases": [
+        "sill",
+        "thyme"
+      ],
+      "description": "detail.ward_thyme",
+      "title": "detail.ward_thyme.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "time_since",
+              "fact": "thyme_picked",
+              "at_least": 21600
+            }
+          },
+          "description": "detail.ward_thyme.picked"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "named",
+                "key": "cold_season"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "skill_compare",
+                  "skill": "rare_herbs",
+                  "at_least": 1
+                }
+              }
+            ]
+          },
+          "description": "detail.ward_thyme.cold"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "cliff_thyme_01"
+              },
+              {
+                "op": "has_item",
+                "item": "cliff_thyme_02"
+              }
+            ]
+          },
+          "description": "detail.ward_thyme.two"
+        },
+        {
+          "when": {
+            "op": "skill_compare",
+            "skill": "herbs",
+            "at_least": 1
+          },
+          "description": "detail.ward_thyme.taught"
+        }
+      ]
+    },
+    "ward_basin": {
+      "aliases": [
+        "basin"
+      ],
+      "description": "detail.ward_basin",
+      "title": "detail.ward_basin.title",
+      "rating": 1
     }
   }
 }

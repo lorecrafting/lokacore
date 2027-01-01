@@ -83,7 +83,7 @@ const laid = (w: number, h = w) => ({
 
 // cartridges/toolbox_showcase/layout.json's z 0, sorted
 const LEVEL0 =
-  'boar_run carpenter_shop church cliff_path cliff_top crossroads_inn drill_yard farm_kitchen farm_yard fell_gate fell_top gate_yard glade goblin_pit hall_closet holding_lane hospice_court hospice_garden hospice_gate hospice_ward larder midden moot_hall pond pond_deep sea_cave shepherd_hut shore_steps smithy stall still_room the_fold tide_pools tilt_yard timber_yard tollhouse village_green warden_gate withy_ford withy_green withy_hearth withy_ledge withy_road woodpile woodstore';
+  'boar_run carpenter_shop church cliff_path cliff_top crossroads_inn drill_yard farm_kitchen farm_yard fell_gate fell_top gate_yard glade goblin_pit hall_closet hedge_house holding_lane hospice_chapel hospice_court hospice_garden hospice_gate hospice_ward larder midden moot_hall pond pond_deep sea_cave shepherd_hut shore_steps smithy stall still_room the_fold tide_pools tilt_yard timber_yard tollhouse village_green warden_gate withy_ford withy_green withy_hearth withy_ledge withy_road withy_store woodpile woodstore';
 const LEVEL1 =
   'crypt_stair golem_yard holding_croft loft mill reading_room wayside_shrine withy_sickroom';
 

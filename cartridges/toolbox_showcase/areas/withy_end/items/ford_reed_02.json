@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "reed"
+  ],
+  "name": "item.ford_reed.short",
+  "room_line": "item.ford_reed.room",
+  "description": "item.ford_reed.description",
+  "location": {
+    "in": "item",
+    "item": "withy_chest"
+  },
+  "mass_grams": 50,
+  "words": {
+    "bare": "item.ford_reed.bare",
+    "article": "a",
+    "plural": "item.ford_reed.plural"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "skill.careful.label",
+  "requirement": "skill.careful.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "herbs",
+    "at_least": 2
+  },
+  "hidden": true,
+  "profession": "profession.herbalist"
+}

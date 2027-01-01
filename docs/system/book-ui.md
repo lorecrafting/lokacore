@@ -1070,7 +1070,7 @@ the World log. A new encounter replaces the ended page; nothing is stored, so re
 after a closure shows the World. A pending save keeps the confirmed
 encounter and existing retry behavior; a refusal remains visible on the combat page. The UI
 never presents an unconfirmed hit, death, escape or encounter end as committed. Results
-narrate once through the existing subscription and cartridge text. Combat narration draws on the
+narrate once through the existing subscription and cartridge text. Combat narration, a [move](mechanics.md#moves-loka-yv6fu2)'s words, its strike's and its reason when dropped among it, draws on the
 combat page and its retained history and also lands in the World room event log, the full record
 (owner 2026-10-24), including the engage line, closure, death and Flee; a closure that changes room
 leaves the fight's lines (including "You flee north." or "You fall.") in the fight room's log, and the room reached
@@ -1170,7 +1170,7 @@ under it.
 
 **Slots.** Four, left to right, in the GameView's order (the cartridge's authoring order; configurable later,
 loka-x6t.111). They fill from the player's offered untargeted scripted actions (the GameView `actions` with no
-target that are not the page's own verbs: stand, flee, bandage, cast, look, scan, move), then the untargeted
+target that are not the page's own verbs: stand, flee, bandage, cast, look, scan, move, clear_queue), then the untargeted
 learned words of `spell_words` (no `aimed`), available or [unavailable](#unavailable-actions) alike (a barred skill keeps its
 place; a vanished one gives it up). The first three take the first three slots; the fourth is the opener. A slot
 with nothing to hold shows the style guide's empty form: not focusable, no name, so the row keeps its positions.
