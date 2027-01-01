@@ -117,7 +117,8 @@ not in the save. A changed interval (`every`) at the same rate cannot be seen in
 written counts at the new one.
 
 Still refused: a value below a raised minimum, a lowered carrying limit the save is above, a new thing in a container the
-player's save has filled, an NPC's hour moved while its old one waits, `sight` given to a population that had none, and a first use of `knowledge`. Opened as it
+player's save has filled, an NPC's hour moved while its old one waits, `sight` given to a population that had none, and a first use of `knowledge`; while a fight is
+open with moves lined up, a lined-up move taken out of the cartridge, or a queue made shorter than that list. Opened as it
 stands: a new thing on an NPC who is dead in the save stays with him, out of reach, so a needed one goes elsewhere.
 
 Tests: `fit.test.ts`, `fit_numbers.test.ts`.

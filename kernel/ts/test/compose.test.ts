@@ -165,6 +165,7 @@ test('invalid successful deltas fail their independent precondition check', () =
     'job-complete-not-due',
     'barrier-lock-while-open',
     'cooldown-start-at-not-base-clock',
+    'cooldown-start-past-the-advance',
   ];
   for (const id of ids) {
     const c = fixture.cases.find((x: { id: string }) => x.id === id);
