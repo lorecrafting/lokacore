@@ -1170,7 +1170,7 @@ under it.
 
 **Slots.** Four, left to right, in the GameView's order (the cartridge's authoring order; configurable later,
 loka-x6t.111). They fill from the player's offered untargeted scripted actions (the GameView `actions` with no
-target that are not the page's own verbs: stand, flee, bandage, cast, look, scan, move), then the untargeted
+target that are not the page's own verbs: stand, flee, bandage, cast, look, scan, move, clear_queue), then the untargeted
 learned words of `spell_words`, available or [unavailable](#unavailable-actions) alike (a barred skill keeps its
 place; a vanished one gives it up). The first three take the first three slots; the fourth is the opener. A slot
 with nothing to hold shows the style guide's empty form: not focusable, no name, so the row keeps its positions.

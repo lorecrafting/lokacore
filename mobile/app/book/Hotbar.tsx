@@ -23,7 +23,7 @@ import { why } from './words.ts';
 const HotbarGlyph = lazy(() => import('./HotbarGlyph.tsx'));
 
 // The Combat page's own verbs, by command: their cards stay in the scroll, never a slot.
-const VERBS = ['stand', 'flee', 'bandage', 'cast', 'look', 'scan', 'move'];
+const VERBS = ['stand', 'flee', 'bandage', 'cast', 'look', 'scan', 'move', 'clear_queue'];
 const PAGE = 'hotbar'; // the opener's list in Combat's one-open-list state
 
 type Cooldown = { ends_at?: number; duration?: number };
