@@ -1,6 +1,6 @@
 defmodule Loka.ContentStartersSweepTest do
   use ExUnit.Case, async: true
-  # mutate-covers: lib/loka/content/starters/world.ex
+  # mutate-covers: lib/loka/content/starters/world.ex, lib/loka/content/starters/area.ex
   @moduletag :tmp_dir
   @moduletag timeout: 300_000
   alias Loka.Content
@@ -31,6 +31,18 @@ defmodule Loka.ContentStartersSweepTest do
 
     # only a spawn asks first: its camp is east of the first room, where most samples have a way already
     assert for({{_, kind}, _, :asked} <- done, uniq: true, do: kind) == ["populations"]
+  end
+
+  # Break: the author's file written in place, so a run cut short leaves it half written (loka-hcnlh.179): what has the
+  # file open then sees its bytes go.
+  test "a starter puts a whole file in the place of the author's", %{tmp_dir: tmp} do
+    dir = Path.join(tmp, "world")
+    File.cp_r!("cartridges/resource_sampler", dir)
+    was = File.read!(Path.join(dir, "facts.json"))
+    File.ln!(Path.join(dir, "facts.json"), Path.join(tmp, "opened"))
+    {:ok, _} = Starters.write(dir, "facts", "aa")
+    assert File.read!(Path.join(tmp, "opened")) == was
+    assert File.read!(Path.join(dir, "facts.json")) =~ ~s("aa")
   end
 
   defp added(sample, tmp) do

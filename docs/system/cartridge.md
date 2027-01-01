@@ -1124,8 +1124,10 @@ build. The author tools below are reachable only in that bundle (a production ex
   `end` before any compile (any other line, value or file is refused 400; `was` is the line's text);
   `/delete {file, was}` (a room's `layout.json` row goes with it); `/move {file, was, area}`;
   `/new {kind, name, from?, area?, extends?}` runs `mix loka.new` (`area` its `--area`, `extends`
-  its `--extends`, `from` its `--from`, the room a cutscene, rule or action is for; refused while any symlink is in the tree) and journals the files it wrote, from
-  a snapshot diff; `/undo {id}`, or `{ids}` for a gesture of several writes, taken back all or none. `GET /templates` lists the abstract NPC and item sources
+  its `--extends`, `from` its `--from`, the room a cutscene, rule or action is for; refused while any symlink is in the tree) on
+  a copy, then writes and journals here the files it changed there, all in one go. What another program saves meanwhile
+  is journaled apart as `outside`, and the Undo of the new thing leaves it. When that save is in one of the same files,
+  the new thing is made again on top of it, or refused when the name is now taken; `/undo {id}`, or `{ids}` for a gesture of several writes, taken back all or none. `GET /templates` lists the abstract NPC and item sources
   (`dir`, `key`), which the compile drops; templates inside an area bundle file are not listed.
   `GET /world` lists the sibling cartridge folders (`name`, the `cartridge.json` title) and the
   `current` one; `POST /world {name, new?, from?, title?}` switches to a listed sibling, or with `new`
@@ -1137,7 +1139,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   changed since answers 409 with its current bytes, and nothing is written. One path guard reads
   every path a body names: a normal relative path under the real source root (not the root as a
   string prefix), no symlink on the way to it, for a read a listed regular file, for a create a free
-  place a source file may take. Each write is a `.tmp` and a rename. The journal keeps one entry per
+  place a source file may take. Each write, a checkpoint's and `bin/loka new`'s into a
+  file that stands too, is a `.tmp` and a rename, and a write that moves a file removes the old one last. The journal keeps one entry per
   editor write and one per watcher burst of outside saves (`by: outside`), with each file's before
   and after, capped at 64M characters (the oldest go first); `/undo` refuses when any of its files
   changed since. Each write and burst pushes `changed: [{file, sha256, by}]` to the page. `POST

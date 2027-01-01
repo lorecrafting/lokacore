@@ -1,4 +1,4 @@
-// size: allow 370, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
+// size: allow 380, the write routes share one tree, guard and journal; a risky write's trial, /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`,
 // `/side` and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -22,7 +22,7 @@ import { KINDS } from './kinds.ts';
 import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
-import { risked, side, tried } from './trial.ts';
+import { onCopy, risked, side, tried } from './trial.ts';
 import { loka, opened, worlds } from './worlds.ts';
 
 type By = 'editor' | 'outside';
@@ -39,12 +39,14 @@ const diff = (a: Map<string, Bytes>, b: Map<string, Bytes>): Change[] =>
   [...new Set([...a.keys(), ...b.keys()])]
     .filter((f) => a.get(f) !== b.get(f))
     .map((file) => ({ file, before: a.get(file) ?? null, after: b.get(file) ?? null }));
+const bytesOf = (root: string) =>
+  new Map(files(root).map((rel) => [rel, current(join(root, rel))]));
 const size = (e: Entry) =>
   e.files.reduce((n, f) => n + (f.before?.length ?? 0) + (f.after?.length ?? 0), 0);
 
 function tree(source: string, push: (changed: Changed[]) => void) {
   const root = realpathSync(source); // macOS: /var is /private/var
-  const snapshot = () => new Map(files(root).map((rel) => [rel, current(join(root, rel))]));
+  const snapshot = () => bytesOf(root);
   // the bytes as last seen: a burst diffs against them, so an editor write is journaled once
   return {
     root,
@@ -67,7 +69,13 @@ function record(t: Tree, what: string, by: By, changes: Change[], of?: number) {
   t.push(changes.map(({ file, after }) => ({ file, sha256: sha256(after), by })));
   return entry.id;
 }
-function put(root: string, rel: string, after: Bytes) {
+/** What changed outside the editor since the bytes last seen is journaled and pushed `outside`.
+ * ponytail: rereads every source file per burst; fine at showcase size, hash by mtime when not. */
+function seen(t: Tree) {
+  const changes = diff(t.cache, t.snapshot());
+  if (changes.length) record(t, 'outside', 'outside', changes);
+}
+export function put(root: string, rel: string, after: Bytes) {
   const path = join(root, rel);
   if (after === null) return rmSync(path);
   mkdirSync(dirname(path), { recursive: true });
@@ -75,9 +83,14 @@ function put(root: string, rel: string, after: Bytes) {
   writeFileSync(`${path}.tmp`, after, { flag: 'wx' });
   renameSync(`${path}.tmp`, path);
 }
+function written(t: Tree, what: string, changes: Change[], of?: number) {
+  // what goes, last: a server killed midway leaves a moved file in both places, never in none
+  for (const last of [false, true])
+    for (const c of changes) if ((c.after === null) === last) put(t.root, c.file, c.after);
+  return record(t, what, 'editor', changes, of);
+}
 function done(t: Tree, what: string, changes: Change[], of?: number): Answer {
-  for (const c of changes) put(t.root, c.file, c.after);
-  const id = record(t, what, 'editor', changes, of);
+  const id = written(t, what, changes, of);
   return [200, { id, file: changes[0].file, sha256: sha256(changes[0].after) }];
 }
 /** The file's bytes, if the caller's `was` is still their sha256; else a 409 with them. */
@@ -110,7 +123,7 @@ async function change(t: Tree, sent: Sent): Promise<Answer> {
   const after = knownBy(file, before, json(doc), json);
   if (key) {
     const settled = await tried(t.snapshot, file, after, key);
-    if (t.busy) refuse(409, 'a /new is running'); // begun meanwhile: its Undo would hold this write
+    if (t.busy) refuse(409, 'a /new is running'); // begun meanwhile
     if (!settled) return change(t, sent);
   }
   return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after }]);
@@ -204,7 +217,11 @@ function undo(t: Tree, { id, ids = [id] }: Sent) {
     .at(-1)!;
 }
 
-async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): Promise<Answer> {
+const kindOf = (dir: string) => KINDS.find((k) => k.dir === dir);
+/** loka.new on a copy, and what it wrote there written here in one go: the entry holds nothing another program saved
+ * meanwhile. One of these files it saved too is not written over: New is made again, on what it holds now. */
+async function create(t: Tree, sent: Sent): Promise<Answer> {
+  const { kind, name, from, area, extends: up } = sent;
   const fromOk =
     from === undefined ||
     (['cutscene', 'actions', 'reactions'].includes(kind as string)
@@ -218,28 +235,27 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
   t.busy++;
   try {
     const before = t.snapshot();
-    const refused = await loka([
-      kind,
-      name,
-      ...(from ? ['--from', ...(from.room ? [from.room, from.direction] : [from])] : []),
-      ...(area ? ['--area', area] : []),
-      ...(up ? ['--extends', up] : []),
-      t.root,
-    ]);
-    const kindOf = (dir: string) => KINDS.find((k) => k.dir === dir);
-    const plain = refused // mix's CLI line in the builder's words
-      ?.replace(/^\*\* \(Mix\) mix loka\.new: /, '')
-      .replace(/^no (\w+)/, (_, dir) => `no ${kindOf(dir)?.many ?? dir}`)
-      .replace(/bin\/loka new (\w+) \S+/, (_, dir) => `use New ${kindOf(dir)?.one ?? dir}`);
-    if (plain !== undefined) refuse(400, plain);
-    const changes = diff(before, t.snapshot());
-    return [
-      200,
-      {
-        id: record(t, `new ${kind} ${name}`, 'editor', changes),
-        files: changes.map((c) => c.file),
-      },
-    ];
+    const after = await onCopy(before, async (copy) => {
+      const refused = await loka([
+        kind,
+        name,
+        ...(from ? ['--from', ...(from.room ? [from.room, from.direction] : [from])] : []),
+        ...(area ? ['--area', area] : []),
+        ...(up ? ['--extends', up] : []),
+        copy,
+      ]);
+      const plain = refused // mix's CLI line in the builder's words
+        ?.replaceAll(`${copy}/`, '')
+        .replace(/^\*\* \(Mix\) mix loka\.new: /, '')
+        .replace(/^no (\w+)/, (_, dir) => `no ${kindOf(dir)?.many ?? dir}`)
+        .replace(/bin\/loka new (\w+) \S+/, (_, dir) => `use New ${kindOf(dir)?.one ?? dir}`);
+      return plain === undefined ? bytesOf(copy) : refuse(400, plain);
+    });
+    const changes = diff(before, after);
+    seen(t);
+    if (changes.some((c) => (t.cache.get(c.file) ?? null) !== c.before)) return create(t, sent);
+    const files = changes.map((c) => c.file);
+    return [200, { id: written(t, `new ${kind} ${name}`, changes), files }];
   } finally {
     t.busy--;
   }
@@ -354,16 +370,11 @@ export function writer(
   const t = tree(source, push);
   return {
     get: (url: string) => answered(() => get(t, url, { places: places(), artifact })),
-    // a write during /new's seconds-long run would land in its snapshot diff, and so its undo
+    // one at a time beside /new's seconds and a world being made, and none once the watcher leaves for another (worlds.ts)
     post: (url: string, sent: Sent) =>
       answered(() => (t.busy ? refuse(409, 'a /new is running') : POSTS[url](t, sent, artifact))),
-    /** After an fs burst: what changed outside the editor is journaled and pushed `outside`.
-     * ponytail: rereads every source file per burst; fine at showcase size, hash by mtime when not. */
     busy: () => t.busy > 0,
-    seen() {
-      if (t.busy) return;
-      const changes = diff(t.cache, t.snapshot());
-      if (changes.length) record(t, 'outside', 'outside', changes);
-    },
+    /** After an fs burst. */
+    seen: () => seen(t),
   };
 }
