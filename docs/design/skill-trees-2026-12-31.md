@@ -1,7 +1,7 @@
 # Skill trees for Loka: the full set, with depth (design, 2026-12-31)
 
 Status: **approved by the owner on 2027-01-01, all nine steps** ([record](../decisions/owner-decision-skill-trees-2027-01-01.md), which answers section 11).
-[Combinations and actions](combinations-2027-01-01.md) adds the actions each step also brings. Nothing here is story text. Every tree, box, state, herb and item name is a working name, and every sample line a working
+[Combinations and actions](combinations-2027-01-01.md) adds the actions each step also brings. An [audit of the whole list](skill-trees-audit-2027-01-01.md) proposes more trees, weapon ranks and the power curve; none of it is approved. Nothing here is story text. Every tree, box, state, herb and item name is a working name, and every sample line a working
 example: Claude [drafts the skill lines, the owner edits them](../decisions/owner-decision-skill-line-drafts-2027-01-01.md). Every number
 is a first guess for a cartridge, never an engine constant. Where the lore is silent the text says "lore open".
 
