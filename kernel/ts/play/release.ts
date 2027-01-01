@@ -33,7 +33,13 @@ function releases(at: string): Release[] {
     .map(Number)
     .sort((a, b) => a - b)
     .map((n) => {
-      const read = (name: string) => gunzipSync(readFileSync(join(at, `${n}`, name)));
+      const read = (name: string) => {
+        try {
+          return gunzipSync(readFileSync(join(at, `${n}`, name)));
+        } catch (e) {
+          throw new Error(`releases/${n}/${name} cannot be read: ${(e as Error).message}`);
+        }
+      };
       const built = partsOf(read(ARTIFACT).toString());
       const files = readdirSync(join(at, `${n}`)).filter((name) => name.endsWith('.db.gz'));
       if (!built || !files.length)
@@ -162,13 +168,12 @@ export function release(source: string, built: Bundled): { failed: string[] } | 
   const n = (last?.n ?? 0) + 1;
   if (!same) keep(join(at, `${n}`), built, saves);
   put(join(at, 'carries.json'), (to) => writeFileSync(to, `${JSON.stringify(carries, null, 2)}\n`));
-  const tried = older.reduce((sum, r) => sum + r.saves.length, 0);
+  const tried = older.map((r) => `releases/${r.n} (${r.saves.length} saves)`).join(', ');
   return {
     said:
-      `${tried} kept saves of ${older.length} releases open and play on; releases/carries.json is written. ` +
-      (same
-        ? `The rules are those of releases/${last.n}: no new saves are kept.`
-        : `releases/${n} is kept.`),
+      (tried ? `Opens and plays on: ${tried}.` : 'No older release is kept yet.') +
+      ` Written: releases/carries.json${same ? '' : `, releases/${n}`}.` +
+      (same ? ` Its rules are those of releases/${last.n}, so no new saves are kept.` : ''),
   };
 }
 
