@@ -522,8 +522,8 @@
      "kind": "resource",
      "key": "hp"
     },
-    "current": 10,
-    "maximum": 10,
+    "current": 20,
+    "maximum": 20,
     "band": "ready",
     "tone": "normal"
    },

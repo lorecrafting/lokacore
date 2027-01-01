@@ -47,7 +47,7 @@ test('hub: a new character starts in the inn at 07:00 day 1 with the planned poo
   assert.equal(w.state.clock, AT_SEVEN);
   assert.equal(w.state.containers[w.body], w.roomIds[ref('room', 'crossroads_inn')]);
   const pools = ['hp', 'mv', 'pennies'].map((k) => pool(w, k));
-  assert.deepEqual(pools, [10, 100, 10]);
+  assert.deepEqual(pools, [20, 100, 10]);
   assert.deepEqual(
     ['str', 'dex', 'cha'].map((k) => attribute(w, k)),
     [10, 10, 6],
@@ -88,7 +88,7 @@ test('body 2: the bare fell on a frost day chills, and only chills, in one recei
 // Breaks: the hourly refresh repeats the applied line or a tick lands at the wrong time.
 test('body 3: two hours on the fell: one chill tick, a silent refresh', () => {
   const r = wait(w, 9 * HOUR);
-  assert.equal(pool(r.world, 'hp'), 9);
+  assert.equal(pool(r.world, 'hp'), 19);
   assert.ok(!r.lines.includes('narration.chilled.applied'), JSON.stringify(r.lines));
   w = r.world;
   // Wat arrived at 08:00 with the bare player on the moor: only his own frost rule's chill, none
@@ -104,11 +104,11 @@ test('body 3: two hours on the fell: one chill tick, a silent refresh', () => {
 });
 
 // Breaks: shelter keeps refreshing, or the refresh moved more than ends_at (row 1): the 09:00
-// refresh ends it at 32400 + 9000 = 41400 (11:30); the 11:00 tick (25200 + 2 x 7200) puts hp at 8.
+// refresh ends it at 32400 + 9000 = 41400 (11:30); the 11:00 tick (25200 + 2 x 7200) puts hp at 18.
 test('body 4: under the roof the chill ticks once more at 11:00 and expires at 11:30', () => {
   w = go(w, 'south').world;
   w = wait(w, 11 * HOUR).world;
-  assert.equal(pool(w, 'hp'), 8);
+  assert.equal(pool(w, 'hp'), 18);
   assert.ok(labels(w).includes('condition.chilled'));
   const r = wait(w, 11 * HOUR + 1800);
   assert.ok(r.lines.includes('narration.chilled.expired'), JSON.stringify(r.lines));

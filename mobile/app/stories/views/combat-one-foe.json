@@ -285,8 +285,8 @@
     "article": "the",
     "bare": "npc.boar.bare"
    },
-   "band": "ready",
-   "interval": 150
+   "band": "hurt",
+   "interval": 300
   },
   "conditions": [
    {
@@ -401,7 +401,7 @@
     "description": "npc.boar.description",
     "kind": "npc",
     "actions": [],
-    "band": "ready",
+    "band": "hurt",
     "contents": [
      {
       "id": "7b98f110-721a-8f0b-af5b-eb2bfa6721f6",
@@ -490,8 +490,8 @@
      "kind": "resource",
      "key": "hp"
     },
-    "current": 7,
-    "maximum": 10,
+    "current": 17,
+    "maximum": 20,
     "band": "hurt",
     "tone": "warning"
    },
@@ -551,19 +551,21 @@
  "log": [
   "You arrive from the south.",
   "a boar grunting",
-  "You miss the boar.",
-  "The boar is in excellent condition.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has a few bruises.",
   "The boar quickly attacks 2 times and hits once.",
-  "The boar hits you extremely hard.",
+  "The boar hits you.",
   "The tusk opens a wound; you are bleeding.",
   "The tusk leaves a scar that will not fade.",
   "the iron smell of your own blood"
  ],
  "combatLog": [
-  "You miss the boar.",
-  "The boar is in excellent condition.",
+  "You quickly attack 2 times and hit once.",
+  "You hardly hit the boar.",
+  "The boar has a few bruises.",
   "The boar quickly attacks 2 times and hits once.",
-  "The boar hits you extremely hard.",
+  "The boar hits you.",
   "The tusk opens a wound; you are bleeding.",
   "The tusk leaves a scar that will not fade."
  ],

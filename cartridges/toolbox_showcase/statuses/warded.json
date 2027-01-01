@@ -1,6 +1,6 @@
 {
-  "duration": 600,
-  "tick_every": 150,
+  "duration": 1200,
+  "tick_every": 300,
   "resource": "mv",
   "name": "condition.warded",
   "narration": {

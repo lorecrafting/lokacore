@@ -836,7 +836,8 @@ reads it and nothing runs it in CI.
 - **One fight.** A new world per seed, its RNG drawn from the seed's generator as `flows.ts` draws
   it; the player's body moved into the target's room by state override; one Attack on the target;
   then the authority's elapsed delivery of `world.combat.interval` per step, one combat round
-  each, until the step's `entity_died` names the target (a win) or the player's body (a death),
+  each (with `world.combat.initiative` the Attack itself is round 1, and its decision is read first),
+  until the step's `entity_died` names the target (a win) or the player's body (a death),
   the target is out of the player's room (fled: it fled, or its pack withdrew with it), or R
   rounds pass (a timeout). An Attack the kernel refuses makes the cell `{level, build,
   refused: <code>}` and plays no further seed. Seed 1 runs every step through the simulator's

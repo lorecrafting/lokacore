@@ -202,7 +202,7 @@ test('a goblin that dies and decays inside one elapsed span leaves play', () => 
   const corpses = Object.entries(span.world.state.created!).filter(
     ([, e]) => e.origin.kind === 'death',
   );
-  // The first corpse falls at 25200, the second in the 25350 round; both are due by 40350.
+  // The first corpse falls at 25200, the second in the 25500 round; both are due by 40500.
   assert.equal(corpses.length, 2);
   for (const [corpse] of corpses) {
     assert.equal(span.world.state.containers[corpse], world.consumed);
@@ -215,7 +215,7 @@ test('a goblin that dies and decays inside one elapsed span leaves play', () => 
   );
   assert.deepEqual(decays.sort(), [
     [40200, 'job.complete'],
-    [40350, 'job.complete'],
+    [40500, 'job.complete'],
   ]);
 });
 

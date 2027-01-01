@@ -277,6 +277,21 @@ test('a wielded weapon replaces the base attack', () => {
   });
 });
 
+// Breaks: a death in the opening round unread: with `initiative` the Attack is round 1, and its own
+// decision tells who died. The sword's sure 2 fells X (hp 2) in it, whoever goes first: X's sure 1 lands
+// (hp 2 of 3) or not (3). Y, made to hit for 3, fells the bare player (hp 3) in it; Y has hp 4.
+test('with initiative a death in the opening round is a win or a death at round 1', () => {
+  const c = structuredClone(armedClone) as any;
+  c.world.combat.initiative = true;
+  const y = Object.keys(c.npcs).find((k) => k.endsWith(':npc/y'))!;
+  Object.assign(c.npcs[y].attack, { damage_min: 3, damage_max: 3 });
+  const x = at(fights(c, { seeds: 4, wield: 'broadsword' }), 'npc/x', 1);
+  assert.deepEqual([x.wins, x.rounds], [4, { min: 1, median: 1, max: 1 }]);
+  const { min, max } = x.hp_left as { min: number; max: number };
+  assert.ok(min >= 2 && max <= 3, `${min} ${max}`);
+  assert.equal(at(fights(c, { seeds: 4 }), 'npc/y', 1).deaths, 4);
+});
+
 // Breaks: an item key that is not a weapon, or not in the cartridge, taken as if it armed the
 // player (the report must equal the bare one it would otherwise forge).
 // The player's attack at `chance` in a copy of `c`.
@@ -311,9 +326,9 @@ test('the rating: the first level and build at a win_pct of at least 50.00', () 
 });
 
 // Breaks: a target that flees played to the round cap and counted as a timeout (finding 3 of the
-// review). The showcase goblins (hp 6, flight below 25%) against a sure player hit of 1: the
-// target flees at hp 1 in round 5, out of the player's room, while the player (hp 10, the goblin
-// two swings of 1 at 50) stands; the levelling is dropped so the copy has one level, and Diku
+// review). The showcase goblins (hp 10, flight below 15%) against a sure player hit of 1: the
+// target flees at hp 1 after nine hits, out of the player's room, while the player (hp 20, the goblin
+// two swings of 1 to 2 at 45) stands; the levelling is dropped so the copy has one level, and Diku
 // initiative (loka-kgd.197) so the rounds keep the alternating order this count rests on.
 test('the showcase goblins with a sure player hit: the target flees every seed', () => {
   const [, showcase] = compile('cartridges/toolbox_showcase', 'showcase.json');

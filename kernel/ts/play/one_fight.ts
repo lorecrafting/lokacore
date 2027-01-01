@@ -80,15 +80,16 @@ export function fight(m: Matrix, s: number, find: Find, row?: Row, plan?: Popula
   const attack = p.play(KERNEL, { ...command, payload } as Command);
   if (attack.kind === 'rejected') return { end: 'refused', code: attack.error.code };
   if (attack.kind === 'fault') return { end: 'refused', code: `fault ${attack.code}` };
-  return combat(p, foe, rounds);
+  return combat(p, foe, rounds, attack);
 }
 
 // Each step delivers one combat round, until a death, the target out of the player's room (fled:
-// it fled, or its pack withdrew with it), or the round cap.
-function combat(p: Session, foe: EntityId, rounds: number): Outcome {
+// it fled, or its pack withdrew with it), or the round cap. With `initiative` the Attack was round 1.
+function combat(p: Session, foe: EntityId, rounds: number, attack: DecisionResult): Outcome {
   const body = p.w.body;
+  const { initiative, interval } = p.w.cartridge.world!.combat!;
   for (let r = 1; r <= rounds; r++) {
-    const decision = p.play(ELAPSED, elapsed(p.w, p.w.cartridge.world!.combat!.interval));
+    const decision = r === 1 && initiative ? attack : p.play(ELAPSED, elapsed(p.w, interval));
     const events = decision.kind === 'accepted' ? decision.events : [];
     const died = events.flatMap((e) =>
       e.payload.type === 'entity_died' ? [e.payload.victim_id] : [],
