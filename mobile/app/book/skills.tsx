@@ -201,9 +201,11 @@ function Spells(p: SpellsProps) {
   return (
     <View>
       <SectionTitle>{LABEL.spells}</SectionTitle>
-      {p.view!.spell_words!.map((s) => (
-        <Spell key={s.word} {...p} s={s} state={state} />
-      ))}
+      <Cards>
+        {p.view!.spell_words!.map((s) => (
+          <Spell key={s.word} {...p} s={s} state={state} />
+        ))}
+      </Cards>
     </View>
   );
 }
