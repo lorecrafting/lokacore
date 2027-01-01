@@ -133,8 +133,9 @@ test('combat-first and population-first boundaries conserve the same fatal gobli
   const fightFirst = (w: World) => {
     const due = Object.entries(w.state.jobs ?? {})
       .filter(([, row]) => row.status === 'pending' && row.due_time === 68400)
-      .map(([id, row]) => [id, row.job.kind] as const)
-      .filter(([, kind]) => kind === 'npc' || kind === 'population');
+      // The fight's own job, not the hourly round of a person far off.
+      .filter(([, row]) => 'encounter_id' in row || row.job.kind === 'population')
+      .map(([id, row]) => [id, row.job.kind] as const);
     assert.equal(due.length, 2);
     return due.find(([, kind]) => kind === 'npc')![0] < due.find(([, k]) => k === 'population')![0];
   };

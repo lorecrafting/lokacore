@@ -1,0 +1,14 @@
+{
+  "name": "skill.lift_curse.label",
+  "requirement": "skill.lift_curse.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "tend",
+    "at_least": 2
+  },
+  "hidden": true,
+  "growth": [
+    3
+  ],
+  "profession": "profession.healer"
+}

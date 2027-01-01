@@ -1,0 +1,14 @@
+{
+  "name": "skill.feast.label",
+  "requirement": "skill.feast.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "cooking",
+    "at_least": 3
+  },
+  "hidden": true,
+  "growth": [
+    2
+  ],
+  "profession": "profession.homesteader"
+}

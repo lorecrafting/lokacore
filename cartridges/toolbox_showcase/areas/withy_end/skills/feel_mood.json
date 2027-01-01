@@ -1,0 +1,8 @@
+{
+  "name": "skill.feel_mood.label",
+  "requirement": "skill.feel_mood.requirement",
+  "growth": [
+    2
+  ],
+  "profession": "profession.listener"
+}

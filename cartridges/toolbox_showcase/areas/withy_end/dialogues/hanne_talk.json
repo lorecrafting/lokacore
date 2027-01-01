@@ -28,17 +28,41 @@
     "corm": {
       "label": "dialogue.hanne_talk.corm",
       "narration": "narration.hanne_talk.corm",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "visited_count",
+        "room": "hospice_gate",
+        "at_least": 1
+      }
     },
     "light": {
       "label": "dialogue.hanne_talk.light",
       "narration": "narration.hanne_talk.light",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "any",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "press_key"
+          },
+          {
+            "op": "visited_count",
+            "room": "hospice_cellar",
+            "at_least": 1
+          }
+        ]
+      }
     },
     "rock": {
       "label": "dialogue.hanne_talk.rock",
       "narration": "narration.hanne_talk.rock",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "visited_count",
+        "room": "withy_ledge",
+        "at_least": 1
+      }
     },
     "walk_on": {
       "label": "dialogue.hanne_talk.walk_on",
@@ -68,6 +92,11 @@
               "item": "well_rope",
               "equals": true
             }
+          },
+          {
+            "op": "visited_count",
+            "room": "withy_ledge",
+            "at_least": 1
           }
         ]
       }
@@ -93,9 +122,118 @@
               "fact": "watch_wise",
               "equals": true
             }
+          },
+          {
+            "op": "visited_count",
+            "room": "hospice_gate",
+            "at_least": 1
           }
         ]
       }
+    },
+    "cook": {
+      "label": "dialogue.hanne_talk.cook",
+      "narration": "narration.hanne_talk.cook",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "skill_cooking",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "cooking"
+        }
+      ]
+    },
+    "preserve": {
+      "label": "dialogue.hanne_talk.preserve",
+      "narration": "narration.hanne_talk.preserve",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_preserve",
+              "equals": true
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "cooking",
+            "at_least": 2
+          },
+          {
+            "op": "any",
+            "items": [
+              {
+                "op": "has_item",
+                "item": "perch_01"
+              },
+              {
+                "op": "has_item",
+                "item": "perch_02"
+              },
+              {
+                "op": "has_item",
+                "item": "perch_03"
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "preserve"
+        }
+      ]
+    },
+    "feast": {
+      "label": "dialogue.hanne_talk.feast",
+      "narration": "narration.hanne_talk.feast",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "skill_feast",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "skill.acquire",
+          "skill": "feast"
+        }
+      ]
+    },
+    "osk": {
+      "label": "dialogue.hanne_talk.osk",
+      "narration": "narration.hanne_talk.osk",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "osk_asked",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "osk_told",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "asked": true
     }
   }
 }

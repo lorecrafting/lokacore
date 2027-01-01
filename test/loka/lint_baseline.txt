@@ -67,7 +67,6 @@ toolbox_showcase areas/fell_road/reactions/soaked_enter.json: writes state with 
 toolbox_showcase areas/fell_road/reactions/soaked_fold.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/fell_road/reactions/soaked_hour.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/fell_road/reactions/song.json: writes state with no narrate step and no "silent": true
-toolbox_showcase areas/fell_road/reactions/song_orla.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/homestead/reactions/sow.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/magic/reactions/spark.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/homestead/reactions/take_eel_01.json: writes state with no narrate step and no "silent": true

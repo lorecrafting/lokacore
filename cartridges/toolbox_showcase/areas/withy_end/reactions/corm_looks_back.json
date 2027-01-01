@@ -1,0 +1,20 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_hearth",
+    "npc": "corm"
+  },
+  "when": {
+    "op": "fact_compare",
+    "fact": "corm_looks_away",
+    "equals": true
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "corm_looks_away",
+      "value": false
+    }
+  ]
+}

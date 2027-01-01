@@ -14,9 +14,17 @@
   ],
   "daily_schedule": {
     "2": "withy_hearth",
+    "8": "withy_green",
+    "9": "withy_hearth",
     "10": "withy_green",
-    "13": "withy_hearth",
-    "14": "withy_green",
+    "12": "withy_hearth",
+    "13": "withy_green",
+    "15": "withy_hearth",
+    "16": "withy_green",
+    "18": "withy_hearth",
+    "19": "withy_green",
+    "20": "withy_hearth",
+    "21": "withy_green",
     "22": "hospice_gate"
   },
   "room_line_variants": [

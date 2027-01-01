@@ -111,9 +111,25 @@
         },
         {
           "when": {
-            "op": "status_active",
-            "subject": "self",
-            "status": "wet"
+            "op": "all",
+            "items": [
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "soaked"
+              },
+              {
+                "op": "named",
+                "key": "withy_rain"
+              }
+            ]
+          },
+          "description": "detail.ledge_rock.rain"
+        },
+        {
+          "when": {
+            "op": "named",
+            "key": "withy_wet"
           },
           "description": "detail.ledge_rock.wet"
         },
@@ -168,6 +184,14 @@
             "status": "water_breath"
           },
           "description": "detail.ledge_drain.breath"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "drain_echo",
+            "equals": true
+          },
+          "description": "detail.ledge_drain.echo"
         }
       ]
     },

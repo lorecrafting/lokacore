@@ -267,6 +267,7 @@ test('body 12: a song inspires the player and Orla, dex 12 wins the throw; both 
     'narration.play_song',
     'tip.play_song',
     'narration.inspired.applied',
+    'narration.song_orla',
   ]);
   w = song.world;
   assert.ok(labels(w).includes('condition.inspired'));

@@ -71,12 +71,12 @@
   },
   "known_npcs": [
    {
-    "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
-    "name": "npc.aldous.short"
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "name": "npc.hob.short"
    },
    {
-    "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
-    "name": "npc.hob.short"
+    "id": "c02e04c1-54a8-850e-ac17-20b61b7c9630",
+    "name": "npc.aldous.short"
    }
   ],
   "levelling": {
@@ -121,21 +121,6 @@
     "next": 3,
     "locked": true,
     "profession": "profession.healer"
-   },
-   {
-    "skill": {
-     "cartridge_id": "toolbox_showcase",
-     "cartridge_version": "0.0.1",
-     "kind": "skill",
-     "key": "careful"
-    },
-    "label": "skill.careful.label",
-    "requirement": "skill.careful.requirement",
-    "acquired": false,
-    "qualified": true,
-    "usable": false,
-    "locked": true,
-    "profession": "profession.herbalist"
    },
    {
     "skill": {
@@ -224,7 +209,7 @@
     "level": 0,
     "uses": 0,
     "next": 2,
-    "profession": "profession.kitchen"
+    "profession": "profession.homesteader"
    },
    {
     "skill": {
@@ -266,6 +251,23 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "feel_mood"
+    },
+    "label": "skill.feel_mood.label",
+    "requirement": "skill.feel_mood.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.listener"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "herbs"
     },
     "label": "skill.herbs.label",
@@ -299,6 +301,24 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "know_lie"
+    },
+    "label": "skill.know_lie.label",
+    "requirement": "skill.know_lie.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "locked": true,
+    "profession": "profession.listener"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "pick"
     },
     "label": "skill.pick.label",
@@ -316,15 +336,18 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
-     "key": "rare_herbs"
+     "key": "preserve"
     },
-    "label": "skill.rare_herbs.label",
-    "requirement": "skill.rare_herbs.requirement",
+    "label": "skill.preserve.label",
+    "requirement": "skill.preserve.requirement",
     "acquired": false,
     "qualified": true,
     "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3,
     "locked": true,
-    "profession": "profession.herbalist"
+    "profession": "profession.homesteader"
    },
    {
     "skill": {
@@ -348,24 +371,6 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
-     "key": "salves"
-    },
-    "label": "skill.salves.label",
-    "requirement": "skill.salves.requirement",
-    "acquired": false,
-    "qualified": true,
-    "usable": false,
-    "level": 0,
-    "uses": 0,
-    "next": 4,
-    "locked": true,
-    "profession": "profession.herbalist"
-   },
-   {
-    "skill": {
-     "cartridge_id": "toolbox_showcase",
-     "cartridge_version": "0.0.1",
-     "kind": "skill",
      "key": "stealth"
     },
     "label": "skill.stealth.label",
@@ -377,6 +382,23 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "tales"
+    },
+    "label": "skill.tales.label",
+    "requirement": "skill.tales.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "profession": "profession.singer"
    },
    {
     "skill": {
@@ -428,6 +450,24 @@
     "uses": 0,
     "next": 1,
     "profession": "profession.woodcraft"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "win_over"
+    },
+    "label": "skill.win_over.label",
+    "requirement": "skill.win_over.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 2,
+    "locked": true,
+    "profession": "profession.singer"
    },
    {
     "skill": {
@@ -507,7 +547,7 @@
     "available": true,
     "direction": "down",
     "sight": {
-     "room": "3f7be222-cc48-8fb0-b007-f6d17119bd7f",
+     "room": "6514913d-4eee-8eae-857e-c5bd36d48735",
      "title": "room.sapper_stair.title",
      "entities": []
     }
@@ -520,17 +560,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
+       "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "7fe722a7-4730-80ff-afdf-8c18385f2ac0",
+       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "764663c3-8946-84b1-b8f9-81886ce0b748",
+       "id": "bee16550-3787-8858-8fd5-961393e5e99e",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -545,7 +585,7 @@
      "title": "room.boar_run.title",
      "entities": [
       {
-       "id": "9c602831-e905-8f59-ab25-e9f615e2669c",
+       "id": "9a0f312a-387f-8e76-8eb6-1f14e438f88a",
        "name": "npc.boar.short",
        "kind": "npc"
       }
@@ -560,12 +600,12 @@
      "title": "room.goblin_pit.title",
      "entities": [
       {
-       "id": "d1f9e84b-3a45-821c-87ac-57a5a500828f",
+       "id": "135171af-5b84-8628-8519-bc1738128ab5",
        "name": "npc.goblin.short",
        "kind": "npc"
       },
       {
-       "id": "f8a3c4aa-c113-8fa9-9bc1-11ec88f1402e",
+       "id": "d62ee2ff-186f-8433-9ca1-ab79cede60ae",
        "name": "npc.goblin.short",
        "kind": "npc"
       }
@@ -580,12 +620,12 @@
      "title": "room.gate_yard.title",
      "entities": [
       {
-       "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
+       "id": "639d7e64-e7d3-8a5f-b6eb-e5f1a4cd6afc",
        "name": "npc.gil.short",
        "kind": "npc"
       },
       {
-       "id": "eb1223d5-8319-8781-a70f-0a64e3a9a985",
+       "id": "2d56c2ba-0c40-8b90-aaa4-deafc9c16c53",
        "name": "npc.raider.short",
        "kind": "npc"
       }
@@ -636,7 +676,7 @@
     },
     "input": [],
     "target_ids": [
-     "13e64759-6fc3-8b88-ade5-56dbaa5d940d"
+     "c2dcc404-9fda-84ea-af86-4596e9beb2d6"
     ],
     "available": true
    },
@@ -701,13 +741,13 @@
   ],
   "notices": [
    {
-    "id": "13e64759-6fc3-8b88-ade5-56dbaa5d940d",
+    "id": "c2dcc404-9fda-84ea-af86-4596e9beb2d6",
     "key": "sign_combat",
     "title": "detail.sign_combat.title",
     "description": "detail.sign_combat.description"
    },
    {
-    "id": "c2dcc404-9fda-84ea-af86-4596e9beb2d6",
+    "id": "699d2010-15a3-8a4a-936b-e8e55b4fa065",
     "key": "yard_gate",
     "title": "detail.yard_gate.title",
     "description": "detail.yard_gate",
@@ -726,7 +766,7 @@
   ],
   "entities": [
    {
-    "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
+    "id": "c02e04c1-54a8-850e-ac17-20b61b7c9630",
     "name": "npc.aldous.short",
     "words": {
      "bare": "npc.aldous.bare"
@@ -772,7 +812,7 @@
     "room_line": "npc.aldous.room"
    },
    {
-    "id": "f75066b4-beb1-826b-8f26-8b70e58a9bf3",
+    "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
     "name": "item.poultice.short",
     "words": {
      "article": "a",
@@ -800,7 +840,7 @@
   ],
   "inventory": [
    {
-    "id": "3c98975c-59f3-8f8a-9869-abc2628aef02",
+    "id": "bffa6929-54f0-8e7e-aeb0-41086771a75a",
     "name": "item.training_sword.short",
     "words": {
      "article": "a",
@@ -851,8 +891,8 @@
       },
       "input": [],
       "target_ids": [
-       "3c98975c-59f3-8f8a-9869-abc2628aef02",
-       "88d0018b-7bfd-89be-aef9-dc1d36e5e929"
+       "bffa6929-54f0-8e7e-aeb0-41086771a75a",
+       "c02e04c1-54a8-850e-ac17-20b61b7c9630"
       ]
      },
      {

@@ -1,0 +1,27 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "share_perch"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "co_present": true
+    },
+    {
+      "op": "status.apply",
+      "status": "well_fed",
+      "co_present": true
+    },
+    {
+      "op": "status.apply",
+      "status": "well_fed"
+    },
+    {
+      "op": "status.apply",
+      "status": "calm"
+    }
+  ]
+}
