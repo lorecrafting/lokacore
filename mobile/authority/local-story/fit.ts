@@ -35,6 +35,22 @@ import { load, transaction, UPSERT, type Db, type Meta } from './store.ts';
  * it was tried: beside any other cartridge the entry carries nothing.
  */
 export type Carried = { rules_hash: string; kernel_api: string; into: string };
+const SHAPE = { into: /^[0-9a-f]{64}$/, kernel_api: /^\d+\.\d+$/, rules_hash: /^[0-9a-f]{64}$/ };
+
+/**
+ * The list as the release `into` may use it. One entry that is not whole, is there twice or was tried in another
+ * release, and nothing is carried: an older save is then refused, and kept.
+ */
+export function carriedInto(into: string, list: unknown): readonly Carried[] {
+  const whole = (c: Record<string, unknown> | null) =>
+    !!c &&
+    Object.keys(c).sort().join() === Object.keys(SHAPE).join() &&
+    Object.entries(SHAPE).every(([k, form]) => typeof c[k] === 'string' && form.test(c[k])) &&
+    c.into === into;
+  const good = Array.isArray(list) && list.every(whole);
+  const pairs = good && new Set(list.map((c) => `${c.rules_hash} ${c.kernel_api}`));
+  return pairs && pairs.size === list.length ? list : [];
+}
 type Pin = Meta['pin'];
 
 /** What a pin says of the release it names (10 §32). */
@@ -59,11 +75,8 @@ const carrier = (releases: readonly Release[], pin: Pin) =>
     ({ carries, fresh: { cartridge } }) =>
       pin.cartridge_id === cartridge.manifest.id &&
       pin.cartridge_version === cartridge.manifest.version &&
-      carries?.some(
-        (c) =>
-          c.rules_hash === pin.rules_hash &&
-          c.kernel_api === pin.kernel_api &&
-          c.into === rulesHash(cartridge),
+      carriedInto(rulesHash(cartridge), carries).some(
+        (c) => c.rules_hash === pin.rules_hash && c.kernel_api === pin.kernel_api,
       ),
   );
 

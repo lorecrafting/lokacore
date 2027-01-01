@@ -11,7 +11,7 @@ import { startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
 import { newWorld } from '../../../kernel/ts/src/runtime/world.ts';
 import { CartridgeError, corrupt, identityOf, load, reconcile, replace } from './store.ts';
 import type { Db, Meta } from './store.ts';
-import { fitted, listed, opens, pinOf, repin, type Carried } from './fit.ts';
+import { fitted, listed, opens, pinOf, repin } from './fit.ts';
 import { chronicle } from './chronicle.ts';
 import { narration } from './narration.ts';
 import { opener } from './combat-receipt.ts';
@@ -44,7 +44,7 @@ export type Reply =
   | Saved;
 
 /** An installed release (10 §16); the app bundles them newest first and downloads none (PREP-03). */
-export type Release = { content_hash: string; fresh: World; carries?: readonly Carried[] };
+export type Release = { content_hash: string; fresh: World; carries?: unknown };
 
 /**
  * What the host supplies besides the releases: the build's kernel version (ADR-075 RunIds) and a

@@ -46,11 +46,9 @@ export const locked = (f: Failed) =>
 export const KEPT = "Your save is kept. Please don't delete the app.";
 
 /**
- * The line under the save-error headline: a dev cartridge error's own text (save.md); an unconfirmed
- * Start over its words; the browser's save-file lock a sentence; in a dev build (`?dev=1`) any other
- * failure's kind over its message (loka-hcnlh.125); else, never a raw code or exception text: none for
- * a message that is empty or only the kind, any other one plain sentence. ponytail: the lock is matched
- * on its message text (Chrome's, Safari's bare InvalidStateError).
+ * The line under the save-error headline (save.md). In a dev build any failure's kind stands over its message
+ * (loka-hcnlh.125); else never a raw code or exception text: one plain sentence, or none for a save that names no
+ * cause. ponytail: the lock is matched on its message text (Chrome's, Safari's bare InvalidStateError).
  */
 export const detail = (f: Failed, dev = false) =>
   f.code === 'start_over_pending' // first: a dev cartridge_error starts over too (loka-hcnlh.110)
@@ -64,7 +62,9 @@ export const detail = (f: Failed, dev = false) =>
             ? `${f.kind}\n${f.message}` // kind over message
             : f.message
           : f.message === f.kind || !f.message
-            ? undefined
+            ? f.kind === 'pinned_release_missing'
+              ? KEPT
+              : undefined
             : f.startOver
               ? 'The save could not be opened.'
               : `The save could not be opened. ${KEPT}`;

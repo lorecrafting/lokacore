@@ -13,6 +13,7 @@ config.watchFolders = [
   path.resolve(__dirname, '../../kernel/ts/src'),
   path.resolve(__dirname, '../../kernel/ts/play'), // the in-game builder's card logic and registry
   path.resolve(__dirname, '../../protocol'),
+  path.resolve(__dirname, '../../cartridges/toolbox_showcase/releases'), // the older releases App.tsx carries
 ];
 // The kernel version's commit (ADR-075 §3), inlined into the bundle as EXPO_PUBLIC_KERNEL_COMMIT:
 // HEAD, with -dirty when the tree has changes (never the bare HEAD then); unset when git fails.
