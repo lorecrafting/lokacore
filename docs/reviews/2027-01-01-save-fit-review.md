@@ -50,3 +50,6 @@ to any trial, so closing the gap would not help: it is the kept saves' play befo
 Not checked: a phone, a power cut, a browser, a world of the owner's, the release command that will write the list.
 
 Verdict: CHANGES REQUIRED
+
+After the review: S1 fixed by the PM at `2cddd1ee7` (`paced`, `fit.ts`; three damaged rows in `fit_numbers.test.ts`, red without it). N1 goes
+to the release command's slice. The second opinion checks both.
