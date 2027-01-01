@@ -1,5 +1,6 @@
 // The writes Undo goes back through: the strip's chip names the last (Build.tsx), and those before it are kept for when
 // that one is taken back (final review F24). In storage, as a write's compile reloads the page.
+import { stores } from './build.ts';
 import type { Wrote } from './field.tsx';
 import type { api } from './page.ts';
 
@@ -13,8 +14,12 @@ type Move = { from: string; to: string };
 /** Each Move to area by its journal id, and each Undo of one: taken back, the thing is only elsewhere (newborn.ts `undone`).
  * ponytail: none is ever dropped, some 100 bytes each. */
 export const moves = new Map<number, Move>();
+/** The moves another tab stored stay. */
 const store = (w?: Done) =>
-  localStorage.setItem(KEPT, JSON.stringify({ w, past, moves: [...moves] }));
+  stores(
+    KEPT,
+    JSON.stringify({ w, past, moves: [...new Map([...(kept().moves ?? []), ...moves])] }),
+  );
 const kept = (): { w?: Done; past?: Done[]; moves?: [number, Move][] } => {
   try {
     return JSON.parse(localStorage.getItem(KEPT) ?? 'null') ?? {};

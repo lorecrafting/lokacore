@@ -271,7 +271,8 @@ test('closing the tab asks for words not saved, wherever they wait, and for noth
     ['a name left', name(key(TALK, 'choices', '+'), { value: '' }), false],
     ['a name with a box of its own', name('money npc_1', { value: 'psi', dataset: { box: 'money npc_1' } }), true], // prettier-ignore
     ['words for an Add not answered', () => cursorIn({ id: 'loka-ahead', value: 'psi' }), true],
-    ['a search', () => cursorIn({ value: 'psi', dataset: { finds: '' } }), false],
+    ['a search', name('say a', { value: 'psi', dataset: { finds: '' } }), false],
+    ['a title not renamed', () => void drafts.set('title:part:0', 'psi'), true],
   ];
   const was = globalThis.document;
   for (const [what, leaves, asks] of CASES) {

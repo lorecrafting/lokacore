@@ -6,7 +6,7 @@ import { laneOf } from '../../../../kernel/ts/play/flow.ts';
 import { size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { drafts } from './formwrite.ts';
+import { drafts, over } from './formwrite.ts';
 import { known } from './known.ts';
 import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
@@ -91,10 +91,16 @@ const field = (
     placeholder={empty}
     placeholderTextColor={ink('dim')}
     defaultValue={drafts.get(id) ?? shown}
-    onChangeText={(v) => void drafts.set(id, v)}
+    onChangeText={(v) => (drafts.set(id, v), over.has(id) || over.set(id, shown ?? ''))}
     style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
   />
 );
+/** Its title stays typed until the story shows it (story.tsx `settled`); written, closing the tab asks no more for it. */
+const rename = (id: string, now: string, go: (to: string) => Promise<unknown>) =>
+  act(WORDS.retitle, async () => {
+    const to = drafts.get(title(id)) ?? now;
+    if ((await run(() => go(to))) && drafts.has(title(id))) over.set(title(id), to);
+  });
 // ponytail: /story gives a beat's refs, not its shorts; `dir/key` is bound when the beat binds that key
 // under a kind `dir` starts with (npcs: npc), a dialogue's choice as its dialogue
 const bound = (short: string, refs: string[]) => {
@@ -163,10 +169,7 @@ export function beatTray(b: L.Beat, s: L.Story) {
   return [
     <View key="edit" style={ACTS}>
       {field(WORDS.name, title(id), now)}
-      {act(
-        WORDS.retitle,
-        () => void run(() => ed.titleBeat(b.part, b.n, drafts.get(title(id)) ?? now)),
-      )}
+      {rename(id, now, (to) => ed.titleBeat(b.part, b.n, to))}
       {rare(WORDS.remove, () => void run(drop))}
       {act(WORDS.knowledge, () => known.open(`knowledge:${b.n}`))}
       {act(WORDS.binds, fold, binding === id)}
@@ -206,7 +209,7 @@ export function partTray(part: number, s: L.Story) {
   return [
     <View key="edit" style={ACTS}>
       {field(WORDS.name, title(id), now)}
-      {act(WORDS.retitle, () => void run(() => ed.titlePart(part, drafts.get(title(id)) ?? now)))}
+      {rename(id, now, (to) => ed.titlePart(part, to))}
       {rare(WORDS.remove, () => void run(drop))}
     </View>,
     <View key="numbers" style={{ paddingTop: space.sm }}>

@@ -5,7 +5,7 @@
 // up on its neighbour, with that question, and a page's one line's words stay in Checks alone once it has several;
 // find a page's line by its words if authors meet it.
 import { saving } from '../prose_rules.ts';
-import { ahead } from './focus.ts';
+import { ahead, finding } from './focus.ts';
 import { cursor, drafts, holding, lines, over, sending, unmade, type Step } from './formwrite.ts';
 import { reloading } from './hold.ts';
 
@@ -66,7 +66,9 @@ const loses = () => {
     holding.some((h) => h.ops.some((o) => says(o.value))) ||
     [...drafts].some(
       ([key, typed]) =>
-        (fields.has(key) || key.includes('.cut page ') || typed === here) &&
+        (fields.has(key) ||
+          /^title:|\.cut page /.test(key) || // a title waits for its Rename, in sight or not
+          (typed === here && !finding())) &&
         typed.trim() &&
         typed !== over.get(key), // typed back to the file's, or emptied: nothing
     )

@@ -41,3 +41,15 @@ test('a move is stored beside the chip, over a damaged entry too', async () => {
   moved(9, { from: 'b', to: 'a' });
   assert.equal(await restored(journal), undefined);
 });
+
+// Break (review of #1040): a tab that stores its chip drops the moves another tab stored, and the words waiting there go with Undo.
+test('a move stored by another tab stays', async () => {
+  const other = (await import(
+    `./build/undos.ts?${'other tab'}`
+  )) as typeof import('./build/undos.ts');
+  other.moved(20, { from: 'a', to: 'b' });
+  keepLast({ ids: [21], what: 'shop' });
+  const anew = (await import(`./build/undos.ts?${'anew'}`)) as typeof import('./build/undos.ts');
+  await anew.restored(async () => [200, []]);
+  assert.deepEqual(anew.moves.get(20), { from: 'a', to: 'b' });
+});

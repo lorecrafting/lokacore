@@ -9,7 +9,7 @@ import { ink } from './build.ts';
 import { unread } from './contents.tsx'; // a cycle: read at render time only
 import './facts.tsx'; // the Facts page
 import './follow.tsx'; // Trace, Consequences, Knowledge and Pacing
-import { drafts, opened, toggle } from './formwrite.ts';
+import { drafts, opened, over, toggle } from './formwrite.ts';
 import { heading } from './homes.tsx';
 import { known } from './known.ts';
 import { nameList } from './namelist.tsx';
@@ -97,7 +97,8 @@ const addPart = (s: L.Story) =>
 /** A typed title is kept until the story shows it, not until its write: typed on or pressed again meanwhile,
  * it still counts. Every row's, as a reload forgets which was picked. */
 function settled(o: ReturnType<typeof L.outlineOf>) {
-  const shown = (id: string, now: string) => drafts.get(id) === now && drafts.delete(id);
+  const shown = (id: string, now: string) =>
+    drafts.get(id) === now && (drafts.delete(id), over.delete(id));
   o?.parts.forEach((name, i) => shown(title(`part:${i}`), name ?? ''));
   o?.beats.forEach((b) => shown(title(`beat:${b.n}`), b.title ?? ''));
 }
