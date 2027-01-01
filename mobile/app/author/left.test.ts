@@ -94,6 +94,7 @@ for (const [what, file, via, at, typed, adds] of SENT)
 // opens the page with neither the box nor the Add that has them again.
 test('words of a field the file has not lead to its box, or to its Add', async () => {
   const { openLeft } = await import('./build/lintsaid.ts');
+  const { addsKey } = await import('./build/itempage.tsx');
   const { leftFields } = await import('./build/linedraft.ts');
   const { fieldOf } = await import('./build/checksaid.ts');
   const leads = async (at: string) => {
@@ -106,6 +107,7 @@ test('words of a field the file has not lead to its box, or to its Add', async (
   };
   const its = await leads(key(ACTION, 'reason'));
   assert.equal((await box(its))?.props.defaultValue, 'psi');
+  assert.equal(opened.has(addsKey(ACTION)), false, 'its box is drawn: no Add to look in');
   for (const its of [[ITEM], ['areas/town.json', 'items', 'lamp']] as [string, ...string[]][]) {
     const bare = await leads(key(...its, 'words', 'bare')); // one in an area's one file too
     await press1((n) => label(n) === 'Name inside a sentence');
