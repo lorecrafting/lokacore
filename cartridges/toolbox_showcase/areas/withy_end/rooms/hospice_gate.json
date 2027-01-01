@@ -42,7 +42,10 @@
   ],
   "details": {
     "wicket_lock": {
-      "aliases": ["lock", "wicket_lock"],
+      "aliases": [
+        "lock",
+        "wicket_lock"
+      ],
       "description": "detail.wicket_lock",
       "title": "detail.wicket_lock.title",
       "rating": 1,
@@ -58,7 +61,11 @@
       ]
     },
     "gate_stack": {
-      "aliases": ["stack", "woodpile", "firewood"],
+      "aliases": [
+        "stack",
+        "woodpile",
+        "firewood"
+      ],
       "description": "detail.gate_stack",
       "title": "detail.gate_stack.title",
       "rating": 1

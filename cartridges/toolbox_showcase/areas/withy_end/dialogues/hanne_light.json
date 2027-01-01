@@ -1,0 +1,44 @@
+{
+  "npc": "hanne",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      {
+        "op": "has_item",
+        "item": "rushlight"
+      }
+    ]
+  },
+  "prompt": "dialogue.hanne_light.prompt",
+  "roles": {
+    "hanne": {
+      "role": "npc",
+      "npc": "hanne"
+    },
+    "rushlight": {
+      "role": "item",
+      "item": "rushlight"
+    }
+  },
+  "choices": {
+    "give": {
+      "label": "dialogue.hanne_light.give",
+      "narration": "narration.hanne_light.give",
+      "then": "end",
+      "hand_over": {
+        "item": "rushlight",
+        "to": "hanne"
+      }
+    },
+    "walk_on": {
+      "label": "dialogue.hanne_light.walk_on",
+      "narration": "narration.hanne_light.walk_on",
+      "then": "end"
+    }
+  }
+}

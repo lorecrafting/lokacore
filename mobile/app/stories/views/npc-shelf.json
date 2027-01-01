@@ -11,7 +11,7 @@
      "z": 0
     },
     {
-     "id": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "id": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "title": "room.village_green.title",
      "x": 0,
      "y": 2,
@@ -21,11 +21,11 @@
    "links": [
     {
      "from": "470b4175-5b92-89c1-bdac-645a128dc72f",
-     "to": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "to": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "direction": "south"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "to": "470b4175-5b92-89c1-bdac-645a128dc72f",
      "direction": "north"
     }
@@ -52,35 +52,35 @@
      "direction": "west"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "direction": "east"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "direction": "south"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "direction": "up"
     },
     {
-     "from": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "from": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "direction": "west"
     }
    ]
   },
   "known_npcs": [
    {
-    "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
     "name": "npc.hob.short"
    },
    {
-    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
-    "name": "npc.nell.short"
+    "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
+    "name": "npc.reeve.short"
    },
    {
-    "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
-    "name": "npc.reeve.short"
+    "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
+    "name": "npc.nell.short"
    }
   ],
   "levelling": {
@@ -142,6 +142,22 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -164,7 +180,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -192,7 +209,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -206,7 +224,23 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -279,7 +313,7 @@
   ],
   "topics": [],
   "place": {
-   "id": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+   "id": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
    "title": {
     "key": "room.village_green.title"
    },
@@ -293,16 +327,16 @@
     "available": true,
     "direction": "east",
     "sight": {
-     "room": "308fdba0-75a4-8483-9ac3-7c91575c75c1",
+     "room": "2de11812-eff4-801c-9a6e-ab526f783330",
      "title": "room.warden_gate.title",
      "entities": [
       {
-       "id": "13951eb1-f988-89b1-9bf2-a9fb73caa1bc",
+       "id": "04dac7ba-1545-88b2-8e8c-44ab156be014",
        "name": "npc.tam.short",
        "kind": "npc"
       },
       {
-       "id": "4eec3894-027a-8584-9797-f7fdcd3641e5",
+       "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
        "name": "npc.warden.short",
        "kind": "npc"
       }
@@ -317,17 +351,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+       "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "3dad0219-52f4-8518-ba70-74e427893bdd",
+       "id": "ec6a2b0d-b917-8425-8cac-63c888eed0aa",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
+       "id": "d5a6adf6-dc23-847c-9436-62f3a288bd99",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -338,21 +372,21 @@
     "available": true,
     "direction": "south",
     "sight": {
-     "room": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
+     "room": "635dd81f-7dee-8017-a1ce-ba4049a60174",
      "title": "room.moot_hall.title",
      "entities": [
       {
-       "id": "ca9abb6b-add9-8496-9f83-3c6069959fb6",
+       "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
        "name": "npc.bess.short",
        "kind": "npc"
       },
       {
-       "id": "2d56c2ba-0c40-8b90-aaa4-deafc9c16c53",
+       "id": "0b3ebcd4-4cc4-8913-aeb9-7e9def688005",
        "name": "item.hall_roll.short",
        "kind": "item"
       },
       {
-       "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
+       "id": "ca479bb2-783b-89b8-8948-2ebc1bd65d0e",
        "name": "item.hall_strongbox.short",
        "kind": "item"
       }
@@ -363,7 +397,7 @@
     "available": true,
     "direction": "up",
     "sight": {
-     "room": "329aae20-7fc7-8e3d-9119-ad44c022c439",
+     "room": "b03b53e3-456d-8c7a-b056-ff22f4adf06d",
      "title": "room.mill.title",
      "entities": []
     }
@@ -376,7 +410,7 @@
      "title": "room.church.title",
      "entities": [
       {
-       "id": "0b3ebcd4-4cc4-8913-aeb9-7e9def688005",
+       "id": "2e77ec0a-8470-80dd-9f2e-b9522fb2d664",
        "name": "item.parish_roll.short",
        "kind": "item"
       }
@@ -427,7 +461,7 @@
     },
     "input": [],
     "target_ids": [
-     "695264ac-d0fd-8ff9-a2ce-a5bc68ecd3e8"
+     "f6fc60a2-0eb4-8a50-8ed8-38cd3dbd0f1a"
     ],
     "available": true
    },
@@ -492,7 +526,7 @@
   ],
   "notices": [
    {
-    "id": "695264ac-d0fd-8ff9-a2ce-a5bc68ecd3e8",
+    "id": "f6fc60a2-0eb4-8a50-8ed8-38cd3dbd0f1a",
     "key": "sign_social",
     "title": "detail.sign_social.title",
     "description": "detail.sign_social.description"
@@ -500,7 +534,7 @@
   ],
   "entities": [
    {
-    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
+    "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
     "name": "npc.nell.short",
     "words": {
      "bare": "npc.nell.bare"
@@ -537,7 +571,7 @@
     ],
     "shop": [
      {
-      "item_id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
+      "item_id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
       "name": "item.bread.short",
       "buy": {
        "price": 4,
@@ -553,7 +587,7 @@
     "room_line": "npc.nell.room"
    },
    {
-    "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
+    "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
     "name": "npc.reeve.short",
     "words": {
      "article": "the",
@@ -592,7 +626,7 @@
     "room_line": "npc.reeve.room"
    },
    {
-    "id": "30c00822-6fb5-833d-a05e-7787134bea59",
+    "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
     "name": "item.apple.short",
     "words": {
      "article": "an",
@@ -617,7 +651,7 @@
     "room_line": "item.apple.room"
    },
    {
-    "id": "493b440f-e305-8b5b-b4d1-300ba594a9fc",
+    "id": "a73c20e5-6215-859b-a573-fd34b4ffc92d",
     "name": "item.letter.short",
     "words": {
      "article": "a",
@@ -644,7 +678,7 @@
   ],
   "inventory": [
    {
-    "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
+    "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
     "name": "item.bread.short",
     "words": {
      "article": "a",
@@ -678,8 +712,8 @@
       },
       "input": [],
       "target_ids": [
-       "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
-       "8a445b6f-2095-87c7-9a12-852d422d4599"
+       "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+       "ec67c9b8-0fee-8470-bec6-ed8e5004b754"
       ]
      },
      {
@@ -694,8 +728,8 @@
       },
       "input": [],
       "target_ids": [
-       "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
-       "dc5fce99-4e8a-89d0-9a6b-72be27764473"
+       "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+       "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1"
       ]
      },
      {
@@ -710,7 +744,7 @@
       },
       "input": [],
       "target_ids": [
-       "ab0ecc27-da55-8e79-a207-6e4cb55436c9"
+       "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae"
       ],
       "available": true
      }
@@ -830,11 +864,11 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "8a445b6f-2095-87c7-9a12-852d422d4599"
+   "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754"
   },
   {
    "kind": "shelf",
-   "id": "8a445b6f-2095-87c7-9a12-852d422d4599"
+   "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754"
   }
  ],
  "log": [
@@ -843,7 +877,7 @@
  ],
  "combatLog": [],
  "details": {
-  "8a445b6f-2095-87c7-9a12-852d422d4599": [
+  "ec67c9b8-0fee-8470-bec6-ed8e5004b754": [
    "You buy it."
   ]
  }

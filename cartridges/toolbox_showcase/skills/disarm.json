@@ -3,5 +3,6 @@
   "requirement": "skill.disarm.requirement",
   "growth": [
     1
-  ]
+  ],
+  "profession": "profession.scout"
 }

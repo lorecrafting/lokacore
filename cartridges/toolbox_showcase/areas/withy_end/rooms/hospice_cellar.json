@@ -1,0 +1,29 @@
+{
+  "name": "room.hospice_cellar.title",
+  "description": "room.hospice_cellar.description",
+  "dark_description": "room.hospice_cellar.dark",
+  "exits": {
+    "up": {
+      "to": "hospice_ward"
+    }
+  },
+  "details": {
+    "press_lock": {
+      "aliases": [
+        "lock"
+      ],
+      "description": "detail.press_lock",
+      "title": "detail.press_lock.title",
+      "rating": 1
+    },
+    "press_boards": {
+      "aliases": [
+        "boards",
+        "doors"
+      ],
+      "description": "detail.press_boards",
+      "title": "detail.press_boards.title",
+      "rating": 10
+    }
+  }
+}

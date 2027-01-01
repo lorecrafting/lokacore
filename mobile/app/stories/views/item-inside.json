@@ -117,11 +117,11 @@
   },
   "known_npcs": [
    {
-    "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
     "name": "npc.hob.short"
    },
    {
-    "id": "676a7640-aee6-8d70-a326-ed19a6d9a130",
+    "id": "a1451e93-408d-8bbb-8485-a3c04b023270",
     "name": "npc.farmer.short"
    }
   ],
@@ -184,6 +184,22 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -206,7 +222,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -234,7 +251,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -248,7 +266,23 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -334,16 +368,16 @@
     "available": true,
     "direction": "east",
     "sight": {
-     "room": "7d88a524-5246-885e-a937-f6be4219ad48",
+     "room": "44819c06-9e90-8f1f-9f6c-87094560cc30",
      "title": "room.pond.title",
      "entities": [
       {
-       "id": "bc13b805-57dc-8d94-86db-65d89f134ad4",
+       "id": "9bef0b0f-b2ab-860c-a3eb-6e75bd81e857",
        "name": "item.pond_water.short",
        "kind": "item"
       },
       {
-       "id": "070b866b-771e-858a-bc9d-634eb4dbe1d0",
+       "id": "c9efb5ea-df51-8e53-a6fb-53b0fabfb73a",
        "name": "item.rod.short",
        "kind": "item"
       }
@@ -367,7 +401,7 @@
      "title": "room.farm_kitchen.title",
      "entities": [
       {
-       "id": "d74bfe67-ee0c-839e-b5e1-ef2095ae3109",
+       "id": "fae561a6-53e6-8a8c-bd7c-19430abda2ac",
        "name": "npc.cook.short",
        "kind": "npc"
       }
@@ -382,17 +416,17 @@
      "title": "room.glade.title",
      "entities": [
       {
-       "id": "ca479bb2-783b-89b8-8948-2ebc1bd65d0e",
+       "id": "5c9260ce-a859-8b44-9028-3ed4fa2be863",
        "name": "item.pelt_01.short",
        "kind": "item"
       },
       {
-       "id": "cd96d994-df5b-8158-b798-019f0397c557",
+       "id": "c45b7922-98ac-8f26-9c20-2fd11bbec117",
        "name": "item.pelt_02.short",
        "kind": "item"
       },
       {
-       "id": "f4074819-6c28-8215-a5ce-4c303c2ba4b3",
+       "id": "93423a83-c48b-8bff-bc43-787f29edc863",
        "name": "item.pelt_03.short",
        "kind": "item"
       }
@@ -493,7 +527,7 @@
   ],
   "entities": [
    {
-    "id": "676a7640-aee6-8d70-a326-ed19a6d9a130",
+    "id": "a1451e93-408d-8bbb-8485-a3c04b023270",
     "name": "npc.farmer.short",
     "words": {
      "article": "the",
@@ -586,7 +620,7 @@
         "quoted_price"
        ],
        "target_ids": [
-        "676a7640-aee6-8d70-a326-ed19a6d9a130"
+        "a1451e93-408d-8bbb-8485-a3c04b023270"
        ],
        "available": false,
        "reason": {
@@ -630,7 +664,7 @@
         "quoted_price"
        ],
        "target_ids": [
-        "676a7640-aee6-8d70-a326-ed19a6d9a130"
+        "a1451e93-408d-8bbb-8485-a3c04b023270"
        ],
        "available": true
       }
@@ -668,7 +702,7 @@
         "quoted_price"
        ],
        "target_ids": [
-        "676a7640-aee6-8d70-a326-ed19a6d9a130"
+        "a1451e93-408d-8bbb-8485-a3c04b023270"
        ],
        "available": true
       }
@@ -677,7 +711,7 @@
     "room_line": "npc.farmer.room"
    },
    {
-    "id": "66998c23-25e1-8de8-8284-f78446a85745",
+    "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca",
     "name": "item.dead_rat.short",
     "words": {
      "article": "a",
@@ -702,7 +736,7 @@
     "room_line": "item.dead_rat.room"
    },
    {
-    "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
+    "id": "84596f20-3ba6-865a-b243-8ccbae9fc4fb",
     "name": "item.holding_apple.short",
     "words": {
      "article": "a",
@@ -727,7 +761,7 @@
     "room_line": "item.holding_apple.room"
    },
    {
-    "id": "84596f20-3ba6-865a-b243-8ccbae9fc4fb",
+    "id": "c3264b4a-4da2-808d-b315-30639f9749b7",
     "name": "item.plot.short",
     "words": {
      "article": "a",
@@ -755,7 +789,7 @@
     "room_line": "item.plot.room"
    },
    {
-    "id": "4aca6f3f-73f0-8539-943c-7303d8236a8c",
+    "id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572",
     "name": "item.sack.short",
     "words": {
      "article": "a",
@@ -796,7 +830,7 @@
     "room_line": "item.sack.room",
     "contents": [
      {
-      "id": "3dad0219-52f4-8518-ba70-74e427893bdd",
+      "id": "ec6a2b0d-b917-8425-8cac-63c888eed0aa",
       "name": "item.loaf.short",
       "words": {
        "article": "a",
@@ -819,10 +853,10 @@
         "input": []
        }
       ],
-      "container_id": "4aca6f3f-73f0-8539-943c-7303d8236a8c"
+      "container_id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572"
      },
      {
-      "id": "b72c7516-1060-84e4-8768-92ec2206cba3",
+      "id": "970fabec-aff8-88eb-997d-2bb1de46190c",
       "name": "item.seed_01.short",
       "words": {
        "article": "a",
@@ -844,12 +878,12 @@
         "input": []
        }
       ],
-      "container_id": "4aca6f3f-73f0-8539-943c-7303d8236a8c"
+      "container_id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572"
      }
     ]
    },
    {
-    "id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572",
+    "id": "ee075a63-404c-8db6-8aee-a7f40ea30f16",
     "name": "item.watering_can.short",
     "words": {
      "article": "a",
@@ -888,7 +922,7 @@
   ],
   "inventory": [
    {
-    "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
+    "id": "d5a6adf6-dc23-847c-9436-62f3a288bd99",
     "name": "item.waterskin.short",
     "words": {
      "article": "a",
@@ -922,8 +956,8 @@
       },
       "input": [],
       "target_ids": [
-       "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
-       "676a7640-aee6-8d70-a326-ed19a6d9a130"
+       "d5a6adf6-dc23-847c-9436-62f3a288bd99",
+       "a1451e93-408d-8bbb-8485-a3c04b023270"
       ]
      },
      {
@@ -938,8 +972,8 @@
       },
       "input": [],
       "target_ids": [
-       "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
-       "4aca6f3f-73f0-8539-943c-7303d8236a8c"
+       "d5a6adf6-dc23-847c-9436-62f3a288bd99",
+       "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572"
       ]
      },
      {
@@ -954,7 +988,7 @@
       },
       "input": [],
       "target_ids": [
-       "b0a6cc25-cd7d-89cb-b53c-e76053d751a9"
+       "d5a6adf6-dc23-847c-9436-62f3a288bd99"
       ],
       "available": true
      }
@@ -1086,18 +1120,18 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "4aca6f3f-73f0-8539-943c-7303d8236a8c"
+   "id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572"
   },
   {
    "kind": "inside",
-   "id": "4aca6f3f-73f0-8539-943c-7303d8236a8c"
+   "id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572"
   }
  ],
  "log": [
   "You arrive from the north.",
   "You open the sack's tie.",
   {
-   "quiet": "[\"item.put\",{\"item\":\"item.loaf.short\",\"container\":\"item.sack.short\"},\"3d4829ad-9e43-81ef-bc10-66b1b267e157\",[\"3dad0219-52f4-8518-ba70-74e427893bdd\",\"4aca6f3f-73f0-8539-943c-7303d8236a8c\"],7]",
+   "quiet": "[\"item.put\",{\"item\":\"item.loaf.short\",\"container\":\"item.sack.short\"},\"3d4829ad-9e43-81ef-bc10-66b1b267e157\",[\"ec6a2b0d-b917-8425-8cac-63c888eed0aa\",\"80dd2a25-dfa2-8e54-8b4b-c52d42f8e572\"],7]",
    "plain": "You put a loaf in a seed sack.",
    "times": 1,
    "text": "You put a loaf in a seed sack."
@@ -1105,7 +1139,7 @@
  ],
  "combatLog": [],
  "details": {
-  "4aca6f3f-73f0-8539-943c-7303d8236a8c": [
+  "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572": [
    "You open the sack's tie."
   ]
  }

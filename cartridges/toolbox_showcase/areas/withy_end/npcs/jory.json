@@ -1,0 +1,32 @@
+{
+  "keywords": [
+    "jory"
+  ],
+  "name": "npc.jory.short",
+  "room_line": "npc.jory.room",
+  "description": "npc.jory.description",
+  "room": "withy_sickroom",
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "description": "npc.jory.mended"
+    }
+  ],
+  "description_variants": [
+    {
+      "when": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "description": "npc.jory.cool"
+    }
+  ],
+  "words": {
+    "bare": "npc.jory.bare"
+  }
+}

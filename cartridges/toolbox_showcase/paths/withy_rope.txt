@@ -1,0 +1,24 @@
+# No lesson: wet hands refuse the rock, a rope from Tidewater does not; the garden wire springs once, and then it is done.
+east
+north
+north
+take rope
+south
+south
+west
+north
+north
+north
+north
+north
+east
+climb rock
+expect reason.climb_rock
+climb by rope rock
+expect narration.climb_rope.success
+north
+north
+expect narration.snare_springs
+west
+disarm path
+expect reason.disarm_snare

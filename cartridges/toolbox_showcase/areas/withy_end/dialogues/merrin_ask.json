@@ -1,0 +1,55 @@
+{
+  "npc": "merrin",
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "any",
+      "items": [
+        {
+          "op": "quest_state",
+          "quest": "sisters_book",
+          "state": "active"
+        },
+        {
+          "op": "quest_state",
+          "quest": "sisters_book",
+          "state": "resolved"
+        }
+      ]
+    }
+  },
+  "prompt": "dialogue.merrin_ask.prompt",
+  "roles": {
+    "merrin": {
+      "role": "npc",
+      "npc": "merrin"
+    }
+  },
+  "choices": {
+    "fetch": {
+      "label": "dialogue.merrin_ask.fetch",
+      "narration": "narration.merrin_ask.fetch",
+      "then": "end",
+      "accept": "sisters_book",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "has_item",
+            "item": "sisters_book"
+          },
+          "description": "narration.merrin_ask.fetch_have"
+        }
+      ]
+    },
+    "sick": {
+      "label": "dialogue.merrin_ask.sick",
+      "narration": "narration.merrin_ask.sick",
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.merrin_ask.walk_on",
+      "narration": "narration.merrin_ask.walk_on",
+      "then": "end"
+    }
+  }
+}

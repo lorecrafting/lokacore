@@ -1,6 +1,8 @@
 {
   "name": "actions.hide_reeds",
-  "aliases": ["hide"],
+  "aliases": [
+    "hide"
+  ],
   "target": {
     "kind": "detail",
     "room": "withy_ford",

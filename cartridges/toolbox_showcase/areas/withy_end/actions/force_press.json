@@ -1,0 +1,43 @@
+{
+  "name": "actions.force_press",
+  "aliases": [
+    "force"
+  ],
+  "reason": "reason.force_press",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_cellar",
+    "detail": "press_boards"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "barrier_state",
+    "barrier": "press_doors",
+    "equals": "locked"
+  },
+  "check": {
+    "key": "force_press",
+    "kind": "opposed",
+    "attribute": "str"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "press_forced",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.force_press.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.force_press.failure"
+      }
+    }
+  }
+}

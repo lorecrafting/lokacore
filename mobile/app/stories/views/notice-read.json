@@ -41,7 +41,7 @@
   },
   "known_npcs": [
    {
-    "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
     "name": "npc.hob.short"
    }
   ],
@@ -104,6 +104,22 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -126,7 +142,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -154,7 +171,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -168,7 +186,23 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -255,7 +289,7 @@
     "available": true,
     "direction": "down",
     "sight": {
-     "room": "1d977082-84af-8453-b374-f8e9be74e514",
+     "room": "89854665-aaa3-821b-a01c-6ca566ef983a",
      "title": "room.undercroft.title",
      "entities": []
     }
@@ -264,11 +298,11 @@
     "available": true,
     "direction": "east",
     "sight": {
-     "room": "430c67c1-8c95-8bc2-8fae-84e23a486c3e",
+     "room": "6514913d-4eee-8eae-857e-c5bd36d48735",
      "title": "room.shore_steps.title",
      "entities": [
       {
-       "id": "07ad588e-b649-82d6-95ed-118cbf97e8f2",
+       "id": "405e4c06-ac05-8ab4-84c9-5d4ded9d3fdc",
        "name": "item.net.short",
        "kind": "item"
       }
@@ -283,22 +317,22 @@
      "title": "room.fell_gate.title",
      "entities": [
       {
-       "id": "b525e0c4-feac-80dd-9498-43e0c4164e5f",
+       "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
        "name": "item.cloak.short",
        "kind": "item"
       },
       {
-       "id": "3b4da12e-4604-8c79-b8c2-2d3f1db2681c",
+       "id": "cd96d994-df5b-8158-b798-019f0397c557",
        "name": "item.hat.short",
        "kind": "item"
       },
       {
-       "id": "c0cb9608-9c13-82b3-9d76-a4202ff015f5",
+       "id": "afa84678-ee37-8c4a-adb8-204671b456ed",
        "name": "item.oilskin.short",
        "kind": "item"
       },
       {
-       "id": "9338b717-7eea-8a54-b38a-347a15ab128d",
+       "id": "9c71d3ac-0152-870d-ae3b-9fc5ae74e4fe",
        "name": "item.scarf.short",
        "kind": "item"
       }
@@ -309,26 +343,26 @@
     "available": true,
     "direction": "south",
     "sight": {
-     "room": "4c52acd0-a115-8aa7-8f2a-1a90fa463ca7",
+     "room": "b8ed867e-f3e4-857a-a9cd-7fc283bc71a2",
      "title": "room.village_green.title",
      "entities": [
       {
-       "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
+       "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
        "name": "npc.nell.short",
        "kind": "npc"
       },
       {
-       "id": "dc5fce99-4e8a-89d0-9a6b-72be27764473",
+       "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
        "name": "npc.reeve.short",
        "kind": "npc"
       },
       {
-       "id": "30c00822-6fb5-833d-a05e-7787134bea59",
+       "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
        "name": "item.apple.short",
        "kind": "item"
       },
       {
-       "id": "493b440f-e305-8b5b-b4d1-300ba594a9fc",
+       "id": "a73c20e5-6215-859b-a573-fd34b4ffc92d",
        "name": "item.letter.short",
        "kind": "item"
       }
@@ -339,26 +373,26 @@
     "available": true,
     "direction": "up",
     "sight": {
-     "room": "8a20c3d3-0f0f-84ec-b058-d27c85d5ba17",
+     "room": "7a1941ef-f5c1-8d29-9d98-a148ea7e0d64",
      "title": "room.loft.title",
      "entities": [
       {
-       "id": "f3de2a43-417f-8e67-86d1-a375231e01ed",
+       "id": "9c602831-e905-8f59-ab25-e9f615e2669c",
        "name": "npc.hedge_wizard.short",
        "kind": "npc"
       },
       {
-       "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca",
+       "id": "070b866b-771e-858a-bc9d-634eb4dbe1d0",
        "name": "item.lantern.short",
        "kind": "item"
       },
       {
-       "id": "9a837e05-6320-8aeb-b91f-7e51d2f48fa7",
+       "id": "c61c9739-77c4-8d53-b0d0-7666621f0042",
        "name": "item.loft_bucket.short",
        "kind": "item"
       },
       {
-       "id": "286a9781-0c21-8be9-88f3-edf8d1a50c34",
+       "id": "7f439bda-d76d-8afe-bfed-8101edf9b8a2",
        "name": "item.oilcan.short",
        "kind": "item"
       }
@@ -373,12 +407,12 @@
      "title": "room.drill_yard.title",
      "entities": [
       {
-       "id": "7aa6c88d-bb91-86bf-add6-146962885046",
+       "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
        "name": "npc.aldous.short",
        "kind": "npc"
       },
       {
-       "id": "5aab89ab-7313-80b2-abb0-ad9e96fc2474",
+       "id": "79e36555-20ea-860e-a014-cf20ea56f4d3",
        "name": "item.poultice.short",
        "kind": "item"
       }
@@ -429,7 +463,7 @@
     },
     "input": [],
     "target_ids": [
-     "478fa0c5-5e19-81ca-964f-9fa745503d4b"
+     "76a59aff-d11c-8bcd-875e-43097d20b3b2"
     ],
     "available": true
    },
@@ -494,7 +528,7 @@
   ],
   "notices": [
    {
-    "id": "478fa0c5-5e19-81ca-964f-9fa745503d4b",
+    "id": "76a59aff-d11c-8bcd-875e-43097d20b3b2",
     "key": "sign_hub",
     "title": "detail.sign_hub.title",
     "description": "detail.sign_hub.description"
@@ -502,7 +536,7 @@
   ],
   "entities": [
    {
-    "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
     "name": "npc.hob.short",
     "words": {
      "bare": "npc.hob.bare"
@@ -528,7 +562,7 @@
     "room_line": "npc.hob.room"
    },
    {
-    "id": "3dad0219-52f4-8518-ba70-74e427893bdd",
+    "id": "ec6a2b0d-b917-8425-8cac-63c888eed0aa",
     "name": "item.loaf.short",
     "words": {
      "article": "a",
@@ -554,7 +588,7 @@
     "room_line": "item.loaf.room"
    },
    {
-    "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
+    "id": "d5a6adf6-dc23-847c-9436-62f3a288bd99",
     "name": "item.waterskin.short",
     "words": {
      "article": "a",
@@ -706,13 +740,13 @@
  "stack": [
   {
    "kind": "notice",
-   "id": "478fa0c5-5e19-81ca-964f-9fa745503d4b"
+   "id": "76a59aff-d11c-8bcd-875e-43097d20b3b2"
   }
  ],
  "log": [],
  "combatLog": [],
  "details": {
-  "478fa0c5-5e19-81ca-964f-9fa745503d4b": [
+  "76a59aff-d11c-8bcd-875e-43097d20b3b2": [
    "Four roads, a ladder and a cellar stair leave this inn. North, the Fell Road shows what weather, hunger and a strong drink do to a body. East, Tidewater Steps hold tide, moon, night, a hidden stair and a cliff. South, Low Wardle is a village that remembers what you did and talks about it. West, the Drill Yard offers a sword lesson, a boar that marks you, a pack that fights as one, and a fall you come back from with what you learned. Each road starts with a signpost like this one. Nothing here is a trap, except under the Drill Yard, where the sign says so first; when a door will not open, the words in the room say why. Through the Fell gate and west, the Holding is where you learn a trade, raise a hut with your own timber, furnish it, farm, fish, cook, and trade with a farmer who remembers a gift. Down the cellar steps, the Undercroft has a shelf whose price moves, a smith who takes your ore on trust, a bank with two counters, a strongroom you can buy, and a purse you can lift, seen or unseen. Up the ladder, the Loft holds a hedge-wizard, three words that cost ash and breath, a dark crypt with something in it, and a golem that minds the weather."
   ]
  }

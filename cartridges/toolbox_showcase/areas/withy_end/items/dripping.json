@@ -1,0 +1,24 @@
+{
+  "keywords": [
+    "crock",
+    "dripping"
+  ],
+  "name": "item.dripping.short",
+  "room_line": "item.dripping.room",
+  "description": "item.dripping.description",
+  "location": {
+    "in": "room",
+    "room": "withy_hearth"
+  },
+  "mass_grams": 900,
+  "fuel": {
+    "kind": "supply",
+    "capacity": 57600,
+    "initial": 57600,
+    "unit": "dripping"
+  },
+  "words": {
+    "bare": "item.dripping.bare",
+    "article": "a"
+  }
+}

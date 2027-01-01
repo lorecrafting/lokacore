@@ -1,6 +1,8 @@
 {
   "name": "actions.pick_wicket",
-  "aliases": ["pick"],
+  "aliases": [
+    "pick"
+  ],
   "reason": "reason.pick_wicket",
   "target": {
     "kind": "detail",

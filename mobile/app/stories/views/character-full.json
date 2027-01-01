@@ -71,11 +71,11 @@
   },
   "known_npcs": [
    {
-    "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+    "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
     "name": "npc.hob.short"
    },
    {
-    "id": "7aa6c88d-bb91-86bf-add6-146962885046",
+    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
     "name": "npc.aldous.short"
    }
   ],
@@ -138,6 +138,22 @@
      "cartridge_id": "toolbox_showcase",
      "cartridge_version": "0.0.1",
      "kind": "skill",
+     "key": "climb"
+    },
+    "label": "skill.climb.label",
+    "requirement": "skill.climb.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "locked": true,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
      "key": "cooking"
     },
     "label": "skill.cooking.label",
@@ -160,7 +176,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -188,7 +205,8 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -202,7 +220,23 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "profession": "profession.scout"
+   },
+   {
+    "skill": {
+     "cartridge_id": "toolbox_showcase",
+     "cartridge_version": "0.0.1",
+     "kind": "skill",
+     "key": "wayfinding"
+    },
+    "label": "skill.wayfinding.label",
+    "requirement": "skill.wayfinding.requirement",
+    "acquired": false,
+    "qualified": true,
+    "usable": false,
+    "level": 0,
+    "profession": "profession.scout"
    },
    {
     "skill": {
@@ -295,7 +329,7 @@
     "available": true,
     "direction": "down",
     "sight": {
-     "room": "3b60156f-75f9-8424-9ad0-59cbd9c0fd9c",
+     "room": "41f5d4b9-8494-82cd-b350-2650f8a9efd4",
      "title": "room.sapper_stair.title",
      "entities": []
     }
@@ -308,17 +342,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "1ff34115-09bf-88cc-94fc-be3e623e9a19",
+       "id": "773dcf43-13ff-8de1-a24b-674d2d6ade21",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "3dad0219-52f4-8518-ba70-74e427893bdd",
+       "id": "ec6a2b0d-b917-8425-8cac-63c888eed0aa",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
+       "id": "d5a6adf6-dc23-847c-9436-62f3a288bd99",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -333,7 +367,7 @@
      "title": "room.boar_run.title",
      "entities": [
       {
-       "id": "b98193c5-44c9-8ea4-9b9d-600c2aa84ebb",
+       "id": "6b2b9c4f-6781-82f4-a079-908def5908f6",
        "name": "npc.boar.short",
        "kind": "npc"
       }
@@ -348,12 +382,12 @@
      "title": "room.goblin_pit.title",
      "entities": [
       {
-       "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
+       "id": "52c56821-57df-8c8e-8da7-eb2c92e17309",
        "name": "npc.goblin.short",
        "kind": "npc"
       },
       {
-       "id": "a66c4ee3-4fc3-8152-8184-34d87abeb9e7",
+       "id": "c74db8a5-655a-847a-8169-c5acc5446fbf",
        "name": "npc.goblin.short",
        "kind": "npc"
       }
@@ -368,12 +402,12 @@
      "title": "room.gate_yard.title",
      "entities": [
       {
-       "id": "84fd3cbf-5a89-8680-bea7-cf44e790ff8c",
+       "id": "88d0018b-7bfd-89be-aef9-dc1d36e5e929",
        "name": "npc.gil.short",
        "kind": "npc"
       },
       {
-       "id": "35df8677-520a-8fc5-9d23-d7a01888247f",
+       "id": "69ed4a97-f1f8-8bc5-8b45-c7f483f7e692",
        "name": "npc.raider.short",
        "kind": "npc"
       }
@@ -424,7 +458,7 @@
     },
     "input": [],
     "target_ids": [
-     "1b2bc79f-64d7-8f86-86c4-b8ffe05ca5e2"
+     "2a07c1ae-7036-8a06-8426-de75078d79a3"
     ],
     "available": true
    },
@@ -489,13 +523,13 @@
   ],
   "notices": [
    {
-    "id": "1b2bc79f-64d7-8f86-86c4-b8ffe05ca5e2",
+    "id": "2a07c1ae-7036-8a06-8426-de75078d79a3",
     "key": "sign_combat",
     "title": "detail.sign_combat.title",
     "description": "detail.sign_combat.description"
    },
    {
-    "id": "d56fa105-a2b8-8760-a46c-d0c78dbed920",
+    "id": "1d7cfec5-84d1-89df-b0f3-6a9e9852e647",
     "key": "yard_gate",
     "title": "detail.yard_gate.title",
     "description": "detail.yard_gate",
@@ -514,7 +548,7 @@
   ],
   "entities": [
    {
-    "id": "7aa6c88d-bb91-86bf-add6-146962885046",
+    "id": "8a445b6f-2095-87c7-9a12-852d422d4599",
     "name": "npc.aldous.short",
     "words": {
      "bare": "npc.aldous.bare"
@@ -560,7 +594,7 @@
     "room_line": "npc.aldous.room"
    },
    {
-    "id": "5aab89ab-7313-80b2-abb0-ad9e96fc2474",
+    "id": "79e36555-20ea-860e-a014-cf20ea56f4d3",
     "name": "item.poultice.short",
     "words": {
      "article": "a",
@@ -588,7 +622,7 @@
   ],
   "inventory": [
    {
-    "id": "c355767e-cdb9-8d96-988b-73404033b50a",
+    "id": "7fc338cf-844d-8689-a860-dc5eba80ce43",
     "name": "item.training_sword.short",
     "words": {
      "article": "a",
@@ -639,8 +673,8 @@
       },
       "input": [],
       "target_ids": [
-       "c355767e-cdb9-8d96-988b-73404033b50a",
-       "7aa6c88d-bb91-86bf-add6-146962885046"
+       "7fc338cf-844d-8689-a860-dc5eba80ce43",
+       "8a445b6f-2095-87c7-9a12-852d422d4599"
       ]
      },
      {

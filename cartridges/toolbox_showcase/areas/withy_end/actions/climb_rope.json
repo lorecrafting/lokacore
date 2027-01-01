@@ -1,0 +1,44 @@
+{
+  "name": "actions.climb_rope",
+  "aliases": [
+    "climb_by_rope"
+  ],
+  "reason": "reason.climb_rope",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ledge",
+    "detail": "ledge_rock"
+  },
+  "priority": 6,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "rope"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "ledge_climbed",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "ledge_climbed",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.climb_rope.success"
+      }
+    }
+  }
+}

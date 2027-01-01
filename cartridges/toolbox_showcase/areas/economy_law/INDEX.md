@@ -56,12 +56,11 @@ clerk_fine
 jailer_broke
 jailer_talk
 
-## Reactions (3)
+## Reactions (2)
 charge @cell
-hide
-yard_hide
+yard_hide  steps.0.status -> statuses/unseen
 
-## Other (22)
+## Other (20)
 services/buy_strongroom
 barriers/cell_door
 barriers/crate_lid
@@ -72,19 +71,17 @@ services/forge_cancel
 services/forge_claim
 services/forge_commission
 barriers/grate
-actions/hide
+actions/hide  check.skill -> skills/stealth
 barriers/hoard_chest_lid
 replenish/shelf from crate
-skills/stealth
 barriers/strongroom_chest_lid
 barriers/strongroom_door
-statuses/unseen
 services/withdraw_a
 services/withdraw_b
 barriers/yard_crate_lid
-actions/yard_hide
+actions/yard_hide  check.skill -> skills/stealth
 replenish/yard_shelf from yard_crate
 
 ## Crosses the border
 Names other areas' rooms: undercroft.exits.up.to -> hub/crossroads_inn
-Names the root: statuses/growing (crate, hoard_chest, strongroom_chest, yard_crate); statuses/growing_croft (crate, hoard_chest, strongroom_chest, yard_crate)
+Names the root: statuses/growing (crate, hoard_chest, strongroom_chest, yard_crate); statuses/growing_croft (crate, hoard_chest, strongroom_chest, yard_crate); statuses/unseen (yard_hide); skills/stealth (hide, yard_hide)

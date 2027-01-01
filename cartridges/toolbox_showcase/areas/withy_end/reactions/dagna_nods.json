@@ -5,6 +5,7 @@
     "npc": "dagna"
   },
   "after": 7200,
+  "silent": true,
   "steps": [
     {
       "op": "status.apply",

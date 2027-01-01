@@ -1,5 +1,7 @@
 {
-  "keywords": ["corm"],
+  "keywords": [
+    "corm"
+  ],
   "name": "npc.corm.short",
   "room_line": "npc.corm.room",
   "description": "npc.corm.description",

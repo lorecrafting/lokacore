@@ -1,6 +1,8 @@
 {
   "name": "actions.hide_pillars",
-  "aliases": ["hide"],
+  "aliases": [
+    "hide"
+  ],
   "target": {
     "kind": "detail",
     "room": "hospice_court",

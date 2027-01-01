@@ -721,6 +721,61 @@
         "player"
       ],
       "meaning": "Dagna has told this player when nobody keeps the hospice gate."
+    },
+    "press_forced": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The doors of the hospice press were broken in, and the jar inside with them."
+    },
+    "stones_found": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has found the flat stones in the ford and crosses dry."
+    },
+    "ledge_climbed": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has been up the rock by the hospice and knows the way."
+    },
+    "snare_found": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has seen the wire on the hospice garden path."
+    },
+    "snare_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The wire on the hospice garden path has closed, on the player or on nothing."
     }
   }
 }

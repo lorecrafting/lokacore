@@ -1,0 +1,19 @@
+{
+  "name": "room.withy_sickroom.title",
+  "description": "room.withy_sickroom.description",
+  "exits": {
+    "down": {
+      "to": "withy_hearth"
+    }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "description": "room.withy_sickroom.mended"
+    }
+  ]
+}

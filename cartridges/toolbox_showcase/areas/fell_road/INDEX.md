@@ -4,7 +4,7 @@ An area folder's rules: [Cartridge layout](../../../../docs/BUILDERS-GUIDE.md#ca
 
 ## Rooms (7)
 fell_gate (0,-1,0)  exits: east the_fold, north fell_top, south -> hub/crossroads_inn, west -> homestead/holding_lane
-fell_top (0,-2,0)  exits: east shepherd_hut, south fell_gate, west still_room
+fell_top (0,-2,0)  exits: east shepherd_hut, north -> withy_end/withy_road, south fell_gate, west still_room
 shepherd_hut (1,-2,0)  exits: west fell_top
 smithy (1,0,0)  exits: north the_fold, south woodstore
 still_room (-1,-2,0)  exits: east fell_top
@@ -88,6 +88,6 @@ actions/throw_fold_bones
 statuses/windburnt
 
 ## Crosses the border
-Names other areas' rooms: wat.schedule_cases.14.0.room -> low_wardle/warden_gate; fell_gate.exits.south.to -> hub/crossroads_inn; fell_gate.exits.west.to -> homestead/holding_lane
+Names other areas' rooms: wat.schedule_cases.14.0.room -> low_wardle/warden_gate; fell_gate.exits.south.to -> hub/crossroads_inn; fell_gate.exits.west.to -> homestead/holding_lane; fell_top.exits.north.to -> withy_end/withy_road
 Named from the root: fell_road/parched <- liquids/water (cures.0); fell_road/wat <- reactions/tam_hears_wat (when.npc); fell_road/wat <- reactions/wat_at_gate (on.npc)
 Names the root: quests/carry_letter (wat_letter); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench)

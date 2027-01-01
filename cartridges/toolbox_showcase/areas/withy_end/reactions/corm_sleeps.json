@@ -4,6 +4,7 @@
     "room": "withy_hearth",
     "npc": "corm"
   },
+  "silent": true,
   "steps": [
     {
       "op": "status.apply",

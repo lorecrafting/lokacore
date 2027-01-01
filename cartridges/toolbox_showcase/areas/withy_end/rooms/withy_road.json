@@ -1,7 +1,9 @@
 {
   "name": "room.withy_road.title",
   "description": "room.withy_road.description",
-  "tags": ["exposed"],
+  "tags": [
+    "exposed"
+  ],
   "exits": {
     "south": {
       "to": "fell_top"
@@ -12,7 +14,10 @@
   },
   "details": {
     "road_hedge": {
-      "aliases": ["hedge", "hedges"],
+      "aliases": [
+        "hedge",
+        "hedges"
+      ],
       "description": "detail.road_hedge",
       "title": "detail.road_hedge.title",
       "rating": 1

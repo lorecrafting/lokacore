@@ -1,6 +1,8 @@
 {
   "name": "actions.hide_hedge",
-  "aliases": ["hide"],
+  "aliases": [
+    "hide"
+  ],
   "target": {
     "kind": "detail",
     "room": "withy_road",

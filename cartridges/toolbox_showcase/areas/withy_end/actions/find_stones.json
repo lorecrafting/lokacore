@@ -1,0 +1,46 @@
+{
+  "name": "actions.find_stones",
+  "aliases": [
+    "search"
+  ],
+  "reason": "reason.way_known",
+  "target": {
+    "kind": "detail",
+    "room": "withy_ford",
+    "detail": "ford_stones"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "stones_found",
+      "equals": true
+    }
+  },
+  "check": {
+    "key": "find_stones",
+    "kind": "opposed",
+    "skill": "wayfinding"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "stones_found",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.find_stones.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.find_stones.failure"
+      }
+    }
+  }
+}

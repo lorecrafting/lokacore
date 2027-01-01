@@ -3,5 +3,6 @@
   "requirement": "skill.stealth.requirement",
   "growth": [
     1
-  ]
+  ],
+  "profession": "profession.scout"
 }

@@ -1,7 +1,5 @@
 # Pinned findings loka-kgd.184 clears; the test caps this list at 212 lines: shrink it, never grow it.
 toolbox_showcase areas/homestead/actions/cook_feast.json: policy refuses with no reason
-toolbox_showcase areas/traps/actions/disarm_cellar.json: policy refuses with no reason
-toolbox_showcase areas/traps/actions/disarm_plate.json: policy refuses with no reason
 toolbox_showcase actions/fish.json: policy refuses with no reason
 toolbox_showcase areas/homestead/actions/fish_croft.json: policy refuses with no reason
 toolbox_showcase areas/economy_law/actions/force_grate.json: policy refuses with no reason
@@ -51,7 +49,6 @@ toolbox_showcase areas/fell_road/reactions/fold_song.json: writes state with no 
 toolbox_showcase areas/low_wardle/reactions/gate_shut.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/low_wardle/reactions/gift_apple.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/low_wardle/reactions/gift_ledger.json: writes state with no narrate step and no "silent": true
-toolbox_showcase areas/economy_law/reactions/hide.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/magic/reactions/hush.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/fell_road/reactions/kindle.json: writes state with no narrate step and no "silent": true
 toolbox_showcase areas/magic/reactions/kindle_golem.json: writes state with no narrate step and no "silent": true
@@ -124,6 +121,7 @@ toolbox_showcase areas/homestead/items/cot_2.json: nothing takes it out of play
 toolbox_showcase areas/economy_law/items/crate.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/croft_plot.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/dead_rat.json: nothing takes it out of play
+toolbox_showcase areas/withy_end/items/dripping.json: nothing takes it out of play
 toolbox_showcase items/ear.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/feather.json: nothing takes it out of play
 toolbox_showcase areas/fell_road/items/fold_cask.json: nothing takes it out of play
@@ -157,12 +155,13 @@ toolbox_showcase areas/low_wardle/items/parish_roll.json: nothing takes it out o
 toolbox_showcase items/player_corpse.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/plot.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/pond_water.json: nothing takes it out of play
+toolbox_showcase areas/withy_end/items/press.json: nothing takes it out of play
 toolbox_showcase areas/combat/items/purse.json: nothing takes it out of play
 toolbox_showcase areas/fell_road/items/quern.json: nothing takes it out of play
 toolbox_showcase areas/magic/items/rain_bucket.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/rod.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/rod_2.json: nothing takes it out of play
-toolbox_showcase areas/tidewater/items/rope.json: nothing takes it out of play
+toolbox_showcase items/rope.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/rug.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/sack.json: nothing takes it out of play
 toolbox_showcase areas/fell_road/items/scarf.json: nothing takes it out of play

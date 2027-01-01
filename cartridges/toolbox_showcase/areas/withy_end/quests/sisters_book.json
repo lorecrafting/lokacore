@@ -1,0 +1,32 @@
+{
+  "name": "quest.sisters_book.title",
+  "objective": {
+    "evidence": "current_state",
+    "policy": {
+      "op": "has_item",
+      "item": "sisters_book"
+    }
+  },
+  "journal": {
+    "active": "quest.sisters_book.active",
+    "objectives_met": "quest.sisters_book.met",
+    "resolved": "quest.sisters_book.resolved",
+    "failed": "quest.sisters_book.failed",
+    "abandoned": "quest.sisters_book.abandoned",
+    "outcomes": {
+      "give": "quest.sisters_book.give"
+    },
+    "hints": {
+      "active": [
+        {
+          "after": 5,
+          "text": "quest.sisters_book.hint_people"
+        },
+        {
+          "after": 12,
+          "text": "quest.sisters_book.hint_rock"
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,7 @@
 {
-  "keywords": ["dagna"],
+  "keywords": [
+    "dagna"
+  ],
   "name": "npc.dagna.short",
   "room_line": "npc.dagna.room",
   "description": "npc.dagna.description",

@@ -3,5 +3,6 @@
   "requirement": "skill.pick.requirement",
   "growth": [
     1
-  ]
+  ],
+  "profession": "profession.scout"
 }

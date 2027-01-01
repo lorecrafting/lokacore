@@ -1,0 +1,22 @@
+{
+  "keywords": [
+    "book"
+  ],
+  "name": "item.sisters_book.short",
+  "room_line": "item.sisters_book.room",
+  "description": "item.sisters_book.description",
+  "location": {
+    "in": "item",
+    "item": "press"
+  },
+  "mass_grams": 900,
+  "give_allowed": false,
+  "readable": {
+    "label": "actions.read_sign",
+    "text": "readable.sisters_book"
+  },
+  "words": {
+    "bare": "item.sisters_book.bare",
+    "article": "the"
+  }
+}

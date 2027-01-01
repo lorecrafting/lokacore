@@ -5,14 +5,47 @@
     "south": {
       "to": "hospice_gate",
       "barrier": "withy_wicket"
+    },
+    "east": {
+      "to": "hospice_garden"
     }
   },
   "details": {
     "court_pillars": {
-      "aliases": ["pillars", "pillar"],
+      "aliases": [
+        "pillars",
+        "pillar"
+      ],
       "description": "detail.court_pillars",
       "title": "detail.court_pillars.title",
       "rating": 1
+    },
+    "garden_path": {
+      "aliases": [
+        "path",
+        "grass"
+      ],
+      "description": "detail.garden_path",
+      "title": "detail.garden_path.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "snare_gone",
+            "equals": true
+          },
+          "description": "detail.garden_path.gone"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "snare_found",
+            "equals": true
+          },
+          "description": "detail.garden_path.found"
+        }
+      ]
     }
   }
 }

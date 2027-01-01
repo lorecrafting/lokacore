@@ -1,5 +1,8 @@
 {
-  "keywords": ["key", "wicket_key"],
+  "keywords": [
+    "key",
+    "wicket_key"
+  ],
   "name": "item.wicket_key.short",
   "room_line": "item.wicket_key.room",
   "description": "item.wicket_key.description",

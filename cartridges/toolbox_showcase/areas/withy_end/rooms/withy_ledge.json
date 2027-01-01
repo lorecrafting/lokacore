@@ -1,0 +1,50 @@
+{
+  "name": "room.withy_ledge.title",
+  "description": "room.withy_ledge.description",
+  "tags": [
+    "exposed"
+  ],
+  "exits": {
+    "west": {
+      "to": "withy_ford"
+    },
+    "north": {
+      "to": "hospice_ward",
+      "hidden_until": {
+        "fact": "ledge_climbed",
+        "equals": true
+      }
+    }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "ledge_climbed",
+        "equals": true
+      },
+      "description": "room.withy_ledge.known"
+    }
+  ],
+  "details": {
+    "ledge_rock": {
+      "aliases": [
+        "rock",
+        "crack"
+      ],
+      "description": "detail.ledge_rock",
+      "title": "detail.ledge_rock.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "ledge_climbed",
+            "equals": true
+          },
+          "description": "detail.ledge_rock.known"
+        }
+      ]
+    }
+  }
+}

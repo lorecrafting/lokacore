@@ -9,6 +9,7 @@
     "barrier": "withy_wicket",
     "equals": "open"
   },
+  "silent": true,
   "steps": [
     {
       "op": "fact.assign",

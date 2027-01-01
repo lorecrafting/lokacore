@@ -1,0 +1,46 @@
+{
+  "name": "actions.disarm_snare",
+  "aliases": [
+    "disarm"
+  ],
+  "reason": "reason.disarm_snare",
+  "target": {
+    "kind": "detail",
+    "room": "hospice_court",
+    "detail": "garden_path"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "snare_gone",
+      "equals": true
+    }
+  },
+  "check": {
+    "key": "disarm_snare",
+    "kind": "opposed",
+    "skill": "disarm"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "snare_gone",
+          "value": true
+        }
+      ],
+      "narration": {
+        "actor": "narration.disarm_snare.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.disarm_snare.failure"
+      }
+    }
+  }
+}

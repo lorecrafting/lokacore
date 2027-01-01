@@ -1,6 +1,8 @@
 {
   "name": "actions.hide_stack",
-  "aliases": ["hide"],
+  "aliases": [
+    "hide"
+  ],
   "reason": "reason.withy_watched",
   "target": {
     "kind": "detail",

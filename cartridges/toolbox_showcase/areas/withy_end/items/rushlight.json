@@ -1,0 +1,31 @@
+{
+  "keywords": [
+    "rushlight"
+  ],
+  "name": "item.rushlight.short",
+  "room_line": "item.rushlight.room",
+  "description": "item.rushlight.description",
+  "location": {
+    "in": "room",
+    "room": "withy_hearth"
+  },
+  "mass_grams": 200,
+  "tags": [
+    "lamp"
+  ],
+  "fuel": {
+    "kind": "source",
+    "capacity": 14400,
+    "initial": 14400,
+    "rate": 1,
+    "unit": "dripping",
+    "supply": "dripping",
+    "ignited": "light.rushlight_ignited",
+    "doused": "light.rushlight_doused",
+    "refueled": "light.rushlight_refueled"
+  },
+  "words": {
+    "bare": "item.rushlight.bare",
+    "article": "a"
+  }
+}

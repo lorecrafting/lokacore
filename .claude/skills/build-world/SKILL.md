@@ -10,11 +10,14 @@ structure; the owner writes every word the player reads.
 
 ## Rules
 
-- Every player-facing line is `~`. Never suggest wording inside a file.
+- Every player-facing line is `~`. Never suggest wording inside a file. The exception is the public example world,
+  `cartridges/toolbox_showcase`: there you write the words, plain and short.
 - Existing mechanics only. If the card needs a new one, stop and offer the closest thing that exists.
 - `cartridges/prologue/`: only when the owner asks for it in this session. Never stage, commit, push or quote it.
 - First say the plan and the gaps in plain words, and wait for a yes. Ask what the card leaves open: may the quest's
   item be dropped or given away, what if the player leaves a talk unanswered, where does "changes later" show.
+- An area may not name another area's skills, statuses, items or rules, only its rooms. What two areas share moves to the
+  root folders first, and its words must then be true in both.
 - Search the reference pages, never read them whole: `docs/reference/source-kinds.gen.md` (fields),
   `docs/reference/vocabulary.gen.md` (conditions and steps), `docs/guides/dialogue-cookbook.md` (talk patterns),
   the "Smallest sampler" table in `docs/guides/writing-the-game.md` (an example of each kind).
@@ -63,6 +66,23 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
   reads only "You can't do that now."
 - **Scene choices change their ids** when the owner writes the words. Wire quests and reactions to a choice in a JSON
   dialogue, never to one in a `.scene`.
+
+- **A state on a person.** A cure reaches only the event's own holder, and sends no event: to end a state on somebody else,
+  put a second state on them and let a rule on that one cure the first. A sleeper must be blind, never deaf: a deaf one
+  hears no noise and cannot be woken.
+- **A locked exit carries no words.** The player reads "It's not yours.", so the room or the person there must say why.
+- **A key a person holds is out of reach** to the compiler unless they hand it over in a talk; that it can be stolen does not
+  count. And a talk whose `roles` name a thing its person holds cannot open once the thing is stolen. Leave it in the room.
+- **Practice** counts only on a `check` with a `skill`, won or lost, a checked talk, and theft. Gathering, walking and plain
+  actions teach nothing. Each `check` needs its own `key`; for one rule over many actions, let each emit the same event.
+- **An untrained player fails the first check at rating 1 and passes the second.** It is not luck: say so in the lines.
+- **An action is always listed**, refused or not, so its label must not name what has not been found yet.
+- **Somebody who moves by the hour** needs a `room_line_variants` entry for every room but their first, or the page says only
+  that they are here. `clock_hour` fires once however long the player was away: start from `entity_entered_room` instead.
+- **Eaten and drunk things are gone for good.** Replenish cannot bring them back.
+- **A JSON dialogue lists its choices by key**, in alphabetical order, so name the leaving one to sort last (`walk_on`).
+- **A world on the real clock** (`time_policy` `real_elapsed`) refuses `wait` in a path file, and no path file can steal or
+  light a lamp. Prove those ways in a kernel test, and say so.
 
 ## Hand back
 

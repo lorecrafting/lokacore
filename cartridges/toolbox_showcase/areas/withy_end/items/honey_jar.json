@@ -1,0 +1,54 @@
+{
+  "keywords": [
+    "jar"
+  ],
+  "name": "item.honey_jar.short",
+  "room_line": "item.honey_jar.room",
+  "description": "item.honey_jar.description",
+  "location": {
+    "in": "item",
+    "item": "press"
+  },
+  "mass_grams": 300,
+  "name_variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "press_forced",
+        "equals": true
+      },
+      "description": "item.honey_jar.broken"
+    }
+  ],
+  "description_variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "press_forced",
+        "equals": true
+      },
+      "description": "item.honey_jar.spoilt"
+    }
+  ],
+  "locks": {
+    "get": {
+      "op": "not",
+      "item": {
+        "op": "fact_compare",
+        "fact": "press_forced",
+        "equals": true
+      }
+    }
+  },
+  "edible": {
+    "label": "action.eat",
+    "narration": "narration.eat_honey",
+    "cures": [
+      "poisoned"
+    ]
+  },
+  "words": {
+    "bare": "item.honey_jar.bare",
+    "article": "a"
+  }
+}

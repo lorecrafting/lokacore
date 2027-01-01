@@ -7,19 +7,37 @@
     },
     "north": {
       "to": "hospice_gate"
+    },
+    "east": {
+      "to": "withy_ledge"
     }
   },
   "details": {
     "ford_reeds": {
-      "aliases": ["reeds"],
+      "aliases": [
+        "reeds"
+      ],
       "description": "detail.ford_reeds",
       "title": "detail.ford_reeds.title",
       "rating": 1
     },
     "ford_stones": {
-      "aliases": ["stones"],
+      "aliases": [
+        "stones"
+      ],
       "description": "detail.ford_stones",
-      "title": "detail.ford_stones.title"
+      "title": "detail.ford_stones.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "stones_found",
+            "equals": true
+          },
+          "description": "detail.ford_stones.found"
+        }
+      ]
     }
   }
 }

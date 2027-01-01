@@ -12,11 +12,36 @@
       "to": "withy_ford"
     }
   },
+  "variants": [
+    {
+      "when": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "description": "room.withy_green.mended"
+    }
+  ],
   "details": {
     "withy_well": {
-      "aliases": ["well"],
+      "aliases": [
+        "well"
+      ],
       "description": "detail.withy_well",
       "title": "detail.withy_well.title"
+    },
+    "withy_board": {
+      "aliases": [
+        "board",
+        "notice"
+      ],
+      "description": "detail.withy_board",
+      "title": "detail.withy_board.title",
+      "readable": {
+        "label": "actions.read_sign",
+        "text": "readable.withy_board",
+        "title": "detail.withy_board.title"
+      }
     }
   }
 }
