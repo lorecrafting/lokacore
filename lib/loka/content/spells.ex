@@ -3,7 +3,7 @@ defmodule Loka.Content.Spells do
   Toolbox row 29a: no two spells share a word (DUPLICATE_DEFINITION at each one's word); its
   learned names a bool fact of this cartridge (FACT_TYPE_MISMATCH otherwise) of player scope
   alone, not per_subject (FACT_SCOPE_UNSUPPORTED). Row 29b: an effect step (status.apply, damage, light.ignite) sits on a
-  spell (SCHEMA_VIOLATION at its op) and needs its owner (UNDECLARED_CAPABILITY at its op: damage
+  spell (or a status.apply on a move; SCHEMA_VIOLATION at its op) and needs its owner (UNDECLARED_CAPABILITY at its op: damage
   death@1 by entity_died, light.ignite light@1 by the ignite command; status.apply's status
   already needs status@1); an unaimed spell's damage names its npc and its light.ignite its item
   (SCHEMA_VIOLATION at the missing field). Word bar S2: speech.phrases needs speech@1 (UNDECLARED_CAPABILITY at the phrases).
@@ -82,8 +82,9 @@ defmodule Loka.Content.Spells do
   end
 
   defp placed(effects) do
-    for {rel, r, steps, _, _} <- effects,
-        r["target"]["kind"] != "spell",
+    for {rel, r, steps, op, _} <- effects,
+        kind = r["target"]["kind"],
+        kind != "spell" and {kind, op} != {"move", "status.apply"},
         do: diag("SCHEMA_VIOLATION", at(rel, steps), %{"error" => "invalid_value"})
   end
 

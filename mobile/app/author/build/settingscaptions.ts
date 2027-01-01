@@ -94,6 +94,7 @@ export const SETTINGS: Record<string, string> = {
   'world.combat.interval': 'Time between rounds (game seconds)',
   'world.combat.initiative': 'Chance decides who strikes first',
   'world.combat.target_choice': 'The player picks whom to strike',
+  'world.combat.queue': 'Moves that may wait at once',
   'world.combat.flee_multiplier': 'Cost of a move in a fight, times',
   'world.combat.sleep_multiplier': 'Damage to a sleeping player, times',
   'world.combat.dodge': 'Dodging',

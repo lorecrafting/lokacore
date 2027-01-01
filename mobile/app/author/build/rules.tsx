@@ -32,7 +32,7 @@ export const WORDS = {
   } as Record<string, string>,
   target: { npc: 'A person', detail: 'A thing in a room' } as Record<string, string>,
   // what an action is done to, its test, and how long a status lasts
-  act: { detail: 'On a thing in a room', use: 'With an item', spell: 'A spell, by its word' } as Record<string, string>, // prettier-ignore
+  act: { detail: 'On a thing in a room', use: 'With an item', spell: 'A spell, by its word', move: 'A move in a fight' } as Record<string, string>, // prettier-ignore
   check: {
     luck: 'Luck',
     threshold: 'Enough of a pool',

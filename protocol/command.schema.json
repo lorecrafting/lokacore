@@ -1116,6 +1116,29 @@
           "description": "Escape an active encounter through one randomly selected currently legal exit; no direction is supplied."
         },
         {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "clear_queue"
+            },
+            "actor_id": {
+              "$ref": "identity.schema.json#/$defs/CharacterId"
+            }
+          },
+          "required": [
+            "type",
+            "actor_id"
+          ],
+          "additionalProperties": false,
+          "examples": [
+            {
+              "type": "clear_queue",
+              "actor_id": "11111111-2222-4333-8444-555555555555"
+            }
+          ],
+          "description": "Drop every move lined up in the actor's open encounter. Costs nothing and takes no time."
+        },
+        {
           "description": "Put a directly body-held existing item into a reachable open item container, preserving identity and checking cycles/capacity.",
           "type": "object",
           "properties": {

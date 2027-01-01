@@ -1183,6 +1183,73 @@
       }
     },
     {
+      "id": "cooldown-start-inside-an-advance",
+      "state": "base",
+      "ops": [
+        {
+          "op": "cooldown.start",
+          "writer_group": 0,
+          "actor_id": "a0000000-0000-4000-8000-000000000000",
+          "action": "ring_bell",
+          "at": 8
+        },
+        {
+          "op": "time.advance",
+          "writer_group": 0,
+          "from": 6,
+          "to": 9
+        }
+      ],
+      "expected": {
+        "changes": [
+          {
+            "target": {
+              "kind": "cooldown",
+              "actor_id": "a0000000-0000-4000-8000-000000000000",
+              "action": "ring_bell"
+            },
+            "value": 8
+          },
+          {
+            "target": {
+              "kind": "clock"
+            },
+            "value": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "cooldown-start-past-the-advance",
+      "state": "base",
+      "ops": [
+        {
+          "op": "cooldown.start",
+          "writer_group": 0,
+          "actor_id": "a0000000-0000-4000-8000-000000000000",
+          "action": "ring_bell",
+          "at": 10
+        },
+        {
+          "op": "time.advance",
+          "writer_group": 0,
+          "from": 6,
+          "to": 9
+        }
+      ],
+      "expected": {
+        "fault": {
+          "kind": "fault",
+          "code": "precondition_failed",
+          "target": {
+            "kind": "cooldown",
+            "actor_id": "a0000000-0000-4000-8000-000000000000",
+            "action": "ring_bell"
+          }
+        }
+      }
+    },
+    {
       "id": "conflict-cooldown-two-groups",
       "state": "base",
       "ops": [

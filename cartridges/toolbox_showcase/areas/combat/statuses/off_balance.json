@@ -1,0 +1,15 @@
+{
+  "duration": 299,
+  "tick_every": 298,
+  "resource": "hp",
+  "name": "condition.off_balance",
+  "narration": {
+    "applied": "narration.off_balance.applied",
+    "tick": "narration.off_balance.applied",
+    "expired": "narration.off_balance.expired",
+    "skipped": "narration.off_balance.applied"
+  },
+  "blocks": [
+    "attack"
+  ]
+}

@@ -154,6 +154,18 @@ export const aimedRefused = (
     steps,
   );
 
+/** The cartridge's move of that key. */
+export const moveOf = (world: World, action: string) =>
+  Object.values(world.cartridge.scripted_actions ?? {}).find(
+    (r) => r.key === action && r.target.kind === 'move',
+  );
+
+/** Why `body` may line up no further move: the fight's queue holds `world.combat.queue` already. */
+export const queueRefused = (world: World, body: EntityId): UnavailableReason | undefined =>
+  (engaged(world, body)?.row.queue?.length ?? 0) < (world.cartridge.world?.combat?.queue ?? 0)
+    ? undefined
+    : { code: 'invalid_state', cause: 'queue_full' };
+
 /** A failed policy's refusal, carrying the scripted action's authored `reason` text when it has one (loka-j64e). */
 export const policyRefusal = (scripted?: ScriptedAction): UnavailableReason =>
   scripted?.reason

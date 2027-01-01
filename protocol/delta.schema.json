@@ -691,7 +691,7 @@
           "additionalProperties": false
         },
         {
-          "description": "Start an actor's cooldown of an action at the attempt's admission time (21 §4 Time, §7 Cost). Target: cooldown (actor_id, action). Preconditions: the stored start equals `from` (both absent when it never started); `at` equals the base clock. Writes `at`. Whether the action is still cooling down is derived by the rule that owns it (rules/scripted_action.ts), not by composition.",
+          "description": "Start an actor's cooldown of an action at the attempt's admission time (21 §4 Time, §7 Cost). Target: cooldown (actor_id, action). Preconditions: the stored start equals `from` (both absent when it never started); `at` equals the base clock, or for a move a fight's round uses lies inside the advance, at the round's due time. Writes `at`. Whether the action is still cooling down is derived by the rule that owns it (rules/scripted_action.ts), not by composition.",
           "type": "object",
           "properties": {
             "op": {
@@ -859,6 +859,15 @@
               "minItems": 1,
               "maxItems": 64,
               "description": "The foes a status bars from attacking as the round ends: of all in the fight in round 1, of the row's list later; absent when there are none."
+            },
+            "queue": {
+              "type": "array",
+              "items": {
+                "$ref": "action.schema.json#/$defs/Key"
+              },
+              "minItems": 1,
+              "maxItems": 5,
+              "description": "The moves still lined up after this round: the row's own list, or that list without its first key when the round used it or dropped it; absent when none is left."
             }
           },
           "required": [
@@ -913,6 +922,43 @@
               "writer_group": 0,
               "encounter_id": "11111111-2222-4333-8444-555555555555",
               "job_id": "11111111-2222-4333-8444-555555555555"
+            }
+          ]
+        },
+        {
+          "description": "The moves lined up in an open encounter, in order, replacing the row's list; an empty list clears it.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "encounter.queue"
+            },
+            "writer_group": {
+              "$ref": "delta.schema.json#/$defs/WriterGroup"
+            },
+            "encounter_id": {
+              "$ref": "delta.schema.json#/$defs/EncounterId"
+            },
+            "queue": {
+              "type": "array",
+              "items": {
+                "$ref": "action.schema.json#/$defs/Key"
+              },
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "op",
+            "writer_group",
+            "encounter_id",
+            "queue"
+          ],
+          "additionalProperties": false,
+          "examples": [
+            {
+              "op": "encounter.queue",
+              "writer_group": 0,
+              "encounter_id": "11111111-2222-4333-8444-555555555555",
+              "queue": ["strong_blow"]
             }
           ]
         },
@@ -2470,6 +2516,15 @@
           "minItems": 1,
           "maxItems": 64,
           "description": "The foes a status barred from attacking at each round's end so far, so that had no chance yet to hit back; absent before round 1 ends and when there are none."
+        },
+        "queue": {
+          "type": "array",
+          "items": {
+            "$ref": "action.schema.json#/$defs/Key"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "The keys of the moves the player lined up, in order; absent when there are none. Unread once the fight is closed."
         }
       },
       "required": [

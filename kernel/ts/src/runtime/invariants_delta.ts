@@ -115,6 +115,7 @@ function extra(
   containers: Map<string, string>,
   quests: Map<string, Any>,
   ops: DeltaOp[],
+  horizon: number,
 ): boolean {
   switch (op.op) {
     case 'fuel.set':
@@ -130,7 +131,7 @@ function extra(
     case 'time.advance':
       return op.to > op.from;
     case 'cooldown.start':
-      return op.at === s.clock;
+      return op.at >= s.clock && op.at <= horizon;
     case 'barrier.transition':
       return Object.hasOwn(DOOR, op.from) && DOOR[op.from]!.includes(op.to);
     default:
@@ -160,7 +161,7 @@ export function deltaPreconditions(state: Any, ops: DeltaOp[], result: Any) {
     }
     if (
       !same(seen.has(k) ? seen.get(k) : initial(op, state), need) ||
-      !extra(op, state, containers, quests, ops)
+      !extra(op, state, containers, quests, ops, horizon)
     )
       return false;
     seen.set(k, give);

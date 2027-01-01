@@ -117,10 +117,11 @@ Action definitions, ActionInvocation, TargetSpec and TargetResolution (04 §1, �
   - `item`: An item of this cartridge.
   - `actor`: The player's own body.
 - **ScriptedAction**: An action the player can take, such as ring the bell: the words that start it, what it acts on, when it is offered, what it costs, an optional check, and what happens on success or failure.
-- **ScriptedTarget**: What the action works on: a detail in a room (offered while the player is there), a tool used on another item, or a spell's word.
+- **ScriptedTarget**: What the action works on: a detail in a room (offered while the player is there), a tool used on another item, a spell's word, or a move in a fight.
   - `detail`: The action acts on one detail of a room, offered only while the actor is in that room.
   - `use`: The action uses a tool the actor holds on another item.
   - `spell`: A spell, cast by typing its word. With aimed it is cast at someone or something nearby; learned names a true-or-false fact the player must have true to cast it.
+  - `move`: A move: it waits in the fight's queue until the player's turn in a round uses it. Offered only in a fight, and only where `world.combat.queue` is set. Its steps go to the player, or with `at: foe` to the foe being fought.
 - **TargetResolution**: The deterministic result of resolving a target (14 §R3A; 21 §7: none | unique(target) | ambiguous(candidates), no random tie-breaking; 04 §18: ambiguous search returns structured candidates). candidate_ids are 2 to 1024 distinct EntityIds (1024 is the composition profile's selector_cardinality) in ascending code-point order of the id string (owner decision: docs/archive/decisions/owner-decisions-r3-open-questions-2026-09-24.md, item 1). The subset cannot express order or distinctness, so invariant target_candidates_ordered in protocol/invariants.json carries it.
   - `none`: No candidate matched.
   - `unique`: Exactly one candidate.
@@ -228,6 +229,7 @@ The portable semantic Command registry (04 §1, §3, §21; 14 §R3A). Host-only 
   - `attack`
   - `shoo`
   - `flee`: Escape an active encounter through one randomly selected currently legal exit; no direction is supplied.
+  - `clear_queue`: Drop every move lined up in the actor's open encounter. Costs nothing and takes no time.
   - `put`: Put a directly body-held existing item into a reachable open item container, preserving identity and checking cycles/capacity.
   - `read`: Read one present inspectable detail with readable metadata (readable@1).
   - `buy`
@@ -288,11 +290,12 @@ The StateDelta algebra: typed operations, their mutation targets and preconditio
   - `job.complete`: Consume a due job occurrence when its run_job commits, so it is never selected again (04 §5.4). Target: job (job_id). Preconditions: the job is pending and its due_time is not later than the visited logical time (the clock at ordinary admission, or the job's visited due time during an explicit advance; 04 §5.4). It is proposed only by the job's own run_job at its visited due time.
   - `time.advance`: Target: clock. Preconditions: current logical time equals `from`; `to` is later than `from` (04 §5.4).
   - `resource.adjust`: Resource adjustment (04 §5.3). Target: resource (resource, entity_id). Preconditions: the resource has a spec (ResourceSpec); its current value equals `from`; `to` is within the spec's bounds; never clamped. The current value is derived: the stored value (start, stored at time 0, when unset) plus gain for each hour boundary (floor(time / 3600)) the base clock has crossed since it was stored, stopping at maximum (regeneration). Writes {value: to, at: the base clock}, so a write stores the derived value. The rule does the arithmetic; a same-group sequence chains (each op's `from` the previous op's `to`). Opted recovery requires valid {value,at,rate,remainder} metadata and settles the old rate at the committed base clock. Optional next_rate must belong to its authored table. Writes the settled remainder and retained/new rate, clearing remainder when to equals maximum. Optional at is authoritative due-job settlement time: base clock <= at <= advance horizon. Omission retains frozen base-clock settlement. Not cartridge-authored.
-  - `cooldown.start`: Start an actor's cooldown of an action at the attempt's admission time (21 §4 Time, §7 Cost). Target: cooldown (actor_id, action). Preconditions: the stored start equals `from` (both absent when it never started); `at` equals the base clock. Writes `at`. Whether the action is still cooling down is derived by the rule that owns it (rules/scripted_action.ts), not by composition.
+  - `cooldown.start`: Start an actor's cooldown of an action at the attempt's admission time (21 §4 Time, §7 Cost). Target: cooldown (actor_id, action). Preconditions: the stored start equals `from` (both absent when it never started); `at` equals the base clock, or for a move a fight's round uses lies inside the advance, at the round's due time. Writes `at`. Whether the action is still cooling down is derived by the rule that owns it (rules/scripted_action.ts), not by composition.
   - `barrier.transition`: Lifecycle transition of a barrier (04 §5.3; 21 §5 Barrier), proposed only by barrier@1. Target: barrier (barrier). Preconditions: its current state (the barrier's initial state when unset) is `from`, and from -> to is legal: closed -> open, open -> closed, closed -> locked, locked -> closed (room.schema.json BarrierState). A same-group sequence may chain (unlock then open); a second writer group conflicts.
   - `encounter.open`
   - `encounter.advance`
   - `encounter.close`
+  - `encounter.queue`: The moves lined up in an open encounter, in order, replacing the row's list; an empty list clears it.
   - `encounter.target`: Toolbox row 6a: the player's chosen target in an open roster encounter becomes its primary; the row must equal expected and npc_id must be a present active member other than the current primary.
   - `job.cancel`
   - `escort.transition`: Compares the complete prior row (null at start), preserves actor/body/NPC/quest/start-choice identity and permits only null→following, following→separated, separated→following, following→completed.
@@ -428,7 +431,7 @@ The one error registry and GameError (04 §7; frozen ABI codes: docs/spec/confor
 - **ErrorCode**: A stable machine error code (04 §7). Exactly the codes in protocol/error_registry.json, which gives each one's category and description; unknown codes are invalid.
 - **ErrorRegistryEntry**: One entry of protocol/error_registry.json (04 §7): gameplay rejections, ABI or contract-validation failures (numeric-profile.md, protocol/), and evaluation faults that discard a whole proposal (04 §5.2).
 - **GameError**: A typed error: a stable code, never English text to parse (04 §7). Per-code data fields are added, as optional properties, when a code first needs them (owner decision Q5, docs/archive/decisions/owner-decisions-r3-2026-09-24.md).
-- **RefusalCause**: Why a refusal with a shared code was refused, so a client can tell the player (owner Q13 option A): not_standing, a move while the actor is not standing (position@1); cursed, a remove of a worn item a curse holds on (equipment@1); cannot_be_hurt, an Attack on an NPC that cannot be hurt, today one with no hp of its own (invalid_target, combat@1); sanctuary, an Attack in a sanctuary room (invalid_state, combat@1); purse_full, a Buy or Sell the payer can pay whose payee cannot hold the price, its resource at its maximum (insufficient_resource, commerce@1). Optional on GameError, on GameView UnavailableReason and on ShopAction; a reader that does not know it reads the code alone. The code stays the contract; a cause never changes it.
+- **RefusalCause**: Why a refusal with a shared code was refused, so a client can tell the player (owner Q13 option A): not_standing, a move while the actor is not standing (position@1); cursed, a remove of a worn item a curse holds on (equipment@1); cannot_be_hurt, an Attack on an NPC that cannot be hurt, today one with no hp of its own (invalid_target, combat@1); sanctuary, an Attack in a sanctuary room (invalid_state, combat@1); purse_full, a Buy or Sell the payer can pay whose payee cannot hold the price, its resource at its maximum (insufficient_resource, commerce@1); queue_full, a move while the fight's queue is full (invalid_state, combat@1). Optional on GameError, on GameView UnavailableReason and on ShopAction; a reader that does not know it reads the code alone. The code stays the contract; a cause never changes it.
 
 ## DomainEvent contracts (`protocol/event.schema.json`)
 
