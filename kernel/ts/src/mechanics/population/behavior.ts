@@ -201,6 +201,8 @@ function refuge(
   here: EntityId,
   steps: Steps,
 ) {
+  // Where a rule put it outside its area, no flight has words: it stays.
+  if (!plan.area.some((r) => world.roomIds[refString(r)] === here)) return undefined;
   const room = world.rooms[here];
   for (const direction of [...COMPASS].sort(cmp)) {
     steps.n++;

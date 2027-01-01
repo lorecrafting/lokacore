@@ -219,16 +219,16 @@ one instant counts together, in the rule's own budget, new at the next instant (
 less finished) of all due jobs so far in the advance are above 0. `reaction_depth` is a chain's own, and
 `pending_jobs` and `due_jobs_per_advance` stay whole. A press that crosses no due job is judged whole, as above.
 
-When time advances, a rule's answer that passes a limit or overflows an integer (`integer_overflow`, recorded as
-`evaluator_error`) is dropped alone (`runtime/proposal_spared.ts`): what that delivery wrote, emitted, narrated and
-queued is taken back, and the rule is not tried again at that instant. What it wrote there before stays, as do the
+When time advances, a rule's answer that passes a limit, faults or throws is dropped alone
+([decision](../decisions/pm-decision-no-rule-stops-time-2026-12-31.md), `runtime/proposal_spared.ts`): what that delivery
+wrote, emitted, narrated and queued is taken back, and the rule is not tried again at that instant. What it wrote there before stays, as do the
 job's own work, other rules' answers and the job's next run, so the advance goes on. The drop is observed once as
-`evaluation.delivery_dropped`, beside the decision and never in it. Any other fault, and any fault of the root's, of
-the job's own work or of what the engine adds to its events (a death's credit, an earned exit, a crow's answer),
-still refuses the whole advance. One job differs: a delayed rule's own step that faults or throws completes its job
-and writes nothing else, with no record ([Delayed reactions](mechanics.md#delayed-reactions-toolbox-row-fd1)); only a
-limit it passes refuses the advance. `pending_jobs` also refuses it, judged only on the finished proposal: a rule
-whose answers pass it is not dropped, and time stops (a known limit, in the decision).
+`evaluation.delivery_dropped` (an error thrown is `evaluator_error`), beside the decision and never in it. A
+[delayed rule](mechanics.md#delayed-reactions-toolbox-row-fd1) at its own time is such an answer to its job, each run
+judged apart. A fault of the root's, of a job's own work or of what the engine adds to its events (a death's credit, an
+earned exit, a crow's answer) still refuses the whole advance, and so do `pending_jobs` and the composer's last checks,
+judged only on the finished proposal: a rule whose answers pass that limit is not dropped, and time stops (a known limit,
+in the decision).
 
 Carrying admission shares the decision's existing query counter
 ([containment@1](mechanics.md#containment1-kerneltssrcmechanicscontainmentrulets)). A carrying

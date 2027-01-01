@@ -4,13 +4,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { gameView, INSTALLED, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, INSTALLED, loadCartridge, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { pending, spokenBy } from '../src/mechanics/dialogue/shared.ts';
 import { disposition } from '../src/mechanics/disposition.ts';
+import { step, stepElapsed } from './harness.ts';
 
 const kat = JSON.parse(
   readFileSync(

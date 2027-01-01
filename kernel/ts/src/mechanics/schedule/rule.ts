@@ -51,7 +51,7 @@ import { runStatus, type Queue } from '../status/job.ts';
 import { moves } from '../status/bars.ts';
 
 import { runSight } from '../population/behavior.ts';
-import { runDelayed, type Joins } from '../delayed.ts';
+import { runDelayed } from '../delayed.ts';
 import { built } from '../service/shared.ts';
 
 /** The order in which jobs of one instant run (protocol.md, Composition step 6): bodies and fights, the
@@ -101,7 +101,7 @@ export function jobRoute(row: Omit<JobRow, 'status'>): Route {
   return KIND_ROUTES.find((kind) => kind === row.job.kind) ?? 'npc';
 }
 
-// size: allow 45, one run_job dispatch over every job kind (row FD1 adds reaction and its joins)
+// size: allow 45, one run_job dispatch over every job kind
 export const decideAt = (
   world: World,
   command: Parameters<Rule<'schedule'>>[1],
@@ -109,7 +109,7 @@ export const decideAt = (
   steps: Steps = { n: 0 },
   at?: number,
   tick?: number,
-  joins?: Joins, // the proposal so far: a delayed reaction's groups (row FD1), a birth's written slots
+  written?: Parameters<typeof runPopulation>[6], // the proposal so far: a birth's written slots
   queue?: Queue, // the drain's queue: how far a saturated tick may fold
 ): ReturnType<Rule<'schedule'>> => {
   const { payload } = command;
@@ -136,13 +136,12 @@ export const decideAt = (
     if (route === 'wake') return runWake(world, command, payload.job_id, row, mint);
     if (route === CLOCK_JOB) return runClock(world, command, payload.job_id, row, mint, at);
     if (route === 'population')
-      return runPopulation(world, command, payload.job_id, row, mint, at, joins);
+      return runPopulation(world, command, payload.job_id, row, mint, at, written);
     if (route === 'replenish')
       return runReplenish(world, payload.job_id, row, mint, steps, at ?? row.due_time);
     if (route === 'wage') return runWage(world, payload.job_id, row, mint, at ?? row.due_time);
     if (route === 'order') return orderReady(world, payload.job_id, row, mint, steps, at);
-    if (route === 'reaction')
-      return runDelayed(world, command, payload.job_id, row, mint, steps, joins); // FD1
+    if (route === 'reaction') return runDelayed(world, payload.job_id); // FD1
     return scheduledJob(world, command, payload.job_id, row, mint, steps, at ?? row.due_time);
   }
   return advance(world, payload);

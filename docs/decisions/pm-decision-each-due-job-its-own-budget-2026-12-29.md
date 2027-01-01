@@ -1,5 +1,7 @@
 # PM decision: each due job has its own budget (2026-12-29)
 
+> Which faults are dropped, and what can still stop time, are replaced by [no fault of a rule stops time](pm-decision-no-rule-stops-time-2026-12-31.md) (2026-12-31).
+
 **Found** by the engine audit (finding 2, `loka-tf2yw.21`): the [composition profile](../spec/conformance/composition-profile.json)
 gives a decision "one shared aggregate budget", and one clock tick is one decision over every job due at that
 instant. So 500 hourly restocks of 7 items passed `operations`, and 65 `clock_hour` rules with an `after` passed

@@ -13,8 +13,9 @@ import type { Command } from '../src/contracts.gen.ts';
 import { accepted, allocator } from '../src/runtime/decision.ts';
 import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
 import { describe } from '../src/mechanics/description_variant/shared.ts';
-import { admit, adopt, gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { admit, adopt, gameView, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { read } from './read.ts';
+import { step } from './harness.ts';
 
 const kat = read('protocol/fixtures/cartridge_bell_hash.json');
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';

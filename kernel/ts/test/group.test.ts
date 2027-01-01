@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { INSTALLED, gameView, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { INSTALLED, gameView, loadCartridge, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
@@ -18,7 +18,7 @@ import { encode } from '../src/foundation/canonical.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { value } from '../src/mechanics/fact.ts';
 import { pending, talking } from '../src/mechanics/dialogue/shared.ts';
-import { commands, ctx } from './harness.ts';
+import { commands, ctx, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-group-'));
 let artifact: Uint8Array;

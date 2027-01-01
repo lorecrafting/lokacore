@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameView, step, stepElapsed, type World } from '../src/index.ts';
+import { gameView, type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { hydrate } from '../src/runtime/created.ts';
 import { genesis, prefix, ref, shrine, spawned, unpacked } from './c4_pack_fixture.ts';
+import { step, stepElapsed } from './harness.ts';
 
 // The controlled goblins (cap 6, day 4, night 20-6, hourly wander, one-day replacement) as a plain
 // population: no pack block (c4_pack*.test.ts covers packs), 150-second combat rounds. The body

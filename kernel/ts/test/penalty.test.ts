@@ -4,14 +4,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { gameView, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { resolve } from '../src/commands/invocation.ts';
 import { hydrate } from '../src/runtime/created.ts';
 import { levelUp, lose } from '../src/mechanics/levelling/shared.ts';
-import { ctx, reload } from './harness.ts';
+import { ctx, reload, step, stepElapsed } from './harness.ts';
 
 const kat = JSON.parse(
   readFileSync(

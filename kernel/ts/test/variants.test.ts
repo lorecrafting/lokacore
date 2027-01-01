@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { gameView, INSTALLED, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { gameView, INSTALLED, loadCartridge, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
@@ -18,7 +18,7 @@ import { detail, room } from '../play/text.ts';
 import { resourceRef } from '../src/mechanics/resource.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { noticeAction } from './notice_action.ts';
-import { ctx } from './harness.ts';
+import { ctx, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-variants-'));
 let artifact: Uint8Array;

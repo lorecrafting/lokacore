@@ -57,7 +57,7 @@ export function runWage(world: World, job_id: JobId, row: JobRow, mint: Mint, at
       const out = adjust(world, purse, resource, -amount, levels);
       const into = adjust(world, npc, resource, amount, out.levels);
       levels = into.levels;
-      run = { ...run, ops: [...run.ops, out.op, into.op] };
+      run = { ...run, ops: [...run.ops, { ...out.op, at }, { ...into.op, at }] };
     } else {
       balance = undefined; // the paid members are a prefix
       run = assigned(world, character, run, {

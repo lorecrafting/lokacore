@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fresh, room, entity, ref, prefix } from './water_fixture.ts';
 import { hydrate } from '../src/runtime/created.ts';
-import { step, stepElapsed, gameView, type World } from '../src/index.ts';
+import { gameView, type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { acquisition } from '../src/mechanics/skills.ts';
@@ -14,7 +14,7 @@ import { waterValid } from '../src/mechanics/water/saved.ts';
 import { allocator } from '../src/runtime/decision.ts';
 import { recover } from '../src/mechanics/containment/recovery.ts';
 import { LIMITS, type Command, type Key } from '../src/contracts.gen.ts';
-import { ended } from './harness.ts';
+import { ended, step, stepElapsed } from './harness.ts';
 
 const scoped = (w: World, fact: object) =>
   key({ kind: 'fact', fact, scope: { kind: 'player', character_id: w.character } });

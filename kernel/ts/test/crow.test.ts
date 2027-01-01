@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { genesis, ref, prefix, START } from './crow_fixture.ts';
-import { gameView, step, stepElapsed, type World } from '../src/index.ts';
+import { gameView, type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { runPopulation } from '../src/mechanics/population/shared.ts';
 import { rooted } from './combat_fixture.ts';
-import { ended } from './harness.ts';
+import { ended, step, stepElapsed } from './harness.ts';
 
 const run = 'bbbbbbbb-0000-4000-8000-000000000008' as never;
 const initial = () => genesis();

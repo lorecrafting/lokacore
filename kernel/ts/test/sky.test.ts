@@ -9,12 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { gameView, INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
+import { gameView, INSTALLED, loadCartridge, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { holds } from '../src/mechanics/policy.ts';
 import { encode } from '../src/foundation/canonical.ts';
 import type { Obj } from '../src/content/cartridge_refs.ts';
-import { ctx } from './harness.ts';
+import { ctx, step } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-sky-sampler-'));
 let artifact: Uint8Array;

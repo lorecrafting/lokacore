@@ -2,77 +2,27 @@
 // Two jobs of one instant that change one thing (loka-6tddw): they run one after the other in a fixed order,
 // never by job id. Each test walks 16 world contexts, so both id orders occur. Literals by hand from the samplers.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { newWorld } from '../src/index.ts';
 import type { World } from '../src/runtime/decision.ts';
-import type { DefinitionRef, EncounterRow } from '../src/contracts.gen.ts';
+import type { EncounterRow } from '../src/contracts.gen.ts';
 import { key } from '../src/foundation/compose.ts';
 import { barrierState } from '../src/mechanics/lookups.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import * as crow from './crow_fixture.ts';
 import * as deer from './deer_fixture.ts';
 import * as water from './water_fixture.ts';
-import { cartridgeOf, commands, ctx, reload } from './harness.ts';
-
-type Send = ReturnType<typeof commands>;
-type Edit = (c: any) => void;
-
-function compiled(name: string) {
-  const dir = mkdtempSync(join(tmpdir(), `loka-${name}-`));
-  try {
-    const cwd = fileURLToPath(new URL('../../../', import.meta.url));
-    execFileSync('mix', ['loka.compile', `cartridges/${name}`, join(dir, 'a')], {
-      cwd,
-      stdio: 'pipe',
-    });
-    return cartridgeOf(readFileSync(join(dir, 'a')));
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
-}
-const loaded = (base: object, edit: Edit) => {
-  const r = reload(base, edit);
-  assert.ok(r.ok, JSON.stringify(r));
-  return r.cartridge;
-};
-const typed =
-  (name: string, version = '0.0.1') =>
-  (kind: string, k: string) =>
-    ({ cartridge_id: name, cartridge_version: version, kind, key: k }) as DefinitionRef;
-/** One more rule of `prefix` on `on`, open for the one hour `from`; `after` it so many seconds. */
-const rule = (c: any, prefix: string, on: object, step: object, from?: number, after?: number) => {
-  for (const cap of ['reaction', 'fact'])
-    c.lock.capabilities[cap] = c.manifest.requires.capabilities[cap] = 1;
-  const when = from === undefined ? {} : { when: { op: 'time_window', from, to: from + 1 } };
-  const key = after ? 'later' : 'meets';
-  const late = after && { after };
-  (c.reactions ??= {})[`${prefix}:reaction/${key}`] = { key, on, ...when, ...late, steps: [step] };
-};
-const HOURLY = { event: 'clock_hour' };
-const waited = (w: World, s: Send, until: number): World => {
-  if (w.cartridge.manifest.time_policy?.profile === 'real_elapsed') return s.elapsed(w, until);
-  const r = s.send(w, { type: 'wait', until });
-  assert.equal(r.decision.kind, 'accepted', JSON.stringify(r.decision));
-  return r.world;
-};
-
-/** The rows and places of what the world was made with; a created thing's id differs with its command. */
-const settled = ({ state: s, entities }: World) => ({
-  facts: s.facts,
-  barriers: s.barriers,
-  resources: s.resources,
-  jobs: Object.keys(s.jobs ?? {}).length,
-  places: Object.fromEntries(
-    Object.entries(s.containers).filter(
-      ([id, at]) => entities[id] && !s.created?.[id] && !s.created?.[at],
-    ),
-  ),
-});
+import { commands, ctx } from './harness.ts';
+import {
+  compiled,
+  HOURLY,
+  loaded,
+  rule,
+  settled,
+  typed,
+  waited,
+  type Send,
+} from './one_instant_fixture.ts';
 
 /** What `show` reads at `at` in each context; the jobs due then must come in more than one id order.
  * One wait to `until` ends as the same wait in steps of a quarter hour. */

@@ -87,16 +87,19 @@ defmodule Loka.Content.Conditions do
         do: {{:quest, key}, {{rel, steps}, goal(key, quest)}}
   end
 
-  # What must hold for quest `key` to be resolved (kernel quest/lifecycle.ts `resolution`), nil for one
-  # the engine ends itself (a swap, a patrol, an expedition) or whose goal is not set.
-  defp goal(key, %{"objective" => %{"evidence" => "current_state", "policy" => %{} = policy}} = q)
-       when not is_map_key(q, "exchange"),
-       do: %{"op" => "all", "items" => [state(key, "active"), policy]}
+  @doc """
+  What must hold for quest `key` to be resolved (kernel quest/lifecycle.ts `resolution`), nil for one
+  the engine ends itself (a swap, a patrol, an expedition) or whose goal is not set.
+  """
+  @spec goal(String.t(), map()) :: map() | nil
+  def goal(key, %{"objective" => %{"evidence" => "current_state", "policy" => %{} = policy}} = q)
+      when not is_map_key(q, "exchange"),
+      do: %{"op" => "all", "items" => [state(key, "active"), policy]}
 
-  defp goal(key, %{"objective" => %{"evidence" => "post_activation_event"}}),
+  def goal(key, %{"objective" => %{"evidence" => "post_activation_event"}}),
     do: state(key, "objectives_complete")
 
-  defp goal(_, _), do: nil
+  def goal(_, _), do: nil
 
   defp state(key, state), do: %{"op" => "quest_state", "quest" => key, "state" => state}
 

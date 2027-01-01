@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { INSTALLED, gameView, loadCartridge, newWorld, step, stepElapsed } from '../src/index.ts';
+import { INSTALLED, gameView, loadCartridge, newWorld } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { targetOf, value } from '../src/mechanics/fact.ts';
 import { key } from '../src/foundation/compose.ts';
@@ -22,7 +22,7 @@ import { hydrate } from '../src/runtime/created.ts';
 import { invariants } from '../src/mechanics/movement/rule.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
-import { commands, ctx } from './harness.ts';
+import { commands, ctx, step, stepElapsed } from './harness.ts';
 
 const kat = JSON.parse(
   readFileSync(

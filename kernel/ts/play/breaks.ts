@@ -1,6 +1,6 @@
 // The real game `bin/loka roam` plays (docs/design/story-tooling.md §2b W1) and what counts as a break
-// in it: a button on offer that is not accepted, time that does not move on, an error thrown, a save
-// that does not reopen as it was, and a page with nothing left to press.
+// in it: a button on offer that is not accepted, time that does not move on, a rule's answer that is
+// dropped, an error thrown, a save that does not reopen as it was, and a page with nothing left to press.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ import {
   openGame,
   type Bundled,
 } from '../../../mobile/authority/local-story/session.ts';
-import { memory } from './checkpoints.ts';
+import { dropped, memory } from './checkpoints.ts';
 import { presses } from './press.ts';
 
 /** What one step did: the saved decision, or why it is a break. */
@@ -38,6 +38,7 @@ function saved(bundled: Bundled) {
   };
   return {
     move: (ms: number) => (moved += ms),
+    dropped: () => dropped(sql!),
     load() {
       shut();
       sql = new DatabaseSync(join(dir, 'save.db'));
@@ -52,7 +53,7 @@ function saved(bundled: Bundled) {
 
 /** A new game to play and to judge; `close` removes its save. */
 export function opened(bundled: Bundled) {
-  const { load, move, close } = saved(bundled);
+  const { load, move, close, dropped } = saved(bundled);
   let game = load();
   const view = () => game.view().view as GameView;
   const seen = () => ({ ...view(), entity_order: Object.keys(game.world().entities) });
@@ -70,7 +71,8 @@ export function opened(bundled: Bundled) {
         return reply;
       };
       const { failed } = replay([step], { ...game, invoke }, move, undefined);
-      return failed === undefined ? { decision } : { why: failed.replace(/^step 1 /, '') };
+      const why = failed?.replace(/^step 1 /, '') ?? dropped();
+      return why === undefined ? { decision } : { why };
     },
     /** The save closed and opened again; why the page, or the order the rules read, is not as it was. */
     reopen(): string | undefined {

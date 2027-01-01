@@ -10,8 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
-import { stepElapsed } from '../src/runtime/world.ts';
+import { INSTALLED, loadCartridge, newWorld } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import type { Command, CommandId, DeltaOp, EntityId } from '../src/contracts.gen.ts';
@@ -22,7 +21,7 @@ import { shelf } from '../src/mechanics/commerce/shared.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
 import { attackers, metBy } from '../src/mechanics/disposition.ts';
 import { forecast } from '../play/day.ts';
-import { ctx } from './harness.ts';
+import { ctx, step, stepElapsed } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-standing-'));
 let artifact: Uint8Array;

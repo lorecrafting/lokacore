@@ -15,14 +15,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { INSTALLED, gameView, loadCartridge, newWorld, step } from '../src/index.ts';
+import { INSTALLED, gameView, loadCartridge, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import type { EntityId } from '../src/contracts.gen.ts';
 import { hydrate } from '../src/runtime/created.ts';
 import { activeStatuses } from '../src/mechanics/status/shared.ts';
 import { value } from '../src/mechanics/fact.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
-import { commands, ctx } from './harness.ts';
+import { commands, ctx, step } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-farm-sampler-'));
 let artifact: Uint8Array;

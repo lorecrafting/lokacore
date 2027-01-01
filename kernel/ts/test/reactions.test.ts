@@ -19,13 +19,13 @@ import type {
   DomainEvent,
   EntityId,
 } from '../src/contracts.gen.ts';
-import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
+import { loadCartridge, step as dropping, type Cartridge, type World } from '../src/index.ts';
 import { encode } from '../src/foundation/canonical.ts';
 import { accepted, allocator, type Event } from '../src/runtime/decision.ts';
-import { admit, adopt, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { admit, adopt, INSTALLED, newWorld } from '../src/runtime/world.ts';
 import { FILTERS } from '../src/mechanics/reaction.ts';
 import { read } from './read.ts';
-import { ended } from './harness.ts';
+import { ended, step } from './harness.ts';
 
 const CONTEXT = '0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f';
 const CMD = 'e5f6a7b8-c9d0-8e1f-8a2b-4c5d6e7f8a9b';
@@ -329,7 +329,7 @@ test('deliveries and query_steps over at one check name query_steps', () => {
 // pass it), is dropped unrecorded, or takes the links before it along. Link 33 (c32) is one too deep.
 test("a chain past reaction_depth from Bram's 19:00 arrival drops its last link, and the wait goes on", () => {
   const w = chain(33, 'village_green');
-  const s = step(w, cmd(w, { type: 'wait', until: H(19) + 1800 }), 0);
+  const s = dropping(w, cmd(w, { type: 'wait', until: H(19) + 1800 }), 0);
   assert.equal(s.decision.kind, 'accepted');
   assert.deepEqual(
     [s.world.state.clock, facts(s.world).c31, facts(s.world).c32],

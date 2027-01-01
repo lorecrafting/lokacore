@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stepElapsed, type World } from '../src/index.ts';
+import { type World } from '../src/index.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import { key } from '../src/foundation/compose.ts';
 import { prefix, run, fixture } from './c4_pack_fixture.ts';
+import { stepElapsed } from './harness.ts';
 
 const HOUR = 3600;
 const PLAN = Object.keys(fixture().state.population_plans!)[0]!;

@@ -39,7 +39,7 @@
     "name": "evaluation.delivery_dropped",
     "store": "diagnostics",
     "kind": "event",
-    "description": "A rule's answer to a due job that faulted budget_exceeded or evaluator_error and was taken back, so the advance went on (docs/system/protocol.md, Budgets): correlated by the advance's ReplayIds, never a DomainEvent, Effect or fault field, and failing to record it never changes the outcome. Producers: loka play, the simulator through its playback in loka play's decide, and the local authority's save."
+    "description": "A rule's answer to a due job that faulted, with any error code, and was taken back, so the advance went on (docs/system/protocol.md, Budgets): correlated by the advance's ReplayIds, never a DomainEvent, Effect or fault field, and failing to record it never changes the outcome. Producers: loka play, the simulator through its playback in loka play's decide, and the local authority's save."
   },
   {
     "name": "kernel.decision_latency",

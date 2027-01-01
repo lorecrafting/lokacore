@@ -1,4 +1,4 @@
-// size: allow 565, seed-picked corpus, --cartridge loader and offers incl. notice scripted actions (reused by play/flows.ts)
+// size: allow 571, seed-picked corpus, --cartridge loader and offers incl. notice scripted actions (reused by play/flows.ts)
 // Deterministic simulation (docs/ROADMAP.md, verification harness; r1-acceptance-envelope §3):
 // a seed picks a v2 demo cartridge (its known-answer artifact, through the loader), a start
 // world and 1 to 64 commands, generated against the world as it goes: mostly what the GameView
@@ -223,8 +223,9 @@ export function checked(
   try {
     const input = JSON.stringify(before);
     const view = kernel.gameView(before);
-    const { decision, world } = kernel.step(before, command, revision, action);
+    const { decision, world, dropped } = kernel.step(before, command, revision, action);
     const bad =
+      (dropped ? 'delivery_dropped' : undefined) ?? // a bug of the engine too: only this tells of it
       (JSON.stringify(before) !== input ? 'input_mutated' : undefined) ??
       violated(before, command, view, decision, world) ??
       (decision.kind === 'accepted' && !adopted(before, decision, world, revision)
@@ -232,7 +233,12 @@ export function checked(
         : undefined);
     const code = decision.kind === 'accepted' ? 'accepted' : kindCode(decision);
     const bytes = `${encode(decision as never)}\n${hash(world.state as never)}\n`;
-    return { world, bytes, code, ...(bad && { failure: { id: bad, detail: code } }) };
+    return {
+      world,
+      bytes,
+      code,
+      ...(bad && { failure: { id: bad, detail: dropped ? JSON.stringify(dropped) : code } }),
+    };
   } catch (e) {
     return { world: before, bytes: '', code: 'threw', failure: { id: 'threw', detail: String(e) } };
   }

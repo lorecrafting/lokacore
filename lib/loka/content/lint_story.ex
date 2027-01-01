@@ -6,7 +6,7 @@ defmodule Loka.Content.LintStory do
   ambient set, and a talk whose every choice is gated. Each finding is one line naming its file.
   """
 
-  alias Loka.Content.{LintDeadQuest, LintFacts, LintSource}
+  alias Loka.Content.{LintClock, LintDeadQuest, LintFacts, LintSource}
 
   import LintSource, only: [walk: 1, units: 2, named: 2]
 
@@ -23,7 +23,8 @@ defmodule Loka.Content.LintStory do
       LintFacts.run(sites(files), in_facts(files), files),
       ambients(files),
       fallbacks(files),
-      LintDeadQuest.run(files)
+      LintDeadQuest.run(files),
+      LintClock.run(files)
     ])
   end
 
