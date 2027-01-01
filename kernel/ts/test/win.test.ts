@@ -9,6 +9,7 @@ import { engaged } from '../src/mechanics/combat/shared.ts';
 import { key } from '../src/foundation/compose.ts';
 import { targetOf, value } from '../src/mechanics/fact.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
+import { asStruck } from '../src/mechanics/combat/win.ts';
 import { commands, ctx } from './harness.ts';
 import { at, winCartridge } from './win_world.ts';
 
@@ -96,6 +97,25 @@ test('a foe that had one chance teaches and pays', () => {
   assert.ok(!('helpless_ids' in held(freed)));
   assert.deepEqual(left(wait(say(freed, 'hold'), 150)), won);
   assert.deepEqual(left(wait(holding(200), 300)), won); // freed after the last round's end, before the last blow
+});
+
+// Breaks: a status another body lost after the blow is taken for one the dead foe still had.
+test("the foe is judged by its own statuses, not another body's", () => {
+  const w = say(field(), 'hold');
+  const wolf = npc(w, 'wolf');
+  const mine = Object.entries(w.state.statuses!).find(([at]) => at.includes(wolf))!;
+  const freed = { ...w, state: { ...w.state, statuses: {} } } as World;
+  const ended = (body_id: string) =>
+    asStruck(freed, wolf, [
+      {
+        op: 'status.transition',
+        body_id,
+        status: ref('status', 'held'),
+        expected: mine[1],
+      } as never,
+    ]).state.statuses;
+  assert.deepEqual(ended(npc(w, 'guard')), {});
+  assert.deepEqual(ended(wolf), Object.fromEntries([mine]));
 });
 
 // Breaks: the opening stroke's kill is taken for a helpless foe's, or a held foe's for a fair one.

@@ -1,4 +1,4 @@
-// size: allow 578, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 580, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 // mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
@@ -399,7 +399,9 @@ test('a new row of what adds to a hit waits for its attribute or skill', async (
   s.drawn().find((n) => n?.key === `item ${ids[2]}`).props.onPress(); // prettier-ignore
   await settle();
   assert.deepEqual(posts, []);
-  assert.match(s.drawn().map(words).join('|'), /Not in the game yet\. It still needs: .*Attribute/);
+  const said = s.drawn().map(words);
+  assert.match(said.join('|'), /Not in the game yet\. It still needs: .*Attribute/);
+  assert.ok(said.includes('blade'), 'the row there is, by its skill');
   holding.splice(0);
 });
 

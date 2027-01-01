@@ -20,6 +20,7 @@ const files = readdirSync(new URL(`../../../${DIR}`, import.meta.url))
 
 // The refusal cases whose ops are malformed on purpose; every other delta must be wire-valid.
 const MALFORMED = new Set([
+  'encounter_composition.json open-helpless-never-empty',
   'fuel_composition.json negative-charge',
   'fuel_composition.json malformed-lit',
   'fuel_composition.json missing-lit',

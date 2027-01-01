@@ -105,7 +105,7 @@ function busy(op: Any, encounters: Map<string, Any>) {
 // A helpless list names some of `foes`, never none of them, in strictly rising id order.
 function heldFrom(ids: Any, foes: string[]) {
   if (ids === undefined) return true;
-  const sorted = [...new Set<string>(ids)].sort((a, b) => (a < b ? -1 : 1));
+  const sorted = [...new Set<string>(ids)].sort();
   return ids.length > 0 && same(ids, sorted) && sorted.every((id) => foes.includes(id));
 }
 

@@ -53,7 +53,7 @@ function skillView(
   const locked = s.prerequisite && !holds(world, actor, s.prerequisite, { steps });
   const st = status(world, actor, skill, steps);
   const at = s.growth ? level(world, actor, skill) : 0;
-  const uses = s.growth ? (factValue(world, actor, practice(skill)) as number) : 0;
+  const uses = s.growth ? (factValue(world, actor, practice(skill)) as number) : 0; // mutate-skip: unread without growth
   const next = s.growth?.find((t) => t > uses);
   const rank = s.ranks?.[at - 1]; // none at level 0
   return [
