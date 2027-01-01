@@ -26,13 +26,15 @@ give breadth. The vocabulary gives depth: a new box combines with old ones witho
 
 - No classes. Four families, the prologue's four basics grown up: Guarding, Words, Tending, Making.
 - Fourteen trees: the thirteen of the first proposal and one new one, the **Scout** (quiet step, ways, doors).
-- A tree is a free first lesson, three lines of two or three boxes, and a master. 121 line boxes (the word Lift was
-  approved after the first count), 14 first lessons, 14 masters: 149 in all.
+- A tree is a free first lesson, three lines of two or three boxes, and a master. 120 line boxes (the word Lift was
+  approved after the first count; Guard left for the open actions), 14 first lessons, 14 masters: 148 in all.
 - A line has one practice skill that grows by wins or real use. A box opens when the line is practised enough **and** a
   teacher or quest gives it; from step 6 also when the player beats a foe who used it on them. Every box is a new
   thing to do.
-- **Built first:** 35 boxes, 8 open actions and 3 kinds of place, in steps 1 to 3. Everything else waits for
-  something to be played (section 10). Nothing is dropped.
+- **Built first:** 32 boxes, 7 open actions and 2 kinds of place, in steps 1 to 3. The owner approved 35, 8 and 3;
+  [a break and its mend](../rnd/fight-break-2027-01-01.md) moved the rest later. Everything else waits for something to
+  be
+  played (section 10). Nothing is dropped.
 
 | Family | Trees | Lines |
 |--|--|--|
@@ -69,7 +71,7 @@ give breadth. The vocabulary gives depth: a new box combines with old ones witho
 - The engine already has most of the state machinery (statuses on players, foes, things and rooms; reactions between
   two statuses; resistances; blocks; concealment). It lacks eight general mechanics, listed in section 9. The two
   smallest, with the first combat slices, give real emergence.
-- A normal playthrough would open about 30 to 45 of the 149 boxes. Only step 1 has been played
+- A normal playthrough would open about 30 to 45 of the 148 boxes. Only step 1 has been played
   ([report](../playtests/2027-01-01-withy-end/report.md)). Section 10 builds it in nine steps, each played before the next.
 - LegendMUD's "2c" and "3c" spells, flight, the bubbly potion and dispel are **not** in the repository's reference
   notes ([legendmud-system](../reference/legendmud-system.md) records only rounds, "spell lag" and reuse
@@ -97,7 +99,7 @@ Seven principles, each with boxes that show it. Sections 3 to 5 carry the detail
 
 | # | Principle | Shown by |
 |--|--|--|
-| 1 | **A box is a verb with a second life.** A fighting box should also do something outside a fight, and most peaceful boxes matter in one. Of step 3's nine, only Trip does yet ([table](../rnd/depth-study-2027-01-01.md#10-what-was-added-after-the-study)) | Douse puts out a burning friend, a lamp (darkness) and a campfire; it fills a waterskin. Staff's Trip is also "test the ground" for traps. Bandage cord is also a snare |
+| 1 | **A box is a verb with a second life.** A fighting box should also do something outside a fight, and most peaceful boxes matter in one. Of step 3's six, only Trip does yet ([table](../rnd/depth-study-2027-01-01.md#10-what-was-added-after-the-study)) | Douse puts out a burning friend, a lamp (darkness) and a campfire; it fills a waterskin. Staff's Trip is also "test the ground" for traps. Bandage cord is also a snare |
 | 2 | **States, not pairs.** A box never names another box. It names a state | Shock asks for "wet", not for "Douse". So rain, a ford, a bucket and a sweating fever all arm it |
 | 3 | **Read, then answer.** The foe warns; the kind of warning decides the answer | Three kinds: charge, heavy blow, lunge. Against each, one answer is best and makes an opening, one is safe, one is wrong ([the table](combat-round-2026-12-31.md#the-kinds-and-their-answers-showcase)). Reading is a lookup, and [stays one](../rnd/fight-choice-2027-01-01.md#recommendation): a fight's choices are which foe, where, with what ready, and when to yield |
 | 4 | **Time is spent, not only mana.** Long moves are strong and fragile | Aimed shot (2), Frost (2), Lullaby (3), Quake (3), picking a lock while the guard walks back (2) |
@@ -117,7 +119,7 @@ application refreshes it, never stacks it).
 | Group | State | What it does to its holder | Ends by |
 |--|--|--|--|
 | Control | **Stunned** | Loses its turn; a wind-up is lost | One round; leaves Off balance, then Steadied |
-| | **Off balance** | Takes more from blows; its own blows hit less; cannot begin a wind-up; its blows do not break another's wind-up | The round it lands and the next |
+| | **Off balance** | Cannot begin a wind-up; its blows do not break another's wind-up; it opens the blows that ask for it. A player Off balance is hit more often and makes no move. It takes no more harm: that was never measured | The round it lands and the next |
 | | **Held** | Cannot move, flee, follow or dodge; stays in whatever the place does (fire, water) | Two or three rounds, or breaking free; leaves Steadied |
 | | **Asleep** | Helpless; sees and hears nothing | Any harm, a loud sound, a Shout; leaves Steadied |
 | | **Afraid** | A pack member flees; a lone foe hits less and may break off; a player cannot attack | Time, Heartened, Battle cry, Still mind |
@@ -249,7 +251,7 @@ Bleeding; a raider leader cries out and ends Afraid in his pack).
 |--|--|
 | **Endless control** (stun after stun, sleep after sleep) | **Steadied.** When Stunned, Held, Asleep or Afraid ends, its holder is Steadied and none of the four can land. One rule covers every present and future control box, foes' included |
 | **One-round kills** by stacking "takes more" | **One sum, one cap.** Every "takes more" is a weakness on a status, and weaknesses add up to at most double harm. The engine already clamps the sum at that point. A strike's own bonus adds once, not per state |
-| **Safe kills** (a foe that cannot reach, burnt behind a door, drowned) | **A weapon learns nothing from a foe that could not strike back; the line that beat it does.** No weapon practice and no experience from a fight in which the foe never had a turn that could reach the player. The line that did the work (a snare, a fire, a word) is practised, at most three times for each kind of foe, from step 4 ([decision](../decisions/owner-decision-depth-study-2027-01-01.md)). If step 4's tool shows a repeated helpless kill is the fastest practice: the first time only. Harm over time gives no credit in the engine today |
+| **Safe kills** (a foe that cannot reach, burnt behind a door, drowned) | **A weapon learns nothing from a foe that could not strike back; the line that beat it does.** No weapon practice and no experience from a fight in which the foe never had a turn that could reach the player. The line that did the work (a snare, a fire, a word) is practised, at most three times for each kind of foe, from step 4 ([decision](../decisions/owner-decision-depth-study-2027-01-01.md)). A foe's file names its kind, so the goblins of every den are one kind. A foe that yields or flees beaten is a win. If step 4's tool shows a repeated helpless kill is the fastest practice: the first time only. Harm over time gives no credit in the engine today |
 | **One combination beats everything** | **Every state has foes immune to it, a place that undoes it, and a price.** Section 4 checks that each state has at least two sources and two readers, and names the four that fall short. Each has a natural remover in the world. Cooldowns are per move; a cartridge tunes them with the fight tool before a box ships |
 
 **Forced and handed openings.** Bash and Trip could keep a foe Off balance for a whole fight. So an opening the player
@@ -306,32 +308,35 @@ above one's level, and for avoiding fights. No story gate needs one.
 For the player who wants to read a fight and hit at the right moment. Three weapons with three tempers: the blade is
 quick and bleeds, heavy arms are slow and break things, spear and staff control. Learned in a drill yard, each weapon
 from its own teacher. Practice: a credited win with that weapon; the post teaches to level 2 only. First lesson: the
-three grips, and Guard for free.
+three grips. A line's moves are made with that line's weapon in the hand
+([combat design](combat-round-2026-12-31.md#moves-showcase)).
 
 | Line | Box | R | The player does and sees | States | Choose it when; cost or limit | Eng |
 |--|--|--|--|--|--|--|
 | Blade | Strong blow | 1 | One heavier swing in place of the usual ones | ~Off balance | The plain answer when nothing else is ready. Cooldown | S3 |
 | | Quick cuts | 1 | Several light cuts | +Bleeding (with a Sharp blade) | Against the unarmoured, and to mark prey that will run. Weak on mail and stone | S3, N4 |
 | | Finishing blow | 1 | A blow that only opens on a foe that cannot answer | ?Off balance, Stunned, Held or Asleep; xOff balance | The pay-off of any set-up, from any tree. Without the state it is dropped and becomes a swing | N1, N4 |
-| Heavy arms | Bash | 1 | A shove with the haft or head; little harm | +Off balance, then Steadied (forced); -Guarded | To open a guarding foe, or to set up a friend. Slow weapon: the player acts last that round | N1, N4 |
+| Heavy arms | Bash | 1 | A shove with the haft or head; little harm | +Off balance, then Steadied (forced); -Guarded | To open a guarding foe, or to set up a friend: alone in a hand it pays nothing (measured), so it comes with Overhead. Slow weapon: the player acts last that round | N1, N4 |
 | | Overhead | 2 | Raises the weapon, brings it down next round | ~Held, Stunned (cannot miss) | When the foe is busy or cannot break it. The heaviest single blow in the trees | N2 |
 | | Sunder | 1 | Breaks a thing: a shield, a barred door, ice, a barricade, a snare | -Guarded (a shield is gone for the fight); -Held by ice | Outside fights it opens stuck doors and crates, loudly. Wears the weapon fast | N4, N7 |
-| Spear and staff | Trip | 1 | Sweeps the legs | +Off balance, then Steadied (forced); on a ledge a foe already Off balance falls | Cheap set-up that needs no strength. Outside fights the staff tests the ground for traps. Not on the Aloft or four-legged giants | N1, N5 |
-| | Brace | 1 | Sets the point against a charge | ?foe winding up a charge; x its wind-up | The spear's own best answer to a charge: harm instead of an opening, and no Steadied after. Useless against anything else | N4 |
+| Spear and staff | Trip | 1 | Sweeps the legs | +Off balance, then Steadied (forced); against a heavy blow it stops the blow and he is Off balance (handed); on a ledge a foe already Off balance falls | The staff's answer to a lifted weapon, where there is room to sweep: not in a Narrow place. Outside fights the staff tests the ground for traps. Not on the Aloft or four-legged giants | N1, N5 |
+| | Brace | 1 | Sets the point against a charge | ?foe winding up a charge; x its wind-up | The spear's own best answer to a charge: the hand's own swings instead of an opening, and no Steadied after. Twice running he circles and swings instead. Useless against anything else | N4 |
 | | Sweep | 1 | A wide swing at every foe in reach, each lightly | none | Against packs of the weak. Refused in a Narrow place | S9 |
 
-Master, **Weapon master:** changing weapon becomes a quick thing, so one fight can use two tempers.
+Master, **Weapon master:** changing weapon, which uses a round, becomes a quick thing, so one fight can use two tempers.
+The
+weapon drawn makes no move until the next round.
 
 #### Guardian
 
 For the player with companions, or someone to keep alive. It feels like being the wall. Learned from those who keep a
 gate or a wall. Practice: a win in which a friend or a protected person stood beside the player and lived, or a win
-with a shield on the arm.
+with a shield on the arm. Guard was the Stand line's first box; it is now an
+[open action](combinations-2027-01-01.md#22-the-body), since a player without it has no answer in a narrow place.
 
 | Line | Box | R | The player does and sees | States | Choose it when; cost or limit | Eng |
 |--|--|--|--|--|--|--|
-| Stand | Guard (free) | 1 | Braces; the round's blows glance | +Guarded (self) | Best against a lunge (it is turned, and he is Off balance); safe against a charge; wrong against a heavy blow (it breaks: Off balance on the player). Deals nothing | S3 |
-| | Hold the gap | S | Stands in a doorway or on a bridge | ?Narrow; while held: one striker, nobody passes or follows | Against packs, and to keep foes off a friend who winds up. Useless in the open | N5 |
+| Stand | Hold the gap | S | Stands in a doorway or on a bridge | ?Narrow; while held: one striker, nobody passes or follows | Against packs, and to keep foes off a friend who winds up. Useless in the open | N5 |
 | | Set your feet | 1 | Plants and breathes out | -Afraid, -Off balance; +Steadied (self) | Just before a foe that stuns, trips or roars. The player's own answer to control | N1 |
 | Shield | Shield bash | 1 | Drives the shield in | +Off balance | A second source of Off balance that keeps a weapon in the other hand. Needs a shield | N1, N4 |
 | | Cover | 1 | Steps in front of one friend; takes what was meant for them | ~ a friend Winding up stays unbroken | When a friend casts, sings, stitches or is nearly down. The player takes the harm | N8 |
@@ -596,7 +601,7 @@ Built from the tables of section 3 after they were written. Masters are in brack
 | State | Set by boxes | Set by the world or a thing | Needed or read by | Removed or used up by |
 |--|--|--|--|--|
 | Stunned | Break (against a heavy blow); Shock on the Wet | A foe's big attack; a fall | Finishing blow, Overhead, every bow move; breaks any wind-up | Time only; then Off balance, then Steadied |
-| Off balance | Forced: Bash, Trip, Shield bash, Quake. Handed: Guard against a lunge, Step aside from a charge | After Stunned; a slick floor; a fall; a warned attack landing | Strong blow, Finishing blow, Throw, Shock, Flurry, Sealing touch, Disarm; at a ledge Trip and Shove | Set your feet; Finishing blow and Throw use it up |
+| Off balance | Forced: Bash, Trip, Shield bash, Quake. Handed: Guard against a lunge, Step aside from a charge at a ledge | After Stunned; a slick floor; a fall; a warned attack landing | Strong blow, Finishing blow, Throw, Shock, Flurry, Sealing touch, Disarm; at a ledge Trip and Shove | Set your feet; Finishing blow and Throw use it up |
 | Held | Pinning shot, Lock, Frost on the Wet, Net, Set a snare, the hound | Mail in Deep water; a spider's web | Finishing blow, Overhead, Aimed shot, Sealing touch, Disarm, every bow move, [One arrow] | Sunder and Unsaying word (ice); fire (net, web); strength |
 | Asleep | Lullaby, sleeping powder, baited Lure | Night, by a person's own hours | Finishing blow, Aimed shot, Lift, Draw out a secret, Pick a lock, Slip away | Battle cry, Shout, Clear a mind, Still mind, any harm, noise |
 | Afraid | Shout, Ring of fire (beasts), [A name before you] | Fire near beasts; a foe's roar | Slip away, Draw out a secret; pack members flee; blocks Quiet the room | Battle cry, Heartening song, Set your feet, Steady breath, Still mind, Clear a mind, clear-mind draught |
@@ -976,7 +981,7 @@ Step 1 has been played once, and steps 1 to 3 were run in a model
 Practice by wins starves: Fighter, Open hand's Strike and Grip, the Bow line, Guardian, and the Elementalist's
 fighting words. Still fully alive: Scout, Singer, Listener, Herbalist, Homesteader, Woodworker, Weaver, the Healer's
 Cures. The owner's rule allows practice bouts with a teacher or companion as an ordinary action; let those carry a
-line to its second box, so a quiet story still opens Break and Guard.
+line to its second box, so a quiet story still opens Break.
 
 ### 8.4 How many boxes in a normal playthrough
 
@@ -987,7 +992,8 @@ other three quarters are the reason to play again. There is no cap yet, so a pat
 
 ### 8.5 What to cut first
 
-Decided: steps 1 to 3 hold 35 boxes, and the rest waits (section 10). If more must go: Weaver merged into Homesteader and
+Decided: steps 1 to 3 hold the smaller set, now 32 boxes, and the rest waits (section 10). If more must go: Weaver
+merged into Homesteader and
 Woodworker; Poisoned and Chilled with Blended draught; the Listener's Veil line folded into Quiet step.
 
 ## 9. The engine: today, the combat slices, new work
@@ -1040,8 +1046,8 @@ on every living person in the room, friends and bystanders too: for Quake and Sh
 | N2 | **Long moves, both sides** | `rounds: 2 or 3` on a move; the `winding` list of section 1; what breaks it: named statuses, and a share of health lost in a round | 13 boxes |
 | N3 | **Arts and quick things inside the round** | A fighting spell is lined up like a move; one quick press a round; a sustained move repeats until cleared | 5 boxes by mark, and every fighting word in practice |
 | N4 | **Moves and blows that read, set and clear states** | In a fight the policy's `target` is the foe and `self` the player; `status.cure` on a move; a blow or big attack may apply a status; a status may change its holder's hit chance and harm; a thrown thing is a quick use on a foe; a weapon may carry a state to its next hits | 25 boxes |
-| N5 | **Fights that move, rooms that act on foes** | Step 3, with the combat design: the tags `narrow`, `ledge` and `shallows`, read by a move. Step 5: one marked foe follows a retreat one room and the fight goes on there. Step 9: a person entering a room takes its reactions and terrain; a laid snare | 10 boxes; combinations 10 and 14 |
-| N6 | **Practice by real use** | A use without an opposed person still counts: a craft, a harvest, a word, a song, a wound mended. One counter rule, with the owner's condition that it be real use | No box by mark; the growth of nine trees |
+| N5 | **Fights that move, rooms that act on foes** | Step 3, with the combat design: the tags `narrow` and `ledge`, read by a move. Step 6: `shallows`. Step 5: one marked foe follows a retreat one room and the fight goes on there. Step 9: a person entering a room takes its reactions and terrain; a laid snare | 10 boxes; combinations 10 and 14 |
+| N6 | **Practice by real use** | A use without an opposed person still counts: a craft, a harvest, a word, a song, a wound mended. One counter rule, with the owner's condition that it be real use: the first three uses on one thing teach (one lock, one person, one kind of foe), later ones do not | No box by mark; the growth of nine trees |
 | N7 | **Gear that matters** | Three bands; a fine piece carries one tag; worn things lessen harm; wear on armour, tools and clothes; the player mends; salvage; a craft yields more than one; things spent by a spell (`loka-kgd.83`) | 10 boxes |
 | N8 | **Friends in harm's way** | A companion can be hurt, healed and covered (today a group member takes no harm); a foe's target can be changed by a move; with combat slice 14's `may_die` | 8 boxes |
 
@@ -1107,10 +1113,10 @@ design's [slices](combat-round-2026-12-31.md#8-slices).
 |--|--|--|--|--|--|
 | 1 | **A village and a ruin without a fight** | 23: Scout 5, Healer 4, Herbalist 6, Homesteader 3, Singer 3, Listener 2 ([list](trees-step-1-2027-01-01.md#4-skills)) | Hide, Show | | None |
 | 2 | **Elements in the world** | 3: Kindle, Douse, Shock | Pour, Cover. What may be laid on a friend may be laid on a foe, and a removal takes its kind of state off anybody. An action is offered where it can be tried. A floor holds one element at a time | | None |
-| 3 | **Set up, then finish, in a place:** (a) moves and three warnings; (b) openings and Steadied; (c) places, fleeing, yielding | 9: Strong blow, Finishing blow, Bash, Trip, Brace, Guard, Set your feet, Break, Throw | Step aside, Shove, Throw a thing, Push over. Narrow, ledge, shallows; in the dark a warning is heard without its kind | A boar, a raider, a shield man. A badly hurt foe flees (built for packs) or yields (new) | Combat slices 1 to 9 and 13; N1; N4's policy and cure |
-| 4 | **Trees that grow** | Hunter's Tracking | Make a noise. Practice by wins (built) and by real use; the line that beat a helpless foe is practised; the ready limit; Read the quarry tells a foe's warnings | The plan runner and the arbiter (1, 2); somebody hears and comes to look (8) | N6 |
-| 5 | **Time** | Overhead, the Bow line, Frost, Mist, Stone skin, Quake, Lullaby, Hush, Unsaying word, the word Lift; a bandage in a fight | Long moves and arts in the round. One word whose harm comes later | One marked foe follows one room, so the owner's example is played here. One long fight with a named foe that changes habit once | N2; N3; following, from N5 |
-| 6 | **States in the hand, and foes that use them** | Powders and oils, Veil, the Shield line, Lock, Disarm, Sealing touch, the net and cord, dipped arrows | Block, Tie, Cut. A fourth warning: a call or a word. A box also opens by beating a foe who used it on the player | A spider, an eel-thing, a shrieker. Foes that mend; a wound takes one big attack from a foe; a stunned or held player always has one act. Hurt people with plans flee or yield (13, in part); take, drop, put, give (3) | The rest of N4 |
+| 3 | **Set up, then finish, in a place:** (a) moves and three warnings; (b) openings and Steadied; (c) places, fleeing, yielding | 6: Strong blow, Finishing blow, Trip, Brace, Break, Throw. A move asks for its weapon in the hand; eight boxes are ready at once | Guard, Step aside, Shove. Narrow, ledge, open ground. A foe the player fled from is whole again | A boar, a raider, a shield man. A badly hurt foe flees or yields (both new), and either is a win | Combat slices 1 to 10, 13, 16 and 17; N1; N4's policy and cure |
+| 4 | **Trees that grow** | Hunter's Tracking | Make a noise. Practice by wins (built) and by real use, the first three uses on one thing; the line that beat a helpless foe is practised, three times a kind; Read the quarry tells a foe's warnings | The plan runner and the arbiter (1, 2); somebody hears and comes to look (8) | N6 |
+| 5 | **Time** | Bash, Overhead, the Bow line, Frost, Mist, Stone skin, Quake, Lullaby, Hush, Unsaying word, the word Lift | Long moves and arts in the round. One word whose harm comes later | One marked foe follows one room, so the owner's example is played here. One long fight with a named foe that changes habit once | N2; N3; following, from N5 |
+| 6 | **States in the hand, and foes that use them** | Powders and oils, Veil, the Shield line, Lock, Disarm, Sealing touch, Set your feet, the net and cord, dipped arrows | Block, Tie, Cut, Throw a thing, Push over. Shallows. A fourth warning: a call or a word. A box also opens by beating a foe who used it on the player | A spider, an eel-thing, a shrieker. Foes that mend; a wound takes one big attack from a foe; a stunned or held player always has one act. Hurt people with plans flee or yield (13, in part); take, drop, put, give (3) | The rest of N4 |
 | 7 | **Friends** | The other songs, Care, Beasts, Rally, the Guardian's Cover, Field care | | Helpers are counted, never immune. One remembered outcome for each named person. Walk in and join a fight (6); doors and lights (11); posture (10); the day's plan readable (12) | N8; combat slice 14 |
 | 8 | **Gear that matters** | Smith, Woodworker, Weaver | Wear only on a blade's edge and a bow's string | | N7 |
 | 9 | **The world as a weapon** | Snares, Rig, Ring of fire, Hold the gap, Carry word, Fields | Land changes only at marked places, each with two or three states. The chosen first hour is built last | Harvest, stock, the gatherer and the sweeper (4, 5, 9); replenish, leads (7, 16). People against people (17): decided in one step, what is left is written, no rounds | The rest of N5; combat slice 15 |
@@ -1126,12 +1132,13 @@ Perform, and selling and buying (14, 15), wait until a story asks.
 - The third box of any line: until its first two are played.
 - Poisoned and Chilled in a fight: until a box of step 6 reads them.
 - One oath for each tree, and a price for time outside a fight: not before step 4 shows that all characters feel alike.
-- The ready limit: switched on in step 4, where the fight tool tries six and eight. Step 3 has nine fight boxes, so a
-  limit there would choose nothing.
+- The ready limit: eight, from step 3. It chooses little there: nine fight boxes, most of them barred by the weapon in
+  the hand. Step 4's tool tries six and eight.
+- The dark that hides a warning's kind: no slice builds it. It waits for the first fight placed in the dark.
 - The open actions without a step, and the list of combinations: [there](combinations-2027-01-01.md#2-actions-added).
 - The fourteen masters: after step 9. Turned blow needs a new effect first.
 
-**Stop rule.** If step 3 fails "No best line" after one mending, step 4 is not built on it.
+**The tests of each step, and the stop rule:** [the depth bar](combinations-2027-01-01.md#7-the-depth-bar).
 
 ## 11. Questions for the owner
 

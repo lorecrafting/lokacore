@@ -36,16 +36,17 @@ their boxes, and a new player can already try things.
 An action is offered where it can be tried, by the kind of thing and not by what it will do: hidden rules stay to be
 found. A try that gives nothing costs nothing outside a fight, and one shared line says what was missing.
 
-**Step** is the step of the [build order](skill-trees-2026-12-31.md#10-build-order-nine-steps-each-worth-playing). Twelve
-actions have one. A `w` waits until those twelve are played; A38 is not an open action but a box of step 5.
+**Step** is the step of the [build order](skill-trees-2026-12-31.md#10-build-order-nine-steps-each-worth-playing).
+Thirteen
+actions have one. A `w` waits until those thirteen are played; A38 is not an open action but a box of step 5.
 
 ### 2.1 Hands on things
 
 | # | Action | What it does | Better with | Step |
 |--|--|--|--|--|
 | A1 | **Pour** | Empties a vessel on a person, thing, floor or fire: Wet, Oiled, or whatever it held | Herbalist, Weaver (skins) | 2 |
-| A2 | **Throw** any held thing | It lands on a foe, in a room feature or in the next room; it breaks, spills, burns or makes noise | Hunter | 3 |
-| A3 | **Push over** | Topples a shelf, cart, statue or brazier: blocks a way, spills what it held, hits who stands there | Fighter | 3 |
+| A2 | **Throw** any held thing | It lands on a foe, in a room feature or in the next room; it breaks, spills, burns or makes noise | Hunter | 6 |
+| A3 | **Push over** | Topples a shelf, cart, statue or brazier: blocks a way, spills what it held, hits who stands there | Fighter | 6 |
 | A4 | **Drag** | Moves a heavy thing or a body to the next room. Loud, leaves tracks; the dragger is Laden | Guardian | w |
 | A5 | **Block** | Wedges or piles something at a door or hole. Air, smoke, water and people stop | Woodworker, Scout | 6 |
 | A6 | **Tie** | Cord joins two things: a hand to a rail, a bell to a door, a friend to a friend | Weaver, Hunter | 6 |
@@ -61,7 +62,8 @@ actions have one. A `w` waits until those twelve are played; A38 is not an open 
 | # | Action | What it does | Better with | Step |
 |--|--|--|--|--|
 | A13 | **Shove** | Little harm; sends a foe into whatever the place has: fire, water, ledge, shelf, another foe | Fighter, Open hand | 3 |
-| A14 | **Step aside** | Only against a warned charge: it goes past and meets what stood behind you | Open hand | 3 |
+| A14 | **Step aside** | Where there is room, a warned charge or heavy blow goes past. At a ledge the charge leaves the foe Off balance at the edge | Open hand | 3 |
+| A39 | **Guard** | For one round the blows glance. It turns a lunge, is safe against a charge and breaks under a heavy blow | Guardian | 3 |
 | A15 | **Trade places** | With a friend, or with a foe you hold or have off balance, in a doorway or on a bridge | Guardian | w |
 | A16 | **Lie low** | Under smoke, a wide swing or an arrow. Slow to get up: Off balance | Scout | w |
 | A17 | **Play dead** | Foes turn to others or walk off. Beasts that smell are not fooled, and some eat the dead | Scout, Listener | w |
@@ -134,10 +136,10 @@ fault. **Step** is the step after which it should be possible; a `+` marks one t
 | 1 | Break a heavy blow, then Finishing blow | The stun leaves the foe Off balance, which opens it | A pack; the Steadied | 3 |
 | 2 | Break, then Overhead | The stun buys the two rounds the long blow needs | Very large beasts | 5 |
 | 3 | Sneak, Strike from hiding, then Read tracks | It bleeds, runs, and leads you home | Rain; a bandage | 4 |
-| 4 | Set your feet, then a long word | The foe's roar or trip is wasted on you, and your word lands | Plain heavy harm | 5 |
-| 5 | Brace against a charge | It runs on to the spear: its own strength is the blow | A foe that feints | 3 |
-| 6 | Trip a foe Off balance on a ledge | It falls: harm, and the opening is spent | Light feet; no ledge | 3 |
-| 7 | Step aside from a charge | It meets what was behind you: wall, water, fire, ledge or its own friend | Narrow places | 3+ |
+| 4 | Set your feet, then a long word | The foe's roar or trip is wasted on you, and your word lands | Plain heavy harm | 6 |
+| 5 | Brace against a charge | It runs on to the spear, and your swings land | A foe that feints; the second time running he circles | 3 |
+| 6 | Trip a foe Off balance on a ledge | It falls: harm, a lost turn, and the opening is still there | Light feet; no ledge | 3 |
+| 7 | Step aside from a charge | It meets what was behind you: at step 3 a ledge; later wall, water, fire or its own friend | Narrow places | 3+ |
 | 8 | Taunt, then step aside at the water's edge | You chose where it would charge | The mindless, who do not hear | 7+ |
 | 9 | Hold a foe, then trade places in the doorway | Its own pack is now striking it | Archers behind | w |
 | 10 | Disarm, then throw the weapon in the river | It must fight bare-handed, flee or go in after it | A second knife | 6+ |
@@ -332,6 +334,7 @@ that never could strike back**, and **an answer to every state**. New limits, be
 |--|--|
 | A chain that never ends (fire, touch, water) | Each step of a chain takes at least a round or a minute, and the engine's budget per action stays. Passing a state on makes it shorter |
 | Killing everyone without risk | It is possible, and it is seen. No weapon practice and no experience; the line that did it is practised, at most three times for each kind of foe. Loot stays |
+| Fleeing and coming back | Flight always succeeds. The foe you fled from is whole when you return; one that fled from you is not. That alone does not hold ([measured](../rnd/fight-break-2027-01-01.md#3-what-still-breaks)): whether he swings as you turn is asked of the owner |
 | A village destroyed by accident | The author marks who may die. Others are hurt, flee and remember. Nobody the story needs can be lost |
 | The story can no longer be finished | No main step depends on a thing that can burn, sink or fall unless the author gave a second way. Checks should report it |
 | Too many buttons on a phone | At most the few actions that fit this thing in this place now; the rest stay under the thing itself |
@@ -364,16 +367,31 @@ standing; reactions that come later; the sky and tide. Whether each is enough fo
 
 The owner's goal: [the deepest RPG there is](../decisions/owner-decision-depth-goal-2027-01-01.md). More parts are not more
 depth: a game can be complicated and still have one best move. Four tests decide, each step, before the next one starts.
-None needs the owner ([record](../decisions/owner-decision-trees-tested-by-agents-2027-01-01.md)). The
-[study](../rnd/depth-study-2027-01-01.md#6-the-depth-bar-rewritten) has what runs, every pass rule in full, and what a
-model of step 3 already showed.
+None needs the owner ([record](../decisions/owner-decision-trees-tested-by-agents-2027-01-01.md)). **The tests are
+written
+here and nowhere else.** The [study](../rnd/depth-study-2027-01-01.md#6-the-depth-bar-rewritten) has the first model
+run, and
+the [break page](../rnd/fight-break-2027-01-01.md) the run after the fights were broken and mended.
+
+**What runs.** The fight tool, `kernel/ts/play/fight.ts`: real rounds, 300 fights a cell, fixed seeds, "Fights wait for
+me" on. Each fight of the step is run in each of its places, against the foes that ship and against the same foes with
+double health. Six scripted players:
+
+| Player | What it does |
+|--|--|
+| Swings | Makes no move |
+| One answer | One line for every warning and one line for the rest. Every such table is tried; the best counts |
+| Reader | One line for each kind of warning and one for the rest |
+| Every box | Every box of the steps built, the best eight ready, one weapon in the hand; plays as the reader does |
+| Flees | The reader, who also leaves whenever that wins more, and comes back to a foe made whole |
+| Random | Any move whose need is met |
 
 | Test | Passes when | Step |
 |--|--|--|
-| **The ladder** | Against a dangerous foe each character has three ways of playing, each winning 10 points more than the one below: from swings only up to reading the warning, spending the opening and using the place | 3, then every step |
-| **Knowing beats numbers** | A level 1 player who reads wins more often than a level 3 player who only swings, against each foe, in two places of three | 3 |
-| **No best line** | No character is best against all three foes, and no single answer comes within 10 points of reading. From step 4: no line is best in more than four fights of nine | 3, 4 |
-| **Say why** | A blind agent says from the page alone why ten fights or events ended as they did; a second agent marks it, eight of ten ([how](../SHOWCASE.md#say-why-the-scored-part)) | Every step |
+| **The ladder** | Two rungs, with each hand. At double health one answer wins 10 points more than swings, and against a foe with two kinds or more the reader wins 10 more than one answer. Against the foes that ship nearly every reader wins, so there the reader ends with 10 points more of their health than swings | 3, then every step |
+| **Knowing beats numbers** | A level 1 reader wins more often than a level 3 player who only swings, against each foe, in two places of three | 3 |
+| **No best line** | No hand is best against all three foes in one place. At double health no one answer wins more than 90. Every box, and Flees, win at most 10 points more than the best reader of one tree in the same fight. A player who answers no warning wins under 10 points more than swings. Random does no worse than swings. No box is worth under 2 points in every fight of its step: the best play with it, against the best without. From step 4: no line is best in more than four fights of nine | 3, 4 |
+| **Say why** | A blind agent says from the page alone why ten fights or events ended as they did; a second agent marks it, eight of ten ([how](../SHOWCASE.md#say-why-the-scored-part)). From step 4 three late results must name their cause | Every step |
 
 Steps 1 and 2 have no fight: they take Say why, and a fresh reader finds three ways through one problem. Fun is not
 measured: where the player was bored is reported, not scored.
@@ -382,5 +400,21 @@ measured: where the player was bored is reported, not scored.
 
 **What is ready** (approved by the owner, 2027-01-01). Learn everything, but carry only so many arts and moves ready at
 once, changed at a fire or a bed. It makes preparing a choice and keeps the page small on a phone. It is switched on in
-step 4, where the fight tool tries six and eight. Never counted: Guard, the plain swing, fleeing, standing up, one
-bandage or drink, the open actions, and a box that takes no time.
+step 3 at eight, where it leaves one of nine fight boxes behind; step 4's tool tries six and eight. Never counted:
+Guard,
+the plain swing, fleeing, standing up, one bandage or drink, the open actions, and a box that takes no time.
+
+**Where step 3 stands,** in a model that solves every state, not yet in the fight tool
+([numbers](../rnd/fight-break-2027-01-01.md)):
+
+- **The ladder:** each rung holds in 20 cells of 24. The first fails only in the lane: the staff against all three
+  foes, where its Trip is refused, and bare hands against the boar. The second fails only against the boar: the sword
+  in every place (5 to 10 points) and the staff in the lane.
+- **No best line:** no one answer passes 90 since the boar has two kinds (88.8 at most; 99.9 with one). On open ground
+  the staff is best against the boar and the sword against the raider and the shield man. In the lane the sword leads
+  against all three, by under a point against the boar: not passed.
+- **Flees: fails.** With leaving free, as it is today, the player who flees wins up to 36 points more than the best
+  reader though the foe is whole again. With the foe's swings landing as they turn: 1 to 6 more. The owner is asked.
+- **Every box:** with a pool of two words the reader wins under 3 points more than the best reader of one tree. A
+  perfect planner wins up to 17 more: Shock on a Wet foe ends any wind-up, and words ask for no weapon.
+- **A box under 2 points:** Trip and Bash were. Trip now stops a heavy blow; Bash waits for step 5.
