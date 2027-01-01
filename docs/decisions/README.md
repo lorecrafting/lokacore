@@ -11,6 +11,7 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2026-12-31 [Owner decision: how fighting skills grow](owner-decision-fighting-skills-2026-12-31.md): wins give practice, a teacher or quest opens the next box, a box gives a move; no cap yet; the four combat questions answered yes.
 - 2026-12-31 [PM decision: no fault of a rule stops time](pm-decision-no-rule-stops-time-2026-12-31.md): any fault of a rule's answer to a due job drops that answer with its record; the engine's own jobs are mended, never skipped
 - 2026-12-31 [Owner decision: combat closer to LegendMUD](owner-decision-combat-legend-2026-12-31.md): every set-aside combat idea is worked on, with a queue of skills; one design of the round first, after the save work.
 - 2026-12-31 [PM decision: what falls due at one instant runs in a fixed order](pm-decision-one-instant-order-2026-12-31.md): bodies and fights, the world's routines, the story's rules, quest deadlines last; the later one has the last word
