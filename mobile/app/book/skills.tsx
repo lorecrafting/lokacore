@@ -2,7 +2,6 @@ import { cap, plain, why } from './model.ts';
 import { View } from 'react-native';
 import { LABEL } from './labels.ts';
 import { amountWords, liquidWords } from './pick.ts';
-import { commandOf } from './buttons.ts';
 import { Fragment, useState } from 'react';
 import { Text } from './Text.tsx';
 import { home, type Home, Page, SectionTitle } from './pages.tsx';
@@ -221,9 +220,7 @@ function Spell({ s, state, ...p }: SpellsProps & { s: SpellWord; state: Shown })
     return <ActionCard b={{ ...cast, label, input: { word: s.word }, pick: {} }} press={press} />;
   }
   const { aimed, reason } = s;
-  const at = buttons.filter(
-    (b) => b.pick && commandOf(b) === 'cast' && b.action_key === aimed?.action_key,
-  );
+  const at = buttons.filter((b) => b.pick && b.action_key === aimed?.action_key);
   if (at.length && press)
     return (
       <PickLists
