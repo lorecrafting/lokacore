@@ -170,7 +170,7 @@ and not repeated here.
   ([superseding decision](../decisions/owner-decision-forward-development-2026-10-05.md)).
 - Preproduction previews may start fresh across builds; current-build save/retry/reopen and
   explicit Start over remain required ([clarification](../decisions/owner-decision-preproduction-preview-saves-2026-10-04.md)).
-- Saves reopen on an available exact pin; missing pins and unsupported formats are typed refusals
+- Saves reopen on an available exact pin, or on a release that differs in words only ([save](save.md#when-only-words-changed)); missing pins and unsupported formats are typed refusals
   ([save contract](save.md#opening-a-story); [original scope](../archive/decisions/owner-decision-s3b-scope-2026-09-30.md)).
 - The book UI's departures from 00 §4.10 (map joystick, full pages, status line) are documented
   departures, no spec amendment ([record](../archive/decisions/owner-decision-sm2-scope-2026-10-01.md)).

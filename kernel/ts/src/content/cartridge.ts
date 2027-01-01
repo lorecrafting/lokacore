@@ -57,6 +57,25 @@ export function loadCartridge(bytes: Uint8Array, installed: Installed): LoadResu
   return { ok: true, cartridge: c as CompiledCartridge, hash: computed };
 }
 
+/**
+ * The hash of a loaded cartridge's rules: all of it but its words. The words are listed here and nowhere else: each
+ * `text` value (its key stays), the title and each fact's `meaning`. What is not listed counts as rules, so a new field
+ * may refuse a save but never pass unseen (docs/system/save.md, When only words changed).
+ */
+export function rulesHash({ text, manifest, facts, ...rules }: CompiledCartridge): string {
+  const { title: _title, ...release } = manifest;
+  const unworded = Object.entries(facts).map(([ref, { meaning: _meaning, ...fact }]) => [
+    ref,
+    fact,
+  ]);
+  return hash({
+    ...rules,
+    manifest: release,
+    facts: Object.fromEntries(unworded),
+    text: Object.keys(text).sort(),
+  } as unknown as Json);
+}
+
 const fail = (ds: Diagnostic[]): LoadResult => ({ ok: false, diagnostic: first(ds) });
 
 // JSON-pointer path from the validator → loader path, walking `doc` to tell index from name.

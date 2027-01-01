@@ -20,7 +20,7 @@ export function fixture(chance = 100, hp = 10, change?: (c: any) => void) {
   const entities = { ...fresh.entities } as Record<string, any>;
   for (const [member] of hounds)
     entities[member] = { ...entities[member], attack: { ...entities[member].attack, chance } };
-  const combat = fresh.cartridge.world!.combat!;
+  const { dodge: _dodge, ...combat } = fresh.cartridge.world!.combat!;
   const world: World = {
     ...fresh,
     entities,
@@ -31,7 +31,6 @@ export function fixture(chance = 100, hp = 10, change?: (c: any) => void) {
         combat: {
           ...combat,
           player_attack: { chance: 0, damage_min: 1, damage_max: 1 },
-          dodge: undefined,
         },
       },
     },

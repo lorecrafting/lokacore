@@ -6,8 +6,9 @@ import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import type { Json } from '../../../kernel/ts/src/foundation/canonical.ts';
 import type { ErrorCode, HostKind } from '../../../kernel/ts/src/contracts.gen.ts';
 import type { World } from '../../../kernel/ts/src/runtime/decision.ts';
+import { rulesHash } from '../../../kernel/ts/src/content/cartridge.ts';
 import { INSTALLED, newWorld } from '../../../kernel/ts/src/runtime/world.ts';
-import { CartridgeError, corrupt, identityOf, load, reconcile, replace } from './store.ts';
+import { CartridgeError, corrupt, identityOf, load, reconcile, repin, replace } from './store.ts';
 import type { Db, Meta } from './store.ts';
 import { chronicle } from './chronicle.ts';
 import { narration } from './narration.ts';
@@ -63,7 +64,8 @@ export type Host = {
 const SAVE_FORMAT = 'loka-save-v2';
 
 /**
- * The story saved in `db`, on the installed release its pin names (10 §32, OFF-11), or the newest
+ * The story saved in `db`, on the installed release its pin names (10 §32, OFF-11) or one whose words alone
+ * differ, to which the pin then moves (save.md, When only words changed), or the newest
  * release's fresh world saved at revision 0 as a new save pinning it. Its idempotency scope is
  * the save's lineage and the world's character; its actor is the character. Not opened, nothing
  * written: a newer format (`unsupported_save_format`, checked first; the player updates the app,
@@ -94,9 +96,8 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
         supported: ['loka-save-v1', SAVE_FORMAT],
       };
     if (saved && (problem || !saved.pin)) return refuse({ kind: 'save_corrupt' as const });
-    const release = saved
-      ? releases.find((r) => r.content_hash === saved.pin!.content_hash)
-      : releases[0]; // no save row: a new save, or half a save that load reports corrupt
+    // No save row: a new save, or half a save that load reports corrupt.
+    const release = saved ? named(releases, saved.pin!) : releases[0];
     const installed = releases.map((r) => r.content_hash);
     // Any other kernel_api, or none (a pin from before loka-daha), replays under another contract.
     if (!release || (saved && saved.pin!.kernel_api !== INSTALLED.kernel_api))
@@ -105,6 +106,9 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
     const loaded = base && load(db, base, () => first(release.content_hash, base, host), host.dev);
     if (!loaded) return refuse({ kind: 'save_corrupt' as const });
     Object.assign(s, { fresh: base, ...loaded });
+    // The trace and the reports name the release that runs.
+    if (s.meta.pin.content_hash !== release.content_hash)
+      s.meta = repin(db, s.meta, release.content_hash);
     s.recoveryHeader = undefined;
   } catch (e) {
     if (e instanceof CartridgeError)
@@ -115,6 +119,11 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
   }
   return opened(s);
 }
+
+/** The release `pin` names, else one whose words alone differ from it (save.md, When only words changed). */
+const named = (releases: readonly Release[], pin: Meta['pin']) =>
+  releases.find((r) => r.content_hash === pin.content_hash) ??
+  releases.find((r) => rulesHash(r.fresh.cartridge) === pin.rules_hash);
 
 // The rows the author column replays; absorbed ticks defer their entry, so catch up first.
 function trace(s: Story) {
@@ -197,6 +206,7 @@ function first(content_hash: string, fresh: World, host: Host): Meta {
     cartridge_id: id,
     cartridge_version: version,
     content_hash,
+    rules_hash: rulesHash(fresh.cartridge),
     kernel_api: INSTALLED.kernel_api,
     capability_lock: fresh.cartridge.lock,
     rule_ir: requires.rule_ir,
