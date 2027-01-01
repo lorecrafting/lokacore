@@ -436,7 +436,23 @@
           "description": "What makes up the bonus; each adds `per_point` times (the value or level minus pivot).",
           "items": {
             "additionalProperties": false,
-            "description": "What one term reads: `attribute` or `skill`, exactly one of them.",
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "required": [
+                      "attribute"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "skill"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "description": "One term of the bonus.",
             "properties": {
               "attribute": {
                 "$ref": "#/$defs/DefinitionRef",

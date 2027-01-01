@@ -146,15 +146,10 @@ defmodule Loka.Content.Derived do
           do: d
   end
 
-  defp reads(path, %{"skill" => _} = term, m, defs) when not is_map_key(term, "attribute"),
-    do: grown(path, term, m, defs)
+  defp reads(path, %{"skill" => _} = term, m, defs), do: grown(path, term, m, defs)
 
-  defp reads(path, %{"attribute" => _} = term, m, defs) when not is_map_key(term, "skill"),
+  defp reads(path, term, m, defs),
     do: Refs.reference("cartridge.json", path, "attribute", term, m, defs)
-
-  # Neither or both.
-  defp reads(path, _, _, _),
-    do: [diag("SCHEMA_VIOLATION", at("cartridge.json", path), %{"error" => "invalid_value"})]
 
   @doc "A skill cartridge.json names for practice or its level (loka-kgd.201): a real one, with growth."
   def grown(steps, holder, m, defs) do

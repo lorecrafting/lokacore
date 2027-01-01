@@ -808,10 +808,10 @@ A bonus to a blow, from attributes, skills or both: for each term, the attribute
 |---|---|---|---|
 | divisor | integer |  | The sum of the terms is divided by this, rounded down; default 1. |
 | terms | list of object | yes | What makes up the bonus; each adds `per_point` times (the value or level minus pivot). |
-| terms[].attribute | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The attribute read. |
+| terms[].attribute | [DefinitionRef](source-kinds.gen.md#definitionref) | one of a group | The attribute read. |
 | terms[].per_point | [ResourceInt](source-kinds.gen.md#resourceint) | yes | Bonus added per point of the attribute, or per level of the skill, above pivot (below it, taken away). |
 | terms[].pivot | [ResourceInt](source-kinds.gen.md#resourceint) | yes | The value or level at which this term adds nothing; a skill just learned is at level 1. |
-| terms[].skill | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The skill whose level is read, for a blow struck with it; it must declare growth. |
+| terms[].skill | [DefinitionRef](source-kinds.gen.md#definitionref) | one of a group | The skill whose level is read, for a blow struck with it; it must declare growth. |
 
 ### Calendar
 

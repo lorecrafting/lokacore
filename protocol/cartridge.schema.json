@@ -1488,7 +1488,7 @@
         "terms": {"description":"What makes up the bonus; each adds `per_point` times (the value or level minus pivot).",
           "type": "array",
           "minItems": 1,
-          "items": {"description":"What one term reads: `attribute` or `skill`, exactly one of them.",
+          "items": {"description":"One term of the bonus.",
             "type": "object",
             "properties": {
               "attribute": {"description":"The attribute read.",
@@ -1507,6 +1507,10 @@
             "required": [
               "per_point",
               "pivot"
+            ],
+            "exactlyOneRequired": [
+              "attribute",
+              "skill"
             ],
             "additionalProperties": false
           }

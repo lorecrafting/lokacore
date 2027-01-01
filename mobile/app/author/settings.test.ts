@@ -1,4 +1,4 @@
-// size: allow 558, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 576, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 // mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
@@ -381,6 +381,24 @@ test('the first setting makes `world`, the last takes it away', async () => {
     await settle();
     assert.deepEqual(writes(), [[gone, true]]);
   }
+});
+
+// Breaks: a new row of what adds to a blow sent before it says whose value it reads, with a resource's least number for
+// both of its own, which the compiler refuses: the world stops compiling at the press.
+test('a new row of what adds to a hit waits for its attribute or skill', async () => {
+  posts.splice(0);
+  opened.clear();
+  show('Stats');
+  const terms = ['world', 'derived', 'damage', 'terms'];
+  const ids = [terms.slice(0, 2), terms.slice(0, 3), terms].map((p) => `cartridge.json:${JSON.stringify(p)}`); // prettier-ignore
+  for (const id of ids) opened.add(id);
+  const row = { attribute: 'str', per_point: 1, pivot: 10 };
+  const s = await page({ ...CART, world: { derived: { damage: { terms: [row] } } } });
+  s.drawn().find((n) => n?.key === `item ${ids[2]}`).props.onPress(); // prettier-ignore
+  await settle();
+  assert.deepEqual(posts, []);
+  assert.match(s.drawn().map(words).join('|'), /Not in the game yet\. It still needs: .*Attribute/);
+  holding.splice(0);
 });
 
 // Breaks: a number of another field, unit or default in a sentence, or a press that opens another field. Each value is
