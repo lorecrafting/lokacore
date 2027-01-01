@@ -85,16 +85,13 @@ function plays(world: World, start: World) {
     const map = SOURCES[ref.kind as keyof typeof SOURCES];
     return !map || Object.hasOwn(cartridge[map] ?? {}, refString(ref));
   };
-  const kept = (section: 'population_plans' | 'population_slots') =>
-    Object.keys(state[section] ?? {}).every((key) =>
-      Object.hasOwn(start.state[section] ?? {}, key),
-    );
   return (
     !damaged(world) &&
     Object.values(state.jobs ?? {}).every((row) => known(row.job)) &&
     Object.values(state.choices ?? {}).every((row) => known(row.source)) &&
-    kept('population_plans') &&
-    kept('population_slots') &&
+    Object.keys(state.population_slots ?? {}).every((slot) =>
+      Object.hasOwn(start.state.population_slots ?? {}, slot),
+    ) &&
     !!gameView(world)
   );
 }

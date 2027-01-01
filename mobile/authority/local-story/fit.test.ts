@@ -24,6 +24,7 @@ import { gen } from '../../../kernel/ts/test/sim.ts';
 import type { GameView } from '../../../kernel/ts/src/contracts.gen.ts';
 import { read } from '../../../kernel/ts/test/read.ts';
 import { day, launch, names, type App } from './__tests__/app-host.test.ts';
+import { dreamHost } from './__tests__/dream-host.test.ts';
 import { bundled, elapsedBundle, sqliteHost } from './__tests__/elapsed-host.test.ts';
 import type { Carried } from './fit.ts';
 import { cartridgeOf, CONTEXT, openGame, type Bundled } from './session.ts';
@@ -79,8 +80,9 @@ const more = (from: Bundled) =>
 /** And one more room, west of the green. */
 const withAlley = (from: Bundled) =>
   edited(from, (c, ref) => {
-    const green = c.rooms['ferry_sampler@0.0.1:room/village_green'];
-    c.rooms['ferry_sampler@0.0.1:room/alley'] = { ...green, key: 'alley', exits: {} };
+    const at = `${c.manifest.id}@${c.manifest.version}:room`;
+    const green = c.rooms[`${at}/village_green`];
+    c.rooms[`${at}/alley`] = { ...green, key: 'alley', exits: {} };
     green.exits = { ...green.exits, west: { to: ref('room', 'alley') } };
   });
 
@@ -117,11 +119,14 @@ const saved = (dir: string) => {
         .prepare(q)
         .all()
         .map((row) => ({ ...row })) as any[];
+    const tables = all(
+      "SELECT name FROM sqlite_master WHERE name IN ('head', 'receipt', 'elapsed') ORDER BY name = 'head' DESC",
+    );
     const { pin, ...save } = all('SELECT * FROM save')[0];
     return {
       pin: JSON.parse(pin),
       rows: all('SELECT * FROM state_row ORDER BY section, key') as Row[],
-      rest: [save, ...['head', 'receipt', 'elapsed'].map((table) => all(`SELECT * FROM ${table}`))],
+      rest: [save, ...tables.map(({ name }) => all(`SELECT * FROM ${name}`))],
     };
   } finally {
     sql.close();
@@ -219,7 +224,7 @@ for (const [name, next, { from = ferry, play, edit }] of [
   ['a name twice in the pin', release(ferry), { edit: pin("json_set(pin, '$.names[6]', 'npc/bram')") }], // prettier-ignore
   ['a name that is no text', release(ferry), { edit: pin("json_set(pin, '$.names[6]', 6)") }],
   ['two names in each other\'s place', release(ferry), { edit: pin("json_set(pin, '$.names[2]', 'npc/bram', '$.names[5]', 'room/ferry_landing')") }], // prettier-ignore
-  ['a job in the past', release(ferry), { edit: (dir) => sql(dir, "UPDATE state_row SET value = json_set(value, '$.due_time', 1) WHERE section = 'jobs'") }], // prettier-ignore
+  ['a job in the past', release(ferry), { edit: (dir) => sql(dir, "DROP TABLE report; UPDATE state_row SET value = json_set(value, '$.due_time', 1) WHERE section = 'jobs'") }], // prettier-ignore
 ] as [
   string,
   Bundled,
@@ -254,6 +259,44 @@ test('a room removed while nobody is in it leaves the other names their places',
   app.close();
   assert.ok(before.pin.names.includes('room/alley'));
   assert.deepEqual(saved(dir).pin.names, before.pin.names);
+});
+
+/** A closed save of the dream cartridge, whose clock starts at 0: asleep, at the fourth line of a dream. */
+function dreaming(t: TestContext) {
+  const dir = folder(t);
+  const a = dreamHost(join(dir, 'save.db'));
+  a.start();
+  for (let i = 0; i < 3; i++) a.next();
+  assert.equal(a.dream().index, 4);
+  a.sql.close();
+  return { dir, from: a.b as Bundled };
+}
+
+// Breaks: a save whose rows are sound but whose first screen the release cannot draw, moved into it for good.
+test('a dream cut shorter than the player has dreamt: the plain refusal, and nothing is written', (t) => {
+  const { dir, from } = dreaming(t);
+  const bytes = readFileSync(join(dir, 'save.db'));
+  const next = edited(from, (c) => {
+    for (const s of Object.values(c.scenes) as any[])
+      if (s.control === 'presentation_only') s.steps.splice(0, 2);
+  });
+  const app = launch(dir, LATER, carry(from, next));
+  assert.equal(app.session.failed()?.kind, 'pinned_release_missing');
+  app.close();
+  assert.deepEqual(readFileSync(join(dir, 'save.db')), bytes);
+});
+
+// Breaks: an old pool given the row that only a world built after time 0 stores: full again, or set back.
+test('a world that starts at 0 gains a room, and no row', (t) => {
+  const { dir, from } = dreaming(t);
+  sql(dir, 'UPDATE head SET clock = 3600');
+  const before = saved(dir);
+  const app = launch(dir, LATER, carry(from, withAlley(from)));
+  assert.ok(app.session.game(), JSON.stringify(app.session.failed()));
+  app.close();
+  const after = saved(dir);
+  assert.deepEqual(after.pin.names, [...before.pin.names, 'room/alley']);
+  assert.deepEqual(after.rows, before.rows);
 });
 
 // Breaks: a fit without a copy to go back to; a copy the game can open but SQLite finds damaged trusted (the daily
