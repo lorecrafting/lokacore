@@ -44,7 +44,7 @@ Sizes: S under a day of an agent's work, M one ordinary PR, L a PR with a contra
 | 2 | 4 to 6 rounds | Numbers, section 5 | `world.combat`, items, people | none | none | S |
 | 3 | Moves | Sections 2 and 4 | Scripted action, status, cooldown | `target {kind: move, at?: foe, strike?}`, `attack.big` | row: `queue`, `winding`; api ×2 | L + M |
 | 4 | Aimed skills | A move aims at the foe being fought. To aim elsewhere, turn on that foe first (Target choice exists) | `encounter.target` | `at: foe` | none more | in 3 |
-| 5 | Growing skills | A credited kill of a foe on the experience list adds one use to the skill that struck. A level improves blows struck with that skill, and can unlock moves | `death_credit`, `uses_<skill>`, `growth`, `skill_compare`, `world.derived` | `player_attack.skill`; `skill` in a derived term | facts exist; api | M |
+| 5 | Growing skills | A credited kill of a foe on the experience list adds one use to the skill that struck. A level improves those blows a little and makes the next box of the [tree](#14-the-fighting-skill-tree) ready to learn | `death_credit`, `uses_<skill>`, `growth`, `skill_compare`, `world.derived` | `player_attack.skill`; `skill` in a derived term | facts exist; api | M |
 | 6 | Flee by itself | At the player's turn, below the chosen percent: flee as the Flee press does. No way out, or a status bars it: the turn goes on | `flee.ts`, a reserved player fact | `world.combat.flee_choices`; command `set_flee_below` | a fact; command; api | M |
 | 7 | Whole pack | Every member present takes a turn, primary first, then roster order. A miss by any but the primary is not told | `packRound` | `world.combat.pack_strikes: all` | none; api | M |
 | 8 | Others fight | Below | `clock_hour` delivery | `world.combat.skirmishes`, `may_die` | none saved; api | M |
@@ -319,6 +319,8 @@ The save-protection work comes before slice 3, as the PM ordered. Slices 1 and 2
 
 ## 11. Questions for the owner
 
+**Answered 2026-12-31: yes to all four** ([record](../decisions/owner-decision-fighting-skills-2026-12-31.md)).
+
 1. **Six seconds a round?** It is three today. The LegendMUD page we hold gives 4.5 (2019). *Recommend six*, with "Fights wait for me" for slower readers.
 2. **May a fight stand still?** Both while the reader has asked it to wait, and while the app is closed. Today a fight goes on while the app is closed, up to the away limit, and the player can die unseen. *Recommend yes to both.* It is an exception to the real clock, so it is yours.
 3. **Can bare hands hurt?** They were set to never land, as the sign says. *Recommend yes, weakly* (40%, 1 damage): the player still loses to the boar but lasts eight rounds, enough to flee.
@@ -350,3 +352,34 @@ The three moves come to 20 lines, plus 3 a dangerous foe. Labels of the page and
 - Movement costs for moves, levels above 1 with moves, and allies in fights with moves.
 - The pack table is a model and was not compared with the kernel row by row.
 - No time on Hermes for a pack of eight.
+
+## 14. The fighting skill tree
+
+Model: [owner decision](../decisions/owner-decision-fighting-skills-2026-12-31.md). Showcase content, `loka-yv6fu.5`.
+A [full set of trees](skill-trees-2026-12-31.md) is proposed around it.
+
+**What exists.** A skill with `growth` counts uses; `prerequisite` reads other skills' levels; a dialogue choice teaches
+(`skill.acquire`); `profession` groups the boxes on the Skills page; Build edits all of it. So a tree needs no new engine
+part. Two things are missing, both in slice 7:
+
+1. A credited win counts one use of the skill that struck. Bare hands read `player_attack.skill`.
+2. The Skills page shows a level but not the way to the next one. The view gains the count and the next threshold, drawn
+   as figures like the xp line (`3 / 5`), so no new word is needed.
+
+**The tree** (profession: Fighting). "Level" is the line's own skill; numbers are first guesses for the fight tool.
+
+| Line | Practice | First box | Second box |
+|--|--|--|--|
+| Blade (taught with the training sword) | a win with a blade; levels at 3, 8 and 15 | Strong blow: Blade 2 | Quick cuts, more swings for less damage: Blade 3 and Strong blow |
+| Bare hands | a win without a weapon, or work at the drill post up to level 2 | Break, which stops a big attack: Bare hands 2 or Blade 2 | none until Break has been played |
+| Stand | none of its own | Guard: free with the first lesson in either line | Hold firm, a longer guard: Guard, and Blade 3 or Bare hands 3 |
+
+- **Guard is free** because a new player must have one answer to a big attack before any practice.
+- **A box without `growth` is a move:** the move's policy asks for its box, nothing else.
+- **The post stops teaching at level 2** by its policy, so nobody trains to the top on a post. It exists because bare
+  hands lose to the boar.
+- **Not built:** a limit on skills, giving a box back, hidden masters, a window of foe strength. Add each when play asks.
+
+**Prologue.** The owner's. Its roster already has the Guarding basic with Staff and Stand
+([abilities design, section 11](../game-design/abilities-design-2026-10-23.md#11-the-prologue-aboard-the-forest-ark-added-2026-10-23)).
+`loka-yv6fu.4` puts in the boxes with empty lines at one press.

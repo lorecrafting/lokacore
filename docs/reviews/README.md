@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-tf2yw.22 slice 1: a save opens when only words changed, independent review (save)](2026-12-31-save-survives-review.md): **APPROVE WITH NOTES**
 - [loka-6tddw: what falls due at one instant runs in a fixed order, independent review (engine, protocol)](2026-12-31-one-instant-review.md): **APPROVE WITH NOTES**
 - [loka-t8yic: a save opens wherever the rules took a creature, independent review (save loading)](2026-12-31-hunter-save-review.md): **APPROVE WITH NOTES**
 - [loka-xe308: a full room and a full pack always draw, independent review](2026-12-31-full-room-review.md): **CHANGES REQUIRED**

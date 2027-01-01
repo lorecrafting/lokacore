@@ -62,6 +62,8 @@ the box that governs them. One shared shape covers targeting, costs, cooldowns a
 
 ### 1.1 Starting professions
 
+A [full set of thirteen trees](../design/skill-trees-2026-12-31.md) is proposed in place of these six (2026-12-31).
+
 Landing stage: §1.1 to §1.6 apply after the prologue's landing; nobody builds them before the
 prologue's 20 boxes are played (audit finding 8).
 

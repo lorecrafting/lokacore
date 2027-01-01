@@ -220,7 +220,7 @@ test('cold reopen refuses a committed Read whose stored target is malformed', (t
 test('invalid Read JSON offers in-place Start over and leaves older pins explicitly refused', (t) => {
   const older = codexBundle((c) => {
     notices(c);
-    c.text['readable.desk'] = 'An older note.';
+    c.text['readable.older'] = 'A new text key: another release by its rules, not by a word.';
   });
   for (const [bundled, refusal] of [
     [bundle, 'save_corrupt'],

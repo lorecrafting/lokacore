@@ -170,7 +170,7 @@ and not repeated here.
   ([superseding decision](../decisions/owner-decision-forward-development-2026-10-05.md)).
 - Preproduction previews may start fresh across builds; current-build save/retry/reopen and
   explicit Start over remain required ([clarification](../decisions/owner-decision-preproduction-preview-saves-2026-10-04.md)).
-- Saves reopen on an available exact pin; missing pins and unsupported formats are typed refusals
+- Saves reopen on an available exact pin, or on a release that differs in words only ([save](save.md#when-only-words-changed)); missing pins and unsupported formats are typed refusals
   ([save contract](save.md#opening-a-story); [original scope](../archive/decisions/owner-decision-s3b-scope-2026-09-30.md)).
 - The book UI's departures from 00 §4.10 (map joystick, full pages, status line) are documented
   departures, no spec amendment ([record](../archive/decisions/owner-decision-sm2-scope-2026-10-01.md)).
@@ -273,5 +273,6 @@ The workflow itself is [WORKFLOW.md](../WORKFLOW.md); these records are its sour
 - Away catch-up cap, Start over for old saves before launch: [owner decision](../decisions/owner-decision-away-catch-up-cap-2026-11-01.md).
 - Diku rounds (initiative, Attack strikes at once, named lines, damage tiers, condition after the round), showcase opts in: [owner decision](../decisions/owner-decision-diku-rounds-2026-11-01.md).
 - Combat grows closer to LegendMUD: moves, a queue of skills, fighting skills that grow, fleeing at low health, whole packs, fights without the player; one design first: [owner decision](../decisions/owner-decision-combat-legend-2026-12-31.md).
+- Fighting skills grow as in Star Wars Galaxies: wins give practice, a teacher or quest opens the next box, a box gives a move, bonuses stay small, a move never costs health, no cap yet: [owner decision](../decisions/owner-decision-fighting-skills-2026-12-31.md).
 - Corpses name their victim, cannot be carried, and decay when a world opts in (direct items spill to the room, nothing destroyed); showcase decay and respawn numbers: [owner decision](../decisions/owner-decision-corpses-respawn-2026-11-02.md).
 - NPC behaviours: NPCs act through the player's verb rules with the NPC's body, one behaviour at a time under four fixed layers, plans as bounded data, canned behaviours as compile-time shortcuts; no needs simulation; economy second: [owner decision](../decisions/owner-decision-npc-behaviours-2026-11-06.md).
