@@ -1,3 +1,4 @@
+// size: allow 505, every break of the fit shares one played save and its hand-checked ids
 // A save opens in a release with other rules that carries it, or is refused with nothing written (docs/system/save.md,
 // When the rules changed; loka-tf2yw.22), on real files and real SQLite, and with the process killed at each step.
 import assert from 'node:assert/strict';
@@ -273,19 +274,24 @@ function dreaming(t: TestContext) {
   return { dir, from: a.b as Bundled };
 }
 
-// Breaks: a save whose rows are sound but whose first screen the release cannot draw, moved into it for good.
-test('a dream cut shorter than the player has dreamt: the plain refusal, and nothing is written', (t) => {
-  const { dir, from } = dreaming(t);
-  const bytes = readFileSync(join(dir, 'save.db'));
-  const next = edited(from, (c) => {
-    for (const s of Object.values(c.scenes) as any[])
-      if (s.control === 'presentation_only') s.steps.splice(0, 2);
+// Breaks: a save whose rows are sound but whose first screen the release cannot draw, moved into it for good; a check
+// or a screen that throws on it, thrown at the player in place of the refusal.
+for (const [name, edit] of [
+  ['a dream cut shorter than the player has dreamt', (dream) => dream.steps.splice(0, 2)],
+  [
+    'the fact of an open dream removed',
+    (_, c) => delete c.facts['scene_sampler@0.0.1:fact/dream_seen'],
+  ],
+] as [string, (dream: any, c: any) => void][])
+  test(`${name}: the plain refusal, and nothing is written`, (t) => {
+    const { dir, from } = dreaming(t);
+    const bytes = readFileSync(join(dir, 'save.db'));
+    const next = edited(from, (c) => edit(c.scenes['scene_sampler@0.0.1:scene/fen_dream'], c));
+    const app = launch(dir, LATER, carry(from, next));
+    assert.equal(app.session.failed()?.kind, 'pinned_release_missing');
+    app.close();
+    assert.deepEqual(readFileSync(join(dir, 'save.db')), bytes);
   });
-  const app = launch(dir, LATER, carry(from, next));
-  assert.equal(app.session.failed()?.kind, 'pinned_release_missing');
-  app.close();
-  assert.deepEqual(readFileSync(join(dir, 'save.db')), bytes);
-});
 
 // Breaks: an old pool given the row that only a world built after time 0 stores: full again, or set back.
 test('a world that starts at 0 gains a room, and no row', (t) => {
