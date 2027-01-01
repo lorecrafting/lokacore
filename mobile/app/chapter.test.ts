@@ -1,4 +1,4 @@
-// size: allow 572, its cases share one app module run with its native parts replaced
+// size: allow 596, its cases share one app module run with its native parts replaced
 // Execute the app shell with native APIs replaced by controlled Node equivalents.
 // This checks the real App -> localSession -> SQLite path, without rendering a phone UI.
 import assert from 'node:assert/strict';
@@ -527,6 +527,34 @@ test('old App wakeups cannot mutate the same remounted Game or a replacement sav
   } finally {
     h.close();
   }
+});
+
+// Breaks: App bundling its chapter without the list beside it, so that no older save is ever carried
+// (docs/system/save.md, When the rules changed).
+test('actual App opens the save with its list of carried releases', () => {
+  const js = ts.transpileModule(readFileSync(new URL('App.tsx', import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  let bundle: any;
+  const localSession = (...args: unknown[]) => void (bundle = args[2]);
+  const modules: Record<string, unknown> = {
+    'react-native': { Platform: { OS: 'ios' } },
+    '../authority/local-story/session': { localSession, INSTALLED: {} },
+    './book/reading.ts': stores,
+    './spare-files.ts': { phoneFiles() {} },
+    './book/model.ts': { hint: () => ({}) },
+    './carries.json': ['an older release'],
+    '../../protocol/fixtures/toolbox_showcase_hash.json': { sha256: 'the chapter' },
+  };
+  runInNewContext(js, {
+    exports: {},
+    globalThis: {},
+    process: { env: {} },
+    __DEV__: false,
+    require: (name: string) => modules[name] ?? {},
+  });
+  assert.equal(bundle.sha256, 'the chapter');
+  assert.deepEqual(bundle.carries, ['an older release']);
 });
 
 // Breaks: Build gone from over a save that did not open, whose files are mended there; or over one another tab has open, where

@@ -60,8 +60,8 @@ Not caught: a wrong value that still parses and passes every check at open.
 
 The copy has its own pin and opens like any save. Only words changed: its pin moves when it is opened. Rules changed: it is
 refused as the save is, so it is not offered, and it stays. Opening a copy writes to it (its pin, the time away).
-So the next slice of loka-tf2yw.22 calls steps 1, 2, 4 and 5 before it changes a save, with SQLite's `integrity_check` in place of
-step 3: an opened copy would already be changed. That copy keeps the old save until the next day's.
+So the fit of loka-tf2yw.22 ([save.md](../system/save.md#when-the-rules-changed)) takes these steps before it changes a save. Step 3 first runs
+SQLite's `integrity_check`, and its open tries the fit but does not write it: a fitted copy would already be changed. That copy keeps the old save until the next day's.
 
 ## 5. When it is offered
 
