@@ -46,11 +46,6 @@
       "narration": "narration.merrin_ask.sick",
       "asked": true
     },
-    "walk_on": {
-      "label": "dialogue.merrin_ask.walk_on",
-      "narration": "narration.merrin_ask.walk_on",
-      "then": "end"
-    },
     "tend": {
       "label": "dialogue.merrin_teach.tend",
       "narration": "narration.merrin_teach.tend",
@@ -158,6 +153,11 @@
           "skill": "lift_curse"
         }
       ]
+    },
+    "walk_on": {
+      "label": "dialogue.merrin_ask.walk_on",
+      "narration": "narration.merrin_ask.walk_on",
+      "then": "end"
     }
   }
 }

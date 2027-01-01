@@ -25,11 +25,6 @@
     }
   },
   "choices": {
-    "walk_on": {
-      "label": "dialogue.merrin_hopes.walk_on",
-      "narration": "narration.merrin_hopes.walk_on",
-      "then": "end"
-    },
     "where": {
       "label": "dialogue.merrin_hopes.where",
       "narration": "narration.merrin_hopes.where",
@@ -142,6 +137,11 @@
           "skill": "lift_curse"
         }
       ]
+    },
+    "walk_on": {
+      "label": "dialogue.merrin_hopes.walk_on",
+      "narration": "narration.merrin_hopes.walk_on",
+      "then": "end"
     }
   }
 }

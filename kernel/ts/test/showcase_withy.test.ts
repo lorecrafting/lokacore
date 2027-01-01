@@ -313,7 +313,7 @@ const inCourt = (w: World) =>
 const has = (w: World, state: string) => labels(w).includes(`condition.${state}`);
 
 // Breaks: a hard man talked round without ease; ease that the talk does not read; a wicket that Corm's own nap
-// shuts on a friend, or that stays his all night.
+// shuts on a friend, or that stays open all night; a back turned for good.
 test('Corm is talked round only when he is easy, and looks away until ten', () => {
   let w = walk(piper(), 'north', 'north');
   const cold = say(w, 'corm', 'win_hard');
@@ -326,6 +326,7 @@ test('Corm is talked round only when he is easy, and looks away until ten', () =
   inCourt(w);
   w = wait(w, 22 * HOUR + 60).world;
   refused(w, north);
+  say(wait(w, DAY + 7 * HOUR).world, 'corm', 'tale'); // his back is not turned for good
 });
 
 // Breaks: a dinner that eases nobody; a secret got out of a frightened man; a drain the ox leaves full.
@@ -370,10 +371,12 @@ test('the chapel lamp follows whoever takes it, until it stands in its ring agai
   assert.ok(has(w, 'cursed'));
   const dropped = play(w, { type: 'drop', item_id: id(w, 'item', 'chapel_lamp') }).world;
   assert.ok(has(walk(dropped, 'east'), 'cursed'));
-  const gate = walk(w, 'east', 'south');
-  withheld(gate, 'corm', 'win');
+  const nextDay = (x: World) =>
+    done(say(wait(walk(x, 'east', 'south'), DAY + 7 * HOUR).world, 'corm', 'tale').world);
+  withheld(nextDay(w), 'corm', 'win');
   w = perform(w, 'return_lamp').world;
   assert.ok(!has(w, 'cursed'));
+  say(nextDay(w), 'corm', 'win');
 });
 
 // Breaks: a fish that will not travel; a fed Dagna who watches on.
@@ -404,6 +407,7 @@ test('a feast eases Corm from the other end of the village', () => {
   refused(w, act('lay_feast'));
   w = wait(fish(w, 1), 16 * HOUR).world; // awake: Dagna is out
   w = walk(perform(w, 'lay_feast').world, 'west', 'north', 'north');
+  w = wait(w, w.state.clock + 1900).world; // the player's own good heart has worn off by now
   assert.equal(say(w, 'corm', 'win').lines[0], 'narration.corm_talk.win_failed'); // easy, and nobody taught to ask
 });
 
@@ -456,10 +460,25 @@ test('rain shuts the rock to bare hands, and not to a rope', () => {
   perform(ledge(w), 'climb_rope');
 });
 
-// Breaks: an answer before its question (a rope for a rock nobody has seen); three lines at once for a player in three troubles.
+// Breaks: an answer before its question (a rope for a rock nobody has seen).
 test('Hanne speaks of the rope once the rock has been seen', () => {
   withheld(hearth(), 'hanne', 'rope');
   withheld(hearth(), 'hanne', 'corm');
   say(walk(hearth(), 'west', 'north', 'east', 'west', 'south', 'east'), 'hanne', 'rope');
   say(walk(hearth(), 'west', 'north', 'north', 'south', 'south', 'east'), 'hanne', 'corm');
+});
+
+// Breaks: a healer who sees nothing; one line for each trouble, all at once.
+test('Merrin says one thing, about the worst of it, to a player poisoned and cursed', () => {
+  const sees = (r: { lines: string[] }) =>
+    r.lines.filter((l) => l.startsWith('narration.merrin_sees'));
+  let w = learnt(walk(piper(), 'north'), 'sela', 'feel');
+  w = walk(w, 'north');
+  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'win').world);
+  w = take(walk(w, 'north', 'west'), 'chapel_lamp');
+  const up = (x: World) => go(walk(x, 'south', 'south', 'south', 'east'), 'up');
+  assert.deepEqual(sees(up(walk(w, 'east'))), ['narration.merrin_sees_curse']);
+  w = walk(w, 'east', 'east', 'west');
+  assert.ok(has(w, 'poisoned') && has(w, 'cursed'));
+  assert.deepEqual(sees(up(w)), ['narration.merrin_sees_poison']);
 });

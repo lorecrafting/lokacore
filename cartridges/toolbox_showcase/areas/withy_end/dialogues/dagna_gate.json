@@ -40,11 +40,6 @@
         }
       }
     },
-    "walk_on": {
-      "label": "dialogue.dagna_gate.walk_on",
-      "narration": "narration.dagna_gate.walk_on",
-      "then": "end"
-    },
     "news": {
       "label": "dialogue.dagna_gate.news",
       "narration": "narration.dagna_gate.news",
@@ -137,6 +132,11 @@
           }
         ]
       }
+    },
+    "walk_on": {
+      "label": "dialogue.dagna_gate.walk_on",
+      "narration": "narration.dagna_gate.walk_on",
+      "then": "end"
     }
   }
 }

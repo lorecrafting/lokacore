@@ -88,11 +88,6 @@
         "equals": true
       }
     },
-    "walk_on": {
-      "label": "dialogue.corm_talk.walk_on",
-      "narration": "narration.corm_talk.walk_on",
-      "then": "end"
-    },
     "news": {
       "label": "dialogue.corm_talk.news",
       "narration": "narration.corm_talk.news",
@@ -660,6 +655,11 @@
         "rating": 2,
         "failure": "narration.corm_talk.lie_failed"
       }
+    },
+    "walk_on": {
+      "label": "dialogue.corm_talk.walk_on",
+      "narration": "narration.corm_talk.walk_on",
+      "then": "end"
     }
   }
 }

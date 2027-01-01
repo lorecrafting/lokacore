@@ -64,11 +64,6 @@
         "at_least": 1
       }
     },
-    "walk_on": {
-      "label": "dialogue.hanne_talk.walk_on",
-      "narration": "narration.hanne_talk.walk_on",
-      "then": "end"
-    },
     "rope": {
       "label": "dialogue.hanne_talk.rope",
       "narration": "narration.hanne_talk.rope",
@@ -234,6 +229,11 @@
         ]
       },
       "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.hanne_talk.walk_on",
+      "narration": "narration.hanne_talk.walk_on",
+      "then": "end"
     }
   }
 }
