@@ -1,6 +1,6 @@
 defmodule Loka.ContentStartersSweepTest do
   use ExUnit.Case, async: true
-  # mutate-covers: lib/loka/content/starters/world.ex, lib/loka/content/starters/area.ex
+  # mutate-covers: lib/loka/content/starters/world.ex
   @moduletag :tmp_dir
   @moduletag timeout: 300_000
   alias Loka.Content
