@@ -1,4 +1,4 @@
-// size: allow 329, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125)
+// size: allow 331, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -62,7 +62,9 @@ export const detail = (f: Failed, dev = false) =>
             : f.message
           : f.message === f.kind || !f.message
             ? undefined
-            : 'The save could not be opened.';
+            : f.startOver
+              ? 'The save could not be opened.'
+              : "The save could not be opened. Your save is kept. Please don't delete the app.";
 
 // Book UI Conditions details: seconds under two minutes, whole minutes under two hours, then hours.
 export const dur = (s: number) =>
