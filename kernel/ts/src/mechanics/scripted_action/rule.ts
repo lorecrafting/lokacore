@@ -30,6 +30,7 @@
 // item from yield.from to the body with item_acquired before the steps (made). A build step (Built
 // rooms S6, success outcome only) raises its structure at the target's room for the actor
 // (service/build.ts created); admission refused it while unbuildable (shared.ts craftRefused).
+// A move (mechanics.md "Moves") is lined up by its perform, and performed by the round that uses it.
 import type {
   ScriptedAction,
   CharacterId,
@@ -58,31 +59,72 @@ import {
 } from '../../runtime/decision.ts';
 import { assigned, seenTip, value } from '../fact.ts';
 import { add } from '../../foundation/int.ts';
-import { adjust, level } from '../resource.ts';
-import { value as attributeValue } from '../attribute/shared.ts';
-import { uniform } from '../../foundation/rng.ts';
-import { opposed, practised } from '../skills.ts';
+import { adjust } from '../resource.ts';
+import { practised } from '../skills.ts';
 import { cureOps } from '../status/shared.ts';
-import { crafted, spellOf, useRefused, type Transfer } from './shared.ts';
-import { effect, fightBack, type Effected } from './spell.ts';
-import { fresh, trailLead } from '../trail.ts';
+import { resolve } from './check.ts';
+import { crafted, queueRefused, spellOf, useRefused, type Transfer } from './shared.ts';
+import { engaged } from '../combat/shared.ts';
+import { effect, fightBack, type Cause, type Effected } from './spell.ts';
+import { trailLead } from '../trail.ts';
 import { created } from '../service/build.ts';
 
-// size: allow 45, the craft's consume and yield join the one scripted action run (Homestead hs-10)
 export const decide: Rule<'scripted_action'> = (world, command, mint, steps = { n: 0 }) => {
   const p = command.payload;
   const scripted = scriptedOf(world, p);
   const body = bodyOf(world, p.actor_id);
   if (!scripted || !body) return rejected(p.type === 'cast' ? 'invalid_state' : 'not_found');
+  if (scripted.target.kind === 'move') return linedUp(world, p, scripted, body);
   const { actor_id } = p;
-  const action = scripted.key;
   const subject_id = subjectOf(world, scripted, p, body, steps);
   if (typeof subject_id !== 'string') return subject_id;
   const admitted = admission(world, scripted, actor_id, body);
   if (typeof admitted === 'string') return rejected(admitted);
-  const { paid, last, from } = admitted;
+  const run = performed(world, command, mint, scripted, subject_id, body, admitted, steps);
+  if ('code' in run) return rejected(run.code);
+  return accepted(world, run.outcome, run.ops, run.events, run.lines, run.rng);
+};
+
+// A move pressed in a fight waits in its queue: no cost, no line, no event until a round uses it
+// (combat/queued.ts). Its cooldown and costs are that round's to admit.
+function linedUp(
+  world: World,
+  p: Command['payload'],
+  { key: action }: ScriptedAction,
+  body: EntityId,
+) {
+  const fight = engaged(world, body);
+  if (!fight) return rejected('invalid_state');
+  if (p.target_id !== undefined || (p.type === 'perform' && p.item_id !== undefined))
+    return rejected('invalid_target');
+  const full = queueRefused(world, body);
+  if (full) return rejected(full);
+  const { id: encounter_id, row } = fight;
+  const queue = [...(row.queue ?? []), action];
+  return accepted<never>(
+    world,
+    'lined_up',
+    [{ op: 'encounter.queue', writer_group: 0, encounter_id, queue }],
+    [],
+  );
+}
+
+/** One admitted run of a scripted action on `subject_id`: a perform's or cast's own, or the round's that uses a move. */
+// size: allow 45, the craft's consume and yield join the one scripted action run (Homestead hs-10)
+export function performed(
+  world: World,
+  command: Cause,
+  mint: Mint,
+  scripted: ScriptedAction,
+  subject_id: EntityId,
+  body: EntityId,
+  { paid, last, from }: Exclude<ReturnType<typeof admission>, string>,
+  steps: Steps,
+) {
+  const { actor_id } = command.payload;
+  const action = scripted.key;
   const craft = crafted(world, scripted, body, steps); // Homestead hs-10
-  if ('code' in craft) return rejected(craft.code);
+  if ('code' in craft) return craft;
   const { check, duration } = scripted;
   const rolled = check && resolve(world, command, mint, check, subject_id, body);
   const { steps: outcome, narration } = scripted.outcomes[rolled?.outcome ?? 'success']!;
@@ -92,28 +134,28 @@ export const decide: Rule<'scripted_action'> = (world, command, mint, steps = { 
   const practice = practised(world, actor_id, checked, check); // after the check reads the level
   const kept = rolled?.outcome === 'failure' ? [] : craft.made;
   const begun = made(world, command, mint, practice, kept);
-  const ran = outcome.reduce(step(world, command, mint, subject_id, body), begun);
+  const ran = outcome.reduce(step(world, command, mint, scripted.target, subject_id, body), begun);
   const end = duration ? add(from, duration) : from; // a fight's first round never inside the cast
   const fought = fightBack(world, actor_id, body, ran, mint, end, steps);
   const run = tip(world, actor_id, scripted, fought);
   const said = { key: narration.actor, ...pinned(world, narration.participants, body) };
   const done = { type: 'action_completed', action, subject_id } as const;
-  const completed =
-    rolled?.outcome === 'failure' ? [] : [event(world, command, mint, run.position + 1, done)];
+  const position = rolled?.outcome === 'failure' ? run.position : run.position + 1;
+  const completed = position > run.position ? [event(world, command, mint, position, done)] : [];
   const since = last === undefined ? {} : { from: last };
   const cooldown: DeltaOp[] = scripted.cooldown
     ? [{ op: 'cooldown.start', writer_group: 0, actor_id, action, ...since, at: from }]
     : [];
   const time: DeltaOp[] = duration ? [{ op: 'time.advance', writer_group: 0, from, to: end }] : [];
-  return accepted(
-    world,
-    rolled?.outcome ?? 'performed',
-    [...run.ops, ...cooldown, ...time],
-    [...run.events, ...completed],
-    [said, ...run.lines, ...trailLead(world, rolled?.lead)],
-    run.rng,
-  );
-};
+  return {
+    outcome: rolled?.outcome ?? 'performed',
+    ops: [...run.ops, ...cooldown, ...time],
+    events: [...run.events, ...completed],
+    lines: [said, ...run.lines, ...trailLead(world, rolled?.lead)],
+    rng: run.rng,
+    position,
+  };
+}
 
 // The scripted action a perform names by key in the actor's set, or (row 29a) the spell a cast names by word.
 const scriptedOf = (world: World, p: Command['payload']) =>
@@ -141,6 +183,7 @@ function subjectOf(
       return { kind: 'fault', code } as const;
     return code ? rejected(code) : p.target_id!;
   }
+  if (target.kind === 'move') return rejected('invalid_state'); // linedUp took it
   const id = detailOf(world, target);
   if (p.item_id !== undefined || (p.target_id ?? id) !== id) return rejected('invalid_target');
   return world.details[id].room === world.state.containers[body] ? id : rejected('not_present');
@@ -169,63 +212,18 @@ function pinned(world: World, participants: ActionNarration['participants'], bod
   };
 }
 
-// ponytail: at most 8 draws; at bound 100 one is rejected with probability 96 / 2^32, so
-// rng_budget_exhausted (which throws and discards the decision) is practically unreachable.
-const DRAWS = 8;
-
-// The check's result, its event at position 1 and the RNG after it: luck draws one uniform
-// integer in [0, 100) and passes below chance; threshold draws nothing and passes when the
-// body's value of the resource at admission (before costs) is at least difficulty
-// (step.schema.json Check); opposed draws nothing and passes when the actor's skill level
-// or attribute is at least its rating (mechanics.md rows 5, G5 and G3).
-function resolve(
-  world: World,
-  command: Command,
-  mint: Mint,
-  check: NonNullable<ScriptedAction['check']>,
-  subject_id: EntityId,
-  body: EntityId,
-) {
-  const [n, rng] =
-    check.kind === 'luck' ? uniform(world.state.rng, 100, DRAWS) : [0, world.state.rng];
-  const actor = command.payload.actor_id;
-  // Toolbox row W13: a track check passes on the plan's fresh trail in the actor's room.
-  const lead =
-    check.kind === 'track'
-      ? fresh(world, world.state.containers[body], world.state.clock, check.plan)
-      : undefined;
-  const passed =
-    check.kind === 'luck'
-      ? n < check.chance
-      : check.kind === 'attribute_threshold'
-        ? attributeValue(world, actor, check.attribute) >= check.difficulty
-        : check.kind === 'opposed'
-          ? opposed(world, actor, check, world.details[subject_id]?.rating ?? 0)
-          : check.kind === 'track'
-            ? lead !== undefined
-            : level(world, body, check.resource)! >= check.difficulty;
-  const { id: cartridge_id, version: cartridge_version } = world.cartridge.manifest;
-  const payload: CheckEvent = {
-    type: passed ? 'check_passed' : 'check_failed',
-    check: { cartridge_id, cartridge_version, kind: 'check', key: check.key },
-    subject_id,
-  };
-  const outcome = passed ? ('success' as const) : ('failure' as const);
-  return { outcome, rng, event: event(world, command, mint, 1, payload), lead };
-}
-
 type Command = Parameters<Rule<'scripted_action'>>[1];
 // levels: resource values as the costs and steps so far left them; lines and rng: row 29b effects.
 type Run = Effected & {
   readonly facts: Readonly<Record<string, FactValue>>; // by MutationTarget text, as set so far
 };
+type Target = ScriptedAction['target'];
 type CustomEvent = Extract<EventPayload, { type: 'custom_event' }>;
-type CheckEvent = Extract<EventPayload, { type: 'check_passed' | 'check_failed' }>;
 const START = { ops: [], events: [], position: 0, facts: {}, levels: {}, lines: [] };
 
 // Homestead hs-10: unless the outcome is failure, the craft's yield moves to the body, each with
 // an item_acquired after the practice's fact_changed and before the steps.
-const made = (world: World, command: Command, mint: Mint, run: Run, moves: readonly Transfer[]) =>
+const made = (world: World, command: Cause, mint: Mint, run: Run, moves: readonly Transfer[]) =>
   moves.reduce((r, o): Run => {
     const payload = {
       type: 'item_acquired',
@@ -236,12 +234,11 @@ const made = (world: World, command: Command, mint: Mint, run: Run, moves: reado
     return { ...r, ops: [...r.ops, o], position: r.position + 1, events: [...r.events, e] };
   }, run);
 
-// One step of the outcome over the run so far.
+// One step of the outcome over the run so far; `site` is a build's detail (the compiler's check).
 const step =
-  (world: World, command: Command, mint: Mint, subject_id: EntityId, body: EntityId) =>
+  (world: World, command: Cause, mint: Mint, site: Target, subject_id: EntityId, body: EntityId) =>
   (r: Run, s: Step): Run => {
     if (s.op === 'build') {
-      const site = scriptedOf(world, command.payload)!.target; // a detail (the compiler's build check)
       if (site.kind !== 'detail') return r;
       const b = { structure: s.structure, site: site.room, direction: s.direction };
       return { ...r, ops: [...r.ops, ...created(world, b, command.payload.actor_id, mint)] };

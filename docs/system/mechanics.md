@@ -402,6 +402,7 @@ which is an explicit advance that runs due jobs. A failure commits its costs, dr
 and time exactly like success. The outcome is `success`, `failure` or `performed` (no check).
 The narration is the outcome's `narration.actor` key with its participants pinned to EntityIds
 (`:90`). Scripted actions are offered by the cartridge and by room contributions (ActionSet).
+A `perform` of a [move](#moves-loka-yv6fu2) only lines it up; the fight's round runs it the same way.
 
 <a id="quest1-rulesquestts-kerneltssrcquestts"></a>
 
@@ -935,8 +936,8 @@ not attack immediately, advance time or draw RNG. The encounter pins character, 
 NPC, room, round and current job. While the encounter is open, the final shared
 [ActionSet](protocol.md#actionset-and-admission) allows Flee, Stand, Look and Scan by
 resolved command, after all ordinary contributions; [C5](#c5-hound-bleeding-and-bandage-selected-contract)
-later adds only its exact bandage treatment. This blocks repeated Attack, directional
-Move, dialogue/choices, other inventory/equipment/doors, Wait, scripted actions and Sit/Rest/Sleep, including
+later adds only its exact bandage treatment, and a cartridge with [moves](#moves-loka-yv6fu2) its moves and Clear. This blocks repeated Attack, directional
+Move, dialogue/choices, other inventory/equipment/doors, Wait, other scripted actions and Sit/Rest/Sleep, including
 aliases and raw commands. Closure restores ordinary actions from state; reopening derives the
 same restriction. This focused mode leaves actor-free scheduled rounds and their existing
 nonstanding/wake semantics intact.
@@ -2365,6 +2366,24 @@ What killing a foe teaches and pays ([declarations](cartridge.md#skill-growth-an
 - **Known limits.** A foe that flees, or a foe whose turns a [shot](#ranged-first-strike-toolbox-row-17) took, had its chance; so had a pack member free at a round's end whose turn had not come yet. A fight left and begun again is judged afresh: a foe held and worn down, fled from, then killed after the hold ends teaches and pays; one fought fairly, fled from, then held, does not. An unlearned skill reads level 0, so a term with pivot 1 makes its blows worse than the attack's own number.
 - **Sampler.** `cartridges/toolbox_showcase`: Blade grows at 3, 8 and 15 wins, each level adding to the sword's chance to hit (`world.derived.hit_chance`).
 - **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the combat round's player blow and `deathCredit`. Reads: the status rows, the encounter row, `levelling.kills`, the skill's level, and for a spell Attack's own admission (`visible`, `attackRefused`). Writes: the existing `fact.assign` of `uses_<key>` and `helpless_ids` on the existing `encounter.advance`; events: `fact_changed`; jobs, delta ops and save rows: none new, one optional field on the encounter row. Reused: skill@1's use (`used`, shared with an opposed check), `derived`, `barring`, `engaged`, the round's writer group. New: `helpless_ids`, `player_attack.skill`, a derived term's `skill`. Foundation change: encounter compose lets round 1 write the list from the fight's own foes and a later round only shorten it (`kernel/ts/src/foundation/compose_encounter.ts`).
+
+## Moves (loka-yv6fu.2)
+
+What the player picks in a fight, and the list the picks wait in ([declarations](cartridge.md#move-declarations); [protocol](protocol.md#encounter-and-round-supplements-m6-a); owner decision of [2026-12-31](../decisions/owner-decision-fighting-skills-2026-12-31.md); design [section 9](../design/combat-round-2026-12-31.md)). A cartridge without `world.combat.queue` keeps its bytes, hash, draws and receipts. Installed kernel 1.169.
+
+- **A move** is a scripted action whose target is `move`. It is offered only in a fight. Its requirements are the action's own: `policy`, `costs`, `cooldown`. It strikes (`strike`), or its steps give a status to the player or, with `at: foe`, to the foe, or both.
+- **Lining up.** `perform` of a move in a fight puts its key at the end of the encounter row's `queue` and does nothing else: no cost, no cooldown, no line, no `action_completed`, so no quest counts it. Refused: outside a fight (`invalid_state`), with a target or an item (`invalid_target`), while its policy fails (its own `reason`), and when the queue holds `world.combat.queue` keys (`invalid_state`, cause `queue_full`). A move that cannot be paid, or is cooling, may be lined up: the round that reaches it decides. The same move may wait twice.
+- **Clear.** `clear_queue` empties the list, offered only while there is one. Nothing else is lost, for nothing was paid.
+- **The round.** A round that will have its turns takes the first key before its first opportunity (`useMove`, `kernel/ts/src/mechanics/combat/queued.ts`), so a guard stands even when the foe goes first. It admits the move as `perform` does, now: policy, cooldown, costs. Then, in the round's own proposal, it pays, starts the cooldown at the round's due time, resolves the check, runs the steps and emits `action_completed` (not after a failed check). The next round takes the next key.
+- **The turn.** A `strike` replaces the swings of the player's turn with its `attacks` and adds its `chance` and `damage` to the blow's, after every other bonus; the weapon still strikes, wears, learns and bleeds as in any round. A move without a strike, or one whose check failed, leaves the turn empty. A strike without `narration` is told in the fight's own lines.
+- **Dropped.** A move not admitted when its round comes costs nothing and starts no cooldown: its `reason` is told and the player's ordinary turn follows. So is a strike the player cannot make, off their feet or held by a status that blocks `attack`; a guard can still be raised then. Only its round and Clear drop a key. A fight that closes leaves the list on the closed row, unread, and a round that closes the fight before its turns charges nothing.
+- **The foe** of `at: foe` is the one the player's turn is aimed at when the move is used. A move lined up against a foe that has died goes to the next one.
+- **The opening round.** Under `initiative` an Attack resolves round 1 at once, before anything can be lined up, so it uses no move. Without it round 1 is an ordinary round and takes the first key.
+- **Reopened** with several rounds due, each round takes one key, in order. The row is refused when it is open and its list is longer than `world.combat.queue` or names a key that is no move of the cartridge (`queueValid`, `kernel/ts/src/mechanics/combat/saved.ts`).
+- **Draws.** A move draws nothing (the compiler refuses a luck check), so the round's budget and the order of its draws stay; its strike's swings add to the budget as any [swings](#swings-loka-kgd200) do.
+- **Known limits.** A move's status runs in seconds and must be over before the next round, so the compiler holds it under `world.combat.interval`; statuses counted in rounds come with the big attacks. A move's steps are `status.apply` alone. The end of a foe's status is not told. Spells are not lined up. Without `initiative` a foe put off balance in round 1 is [helpless](#a-win-loka-kgd201) until a round ends with it free.
+- **Sampler.** `cartridges/toolbox_showcase`, any fight: Strong blow (one swing, chance +5, damage +3), Guard (`on_guard`, a quarter of a blow's harm) and Break (`off_balance`, the foe loses its turn), a queue of three.
+- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: `perform`, `clear_queue` and the combat round (`ordinaryRound`, `resolvePack`). Reads: the encounter row, the move's policy, cooldown and pools, position@1's standing, status@1's bars. Writes: `encounter.queue` from a press or Clear; in a round the action's own ops and the shorter `queue` on the existing `encounter.advance`. Events: `action_completed`, `status_applied`, `check_passed` and `check_failed` as any scripted action emits them; jobs: a status's own. Reused: the whole scripted-action run (`performed`, shared by perform, cast and the round), `admission`, `refusal`, `attackProfile`, `successor`, `prefix`. New: the `move` target, `world.combat.queue`, the row's `queue`, the op, `clear_queue`, the cause `queue_full`. Foundation change: composition takes `encounter.queue` on an open row only, and an `encounter.advance` whose `queue` is the row's or the row's without its first key (`kernel/ts/src/foundation/compose_encounter.ts`); `cooldown.start` may be dated inside an advance, from its base clock to its end (`kernel/ts/src/foundation/compose.ts`), for a round that runs while the clock moves.
 
 ## Hidden passages and search (toolbox row 11)
 

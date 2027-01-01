@@ -9,7 +9,7 @@ import {
 } from '../../runtime/decision.ts';
 import type { CharacterId, Command, DeltaOp, EntityId } from '../../contracts.gen.ts';
 import { add } from '../../foundation/int.ts';
-import { attackRefused, npcRef, encounterId, retarget } from './shared.ts';
+import { attackRefused, engaged, npcRef, encounterId, retarget } from './shared.ts';
 import { flee } from './flee.ts';
 import { admission, helperNotes, packPlan } from './behavior.ts';
 import { attacked } from '../crow/behavior.ts';
@@ -18,6 +18,7 @@ import { openingRound } from '../combat/round.ts'; // the allowed path to the ro
 export const decide: Rule<'combat'> = (world, command, mint, steps = { n: 0 }) => {
   const { payload } = command;
   if (payload.type === 'flee') return flee(world, { ...command, payload }, mint, steps);
+  if (payload.type === 'clear_queue') return cleared(world, payload.actor_id);
   const refused = attackRefused(world, payload.actor_id, payload.target_id);
   if (refused) return rejected(refused);
   const fight = retarget(world, bodyOf(world, payload.actor_id)!, payload.target_id);
@@ -28,6 +29,18 @@ export const decide: Rule<'combat'> = (world, command, mint, steps = { n: 0 }) =
   if (roster && !roster.includes(payload.target_id)) return rejected('invalid_state');
   return engage(world, command, payload, job, roster, mint, steps);
 };
+
+// Every move lined up is dropped; none was paid for, so nothing else changes and nothing is told.
+function cleared(world: World, actor: CharacterId) {
+  const fight = engaged(world, bodyOf(world, actor)!);
+  if (!fight?.row.queue) return rejected('invalid_state');
+  return accepted<never>(
+    world,
+    'queue_cleared',
+    [{ op: 'encounter.queue', writer_group: 0, encounter_id: fight.id, queue: [] }],
+    [],
+  );
+}
 
 // size: allow 55, Diku rounds (loka-kgd.197) resolve round 1 in the Attack's own proposal
 function engage(

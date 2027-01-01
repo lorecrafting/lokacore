@@ -115,7 +115,9 @@ function changeEncounter(
   state: Any,
   preceding: Any[],
 ) {
-  if (row?.status !== 'open' || row.job_id !== op.job_id) return undefined;
+  if (row?.status !== 'open') return undefined;
+  if (op.op === 'encounter.queue') return withQueue(row, op.queue);
+  if (row.job_id !== op.job_id) return undefined;
   if (row.active_ids !== undefined && !same(row, op.expected)) return undefined;
   if (op.op === 'encounter.close')
     return {
@@ -134,6 +136,7 @@ function changeEncounter(
     op.job_id === op.next_job_id ||
     !Number.isSafeInteger(op.round + 1) ||
     (row.active_ids !== undefined && !advancePack(op, row, containers, slots, state, preceding)) ||
+    !tailOf(row.queue ?? [], op.queue ?? []) ||
     !heldFrom(
       op.helpless_ids,
       (op.active_ids ?? [row.npc_id]).filter(
@@ -145,9 +148,18 @@ function changeEncounter(
   return advanced(op, row);
 }
 
+// The moves lined up after a round: all of them still, or all but the first.
+const tailOf = (before: string[], after: string[]) =>
+  (after.length === before.length || after.length === before.length - 1) &&
+  after.every((k, i) => k === before[i + before.length - after.length]);
+
+function withQueue({ queue: _, ...row }: Any, queue: Any) {
+  return queue?.length ? { ...row, queue } : row;
+}
+
 function advanced(op: Any, { helpless_ids: _, ...row }: Any) {
   return {
-    ...row,
+    ...withQueue(row, op.queue),
     round: op.round + 1,
     job_id: op.next_job_id,
     ...(row.active_ids !== undefined && {

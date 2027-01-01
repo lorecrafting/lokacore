@@ -1,0 +1,31 @@
+{
+  "name": "move.break",
+  "aliases": [
+    "break"
+  ],
+  "reason": "reason.break",
+  "target": {
+    "kind": "move",
+    "at": "foe"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": []
+  },
+  "cooldown": 900,
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "status.apply",
+          "status": "off_balance"
+        }
+      ],
+      "narration": {
+        "actor": "narration.break"
+      }
+    }
+  },
+  "tip": "tip.break"
+}

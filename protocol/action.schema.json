@@ -573,7 +573,7 @@
       ]
     },
     "ScriptedTarget": {
-      "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, or a spell's word.",
+      "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, a spell's word, or a move in a fight.",
       "$comment": "06 §20 target; 21 §7 TargetSpec",
       "oneOf": [
         {"description":"The action acts on one detail of a room, offered only while the actor is in that room.",
@@ -644,6 +644,74 @@
             "kind",
             "word",
             "learned"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A move: it waits in the fight's queue until the player's turn in a round uses it. Offered only in a fight, and only where `world.combat.queue` is set. Its steps go to the player, or with `at: foe` to the foe being fought.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "move"
+            },
+            "at": {
+              "description": "Sends the move's steps to the foe the player fights when it is used; absent, they go to the player.",
+              "enum": [
+                "foe"
+              ]
+            },
+            "strike": {
+              "description": "The move strikes with whatever the hand holds. Absent, the move takes the player's turn and no blow is made.",
+              "type": "object",
+              "properties": {
+                "attacks": {
+                  "description": "The swings of this turn, in place of the weapon's own.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "chance": {
+                  "description": "Added to the chance to hit, in percent.",
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "damage": {
+                  "description": "Added to the damage of each swing that hits.",
+                  "type": "integer",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                },
+                "narration": {
+                  "description": "The move's own words for the player's blow, in place of the fight's hit, tier and miss lines. Absent, the fight's lines are told.",
+                  "type": "object",
+                  "properties": {
+                    "hit": {
+                      "description": "Told when the move's strike hits.",
+                      "$ref": "text.schema.json#/$defs/TextKey"
+                    },
+                    "miss": {
+                      "description": "Told when the move's strike misses.",
+                      "$ref": "text.schema.json#/$defs/TextKey"
+                    }
+                  },
+                  "required": [
+                    "hit",
+                    "miss"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "attacks",
+                "chance",
+                "damage"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind"
           ],
           "additionalProperties": false
         }
@@ -730,12 +798,12 @@
             "success": {"description":"Runs when the check passes, or when the action has no check.",
               "type": "object",
               "properties": {
-                "steps": {"description":"What happens on success, in order.",
+                "steps": {"description":"What happens on success, in order. Only a move may have none.",
                   "type": "array",
                   "items": {
                     "$ref": "step.schema.json#/$defs/Step"
                   },
-                  "minItems": 1,
+                  "minItems": 0,
                   "maxItems": 16
                 },
                 "narration": {"description":"The line the player reads on success.",
@@ -806,7 +874,7 @@
         "tip": {"description":"A line the actor reads once, after the outcome's lines, on the first accepted perform.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "reason": {"description":"The refusal text shown when the action's policy fails.",
+        "reason": {"description":"The refusal text shown when the action's policy fails. A move must have one: it is also told when its round cannot use the move.",
           "$ref": "text.schema.json#/$defs/TextKey"
         }
       },

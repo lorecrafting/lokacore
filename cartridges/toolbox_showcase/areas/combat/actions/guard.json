@@ -1,0 +1,30 @@
+{
+  "name": "move.guard",
+  "aliases": [
+    "guard"
+  ],
+  "reason": "reason.guard",
+  "target": {
+    "kind": "move"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": []
+  },
+  "cooldown": 600,
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "status.apply",
+          "status": "on_guard"
+        }
+      ],
+      "narration": {
+        "actor": "narration.guard"
+      }
+    }
+  },
+  "tip": "tip.guard"
+}

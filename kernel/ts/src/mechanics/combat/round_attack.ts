@@ -247,24 +247,27 @@ function attackProfile(
           ...(weapon.durability && { worn: { ...weapon.durability, id: wielded!.id } }),
         }
       : world.cartridge.world!.combat!.player_attack;
-  return table
-    ? bonused(base, table, (s) => derived(world, row.character_id, s, undefined, base.skill))
-    : base;
+  const bonus = (s?: BlowStat) => derived(world, row.character_id, s, undefined, base.skill);
+  return struck(table ? bonused(base, table, bonus) : base, r.move?.strike);
 }
 
-// Row 2's hit and damage bonuses on an attack profile, each clamped (an NPC's by its own
-// attributes, row G3).
+// The player's blows in the round of a move that strikes (mechanics.md "Moves").
+const struck = (own: Profile, strike: NonNullable<Round['move']>['strike']): Profile =>
+  strike ? { ...raised(own, strike.chance, strike.damage), attacks: strike.attacks } : own;
+
+// Row 2's hit and damage bonuses on an attack profile (an NPC's by its own attributes, row G3).
 function bonused(
   base: Profile,
   table: NonNullable<WorldSettings['derived']>,
   bonus: (s?: BlowStat) => number,
 ): Profile {
-  const hit = bonus(table.hit_chance);
-  const damage = bonus(table.damage);
-  return {
-    ...base,
-    chance: Math.min(100, Math.max(0, add(base.chance, hit))),
-    damage_min: Math.max(0, saturate(base.damage_min + damage)),
-    damage_max: Math.max(0, saturate(base.damage_max + damage)),
-  };
+  return raised(base, bonus(table.hit_chance), bonus(table.damage));
 }
+
+/** `base` with its chance and damage raised (or lowered), each clamped. */
+const raised = (base: Profile, chance: number, damage: number): Profile => ({
+  ...base,
+  chance: Math.min(100, Math.max(0, add(base.chance, chance))),
+  damage_min: Math.max(0, saturate(base.damage_min + damage)),
+  damage_max: Math.max(0, saturate(base.damage_max + damage)),
+});

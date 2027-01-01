@@ -10240,10 +10240,6 @@
       {
         "path": "/outcomes/success/narration/actor",
         "code": "missing_property"
-      },
-      {
-        "path": "/outcomes/success/steps",
-        "code": "too_few_items"
       }
     ]
   },

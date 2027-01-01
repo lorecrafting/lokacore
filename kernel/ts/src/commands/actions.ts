@@ -1,4 +1,4 @@
-// size: allow 304, every way an action is offered or refused; a story that ended offers none (loka-325f8)
+// size: allow 309, a move and Clear only in a fight (loka-yv6fu.2); every way an action is offered or refused; a story that ended offers none (loka-325f8)
 // ActionSet: engine, cartridge, room, choice; combat restricts admission/projection (06 §19).
 import {
   CAPABILITY_OWNERS,
@@ -185,10 +185,15 @@ export function resolved(world: World, actor: CharacterId): ActionSet {
     !fight ||
     ['flee', 'stand', 'look', 'scan', 'bandage', 'cast'].includes(c) ||
     (c === 'attack' && choosing);
+  // A move only in a fight, and Clear only while moves are lined up (mechanics.md "Moves").
+  const fits = (a: Offered) =>
+    a.scripted?.target.kind === 'move'
+      ? !!fight
+      : a.command === 'clear_queue'
+        ? !!fight?.row.queue
+        : kept(a.command);
   const free = permits(world, actor); // status reader 4
-  return Object.fromEntries(
-    Object.entries(set).filter(([, a]) => kept(a.command) && free(a.command)),
-  );
+  return Object.fromEntries(Object.entries(set).filter(([, a]) => fits(a) && free(a.command)));
 }
 
 // Status reader 4: a type the composed set offers but the actor's statuses bar.
