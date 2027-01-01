@@ -1,0 +1,22 @@
+{
+  "name": "room.withy_green.title",
+  "description": "room.withy_green.description",
+  "exits": {
+    "south": {
+      "to": "withy_road"
+    },
+    "east": {
+      "to": "withy_hearth"
+    },
+    "north": {
+      "to": "withy_ford"
+    }
+  },
+  "details": {
+    "withy_well": {
+      "aliases": ["well"],
+      "description": "detail.withy_well",
+      "title": "detail.withy_well.title"
+    }
+  }
+}

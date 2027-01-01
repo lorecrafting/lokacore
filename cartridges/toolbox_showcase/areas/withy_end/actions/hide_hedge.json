@@ -1,0 +1,34 @@
+{
+  "name": "actions.hide_hedge",
+  "aliases": ["hide"],
+  "target": {
+    "kind": "detail",
+    "room": "withy_road",
+    "detail": "road_hedge"
+  },
+  "priority": 5,
+  "check": {
+    "key": "hide_hedge",
+    "kind": "opposed",
+    "skill": "stealth"
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "hid"
+        }
+      ],
+      "narration": {
+        "actor": "narration.hide_hedge.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.hide_hedge.failure"
+      }
+    }
+  }
+}

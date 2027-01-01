@@ -1,0 +1,22 @@
+{
+  "on": {
+    "event": "status_applied",
+    "status": "asleep"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "status_active",
+      "subject": "subject",
+      "status": "steadied"
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "is_asleep",
+      "value": true
+    }
+  ]
+}

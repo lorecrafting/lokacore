@@ -687,6 +687,40 @@
         "player"
       ],
       "meaning": "How many of this character's deaths the shrine keeper has greeted, up to 3; after that he says the same line."
+    },
+    "is_asleep": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "per_subject": true,
+      "meaning": "This person is asleep now. The rules on the asleep status keep it, so an exit or an action can ask about a person by name."
+    },
+    "gate_left_open": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "Corm found his wicket unlocked when he came back in the morning."
+    },
+    "heard_gate_empty": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Dagna has told this player when nobody keeps the hospice gate."
     }
   }
 }

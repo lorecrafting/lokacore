@@ -1,0 +1,67 @@
+{
+  "name": "room.hospice_gate.title",
+  "description": "room.hospice_gate.description",
+  "exits": {
+    "south": {
+      "to": "withy_ford"
+    },
+    "north": {
+      "to": "hospice_court",
+      "barrier": "withy_wicket",
+      "locks": {
+        "traverse": {
+          "op": "named",
+          "key": "withy_unwatched"
+        }
+      }
+    }
+  },
+  "variants": [
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "npc_present",
+              "npc": "corm"
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "npc_present",
+              "npc": "dagna"
+            }
+          }
+        ]
+      },
+      "description": "room.hospice_gate.empty"
+    }
+  ],
+  "details": {
+    "wicket_lock": {
+      "aliases": ["lock", "wicket_lock"],
+      "description": "detail.wicket_lock",
+      "title": "detail.wicket_lock.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "barrier_state",
+            "barrier": "withy_wicket",
+            "equals": "open"
+          },
+          "description": "detail.wicket_lock.open"
+        }
+      ]
+    },
+    "gate_stack": {
+      "aliases": ["stack", "woodpile", "firewood"],
+      "description": "detail.gate_stack",
+      "title": "detail.gate_stack.title",
+      "rating": 1
+    }
+  }
+}

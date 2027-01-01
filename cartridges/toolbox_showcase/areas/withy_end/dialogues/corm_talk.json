@@ -1,0 +1,51 @@
+{
+  "npc": "corm",
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "is_asleep",
+      "npc": "corm",
+      "equals": true
+    }
+  },
+  "prompt": "dialogue.corm_talk.prompt",
+  "roles": {
+    "corm": {
+      "role": "npc",
+      "npc": "corm"
+    }
+  },
+  "choices": {
+    "let_in": {
+      "label": "dialogue.corm_talk.let_in",
+      "narration": "narration.corm_talk.let_in",
+      "asked": true
+    },
+    "hours": {
+      "label": "dialogue.corm_talk.hours",
+      "narration": "narration.corm_talk.hours",
+      "asked": true
+    },
+    "rock": {
+      "label": "dialogue.corm_talk.rock",
+      "narration": "narration.corm_talk.rock",
+      "asked": true
+    },
+    "open": {
+      "label": "dialogue.corm_talk.open",
+      "narration": "narration.corm_talk.open",
+      "asked": true,
+      "policy": {
+        "op": "fact_compare",
+        "fact": "gate_left_open",
+        "equals": true
+      }
+    },
+    "walk_on": {
+      "label": "dialogue.corm_talk.walk_on",
+      "narration": "narration.corm_talk.walk_on",
+      "then": "end"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "keywords": ["key", "wicket_key"],
+  "name": "item.wicket_key.short",
+  "room_line": "item.wicket_key.room",
+  "description": "item.wicket_key.description",
+  "location": {
+    "in": "npc",
+    "npc": "corm"
+  },
+  "mass_grams": 60,
+  "words": {
+    "bare": "item.wicket_key.bare",
+    "article": "an"
+  }
+}

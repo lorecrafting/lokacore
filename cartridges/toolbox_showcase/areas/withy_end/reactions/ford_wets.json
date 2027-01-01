@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_ford",
+    "player": true
+  },
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "wet"
+    }
+  ]
+}

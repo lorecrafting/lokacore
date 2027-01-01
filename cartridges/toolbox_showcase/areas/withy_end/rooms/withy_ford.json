@@ -1,0 +1,25 @@
+{
+  "name": "room.withy_ford.title",
+  "description": "room.withy_ford.description",
+  "exits": {
+    "south": {
+      "to": "withy_green"
+    },
+    "north": {
+      "to": "hospice_gate"
+    }
+  },
+  "details": {
+    "ford_reeds": {
+      "aliases": ["reeds"],
+      "description": "detail.ford_reeds",
+      "title": "detail.ford_reeds.title",
+      "rating": 1
+    },
+    "ford_stones": {
+      "aliases": ["stones"],
+      "description": "detail.ford_stones",
+      "title": "detail.ford_stones.title"
+    }
+  }
+}

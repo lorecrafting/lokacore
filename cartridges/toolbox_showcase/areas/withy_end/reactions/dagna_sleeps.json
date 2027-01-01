@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_hearth",
+    "npc": "dagna"
+  },
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "asleep",
+      "npc": "dagna"
+    }
+  ]
+}

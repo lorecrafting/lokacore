@@ -1,0 +1,56 @@
+{
+  "npc": "dagna",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 22,
+          "to": 2
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "dagna",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.dagna_talk.prompt",
+  "roles": {
+    "dagna": {
+      "role": "npc",
+      "npc": "dagna"
+    }
+  },
+  "choices": {
+    "watch": {
+      "label": "dialogue.dagna_talk.watch",
+      "narration": "narration.dagna_talk.watch",
+      "asked": true,
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "heard_gate_empty",
+          "value": true
+        }
+      ]
+    },
+    "corm": {
+      "label": "dialogue.dagna_talk.corm",
+      "narration": "narration.dagna_talk.corm",
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.dagna_talk.walk_on",
+      "narration": "narration.dagna_talk.walk_on",
+      "then": "end"
+    }
+  }
+}

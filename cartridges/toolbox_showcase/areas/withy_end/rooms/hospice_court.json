@@ -1,0 +1,18 @@
+{
+  "name": "room.hospice_court.title",
+  "description": "room.hospice_court.description",
+  "exits": {
+    "south": {
+      "to": "hospice_gate",
+      "barrier": "withy_wicket"
+    }
+  },
+  "details": {
+    "court_pillars": {
+      "aliases": ["pillars", "pillar"],
+      "description": "detail.court_pillars",
+      "title": "detail.court_pillars.title",
+      "rating": 1
+    }
+  }
+}

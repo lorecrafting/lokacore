@@ -1,7 +1,7 @@
 {
   "on": {
-    "event": "check_passed",
-    "check": "hide"
+    "event": "custom_event",
+    "custom": "hid"
   },
   "steps": [
     {
