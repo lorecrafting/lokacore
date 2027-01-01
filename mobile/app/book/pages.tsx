@@ -141,7 +141,7 @@ type PageProps = {
 export function Page(p: PageProps) {
   const c = usePalette();
   const scroll = useRef<ScrollView>(null);
-  const { atEnd, track, grown, press } = useFollow();
+  const { laid, track, grown, press } = useFollow();
   const toEnd = () => scroll.current?.scrollToEnd({ animated: false });
   const title = p.title !== undefined && (
     <Title title={p.title} fixed={p.fixedTitle} onPress={p.onTitlePress} />
@@ -163,7 +163,7 @@ export function Page(p: PageProps) {
           ...(p.centred && { flexGrow: 1, justifyContent: 'center' }),
         }}
         onContentSizeChange={(_, h) => p.scrollToEnd && grown(h) && toEnd()}
-        onLayout={() => p.scrollToEnd && atEnd.current && toEnd()} // a line arriving in the foot shortens the view
+        onLayout={(e) => laid(e.nativeEvent.layout.height) && p.scrollToEnd && toEnd()} // a line arriving in the foot shortens the view
         scrollEventThrottle={motion.quick.duration} // web sends one onScroll without it
         onScroll={track}
         onScrollEndDrag={track} // a sampled scroll can miss where it stopped
@@ -183,15 +183,18 @@ export function Page(p: PageProps) {
 function useFollow() {
   const atEnd = useRef(true);
   const seen = useRef(0); // the bottom of the view at the last sample
+  const tall = useRef(0); // the view, as last laid out
   const near = (h: number) => (atEnd.current = seen.current >= h - size.touch);
   const track: ComponentProps<typeof ScrollView>['onScroll'] = ({ nativeEvent: e }) => {
     seen.current = e.contentOffset.y + e.layoutMeasurement.height;
-    near(e.contentSize.height);
+    // A late sample of a view that just got shorter is no reader scrolling up; `laid` follows it.
+    if (e.layoutMeasurement.height >= tall.current) near(e.contentSize.height);
   };
+  const laid = (h: number) => ((tall.current = h), atEnd.current);
   // A log that shrinks to the view sends no scroll; its size alone re-arms the follow.
   const grown = (h: number) => atEnd.current || near(h);
   const press = (e?: { target: unknown }) => ((atEnd.current = !staysPut(e?.target)), false);
-  return { atEnd, track, grown, press };
+  return { laid, track, grown, press };
 }
 
 const fixedBar = {
