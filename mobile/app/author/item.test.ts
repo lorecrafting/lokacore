@@ -53,7 +53,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
   const cart = {
     requires: { capabilities: Object.fromEntries(caps.map((c) => [c, 1])) },
-    world: { combat: { narration: { block: 'x' }, player_attack: { chance: 60, damage_min: 3, damage_max: 3 } } }, // prettier-ignore
+    world: { combat: { narration: { block: 'x' }, player_attack: { chance: 60, damage_min: 3, damage_max: 3, skill: 'fists' } } }, // prettier-ignore
   };
   const doc =
     file === FILE
@@ -398,7 +398,7 @@ test('a weapon starts whole, with a skill the world has; with none it says to ma
   await p.press('＋ Add to it');
   await p.press('Weapon');
   assert.equal((writes[0]![0]!.value as any).skill, 'axes', 'the first it has');
-  // better than the player's own blow, 3 at 60%
+  // better than the player's own blow, 3 at 60%, without the skill that blow trains
   assert.deepEqual((writes[0]![0]!.value as any).attack, { chance: 75, damage_min: 4, damage_max: 6 }); // prettier-ignore
   edges = [{ from: 'w@1:item/pike', to: 'w@1:skill/swords', path: '.weapon.skill' }];
   [writes, source] = [[], structuredClone(NAMED)];

@@ -38,11 +38,20 @@ function encounterValid(world: World, id: string, row: EncounterRow, occupied: S
       ? job.encounter_id !== id || !same(job.job, npcRef(world, row.npc_id))
       : row.status === 'open') ||
     pack !== (row.active_ids !== undefined) ||
+    !heldValid(row) ||
     (pack && !packValid(world, row, plan!, planBy))
   )
     return false;
   if (row.status === 'closed' && job?.status === 'pending') return false;
   return row.status !== 'open' || openValid(world, row, job!, pack, occupied);
+}
+
+/** An open row's helpless foes are some of its own, each once in id order. */
+function heldValid({ helpless_ids: ids, active_ids, npc_id, status }: EncounterRow) {
+  const foes = active_ids ?? [npc_id];
+  return (
+    !ids || status !== 'open' || ids.every((id, i) => foes.includes(id) && !(ids[i - 1]! >= id))
+  );
 }
 
 function packValid(world: World, row: EncounterRow, plan: { cap: number }, planBy: unknown) {

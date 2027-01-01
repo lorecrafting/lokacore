@@ -25,6 +25,7 @@ import { activation, resolution } from '../quest/lifecycle.ts';
 import { assigned, adjusted } from '../fact.ts';
 import { admission } from '../combat/behavior.ts';
 import { attackRefused, encounterId, npcRef } from '../combat/shared.ts';
+import { held } from '../combat/win.ts';
 import { jobId } from '../schedule/daily.ts';
 
 type ExpeditionEvent = DomainEvent & {
@@ -141,6 +142,7 @@ function openHound(
       job_id,
       active_ids: roster,
       next_opponent_id: hound,
+      ...held(world, roster),
     },
     {
       op: 'job.schedule',

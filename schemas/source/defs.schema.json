@@ -422,6 +422,54 @@
         "locked"
       ]
     },
+    "BlowStat": {
+      "additionalProperties": false,
+      "description": "A bonus to a blow, from attributes, skills or both: for each term, the attribute's value or the skill's level minus pivot, times `per_point`; the sum is divided by divisor (default 1) and rounded down. A skill's term counts only for the player's blows struck with that skill.",
+      "properties": {
+        "divisor": {
+          "description": "The sum of the terms is divided by this, rounded down; default 1.",
+          "maximum": 2147483647,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "terms": {
+          "description": "What makes up the bonus; each adds `per_point` times (the value or level minus pivot).",
+          "items": {
+            "additionalProperties": false,
+            "description": "What one term reads: `attribute` or `skill`, exactly one of them.",
+            "properties": {
+              "attribute": {
+                "$ref": "#/$defs/DefinitionRef",
+                "description": "The attribute read."
+              },
+              "per_point": {
+                "$ref": "#/$defs/ResourceInt",
+                "description": "Bonus added per point of the attribute, or per level of the skill, above pivot (below it, taken away)."
+              },
+              "pivot": {
+                "$ref": "#/$defs/ResourceInt",
+                "description": "The value or level at which this term adds nothing; a skill just learned is at level 1."
+              },
+              "skill": {
+                "$ref": "#/$defs/DefinitionRef",
+                "description": "The skill whose level is read, for a blow struck with it; it must declare growth."
+              }
+            },
+            "required": [
+              "per_point",
+              "pivot"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "type": "object"
+    },
     "Calendar": {
       "additionalProperties": false,
       "description": "The game's clock: how many time units make an hour, hours in a day, the parts of the day shown to the player, and optional sun and moon phases. Seasons, tides and a weather table can be added.",
@@ -903,8 +951,8 @@
           "type": "object"
         },
         "player_attack": {
-          "$ref": "#/$defs/AttackProfile",
-          "description": "The player's unarmed attack: chance to hit and damage range."
+          "$ref": "#/$defs/PlayerAttack",
+          "description": "The player's unarmed attack: chance to hit, damage range and, optionally, its skill."
         },
         "sleep_multiplier": {
           "description": "Multiplies an NPC's damage against a sleeping player.",
@@ -2672,6 +2720,85 @@
         "maximum",
         "start",
         "gain"
+      ],
+      "type": "object"
+    },
+    "PlayerAttack": {
+      "additionalProperties": false,
+      "description": "The player's attack with bare hands: an attack's numbers and, when it can be trained, its skill.",
+      "properties": {
+        "attacks": {
+          "description": "Swings: how many swings one opportunity makes, each rolled on its own, their damage summed (1 to 10; default 1).",
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "chance": {
+          "description": "Percent chance an attack is accurate; a defense can still prevent the hit.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "crit": {
+          "additionalProperties": false,
+          "description": "A hit whose accuracy roll (the hit draw, uniform in [0, 100)) is below chance is critical and its damage is multiplied by multiplier, before resistances.",
+          "properties": {
+            "chance": {
+              "description": "Percent of all attacks, sharing the accuracy draw: a hit whose draw is below this is critical, so a chance above the accuracy makes every hit critical.",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "multiplier": {
+              "description": "Damage of a critical hit is multiplied by this (2 to 10).",
+              "maximum": 10,
+              "minimum": 2,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "chance",
+            "multiplier"
+          ],
+          "type": "object"
+        },
+        "damage_max": {
+          "description": "Most positive damage; at least `damage_min`.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "damage_min": {
+          "description": "Least positive damage.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/DamageKind",
+          "description": "The damage kind (cold, fire, physical or poison); the target's resistance to it reduces the damage."
+        },
+        "on_positive_hit": {
+          "additionalProperties": false,
+          "description": "What a hit that takes off HP also does.",
+          "properties": {
+            "effect": {
+              "$ref": "#/$defs/DefinitionRef",
+              "description": "The bleed applied to the player; used only when the attacker is spawned as a population hunter."
+            }
+          },
+          "required": [
+            "effect"
+          ],
+          "type": "object"
+        },
+        "skill": {
+          "$ref": "#/$defs/DefinitionRef",
+          "description": "The skill a blow with bare hands is struck with: a win trains it and its level may add to the blow. It must declare growth."
+        }
+      },
+      "required": [
+        "chance",
+        "damage_min",
+        "damage_max"
       ],
       "type": "object"
     },
@@ -5576,19 +5703,19 @@
         },
         "derived": {
           "additionalProperties": false,
-          "description": "Opts into stats derived from the player's attributes. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values.",
+          "description": "Opts into stats derived from the player's attributes and, for a blow, the level of the skill it is struck with. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values.",
           "properties": {
             "carry_grams": {
               "$ref": "#/$defs/DerivedStat",
               "description": "Bonus to how much the player can carry, in grams, by attribute value."
             },
             "damage": {
-              "$ref": "#/$defs/DerivedStat",
-              "description": "Bonus to the player's damage, by attribute value."
+              "$ref": "#/$defs/BlowStat",
+              "description": "Bonus to the player's damage, by attribute value or skill level."
             },
             "hit_chance": {
-              "$ref": "#/$defs/DerivedStat",
-              "description": "Bonus to the player's chance to hit, by attribute value."
+              "$ref": "#/$defs/BlowStat",
+              "description": "Bonus to the player's chance to hit, by attribute value or skill level."
             },
             "hp_max": {
               "$ref": "#/$defs/DerivedStat",

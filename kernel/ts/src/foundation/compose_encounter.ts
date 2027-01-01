@@ -30,6 +30,7 @@ export function openEncounter(
     pack !== (op.next_opponent_id !== undefined) ||
     (pack && !packMembers(state, roster!, op.npc_id, op.next_opponent_id!)) ||
     (pack && roster!.some((id) => roomOf(id) !== op.room_id)) ||
+    !among(op.helpless_ids, participants) ||
     participantsBusy(encounters, op.body_id, participants)
   )
     return failed;
@@ -43,9 +44,14 @@ export function openEncounter(
       status: 'open',
       round: 1,
       ...(pack && { active_ids: [...roster!], next_opponent_id: op.next_opponent_id }),
+      ...(op.helpless_ids && { helpless_ids: [...op.helpless_ids] }),
     },
   };
 }
+
+/** No helpless foe (no field), or some of `foes`, each once in id order. */
+const among = (ids: readonly string[] | undefined, foes: readonly string[]) =>
+  !ids || (!!ids.length && ids.every((id, i) => foes.includes(id) && !(ids[i - 1]! >= id)));
 
 function openParticipants(op: EncounterOp & { op: 'encounter.open' }, state: State) {
   const known = (state.known_entities ?? {}) as Record<string, Row>;
@@ -151,17 +157,26 @@ export function changeEncounter(
   if (op.op === 'encounter.target') return retarget(op, row, pack, present);
   if (row.round !== op.round || op.next_job_id === op.job_id) return failed;
   if (pack && !packAdvanceValid(op, row, present, initiallyPresent)) return failed;
+  return advanced(op, row);
+}
+
+function advanced(op: Extract<EncounterOp, { op: 'encounter.advance' }>, row: Row): Outcome {
+  const { helpless_ids, ...rest } = row;
+  const active = op.active_ids as readonly string[] | undefined;
+  const held = ((helpless_ids ?? []) as string[]).filter((id) => active?.includes(id) ?? true);
+  if (!among(op.helpless_ids, held)) return failed;
   try {
     return {
       value: {
-        ...row,
+        ...rest,
         round: add(op.round, 1),
         job_id: op.next_job_id,
-        ...(pack && {
+        ...(row.active_ids !== undefined && {
           active_ids: [...op.active_ids!],
           npc_id: op.npc_id,
           next_opponent_id: op.next_opponent_id,
         }),
+        ...(op.helpless_ids && { helpless_ids: [...op.helpless_ids] }),
       },
     };
   } catch (error) {

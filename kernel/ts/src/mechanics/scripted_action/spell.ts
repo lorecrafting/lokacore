@@ -121,7 +121,7 @@ export function fightBack<R extends Effected>(
     attackRefused(world, actor, hurt)
   )
     return r; // never a retarget; an unseen NPC is not present to Attack (hiddenTarget)
-  const fight = opened(world, actor, body, hurt, mint, end, steps);
+  const fight = opened(prefix(world, r.ops), actor, body, hurt, mint, end, steps);
   return { ...r, ops: [...r.ops, ...fight.ops], lines: [...r.lines, ...fight.narration] };
 }
 

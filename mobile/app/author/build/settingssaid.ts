@@ -21,9 +21,12 @@ function clock(at: number, c: Obj) {
   return `${Math.floor((at % day) / hour)}:${two(minute)}${past ? ` on day ${past + 1}` : ''}`;
 }
 
-/** What their attributes change of the numbers said, `keys` of `world.derived`: the engine adds it (combat/round_attack.ts, stats). */
+/** What their attributes change of the numbers said, `keys` of `world.derived`: the engine adds it (combat/round_attack.ts, stats).
+ * A skill's share is not of these numbers: it counts only for what is struck with it. */
 const more = (w: Obj, v: Value, keys: Record<string, string>): Piece[] => {
-  const all = Object.keys(keys).filter((k) => w.derived?.[k]);
+  const all = Object.keys(keys).filter(
+    (k) => w.derived?.[k] && !w.derived[k].terms?.every((t: Obj) => t.skill),
+  );
   return all.length
     ? [
         'Their attributes change ',
@@ -78,7 +81,7 @@ const carrying: Say = ({ world: w }, v) =>
         more(w, v, { carry_grams: 'how much' }),
       ]
     : [];
-const fights: Say = ({ world: w }, v) => {
+const fights: Say = ({ world: w }, v, named) => {
   const c = w?.combat;
   const a = c?.player_attack;
   if (!a) return [];
@@ -96,6 +99,7 @@ const fights: Say = ({ world: w }, v) => {
       ' damage.',
     ],
     more(w, v, { hit_chance: 'how often it hits', damage: 'how hard' }),
+    a.skill ? ['A win with them trains ', v(named('skill', a.skill), ...at, 'skill'), '.'] : [],
     ['Moving in a fight costs ', v(often(c.flee_multiplier), 'world', 'combat', 'flee_multiplier'), ' as much.'], // prettier-ignore
   ];
 };

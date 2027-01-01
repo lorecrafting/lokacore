@@ -787,6 +787,15 @@
             },
             "next_opponent_id": {
               "$ref": "identity.schema.json#/$defs/EntityId"
+            },
+            "helpless_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "identity.schema.json#/$defs/EntityId"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "description": "The foes a status bars from attacking as the fight opens; absent when there are none."
             }
           },
           "required": [
@@ -850,6 +859,15 @@
             },
             "next_opponent_id": {
               "$ref": "identity.schema.json#/$defs/EntityId"
+            },
+            "helpless_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "identity.schema.json#/$defs/EntityId"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "description": "The row's helpless foes a status still bars from attacking as the round ends; absent when there are none."
             }
           },
           "required": [
@@ -2452,6 +2470,15 @@
               "type": "null"
             }
           ]
+        },
+        "helpless_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "identity.schema.json#/$defs/EntityId"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "description": "The foes a status has barred from attacking since the fight opened, so that had no chance yet to hit back; absent when there are none."
         }
       },
       "required": [

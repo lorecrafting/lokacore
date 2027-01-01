@@ -32,7 +32,7 @@ test('credit delivery rejects counterfeit attribution and missing fatal/corpse p
     id: event.causation_id as never,
     payload: { type: 'wait', actor_id: initial.character },
   };
-  assert.equal(deathCredit(world, event, delta.ops, events, root).length, 1);
+  assert.equal(deathCredit(world, event, delta.ops, events, root, fight).length, 1);
   const counterfeit = [
     { ...payload, victim_id: rat(world, 2) },
     { ...payload, room_id: room(world, 'drowned_lantern') },
@@ -43,34 +43,37 @@ test('credit delivery rejects counterfeit attribution and missing fatal/corpse p
   ];
   for (const p of counterfeit)
     assert.deepEqual(
-      deathCredit(world, { ...event, payload: p } as DomainEvent, delta.ops, events, root),
+      deathCredit(world, { ...event, payload: p } as DomainEvent, delta.ops, events, root, fight),
       [],
     );
   // A cast root (loka-kgd.101), with no attack_result: credited, killer and cause still checked.
   const cast = { ...root, payload: { ...root.payload, type: 'cast' } };
   for (const p of counterfeit)
     assert.deepEqual(
-      deathCredit(world, { ...event, payload: p } as DomainEvent, delta.ops, [], cast),
+      deathCredit(world, { ...event, payload: p } as DomainEvent, delta.ops, [], cast, fight),
       [],
     );
-  assert.deepEqual(deathCredit(world, event, delta.ops, [], { ...cast, id: 'x' as never }), []);
-  assert.equal(deathCredit(world, event, delta.ops, [], cast).length, 1);
-  assert.deepEqual(deathCredit(world, event, [], events, root), []);
+  assert.deepEqual(
+    deathCredit(world, event, delta.ops, [], { ...cast, id: 'x' as never }, fight),
+    [],
+  );
+  assert.equal(deathCredit(world, event, delta.ops, [], cast, fight).length, 1);
+  assert.deepEqual(deathCredit(world, event, [], events, root, fight), []);
   // Diku's opening path (loka-kgd.197) skips the job check only under initiative: none here.
   const unrun = { ...world, state: { ...world.state, jobs: {} } };
   const opener = { ...root, payload: { ...root.payload, type: 'attack' } };
-  assert.deepEqual(deathCredit(unrun, event, delta.ops, events, opener), []);
+  assert.deepEqual(deathCredit(unrun, event, delta.ops, events, opener, fight), []);
   // Under initiative only an Attack root opens: a wait naming the death's cause does not.
   const combat = { ...world.cartridge.world!.combat!, initiative: true as const };
   const diku: typeof world = {
     ...unrun,
     cartridge: { ...world.cartridge, world: { ...world.cartridge.world!, combat } },
   };
-  assert.equal(deathCredit(diku, event, delta.ops, events, opener).length, 1);
-  assert.deepEqual(deathCredit(diku, event, delta.ops, events, root), []);
-  assert.deepEqual(deathCredit(world, event, delta.ops, [], root), []); // no attack_result, no cast
+  assert.equal(deathCredit(diku, event, delta.ops, events, opener, fight).length, 1);
+  assert.deepEqual(deathCredit(diku, event, delta.ops, events, root, fight), []);
+  assert.deepEqual(deathCredit(world, event, delta.ops, [], root, fight), []); // no attack_result, no cast
   const noLoss = delta.ops.map((o) => (o.op === 'resource.adjust' ? { ...o, from: 0 } : o));
-  assert.deepEqual(deathCredit(world, event, noLoss, events, root), []);
+  assert.deepEqual(deathCredit(world, event, noLoss, events, root, fight), []);
   const corpse = world.state.created![payload.corpse_id];
   const changed = { ...corpse, origin: { ...corpse.origin, event_id: events[0].id } };
   const wrongOccurrence = {
@@ -80,7 +83,7 @@ test('credit delivery rejects counterfeit attribution and missing fatal/corpse p
   const matchingOps = delta.ops.map((o) =>
     o.op === 'entity.create' ? { ...o, identity: changed } : o,
   ) as DeltaOp[];
-  assert.deepEqual(deathCredit(wrongOccurrence, event, matchingOps, events, root), []);
+  assert.deepEqual(deathCredit(wrongOccurrence, event, matchingOps, events, root, fight), []);
   const displaced = {
     ...world,
     state: {
@@ -88,7 +91,7 @@ test('credit delivery rejects counterfeit attribution and missing fatal/corpse p
       containers: { ...world.state.containers, [payload.corpse_id]: room(world, 'chapel_nave') },
     },
   };
-  assert.deepEqual(deathCredit(displaced, event, delta.ops, events, root), []);
+  assert.deepEqual(deathCredit(displaced, event, delta.ops, events, root, fight), []);
 });
 
 // Breaks: counting repeated deaths as different rats or awarding/creating the later quest now.

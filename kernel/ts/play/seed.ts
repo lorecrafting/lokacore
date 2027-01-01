@@ -62,8 +62,8 @@ const away = () =>
 // keyed by definition and field: an item's or a room's field of the same name is not an NPC's
 /** The key of a kind the file may name that a new field `at` starts with (`usual`); none where the world has none. */
 type First = (kind: string, at?: string) => string | undefined;
-/** The player's own blow, a little better: a new weapon is worth holding in any world (mechanics.md, `player_attack`). */
-function better({ on_positive_hit: _, ...fists }: Obj = {}): Obj {
+/** The player's own blow, a little better and with its own skill: a new weapon is worth holding in any world (mechanics.md, `player_attack`). */
+function better({ on_positive_hit: _, skill: __, ...fists }: Obj = {}): Obj {
   const n = (k: string) => (fists[k] as number | undefined) ?? 1;
   const chance = Math.max(75, n('chance'));
   return { ...fists, chance, damage_min: n('damage_min') + 1, damage_max: n('damage_max') + 3 };

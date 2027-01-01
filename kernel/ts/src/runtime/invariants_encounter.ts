@@ -1,6 +1,6 @@
-// size: allow 308, death@1 decay adds its job binding (loka-kgd.203)
 // Independent encounter/job replay: prove both guards and final rows without composing.
 import { key, same } from '../foundation/compose.ts';
+import { bindingValid, cancelValid } from './invariants_job.ts';
 import { advancePack, memberInitiallyPresent, packMembers } from './invariants_pack.ts';
 
 type Any = any;
@@ -71,17 +71,11 @@ function openEncounter(
     !participants(op, containers, state.known_entities ?? {}) ||
     opted !== (op.active_ids !== undefined) ||
     (op.active_ids === undefined) !== (op.next_opponent_id === undefined) ||
-    (op.active_ids !== undefined && !packMembers(op, state, containers))
+    (op.active_ids !== undefined && !packMembers(op, state, containers)) ||
+    !heldFrom(op.helpless_ids, op.active_ids ?? [op.npc_id])
   )
     return undefined;
-  for (const active of encounters.values())
-    if (
-      active.status === 'open' &&
-      [active.body_id, ...(active.active_ids ?? [active.npc_id])].some(
-        (id) => id === op.body_id || (op.active_ids ?? [op.npc_id]).includes(id),
-      )
-    )
-      return undefined;
+  if (busy(op, encounters)) return undefined;
   return {
     character_id: op.character_id,
     body_id: op.body_id,
@@ -94,7 +88,25 @@ function openEncounter(
       active_ids: op.active_ids,
       next_opponent_id: op.next_opponent_id,
     }),
+    ...(op.helpless_ids !== undefined && { helpless_ids: op.helpless_ids }),
   };
+}
+
+function busy(op: Any, encounters: Map<string, Any>) {
+  return [...encounters.values()].some(
+    (active) =>
+      active.status === 'open' &&
+      [active.body_id, ...(active.active_ids ?? [active.npc_id])].some(
+        (id) => id === op.body_id || (op.active_ids ?? [op.npc_id]).includes(id),
+      ),
+  );
+}
+
+// A helpless list names some of `foes`, never none of them, in strictly rising id order.
+function heldFrom(ids: Any, foes: string[]) {
+  if (ids === undefined) return true;
+  const sorted = [...new Set<string>(ids)].sort((a, b) => (a < b ? -1 : 1));
+  return ids.length > 0 && same(ids, sorted) && sorted.every((id) => foes.includes(id));
 }
 
 function changeEncounter(
@@ -123,9 +135,17 @@ function changeEncounter(
     row.round !== op.round ||
     op.job_id === op.next_job_id ||
     !Number.isSafeInteger(op.round + 1) ||
-    (row.active_ids !== undefined && !advancePack(op, row, containers, slots, state, preceding))
+    (row.active_ids !== undefined && !advancePack(op, row, containers, slots, state, preceding)) ||
+    !heldFrom(
+      op.helpless_ids,
+      (row.helpless_ids ?? []).filter((id: string) => (op.active_ids ?? [id]).includes(id)),
+    )
   )
     return undefined;
+  return advanced(op, row);
+}
+
+function advanced(op: Any, { helpless_ids: _, ...row }: Any) {
   return {
     ...row,
     round: op.round + 1,
@@ -135,6 +155,7 @@ function changeEncounter(
       npc_id: op.npc_id,
       next_opponent_id: op.next_opponent_id,
     }),
+    ...(op.helpless_ids !== undefined && { helpless_ids: op.helpless_ids }),
   };
 }
 
@@ -186,123 +207,4 @@ function job(op: Any, row: Any, horizon: number, at: number): Any {
   if (op.op === 'job.cancel')
     return cancelValid(op, row) ? { ...row, status: 'cancelled' } : undefined;
   return row.due_time <= horizon ? { ...row, status: 'completed' } : undefined;
-}
-
-// size: allow 55, one binding table per job kind (FD1: a reaction job carries actor_id; S3: an order job may; death@1 decay)
-function bindingValid(op: Any) {
-  // death@1 decay: bound by the corpse only (independent of compose_job.ts).
-  if (op.corpse_id !== undefined || op.job.kind === 'decay')
-    return (
-      op.corpse_id != null &&
-      op.job.kind === 'decay' &&
-      Object.keys(op).every((k) =>
-        ['op', 'writer_group', 'job_id', 'job', 'due_time', 'corpse_id'].includes(k),
-      )
-    );
-  if (
-    op.bleed_body_id !== undefined ||
-    op.bleed_generation !== undefined ||
-    op.job.kind === 'bleed'
-  )
-    return bleedBindingValid(op);
-  if (
-    op.crow_member_id !== undefined ||
-    op.crow_generation !== undefined ||
-    op.crow_phase !== undefined
-  )
-    return crowBindingValid(op);
-  if (
-    // Built rooms S3: an order job may carry its owner (a build commission's).
-    (op.job.kind !== 'order' &&
-      (op.quest_instance_id === undefined &&
-        op.water_generation === undefined &&
-        op.job.kind !== 'reaction') !==
-        (op.actor_id === undefined)) ||
-    (op.quest_instance_id !== undefined &&
-      (op.job.kind !== 'quest' || op.encounter_id !== undefined)) ||
-    (['reaction', 'order'].includes(op.job.kind) &&
-      op.actor_id !== undefined &&
-      op.encounter_id !== undefined)
-  )
-    return false;
-  if (
-    op.sight !== undefined &&
-    (op.job.kind !== 'population' ||
-      op.encounter_id !== undefined ||
-      op.quest_instance_id !== undefined ||
-      op.water_generation !== undefined ||
-      op.actor_id !== undefined)
-  )
-    return false;
-  if (
-    (op.water_generation === undefined) !== (op.water_body_id === undefined) ||
-    (op.water_generation !== undefined &&
-      (op.job.kind !== 'room' ||
-        op.quest_instance_id !== undefined ||
-        op.encounter_id !== undefined))
-  )
-    return false;
-  return true;
-}
-
-function bleedBindingValid(op: Any) {
-  return (
-    op.bleed_body_id !== undefined &&
-    op.bleed_generation !== undefined &&
-    op.job.kind === 'bleed' &&
-    [
-      op.encounter_id,
-      op.quest_instance_id,
-      op.actor_id,
-      op.water_generation,
-      op.water_body_id,
-      op.sight,
-      op.crow_member_id,
-      op.crow_generation,
-      op.crow_phase,
-    ].every((v) => v === undefined)
-  );
-}
-
-function crowBindingValid(op: Any) {
-  return (
-    op.crow_member_id !== undefined &&
-    op.crow_generation !== undefined &&
-    ['acquire', 'leg', 'return'].includes(op.crow_phase) &&
-    op.job.kind === 'population' &&
-    [
-      op.encounter_id,
-      op.quest_instance_id,
-      op.actor_id,
-      op.water_generation,
-      op.water_body_id,
-    ].every((v) => v === undefined)
-  );
-}
-
-function cancelValid(op: Any, row: Any) {
-  if (op.bleed_body_id !== undefined || op.bleed_generation !== undefined)
-    return (
-      op.bleed_body_id !== undefined &&
-      op.bleed_generation !== undefined &&
-      row.bleed_body_id === op.bleed_body_id &&
-      row.bleed_generation === op.bleed_generation &&
-      [op.encounter_id, op.sight_member_id, op.water_generation, op.crow_member_id].every(
-        (v) => v === undefined,
-      )
-    );
-  return op.crow_member_id !== undefined
-    ? row.crow_member_id === op.crow_member_id &&
-        row.crow_generation === op.crow_generation &&
-        op.encounter_id === undefined &&
-        op.sight_member_id === undefined
-    : op.sight_member_id !== undefined
-      ? op.encounter_id === undefined &&
-        op.water_generation === undefined &&
-        row.sight?.member_id === op.sight_member_id
-      : op.water_generation !== undefined
-        ? row.water_generation === op.water_generation &&
-          row.actor_id === op.actor_id &&
-          op.encounter_id === undefined
-        : op.encounter_id !== undefined && row.encounter_id === op.encounter_id;
 }

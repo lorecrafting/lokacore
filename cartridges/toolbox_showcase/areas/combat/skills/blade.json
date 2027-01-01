@@ -1,4 +1,9 @@
 {
   "name": "skill.blade.label",
-  "requirement": "skill.blade.requirement"
+  "requirement": "skill.blade.requirement",
+  "growth": [
+    3,
+    8,
+    15
+  ]
 }

@@ -86,7 +86,7 @@ test('homestead 1: west from fell_gate, the sign, the skill tree', () => {
   const sign = note(play(w, { type: 'read', target_id: detail(w, 'sign_homestead') }));
   assert.deepEqual(sign.lines, ['readable.sign_homestead']);
   assert.deepEqual(tree(valid(w)), [
-    ['blade', null, null],
+    ['blade', 0, null], // grows by wins (loka-kgd.201)
     ['carpentry', 0, true],
     ['carving', 0, true],
     ['cooking', 0, null],

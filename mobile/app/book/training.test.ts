@@ -114,7 +114,7 @@ test('Character keeps attributes; Skills draws acquired qualification, then prof
 
 // Breaks (hs-14, book-ui.md "Skill tree details"): a profession box drawn among the acquired lines,
 // an unacquired box dropped or read "locked" when not locked, professions out of first-listed
-// order, a level shown when not projected, an NPC lesson reading "not learned" while the box is
+// order, a level shown when not projected, a growing skill's uses and next threshold missing or drawn at the top level, an NPC lesson reading "not learned" while the box is
 // locked, or "Nothing is known" drawn above a profession box.
 test('Skills groups profession boxes under their title, acquired then not learned', () => {
   const box = (key: string, profession: string | undefined, more: object) => ({
@@ -130,7 +130,9 @@ test('Skills groups profession boxes under their title, acquired then not learne
   const view: any = {
     skills: [
       box('swords', undefined, { acquired: true, qualified: true, locked: true }), // learned outranks locked
-      box('whittling', 'Woodcraft', { acquired: true, qualified: true, level: 2 }),
+      box('blade', undefined, { acquired: true, qualified: true, level: 1, rank: { label: 'Novice' }, uses: 3, next: 8 }), // prettier-ignore
+      box('whittling', 'Woodcraft', { acquired: true, qualified: true, level: 2, uses: 9 }),
+      box('tanning', 'Woodcraft', { acquired: true, qualified: true, level: 0, uses: 0, next: 1 }),
       box('carving', 'Handcraft', { locked: true }),
       box('joinery', 'Woodcraft', { acquired: true }),
       box('turning', 'Woodcraft', { locked: false }),
@@ -140,8 +142,10 @@ test('Skills groups profession boxes under their title, acquired then not learne
   assert.deepEqual(words(SkillsPage({ view, text, world: () => {} })), [
     'Skills',
     'swords — learned',
+    'blade — Novice  3 / 8 — learned',
     'Woodcraft',
     'whittling, level 2 — learned',
+    'tanning, level 0  0 / 1 — learned',
     'joinery — learned, unqualified. joinery req',
     'turning — not learned. turning req',
     'Handcraft',
@@ -160,7 +164,9 @@ test('Skills groups profession boxes under their title, acquired then not learne
   const npc = { name: 'aldous', lessons: view.skills.map((s: any) => s.skill) };
   assert.deepEqual(words(npcSkills(usePalette(), useType(), { view, npc, text } as any)), [
     'You know swords.',
+    'You know blade.',
     'You know whittling.',
+    'You know tanning.',
     'You cannot learn carving yet. carving req',
     'You know joinery but cannot use it yet. joinery req',
     'Aldous teaches turning. turning req',

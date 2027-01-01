@@ -1,15 +1,16 @@
 import type {
   AncestrySpec,
+  BlowStat,
   CharacterId,
   DefinitionRef,
-  DerivedStat,
   EntityId,
   Tag,
 } from '../../contracts.gen.ts';
-import { key } from '../../foundation/compose.ts';
+import { key, same } from '../../foundation/compose.ts';
 import { divide, saturate } from '../../foundation/int.ts';
 import { bodyOf, refString, values, type World } from '../../runtime/decision.ts';
 import { value as factValue } from '../fact.ts';
+import { level } from '../skill_level.ts';
 import { activeStatuses, perceives } from '../status/shared.ts';
 
 export const initialValues = (world: World, ancestry: AncestrySpec) => {
@@ -101,17 +102,22 @@ export function npcValue(world: World, npc: EntityId, attribute: DefinitionRef) 
  * A derived stat's attribute bonus (mechanics.md derived stats), floored toward minus infinity. Each
  * term and the sum saturate to the ResourceInt range; clamping the double product is exact, since
  * its rounding is monotone. `read` gives an attribute's value: the player character's by default,
- * an NPC's through npcValue (row G3).
+ * an NPC's through npcValue (row G3). A skill's term counts only in a blow `struck` with that skill.
  */
 export function derived(
   world: World,
   actor: CharacterId,
-  stat: DerivedStat | undefined,
+  stat: BlowStat | undefined,
   read = (a: DefinitionRef) => value(world, actor, a)!,
+  struck?: DefinitionRef,
 ) {
   if (!stat) return 0;
   let sum = 0;
-  for (const t of stat.terms) sum += saturate(t.per_point * (read(t.attribute) - t.pivot));
+  for (const t of stat.terms) {
+    if (t.skill && !(struck && same(t.skill, struck))) continue;
+    const from = t.skill ? level(world, actor, t.skill) : read(t.attribute!);
+    sum += saturate(t.per_point * (from - t.pivot));
+  }
   const [q, r] = divide(saturate(sum), stat.divisor ?? 1);
   return r < 0 ? q - 1 : q;
 }
