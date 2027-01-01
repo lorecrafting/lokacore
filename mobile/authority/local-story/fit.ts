@@ -4,6 +4,7 @@ import { rulesHash } from '../../../kernel/ts/src/content/cartridge.ts';
 import { encode, type Json } from '../../../kernel/ts/src/foundation/canonical.ts';
 import { KernelError } from '../../../kernel/ts/src/foundation/error.ts';
 import { id } from '../../../kernel/ts/src/foundation/id_source.ts';
+import { positionOf } from '../../../kernel/ts/src/mechanics/position/shared.ts';
 import { refString, type State, type World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { NIL, startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
 import { gameView, INSTALLED } from '../../../kernel/ts/src/runtime/world.ts';
@@ -77,6 +78,15 @@ function lacking(saved: Rows, start: Rows, now: Rows, isNew: (id: string) => boo
   );
 }
 
+/** A new game's player stands: a pool added to one who sits, rests or sleeps recovers at that position's rate. */
+function paced(world: World, key: string, row: unknown) {
+  if ((row as { rate?: number }).rate === undefined) return row;
+  const { resource } = JSON.parse(key) as { resource: DefinitionRef };
+  const rates = world.cartridge.resources![refString(resource)]!.regen!.by_position;
+  const position = positionOf(world, world.character) as keyof typeof rates;
+  return { ...(row as object), rate: rates[position] };
+}
+
 // What an ordinary load takes for granted, since the release that wrote the save had it.
 const SOURCES = { reaction: 'reactions', order: 'services', scene: 'scenes' } as const;
 function plays(world: World, start: World) {
@@ -109,7 +119,9 @@ function tried(db: Db, { fresh }: Release, { world_context_id }: Pin, names: rea
     );
     const grow = (state: State) => {
       const [first, now] = [start.world, at(state.clock).world].map((w) => rowsOf(w.state));
-      added = lacking(rowsOf(state), first!, now!, (key) => isNew.has(key as never));
+      added = lacking(rowsOf(state), first!, now!, (key) => isNew.has(key as never)).map(
+        ([section, key, row]) => [section, key, paced({ ...start.world, state }, key, row)],
+      );
       const grown = { ...rowsOf(state) };
       for (const [section, key, row] of added) grown[section] = { ...grown[section], [key]: row };
       return grown as unknown as State;

@@ -92,8 +92,8 @@ place, and a new one goes to the end. So a new room cannot move the player.
 1. **Try it in memory.** The release's world is built with the saved names and the new ones. The save gets the starting
    rows it lacks, as they are at its own clock, so no job is in the past. A container, a created thing and a job come
    with a new name only: play removes such rows, and an old one stays gone. A pool, a fuel, a liquid and a population's
-   plan or slot is added wherever the release has one and the save has none. A new population starts with its first
-   members; a new place in an old one fills in play.
+   plan or slot is added wherever the release has one and the save has none; a recovering pool at the rate of the
+   player's position. A new population starts with its first members; a new place in an old one fills in play.
 2. **Check it.** Every check of an ordinary load, custody and `damaged()` always on, and the first screen; and no row of a
    job, an open choice or a population that the release no longer has.
 3. **Copy it.** Today's [spare copy](#the-spare-copy) is made of the save as it is, and read whole. Without one there is no fit.
@@ -105,8 +105,17 @@ were kept. Damage SQLite finds while reading is still `save_corrupt`. A failed o
 Start over: the save is the old one or the fitted one, and either opens next time.
 
 So the author adds and changes, and never removes or renames. A removed room nobody is in opens; a removed thing, a
-lowered population cap or a changed cartridge `version` refuses. Under a pool's lowered maximum the old row stays and
-reads as the new maximum. Tests: `fit.test.ts`.
+lowered population cap or a changed cartridge `version` refuses.
+
+An old row is never changed, so a changed number is refused when the save holds a row the new number does not allow. Two
+of these refuse nearly every save: an NPC's or a recovering pool's maximum set below the value it has, and another
+recovery rate for the position the player is in (`resource.ts`, `recoveryFault`). Also refused: a new thing in a
+container the player's save has filled, an NPC's hour moved while its old one waits, and a first use of `knowledge`.
+A plain pool (coins) reads as its lowered maximum. Opened as it stands: a new thing on an NPC who is dead in the save
+stays with him, out of reach, so a needed one goes elsewhere. The time away is counted after the fit is written: a catch-up the rules refuse there is
+`save_corrupt`, as at any open.
+
+Tests: `fit.test.ts`.
 
 ### What reopen proves
 

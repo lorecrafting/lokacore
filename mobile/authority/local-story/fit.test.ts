@@ -1,4 +1,4 @@
-// size: allow 505, every break of the fit shares one played save and its hand-checked ids
+// size: allow 530, every break of the fit shares one played save and its hand-checked ids
 // A save opens in a release with other rules that carries it, or is refused with nothing written (docs/system/save.md,
 // When the rules changed; loka-tf2yw.22), on real files and real SQLite, and with the process killed at each step.
 import assert from 'node:assert/strict';
@@ -487,6 +487,28 @@ test('the showcase, grown by a population, a shelf and two more hens, plays on',
     if (/"(a_ducks|hens)".*"slot"/.test(key)) {
       assert.ok(JSON.parse(value).generation > 0, key);
     }
+});
+
+// Breaks: a pool given a new game's standing rate while the player rests, which an ordinary load refuses.
+test('a player who rests gains a pool that recovers at the resting rate', (t) => {
+  const dir = folder(t);
+  launch(dir, START, showcase).close();
+  const resting = launch(dir, START, showcase);
+  press(resting, 'rest');
+  resting.close();
+  const before = saved(dir);
+  const next = edited(showcase, (c) => {
+    const regen = {
+      by_position: { resting: 7, sitting: 5, sleeping: 9, standing: 3 },
+      every: 3600,
+    };
+    c.resources[of('resource', 'zeal')] = { ...c.resources[of('resource', 'ma')], key: 'zeal', regen }; // prettier-ignore
+  });
+  const app = launch(dir, START, carry(showcase, next));
+  assert.ok(app.session.game(), JSON.stringify(app.session.failed()));
+  app.close();
+  const rows = added(before, saved(dir)).map(({ value }) => JSON.parse(value));
+  assert.deepEqual(rows, [{ at: 25200, rate: 7, remainder: 0, value: 5 }]);
 });
 
 // Breaks: a place a hen was born in forgotten by the release, its row left in the save for no rule to read.

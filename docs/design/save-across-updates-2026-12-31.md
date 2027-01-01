@@ -55,13 +55,17 @@ Not in the list: refused as today.
 
 | Change | Today, if only the pin moved | With the fit |
 |---|---|---|
-| number, new quest | opens right (tried) | same |
+| number, new quest | opens right (tried) | same, but for the three below |
 | new room, detail, item, person | wrong room, or `save_corrupt` (tried) | opens in place, plays on (tried) |
 | removed room, player in it; removed item | | refused (tried) |
 | removed room, nobody in it | | opens, plays on (tried) |
 | removed quest in progress, population or one of its places; lowered population cap | refused (tried, its row planted by hand) | refused |
 | lowered limit on carrying, a fuel or a liquid | by reading: refused if the save is above it | same |
-| lowered maximum of a pool | | opens; the old row stays and reads as the new maximum (tried) |
+| lowered maximum of an NPC's health or a recovering pool | | refused while the save is above it (tried) |
+| changed recovery rate for the player's position | | refused: the old row keeps the old rate (tried) |
+| NPC's hour moved; thing added to a full container; `knowledge` first used | | refused (tried) |
+| lowered maximum of any other pool | | opens; the old row stays and reads as the new maximum (tried) |
+| thing added to an NPC dead in the save | | opens, the thing out of reach (tried) |
 | cartridge `version` changed | `save_corrupt` (tried) | never do it: it is in every saved key |
 
 So the author's rule after release is **add and change, never remove or rename**; put a room out of reach instead.
