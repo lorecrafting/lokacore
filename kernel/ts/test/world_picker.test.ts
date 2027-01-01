@@ -108,7 +108,7 @@ test('/world lists real worlds, refuses names that are paths, and makes one as b
   assert.equal((await ask(port, '/world', { name: 'b' })).status, 409);
   const put = { method: 'PUT', headers: { host: `localhost:${port}` }, body: '{"steps": []}' };
   const saved = await fetch(`http://127.0.0.1:${port}/checkpoints/c`, put);
-  assert.equal(saved.status, 409, 'a checkpoint saved into the snapshot diff');
+  assert.equal(saved.status, 409, 'a checkpoint saved while the server is busy');
   assert.equal(existsSync(join(a, 'checkpoints')), false);
   assert.deepEqual(await making, { status: 200, body: { world: 'd' } });
   const worlds_ = join(dir, 'worlds');

@@ -33,6 +33,18 @@ defmodule Loka.ContentStartersSweepTest do
     assert for({{_, kind}, _, :asked} <- done, uniq: true, do: kind) == ["populations"]
   end
 
+  # Break: the author's file written in place, so a run cut short leaves it half written (loka-hcnlh.179): what has the
+  # file open then sees its bytes go.
+  test "a starter puts a whole file in the place of the author's", %{tmp_dir: tmp} do
+    dir = Path.join(tmp, "world")
+    File.cp_r!("cartridges/resource_sampler", dir)
+    was = File.read!(Path.join(dir, "facts.json"))
+    File.ln!(Path.join(dir, "facts.json"), Path.join(tmp, "opened"))
+    {:ok, _} = Starters.write(dir, "facts", "aa")
+    assert File.read!(Path.join(tmp, "opened")) == was
+    assert File.read!(Path.join(dir, "facts.json")) =~ ~s("aa")
+  end
+
   defp added(sample, tmp) do
     for kind <- ~w(fights death populations) do
       dir = Path.join([tmp, kind, Path.basename(sample)])

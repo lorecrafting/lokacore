@@ -18,7 +18,8 @@
     when the section first opens and after a save: `Play from <name>`, `Set as start` (selected for the pinned one) and
     its verdict. Play from replaces this play with the checkpoint's steps; a refused read or a file with no steps
     changes nothing and says so on the refusal line. Set as start marks the checkpoint a fresh Book (no steps yet)
-    replays once on load; pressing the pinned one unpins it. With none saved, one plain line says how to make one, never
+    replays once on load; pressing the pinned one unpins it. Each request names this page's world, so
+    none is saved into, or read from, a world switched to since. With none saved, one plain line says how to make one, never
     a blank.
   - **Edit state.** `Go to room`, `Set a fact`, `Give the player an item` and `Apply a status` each search by name or
     key as it is typed and show up to six matches, or `No match`; a press on one sends it, and Enter the first. A fact

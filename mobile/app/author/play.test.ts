@@ -1,4 +1,4 @@
-// size: allow 600, the page's rows and panel.tsx's place hooks share one controlled game
+// size: allow 610, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
@@ -16,7 +16,8 @@ import * as shown from './shown.ts';
 const { playing, playRows, playWith, until, updated } = await import('./build/play.tsx');
 const { timing } = await import('./build/timing.tsx');
 const { give } = await import('./build/given.ts');
-const { opened } = await import('./build/formwrite.ts');
+const { opened, world } = await import('./build/formwrite.ts');
+world.page = 'farm';
 const { known } = await import('./build/known.ts');
 const { strip } = await import('./build/source.ts');
 const settle = () => new Promise((r) => setTimeout(r));
@@ -161,7 +162,8 @@ test('Set fact lit true is sent once and recorded as one dev_set_fact step', () 
 });
 
 // Break: Save PUTs other steps than the Book's (one dropped), or Replay jumps to other steps than
-// the file's (none, or one dropped in play.tsx or panel.tsx's jump).
+// the file's (none, or one dropped in play.tsx or panel.tsx's jump); a request that does not name the page's world, so
+// the steps land in the world just switched to (loka-hcnlh.186).
 test('Save PUTs the Book steps and Play from gate puts the file steps in the Book', async () => {
   const { wire } = await import('./build/roomedit.tsx');
   wire(
@@ -179,13 +181,19 @@ test('Save PUTs the Book steps and Play from gate puts the file steps in the Boo
   const file = [look, look];
   const real = globalThis.fetch;
   const puts: unknown[] = [];
-  globalThis.fetch = (async (_url: string, init?: { method?: string; body: string }) =>
-    init?.method === 'PUT'
+  const of = new Set<string>();
+  globalThis.fetch = (async (
+    _url: string,
+    init: { method?: string; body: string; headers: any },
+  ) => (
+    of.add(init.headers['x-loka-world']),
+    init.method === 'PUT'
       ? (puts.push(JSON.parse(init.body)), { ok: true, json: async () => ({}) })
       : {
           ok: true,
           json: async () => (_url.endsWith('/gate') ? { steps: file } : ['gate']),
-        }) as any;
+        }
+  )) as any;
   typeIn('checkpoint name', 'gate');
   press('Save checkpoint');
   await settle();
@@ -194,18 +202,20 @@ test('Save PUTs the Book steps and Play from gate puts the file steps in the Boo
   await settle();
   globalThis.fetch = real;
   assert.deepEqual(JSON.parse(JSON.stringify(hooks.place().steps)), file);
+  assert.deepEqual([...of], ['farm']);
 });
 
 // Break: a pin the place never starts, so the Book ignores it, a pin
-// replayed over a Book that already has steps, or replayed again on the same load.
+// replayed over a Book that already has steps, replayed again on the same load, or
+// another world's (loka-hcnlh.186).
 test('a Book pinned to gate replays it once, only while it has no steps', async () => {
   const { place } = await import('./build/Build.tsx');
   stored.set('loka.editor.start', 'gate');
   const asked: string[] = [];
   const jumps: unknown[] = [];
   const real = globalThis.fetch;
-  globalThis.fetch = (async (url: string) => (
-    asked.push(url),
+  globalThis.fetch = (async (url: string, { headers }: any) => (
+    asked.push(`${headers['x-loka-world']} ${url}`),
     { ok: true, json: async () => ({ steps: ['look'] }) }
   )) as any;
   const game = (steps: unknown[]) => ({
@@ -218,7 +228,7 @@ test('a Book pinned to gate replays it once, only while it has no steps', async 
   await settle();
   globalThis.fetch = real;
   stored.delete('loka.editor.start');
-  assert.deepEqual(asked, ['/__author/checkpoints/gate']);
+  assert.deepEqual(asked, ['farm /__author/checkpoints/gate']);
   assert.deepEqual(jumps, [[0, ['look']]]); // the fresh Book, not the one with steps
 });
 

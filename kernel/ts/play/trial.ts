@@ -37,8 +37,8 @@ function thingAt(path: string, source: Files) {
   };
   return [[...source.keys()].find(own) ?? `${dirOf(section)}/${key}`];
 }
-/** `source` compiled: its cartridge, or what the errors are in, none when they name none. */
-async function built(source: Files): Promise<{ cartridge: Obj } | { faults: string[] }> {
+/** What `run` makes of a copy of `source` in the system's temporary folder, which goes with it. */
+export async function onCopy<T>(source: Files, run: (copy: string, dir: string) => Promise<T>) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-trial-'));
   try {
     for (const [rel, bytes] of source) {
@@ -46,8 +46,17 @@ async function built(source: Files): Promise<{ cartridge: Obj } | { faults: stri
       mkdirSync(dirname(path), { recursive: true });
       if (bytes !== null) writeFileSync(path, bytes);
     }
+    return await run(join(dir, 'source'), dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+type Built = { cartridge: Obj } | { faults: string[] };
+/** `source` compiled: its cartridge, or what the errors are in, none when they name none. */
+const built = (source: Files) =>
+  onCopy(source, async (copy, dir): Promise<Built> => {
     const artifact = join(dir, 'artifact.json');
-    const run = await compiler(join(dir, 'source'), false)(artifact);
+    const run = await compiler(copy, false)(artifact);
     if (run.status === 0) {
       const loaded = loadCartridge(readFileSync(artifact), INSTALLED);
       return loaded.ok
@@ -59,10 +68,7 @@ async function built(source: Files): Promise<{ cartridge: Obj } | { faults: stri
       ? JSON.parse(readFileSync(said, 'utf8'))
       : [];
     return { faults: all.flatMap((d) => (d.severity === 'error' && d.rel ? [d.rel] : [])) };
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
+  });
 /** What the errors of a compile of `source` are in; undefined when the world runs. */
 const faults = async (source: Files) => {
   const made = await built(source);

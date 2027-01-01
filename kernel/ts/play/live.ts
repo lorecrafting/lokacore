@@ -5,15 +5,7 @@
 // source tree's `checkpoints/`, which the compiler skips. The author column asks here for a Book
 // line's source (`POST /open`), its rule explainer (`POST /why`) and the Story map (`GET /story`).
 import { execFile, spawn } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -30,7 +22,7 @@ import { why } from './why.ts';
 import { storyRoute } from './story.ts';
 import { body, editing, elsewhere, foreign, type Hooks, json } from './editing.ts';
 import { openAt } from './prose.ts';
-import type { Changed } from './write.ts';
+import { type Changed, put } from './write.ts';
 import { told } from './told.ts';
 import type { Timings } from './timings.ts';
 
@@ -96,15 +88,14 @@ async function checkpoints(
       ? json(response, 200, JSON.parse(readFileSync(file, 'utf8')))
       : response.writeHead(404).end();
   if (request.method !== 'PUT') return response.writeHead(405).end();
-  // a checkpoint saved mid /new would land in its snapshot diff, as a write would (write.ts)
+  // as every write (write.ts): none lands in this world once the watcher leaves for another
   if (busy()) return json(response, 409, 'a /new is running');
   let steps: unknown;
   try {
     steps = (JSON.parse(await body(request)) as { steps?: unknown }).steps;
   } catch {}
   if (!Array.isArray(steps)) return json(response, 400, 'a checkpoint is {"steps": [...]}');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(file, `${JSON.stringify({ steps }, null, 2)}\n`);
+  put(source, `checkpoints/${name}.json`, `${JSON.stringify({ steps }, null, 2)}\n`); // mutate-skip: the indent
   return response.writeHead(204).end();
 }
 
