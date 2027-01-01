@@ -27,7 +27,7 @@
         }
       ]
     },
-    "why": {
+    "reason": {
       "label": "dialogue.osk_talk.why",
       "narration": "narration.osk_talk.why",
       "policy": {

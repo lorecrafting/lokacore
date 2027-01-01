@@ -57,6 +57,11 @@
         "at_least": 1
       }
     },
+    "walk_on": {
+      "label": "dialogue.dagna_talk.walk_on",
+      "narration": "narration.dagna_talk.walk_on",
+      "then": "end"
+    },
     "news": {
       "label": "dialogue.dagna_talk.news",
       "narration": "narration.dagna_talk.news",
@@ -66,11 +71,6 @@
         "quest": "sisters_book",
         "state": "resolved"
       }
-    },
-    "walk_on": {
-      "label": "dialogue.dagna_talk.walk_on",
-      "narration": "narration.dagna_talk.walk_on",
-      "then": "end"
     }
   }
 }

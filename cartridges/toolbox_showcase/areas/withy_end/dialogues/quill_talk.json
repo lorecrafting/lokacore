@@ -93,6 +93,11 @@
         }
       ]
     },
+    "walk_on": {
+      "label": "dialogue.quill_talk.walk_on",
+      "narration": "narration.quill_talk.walk_on",
+      "then": "end"
+    },
     "way": {
       "label": "dialogue.quill_talk.way",
       "narration": "narration.quill_talk.way",
@@ -130,11 +135,6 @@
         "quest": "sisters_book",
         "state": "resolved"
       }
-    },
-    "walk_on": {
-      "label": "dialogue.quill_talk.walk_on",
-      "narration": "narration.quill_talk.walk_on",
-      "then": "end"
     }
   }
 }

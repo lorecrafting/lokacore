@@ -88,6 +88,11 @@
         "equals": true
       }
     },
+    "walk_on": {
+      "label": "dialogue.corm_talk.walk_on",
+      "narration": "narration.corm_talk.walk_on",
+      "then": "end"
+    },
     "news": {
       "label": "dialogue.corm_talk.news",
       "narration": "narration.corm_talk.news",
@@ -329,7 +334,7 @@
         "failure": "narration.corm_talk.tale_failed"
       }
     },
-    "win": {
+    "turn": {
       "label": "dialogue.corm_talk.win",
       "narration": "narration.corm_talk.win",
       "policy": {
@@ -411,7 +416,7 @@
         "failure": "narration.corm_talk.win_failed"
       }
     },
-    "win_hard": {
+    "turn_hard": {
       "label": "dialogue.corm_talk.win",
       "narration": "narration.corm_talk.win",
       "policy": {
@@ -524,7 +529,7 @@
         "failure": "narration.corm_talk.win_hard_failed"
       }
     },
-    "win_no": {
+    "turn_no": {
       "label": "dialogue.corm_talk.win_no",
       "narration": "narration.corm_talk.win_no",
       "policy": {
@@ -655,11 +660,6 @@
         "rating": 2,
         "failure": "narration.corm_talk.lie_failed"
       }
-    },
-    "walk_on": {
-      "label": "dialogue.corm_talk.walk_on",
-      "narration": "narration.corm_talk.walk_on",
-      "then": "end"
     }
   }
 }

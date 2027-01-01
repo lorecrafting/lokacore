@@ -42,7 +42,7 @@
         "failure": "narration.fenn_talk.tell_failed"
       }
     },
-    "win": {
+    "lesson_win": {
       "label": "dialogue.fenn_talk.win",
       "narration": "narration.fenn_talk.win",
       "policy": {

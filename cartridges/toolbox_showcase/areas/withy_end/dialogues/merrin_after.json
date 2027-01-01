@@ -25,6 +25,11 @@
     }
   },
   "choices": {
+    "walk_on": {
+      "label": "dialogue.merrin_after.walk_on",
+      "narration": "narration.merrin_after.walk_on",
+      "then": "end"
+    },
     "tend": {
       "label": "dialogue.merrin_teach.tend",
       "narration": "narration.merrin_teach.tend",
@@ -160,11 +165,6 @@
           "skill": "lift_curse"
         }
       ]
-    },
-    "walk_on": {
-      "label": "dialogue.merrin_after.walk_on",
-      "narration": "narration.merrin_after.walk_on",
-      "then": "end"
     }
   }
 }

@@ -298,7 +298,8 @@ const cook = (n = 1) => {
   return walk(w, 'south', 'east');
 };
 /** On the green, a piper's pupil who can talk people round. */
-const piper = (w = hearth()) => learnt(walk(w, 'west'), 'fenn', 'tales', 'tell', 'tell', 'win');
+const piper = (w = hearth()) =>
+  learnt(walk(w, 'west'), 'fenn', 'tales', 'tell', 'tell', 'lesson_win');
 /** `choice` is not offered by `who` here. */
 const withheld = (w: World, who: string, choice: string) => {
   const open = talk(w, who).world;
@@ -316,12 +317,12 @@ const has = (w: World, state: string) => labels(w).includes(`condition.${state}`
 // shuts on a friend, or that stays open all night; a back turned for good.
 test('Corm is talked round only when he is easy, and looks away until ten', () => {
   let w = walk(piper(), 'north', 'north');
-  const cold = say(w, 'corm', 'win_hard');
+  const cold = say(w, 'corm', 'turn_hard');
   assert.equal(cold.lines[0], 'narration.corm_talk.win_hard_failed');
   refused(done(cold.world), north);
-  withheld(done(cold.world), 'corm', 'win_hard'); // not again this hour
+  withheld(done(cold.world), 'corm', 'turn_hard'); // not again this hour
   w = walk(learnt(walk(w, 'south'), 'sela', 'feel'), 'north');
-  w = say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'win').world;
+  w = say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'turn').world;
   w = wait(done(w), 16 * HOUR + 60).world;
   inCourt(w);
   w = wait(w, 22 * HOUR + 60).world;
@@ -334,9 +335,9 @@ test('Osk tells over a dinner what he keeps to himself on his guard, and the dra
   const tune = (w: World) =>
     perform(take(walk(w, 'west', 'south', 'south', 'west'), 'lute'), 'play_song').world;
   let w = walk(tune(cook()), 'east', 'north', 'north', 'east');
-  w = done(say(say(w, 'osk', 'cart').world, 'osk', 'why').world);
+  w = done(say(say(w, 'osk', 'cart').world, 'osk', 'reason').world);
   w = walk(w, 'west');
-  w = learnt(w, 'fenn', 'tales', 'tell', 'tell', 'win', 'turn', 'turn', 'secret');
+  w = learnt(w, 'fenn', 'tales', 'tell', 'tell', 'lesson_win', 'turn', 'turn', 'secret');
   w = walk(wait(w, w.state.clock + HOUR / 2).world, 'east');
   w = say(w, 'osk', 'secret_hard').world;
   withheld(done(w), 'osk', 'secret_hard'); // not again this hour, on his guard
@@ -356,7 +357,7 @@ test('Osk tells over a dinner what he keeps to himself on his guard, and the dra
 // Breaks: three failed asks in one minute that do a lesson's work.
 test('a secret asked for untaught is kept for an hour', () => {
   let w = cook();
-  w = done(say(say(w, 'osk', 'cart').world, 'osk', 'why').world);
+  w = done(say(say(w, 'osk', 'cart').world, 'osk', 'reason').world);
   w = done(say(perform(w, 'set_table').world, 'osk', 'secret').world);
   withheld(w, 'osk', 'secret');
 });
@@ -366,17 +367,17 @@ test('the chapel lamp follows whoever takes it, until it stands in its ring agai
   let w = piper();
   w = learnt(walk(w, 'north'), 'sela', 'feel');
   w = walk(w, 'north');
-  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'win').world);
+  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'turn').world);
   w = take(walk(w, 'north', 'west'), 'chapel_lamp');
   assert.ok(has(w, 'cursed'));
   const dropped = play(w, { type: 'drop', item_id: id(w, 'item', 'chapel_lamp') }).world;
   assert.ok(has(walk(dropped, 'east'), 'cursed'));
   const nextDay = (x: World) =>
     done(say(wait(walk(x, 'east', 'south'), DAY + 7 * HOUR).world, 'corm', 'tale').world);
-  withheld(nextDay(w), 'corm', 'win');
+  withheld(nextDay(w), 'corm', 'turn');
   w = perform(w, 'return_lamp').world;
   assert.ok(!has(w, 'cursed'));
-  say(nextDay(w), 'corm', 'win');
+  say(nextDay(w), 'corm', 'turn');
 });
 
 // Breaks: a fish that will not travel; a fed Dagna who watches on.
@@ -408,7 +409,7 @@ test('a feast eases Corm from the other end of the village', () => {
   w = wait(fish(w, 1), 16 * HOUR).world; // awake: Dagna is out
   w = walk(perform(w, 'lay_feast').world, 'west', 'north', 'north');
   w = wait(w, w.state.clock + 1900).world; // the player's own good heart has worn off by now
-  assert.equal(say(w, 'corm', 'win').lines[0], 'narration.corm_talk.win_failed'); // easy, and nobody taught to ask
+  assert.equal(say(w, 'corm', 'turn').lines[0], 'narration.corm_talk.win_failed'); // easy, and nobody taught to ask
 });
 
 // Breaks: a lie nobody can catch him in; one caught by an untrained ear.
@@ -474,7 +475,7 @@ test('Merrin says one thing, about the worst of it, to a player poisoned and cur
     r.lines.filter((l) => l.startsWith('narration.merrin_sees'));
   let w = learnt(walk(piper(), 'north'), 'sela', 'feel');
   w = walk(w, 'north');
-  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'win').world);
+  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'turn').world);
   w = take(walk(w, 'north', 'west'), 'chapel_lamp');
   const up = (x: World) => go(walk(x, 'south', 'south', 'south', 'east'), 'up');
   assert.deepEqual(sees(up(walk(w, 'east'))), ['narration.merrin_sees_curse']);
