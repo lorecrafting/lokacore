@@ -62,7 +62,7 @@ The owner's ten: reads clearly (section 6); four to six rounds (built, #1039); m
 
 **Leaving a fight** (slice 17). Flee is sure where a way is open. New: when a fight closes with a foe alive who has not fled or yielded (the player fled, left by another way, or fell), that foe is whole again in the same commit: full health, and its passing statuses ended. The dead stay dead. A foe that flees keeps its wounds, so its trail can be followed. So a shot or a blow from hiding that is followed by flight leaves nothing behind. Harm done with no fight open (a snare, a fire lit and left) stays, and the [safe-kill rule](skill-trees-2026-12-31.md#25-four-general-limits-instead-of-patches) judges it.
 
-**The whole foe alone does not hold** (measured). Today Flee takes no blow, so the best player leaves whenever a big attack is warned, comes back, and keeps only the lucky starts. In the lane at double health a sword then beats the raider 96 times in 100 where the reader wins 77, and a staff 78 where the reader wins 42; with no box at all the boar that ships is beaten 99 times in 100. **Proposed, and the owner's to decide** (section 11): the foe's own swings land as the player turns to go, and flight stays sure. Then leaving adds 1 to 6 points to a hand's best play, inside the [bar of ten](combinations-2027-01-01.md#7-the-depth-bar). Free the first time and his swings after: 5 to 12. Until they answer, slice 17 builds the whole foe only, and the test player who flees is expected to fail.
+**The whole foe alone does not hold** (measured). Today Flee takes no blow, so the best player leaves whenever a big attack is warned, comes back, and keeps only the lucky starts. In the lane at double health a sword then beats the raider 96 times in 100 where the reader wins 77, and a staff 78 where the reader wins 42; with no box at all the boar that ships is beaten 99 times in 100. **Decided by the owner** (section 11): the foe's own swings land as the player turns to go, and flight stays sure. Then leaving adds 1 to 6 points to a hand's best play, inside the [bar of ten](combinations-2027-01-01.md#7-the-depth-bar). Free the first time and his swings after: 5 to 12. Slice 17 builds both.
 
 **Not in, by measurement.** None made the answer to a warning a choice for all three characters.
 - *Breath* (a number every move spends): 5, 1 and 14 points of choice, and all three grow weaker ([results](../rnd/fight-choice-2027-01-01.md#results), rule 1).
@@ -230,9 +230,9 @@ The three slots for a player with eight ready (Strong blow, Finishing blow, Trip
 
 **The rest.** Stand takes Flee's place while the player is down. Bandage, spells and further moves are in the opener's list, which opens over the log and moves nothing. When the fight closes, Back to World or Let go appears in the warning's place, which was never pressable, so a tap meant for a move cannot leave the page.
 
-**Pace.** A round is 20 to 40 words: 6 to 12 seconds of reading. So six seconds suits a quick reader only, and **"Fights wait for me"** belongs in Settings: after each round the elapsed driver holds the world clock until the player presses "Next round", a fixed row in the dock. The rules see the same rounds. Held time must not be credited afterwards. Step 3's played tests run with it on, since they test reading; whether it starts on for everyone is the owner's, who chose six seconds.
+**Pace.** Rounds come every six seconds and never wait for a press ([owner](../decisions/owner-decision-experience-and-fights-2027-01-01.md)). A round of 20 to 40 words takes 6 to 12 seconds to read, so a round shows about 20: the blows, the harm and a warning; the rest folds. The queue is the time to think. A fight stands still while the app is closed, and that time is not credited afterwards. Played tests by agents hold the clock with Build's Playtest.
 
-**Screen reader.** Order: log, warning, attack card, queue, Flee, slots. One polite announcement a round, the warning last. The queue row: "Lined up: Guard, then Strong blow. Clear." Speech cannot keep up with six seconds, so waiting is on by default with a screen reader.
+**Screen reader.** Order: log, warning, attack card, queue, Flee, slots. One polite announcement a round, the warning last. The queue row: "Lined up: Guard, then Strong blow. Clear." Speech cannot keep up with six seconds, so the design had waiting on by default with a screen reader. **Open with the owner:** they decided that fights do not wait; whether a reader who uses a screen reader is the one exception is asked.
 
 ## 7. Build
 
@@ -270,14 +270,14 @@ In the order the player can play them. Each is one PR with its schema, compiler,
 | 7 | Openings: statuses counted in turns, `refuses`, `wind_up`; Finishing blow, Throw, Shock's case | 4, 6 | L | A status ends before the other side's turn; a handed opening is refused; a foe Off balance winds up; a reload restarts the count |
 | 8 | Forced openings and the shield man: Trip, Brace and `running`; an entry without `attack` | 7 | M | A second Trip lands while he is Steadied; Brace stops him twice running; a guarding foe killed in round 2 counts as helpless; he strikes while guarding |
 | 9 | Places: two tags, `cases` by policy, the fall and its lost turn, Shove | 7 | S | A fall of a foe not Off balance; two falls in one opening; Step aside admitted in a narrow room |
-| 10 | Fights wait for me | 2 | M | Held time is credited afterwards; the clock moves while held |
+| 10 | A fight stands still while the app is closed | 2 | S | Closed time is credited to the fight afterwards; the fight is over on reopening |
 | 11 | Flee by itself (loka-kgd.199) | none | M | It flees where Flee is barred; the player both flees and strikes |
 | 12 | Whole pack (loka-kgd.198) | 5 | M | Two big attacks at once; the round faults on draws; a dead player is struck |
 | 13 | `end_fight`, a talking move, a foe that yields or flees alone; either is a credited win | 1 | M | The fight ends and the foe attacks again at once; a yield teaches nothing |
 | 14 | A foe goes for someone; `may_die` | none | M | A protected person dies without `may_die` |
 | 15 | Skirmishes (loka-ni2zd.17, smaller) | 14 | M | A long absence runs many; a death without both permissions |
 | 16 | Who may make a move: `wields` in a policy; any change of what the hand holds in a fight uses the round; the ready list (`ready`, showcase eight), set at a fire or a bed; the fight tool's player with every box | 3, 6 | L | A sword makes a staff's move; a weapon is dropped and Throw made in one round; a ninth box is ready; a box not ready is offered |
-| 17 | Leaving: a foe left alive by a fight's end is whole (his swings as the player turns wait for the owner); `foe_kind` on a person, read by the practice caps (N6); the fight tool's player who flees when it helps | 13 | M | A fled fight leaves him wounded; a foe that fled comes back whole; the dead of a pack stand up; a foe that runs twice pays two wins |
+| 17 | Leaving: a foe left alive by a fight's end is whole and he swings as the player turns; `foe_kind` on a person, read by the practice caps (N6); the fight tool's player who flees when it helps | 13 | M | A fled fight leaves him wounded; a foe that fled comes back whole; the dead of a pack stand up; a foe that runs twice pays two wins |
 
 Slice 7 is the largest: if it will not fit one review, the turn count and `refuses` go first, with Finishing blow alone.
 
@@ -351,9 +351,9 @@ Red control for each, and `bin/mutate_diff.sh origin/main`.
 **Answered 2027-01-01, yes to all six** of the depth study's
 ([record](../decisions/owner-decision-depth-study-2027-01-01.md)): steps 1 to 3 hold the smaller set, and people yield early (slice 13).
 
-**For their record.** The [mend](../rnd/fight-break-2027-01-01.md) moved Bash to step 5 and Set your feet, the shallows, Throw a thing and Push over to step 6, and made Guard an open action. Steps 1 to 3 now hold 32 boxes, 7 open actions and 2 kinds of place; they approved 35, 8 and 3. Nothing is dropped. Whether fights wait for the player unless they switch it off is also theirs: step 3's tests assume they wait.
+**For their record.** The [mend](../rnd/fight-break-2027-01-01.md) moved Bash to step 5 and Set your feet, the shallows, Throw a thing and Push over to step 6, and made Guard an open action. Steps 1 to 3 now hold 32 boxes, 7 open actions and 2 kinds of place; they approved 35, 8 and 3. Nothing is dropped. Agreed the same day, and fights do not wait ([record](../decisions/owner-decision-experience-and-fights-2027-01-01.md)).
 
-**Asked 2027-01-01.** May a foe swing at a player who turns to run? Running would still always work. Without it a player who leaves and comes back beats foes far above them, though the foe is whole again (section 3).
+**Answered 2027-01-01, yes** ([record](../decisions/owner-decision-experience-and-fights-2027-01-01.md)). A foe may swing at a player who turns to run. Running still always works. Without it a player who leaves and comes back beats foes far above them, though the foe is whole again (section 3).
 
 ## 12. Lines to write
 
