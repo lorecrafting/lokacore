@@ -232,7 +232,7 @@ The three slots for a player with eight ready (Strong blow, Finishing blow, Trip
 
 **Pace.** Rounds come every six seconds and never wait for a press ([owner](../decisions/owner-decision-experience-and-fights-2027-01-01.md)). A round of 20 to 40 words takes 6 to 12 seconds to read, so a round shows about 20: the blows, the harm and a warning; the rest folds. The queue is the time to think. A fight stands still while the app is closed, and that time is not credited afterwards. Played tests by agents hold the clock with Build's Playtest.
 
-**Screen reader.** Order: log, warning, attack card, queue, Flee, slots. One polite announcement a round, the warning last. The queue row: "Lined up: Guard, then Strong blow. Clear." Speech cannot keep up with six seconds, so the design had waiting on by default with a screen reader. **Open with the owner:** they decided that fights do not wait; whether a reader who uses a screen reader is the one exception is asked.
+**Screen reader.** Order: log, warning, attack card, queue, Flee, slots. One polite announcement a round, the warning last. The queue row: "Lined up: Guard, then Strong blow. Clear." Speech cannot keep up with six seconds, and fights do not wait for a screen reader either ([owner](../decisions/owner-decision-experience-and-fights-2027-01-01.md)). So the announcement is the shortest true one: harm taken, then the warning; the rest stays in the log, and lining moves up ahead matters most here.
 
 ## 7. Build
 
