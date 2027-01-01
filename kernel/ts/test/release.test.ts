@@ -18,7 +18,7 @@ import {
 } from '../../../mobile/authority/local-story/__tests__/fit-host.test.ts';
 import type { Bundled } from '../../../mobile/authority/local-story/session.ts';
 import { opened } from '../play/breaks.ts';
-import { release } from '../play/release.ts';
+import { refusal, release } from '../play/release.ts';
 import { spoiled } from '../play/release_diff.ts';
 import { INSTALLED } from '../src/index.ts';
 
@@ -172,6 +172,11 @@ test('an old row may change only where a number of its own did, and never upward
   });
   assert.equal(judged(t, showcase, numbers), undefined);
   assert.match(judged(t, showcase, numbers, hp(21))!, /no number of it was: resources .*"hp"/);
+  const first = opened(showcase);
+  const save = readFileSync(first.file);
+  first.close();
+  // the same save, said to be of a release that had these numbers already
+  assert.match(refusal(carry(showcase, numbers), numbers, save, 1)!, /^opens, then: an old row was changed/); // prettier-ignore
   const other = edited(showcase, (c) => (c.npcs[of('npc', 'gil')].hp.maximum = 30));
   assert.match(judged(t, showcase, other, hp(3))!, /no number of it was: resources .*"hp"/);
 });
