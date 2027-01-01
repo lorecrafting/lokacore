@@ -12,7 +12,7 @@ export default meta;
 const failed = (
   kind: Failed['kind'],
   message: string,
-  startOver = true, // never for a newer app's save or a lock (session.ts offered)
+  startOver = true, // never for another version's save or a lock (session.ts offered)
 ) => ({
   render: () => (
     <SaveError failed={{ kind, message, startOver }} startOver={fn()} tryAgain={fn()} />
@@ -20,7 +20,7 @@ const failed = (
 });
 
 export const SaveErrorRelease: StoryObj = {
-  ...failed('pinned_release_missing', 'pinned_release_missing'),
+  ...failed('pinned_release_missing', 'pinned_release_missing', false),
   name: 'Save error: release missing',
 };
 export const SaveErrorFormat: StoryObj = {
