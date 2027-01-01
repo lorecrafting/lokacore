@@ -212,7 +212,7 @@ jobs:
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 
-  # Kernel typecheck, the checkpoint replays and the TypeScript size gates (they load typescript from kernel/ts).
+  # Kernel typecheck, the checkpoint replays, the release check and the TypeScript size gates (they load typescript from kernel/ts).
   kernel-checks:
     needs: changes
     if: needs.changes.outputs.code != 'false'
@@ -244,6 +244,7 @@ jobs:
         working-directory: kernel/ts
       - run: |
           rc=0; for d in $(ls -d cartridges/*/checkpoints cartridges/*/paths 2>/dev/null | xargs -n1 dirname | sort -u); do bin/loka check "$d" || rc=1; done; exit $rc
+      - run: bin/loka release cartridges/toolbox_showcase # the saves of its kept older releases; writes here only
       - run: bin/kernel_red_controls.sh
       - run: node bin/check_ts_size.mjs # loads typescript from kernel/ts
       - run: bin/ts_size_red_controls.sh

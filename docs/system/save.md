@@ -42,7 +42,7 @@ Refusals, nothing written:
 | `save_corrupt` | the head, a state row, the identity or the RNG does not parse; half a save (rows or receipts without their tables) | yes, in place; reports and the trace survive |
 | `save_corrupt` | SQLite says the file is not a database or a page is malformed (`store.ts:178`) | yes, but `newGame` throws: the host deletes the file (below) |
 | `save_corrupt` | a file without any table, or no file, beside a good [spare copy](#the-spare-copy); without a copy it is a first install, and a new game | yes: the host deletes the file |
-| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one; and the save does not [fit](#when-the-rules-changed) a release that lists it | yes, on the newest release |
+| `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one; and the save does not [fit](#when-the-rules-changed) a release that lists it | no: the save is sound and waits for a release that opens it, so the page says it is kept; in dev yes, on the newest release |
 | `cartridge_error` | dev only (`host.dev`: `?dev=1`, `bin/loka check`): the bundled cartridge does not load, its genesis or first screen throws (drawn before the save is opened, so nothing is written), or a save whose rows parse does not restore under it or fails one of its checks (`session.ts` `built`, `store.ts` `restored`); the reply's message is the error's own text, naming the file when the error does (a failed check drops the shared `malformed JSON: ` tag); a release reports these as above | for a save that does not restore, yes, in place: a fresh save of the same files, which it never touches; for a cartridge that does not load, build or draw, no: the author fixes the files; the Build strip stays above it |
 
 ### When only words changed
@@ -76,14 +76,16 @@ refused, unless the release carries the save (below). Tests: `words.test.ts`, an
 ### When the rules changed
 
 A save opens in a release with other rules, or another kernel_api, only when that release **carries** it and the save
-fits ([design](../design/save-across-updates-2026-12-31.md), section 4; `fit.ts`). No shipped world carries any yet: the
-release command that plays kept saves and writes the list is the next slice.
+fits ([design](../design/save-across-updates-2026-12-31.md), section 4; `fit.ts`). No shipped world carries any yet.
 
-**The list** is `mobile/app/carries.json`, beside `App.tsx`, which bundles the cartridge. Each entry names an older
+**The list** is `releases/carries.json` in the cartridge's folder, written by [the release check](#the-release-check);
+`App.tsx` bundles it with the cartridge. Each entry names an older
 release's `rules_hash` and `kernel_api`, and `into`, the `rules_hash` of the release the kept saves were played in. It is
 not in the cartridge, since it would change the content hash. The app works out its own `rules_hash` and ignores an
 entry whose `into` is another, so a list left from an earlier release carries nothing. An entry says only that the pair
 was tested: every check below still runs. The cartridge id and version must be the pin's.
+`carriedInto` (`fit.ts`) reads the list, for the app and for the check alike. One wrong entry (not exactly those three
+strings in their form, there twice, or of another `into`) makes it an empty list: no throw, and the save is refused and kept.
 
 **The names.** The pin's `names` are the world's starting names in the order of their
 [ids](../spec/conformance/numeric-profile.md): a name's place is its ordinal. In another release a saved name keeps its
@@ -97,7 +99,7 @@ place, and a new one goes to the end. So a new room cannot move the player.
 2. **Check it.** Every check of an ordinary load, custody and `damaged()` always on, and the first screen; and no row of a
    job, an open choice or a population that the release no longer has. Then the time away owed now is settled, by the
    [clock](#durable-elapsed-sessions) every open uses, on a database that keeps nothing, and the checks run again.
-3. **Copy it.** Today's [spare copy](#the-spare-copy) is made of the save as it is, and read whole. Without one nothing is
+3. **Copy it.** A [copy](#the-spare-copy) of its own is made of the save as it is, and read whole. Without one nothing is
    written and the open throws: the page says the save is kept, and offers no Start over.
 4. **Write it.** The added and corrected rows and the pin (the release's hashes, kernel_api, lock and the longer `names`)
    go in one transaction. No other row, receipt or head changes. Then the save opens as any does.
@@ -120,7 +122,33 @@ Still refused: a value below a raised minimum, a lowered carrying limit the save
 player's save has filled, an NPC's hour moved while its old one waits, `sight` given to a population that had none, and a first use of `knowledge`. Opened as it
 stands: a new thing on an NPC who is dead in the save stays with him, out of reach, so a needed one goes elsewhere.
 
-Tests: `fit.test.ts`, `fit_numbers.test.ts`.
+Tests: `fit.test.ts`, `fit_numbers.test.ts`, `fit_list.test.ts`.
+
+### The release check
+
+`bin/loka release <cartridge dir>` is run before each release, on the author's computer. It proves that the saves of
+older releases open in this one and play on, and only then writes the list (`kernel/ts/play/release.ts`).
+
+**What it keeps** is in `<cartridge dir>/releases/`, which is not content and is not copied into a new world: one folder a
+release, numbered from 1 (the last is the last released), with the built cartridge and three saves of 0, 50 and 200
+random presses made by that release, each gzipped; and `carries.json`. A private cartridge's lie beside its source, and
+are as private. The showcase's are in git: `releases/1` was built from commit `fe2ec358a` by that commit's own engine.
+
+1. **Names.** It stops on a name the last release had and this one has not: the cartridge's id or version, a definition, a
+   choice, detail, outcome or role inside one, or a text key. It prints names, never prose.
+2. **Saves.** Each kept save must be of the release in its folder. It is opened in the new build with the list that would
+   be written. Every old row must be there as it was, except for an amount whose own limit changed and that did not grow
+   (`release_diff.ts`). Then the first page is drawn, and one wait passes the time of every job the save holds; then
+   it is opened again. From the same save 200 random presses are played, as by [`bin/loka roam`](cartridge.md),
+   opened again every 25.
+3. **The list.** When all pass it writes an entry for each kept release, and keeps this release and new saves of it. A
+   release with the rules and the kernel_api of the last one (words only, or a second run) keeps nothing new.
+
+Anything else writes nothing, names the save and the reason, and exits 1: the release waits. To stop carrying an old release, delete
+its folder; its players' saves are then refused, and kept. A wait ends at a hundred game days: a job later than that, as authors
+write for "never", is not met. Kept saves show only what they hold.
+
+CI runs it on the showcase and throws away what it writes. Tests: `kernel/ts/test/release.test.ts`.
 
 ### What reopen proves
 
@@ -352,7 +380,7 @@ nothing, and the next open offers the copy.
 
 ## The spare copy
 
-One copy of the save a day, offered when the save is damaged ([way to release](../decisions/owner-decision-way-to-release-2026-12-30.md),
+One copy of the save a day, and one from before the last update, offered when the save is damaged ([way to release](../decisions/owner-decision-way-to-release-2026-12-30.md),
 item 6; [design](../design/spare-copy-2026-12-31.md)). `mobile/authority/local-story/spare.ts` does it through a port
 (`Files`) that the app passes in (`mobile/app/spare-files.ts`). The author preview passes none, so it neither makes nor offers a copy.
 
@@ -372,14 +400,17 @@ tear the save; the copy is the answer to that.
 A copy of another run (`run_id`) is one that a killed Start over left: today's is made, and only then it and `.kept` are removed,
 since a save whose own `run_id` was damaged in play looks the same. A save emptied in play is not copied.
 
-Before a [fit](#when-the-rules-changed) the same five steps make one. Step 3 first runs a full `integrity_check`, and its open
-tries the fit without writing it. A copy already made today is replaced, so it holds the save as it was at the update.
+Before a [fit](#when-the-rules-changed) the same five steps make one under a name of its own, `<save>.before`. Step 3 first
+runs a full `integrity_check`, and its open tries the fit without writing it. It stays until the next fit, whatever the daily copies do, so
+a release found broken days later still leaves the save as it was at the update. A daily copy made earlier that day is
+removed, so the fitted save gets one the same day. The cost is one more file the size of the save: three in all, and a fourth while a copy is
+being made (a showcase save is 0.1 MB new and 1.6 MB after 200 presses).
 
 Stopped anywhere, a good copy is there, or the good save alone on the first day. A failure removes the new file and says
 nothing; the next hide tries again. A wrong value that still parses and passes every check at open is copied too.
 
 **Offering it.** Only when the save is `save_corrupt`, unreadable to SQLite, empty or gone, and only a copy that `openGame` has just
-opened, the newest first; a name that cannot be read hides no good copy under the other. A copy the game refuses (other rules) stays and is not offered.
+opened, the newest first, and of one day the daily one; a name that cannot be read hides no good copy under another. A copy the game refuses (other rules) stays and is not offered.
 One that cannot be opened just now (a full disk, a lock, an I/O error) may be good: the page shows that error without Start over, which
 would delete it, and the next open looks again. Opening a copy may move its pin to
 [other words](#when-only-words-changed) and adds the time away, each in one transaction of its own, so it still opens after a kill there.

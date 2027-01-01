@@ -251,7 +251,7 @@ test('a world that starts at 0 gains a room, and no row', (t) => {
 // day lost to one that failed.
 for (const [name, spoil] of [
   ['the copy cannot be written', () => { throw new Error('no space'); }], // prettier-ignore
-  ['a page of the copy is damaged', (dir) => existsSync(join(dir, 'save.db.b')) && damage(join(dir, 'save.db.b'), 'sqlite_autoindex_receipt_1')], // prettier-ignore
+  ['a page of the copy is damaged', (dir) => existsSync(join(dir, 'save.db.before')) && damage(join(dir, 'save.db.before'), 'sqlite_autoindex_receipt_1')], // prettier-ignore
 ] as [string, (dir: string) => unknown][])
   test(`${name}: no fit, and the save and its older copy stay`, (t) => {
     const dir = played(t);
@@ -261,7 +261,7 @@ for (const [name, spoil] of [
     const files = () => ['save.db', 'save.db.a'].map((name) => readFileSync(join(dir, name)));
     const before = files();
     const step = (q: string) => {
-      if (q.includes(name.includes('page') ? 'open .b' : 'VACUUM')) spoil(dir);
+      if (q.includes(name.includes('page') ? 'open .before' : 'VACUUM')) spoil(dir);
     };
     const app = launch(dir, LATER, carry(ferry, attic), { step });
     const { kind, startOver, spare } = app.session.failed()!;
@@ -329,8 +329,8 @@ test('a process killed at any step of the fit leaves the old save or the new one
     seen[fitted ? 'new' : 'old']++;
     assert.deepEqual(rest, before.rest, where);
     assert.deepEqual([rows.length - before.rows.length, pin.names.length], fitted ? [3, 13] : [0, 8], where); // prettier-ignore
-    const copies = ['.a', '.b'].filter((x) => names(dir).includes(`save.db${x}`) && day(dir, x));
-    assert.ok(copies.length, where);
+    const copies = ['.a', '.b', '.before'].filter((x) => names(dir).includes(`save.db${x}`) && day(dir, x)); // prettier-ignore
+    assert.ok(fitted ? copies.includes('.before') : copies.length, where);
     for (const suffix of copies) {
       const kept = folder(t);
       copyFileSync(join(dir, `save.db${suffix}`), join(kept, 'save.db'));

@@ -239,9 +239,10 @@ test('invalid Read JSON offers in-place Start over and leaves older pins explici
       a.host,
     );
     assert.equal(session.failed()?.kind, refusal);
-    assert.equal(session.failed()?.startOver, true);
     assert.equal(session.game(), undefined);
     assert.equal(a.sql.prepare('SELECT pin FROM save').get()!.pin, pin);
+    assert.equal(session.failed()?.startOver, bundled === bundle); // another release's save may be sound
+    if (bundled === older) continue;
     assert.equal(session.startOver(), undefined);
     assert.equal(session.failed(), undefined);
     assert.ok(session.game());

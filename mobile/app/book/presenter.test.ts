@@ -351,7 +351,8 @@ test('the save-error line says a pending start over in words and never shows a r
   assert.equal(detail({ ...failed, code: 'start_over_pending' }), 'Start over was not confirmed.');
   assert.equal(detail({ ...failed, message: 'disk I/O error' }), 'The save could not be opened.');
   const missing = 'pinned_release_missing';
-  assert.equal(detail({ ...failed, kind: missing, message: missing }), undefined);
+  const kept = "Your save is kept. Please don't delete the app.";
+  assert.equal(detail({ ...failed, kind: missing, message: missing, startOver: false }), kept);
   assert.equal(detail(failed), undefined); // no message: no line, never a bare ''
   const lock =
     'Access Handles cannot be created if there is another open Access Handle or Writable stream associated with the same file.';
