@@ -179,7 +179,7 @@ test('a bad save never replaces the good copy', (t) => {
 });
 
 // Breaks: a file that is gone or empty starts a new game without a word beside a good copy; or a first install, with no
-// copy, is refused.
+// copy or only a damaged one, is refused.
 test('a lost save is refused beside its copy; with no copy it is a new game', (t) => {
   const { dir, app, id } = played(t);
   app.close();
@@ -195,7 +195,8 @@ test('a lost save is refused beside its copy; with no copy it is a new game', (t
     lost.close();
     assert.ok(!existsSync(`${save}.kept`)); // an empty file is nothing to keep
   }
-  for (const name of names(dir)) rmSync(join(dir, name));
+  rmSync(save);
+  zero(`${save}.a`, 0, 100);
   const first = launch(dir, JAN1);
   assert.ok(first.session.game(), JSON.stringify(first.session.failed()));
   first.close();

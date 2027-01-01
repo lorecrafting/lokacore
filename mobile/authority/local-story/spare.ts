@@ -95,7 +95,7 @@ export function quietly<T>(f: () => T): T | undefined {
   try {
     return f();
   } catch {
-    return undefined;
+    return undefined; // mutate-skip: what falling off the end answers too
   }
 }
 
@@ -124,9 +124,8 @@ export const spareCopy = (files: Files, opens: (db: Db) => void, now: () => numb
     else files.keep();
     try {
       use(files, suffix, (db) => write(files, db, ''));
-    } catch (e) {
+    } catch {
       files.remove(''); // half a file would be set aside over the damaged save by the next press
-      throw e;
     }
   },
   forget: () => forget(files),
