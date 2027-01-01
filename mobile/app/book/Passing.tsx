@@ -20,7 +20,7 @@ export const quiet = (s: Recovery) =>
  * - Use: the top of the foot (Book), above a fight's hotbar or its Back to World (Combat).
  * - Rules: above everything the thumb uses, so no press moves (book-ui.md, World and status entry).
  * - States: fault; pending; catching up; nothing (also while dead, a spirit or under treatment).
- * - Story: FootPages.stories.tsx, RecoveryPages.stories.tsx
+ * - Story: FootPages.stories.tsx
  */
 export function Passing(p: { screen: Recovery; startOver: () => void }) {
   const line = { ...useType().small, color: usePalette().dim, textAlign: 'center' } as const;

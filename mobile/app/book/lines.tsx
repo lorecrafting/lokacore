@@ -26,8 +26,8 @@ export const onKey = (f: (key: string) => unknown) =>
  * A MUD line that opens a detail: the name, then `rest` verbatim, a carried-item note below.
  * - Use: every row that opens a detail: held and worn, Inside, notices, Contents entries; never
  *   the room's people and items (Here).
- * - Rules: the whole line is the touch target, its hit area Tap's bleed, so a run of lines
- *   touches at the body pitch. Name: the shown text in order, then ", open".
+ * - Rules: the whole line is the touch target, in its own touch-high box, so a run of lines
+ *   steps by that box. Name: the shown text in order, then ", open".
  * - Story: EntityLine.stories.tsx
  */
 export function EntityLine(p: { name: string; rest?: string; note?: string; onPress: () => void }) {
