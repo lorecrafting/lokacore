@@ -1,15 +1,12 @@
-// size: allow 530, one file of real damage to one pair of names; its helpers are used by every test
 // The daily spare copy (docs/system/save.md, The spare copy) on real files: real SQLite, a real rename for the phone's
 // move, real damage, and a process killed at each step. Days are local ones: the clock starts a second before midnight.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
   mkdtempSync,
   openSync,
-  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -24,10 +21,9 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { day, launch as launched, names, press, run, type App } from './__tests__/app-host.test.ts';
 import { bundled, elapsedBundle } from './__tests__/elapsed-host.test.ts';
-import { localSession, type Bundled } from './session.ts';
-import type { Files } from './spare.ts';
-import type { Db } from './store.ts';
+import type { Bundled } from './session.ts';
 
 const DEC31 = new Date(2026, 11, 31, 23, 59, 59).getTime();
 const JAN1 = DEC31 + 2000;
@@ -39,75 +35,12 @@ const otherWords = () => {
 };
 const otherRules = () => elapsedBundle({ rate: 60 });
 
-/** One run of the app on the save in `dir`. `step` is told each statement and file operation before it happens. */
-function launch(
+const launch = (
   dir: string,
   wall: number,
-  {
-    b = bundle as Bundled,
-    step = (_: string) => {},
-    move = renameSync,
-    given = (_: DatabaseSync) => {}, // the connection as SQLite hands it over
-  } = {},
-) {
-  const path = (suffix: string) => join(dir, `save.db${suffix}`);
-  const held: { sql?: DatabaseSync } = {};
-  const adapt = (sql: DatabaseSync): Db & { closeSync(): void } => ({
-    execSync: (q) => (step(q), void sql.exec(q)),
-    runSync: (q, ...p) => (step(q), sql.prepare(q).run(...p)),
-    getFirstSync: <T>(q: string, ...p: (string | number | null)[]) =>
-      (sql.prepare(q).get(...p) ?? null) as T | null,
-    getAllSync: <T>(q: string, ...p: (string | number | null)[]) => sql.prepare(q).all(...p) as T[],
-    isInTransactionSync: () => sql.isTransaction,
-    closeSync: () => (step('close'), sql.close()),
-  });
-  const close = () => {
-    if (held.sql?.isOpen) held.sql.close();
-    held.sql = undefined;
-  };
-  const files: Files = {
-    path,
-    open: (suffix) => (step(`open ${suffix}`), adapt(new DatabaseSync(path(suffix)))),
-    remove: (suffix) => (step(`remove ${suffix}`), rmSync(path(suffix), { force: true })),
-    keep() {
-      close();
-      step('keep');
-      move(path(''), path('.kept'));
-    },
-  };
-  const session = localSession(
-    () => {
-      step('open');
-      given((held.sql = new DatabaseSync(path(''))));
-      return adapt(held.sql);
-    },
-    () => (close(), step('remove'), rmSync(path(''))),
-    b,
-    {
-      kernel_version: `loka-kernel@${'0'.repeat(40)}`,
-      newId: randomUUID,
-      time: { wall: () => wall, monotonic: () => 0 },
-    },
-    files,
-  );
-  return { session, close, sql: () => held.sql! };
-}
-type App = ReturnType<typeof launch>;
-const press = ({ session }: App) =>
-  assert.equal(
-    session.game()!.invoke({ action_key: 'look' as never, target_ids: [], input: {} }).kind,
-    'saved',
-  );
-const run = ({ sql }: App) => sql().prepare('SELECT run_id FROM save').get()!.run_id;
-const names = (dir: string) => readdirSync(dir).sort();
-const day = (dir: string, suffix: string) => {
-  const sql = new DatabaseSync(join(dir, `save.db${suffix}`)); // not read-only: a killed process's journal rolls back
-  try {
-    return Number(sql.prepare('PRAGMA user_version').get()!.user_version);
-  } finally {
-    sql.close();
-  }
-};
+  { b = bundle as Bundled, ...at }: At & { b?: Bundled } = {},
+) => launched(dir, wall, b, at);
+type At = Parameters<typeof launched>[3];
 /** Zeroes `length` bytes of the save: the header (not a database), or any other page (malformed). */
 const zero = (file: string, at: number, length: number) => {
   const fd = openSync(file, 'r+');

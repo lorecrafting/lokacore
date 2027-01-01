@@ -1,4 +1,4 @@
-// size: allow 318, one plan job: its births, those a save names, wander, suppression and resume
+// size: allow 321, one plan job: its births, those a save names, wander, suppression and resume
 import type {
   CharacterId,
   Command,
@@ -107,9 +107,12 @@ function initialOps(
   occurrence_id: CommandId,
   saved?: readonly string[],
 ): DeltaOp[] {
-  const named = (slot: number) => saved!.includes(`${memberOf(plan.key, slot)}/member`);
-  const count = plan.chance ? 0 : targetAt(world, plan, world.state.clock);
-  const born = saved ? named : (slot: number) => slot <= count;
+  // Counted at the cartridge's own start, so the names are the same at any clock.
+  const count = plan.chance ? 0 : targetAt(world, plan, world.cartridge.calendar?.start ?? 0);
+  const born = (slot: number) =>
+    saved?.includes(`job/population/${plan.key}`)
+      ? saved.includes(`${memberOf(plan.key, slot)}/member`)
+      : slot <= count;
   const ops = genesisSlots(world, ref, plan.cap, born, occurrence_id, mint);
   const wander = alignedAfter(world.state.clock, plan.wander_interval);
   const job_id = mint(`job/population/${plan.key}`) as JobId;
