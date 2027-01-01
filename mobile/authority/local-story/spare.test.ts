@@ -365,6 +365,19 @@ test('a name that cannot be read hides no good copy under the other', (t) => {
   at.close();
 });
 
+// Breaks: the only copy, which could not be read just now, makes way for one that then fails too.
+test('an only copy that cannot be read is not replaced', (t) => {
+  const { dir, app } = played(t);
+  app.close();
+  const step = (q: string) => {
+    if (q === 'open .a') throw new Error('unable to open database file');
+  };
+  const at = launch(dir, JAN1, { step });
+  at.session.copy();
+  at.close();
+  assert.equal(day(dir, '.a'), 20261231);
+});
+
 // Breaks: an app stopped between the new game and the forgetting keeps the old run's copy as the new game's for the day.
 test('a copy the last Start over left behind is replaced by the new game on its first hide', (t) => {
   const { dir, app, id } = played(t);
