@@ -84,7 +84,8 @@ FIGHTER            first lesson, then:
 - **Heavy arms.** Bash: opens a guard. Overhead: a blow that takes two rounds and lands very hard. Sunder: breaks a
   shield, a door or ice. *Fork:* Overhead wants somebody to keep the foe busy; Sunder is for the one who breaks their
   way through places.
-- **Spear and staff.** Trip: puts a foe off balance. Brace: meets a charge and turns it on the charger. Sweep: strikes
+- **Spear and staff.** Trip: puts a foe off balance, and stops a heavy blow. Brace: meets a charge and turns it on the
+  charger. Sweep: strikes
   a whole pack lightly. *Fork:* one large beast, or many small ones.
 
 ### Guardian
@@ -553,7 +554,7 @@ practice, the plain version only. "Checked" is against the 38
 | **Pack well** | Quest | A full pack weighs on you later | Weaver's Packs and skins: the pack itself | None | Carry (A18) and Drag (A4) set Laden: Pack well never helps carry a person | Nearly: load is counted in D6; I read no general limit |
 | **Hand signs** | Quest | Stop, come, danger, wait: to one who knows them, in sight, silently | Trickster's Whisper: any words to anybody. Captain's Give an order: orders in a fight | None | It is the silent way to Warn (A31) and Ask for a hand (A32), not a new action. A lamp (A22) signals further | Nearly: social verbs (row G9), heading read only |
 | **Second wind** | Quest | Once a day, some stamina | Open hand's Steady breath: all day | None | None near | Nearly: resources exist; a once-a-day count I did not read |
-| **Quick draw** | Quest | Change weapon and keep the turn | Nothing: no box does this | None | Throw any held thing (A2): throw one, draw the next | Nearly: equipment exists; what a change costs in a fight I did not read |
+| **Quick draw** | Quest | Change weapon and keep the round's swings; the weapon drawn makes no move until the next round | Nothing: no box does this | None | Throw any held thing (A2): throw one, draw the next | New: today a change in a fight costs nothing; [combat slice 16](combat-round-2026-12-31.md#8-slices) makes it use the round |
 | **Way home** | Quest | Back to the last inn slept in, and the walk's hours pass; never from a fight | Scout's Find the way: short cuts. Wayfarer's Waymarks: marked ways | None | None near | Nearly: fast travel (row 32) goes to a visited place; "the last inn" is new |
 
 Two notes. **Light a fire** is the one I would ask about: the open actions are "open to everyone and need no skill",

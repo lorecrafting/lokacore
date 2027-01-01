@@ -101,7 +101,7 @@ Advanced near the end of band 2; expert in band 4, from a house's rare teacher o
 
 | Danger | Why | Hold |
 |--|--|--|
-| Moves made worthless | A move replaces the swings, so its price doubles by expert | A paying move is a share of the rank's own round: Strong blow 1.3, Throw 2, Finishing blow 2.5, Overhead and Aimed shot 3. Set-ups deal nothing at any rank |
+| Moves made worthless | A move replaces the swings, so its price doubles by expert | **Required:** a paying move is a share of the rank's own round, never a fixed sum. Step 3's, in rounds of a basic sword: Strong blow 1.35, Brace 1 (the hand's own swings), Throw 2.5, Finishing blow 2.9; later Overhead and Aimed shot 3. A case by the rank's level keeps each share, and the fight tool reports them. Set-ups deal nothing at any rank. Measured in the [model](../rnd/fight-break-2027-01-01.md), a sword in the lane with two, three and four swings a round and the foe's health grown to match: with fixed sums what the moves add over swings falls from 26 points to 19 against the boar and from 16 to 12 against the raider; as shares it stays at 26, and at 14 to 16 |
 | Runaway growth | An attribute's damage bonus applies to each swing [repo] | At most 1 a swing in the whole game, or once a round. Only rank adds a swing: no song, draught or haste. Four is the cap (the engine allows ten) |
 | The reader no longer beats the swinger | An expert kills before many warnings come | Intended in one's own band. One band up the foe lives to warn again (section 7) |
 | Rolls in the draw budget | A swing draws up to four times | The budget grows by four a swing by itself [repo]: no fault, a noisier line |
@@ -131,10 +131,11 @@ fighting box, and what it is **beaten** by. Practice in a new tree: a win or a u
 
 ### Guarding
 
-**Fighter.** *Blade:* Strong blow (3); Quick cuts (w); Finishing blow (3). *Heavy arms:* Bash (3); Overhead (5) two
+**Fighter.** *Blade:* Strong blow (3); Quick cuts (w); Finishing blow (3). *Heavy arms:* Bash (5); Overhead (5) two
 rounds; Sunder (~5) breaks a shield, door or ice. *Spear and staff:* Trip (3); Brace (3); Sweep (~4) a whole pack.
 
-**Guardian.** *Stand:* Guard (3); Hold the gap (9) one striker at a time; Set your feet (3). *Shield:* Shield bash (w);
+**Guardian.** *Stand:* Hold the gap (9) one striker at a time; Set your feet (6). Guard is an open action (3). *Shield:*
+Shield bash (w);
 Cover (7) takes a friend's blows. *Rally:* Taunt (7); Battle cry (7) ends fear; Last stand (7).
 
 - **Deflect** (Shield; 6; nearly). A thrown thing or arrow stops on the shield. Dipped arrows: the fire arrow is yours
@@ -326,7 +327,7 @@ Leather armour (8); Packs and skins (8). *Stitching:* Mend (8); Dye and dress (8
 | Knowledge | A foe kind's warnings and fears before the fight; the map | Always | No: fights go well |
 
 **Five danger bands.** A foe's strength is fixed for ever. Each band's ordinary foe is twice the last: health and harm
-each by 1.4. First guesses: health 12, 17, 24, 34, 48; plain harm a round 2.4, 3.4, 4.8, 6.8, 9.6. Band 1 is the
+each by 1.4. First guesses: health 12, 17, 24, 34, 48; harm a round in all 4, 5.5, 8, 11, 15. Band 1's health is the
 showcase's boar [repo]; a named foe is half a band above its zone. The player doubles each band too, from a different
 layer each time: boxes and levels in band 1; the third swing and sound gear in 2; a companion, long moves and armour
 in 3; the fourth swing and a fine piece in 4; masters and a house in 5.
@@ -342,19 +343,33 @@ in 3; the fourth swing and a fine piece in 4; masters and a house in 5.
 | After band 4 | 1 | 1 | 2; all | 3; 95, 100 | 5; 70, 95 |
 
 The one measured point: against double health a reader won 82 in 100 and a swinger 24
-([study](../rnd/depth-study-2027-01-01.md)). I read double health as two thirds of a band.
+([study](../rnd/depth-study-2027-01-01.md)). Measured after the [mend](../rnd/fight-break-2027-01-01.md): double health
+alone plays within
+about 7 points of one band up (a sword in the lane: 31 and 39 against the boar, 76 and 78 against the raider), so the
+tests' double health stands for the next band. The reader's number is not one: it depends on the hand and the place.
+One band up the reader wins from 28 (bare hands against the boar in the lane) to over 90 (any hand at a ledge), so the
+table's second number is a target for the lane.
 
 **How far skill carries: one band, by two numbers.** Reading stops the warned attack and earns openings; it does
 nothing against plain blows. So **at least half of a foe's harm is plain blows** (six tenths from band 3), and **a band
-is a factor of two.** Two bands up, a perfect reader is felled in five rounds and needs ten. The level 1 reader who
-beat the level 3 swinger stands: three levels are one band. Inside a band knowing beats numbers; across two,
-numbers win.
+is a factor of two.** The boar as first drawn broke the first: about a quarter of its harm was plain and it had one
+kind, so one answer beat
+it. Measured with half its harm plain (plain 2 to 3, the charge 6 to 7) at double health: one answer
+wins 32 with a sword in the lane and 60 on open ground, against 43 and 88; at a ledge it stays over 90. So the number
+alone is not enough: **a foe meant as a fight has two kinds,** and the boar now has
+([measured](combat-round-2026-12-31.md#5-measurements)). Two bands up, a perfect reader is felled in five rounds and
+needs ten. The study's test, a level 1 reader
+against a level 3 swinger, is a test inside one band: a band's doubling comes from boxes and gear as well as levels. By
+the table a reader one band below does not beat the swinger (60 to 70). Inside a band knowing beats numbers; across
+two, numbers win.
 
 **Telling the danger, before the first blow.** **Size up,** open to all and free: one of five fixed sentences comparing
 the foe with you, from "it would not trouble you" to "you would not see the third blow"; Read the quarry and Know its
 story add why. **People,** once the player has looked that way. **The place:** bones at the gate, a smell from the next
-room [repo]. **Always a way out:** flight in the first two rounds succeeds nine times in ten unless Held; a
-marked foe follows one room; nothing two bands up starts a fight outside its lair.
+room [repo]. **Always a way out:** flight succeeds wherever a way is open, as today, and the foe left behind is whole
+again. That alone does not stop leaving and coming back
+([measured](combat-round-2026-12-31.md#3-the-ten-items); whether the foe swings as the player turns is asked of the
+owner). A marked foe follows one room; nothing two bands up starts a fight outside its lair.
 
 **Two kinds of gate.** Strength: the zone's foes and its named foe. Ability: dive, climb, see in the dark, unlock, and
 now ride, read, speak across, lay to rest. A zone should have one of each. **Clever ways past strength stay, at a
@@ -377,7 +392,7 @@ worth nothing. Healing as a share. Armour never takes more than half. One beast,
 | Swings, with a draw budget that grows | A teacher's gate on a skill's level |
 | Damage sentences as a share of full health | Size up |
 | The fight tool's rating: the first level that wins half | A band written on a zone and checked by that tool with a scripted reader |
-| Pack flight, Flee, fear | Flight or yielding on sight by level difference |
+| A pack member's flight, Flee, fear | A lone foe's flight and yielding (combat slice 13); either on sight by level difference |
 | Recognition, titles, rumour | A move's harm as a share of the rank's round; an attribute bonus once a round |
 
 ## 8. Work, and the half
