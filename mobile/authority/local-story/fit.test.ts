@@ -1,17 +1,8 @@
-// size: allow 530, every break of the fit shares one played save and its hand-checked ids
 // A save opens in a release with other rules that carries it, or is refused with nothing written (docs/system/save.md,
 // When the rules changed; loka-tf2yw.22), on real files and real SQLite, and with the process killed at each step.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import {
-  copyFileSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
@@ -19,35 +10,29 @@ import { fileURLToPath } from 'node:url';
 import { presses } from '../../../kernel/ts/play/press.ts';
 import { id } from '../../../kernel/ts/src/foundation/id_source.ts';
 import { NIL } from '../../../kernel/ts/src/runtime/fresh.ts';
-import { rulesHash } from '../../../kernel/ts/src/content/cartridge.ts';
 import { INSTALLED } from '../../../kernel/ts/src/index.ts';
 import { gen } from '../../../kernel/ts/test/sim.ts';
-import type { GameView } from '../../../kernel/ts/src/contracts.gen.ts';
-import { read } from '../../../kernel/ts/test/read.ts';
 import { day, launch, names, type App } from './__tests__/app-host.test.ts';
 import { dreamHost } from './__tests__/dream-host.test.ts';
-import { bundled, elapsedBundle, sqliteHost } from './__tests__/elapsed-host.test.ts';
-import type { Carried } from './fit.ts';
-import { cartridgeOf, CONTEXT, openGame, type Bundled } from './session.ts';
-
-const START = new Date(2027, 0, 1, 12).getTime();
-const LATER = START + 600_000; // 30,000 on the game's clock: the ferry's 64,800 becomes 94,800, 2:20 of day 2
-
-const ferry = elapsedBundle() as Bundled;
-const rules = (b: Bundled) => rulesHash(cartridgeOf(b));
-const carry = (from: Bundled, into: Bundled, entry: Partial<Carried> = {}): Bundled => ({
-  ...into,
-  carries: [
-    { rules_hash: rules(from), kernel_api: INSTALLED.kernel_api, into: rules(into), ...entry },
-  ],
-});
-const edited = (from: Bundled, edit: (c: any, ref: Ref) => void) => {
-  const c = JSON.parse(from.canonical);
-  const { id, version } = c.manifest;
-  edit(c, (kind, key) => ({ cartridge_id: id, cartridge_version: version, kind, key }));
-  return bundled(c);
-};
-type Ref = (kind: string, key: string) => object;
+import { sqliteHost } from './__tests__/elapsed-host.test.ts';
+import {
+  added,
+  carry,
+  edited,
+  ferry,
+  folder,
+  LATER,
+  of,
+  press,
+  rules,
+  saved,
+  showcase,
+  sql,
+  START,
+  view,
+  type Row,
+} from './__tests__/fit-host.test.ts';
+import { CONTEXT, openGame, type Bundled } from './session.ts';
 
 /** The ferry with a person, a room with a detail, and a thing in it: each sorts before everything of its kind. */
 const more = (from: Bundled) =>
@@ -87,20 +72,7 @@ const withAlley = (from: Bundled) =>
     green.exits = { ...green.exits, west: { to: ref('room', 'alley') } };
   });
 
-const folder = (t: TestContext) => {
-  const dir = mkdtempSync(join(tmpdir(), 'loka-fit-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-};
-const view = (app: App) => app.session.game()!.view().view as GameView;
 const place = (app: App) => (view(app).place.title as { key: string }).key;
-const press = (app: App, action: string, direction?: string) => {
-  const game = app.session.game()!;
-  const offered = presses(view(app), game).filter(
-    (i) => i.action_key === action && (!direction || (i.input as any).direction === direction),
-  );
-  assert.equal(game.invoke(offered[0]!).kind, 'saved', action);
-};
 /** A closed save of `b`, ten minutes old: the lantern taken, the player on the green. */
 function played(t: TestContext, b = ferry) {
   const dir = folder(t);
@@ -111,33 +83,6 @@ function played(t: TestContext, b = ferry) {
   launch(dir, LATER, b).close();
   return dir;
 }
-type Row = { section: string; key: string; value: string };
-const saved = (dir: string) => {
-  const sql = new DatabaseSync(join(dir, 'save.db'));
-  try {
-    const all = (q: string) =>
-      sql
-        .prepare(q)
-        .all()
-        .map((row) => ({ ...row })) as any[];
-    const tables = all(
-      "SELECT name FROM sqlite_master WHERE name IN ('head', 'receipt', 'elapsed') ORDER BY name = 'head' DESC",
-    );
-    const { pin, ...save } = all('SELECT * FROM save')[0];
-    return {
-      pin: JSON.parse(pin),
-      rows: all('SELECT * FROM state_row ORDER BY section, key') as Row[],
-      rest: [save, ...tables.map(({ name }) => all(`SELECT * FROM ${name}`))],
-    };
-  } finally {
-    sql.close();
-  }
-};
-const added = (before: { rows: Row[] }, after: { rows: Row[] }) => {
-  const old = new Set(before.rows.map((row) => JSON.stringify(row)));
-  return after.rows.filter((row) => !old.has(JSON.stringify(row)));
-};
-
 const startId = (place: number) => id(CONTEXT as never, NIL, place); // the contract's own, held to fresh_ids.json
 const due = (rows: Row[], key: string) =>
   rows
@@ -187,11 +132,6 @@ test('a new room, person and thing come into a played save; the player, every ol
 // Breaks: each of these opens, moves the pin, adds a row, makes a copy for nothing or is called damage.
 const release = (from: Bundled, edit: (c: any) => void = () => {}) =>
   carry(from, edited(more(from), edit));
-const sql = (dir: string, statement: string) => {
-  const save = new DatabaseSync(join(dir, 'save.db'));
-  save.exec(statement);
-  save.close();
-};
 /** Zeroes the first page of one table or index of the file. */
 const damage = (path: string, name: string) => {
   const file = new DatabaseSync(path);
@@ -306,8 +246,9 @@ test('a world that starts at 0 gains a room, and no row', (t) => {
   assert.deepEqual(after.rows, before.rows);
 });
 
-// Breaks: a fit without a copy to go back to; a copy the game can open but SQLite finds damaged trusted (the daily
-// look reads only what it needs); the copy of another day lost to one that failed.
+// Breaks: a fit without a copy to go back to; Start over, which deletes a good save, offered for a copy that failed; a
+// copy the game can open but SQLite finds damaged trusted (the daily look reads only what it needs); the copy of another
+// day lost to one that failed.
 for (const [name, spoil] of [
   ['the copy cannot be written', () => { throw new Error('no space'); }], // prettier-ignore
   ['a page of the copy is damaged', (dir) => existsSync(join(dir, 'save.db.b')) && damage(join(dir, 'save.db.b'), 'sqlite_autoindex_receipt_1')], // prettier-ignore
@@ -323,7 +264,8 @@ for (const [name, spoil] of [
       if (q.includes(name.includes('page') ? 'open .b' : 'VACUUM')) spoil(dir);
     };
     const app = launch(dir, LATER, carry(ferry, attic), { step });
-    assert.equal(app.session.failed()?.kind, 'pinned_release_missing');
+    const { kind, startOver, spare } = app.session.failed()!;
+    assert.deepEqual([app.session.game(), kind, startOver, spare], [undefined, undefined, false, undefined]); // prettier-ignore
     app.close();
     assert.deepEqual(names(dir), ['save.db', 'save.db.a']);
     assert.deepEqual(files(), before);
@@ -421,8 +363,6 @@ test('a copy from before the update is offered as it is, and fits when it is pla
   assert.equal(saved(dir).pin.content_hash, attic.sha256);
 });
 
-const showcase = read('protocol/fixtures/toolbox_showcase_hash.json') as Bundled;
-const of = (kind: string, key: string) => `toolbox_showcase@0.0.1:${kind}/${key}`;
 const HENS = of('population', 'hens');
 
 // Breaks: a population without its members, slots or job, or with a job or a flight of a new game, gone by; a lamp

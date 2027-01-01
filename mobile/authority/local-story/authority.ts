@@ -61,7 +61,7 @@ export type Host = {
   time?: Clocks;
   latency?: { host: HostKind; now: () => number }; // ms; each NEW decision's (11 §13), else none
   random?: (words: Uint32Array) => Uint32Array;
-  spare?: (db: Db) => void; // a whole copy of the save, or it throws; without one no save is fitted (fit.ts)
+  spare?: (db: Db) => void; // a whole copy of the save, or it throws; without it no save is fitted (fit.ts)
   dev?: boolean; // the author preview (`?dev=1`) and `bin/loka check`; a release never sets it
 };
 const SAVE_FORMAT = 'loka-save-v2';
@@ -101,7 +101,7 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
       };
     if (saved && (problem || !saved.pin)) return refuse({ kind: 'save_corrupt' as const });
     // No save row: a new save, or half a save that load reports corrupt.
-    const pin = saved?.pin && fitted(db, releases, saved.pin, host.spare);
+    const pin = saved?.pin && fitted(db, releases, saved.pin, host);
     const release = pin ? opens(releases, pin) : releases[0];
     const installed = releases.map((r) => r.content_hash);
     if (!release)

@@ -35,6 +35,7 @@ export type Story = {
   beforeWorld?: World;
   beforeToken?: string;
   blocked?: ElapsedRecoveryError;
+  untraced?: true; // a fit's trial (fit.ts): what it does is never saved
   behind: boolean; // the trace misses a committed entry or its header; catch up before the next
   // Settles the attempt whose COMMIT outcome is unknown, throwing while it still is; no decision
   // runs until it has.

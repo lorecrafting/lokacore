@@ -1,16 +1,33 @@
 // An older save in a release with other rules or another engine (docs/system/save.md, When the rules changed).
-import type { DefinitionRef, WorldContextId } from '../../../kernel/ts/src/contracts.gen.ts';
+import type {
+  DefinitionRef,
+  EntityId,
+  FuelRow,
+  LiquidRow,
+  WorldContextId,
+} from '../../../kernel/ts/src/contracts.gen.ts';
 import { rulesHash } from '../../../kernel/ts/src/content/cartridge.ts';
 import { encode, type Json } from '../../../kernel/ts/src/foundation/canonical.ts';
+import { key, same } from '../../../kernel/ts/src/foundation/compose.ts';
 import { KernelError } from '../../../kernel/ts/src/foundation/error.ts';
+import { fuelAt } from '../../../kernel/ts/src/foundation/fuel.ts';
 import { id } from '../../../kernel/ts/src/foundation/id_source.ts';
+import { capped, type Stored } from '../../../kernel/ts/src/foundation/resource.ts';
 import { positionOf } from '../../../kernel/ts/src/mechanics/position/shared.ts';
-import { refString, type State, type World } from '../../../kernel/ts/src/runtime/decision.ts';
+import { resourceSpec } from '../../../kernel/ts/src/mechanics/resource.ts';
+import {
+  bodyOf,
+  refString,
+  type State,
+  type World,
+} from '../../../kernel/ts/src/runtime/decision.ts';
 import { NIL, startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
 import { gameView, INSTALLED } from '../../../kernel/ts/src/runtime/world.ts';
-import type { Release } from './authority.ts';
+import type { Host, Release } from './authority.ts';
+import { CatchUpRefusedError, ClockDriver } from './elapsed.ts';
+import type { Story } from './save.ts';
 import { damaged } from './shape-save.ts';
-import { load, transaction, type Db, type Meta } from './store.ts';
+import { load, transaction, UPSERT, type Db, type Meta } from './store.ts';
 
 /**
  * An older release whose kept saves were played in this one before it went out. `into` is this one's rules_hash as
@@ -52,7 +69,7 @@ const carrier = (releases: readonly Release[], pin: Pin) =>
 /** A state as the save keeps it: rows by section. */
 type Rows = Record<string, Record<string, unknown> | undefined>;
 const rowsOf = (state: State) => state as unknown as Rows;
-type Added = readonly (readonly [section: string, key: string, row: unknown])[];
+type Changed = readonly (readonly [section: string, key: string, row: unknown])[];
 
 // A pool, a fuel, a liquid or a population's slot can be new to an old thing; the rest comes with a new name alone.
 const ROWS: readonly (readonly [section: keyof State, ofNew: boolean])[] = [
@@ -66,8 +83,14 @@ const ROWS: readonly (readonly [section: keyof State, ofNew: boolean])[] = [
   ['population_slots', false],
 ];
 
+function put(state: State, rows: Changed): State {
+  const all = { ...rowsOf(state) };
+  for (const [section, key, row] of rows) all[section] = { ...all[section], [key]: row };
+  return all as unknown as State;
+}
+
 /** The starting rows the release has and the save lacks, as they are at the save's clock. */
-function lacking(saved: Rows, start: Rows, now: Rows, isNew: (id: string) => boolean): Added {
+function lacking(saved: Rows, start: Rows, now: Rows, isNew: (id: string) => boolean): Changed {
   const has = (rows: Rows, section: keyof State, key: string) =>
     Object.hasOwn(rows[section] ?? {}, key);
   return ROWS.flatMap(([section, ofNew]) =>
@@ -78,14 +101,51 @@ function lacking(saved: Rows, start: Rows, now: Rows, isNew: (id: string) => boo
   );
 }
 
-/** A new game's player stands: a pool added to one who sits, rests or sleeps recovers at that position's rate. */
-function paced(world: World, key: string, row: unknown) {
-  if ((row as { rate?: number }).rate === undefined) return row;
-  const { resource } = JSON.parse(key) as { resource: DefinitionRef };
-  const rates = world.cartridge.resources![refString(resource)]!.regen!.by_position;
-  const position = positionOf(world, world.character) as keyof typeof rates;
-  return { ...(row as object), rate: rates[position] };
+/**
+ * A pool's row as the release's numbers allow it. Above the maximum it is the maximum. One that recovers at another
+ * pace than the player's position has here starts that pace now, from its stored value: what it earned since then
+ * cannot be told, for the old pace's interval is not in the save.
+ */
+function pool(world: World, at: string, row: Stored): Stored {
+  const { resource, entity_id } = JSON.parse(at) as {
+    resource: DefinitionRef;
+    entity_id: EntityId;
+  };
+  const born = world.state.created?.[entity_id]?.origin;
+  const spec =
+    born?.kind === 'spawned'
+      ? world.populationSpecs[key(born.by)]?.hp
+      : resourceSpec(world, entity_id, resource);
+  if (!spec) return row;
+  const fit = capped(row, spec.maximum)!;
+  const regen = entity_id === bodyOf(world, world.character) ? spec.regen : undefined;
+  const rate = regen?.by_position[positionOf(world, world.character) as 'standing'];
+  if (fit.rate === rate && !(regen && fit.remainder! >= regen.every)) return fit;
+  const now = { value: fit.value, at: Math.max(fit.at, world.state.clock) }; // one from the future stays damage
+  return rate === undefined ? now : { ...now, rate, remainder: 0 };
 }
+
+const LIMITED: Record<string, (world: World, at: string, row: never) => unknown> = {
+  resources: pool,
+  fuel(world, item, row: FuelRow) {
+    const spec = world.fuelSpecs[item];
+    if (!spec || row.remaining <= spec.capacity) return row;
+    const burnt = fuelAt(row, spec, world.state.clock);
+    return { ...burnt, remaining: Math.min(burnt.remaining, spec.capacity) };
+  },
+  liquids(world, item, row: LiquidRow) {
+    const most = world.liquidSpecs[item]?.capacity;
+    return row.quantity > most ? { ...row, quantity: most } : row;
+  },
+};
+
+/** The rows the release's numbers do not allow, as it allows them. */
+const corrected = (world: World): Changed =>
+  Object.entries(LIMITED).flatMap(([section, fit]) =>
+    Object.entries(rowsOf(world.state)[section] ?? {})
+      .map(([at, row]) => [section, at, fit(world, at, row as never)] as const)
+      .filter(([, at, row]) => !same(row, rowsOf(world.state)[section]![at])),
+  );
 
 // What an ordinary load takes for granted, since the release that wrote the save had it.
 const SOURCES = { reaction: 'reactions', order: 'services', scene: 'scenes' } as const;
@@ -106,12 +166,31 @@ function plays(world: World, start: World) {
   );
 }
 
+/** The world once the time away owed now is settled, by the clock that settles it at every open; nothing is saved. */
+function settled(s: Omit<Story, 'db'>, db: Db): World | undefined {
+  const { time } = s.host;
+  if (!time || !s.world.cartridge.manifest.time_policy) return s.world;
+  const reads: Db = {
+    getFirstSync: (q, ...p) => db.getFirstSync(q, ...p),
+    getAllSync: (q, ...p) => db.getAllSync(q, ...p),
+    execSync() {},
+    runSync() {},
+    isInTransactionSync: () => false,
+  };
+  const trial: Story = { ...s, db: reads, untraced: true };
+  const clock = new ClockDriver(trial, time, () => {});
+  let status = clock.pulse('resume', s.meta.run_id);
+  while (status.kind === 'catching_up') status = clock.pulse('drain', s.meta.run_id);
+  return status.kind === 'ready' ? trial.world : undefined;
+}
+
 /** The save in the release's world, in memory, with the rows that takes; undefined when it does not fit. */
-function tried(db: Db, { fresh }: Release, { world_context_id }: Pin, names: readonly string[]) {
-  const context = world_context_id as WorldContextId;
+function tried(db: Db, release: Release, pin: Pin, names: readonly string[], host: Host) {
+  const { fresh } = release;
+  const context = pin.world_context_id as WorldContextId;
   const at = (clock?: number) =>
     startWorld(fresh.cartridge, context, fresh.state.rng, names, clock);
-  let added: Added = [];
+  let rows: Changed = [];
   try {
     const start = at();
     const isNew = new Set(
@@ -119,18 +198,27 @@ function tried(db: Db, { fresh }: Release, { world_context_id }: Pin, names: rea
     );
     const grow = (state: State) => {
       const [first, now] = [start.world, at(state.clock).world].map((w) => rowsOf(w.state));
-      added = lacking(rowsOf(state), first!, now!, (key) => isNew.has(key as never)).map(
-        ([section, key, row]) => [section, key, paced({ ...start.world, state }, key, row)],
-      );
-      const grown = { ...rowsOf(state) };
-      for (const [section, key, row] of added) grown[section] = { ...grown[section], [key]: row };
-      return grown as unknown as State;
+      const added = lacking(rowsOf(state), first!, now!, (key) => isNew.has(key as never));
+      const grown = put(state, added);
+      const changed = corrected({ ...start.world, state: grown });
+      rows = [...added, ...changed];
+      return put(grown, changed);
     };
     const loaded = load(db, start.world, unsaved, false, grow);
     if (!loaded || !plays(loaded.world, start.world)) return undefined;
-    return { meta: loaded.meta, names: start.names, added };
+    const story = {
+      releases: [release] as const,
+      fresh: start.world,
+      host,
+      behind: false,
+      ...loaded,
+    };
+    const later = settled(story, db);
+    if (!later || !plays(later, start.world)) return undefined;
+    return { meta: loaded.meta, names: start.names, rows };
   } catch (e) {
-    if (e instanceof TypeError || e instanceof KernelError) return undefined;
+    if (e instanceof TypeError || e instanceof KernelError || e instanceof CatchUpRefusedError)
+      return undefined;
     throw e; // SQLite's own, or I/O: it says nothing of the fit
   }
 }
@@ -138,12 +226,11 @@ const unsaved = () => {
   throw new Error('no save to fit'); // mutate-skip: never reached, `pin` came from the save row this would make
 };
 
-/** The save's identity once its pin has moved, in one transaction with the rows a fit adds (save.md). */
-export function repin(db: Db, meta: Meta, to: Record<string, unknown>, added: Added = []): Meta {
+/** The save's identity once its pin has moved, in one transaction with the rows a fit writes (save.md). */
+export function repin(db: Db, meta: Meta, to: Record<string, unknown>, rows: Changed = []): Meta {
   const pin = { ...meta.pin, ...to } as Meta['pin'];
   const writes = () => {
-    for (const [section, key, row] of added)
-      db.runSync('INSERT INTO state_row VALUES (?, ?, ?)', section, key, encode(row as Json));
+    for (const [section, key, row] of rows) db.runSync(UPSERT, section, key, encode(row as Json));
     db.runSync('UPDATE save SET pin = ?', encode(pin));
   };
   if (!transaction(db, writes))
@@ -163,17 +250,18 @@ export const opens = (releases: readonly Release[], pin: Meta['pin']) =>
 
 /**
  * The save's pin, moved into the release that carries it when one does and the save fits; else as it was, and nothing
- * written. `spare` first makes a whole copy of the save as it is; without one there is no fit.
+ * written. `spare` first makes a whole copy of the save as it is. Without one the open throws, and offers no Start
+ * over: nothing is wrong with the save.
  */
-export function fitted(db: Db, releases: readonly Release[], pin: Pin, spare?: (db: Db) => void) {
-  const release = spare && !opens(releases, pin) && carrier(releases, pin);
+export function fitted(db: Db, releases: readonly Release[], pin: Pin, host: Host) {
+  const release = host.spare && !opens(releases, pin) && carrier(releases, pin);
   const names = release ? listed(pin) : undefined;
-  const next = release && names && tried(db, release, pin, names);
+  const next = release && names && tried(db, release, pin, names, host);
   if (!next) return pin;
   try {
-    spare(db);
+    host.spare!(db);
   } catch {
-    return pin;
+    throw new Error('no whole copy of the save could be made'); // not the cause: its words may read as damage
   }
-  return repin(db, next.meta, { ...pinOf(release), names: next.names }, next.added).pin;
+  return repin(db, next.meta, { ...pinOf(release), names: next.names }, next.rows).pin;
 }

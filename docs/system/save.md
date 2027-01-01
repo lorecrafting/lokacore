@@ -92,13 +92,15 @@ place, and a new one goes to the end. So a new room cannot move the player.
 1. **Try it in memory.** The release's world is built with the saved names and the new ones. The save gets the starting
    rows it lacks, as they are at its own clock, so no job is in the past. A container, a created thing and a job come
    with a new name only: play removes such rows, and an old one stays gone. A pool, a fuel, a liquid and a population's
-   plan or slot is added wherever the release has one and the save has none; a recovering pool at the rate of the
-   player's position. A new population starts with its first members; a new place in an old one fills in play.
+   plan or slot is added wherever the release has one and the save has none. A new population starts with its first
+   members; a new place in an old one fills in play. Then the old rows a changed number forbids are corrected (below).
 2. **Check it.** Every check of an ordinary load, custody and `damaged()` always on, and the first screen; and no row of a
-   job, an open choice or a population that the release no longer has.
-3. **Copy it.** Today's [spare copy](#the-spare-copy) is made of the save as it is, and read whole. Without one there is no fit.
-4. **Write it.** The added rows and the pin (the release's hashes, kernel_api, lock and the longer `names`) go in one
-   transaction. No old row, receipt or head changes. Then the save opens as any does.
+   job, an open choice or a population that the release no longer has. Then the time away owed now is settled, by the
+   [clock](#durable-elapsed-sessions) every open uses, on a database that keeps nothing, and the checks run again.
+3. **Copy it.** Today's [spare copy](#the-spare-copy) is made of the save as it is, and read whole. Without one nothing is
+   written and the open throws: the page says the save is kept, and offers no Start over.
+4. **Write it.** The added and corrected rows and the pin (the release's hashes, kernel_api, lock and the longer `names`)
+   go in one transaction. No other row, receipt or head changes. Then the save opens as any does.
 
 A save that does not fit is `pinned_release_missing`, with nothing written. So is one without `names`, from before they
 were kept. Damage SQLite finds while reading is still `save_corrupt`. A failed or unknown COMMIT throws and offers no
@@ -107,15 +109,18 @@ Start over: the save is the old one or the fitted one, and either opens next tim
 So the author adds and changes, and never removes or renames. A removed room nobody is in opens; a removed thing, a
 lowered population cap or a changed cartridge `version` refuses.
 
-An old row is never changed, so a changed number is refused when the save holds a row the new number does not allow. Two
-of these refuse nearly every save: an NPC's or a recovering pool's maximum set below the value it has, and another
-recovery rate for the position the player is in (`resource.ts`, `recoveryFault`). Also refused: a new thing in a
-container the player's save has filled, an NPC's hour moved while its old one waits, and a first use of `knowledge`.
-A plain pool (coins) reads as its lowered maximum. Opened as it stands: a new thing on an NPC who is dead in the save
-stays with him, out of reach, so a needed one goes elsewhere. The time away is counted after the fit is written: a catch-up the rules refuse there is
-`save_corrupt`, as at any open.
+**A changed number** corrects what it makes impossible in an old row, and nothing else. A pool, an NPC's health, a fuel or
+a liquid above its new maximum becomes that maximum. No value is raised, and one within its bounds stays. When the player's
+pool recovers at another rate in the position he is in, or begins or stops to recover, the new pace starts at the save's
+clock from the stored value. What it earned since the row was written is lost: the old interval, and so the amount, is
+not in the save. A changed interval (`every`) at the same rate cannot be seen in the save: the time since the row was
+written counts at the new one.
 
-Tests: `fit.test.ts`.
+Still refused: a value below a raised minimum, a lowered carrying limit the save is above, a new thing in a container the
+player's save has filled, an NPC's hour moved while its old one waits, and a first use of `knowledge`. Opened as it
+stands: a new thing on an NPC who is dead in the save stays with him, out of reach, so a needed one goes elsewhere.
+
+Tests: `fit.test.ts`, `fit_numbers.test.ts`.
 
 ### What reopen proves
 
