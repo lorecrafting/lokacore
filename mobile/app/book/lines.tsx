@@ -6,7 +6,6 @@ import type { GameView } from '../../packages/game-view/session.ts';
 import { plain } from './model.ts';
 import { LABEL } from './labels.ts';
 import { InkText, Reanimated } from './fade.ts';
-import { haptic } from './haptic';
 import { logMark, markDrawn, type DetailLine } from './logs.ts';
 import { GiltLine } from './GiltLine.tsx';
 import { useDry } from './press.ts';
@@ -277,12 +276,11 @@ export const unseen = {
  * that any press still sends (03 §14).
  * - Use: Passing, after a press throws.
  * - Rules: the message sits outside the button, since its accessibilityLabel replaces the
- *   children it reads. An error haptic once per fault, no sound.
+ *   children it reads. Its error haptic is BookView's, which no page turn mounts again; no sound.
  * - Story: Live.stories.tsx
  */
 export function Fault(p: { fault: string; startOver: () => void }) {
   const c = usePalette();
-  useEffect(() => haptic('error'), [p.fault]);
   return (
     <View style={{ alignItems: 'center' }}>
       <Text style={{ ...useType().small, color: c.dim }}>{p.fault}</Text>

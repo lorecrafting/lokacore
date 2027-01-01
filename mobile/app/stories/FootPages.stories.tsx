@@ -6,8 +6,10 @@ import { expect, waitFor } from 'storybook/test';
 import type { Saved } from './screen.tsx';
 import { drawn, loadBook } from './screen.tsx';
 import { boxesApart } from './boxes.ts';
+import { onPulse } from '../book/haptic.web.ts';
 import { LABEL } from '../book/labels.ts';
 import { Passing } from '../book/Passing.tsx';
+import { haptic } from '../book/tokens.ts';
 import RoomView from './views/room-npcs-items.json';
 import CombatView from './views/combat-one-foe.json';
 
@@ -21,7 +23,7 @@ const meta: Meta = {
 export default meta;
 
 type Shell = Parameters<typeof drawn>[1];
-type Shown = { saved: unknown; shell?: Shell; reading: string };
+type Shown = { saved: unknown; shell?: Shell; reading: string; turn?: number };
 let set: (s: Shown & { n: number }) => void; // the mounted story's setter
 const changing = (first: Shown): Pick<StoryObj, 'render'> => ({
   render: (_, context) => {
@@ -31,7 +33,7 @@ const changing = (first: Shown): Pick<StoryObj, 'render'> => ({
       const globals = { ...context.globals, reading: s.reading };
       return (
         <View testID={`shown-${s.n}`}>
-          {drawn(s.saved as Saved, s.shell, { ...context, globals })}
+          {drawn(s.saved as Saved, s.shell, { ...context, globals }, undefined, s.turn)}
         </View>
       );
     }
@@ -135,5 +137,26 @@ export const NewestLineInView: StoryObj = {
     await waitFor(() =>
       expect(last.getBoundingClientRect().bottom).toBeLessThan(over.getBoundingClientRect().top),
     );
+  },
+};
+
+// Breaks: a fault buzzes again at each page turn of a fight, or a second fault never does.
+export const FaultFeltOnce: StoryObj = {
+  ...changing({ saved: fight, reading: 'Standard' }),
+  name: 'Fault felt once',
+  play: async ({ canvas }) => {
+    const felt: string[] = [];
+    const stop = onPulse((kind) => felt.push(kind));
+    const after = async (fault: string, turn: number) => {
+      await show(canvas, { saved: fight, shell: { fault }, reading: 'Standard', turn });
+      await canvas.findByText(fault);
+      await new Promise((done) => setTimeout(done, haptic.gap * 2)); // closer ones are dropped
+      return felt.length;
+    };
+    await expect(await after('The save file is full.', 0)).toBe(1);
+    await expect(await after('The save file is full.', 1)).toBe(1);
+    await expect(await after('The save file is damaged.', 1)).toBe(2);
+    await expect(felt).toEqual(['error', 'error']);
+    stop();
   },
 };

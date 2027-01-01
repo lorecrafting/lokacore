@@ -39,6 +39,7 @@ import { Passing, quiet } from './Passing.tsx';
 import { presenter, type Button, type DetailLine } from './presenter.ts';
 import { footContext } from './UnderInk.tsx';
 import { NightSky } from './NightSky.tsx';
+import { haptic } from './haptic';
 import { HapticPulse } from './HapticPulse.tsx';
 import { PageTurn } from './PageTurn.tsx';
 import {
@@ -219,6 +220,8 @@ const routes = (p: ViewProps, g: ReturnType<typeof group>) => ({
 export function BookView(p: ViewProps) {
   const [foot, setFoot] = useState(0);
   useCueSounds(p.screen, p.flip.turn, p.resumes, p.flip.riffle);
+  const fault = p.screen.fault;
+  useEffect(() => void (fault && haptic('error')), [fault]); // here, not where it is drawn: a turn mounts a page again
   const shown = useType();
   const g = group(p.screen.buttons);
   const page = p.stack.at(-1);

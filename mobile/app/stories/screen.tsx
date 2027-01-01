@@ -117,6 +117,7 @@ export const drawn = (
   shell: Partial<Screen> | undefined,
   { loaded, globals }: Context,
   words?: Words,
+  turn = 0, // pages turned so far
 ) => {
   const { BookView } = loaded as { BookView: typeof View_ };
   return (
@@ -125,7 +126,7 @@ export const drawn = (
         palette={color[globals.palette as keyof typeof color] ?? color.light}
         screen={screenFrom(saved, shell, words)}
         stack={saved.stack}
-        flip={{ turn: 0, dir: 1 }}
+        flip={{ turn, dir: 1 }}
         go={fn()}
         press={fn()}
         refused={fn()}

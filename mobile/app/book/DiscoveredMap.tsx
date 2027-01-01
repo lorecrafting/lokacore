@@ -16,7 +16,7 @@ type At = { x: number; y: number };
 // room, a dot's radius, the current room's ring, and a stub's reach toward an exit's open dot. Rooms
 // and open dots lie whole touches apart, so no two dots' boxes meet. The margin keeps an edge stub's
 // touch target inside. ponytail: an up dot and a down dot of rooms one above the other can land on
-// one point; part them if a world ever has such a pair.
+// one point, as two facing exits that lead elsewhere can; part them if a world ever has such a pair.
 const [CELL, DOT, HERE, STUB] = [2 * size.touch, 6, 11, size.touch];
 const MARGIN = STUB + size.touch / 2 - CELL / 2;
 // Up and down point up-right and down-right, as the minimap's stair nodes do.

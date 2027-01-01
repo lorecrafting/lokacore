@@ -1,4 +1,4 @@
-// size: allow 528, status icon motion and press cases share this file's hook rig and cue publisher
+// size: allow 516, status icon motion and press cases share this file's hook rig and cue publisher
 // Press feedback, ink drying, status and head arrivals, error haptics: real components on a small hook
 // rig that keeps slots and honours effect deps, as React does.
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const { saidLabel } = await import('./Footer.tsx');
 const { Chip } = await import('./Chip.tsx');
 const { opacity } = await import('./tokens.ts');
 const { useCues } = await import('./cues.ts');
-const { Fault, LogLines } = await import('./lines.tsx');
+const { LogLines } = await import('./lines.tsx');
 const { dropLines, markDrawn, trimLog } = await import('./logs.ts');
 const { Control, Tap } = await import('./pages.tsx');
 const { RunningHead } = await import('./RunningHead.tsx');
@@ -498,21 +498,9 @@ test('the running head cross-fades a changed objective only', (t) => {
   assert.deepEqual(layers, [1, 0], 'old words full, new words clear, on the first frame');
 });
 
-// Breaks: every redraw of a fault or save error buzzes again, or neither buzzes at all; or a sound.
-test('Fault and the save error give one error haptic on arrival', (t) => {
+// Breaks: every redraw of a save error buzzes again, or it never buzzes; or a sound. A fault's: Pages/Foot.
+test('the save error gives one error haptic on arrival', (t) => {
   effects(t);
-  const shown = rig(t);
-  const fault = (message: string) =>
-    shown(() => nodes(Fault({ fault: message, startOver: () => {} })));
-  fault('not saved');
-  fault('not saved');
-  assert.deepEqual(g.bookDevice, [['haptic', 'error']]);
-  fault('still not saved');
-  assert.deepEqual(g.bookDevice, [
-    ['haptic', 'error'],
-    ['haptic', 'error'],
-  ]);
-  g.bookDevice = [];
   const page = rig(t);
   const failed = { kind: 'save_corrupt', message: 'row 4', startOver: true } as const;
   const save = () =>
