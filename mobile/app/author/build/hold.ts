@@ -44,6 +44,8 @@ export const oncePaused = (reload: () => void, by = Date.now() + 5000, busy = tr
     reload();
   }
 };
+/** Build's own reload is under way. */
+export const reloading = () => !!going;
 export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
 let watch: ReturnType<typeof setInterval> | undefined;
 /** Words typed for a box still to be drawn, the author gone from them (ahead.ts): no update comes before they are in it. */

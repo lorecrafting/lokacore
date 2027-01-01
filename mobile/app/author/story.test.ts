@@ -1,4 +1,4 @@
-// size: allow 535, one mocked /story and outline.json harness serves the tab's rows, edits and sheets
+// size: allow 559, one mocked /story and outline.json harness serves the tab's rows, edits and sheets
 // The Story page (author/build/story.tsx): each part's beats and how far they are, which press sends
 // which outline.json write, what Trace lists and Go there starts in. The rules of each beat edit are
 // outlineedit's (kernel/ts/test/author_mapedit.test.ts).
@@ -229,6 +229,42 @@ test("Rename with the field emptied removes beat 1's title; one Undo puts back t
   posts = [];
   await press('Undo Rename', 0, nodes(build.Strip({ children: 'book' })));
   assert.deepEqual(posts, [['/undo', { id: last }]]);
+});
+
+// Breaks (review of #1040): a title typed and never renamed goes with the tab unasked; or the browser asks for one typed back to
+// what it was, or renamed and not read again yet.
+test('closing the tab asks for a title until its Rename, and not for its own again', async () => {
+  const { asksFirst } = await import('./build/linedraft.ts');
+  Object.assign(globalThis, { document: { activeElement: null } });
+  const asks = () => {
+    let asked = false;
+    asksFirst({ preventDefault: () => (asked = true) } as never);
+    return asked;
+  };
+  await press('Edit part 1');
+  type('title', 'psi');
+  assert.equal(asks(), true);
+  type('title', 'Arrival');
+  assert.equal(asks(), false, 'typed back');
+  type('title', 'psi');
+  answer = [409, 'outline.json changed'];
+  await press('Rename');
+  assert.equal(asks(), true, 'refused');
+  answer = undefined;
+  await press('Rename');
+  assert.equal(asks(), false, 'renamed');
+  type('title', 'Arrival');
+  assert.equal(asks(), true, 'typed on, to what the story still shows');
+  await press('Rename'); // nothing typed
+  for (const now of ['phi', 'chi']) {
+    story.outline.parts[0] = now; // another, as its Undo brings
+    type('title', 'Arrival');
+    assert.equal(asks(), true, `over ${now}`);
+    await press('Rename');
+    story.outline.parts[0] = 'Arrival';
+    sheet(); // the story shows it
+  }
+  Object.assign(globalThis, { document: undefined });
 });
 
 // Breaks: Link… offering what the beat already holds, or sending the name (or the whole ref) it shows.
