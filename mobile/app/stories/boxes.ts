@@ -1,4 +1,4 @@
-// Every press has its own box (BOOK-UI-COMPONENTS.md, Grammar): the check preview.tsx runs after each page story.
+// Every press has its own box (BOOK-UI-COMPONENTS.md, Where each fact lives): the check preview.tsx runs after each page story.
 import { size } from '../book/tokens.ts';
 
 const PRESS = ['button', 'link', 'radio', 'switch', 'checkbox'].map((r) => `[role="${r}"]`);

@@ -184,7 +184,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
   room sentence.
 - Why: a shared strip opens the neighbour; on a shop shelf that spends money.
 - Do: lines one box apart (`Tap`), map rooms two boxes apart.
-- Source: [Grammar](../BOOK-UI-COMPONENTS.md#grammar) (loka-v1wne.1).
+- Source: [Where each fact lives](../BOOK-UI-COMPONENTS.md#where-each-fact-lives) (loka-v1wne.1).
 - Enforcement: `mobile/app/stories/boxes.ts`, run after every `Pages/` story and its `play`;
   [mobile-book-bleed-only-tap] forbids a negative vertical margin.
 
