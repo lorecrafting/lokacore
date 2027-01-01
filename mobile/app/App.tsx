@@ -1,3 +1,4 @@
+// size: allow 313, the save's spare copy: its files, the copy on hide and the press that plays on (loka-zdq12.10)
 // The Expo app shell (R6 SM, SM2): the book view over the real local authority and
 // expo-sqlite, or the screen for a save that does not open. The shell owns every phone-only API
 // (SQLite, fonts, Alert, the key-value store) and injects them; the logic is in
@@ -16,6 +17,7 @@ import {
 import Storage from 'expo-sqlite/kv-store';
 import { INSTALLED, KERNEL_ID, localSession } from '../authority/local-story/session';
 import type { Db } from '../authority/local-story/store.ts';
+import { phoneFiles, webFiles } from './spare-files.ts';
 import { webDb } from './sqlite-web.ts';
 import Book, { type Shell } from './book/Book.tsx';
 import { hint } from './book/model.ts';
@@ -48,8 +50,7 @@ export const fonts = {
 // (mobile lessons: a second handle on the same file crashes). A new file name: a save from before
 // R6 S3a has no identity row, so it would open as corrupt. Start over closes the handle before it
 // deletes the file (expo refuses to delete an open database).
-// deleteDatabaseSync removes the main file only; SQLite discards a -journal left beside the new,
-// empty file rather than replaying it, so nothing else needs deleting.
+// deleteDatabaseSync leaves a -journal; SQLite discards one beside a new, empty file.
 // The bundled chapter is the toolbox showcase (retired chapter: docs/decisions/owner-decision-retire-first-chapter-2026-10-21.md). One fixed
 // save name: web keeps a storage slot per file, so after a content change or a kernel_api bump the pinned-release
 // refusal offers Start over; earlier chapters' saves stay untouched.
@@ -80,12 +81,15 @@ if (
   (g.loka_dev_hash ??= chapter.sha256) !== chapter.sha256
 )
   reload();
+const close = () => {
+  db?.closeSync();
+  db = undefined;
+};
 const createSession = (open: () => Db) =>
   (g.loka_session ??= localSession(
     open,
     () => {
-      db?.closeSync();
-      db = undefined;
+      close();
       deleteDatabaseSync(NAME);
     },
     chapter,
@@ -105,6 +109,10 @@ const createSession = (open: () => Db) =>
             time: { wall: () => Date.now(), monotonic: () => performance.now() },
           }),
     },
+    // No spare copy of the author preview's save.
+    devCartridge
+      ? undefined
+      : (Platform.OS === 'web' ? webFiles : phoneFiles)(NAME, { held: () => db, close }),
   ));
 let session = g.loka_session;
 if (Platform.OS !== 'web') session ??= createSession(() => (db = openDatabaseSync(NAME)));
@@ -174,8 +182,9 @@ function transition(c: Clock, active: boolean) {
   c.ticked = undefined; // this transition's own pulse settles the gap
   c.stalled = false;
   cancel(c);
-  if (active) resume(c);
-  else for (const pulse of hide) if (current(c)) c.game.pulse(pulse);
+  if (active) return resume(c);
+  for (const pulse of hide) if (current(c)) c.game.pulse(pulse);
+  if (current(c)) session!.copy(); // after the pause is saved
 }
 
 type Recovery = { notify?: (healthy: boolean) => void; booked?: boolean; onBooked?: () => void };
@@ -258,6 +267,7 @@ function useWebSession() {
   return session;
 }
 
+// size: allow 42, the book, the save error with its two ways on, and the preview's Build around either
 export default function App() {
   const activeSession = useWebSession();
   const [loaded, fontError] = useFonts(fonts);
@@ -267,17 +277,18 @@ export default function App() {
   const recovered = useRef<Recovery>({});
   const [bookShell] = useState(() => shellFor(recovered));
   useElapsed(game, recovered);
-  const startOver = () => {
+  const fresh = (go: () => string | void) => () => {
     const before = activeSession!.game();
-    const why = activeSession!.startOver();
-    // Only a start over that replaced the game opens a fresh book; a failed one keeps this book
-    // and its log (which says why), so the log must not restart.
+    const why = go() ?? undefined;
+    // Only a start over (or a spare copy) that replaced the game opens a fresh book; a failed one keeps
+    // this book and its log (which says why), so the log must not restart.
     if (activeSession!.game() !== before) {
       if (devClock) resetPlace();
       setStarts((n) => n + 1);
     } else redraw({});
     return why;
   };
+  const startOver = fresh(() => activeSession!.startOver());
   useAuthorPanel({ redraw, session: { game: () => activeSession?.game() }, startOver }, game);
   if (!activeSession) return null;
   if (!loaded && !fontError) return null;
@@ -290,6 +301,7 @@ export default function App() {
     <SaveError
       failed={activeSession.failed()!}
       startOver={() => shell.confirm(startOver)}
+      playOn={fresh(() => activeSession.restore())}
       tryAgain={Platform.OS === 'web' ? () => location.reload() : undefined}
       haptics={shell.effects?.haptics?.get()}
       dev={devClock}

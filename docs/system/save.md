@@ -40,6 +40,7 @@ Refusals, nothing written:
 | `unsupported_save_format` | the `save` row's format is `loka-save-vN` with N above 2 (a newer app's; checked first) | no: the player updates the app |
 | `save_corrupt` | the head, a state row, the identity or the RNG does not parse; half a save (rows or receipts without their tables) | yes, in place; reports and the trace survive |
 | `save_corrupt` | SQLite says the file is not a database or a page is malformed (`store.ts:178`) | yes, but `newGame` throws: the host deletes the file (below) |
+| `save_corrupt` | a file without any table, or no file, beside a good [spare copy](#the-spare-copy); without a copy it is a first install, and a new game | yes: the host deletes the file |
 | `pinned_release_missing` | the app carries neither the release the pin names nor one with the same `rules_hash`, or the pin's kernel_api is not the installed one | yes, on the newest release |
 | `cartridge_error` | dev only (`host.dev`: `?dev=1`, `bin/loka check`): the bundled cartridge does not load, its genesis or first screen throws (drawn before the save is opened, so nothing is written), or a save whose rows parse does not restore under it or fails one of its checks (`session.ts` `built`, `store.ts` `restored`); the reply's message is the error's own text, naming the file when the error does (a failed check drops the shared `malformed JSON: ` tag); a release reports these as above | for a save that does not restore, yes, in place: a fresh save of the same files, which it never touches; for a cartridge that does not load, build or draw, no: the author fixes the files; the Build strip stays above it |
 
@@ -289,11 +290,52 @@ parent) pinned to it, with its own drawn world context and seed as in a new save
 and `head` tables whatever shape a corrupt save left them in; `report` rows and the trace stay
 (`start_over.test.ts` "an intact report table survives Start over in place"). If SQLite reports
 the file, or the report table or its index, corrupt, `replace` throws (`store.ts:186`) and the
-host's Start over deletes the whole file (`mobile/authority/local-story/session.ts:279`), so pending reports and the trace are
+host's Start over deletes the whole file (`mobile/authority/local-story/session.ts:307`), so pending reports and the trace are
 lost (`start_over.test.ts` "a corrupt … page: Start over gives a working save"; a PM decision in
 the [R6P plan](../archive/decisions/owner-decision-r6p-plan-2026-10-01.md); index-only damage is carried
 to [R12](future.md#production-story-app)). Memory adopts only after the commit; an
-unknown COMMIT fences like an invocation's. The host confirms with the player first.
+unknown COMMIT fences like an invocation's. The host confirms with the player first. Start over also removes the
+[spare copies](#the-spare-copy) and the damaged save set aside: after the new game is saved, or before the file is deleted.
+
+## The spare copy
+
+One copy of the save a day, offered when the save is damaged ([way to release](../decisions/owner-decision-way-to-release-2026-12-30.md),
+item 6; [design](../design/spare-copy-2026-12-31.md)). `mobile/authority/local-story/spare.ts` does it through a port
+(`Files`) that the app passes in (`mobile/app/spare-files.ts`). The author preview passes none, so it neither makes nor offers a copy.
+
+**Settings.** Each open names SQLite's own defaults, `journal_mode = DELETE` and `synchronous = FULL`: a killed app keeps every
+saved press. `fullfsync` is on only while a copy is written, since it makes every commit many times slower. So a power cut can still
+tear the save; the copy is the answer to that.
+
+**Making it.** On the first hide of a local day, after the pause is saved (`App.tsx` `transition`). `<save>.a` and
+`<save>.b` take turns. `PRAGMA user_version` is the day (yyyymmdd) the copy was made and marks it good; 0 is not good.
+
+1. Remove the file under the name that is not good, and set the save's own mark to 0 (a save played on from a copy has one).
+2. `VACUUM INTO` that name. It refuses a malformed page; killed, it leaves a whole file or an empty one.
+3. Open the copy with `openGame`, the open every start makes.
+4. Mark it with the day.
+5. Remove the older copy.
+
+Stopped anywhere, a good copy is there, or the good save alone on the first day. A failure removes the new file and says
+nothing; the next hide tries again. A wrong value that still parses and passes every check at open is copied too.
+
+**Offering it.** Only when the save is `save_corrupt`, unreadable to SQLite, empty or gone, and only a copy that `openGame` has just
+opened, the newest first. A copy the game refuses (other rules) stays and is not offered. Opening a copy may move its pin to
+[other words](#when-only-words-changed) and adds the time away, each in one transaction of its own, so it still opens after a kill there. No other refusal offers
+one: another tab, a full disk, an I/O error, a newer format, other rules, a cartridge error and an unconfirmed Start over
+have nothing wrong with the save.
+
+**Playing on from it.** The damaged save is set aside as `<save>.kept`, over an earlier one; an empty file is removed.
+Then `VACUUM INTO` writes the copy to the save's name, and the game opens it. The copy stays. Whatever fails, the same page
+offers it again. `.kept` is not opened again; it is there so that a sound save which a check of ours refused is not lost.
+
+- **Phone:** expo-file-system moves the file, so every kind of damage is kept. Its journal moves with it, to
+  `<save>.kept-journal`: it belongs to those bytes, and is never left beside the new save.
+- **Browser:** no file can be renamed there. SQLite's backup copies a save with a damaged page, but not one whose first page is
+  gone or that is cut short: that one is lost when the player plays on from the copy. A full disk or another failure leaves it in place.
+
+Tests: `spare.test.ts` (a process killed before each step included), `mobile/app/spare-files.test.ts`,
+`dev-save.test.ts` (the preview), `chapter.test.ts` (the hide).
 
 ## Narration on reopen
 

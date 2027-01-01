@@ -23,4 +23,4 @@ Behaviour: [Book UI](../system/book-ui.md). Earlier explorations and the foundat
 
 Approved, its first slice built: [a save survives an app update](save-across-updates-2026-12-31.md) (loka-tf2yw.22).
 
-Waiting for approval: [one spare copy of the save a day](spare-copy-2026-12-31.md) (loka-zdq12.10, loka-oehox).
+Approved: [one spare copy of the save a day](spare-copy-2026-12-31.md) (loka-zdq12.10, loka-oehox), built as [save](../system/save.md#the-spare-copy) says.

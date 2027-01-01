@@ -1,4 +1,4 @@
-// size: allow 325, the dev cartridge_error classification (loka-hcnlh.100.1) sits beside the refusals it splits from
+// size: allow 365, the dev cartridge_error classification (loka-hcnlh.100.1) and the spare copy's offer (loka-zdq12.10) sit beside the refusals they split
 import { ElapsedRecoveryError } from './elapsed-store.ts';
 import type {
   GameSubscription,
@@ -18,6 +18,7 @@ import type { Cartridge, World } from '../../../kernel/ts/src/index.ts';
 import type { Failed, Game, GameSession, Intent, Reply } from '../../packages/game-view/session.ts';
 import { openStory, type Host } from './authority.ts';
 import { damaged } from './shape-save.ts';
+import { quietly, spareCopy, type Copy, type Files } from './spare.ts';
 import { corrupt, unreadable, type Db } from './store.ts';
 import { sessionInvoke, type SessionAttempt } from './invocation.ts';
 
@@ -250,10 +251,65 @@ const statusOf = (reply: Reply): ElapsedStatus =>
         : { kind: 'ready' };
 
 /** The refusal and its start over options, as the authority keeps them beyond the shared Failed. */
-type Local = Failed & { newGame?: () => { kind: string }; replace?: boolean };
+type Local = Failed & {
+  newGame?: () => { kind: string };
+  replace?: boolean;
+  copy?: Copy; // the spare copy the player may play on from
+  empty?: boolean; // the save's file holds nothing at all
+};
 type Why = Omit<Local, 'startOver'>;
 const offered = (f?: Why): Local | undefined =>
-  f && { ...f, startOver: !!(f.newGame || f.replace) }; // Start over is offered
+  f && { ...f, spare: f.copy?.day, startOver: !!(f.newGame || f.replace) }; // Start over is offered
+
+type Held = { db?: Db; game?: ReturnType<typeof openGame>; failed?: Why };
+type Spare = ReturnType<typeof spareCopy>;
+
+function reopen(s: Held, open: () => Db, play: (db: Db) => Held['game'], spare?: Spare) {
+  try {
+    const db = (s.db ??= open());
+    // SQLite's defaults, named (save.md, The spare copy): a killed app keeps every saved press. What stops them
+    // stops the open too, which says why.
+    quietly(() => db.execSync('PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL'));
+    spare?.refuseLost(db);
+    s.game = play(db);
+    s.failed = undefined;
+  } catch (e) {
+    const { message, cause } = e as Error & { cause?: Local };
+    const replace = corrupt(e) || !!cause?.replace;
+    const damaged = replace || cause?.kind === 'save_corrupt';
+    const copy = damaged ? quietly(() => spare?.find()) : undefined;
+    s.game = undefined;
+    s.failed = { ...(cause as Local), message, replace, copy };
+  }
+}
+
+function startOver(s: Held, remove: () => void, again: () => void, spare?: Spare) {
+  const newGame = s.game?.newGame ?? s.failed?.newGame;
+  if (!newGame && !s.failed?.replace) return;
+  const fail = (f: Why) => void (s.failed = { ...f, code: undefined });
+  try {
+    if (newGame?.().kind === 'pending') {
+      s.game = undefined;
+      s.failed = { ...s.failed, message: '', newGame, copy: undefined, code: 'start_over_pending' };
+      return;
+    }
+    if (newGame) {
+      quietly(() => spare?.forget());
+      return again();
+    }
+  } catch (e) {
+    const { message } = e as Error;
+    if (!corrupt(e)) return s.game ? message : fail({ ...s.failed, message });
+  }
+  try {
+    [s.game, s.db] = [undefined, undefined]; // the handle goes with the file
+    spare?.forget(); // first: a copy beside no save would be offered
+    remove();
+    again();
+  } catch (e) {
+    fail({ message: (e as Error).message, replace: true });
+  }
+}
 
 /**
  * The game on the save file, or why it does not open, and start over (10 §31: the host has the
@@ -266,44 +322,37 @@ const offered = (f?: Why): Local | undefined =>
  * fails otherwise keeps the game being played and returns why; one whose outcome is unknown does
  * not (its next press would settle the new game, then apply to it): `start_over_pending`, a
  * code only that outcome sets, so a failed retry shows its own error.
+ * With `files` a damaged, empty or missing save offers its spare copy (spare.ts) beside Start over;
+ * no other refusal does, since nothing is wrong with the save there.
  */
-export function localSession(open: () => Db, remove: () => void, items: Bundled, host: HostPart) {
-  const s: { db?: Db; game?: ReturnType<typeof openGame>; failed?: Why } = {};
-  const fail = (f: Why, code?: Failed['code']) => (s.failed = { ...f, code });
-  const reopen = () => {
-    try {
-      s.game = openGame((s.db ??= open()), items, host);
-      s.failed = undefined;
-    } catch (e) {
-      const { message, cause } = e as Error;
-      s.game = undefined;
-      fail({ ...(cause as Local), message, replace: corrupt(e) });
-    }
-  };
-  reopen();
+export function localSession(
+  open: () => Db,
+  remove: () => void,
+  items: Bundled,
+  host: HostPart,
+  files?: Files,
+) {
+  const s: Held = {};
+  const play = (db: Db) => openGame(db, items, host);
+  const spare = files && spareCopy(files, play, host.time!.wall);
+  const again = () => reopen(s, open, play, spare);
+  again();
   return {
     game: () => s.game,
     failed: () => offered(s.failed),
-    startOver(): string | undefined {
-      const newGame = s.game?.newGame ?? s.failed?.newGame;
-      if (!newGame && !s.failed?.replace) return;
-      try {
-        if (newGame?.().kind === 'pending') {
-          s.game = undefined;
-          return void fail({ ...s.failed, message: '', newGame }, 'start_over_pending');
-        }
-        if (newGame) return void reopen();
-      } catch (e) {
-        const { message } = e as Error;
-        if (!corrupt(e)) return s.game ? message : void fail({ ...s.failed, message });
-      }
-      try {
-        [s.game, s.db] = [undefined, undefined]; // the handle goes with the file
-        remove();
-        reopen();
-      } catch (e) {
-        fail({ message: (e as Error).message, replace: true });
-      }
+    startOver: (): string | undefined => startOver(s, remove, again, spare) ?? undefined,
+    /** Makes the day's spare copy, when the app is hidden. */
+    copy: () => void (s.game && s.db && spare?.copy(s.db)),
+    /** Plays on from the offered copy. Whatever fails, the copy stands and the same page offers it again. */
+    restore() {
+      const { copy, empty } = s.failed ?? {};
+      if (!copy) return;
+      quietly(() => spare!.restore(copy.suffix, empty, remove));
+      s.db = undefined;
+      again();
     },
-  } satisfies GameSession & { failed: () => Local | undefined };
+  } satisfies GameSession & { failed: () => Local | undefined } & Record<
+      'copy' | 'restore',
+      () => void
+    >;
 }

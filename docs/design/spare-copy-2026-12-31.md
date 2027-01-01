@@ -1,6 +1,6 @@
 # One spare copy of the save a day (loka-zdq12.10, loka-oehox)
 
-Design, not approved yet. Owner: one spare copy a day, offered when the save is damaged
+Design, approved by the PM 2026-12-31; [save](../system/save.md#the-spare-copy) is what is built. Owner: one spare copy a day, offered when the save is damaged
 ([record](../decisions/owner-decision-way-to-release-2026-12-30.md), item 6). "Mac" below is Node on an M1 with a
 public save of 4,000 random showcase presses: 9.8 MB, 1,344 receipts. Nothing here ran on a phone.
 
@@ -76,9 +76,9 @@ step 3: an opened copy would already be changed. That copy keeps the old save un
 open. Stopped anywhere, the copy is still there, and the page offers it again. `.kept` stays until another damaged save takes its
 place or the player starts over. So a sound save that a check of ours refused by mistake is not lost.
 
-**Limit:** expo-sqlite cannot rename a file. SQLite's backup call copied every save with a zeroed inner page, but not one
-with a zeroed first page or one cut in half. Those two are deleted, as Start over does today. Keeping them needs `expo-file-system`, a new
-native dependency, and does not help the web. I would not add it.
+**Setting it aside (PM, 2026-12-31):** expo-sqlite cannot rename a file. On the phone `expo-file-system` 57.0.7 does; expo 57 already
+depends on it and builds it in, so it is no new native code. In the browser SQLite's backup call copied every save with a
+zeroed inner page, but not one with a zeroed first page or one cut in half: there those two are lost.
 
 **A kernel fault of ours (loka-oehox).** The story opens and the foot shows `Time stopped: <code>` with Start over under it
 (`presenter.ts:69`, `lines.tsx:282`). For status `fault` it will show the approved "Your save is kept. Please don't
@@ -107,7 +107,7 @@ Start over keeps its confirm, which stays true.
 
 ## 8. Build: one PR, about 120 lines of code and 220 of tests
 
-New `mobile/authority/local-story/spare.ts` (copy, find, restore); `session.ts` (empty save, offer, restore, Start over);
+New `mobile/authority/local-story/spare.ts` (copy, find, restore) and `mobile/app/spare-files.ts` (the files of each platform); `session.ts` (empty save, offer, restore, Start over);
 `App.tsx` (names, settings, the hide); `SaveError.tsx`; `lines.tsx` and `Passing.tsx`; `save.md` and `book-ui.md`. Independent review, as it is an engine change.
 
 | Test, on real files | Break it catches |
@@ -128,8 +128,8 @@ on hide, whether iOS lets it finish, and SQLite's damage messages there.
 **Left out:** more than one day of copies, a list to choose from, going back to `.kept`, a word when a copy fails, export or
 cloud, repair of a damaged file.
 
-## Questions for the PM
+## Answers (PM, 2026-12-31)
 
-1. Two kinds of unreadable file are deleted when the player picks the copy (section 5). I recommend accepting that.
-2. Start over removes the copy too. I recommend yes.
-3. A kernel fault takes Start over off the foot and leaves it in Settings. I recommend yes.
+1. On the phone no damaged save is deleted (section 5). The browser's loss of two kinds is accepted.
+2. Start over removes the copies and `.kept`, behind its confirm.
+3. A kernel fault shows the approved sentence and no Start over at the foot; Settings keeps it.
