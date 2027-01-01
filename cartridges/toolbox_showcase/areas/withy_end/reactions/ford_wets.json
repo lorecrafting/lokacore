@@ -7,9 +7,19 @@
   "when": {
     "op": "not",
     "item": {
-      "op": "fact_compare",
-      "fact": "stones_found",
-      "equals": true
+      "op": "any",
+      "items": [
+        {
+          "op": "fact_compare",
+          "fact": "stones_found",
+          "equals": true
+        },
+        {
+          "op": "fact_compare",
+          "fact": "skill_wayfinding",
+          "equals": true
+        }
+      ]
     }
   },
   "silent": true,

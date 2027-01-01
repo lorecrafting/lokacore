@@ -1,0 +1,29 @@
+{
+  "keywords": [
+    "sela",
+    "ferrywoman"
+  ],
+  "name": "npc.sela.short",
+  "room_line": "npc.sela.room",
+  "description": "npc.sela.description",
+  "room": "withy_ford",
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 1
+    }
+  ],
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "status_active",
+        "subject": "self",
+        "status": "unseen"
+      },
+      "description": "npc.sela.hears"
+    }
+  ],
+  "words": {
+    "bare": "npc.sela.bare"
+  }
+}

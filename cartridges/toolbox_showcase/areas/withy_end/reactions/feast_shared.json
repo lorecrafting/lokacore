@@ -1,0 +1,41 @@
+{
+  "on": {
+    "event": "check_passed",
+    "check": "lay_feast"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "co_present": true
+    },
+    {
+      "op": "status.apply",
+      "status": "well_fed",
+      "co_present": true
+    },
+    {
+      "op": "status.apply",
+      "status": "well_fed"
+    },
+    {
+      "op": "status.apply",
+      "status": "calm"
+    },
+    {
+      "op": "status.apply",
+      "status": "heartened"
+    },
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "npc": "corm"
+    },
+    {
+      "op": "status.apply",
+      "status": "calm",
+      "npc": "osk"
+    }
+  ]
+}

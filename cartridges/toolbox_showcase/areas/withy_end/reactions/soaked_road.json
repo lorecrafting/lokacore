@@ -1,0 +1,18 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_road",
+    "player": true
+  },
+  "when": {
+    "op": "named",
+    "key": "withy_rain"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "status.apply",
+      "status": "soaked"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "actions.smoke_perch",
+  "aliases": [
+    "smoke"
+  ],
+  "target": {
+    "kind": "detail",
+    "room": "withy_hearth",
+    "detail": "withy_fire"
+  },
+  "priority": 5,
+  "check": {
+    "key": "smoke_perch",
+    "kind": "opposed",
+    "skill": "preserve"
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "perch_01",
+        "perch_02",
+        "perch_03"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.smoke_perch.needs"
+    },
+    "yield": {
+      "items": [
+        "smoked_perch_01",
+        "smoked_perch_02",
+        "smoked_perch_03"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.smoke_perch.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.smoke_perch.failure"
+      }
+    }
+  }
+}

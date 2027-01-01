@@ -1,0 +1,50 @@
+{
+  "keywords": [
+    "lamp",
+    "brass"
+  ],
+  "name": "item.chapel_lamp.short",
+  "room_line": "item.chapel_lamp.room",
+  "description": "item.chapel_lamp.description",
+  "location": {
+    "in": "room",
+    "room": "hospice_chapel"
+  },
+  "mass_grams": 300,
+  "tags": [
+    "lamp"
+  ],
+  "fuel": {
+    "kind": "source",
+    "capacity": 345600,
+    "initial": 345600,
+    "rate": 1,
+    "unit": "dripping",
+    "supply": "dripping",
+    "ignited": "light.chapel_lamp_ignited",
+    "doused": "light.chapel_lamp_doused",
+    "refueled": "light.chapel_lamp_refueled"
+  },
+  "words": {
+    "bare": "item.chapel_lamp.bare",
+    "article": "a"
+  },
+  "description_variants": [
+    {
+      "when": {
+        "op": "fact_compare",
+        "fact": "lamp_blessed",
+        "equals": true
+      },
+      "description": "item.chapel_lamp.description_washed"
+    },
+    {
+      "when": {
+        "op": "status_active",
+        "subject": "self",
+        "status": "cursed"
+      },
+      "description": "item.chapel_lamp.description_cursed"
+    }
+  ]
+}

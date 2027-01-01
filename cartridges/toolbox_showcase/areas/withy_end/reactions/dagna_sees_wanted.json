@@ -1,0 +1,44 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "hospice_gate",
+    "player": true
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "dagna"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "dagna",
+          "equals": true
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "status_active",
+          "subject": "self",
+          "status": "unseen"
+        }
+      },
+      {
+        "op": "status_active",
+        "subject": "self",
+        "status": "wanted"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.dagna_sees_wanted"
+    }
+  ]
+}

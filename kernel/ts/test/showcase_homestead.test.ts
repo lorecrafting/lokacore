@@ -91,7 +91,7 @@ test('homestead 1: west from fell_gate, the sign, the skill tree', () => {
   );
   assert.equal(
     rows.join(' '),
-    'blade:0:open break_fever:0:locked careful:null:locked carpentry:0:locked carving:0:locked changing:0:locked climb:0:locked cooking:0:open disarm:0:open draw_poison:0:locked herbs:0:open intimidate:0:open pick:0:open rare_herbs:null:locked restoring:0:open salves:0:locked stealth:0:open tend:0:open wayfinding:0:open whittling:0:open woodcutting:0:open',
+    'blade:0:open break_fever:0:locked carpentry:0:locked carving:0:locked changing:0:locked climb:0:locked cooking:0:open disarm:0:open draw_poison:0:locked feel_mood:0:open herbs:0:open intimidate:0:open know_lie:0:locked pick:0:open preserve:0:locked restoring:0:open stealth:0:open tales:0:open tend:0:open wayfinding:0:open whittling:0:open win_over:0:locked woodcutting:0:open',
   );
 });
 

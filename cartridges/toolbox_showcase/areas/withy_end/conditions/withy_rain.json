@@ -1,0 +1,16 @@
+{
+  "op": "all",
+  "items": [
+    {
+      "op": "sky",
+      "weather": "rain"
+    },
+    {
+      "op": "not",
+      "item": {
+        "op": "wearing",
+        "tag": "waterproof"
+      }
+    }
+  ]
+}

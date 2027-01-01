@@ -1,0 +1,14 @@
+{
+  "name": "skill.win_over.label",
+  "requirement": "skill.win_over.requirement",
+  "prerequisite": {
+    "op": "skill_compare",
+    "skill": "tales",
+    "at_least": 2
+  },
+  "growth": [
+    2,
+    4
+  ],
+  "profession": "profession.singer"
+}

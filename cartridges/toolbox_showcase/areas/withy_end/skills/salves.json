@@ -6,6 +6,7 @@
     "skill": "restoring",
     "at_least": 2
   },
+  "hidden": true,
   "growth": [
     4
   ],

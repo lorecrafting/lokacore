@@ -6,5 +6,6 @@
     "skill": "herbs",
     "at_least": 2
   },
+  "hidden": true,
   "profession": "profession.herbalist"
 }

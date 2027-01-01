@@ -12,26 +12,25 @@ sapper_cellar (-4,0,-2)  exits: up sapper_stair
 sapper_stair (-4,0,-1)  exits: down sapper_cellar, east lever_hall, north plate_passage, up -> combat/drill_yard
 
 ## NPCs (4)
-cellar_chief @sapper_cellar
-cellar_goblin @sapper_cellar
-chief @chief_den
-den_goblin @chief_den
+cellar_chief @sapper_cellar  immune.0 -> statuses/afraid
+cellar_goblin @sapper_cellar  description_variants.0.when.status -> statuses/afraid, name_variants.0.when.status -> statuses/afraid
+chief @chief_den  immune.0 -> statuses/afraid
+den_goblin @chief_den  description_variants.0.when.status -> statuses/afraid, name_variants.0.when.status -> statuses/afraid
 
 ## Items (2)
 bitters_skin @dial_vault
 cellar_skin @sapper_cellar
 
 ## Reactions (7)
-begone
+begone  steps.0.status -> statuses/afraid
 cellar_bites  steps.1.status -> statuses/poisoned
-cellar_chief_fell
+cellar_chief_fell  steps.0.status -> statuses/afraid
 cellar_springs @sapper_cellar  steps.1.status -> statuses/poisoned
-chief_fell
+chief_fell  steps.0.status -> statuses/afraid
 plate_bites  steps.1.status -> statuses/poisoned
 plate_springs @plate_passage  steps.1.status -> statuses/poisoned
 
-## Other (18)
-statuses/afraid
+## Other (17)
 liquids/bitters  cures.0 -> statuses/poisoned
 populations/cellar_goblins @sapper_cellar  corpse -> items/npc_corpse, item -> items/ear
 populations/den_goblins @chief_den  corpse -> items/npc_corpse, item -> items/ear
@@ -52,4 +51,4 @@ actions/turn_wheel_3
 
 ## Crosses the border
 Names other areas' rooms: sapper_stair.exits.up.to -> combat/drill_yard
-Names the root: statuses/poisoned (bitters, cellar_bites, cellar_springs, plate_bites, plate_springs); items/npc_corpse (cellar_goblins, den_goblins); items/ear (cellar_goblins, den_goblins); skills/disarm (disarm_cellar, disarm_plate)
+Names the root: statuses/poisoned (bitters, cellar_bites, cellar_springs, plate_bites, plate_springs); statuses/afraid (cellar_chief, cellar_goblin, chief, den_goblin, begone, cellar_chief_fell, chief_fell); items/npc_corpse (cellar_goblins, den_goblins); items/ear (cellar_goblins, den_goblins); skills/disarm (disarm_cellar, disarm_plate)
