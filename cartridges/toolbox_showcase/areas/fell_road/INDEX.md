@@ -13,7 +13,7 @@ woodstore (1,1,0)  exits: north smithy
 
 ## NPCs (3)
 drover @the_fold
-orla @still_room
+orla @still_room  description_variants.0.when.status -> statuses/heartened
 wat @shepherd_hut  description_variants.1.when.status -> statuses/chilled, schedule_cases.14.0.room -> low_wardle/warden_gate
 
 ## Items (23)
@@ -50,7 +50,7 @@ chilled_fold @the_fold  steps.0.status -> statuses/chilled
 chilled_hour  steps.0.status -> statuses/chilled
 fire_spreads
 flamma_sparks
-fold_song
+fold_song  steps.0.status -> statuses/heartened
 kindle
 overheated_enter @fell_top
 overheated_fold @the_fold
@@ -58,20 +58,19 @@ overheated_hour
 parched_enter @fell_top
 parched_fold @the_fold
 parched_hour
-soaked_enter @fell_top
-soaked_fold @the_fold
-soaked_hour
-song
-song_orla
+soaked_enter @fell_top  steps.0.status -> statuses/soaked
+soaked_fold @the_fold  steps.0.status -> statuses/soaked
+soaked_hour  steps.0.status -> statuses/soaked
+song  steps.0.status -> statuses/heartened
+song_orla  steps.0.status -> statuses/heartened
 wat_frost @fell_top  steps.0.status -> statuses/chilled
-wat_rain @fell_top
+wat_rain @fell_top  steps.0.status -> statuses/soaked
 windburnt_enter @fell_top
 windburnt_fold @the_fold
 windburnt_hour
 
-## Other (15)
+## Other (13)
 statuses/burning
-statuses/heartened
 actions/lift_store_bar
 statuses/overheated
 statuses/parched
@@ -79,7 +78,6 @@ actions/play_fold_song
 actions/play_song
 actions/quench  target.tool.liquid -> liquids/water
 actions/shove_drover
-statuses/soaked
 statuses/spent
 barriers/store_door
 actions/throw_bones
@@ -89,4 +87,4 @@ statuses/windburnt
 ## Crosses the border
 Names other areas' rooms: wat.schedule_cases.14.0.room -> low_wardle/warden_gate; fell_gate.exits.south.to -> hub/crossroads_inn; fell_gate.exits.west.to -> homestead/holding_lane; fell_top.exits.north.to -> withy_end/withy_road
 Named from the root: fell_road/parched <- liquids/water (cures.0); fell_road/wat <- reactions/tam_hears_wat (when.npc); fell_road/wat <- reactions/wat_at_gate (on.npc)
-Names the root: quests/carry_letter (wat_letter); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench); statuses/chilled (wat, chilled_enter, chilled_fold, chilled_hour, wat_frost)
+Names the root: quests/carry_letter (wat_letter); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench); statuses/heartened (orla, fold_song, song, song_orla); statuses/chilled (wat, chilled_enter, chilled_fold, chilled_hour, wat_frost); statuses/soaked (soaked_enter, soaked_fold, soaked_hour, wat_rain)

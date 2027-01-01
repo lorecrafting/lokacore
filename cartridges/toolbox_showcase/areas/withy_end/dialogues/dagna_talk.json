@@ -40,12 +40,22 @@
           "fact": "heard_gate_empty",
           "value": true
         }
-      ]
+      ],
+      "policy": {
+        "op": "visited_count",
+        "room": "hospice_gate",
+        "at_least": 1
+      }
     },
     "corm": {
       "label": "dialogue.dagna_talk.corm",
       "narration": "narration.dagna_talk.corm",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "visited_count",
+        "room": "hospice_gate",
+        "at_least": 1
+      }
     },
     "walk_on": {
       "label": "dialogue.dagna_talk.walk_on",

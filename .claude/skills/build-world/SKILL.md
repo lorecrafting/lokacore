@@ -99,6 +99,15 @@ Prefix each command with `mise exec --`. `<dir>` is `cartridges/<name>`; `$T` is
 - **A world on the real clock** (`time_policy` `real_elapsed`) refuses `wait` in a path file, and no path file can steal or
   light a lamp. Prove those ways in a kernel test, and say so.
 
+- **A talk's choice can only** set or adjust a fact, teach, grant a topic and narrate. For a state or a door, let a rule on
+  `check_passed`, `check_failed` or `fact_changed` do it; a thing done again and again needs a counting fact (`min`, `max`).
+- **A checked choice ends the talk.** One ask with an easy and a hard form needs two choices and two stamps, or a failed hard
+  ask also shuts the easy one.
+- **A teacher with many lessons** crowds the page with what is not open yet: `hidden: true` on a skill lists it only when its
+  `prerequisite` holds.
+- **A state that changes nothing** is refused: give it a small `modifies`, or make it permanent. List who reads each state
+  before you finish; one that nobody reads goes.
+
 ## Hand back
 
 - The map, the beats with their state, and each path played with how it ended. Say what you did not play.

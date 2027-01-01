@@ -1,0 +1,29 @@
+{
+  "keywords": [
+    "fenn",
+    "piper"
+  ],
+  "name": "npc.fenn.short",
+  "room_line": "npc.fenn.room",
+  "description": "npc.fenn.description",
+  "room": "withy_green",
+  "attributes": [
+    {
+      "attribute": "alertness",
+      "value": 1
+    }
+  ],
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "description": "npc.fenn.mended"
+    }
+  ],
+  "words": {
+    "bare": "npc.fenn.bare"
+  }
+}

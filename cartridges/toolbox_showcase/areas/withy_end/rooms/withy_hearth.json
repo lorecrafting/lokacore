@@ -18,6 +18,24 @@
       "description": "detail.withy_fire",
       "title": "detail.withy_fire.title",
       "rating": 1
+    },
+    "withy_table": {
+      "aliases": [
+        "table"
+      ],
+      "description": "detail.withy_table",
+      "title": "detail.withy_table.title",
+      "rating": 1,
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "skill_feast",
+            "equals": true
+          },
+          "description": "detail.withy_table.feast"
+        }
+      ]
     }
   }
 }

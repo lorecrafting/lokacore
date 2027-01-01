@@ -39,12 +39,32 @@
     "garden": {
       "label": "dialogue.quill_talk.garden",
       "narration": "narration.quill_talk.garden",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "any",
+        "items": [
+          {
+            "op": "visited_count",
+            "room": "hospice_gate",
+            "at_least": 1
+          },
+          {
+            "op": "visited_count",
+            "room": "withy_ledge",
+            "at_least": 1
+          }
+        ]
+      }
     },
     "lock": {
       "label": "dialogue.quill_talk.lock",
       "narration": "narration.quill_talk.lock",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "visited_count",
+        "room": "hospice_gate",
+        "at_least": 1
+      }
     },
     "press_key": {
       "label": "dialogue.quill_talk.press_key",

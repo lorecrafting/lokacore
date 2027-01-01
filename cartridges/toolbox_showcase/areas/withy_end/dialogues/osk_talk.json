@@ -1,0 +1,539 @@
+{
+  "npc": "osk",
+  "prompt": "dialogue.osk_talk.prompt",
+  "roles": {
+    "osk": {
+      "role": "npc",
+      "npc": "osk"
+    }
+  },
+  "choices": {
+    "cart": {
+      "label": "dialogue.osk_talk.cart",
+      "narration": "narration.osk_talk.cart",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "osk_asked",
+          "equals": true
+        }
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "osk_asked",
+          "value": true
+        }
+      ]
+    },
+    "reason": {
+      "label": "dialogue.osk_talk.why",
+      "narration": "narration.osk_talk.why",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "osk_asked",
+                "equals": true
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "osk_told",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "target",
+              "status": "calm"
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "target",
+              "status": "afraid"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.adjust",
+          "fact": "osk_pressed",
+          "amount": 1
+        }
+      ]
+    },
+    "feel": {
+      "label": "dialogue.osk_talk.feel",
+      "narration": "narration.osk_talk.feel",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "osk_asked",
+                "equals": true
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "osk_told",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "fact_compare",
+            "fact": "skill_feel_mood",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "osk_read",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "osk_read",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "osk_talk_feel",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.osk_talk.feel_failed"
+      }
+    },
+    "sit": {
+      "label": "dialogue.osk_talk.sit",
+      "narration": "narration.osk_talk.sit",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "osk_read",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "target",
+              "status": "calm"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.adjust",
+          "fact": "osk_sat_with",
+          "amount": 1
+        }
+      ]
+    },
+    "tale": {
+      "label": "dialogue.osk_talk.tale",
+      "narration": "narration.osk_talk.tale",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "skill_tales",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "target",
+              "status": "calm"
+            }
+          }
+        ]
+      },
+      "check": {
+        "key": "osk_talk_tale",
+        "kind": "opposed",
+        "skill": "tales",
+        "rating": 2,
+        "failure": "narration.osk_talk.tale_failed"
+      }
+    },
+    "secret": {
+      "label": "dialogue.osk_talk.secret",
+      "narration": "narration.osk_talk.secret",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "osk_asked",
+                "equals": true
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "osk_told",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "any",
+                "items": [
+                  {
+                    "op": "status_active",
+                    "subject": "target",
+                    "status": "calm"
+                  },
+                  {
+                    "op": "status_active",
+                    "subject": "self",
+                    "status": "heartened"
+                  }
+                ]
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "cursed"
+                }
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "wanted"
+                }
+              }
+            ]
+          },
+          {
+            "op": "time_since",
+            "fact": "osk_hushed",
+            "at_least": 3600
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "osk_told",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "osk_talk_secret",
+        "kind": "opposed",
+        "skill": "draw_secret",
+        "rating": 1,
+        "failure": "narration.osk_talk.secret_failed"
+      }
+    },
+    "secret_hard": {
+      "label": "dialogue.osk_talk.secret",
+      "narration": "narration.osk_talk.secret",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "osk_asked",
+                "equals": true
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "osk_told",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "all",
+              "items": [
+                {
+                  "op": "any",
+                  "items": [
+                    {
+                      "op": "status_active",
+                      "subject": "target",
+                      "status": "calm"
+                    },
+                    {
+                      "op": "status_active",
+                      "subject": "self",
+                      "status": "heartened"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "item": {
+                    "op": "status_active",
+                    "subject": "self",
+                    "status": "cursed"
+                  }
+                },
+                {
+                  "op": "not",
+                  "item": {
+                    "op": "status_active",
+                    "subject": "self",
+                    "status": "wanted"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "any",
+              "items": [
+                {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "cursed"
+                },
+                {
+                  "op": "status_active",
+                  "subject": "self",
+                  "status": "wanted"
+                }
+              ]
+            }
+          },
+          {
+            "op": "time_since",
+            "fact": "osk_hushed",
+            "at_least": 3600
+          },
+          {
+            "op": "time_since",
+            "fact": "osk_shut",
+            "at_least": 3600
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "osk_told",
+          "value": true
+        }
+      ],
+      "check": {
+        "key": "osk_talk_secret_hard",
+        "kind": "opposed",
+        "skill": "draw_secret",
+        "rating": 3,
+        "failure": "narration.osk_talk.secret_hard_failed"
+      }
+    },
+    "secret_no": {
+      "label": "dialogue.osk_talk.secret_no",
+      "narration": "narration.osk_talk.secret_no",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "osk_asked",
+                "equals": true
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "osk_told",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "op": "any",
+            "items": [
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "cursed"
+              },
+              {
+                "op": "status_active",
+                "subject": "self",
+                "status": "wanted"
+              }
+            ]
+          }
+        ]
+      },
+      "asked": true,
+      "narration_variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "status_active",
+              "subject": "self",
+              "status": "cursed"
+            }
+          },
+          "description": "narration.osk_talk.secret_no_wanted"
+        }
+      ]
+    },
+    "dare": {
+      "label": "dialogue.osk_talk.dare",
+      "narration": "narration.osk_talk.dare",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "osk_told",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "drain_echo",
+              "equals": true
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "drain_open",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "asked": true
+    },
+    "echo": {
+      "label": "dialogue.osk_talk.echo",
+      "narration": "narration.osk_talk.echo",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "osk_told",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "drain_echo",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "drain_open",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "drain_open",
+          "value": true
+        }
+      ]
+    },
+    "dry": {
+      "label": "dialogue.osk_talk.dry",
+      "narration": "narration.osk_talk.dry",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "osk_told",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "drain_open",
+            "equals": true
+          }
+        ]
+      },
+      "asked": true
+    },
+    "news": {
+      "label": "dialogue.osk_talk.news",
+      "narration": "narration.osk_talk.news",
+      "policy": {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.osk_talk.walk_on",
+      "narration": "narration.osk_talk.walk_on",
+      "then": "end"
+    }
+  }
+}

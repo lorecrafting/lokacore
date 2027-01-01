@@ -1,0 +1,51 @@
+{
+  "name": "actions.set_table",
+  "aliases": [
+    "cook"
+  ],
+  "target": {
+    "kind": "detail",
+    "room": "withy_hearth",
+    "detail": "withy_table"
+  },
+  "priority": 5,
+  "check": {
+    "key": "set_table",
+    "kind": "opposed",
+    "skill": "cooking"
+  },
+  "craft": {
+    "consume": {
+      "items": [
+        "perch_01",
+        "perch_02",
+        "perch_03"
+      ],
+      "quantity": 1,
+      "to": {
+        "in": "item",
+        "item": "withy_chest"
+      },
+      "reason": "craft.set_table.needs"
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.set_table.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.set_table.failure"
+      }
+    }
+  }
+}

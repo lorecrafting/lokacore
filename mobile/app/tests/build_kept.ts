@@ -1,5 +1,5 @@
 // size: allow 400, one case for each way typed words were lost, over one page set-up
-// npm run test:unsaved: what is typed is kept, in whichever place its field is drawn (docs/system/build/README.md).
+// npm run test:kept: what is typed is kept, in whichever place its field is drawn (docs/system/build/README.md).
 // Real keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

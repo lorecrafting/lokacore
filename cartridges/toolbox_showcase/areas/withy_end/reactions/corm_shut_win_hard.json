@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "check_failed",
+    "check": "corm_talk_win_hard"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.stamp",
+      "fact": "corm_shut"
+    }
+  ]
+}

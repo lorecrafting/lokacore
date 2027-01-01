@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gameView } from '../src/index.ts';
+import { pending } from '../src/mechanics/dialogue/shared.ts';
 import type { World } from '../src/runtime/decision.ts';
 import {
   DAY,
@@ -20,6 +21,7 @@ import {
   room,
   say,
   take,
+  talk,
   wait,
   where,
 } from './showcase_fixture.ts';
@@ -70,12 +72,12 @@ test('the key stays with a Corm who is awake, until the player can hide from him
 
 // Breaks: no nap; a nap nobody wakes from; the wicket left open behind a Corm who is back on his feet; a
 // player shut in by it.
-test('Corm sleeps on his feet from one to two: in by his key, and out by the window', () => {
+test('Corm sleeps on his feet while Dagna is indoors: in by his key, and out by the window', () => {
   let w = walk(hearth(), 'west', 'north', 'north');
-  refused(wait(w, 12 * HOUR + 1800).world, { type: 'take', item_id: id(w, 'item', 'wicket_key') });
-  w = wait(w, 13 * HOUR).world;
+  refused(wait(w, 14 * HOUR + 1800).world, { type: 'take', item_id: id(w, 'item', 'wicket_key') });
+  w = wait(w, 15 * HOUR).world;
   w = go(open(take(w, 'wicket_key')), 'north').world;
-  w = wait(w, 14 * HOUR).world;
+  w = wait(w, 16 * HOUR).world;
   refused(w, { type: 'move', direction: 'south' });
   w = walk(w, 'east', 'south', 'south', 'north', 'south', 'west', 'north'); // down the rock, and up it again
   refused(w, { type: 'perform', action: 'pick_wicket' });
@@ -173,7 +175,7 @@ test('a breath that ends in the drain leaves both ways out open, with no bottle 
   refused(walk(bench, 'south', 'west'), act('brew_divers_draught'));
 });
 
-// Breaks: a whistle that buys nothing, or a wicket that locks a friend in when Corm shuts it at two.
+// Breaks: a whistle that buys nothing, or a wicket that locks a friend in when Corm wakes and shuts it.
 test('the whistle from the drain makes the gate a door, in and out, in his sight', () => {
   let w = take(walk(drink(diver(), 'divers_draught'), 'down'), 'corm_whistle');
   w = walk(w, 'up', 'west', 'north');
@@ -188,16 +190,17 @@ const rooted = (w: World) => perform(walk(w, 'east', 'north', 'east'), 'pick_sle
 const steeped = () =>
   perform(take(walk(rooted(ibb()), 'west', 'south', 'east'), 'ale_jug'), 'steep_ale').world;
 
-// Breaks: plain ale that does the root's work; a watch that falls for it twice.
+// Breaks: plain ale that does the root's work; a root that Dagna's going out wakes him from; a watch that falls for it twice.
 test('the steeped jug puts Corm to sleep once, and the watch drinks no more of it', () => {
   const plain = walk(take(hearth(), 'ale_jug'), 'west', 'north', 'north');
   assert.ok(!asleep(say(plain, 'corm', 'ale').world, 'corm'));
   let w = say(walk(steeped(), 'west', 'north', 'north'), 'corm', 'ale_steeped').world;
   assert.ok(asleep(w, 'corm'));
   assert.equal(where(take(w, 'wicket_key'), w.body), room(w, 'hospice_gate'));
-  w = wait(w, 15 * HOUR).world;
+  assert.ok(asleep(wait(w, 10 * HOUR + 60).world, 'corm')); // Dagna goes out, and it is no nap
+  w = wait(w, 17 * HOUR).world;
   assert.ok(!asleep(w, 'corm'));
-  w = perform(wait(walk(w, 'south', 'east'), 16 * HOUR).world, 'pick_sleep_root').world;
+  w = perform(wait(walk(w, 'south', 'east'), 19 * HOUR).world, 'pick_sleep_root').world;
   w = perform(walk(w, 'west', 'south', 'east'), 'steep_ale').world;
   w = walk(w, 'west', 'north', 'north');
   assert.equal(say(w, 'corm', 'ale_no').lines[0], 'narration.corm_talk.ale_no');
@@ -205,13 +208,13 @@ test('the steeped jug puts Corm to sleep once, and the watch drinks no more of i
 
 // Breaks: smoke that spares whoever lit it; a player who never wakes, or wakes shut in, when the watch is back on its feet first.
 test('the root on the brazier takes you too, and lets you go, whoever wakes first', () => {
-  let w = walk(wait(rooted(ibb()), 13 * HOUR + 2400).world, 'west', 'north');
+  let w = walk(wait(rooted(ibb()), 15 * HOUR + 2400).world, 'west', 'north');
   w = perform(w, 'smoke_brazier').world;
   refused(w, { type: 'move', direction: 'south' });
-  w = wait(w, 14 * HOUR + 60).world;
+  w = wait(w, 16 * HOUR + 60).world;
   assert.ok(!asleep(w, 'corm'));
   refused(w, { type: 'move', direction: 'south' });
-  w = wait(w, 14 * HOUR + 1200).world;
+  w = wait(w, 16 * HOUR + 1200).world;
   refused(w, act('pick_wicket'));
   assert.equal(where(walk(w, 'south'), w.body), room(w, 'withy_ford'));
 });
@@ -281,4 +284,202 @@ test('night eyes find the knife in the dark, and the knife turns poison into a w
   w = perform(w, 'draw_poison').world;
   assert.ok(labels(w).includes('condition.bleeding') && !labels(w).includes('condition.poisoned'));
   refused(w, act('draw_poison'));
+});
+
+// The table, the tale and the quiet hour. Calm is one state with three ways to it, and talk reads it.
+const done = (w: World) => (pending(w, w.character) ? leave(w) : w);
+const learnt = (w: World, who: string, ...choices: string[]) =>
+  done(choices.reduce((x, c) => say(x, who, c).world, w));
+const atGate = (w: World) => walk(w, 'west', 'north', 'north');
+/** At the hearth, taught by Hanne, with `n` perch drawn an hour apart. */
+const cook = (n = 1) => {
+  let w = walk(learnt(hearth(), 'hanne', 'cook'), 'west', 'north');
+  for (let i = 0; i < n; i++) w = perform(wait(w, (7 + i) * HOUR + 60 * i).world, 'lift_net').world;
+  return walk(w, 'south', 'east');
+};
+/** On the green, a piper's pupil who can talk people round. */
+const piper = (w = hearth()) =>
+  learnt(walk(w, 'west'), 'fenn', 'tales', 'tell', 'tell', 'lesson_win');
+/** `choice` is not offered by `who` here. */
+const withheld = (w: World, who: string, choice: string) => {
+  const open = talk(w, who).world;
+  refused(open, {
+    type: 'choose',
+    choice_id: choice,
+    continuation_id: pending(open, open.character)![0],
+  });
+};
+const inCourt = (w: World) =>
+  assert.equal(where(go(w, 'north').world, w.body), room(w, 'hospice_court'));
+const has = (w: World, state: string) => labels(w).includes(`condition.${state}`);
+
+// Breaks: a hard man talked round without ease; ease that the talk does not read; a wicket that Corm's own nap
+// shuts on a friend, or that stays open all night; a back turned for good.
+test('Corm is talked round only when he is easy, and looks away until ten', () => {
+  let w = walk(piper(), 'north', 'north');
+  const cold = say(w, 'corm', 'turn_hard');
+  assert.equal(cold.lines[0], 'narration.corm_talk.win_hard_failed');
+  refused(done(cold.world), north);
+  withheld(done(cold.world), 'corm', 'turn_hard'); // not again this hour
+  w = walk(learnt(walk(w, 'south'), 'sela', 'feel'), 'north');
+  w = say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'turn').world;
+  w = wait(done(w), 16 * HOUR + 60).world;
+  inCourt(w);
+  w = wait(w, 22 * HOUR + 60).world;
+  refused(w, north);
+  say(wait(w, DAY + 7 * HOUR).world, 'corm', 'tale'); // his back is not turned for good
+});
+
+// Breaks: a dinner that eases nobody; a secret got out of a frightened man; a drain the ox leaves full.
+test('Osk tells over a dinner what he keeps to himself on his guard, and the drain runs dry', () => {
+  const tune = (w: World) =>
+    perform(take(walk(w, 'west', 'south', 'south', 'west'), 'lute'), 'play_song').world;
+  let w = walk(tune(cook()), 'east', 'north', 'north', 'east');
+  w = done(say(say(w, 'osk', 'cart').world, 'osk', 'reason').world);
+  w = walk(w, 'west');
+  w = learnt(w, 'fenn', 'tales', 'tell', 'tell', 'lesson_win', 'turn', 'turn', 'secret');
+  w = walk(wait(w, w.state.clock + HOUR / 2).world, 'east');
+  w = say(w, 'osk', 'secret_hard').world;
+  withheld(done(w), 'osk', 'secret_hard'); // not again this hour, on his guard
+  withheld(done(w), 'osk', 'echo');
+  w = perform(done(w), 'set_table').world;
+  assert.ok(has(w, 'well_fed') && has(w, 'calm'));
+  w = done(say(w, 'osk', 'secret').world);
+  w = perform(walk(w, 'west', 'north', 'east'), 'call_drain').world;
+  refused(w, down);
+  w = done(say(walk(w, 'west', 'south', 'east'), 'osk', 'echo').world);
+  assert.equal(
+    where(walk(w, 'west', 'north', 'east', 'down', 'north'), w.body),
+    room(w, 'hospice_cellar'),
+  );
+});
+
+// Breaks: three failed asks in one minute that do a lesson's work.
+test('a secret asked for untaught is kept for an hour', () => {
+  let w = cook();
+  w = done(say(say(w, 'osk', 'cart').world, 'osk', 'reason').world);
+  w = done(say(perform(w, 'set_table').world, 'osk', 'secret').world);
+  withheld(w, 'osk', 'secret');
+});
+
+// Breaks: a curse that putting the lamp down is enough for; a cursed player anybody will talk to; a lamp that cannot go back.
+test('the chapel lamp follows whoever takes it, until it stands in its ring again', () => {
+  let w = piper();
+  w = learnt(walk(w, 'north'), 'sela', 'feel');
+  w = walk(w, 'north');
+  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'turn').world);
+  w = take(walk(w, 'north', 'west'), 'chapel_lamp');
+  assert.ok(has(w, 'cursed'));
+  const dropped = play(w, { type: 'drop', item_id: id(w, 'item', 'chapel_lamp') }).world;
+  assert.ok(has(walk(dropped, 'east'), 'cursed'));
+  const nextDay = (x: World) =>
+    done(say(wait(walk(x, 'east', 'south'), DAY + 7 * HOUR).world, 'corm', 'tale').world);
+  withheld(nextDay(w), 'corm', 'turn');
+  w = perform(w, 'return_lamp').world;
+  assert.ok(!has(w, 'cursed'));
+  say(nextDay(w), 'corm', 'turn');
+});
+
+// Breaks: a fish that will not travel; a fed Dagna who watches on.
+test('a smoked perch shared at the brazier puts the night watch to sleep', () => {
+  let w = cook(3);
+  w = perform(perform(w, 'set_table').world, 'set_table').world;
+  w = learnt(w, 'hanne', 'preserve');
+  w = perform(w, 'smoke_perch').world;
+  refused(w, act('smoke_perch')); // no fresh one left
+  w = take(wait(w, 22 * HOUR + 600).world, 'wicket_key');
+  w = walk(w, 'west', 'north', 'north');
+  refused(w, wicket);
+  inCourt(open(perform(w, 'share_perch').world));
+});
+
+/** From the hearth and back, with `n` more perch. */
+const fish = (w: World, n: number) => {
+  w = walk(w, 'west', 'north');
+  for (let i = 0; i < n; i++)
+    w = perform(wait(w, w.state.clock + HOUR + 60).world, 'lift_net').world;
+  return walk(w, 'south', 'east');
+};
+
+// Breaks: a feast that stops at the door.
+test('a feast eases Corm from the other end of the village', () => {
+  let w = perform(fish(many(cook(3), 3, 'set_table'), 1), 'set_table').world;
+  w = fish(learnt(w, 'hanne', 'feast'), 2);
+  refused(w, act('lay_feast'));
+  w = wait(fish(w, 1), 16 * HOUR).world; // awake: Dagna is out
+  w = walk(perform(w, 'lay_feast').world, 'west', 'north', 'north');
+  w = wait(w, w.state.clock + 1900).world; // the player's own good heart has worn off by now
+  assert.equal(say(w, 'corm', 'turn').lines[0], 'narration.corm_talk.win_failed'); // easy, and nobody taught to ask
+});
+
+// Breaks: a lie nobody can catch him in; one caught by an untrained ear.
+test('Corm, caught in his lie, leaves the wicket open', () => {
+  let w = learnt(walk(hearth(), 'west', 'north'), 'sela', 'feel', 'try_corm', 'try_osk', 'lie');
+  const raw = done(say(walk(w, 'north'), 'corm', 'hours').world);
+  refused(done(say(raw, 'corm', 'lie').world), north);
+  w = learnt(w, 'sela', 'game', 'game');
+  w = walk(w, 'north');
+  withheld(w, 'corm', 'lie');
+  w = done(say(w, 'corm', 'hours').world);
+  inCourt(done(say(w, 'corm', 'lie').world));
+});
+
+// Breaks: water that takes an uneasy hand; a washed lamp that bites again; a lesson offered before the chapel is seen.
+test('the curse is washed off at the font, in quiet, with a night-flower, and the lamp is kept', () => {
+  let w = learnt(walk(diver(), 'west', 'south', 'east', 'up'), 'merrin', 'tend');
+  w = many(w, 2, 'tend_beds');
+  withheld(w, 'merrin', 'curse');
+  w = walk(w, 'down', 'west', 'north', 'east');
+  w = perform(walk(drink(w, 'divers_draught'), 'down'), 'pull_chain').world;
+  w = walk(w, 'north', 'up', 'north');
+  w = perform(
+    wait(perform(w, 'cover_flowers').world, w.state.clock + 3 * HOUR).world,
+    'pick_night_flower',
+  ).world;
+  w = take(walk(w, 'west', 'west'), 'chapel_lamp');
+  const home = ['east', 'east', 'south', 'down', 'south', 'up', 'west', 'south', 'east'];
+  const chapel = ['west', 'north', 'east', 'down', 'north', 'up', 'north', 'west', 'west'];
+  w = learnt(walk(w, ...home, 'up'), 'merrin', 'curse');
+  w = learnt(walk(w, 'down'), 'hanne', 'cook');
+  refused(walk(w, ...chapel), act('lift_curse'));
+  w = walk(perform(fish(w, 1), 'set_table').world, ...chapel);
+  w = perform(w, 'lift_curse').world;
+  assert.ok(!has(w, 'cursed'));
+  w = play(w, { type: 'drop', item_id: id(w, 'item', 'chapel_lamp') }).world;
+  assert.ok(!has(take(w, 'chapel_lamp'), 'cursed'));
+});
+
+// Breaks: rain that a bare hand climbs in; a rope no better than one.
+test('rain shuts the rock to bare hands, and not to a rope', () => {
+  let w = walk(hearth(), 'west');
+  w = done(say(walk(perform(w, 'draw_water').world, 'east'), 'hanne', 'take').world);
+  w = walk(w, 'west');
+  const ledge = (x: World) => walk(x, 'north', 'east');
+  let day = 0;
+  while (!has(ledge(w), 'soaked') && day < 40) w = wait(w, ++day * DAY + 12 * HOUR).world;
+  refused(wait(ledge(w), w.state.clock + 900).world, act('climb_rock')); // the ford has dried by now
+  perform(ledge(w), 'climb_rope');
+});
+
+// Breaks: an answer before its question (a rope for a rock nobody has seen).
+test('Hanne speaks of the rope once the rock has been seen', () => {
+  withheld(hearth(), 'hanne', 'rope');
+  withheld(hearth(), 'hanne', 'corm');
+  say(walk(hearth(), 'west', 'north', 'east', 'west', 'south', 'east'), 'hanne', 'rope');
+  say(walk(hearth(), 'west', 'north', 'north', 'south', 'south', 'east'), 'hanne', 'corm');
+});
+
+// Breaks: a healer who sees nothing; one line for each trouble, all at once.
+test('Merrin says one thing, about the worst of it, to a player poisoned and cursed', () => {
+  const sees = (r: { lines: string[] }) =>
+    r.lines.filter((l) => l.startsWith('narration.merrin_sees'));
+  let w = learnt(walk(piper(), 'north'), 'sela', 'feel');
+  w = walk(w, 'north');
+  w = done(say(say(say(w, 'corm', 'feel').world, 'corm', 'boy').world, 'corm', 'turn').world);
+  w = take(walk(w, 'north', 'west'), 'chapel_lamp');
+  const up = (x: World) => go(walk(x, 'south', 'south', 'south', 'east'), 'up');
+  assert.deepEqual(sees(up(walk(w, 'east'))), ['narration.merrin_sees_curse']);
+  w = walk(w, 'east', 'east', 'west');
+  assert.ok(has(w, 'poisoned') && has(w, 'cursed'));
+  assert.deepEqual(sees(up(w)), ['narration.merrin_sees_poison']);
 });

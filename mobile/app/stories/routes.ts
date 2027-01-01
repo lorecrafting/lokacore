@@ -19,7 +19,8 @@ const wait =
   (b) => {
     b.clock.wall += ms;
     b.clock.mono += ms;
-    (b.game as unknown as { pulse(): unknown }).pulse();
+    // A pulse runs at most 16 steps of the catch-up; the people who come and go by the hour take more.
+    while ((b.game as unknown as { pulse(): { kind: string } }).pulse().kind === 'catching_up');
   };
 // 07:00 + 14 h at the showcase's 50 logical s per real s: 21:00, night (its solar cut at 20:00).
 const night = wait(1_008_000);

@@ -12,6 +12,10 @@
     {
       "op": "status.cure",
       "status": "wet"
+    },
+    {
+      "op": "status.cure",
+      "status": "soaked"
     }
   ]
 }
