@@ -266,8 +266,9 @@ test('closing the tab asks for words not saved, wherever they wait, and for noth
     ['a step begun with words', begun(say('psi')), true],
     ['a step begun with a number', begun(say('~'), 5), true],
     ['a step begun', begun(say('~')), false],
-    ['a name for a New', name('+worlds', { value: 'psi' }), true],
-    ['a name left', name('+worlds', { value: '' }), false],
+    ['a step begun, its number emptied', begun(say('~'), ''), false],
+    ['a name for a new entry', name(key(TALK, 'choices', '+'), { value: 'psi' }), true],
+    ['a name left', name(key(TALK, 'choices', '+'), { value: '' }), false],
     ['a name with a box of its own', name('money npc_1', { value: 'psi', dataset: { box: 'money npc_1' } }), true], // prettier-ignore
     ['words for an Add not answered', () => cursorIn({ id: 'loka-ahead', value: 'psi' }), true],
     ['a search', () => cursorIn({ value: 'psi', dataset: { finds: '' } }), false],
