@@ -273,6 +273,8 @@ test('night eyes find the knife in the dark, and the knife turns poison into a w
   w = perform(w, 'follow_marks').world;
   w = walk(w, 'up', 'south', 'west', 'south', 'east', 'up');
   refused(w, act('draw_poison_ward'));
+  const knife = id(w, 'item', 'sisters_knife');
+  refused(play(w, { type: 'drop', item_id: knife }).world, act('draw_poison'));
   const untaught = perform(w, 'draw_poison').world;
   assert.ok(labels(untaught).includes('condition.poisoned'));
   w = leave(say(w, 'merrin', 'poison').world);

@@ -14,5 +14,9 @@
   "words": {
     "bare": "item.withy_chest.bare",
     "article": "a"
-  }
+  },
+  "immune": [
+    "growing",
+    "growing_croft"
+  ]
 }

@@ -42,15 +42,7 @@
           },
           "description": "narration.corm_talk.let_in_after"
         }
-      ],
-      "policy": {
-        "op": "not",
-        "item": {
-          "op": "fact_compare",
-          "fact": "corm_friend",
-          "equals": true
-        }
-      }
+      ]
     },
     "hours": {
       "label": "dialogue.corm_talk.hours",
