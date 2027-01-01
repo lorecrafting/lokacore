@@ -60,7 +60,7 @@ test('no lesson: dry hands up the rock, a shoulder to the press, and the book be
   assert.ok(labels(w).includes(WET));
   refused(w, { type: 'perform', action: 'climb_rock' });
   w = wait(w, 8 * HOUR).world;
-  const hp = pool(w, 'hp');
+  const hp = pool(w, 'hp')!;
   w = perform(w, 'climb_rock').world;
   assert.equal(pool(w, 'hp'), hp - 4);
   w = walk(w, 'north', 'down');
