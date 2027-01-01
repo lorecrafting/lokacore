@@ -599,9 +599,9 @@
     "slot": "wield",
     "weapon": {
      "attack": {
-      "attacks": 3,
+      "attacks": 2,
       "chance": 60,
-      "damage_max": 2,
+      "damage_max": 3,
       "damage_min": 1,
       "kind": "physical"
      },
@@ -715,8 +715,8 @@
      "kind": "resource",
      "key": "hp"
     },
-    "current": 10,
-    "maximum": 10,
+    "current": 20,
+    "maximum": 20,
     "band": "ready",
     "tone": "normal"
    },

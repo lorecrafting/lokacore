@@ -72,7 +72,7 @@ emits `status_expired` only (an expired job skips the tick, `kernel/ts/src/mecha
 - On the green from 13:00 to 14:00 he is hostile too: a player who walks onto the green then is
   engaged there (G11: an ordinary move into his room), a player already there is not. Intended: it is
   a found-out moment and a detour, not a wall. His attack chance is 0, so no damage lands; the
-  player unarmed lands nothing and with #369's sword hits for no loss; Flee from the green has five
+  player's fists and #369's sword alike hit his mail for no loss; Flee from the green has five
   exits (a draw), and the encounter ends once they are apart.
 
 ## Pattern 3: the burnt letter (an echo)

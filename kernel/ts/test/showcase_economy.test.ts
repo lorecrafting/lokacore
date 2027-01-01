@@ -466,7 +466,7 @@ test('economy yard theft: lift the yard purse hidden and seen; the fence pays ou
     describeEntity(back, back.character, watchman, 'description'),
     'npc.watchman.description_wanted',
   );
-  const round = wait(back, back.state.clock + 150).events;
+  const round = wait(back, back.state.clock + 300).events;
   assert.equal(
     round.find((e) => e.type === 'attack_result' && e.attacker_id === watchman)?.hit,
     false,

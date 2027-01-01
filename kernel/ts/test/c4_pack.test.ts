@@ -217,7 +217,7 @@ test('two healthy rounds use the selected helper for its actual attack', () => {
     [h1, w.body],
     [w.body, h2],
   ]);
-  assert.equal(level(second.world, w.body, resourceRef(w, 'hp')), 8);
+  assert.equal(level(second.world, w.body, resourceRef(w, 'hp')), 18);
   assert.equal(level(second.world, h2, resourceRef(w, 'hp')), 6);
   assert.equal(level(second.world, h1, resourceRef(w, 'hp')), 8);
 });
@@ -287,7 +287,7 @@ test('player-first selected death skips retaliation and repairs to the surviving
   const w = fixture();
   const result = due(begun(wounded(w, 1)));
   assert.equal(result.decision.kind, 'accepted', JSON.stringify(result.decision));
-  assert.equal(level(result.world, w.body, resourceRef(w, 'hp')), 10);
+  assert.equal(level(result.world, w.body, resourceRef(w, 'hp')), 20);
   assert.equal(level(result.world, h2, resourceRef(w, 'hp')), 0);
   const row = Object.values(result.world.state.encounters ?? {})[0]!;
   assert.deepEqual(row.active_ids, [h1]);
@@ -342,7 +342,7 @@ test('even-round player death closes every pack member before shrine return', ()
   assert.equal(closed.status, 'closed');
   assert.deepEqual(closed.active_ids, []);
   assert.equal(result.world.state.containers[w.body], shrine);
-  assert.equal(level(result.world, w.body, resourceRef(w, 'hp')), 10);
+  assert.equal(level(result.world, w.body, resourceRef(w, 'hp')), 20);
   assert.equal(
     result.decision.kind === 'accepted' &&
       result.decision.events.filter((event) => event.payload.type === 'attack_result').length,

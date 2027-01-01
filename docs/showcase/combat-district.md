@@ -11,14 +11,14 @@ showcase work. Batch M8 (traps, fear, use-on, puzzles) is not on `main`: its pai
 [Later](#later-after-m8) and not planned.
 
 Conventions as in [plan 1](hub-and-first-districts.md): snake_case ids, the developer's words except
-the signposts, the game clock (one round is 150 units; one game hour 3600). Two cartridge-wide
+the signposts, the game clock (one round is 300 units, six seconds; one game hour 3600). Two cartridge-wide
 changes this district makes, both scheduled by plan 1:
 
 - **The hp pool's minimum becomes 0** (`resources.json`; plan 1 settled question 1). Death needs a
   positive-to-zero transition ([death@1](../system/mechanics.md#death1--corpse-custody-and-same-body-return-m5-b-foundation)).
   Consequence for the body district: a drain can now kill (a negative tick to 0 runs the death
   sequence with no killer, [row 1](../system/mechanics.md#status-effects-over-time-toolbox-row-1));
-  the plan 1 steps never fall below 7, so no body or world pin changes, and the climb's "never
+  the plan 1 steps never fall below 17, so no body or world pin changes, and the climb's "never
   below 1" is the climb's own rule ([row 30](../system/mechanics.md#rope-and-climb-toolbox-row-30)).
 - **Every attackable NPC's hp minimum is 0.** Only NPCs with an `attack` are attackable
   (`attackRefused`, `kernel/ts/src/mechanics/combat/shared.ts`); the Warden already has minimum
@@ -29,24 +29,24 @@ changes this district makes, both scheduled by plan 1:
 ## The `world.combat` constraint
 
 The cartridge has one `world.combat` block. The social district was built on `player_attack.chance 0`
-so the Warden could never be killed; Diku rounds (Beads `loka-kgd.197`) raised it to 50, and
-`loka-jc23s` set it back to 0, as the signpost says ("Without it your blows land nothing"). The combat
-district makes the player dangerous with two belts and braces:
+so the Warden could never be killed. Since Beads `loka-yv6fu.3` bare hands hurt a little: chance 40, damage 1
+([owner](../decisions/owner-decision-fighting-skills-2026-12-31.md)). What keeps the lawmen safe is their
+mail alone:
 
-1. **The player hits only with a wielded weapon.** The attack profile that strikes is the usable
+1. **The sword is what makes the player dangerous.** The attack profile that strikes is the usable
    wielded weapon's, else `player_attack` ([row 2](../system/mechanics.md#stats-derived-from-attributes-toolbox-row-2);
    [C1](../system/mechanics.md#c1-training-and-armed-defense-selected-contract)). Aldous's lesson
-   acquires the `blade` skill and hands over the `training_sword` (`weapon.attack` 3 swings
-   at chance 60, damage 1..2, `kind: physical`; `damage_sampler/items/iron_sword.json`, C1's
-   `tobin_swords.json` `skill.acquire` + `receive`). Unarmed, the player makes 2 swings at chance 0 ([Swings](../system/mechanics.md#swings-loka-kgd200), Beads `loka-kgd.200`). No `world.derived.hit_chance` table: it would lift the unarmed chance too.
+   acquires the `blade` skill and hands over the `training_sword` (`weapon.attack` 2 swings
+   at chance 60, damage 1..3, `kind: physical`; `damage_sampler/items/iron_sword.json`, C1's
+   `tobin_swords.json` `skill.acquire` + `receive`). Unarmed, the player makes 2 swings at chance 40 for 1, `kind: physical` too, so a fist on mail costs nothing; an axe is a tool, not a weapon, and hits as a fist does ([Swings](../system/mechanics.md#swings-loka-kgd200)). No `world.derived.hit_chance` table: it would lift the unarmed chance too.
 2. **The Warden resists `physical` 100** (`resistances`, [row G2](../system/mechanics.md#damage-kinds-resistances-and-critical-hits-toolbox-row-g2)):
-   a sword hit on him is `hit: true, loss: 0`, narrated as a hit, before and after crits and the
+   a sword or fist hit on him is `hit: true, loss: 0`, narrated as a hit, before and after crits and the
    derived damage bonus (order: damage, crit, resistance). The engagement holds, Flee and the talk
    path stay as social 2-3 pins them. The combat signpost says his mail turns every blade (no trap).
 
-`world.derived.damage` (str, per_point 1, pivot 10, divisor 1; `levelling_sampler/cartridge.json`)
+`world.derived.damage` (str, per_point 1, pivot 10, divisor 2; `levelling_sampler/cartridge.json`)
 is added: it changes both damage bounds of whichever profile strikes, so a Raise or `might` bites
-harder with the sword.
+harder, by 1 for every second point of str.
 
 ## Manifest changes
 
@@ -54,7 +54,7 @@ harder with the sword.
   `sense_cue` (the boar's cue) and `speech` (say and shout). Levelling needs no capability
   (attribute@1 is declared).
 - `world.combat` adds `target_choice: true`, `allies: ["gil"]` and the narration keys `ally_hit`
-  and `ally_miss` (`targets_sampler/cartridge.json`); `player_attack` is unchanged.
+  and `ally_miss` (`targets_sampler/cartridge.json`).
 - `world.levelling`: `thresholds [30, 60]`, `points_per_level 1`, `kills` raider 10, boar 30, tilt boar 30,
   goblin 10, `level_up` text (`levelling_sampler`). A `kills` entry on the goblin spawn template
   is the first such use; experience follows the victim's definition
@@ -100,15 +100,15 @@ No combat room is `exposed`, so no weather drain lands; no door is gated; rooms 
 
 ### Signpost (`sign_combat`, readable in `drill_yard`)
 
-> The Drill Yard. Aldous teaches the blade and lends the sword that goes with it; without a sword in
-> hand your blows land nothing, here or anywhere. North, a boar is penned: you can hear it grunt
+> The Drill Yard. Aldous teaches the blade and lends the sword that goes with it; without it in hand
+> you fight with your fists, here or anywhere, and they land less often and hurt little. North, a boar is penned: you can hear it grunt
 > from this yard. It gores: a wound that bleeds for a while and a scar that stays, even past your
 > death. The poultice on the bench stops the bleeding; nothing takes the scar away. West, Gil keeps
 > the gate with a raider in it; a warning shouted at the yard gate carries through the wall to him, and he
 > fights beside you once you strike. Aldous pays a bounty on the raider, but only to one who takes
 > it before the raider falls. South is a pit with two
 > goblins who fight as a pack: in a pack you choose which one you hit. Every kill earns
-> experience, each goblin of a pack too; thirty points make a level and a point to raise a stat, and raised strength bites harder. When you
+> experience, each goblin of a pack too; thirty points make a level and a point to raise a stat, and every second point of strength makes your blows bite harder. When you
 > fall you wake at the Wayside Shrine with your level, your scar and your skill; what you carried waits on your
 > corpse where you fell. The Warden in Low Wardle wears mail no blade gets through. The tilt yard,
 > south of the gate, has all of it and a draught.
@@ -122,7 +122,7 @@ No combat room is `exposed`, so no weather drain lands; no door is gated; rooms 
   with `accept: bounty`, `leave`), then `aldous_yard` (policy `fact_compare raider_slain true`; its
   own prompt and `leave` only, so no bounty is offered once the raider is dead); `aldous_talk` also offers `steel` while `skill_blade` is true and `raider_slain` false
   (its narration is the answer; with two answers the talk is a hub, so `bounty` returns to it). `description_variants` none.
-- **The boar**: `room: boar_run`; hp 0..8 start 8 gain 0; `attack {attacks 2, chance 60, 1..3}`;
+- **The boar**: `room: boar_run`; hp 0..13 start 13 gain 0; `attack {attacks 2, chance 60, 1..3, kind: physical}`;
   `immune: [bleeding, gored]` (`npc_status_sampler/npcs/golem.json`); `drops: [{tusk, 100},
   {purse, 50}]` with `tusk` and `purse` `location {in: npc, npc: boar}` (`loot_sampler/npcs/rat.json`);
   `cues: [{sense: sound, text: cue.boar, range: 1}]` (`senses_sampler/npcs/sentry.json`; a dead
@@ -131,18 +131,18 @@ No combat room is `exposed`, so no weather drain lands; no door is gated; rooms 
   `description_variants` on `fact_compare gil_warned true` ("Gil has his spear up; he heard you
   call."). Listed in `world.combat.allies`; never an Attack target; takes no combat damage
   ([row 6b](../system/mechanics.md#npc-vs-npc-damage-allies-and-kill-credit-toolbox-row-6b)).
-- **The raider**: `room: gate_yard`; hp 0..3 gain 0; `attack {attacks 2, chance 50, 1..1}`; no disposition
+- **The raider**: `room: gate_yard`; hp 0..11 gain 0; `attack {attacks 2, chance 55, 1..2, kind: physical}`; no disposition
   (passive until attacked; it is the death-credit NPC).
-- **Goblins**: `areas/combat/npcs/goblin.json` `spawn_template: true`, hp 0..6 gain 0, `attack {attacks 2, chance 50,
-  1..1}`; bundle `goblins {npc: goblin, item: ear, corpse: npc_corpse}`; plan `goblins`: home
+- **Goblins**: `areas/combat/npcs/goblin.json` `spawn_template: true`, hp 0..10 gain 0, `attack {attacks 2, chance 45,
+  1..2, kind: physical}`; bundle `goblins {npc: goblin, item: ear, corpse: npc_corpse}`; plan `goblins`: home
   `goblin_pit`, area `[goblin_pit, drill_yard]`, cap 2, day and night targets 2, `night_start` 20,
   `night_end` 6, `replacement_delay` 86400, `wander_interval` 8640000 (one hundred days: the pack
-  never wanders in play), `pack {flight_below_percent 25, flight_fare 0, narration ...}` with
-  `enemy_fled` keyed `north` (`targets_sampler/populations/goblins.json`). A goblin below 25%
+  never wanders in play), `pack {flight_below_percent 15, flight_fare 0, narration ...}` with
+  `enemy_fled` keyed `north` (`targets_sampler/populations/goblins.json`). A goblin below 15%
   (hp 1) tries to flee north into the yard before its blow and stays there, passive. `tilt_goblins`
   is the same plan with home `tilt_yard`.
 - **Warden**: adds `resistances {physical: 100}`; nothing else changes.
-- `training_sword`: `slot: wield`, `weapon {skill: blade, attack {attacks 3, chance 60, 1..2, kind:
+- `training_sword`: `slot: wield`, `weapon {skill: blade, attack {attacks 2, chance 60, 1..3, kind:
   physical}}`, `tags [metal, sharp]`, 600 g, `location {in: npc, npc: aldous}`.
 - Reaction `boar_gore`: `on {event: attack_result, hit: true}`, `when any(npc_present {npc: boar},
   npc_present {npc: tilt_boar})`,
@@ -165,10 +165,10 @@ No combat room is `exposed`, so no weather drain lands; no door is gated; rooms 
 ### Guided loop and expected outcomes
 
 Any day: no combat room is exposed and nothing here reads the sky. Since [Swings](../system/mechanics.md#swings-loka-kgd200)
-(Beads `loka-kgd.200`) every attack makes 2 or 3 swings at chance 50 or 60 (see the NPCs and the
+(Beads `loka-kgd.200`) every attack makes 2 swings (chances in the NPCs and the
 sword above); the steps below give the seeded outcomes the tests pin. Initiative and every roll are seeded per round in the tests
 (`kernel/ts/test/showcase_fixture.ts` `seeded`), and the walk `walk_combat` follows the start seed. The player carries the inn's `waterskin` from
-step 1. Times are relative to the Attack that opens each fight (rounds at +150, +300, ...;
+step 1. Times are relative to the Attack that opens each fight (round 1 is the Attack itself, then +300, +600, ...;
 each round's order is its seeded initiative draw, the ally after both). Moves cost 1 mv (the engine
 default) and Flee 2, so mv is below 100 from step 1 on; no step pins an mv value.
 
@@ -177,19 +177,17 @@ default) and Flee 2, so mv is below 100 from step 1 on; no step pins an mv value
 | 1 | West from the inn; read `sign_combat`. | The text above. GameView `cues` lists the boar's grunt with direction north; in the inn (two exits away) and in `gate_yard` none. | senses cues x combat |
 | 2 | Talk to Aldous: `learn`; wield the sword; Talk: `steel`, then `bounty`, then Leave. | `skill_blade` true, the sword received and worn in `wield`; Before the lesson Talk lists `aldous_lesson` only; after it, `aldous_talk` only (the lesson's policy fails). `steel` narrates the answer and returns to the hub. `bounty` activates the quest (Journal active). | lesson x weapon; dialogue choice |
 | 3 | Shout a warning (the yard gate's card). In a separate branch, the inn. | The inn offers no such card; after the shout `gil_warned` is true and the card is refused (`invalid_state`), and Gil's description in `gate_yard` reads the warned variant. The fact never resets, hence the branch. | offered action x facts x variants |
-| 4 | West; Attack the raider; round 1. | The sword's three swings hit once for 2 (raider 1); one of the raider's two swings hits (hp 9); Gil's second swing kills it (`combat.ally_volley_one`): `entity_died` with Gil as killer and the player credited; `raider_slain` true; `bounty` resolves `done` in the same proposal; experience 10 + 20 = 30, level 2, one `level_up` line last, 1 unspent; the raider's corpse is public and empty; Talk to Aldous then opens `aldous_yard` (Leave only). (Gil's own blow emits `attack_result`; `boar_gore` does not fire: no boar here.) | allies x kill credit x quest x levelling |
-| 5 | Raise `str`. | str 11, unspent 0, no Raise offered; each sword swing deals 2..3 (1..2 + floor(1 x (11 - 10) / 1)). | levelling x derived damage |
-| 6 | Remove the sword (held, not wielded); east, north to the run; Attack the boar unarmed; five rounds. | In the run the cue has no direction. Round 1: both unarmed swings miss (chance 0); the boar's swings take 2: hp 7, `bleeding` and `gored` applied lines; the Character page shows Bleeding (with its tick) and Gored (no time, no tick); the bleeding's smell cue shows from the player's own room. Rounds 2 to 5: hp 5, 3, 1, 0 at +600 (the last loss clamped to 1); no bleed tick falls before it (+900). `player_died`; the encounter closes. Three hours later (`death.wake_after` 10800) the body wakes in `wayside_shrine` at hp 10, mv 100, standing; `gored` is still active (W8) and `bleeding` is gone (the return clears every other status); experience 30, level 2, str 11 unchanged (no penalty: row 47 is later); the player corpse in the run holds the sword and the waterskin; the boar is at 8. | combat x death; scars x death; statuses x death; levelling x death |
+| 4 | West; Attack the raider. | A fight of about five rounds, Gil striking last in each. The test puts the raider at his last hp and pins the round that ends it: the sword misses, the raider hits 2 (hp 18), Gil's two swings hit once and kill him (`combat.ally_volley_one`): `entity_died` with Gil as killer and the player credited; `raider_slain` true; `bounty` resolves `done` in the same proposal; experience 10 + 20 = 30, level 2, one `level_up` line last, 1 unspent; the raider's corpse is public and empty; Talk to Aldous then opens `aldous_yard` (Leave only). (Gil's own blow emits `attack_result`; `boar_gore` does not fire: no boar here.) | allies x kill credit x quest x levelling |
+| 5 | Raise `str`. | str 11, unspent 0, no Raise offered; no more damage yet (floor(1 x (11 - 10) / 2) is 0; step 9's second point gives 1). | levelling x derived damage |
+| 6 | Remove the sword (held, not wielded); east, north to the run; Attack the boar unarmed. | In the run the cue has no direction. From full health bare hands last about eight rounds, and nearly always lose. The test starts at hp 5, every round the same draws: both fists miss, the boar takes 2. Round 1: hp 3, `bleeding` and `gored` applied lines; the Character page shows Bleeding (with its tick) and Gored (no time, no tick); the bleeding's smell cue shows from the player's own room. Rounds 2 and 3: hp 1, 0 at +600 (the last loss clamped to 1); no bleed tick falls before it (+900). `player_died`; the encounter closes. An hour later (`death.wake_after` 3600) the body wakes in `wayside_shrine` at hp 20, mv 100, standing; `gored` is still active (W8) and `bleeding` is gone (the return clears every other status); experience 30, level 2, str 11 unchanged (no penalty: row 47 is later); the player corpse in the run holds the sword and the waterskin; the boar is at 13. | combat x death; scars x death; statuses x death; levelling x death |
 | 7 | Back to the run; take the sword and the waterskin from the corpse; wield the sword. | Both Takes succeed (owner's corpse); the boar is passive outside combat (no hostile disposition). The corpse stays, empty. | death x containment |
-| 8 | Attack the boar (sword, 2..3 a swing); three rounds. | Round 1: one of three swings hits for 3, boar 5; the boar hits 2 (hp 8, `bleeding` applied again, generation 2, its line; `gored` already active, nothing written, no line). Round 2: boar 2; hp 6. Round 3: the sword's swings take the boar to 0 before it strikes: `npc_died`, experience 60, level 3, drops rolled after the round's draws: the corpse holds `tusk` (chance 100) and, by seed, `purse`. `cues` no longer lists the grunt. At str 10 round 1's hit deals 2, not 3. Eat the `poultice`: `bleeding` ends with no tick, mv +1, `gored` stays. Variant without it: ticks at +900 (hp 5) and +1800 (hp 4), expiry at +1950. Take the tusk. | combat x loot x levelling; bleed status x cure x immune; senses cues x combat |
-| 9 | South to the pit (hp 6, sword, str 11); Attack goblin A (the lower id); Attack goblin B; four rounds. | The first Attack admits both goblins (`helper_joined` line); the second writes `encounter.target` (`primary_changed` line), no round. Round 1, at the first Attack: A 3, hp 5. Round 2: B 3, hp 4. Round 3 (goblins first): hp 3, then the sword's 49, 4, 43 kill B: experience 70 (every pack kill pays, Beads `loka-lpq6`), the encounter holds on A. Round 4: the sword's first two swings hit A for 2 and 3 and it falls before it strikes: the encounter closes, experience 80, hp 3. Without the switch round 2's swings kill A instead. | target choice x pack x kill credit |
+| 8 | Attack the boar (sword, 1..3 a swing); three rounds. | Rounds 1 and 2: the sword hits twice, for 1 and 3 (boar 9, then 5); the boar hits 2 (hp 18, 16); at the first `bleeding` is applied again (generation 2, its line; `gored` already active, nothing written, no line). Round 3: two hits for 5 take the boar to 0 before it strikes: `npc_died`, experience 60, level 3, drops rolled after the round's draws: the corpse holds `tusk` (chance 100) and, by seed, `purse`. `cues` no longer lists the grunt. Eat the `poultice`: `bleeding` ends with no tick, mv +1, `gored` stays. Variant without it: ticks at +900 (hp 15) and +1800 (hp 14), expiry at +2100. Take the tusk. | combat x loot x levelling; bleed status x cure x immune; senses cues x combat |
+| 9 | Raise `str` again (12); south to the pit (hp 16, sword); Attack goblin A (the lower id); Attack goblin B; three rounds. | The first Attack admits both goblins (`helper_joined` line) and is round 1: two hits for 2 and 4, A 4, hp 14. The second writes `encounter.target` (`primary_changed` line), no round. Round 2: B 4, hp 12. Round 3 kills B: experience 70 (every pack kill pays, Beads `loka-lpq6`), the encounter holds on A; hp 10. Round 4: A falls before it strikes: the encounter closes, experience 80, hp 10. Without the switch round 2's swings kill A instead. | target choice x pack x kill credit |
 | 10 | With the sword, in the social district at standing -2: walk east into the Warden's engage; wait one round; Flee. | The player's blow is a hit with loss 0 (resist 100), the Warden stays at hp 5 and the encounter holds; Flee has one candidate (the toll gate is shut), so no RNG; social 2-3 unchanged. | disposition x resistances |
 
 Sandbox `tilt_yard`: a second boar, a second pack, a poultice and a cask of draught: under `might`
-(str 11 + 3) each sword swing deals 1..2 + 4 = 5..6, so two hits fell the 8 hp boar; Gil is not here, so the
-pack is fought alone. Known limit until Beads `loka-x2gv` lands: a `bleeding` tick due in the same
-advance as a combat round on the player (fighting within 900 of a boar's bite without the poultice)
-rejects that wait; the guided loop never does this.
+(str 12 + 3) each sword swing deals 1..3 + 2 = 3..5, so about four hits fell the 13 hp boar; Gil is not here, so the
+pack is fought alone.
 
 ## Built (slice C, Beads `loka-y6yg.3`; the pit, Beads `loka-y6yg.10`; the sandbox pack, Beads `loka-y6yg.11`)
 
@@ -218,13 +216,10 @@ Steps 1 to 10 and the sandbox pack are built and pinned by `kernel/ts/test/showc
 - The poultice is a room item in `drill_yard` ("by the bench"); no item location names a detail.
 - `tilt_boar` has no cue: at range 1 it would be heard in `gate_yard`, against step 1.
 - `combat.npc_hit` and `combat.npc_miss` no longer name the Warden's cudgel (every foe uses them).
-- `walk_combat` (re-scripted for `loka-jc23s`): unarmed blows land nothing, so the boar kills the
-  player; the walk waits the hour to the waking, and the sword then needs four rounds for the
-  boar, which is at full hp.
-- `walk_combat` (re-scripted for [Swings](../system/mechanics.md#swings-loka-kgd200), Beads
-  `loka-kgd.200`): in the pit goblin A
-  flees north and B is targeted at once, so the Attack on B and two waits are dropped.
-- `walk_social_standing` (Beads `loka-kgd.200`): the player flees after two rounds, not six.
+- `walk_combat` (re-scripted for Beads `loka-yv6fu.3`) plays every fight to its end, a round at a time: the raider
+  in five rounds, bare hands against the boar until the player falls in the sixth, the boar again with the sword in
+  five (it keeps the wounds the fists gave it), a second Raise, six hours of sleep for 2 hp, then the pit.
+- `walk_social_standing`: the player flees the Warden after one more round.
 
 ## The pack and Beads `loka-6ql4`
 

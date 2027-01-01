@@ -143,17 +143,17 @@ export const seeded = (w: World, rng: number[]): World => ({
 // rng_steps[3].state the raw 2031721883 (1, the foe first).
 export const PLAYER_FIRST = [1, 2, 3, 4];
 export const FOE_FIRST = [27274249, 25704967, 31982592, 12605441];
-// rng_steps[2].state: raws 70819200 (initiative 0, the player first), then rolls 83 and 92 (>= 50,
-// both unarmed swings miss); the foe's rolls draw what follows.
+// rng_steps[2].state: raws 70819200 (initiative 0, the player first), then rolls 83 and 92 (>= 60,
+// both swings miss, with the sword or with fists); the foe's rolls draw what follows.
 export const MISS = [25179138, 12295, 540162, 2107404];
 // [1, 2, 3, 4] 36 draws on: initiative 784076025 mod 2 = 1 (the foe first), then rolls 58, 49, 19
 // (damage raw 3477619602, even), 69 and 10 (damage raw 1107844762, even) (loka-kgd.200).
 export const ROUND_2 = [2256594098, 2480927130, 1951874349, 913923744];
-/** Rounds every 150 s until `target`, each seeded MISS: the unarmed player never lands a blow. */
+/** Rounds every 300 s until `target`, each seeded MISS: the player never lands a blow. */
 export function missing(w: World, target: number) {
   const lines: string[] = [];
   while (w.state.clock < target) {
-    const r = wait(seeded(w, MISS), Math.min(target, w.state.clock + 150));
+    const r = wait(seeded(w, MISS), Math.min(target, w.state.clock + 300));
     lines.push(...r.lines);
     w = r.world;
   }

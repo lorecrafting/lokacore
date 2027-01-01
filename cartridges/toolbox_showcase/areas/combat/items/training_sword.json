@@ -17,9 +17,9 @@
     "attack": {
       "chance": 60,
       "damage_min": 1,
-      "damage_max": 2,
+      "damage_max": 3,
       "kind": "physical",
-      "attacks": 3
+      "attacks": 2
     }
   },
   "tags": [

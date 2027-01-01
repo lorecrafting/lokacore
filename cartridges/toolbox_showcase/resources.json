@@ -2,8 +2,8 @@
   "resources": {
     "hp": {
       "minimum": 0,
-      "maximum": 10,
-      "start": 10,
+      "maximum": 20,
+      "start": 20,
       "gain": 0,
       "regen": {
         "every": 21600,

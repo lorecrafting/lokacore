@@ -15,7 +15,7 @@
   "replacement_delay": 8640000,
   "wander_interval": 8640000,
   "pack": {
-    "flight_below_percent": 25,
+    "flight_below_percent": 15,
     "flight_fare": 0,
     "narration": {
       "helper_joined": "combat.goblin_joined",

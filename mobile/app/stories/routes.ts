@@ -121,11 +121,13 @@ export const routes: Record<string, Step[]> = {
     go('west', 'north'),
     'boar, open',
     'Attack the boar',
-    wait(3000),
+    wait(30_000), // five rounds
     (b) => {
-      // The story shows a bleeding condition: fail the route if none reaches the view.
-      if (!JSON.stringify(b.p.screen().view).includes('condition.bleeding'))
-        throw new Error('not bleeding');
+      // The story shows a badly hurt player who bleeds: fail the route if either is not in the view.
+      const view = b.p.screen().view;
+      if (!JSON.stringify(view).includes('condition.bleeding')) throw new Error('not bleeding');
+      if (view.resources.find((r: any) => r.resource.key === 'hp')?.tone !== 'danger')
+        throw new Error('not badly hurt');
     },
   ],
   'map-start': [(b) => b.map()],

@@ -9,14 +9,15 @@
   "spawn_template": true,
   "hp": {
     "minimum": 0,
-    "maximum": 6,
-    "start": 6,
+    "maximum": 10,
+    "start": 10,
     "gain": 0
   },
   "attack": {
-    "chance": 50,
+    "chance": 45,
     "damage_min": 1,
-    "damage_max": 1,
+    "damage_max": 2,
+    "kind": "physical",
     "attacks": 2
   },
   "words": {

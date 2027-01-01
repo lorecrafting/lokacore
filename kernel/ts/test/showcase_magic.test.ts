@@ -322,9 +322,9 @@ test('magic 7: flamma burns the wight to 4 and the bier; warded blow 1; the seco
     activeStatuses(w, id(w, 'item', 'bier')).map((s) => s.status.key),
     ['burning'],
   );
-  const before = pool(w, 'hp');
-  w = wait(w, w.state.clock + 150).world; // one round
-  assert.equal(pool(w, 'hp'), Number(before) - 1);
+  const round = wait(w, w.state.clock + 300).world; // one round, on a branch: the bier's fire is out by then
+  assert.equal(pool(round, 'hp'), Number(pool(w, 'hp')) - 1);
+  w = wait(w, w.state.clock + 150).world; // half a round: the bier still burns (240 in all)
   w = play(w, { type: 'flee' }).world;
   assert.equal(view(w).place.title.key, 'room.crypt_stair.title');
   assert.deepEqual(view(w).cues, SMOKE);
