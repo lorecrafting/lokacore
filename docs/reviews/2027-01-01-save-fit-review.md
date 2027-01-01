@@ -53,3 +53,7 @@ Verdict: CHANGES REQUIRED
 
 After the review: S1 fixed by the PM at `2cddd1ee7` (`paced`, `fit.ts`; three damaged rows in `fit_numbers.test.ts`, red without it). N1 goes
 to the release command's slice. The second opinion checks both.
+
+**Second opinion** (another fresh agent, at `9c64823c6`): merge, with two small findings, both settled by the PM. A malformed
+health row of a person or a beast was still put right by the fit, as S1 was for the player: it is now refused, with a case seen
+red first. `sight` given to a population that had none was a refusal `save.md` did not list.

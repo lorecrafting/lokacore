@@ -94,6 +94,7 @@ for (const [name, edit, damage] of [
   ['a new pace for a row without its time', stand3, pool('hp', '{"at":null,"rate":0,"remainder":0,"value":12}')], // prettier-ignore
   ['a new pace for a row without its old one', stand3, pool('hp', '{"at":3600,"remainder":0,"value":12}')], // prettier-ignore
   ['a new pace for a row with a fraction below none', stand3, pool('hp', '{"at":3600,"rate":0,"remainder":-1,"value":12}')], // prettier-ignore
+  ['a new pace for the player, and a person whose row has one', stand3, (dir) => sql(dir, `UPDATE state_row SET value = '{"at":25200,"rate":1,"remainder":0,"value":5}' WHERE section = 'resources' AND key LIKE '%"key":"hp"%' AND value NOT LIKE '%rate%'`)], // prettier-ignore
 ] as [string, (c: any) => void, (dir: string) => void][])
   test(`${name}: the plain refusal, and nothing is written`, (t) => {
     const dir = folder(t);

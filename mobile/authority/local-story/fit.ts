@@ -124,7 +124,8 @@ function pool(world: World, at: string, row: Stored): Stored {
       : resourceSpec(world, entity_id, resource);
   if (!spec || !paced(row)) return row;
   const fit = capped(row, spec.maximum)!;
-  const regen = entity_id === bodyOf(world, world.character) ? spec.regen : undefined;
+  if (entity_id !== bodyOf(world, world.character)) return fit;
+  const { regen } = spec;
   const rate = regen?.by_position[positionOf(world, world.character) as 'standing'];
   if (fit.rate === rate && !(regen && fit.remainder! >= regen.every)) return fit;
   const now = { value: fit.value, at: Math.max(fit.at, world.state.clock) }; // one from the future stays damage
