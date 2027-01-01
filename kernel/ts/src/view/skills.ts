@@ -1,5 +1,6 @@
 import { concealed, status } from '../mechanics/skills.ts';
-import { level } from '../mechanics/skill_level.ts';
+import { level, practice } from '../mechanics/skill_level.ts';
+import { value as factValue } from '../mechanics/fact.ts';
 import { holds } from '../mechanics/policy.ts';
 import { refString, type World } from '../runtime/decision.ts';
 import type { CharacterId, DefinitionRef, Key, SkillDefinition } from '../contracts.gen.ts';
@@ -39,7 +40,7 @@ export function skillViews(world: World, actor: CharacterId, steps = { n: 0 }) {
   };
 }
 
-// Homestead hs-14: level only with growth, locked only with a prerequisite, and a concealed skill
+// Homestead hs-14: level, uses and the next level's count only with growth, locked only with a prerequisite, and a concealed skill
 // (mechanics/skills.ts) is left out.
 function skillView(
   world: World,
@@ -52,6 +53,8 @@ function skillView(
   const locked = s.prerequisite && !holds(world, actor, s.prerequisite, { steps });
   const st = status(world, actor, skill, steps);
   const at = s.growth ? level(world, actor, skill) : 0;
+  const uses = s.growth ? (factValue(world, actor, practice(skill)) as number) : 0; // mutate-skip: unread without growth
+  const next = s.growth?.find((t) => t > uses);
   const rank = s.ranks?.[at - 1]; // none at level 0
   return [
     {
@@ -59,7 +62,8 @@ function skillView(
       label: s.name,
       requirement: s.requirement,
       ...st,
-      ...(s.growth && { level: at }),
+      ...(s.growth && { level: at, uses }),
+      ...(next !== undefined && { next }),
       ...(s.prerequisite && { locked: locked! }),
       ...(s.profession && { profession: s.profession }),
       ...(s.learned && { learned: s.learned }),

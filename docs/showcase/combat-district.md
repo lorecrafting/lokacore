@@ -38,7 +38,7 @@ mail alone:
    [C1](../system/mechanics.md#c1-training-and-armed-defense-selected-contract)). Aldous's lesson
    acquires the `blade` skill and hands over the `training_sword` (`weapon.attack` 2 swings
    at chance 60, damage 1..3, `kind: physical`; `damage_sampler/items/iron_sword.json`, C1's
-   `tobin_swords.json` `skill.acquire` + `receive`). Unarmed, the player makes 2 swings at chance 40 for 1, `kind: physical` too, so a fist on mail costs nothing; an axe is a tool, not a weapon, and hits as a fist does ([Swings](../system/mechanics.md#swings-loka-kgd200)). No `world.derived.hit_chance` table: it would lift the unarmed chance too.
+   `tobin_swords.json` `skill.acquire` + `receive`). Unarmed, the player makes 2 swings at chance 40 for 1, `kind: physical` too, so a fist on mail costs nothing; an axe is a tool, not a weapon, and hits as a fist does ([Swings](../system/mechanics.md#swings-loka-kgd200)). `world.derived.hit_chance` has one term, Blade's: each level above the first lifts what the sword strikes by 5 and leaves the fists alone ([A win](../system/mechanics.md#a-win-loka-kgd201)).
 2. **The Warden resists `physical` 100** (`resistances`, [row G2](../system/mechanics.md#damage-kinds-resistances-and-critical-hits-toolbox-row-g2)):
    a sword or fist hit on him is `hit: true, loss: 0`, narrated as a hit, before and after crits and the
    derived damage bonus (order: damage, crit, resistance). The engagement holds, Flee and the talk
@@ -69,7 +69,7 @@ harder, by 1 for every second point of str.
   your own blood"; a status cue is active from the holder's room,
   [row G6](../system/mechanics.md#sense-cues-sound-smell-and-heat-toolbox-row-g6)); `gored`
   `duration: "permanent"`, no `per_tick`, label "Gored".
-- Skill `blade`: label, requirement, empty qualification, no growth (`damage_sampler/skills/swords.json`).
+- Skill `blade`: label, requirement, empty qualification; it grows with the third, eighth and fifteenth foe the training sword kills (`growth`).
 - Facts: `raider_slain` (player bool, the death-credit fact); `gil_warned` (player bool).
 - Pool `hp` minimum 0 (above).
 

@@ -1,4 +1,4 @@
-// size: allow 558, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 580, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 // mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
@@ -383,6 +383,28 @@ test('the first setting makes `world`, the last takes it away', async () => {
   }
 });
 
+// Breaks: a new row of what adds to a blow sent before it says whose value it reads, with a resource's least number for
+// both of its own, which the compiler refuses: the world stops compiling at the press. Or the row held out of sight, the
+// table of skills alone taken for one the Fights sentence says.
+test('a new row of what adds to a hit waits for its attribute or skill', async () => {
+  posts.splice(0);
+  opened.clear();
+  show('Stats');
+  const terms = ['world', 'derived', 'damage', 'terms'];
+  const ids = [terms.slice(0, 2), terms.slice(0, 3), terms].map((p) => `cartridge.json:${JSON.stringify(p)}`); // prettier-ignore
+  for (const id of ids) opened.add(id);
+  const row = { skill: 'blade', per_point: 5, pivot: 1 };
+  const combat = { player_attack: { chance: 40, damage_min: 1, damage_max: 1 } };
+  const s = await page({ ...CART, world: { combat, derived: { damage: { terms: [row] } } } });
+  s.drawn().find((n) => n?.key === `item ${ids[2]}`).props.onPress(); // prettier-ignore
+  await settle();
+  assert.deepEqual(posts, []);
+  const said = s.drawn().map(words);
+  assert.match(said.join('|'), /Not in the game yet\. It still needs: .*Attribute/);
+  assert.ok(said.includes('blade'), 'the row there is, by its skill');
+  holding.splice(0);
+});
+
 // Breaks: a number of another field, unit or default in a sentence, or a press that opens another field. Each value is
 // `[as said](the field it opens)`. A game hour is 3600 units and a day 24 of them unless the calendar says; `rate` is the
 // calendar's units in a real second; no `attacks` is one swing (combat/swings.ts); the attributes in `derived` add to the chance and to
@@ -424,6 +446,7 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Fights', fight({ chance: 0, damage_min: 2, damage_max: 2, attacks: 2 }, { carry_grams: {} }), `With bare hands the player swings [twice](${at('attacks')}) a round. Each swing hits [0%](${at('chance')}) of the time, for [2](${at('damage_min')}) damage.`, flee], // prettier-ignore
     ['Fights', fight(swing, { damage: {} }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, by('damage', 'how hard'), flee], // prettier-ignore
     ['Fights', fight(swing, { hit_chance: {} }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, by('hit_chance', 'how often it hits'), flee], // prettier-ignore
+    ['Fights', fight({ ...swing, skill: 'fists' }, { damage: { terms: [{ skill: 'blade' }] } }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, `A win with them trains [fists](${at('skill')}).`, flee], // prettier-ignore
     ['Death', {}],
     ['Death', { world: { death: { shrine: 'shrine', restore: { hp: 5, mv: 0 } } } }, `${wakes} with [5 HP](${back}.hp) and [0 MV](${back}.mv).`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', restore: {}, revival: { seconds: 1 } } } }, `${wakes}.`, 'The words they read before they wake show for [1 second](world.death.revival.seconds).'], // prettier-ignore

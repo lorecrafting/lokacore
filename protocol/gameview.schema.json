@@ -2566,6 +2566,16 @@
           "minimum": 0,
           "description": "Homestead hs-14: present only for a skill with growth; the base 1 while acquired plus each growth threshold reached."
         },
+        "uses": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Present only for a skill with growth: the uses counted so far."
+        },
+        "next": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The use count of the next level; absent at the top level and for a skill without growth."
+        },
         "locked": {
           "type": "boolean",
           "description": "Homestead hs-14: present only for a skill with a prerequisite; true while the prerequisite fails for the actor."

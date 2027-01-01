@@ -1113,14 +1113,14 @@
           "additionalProperties": false
         },
         "derived": {
-          "description": "Opts into stats derived from the player's attributes. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values.",
+          "description": "Opts into stats derived from the player's attributes and, for a blow, the level of the skill it is struck with. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values.",
           "type": "object",
           "properties": {
-            "hit_chance": {"description":"Bonus to the player's chance to hit, by attribute value.",
-              "$ref": "cartridge.schema.json#/$defs/DerivedStat"
+            "hit_chance": {"description":"Bonus to the player's chance to hit, by attribute value or skill level.",
+              "$ref": "cartridge.schema.json#/$defs/BlowStat"
             },
-            "damage": {"description":"Bonus to the player's damage, by attribute value.",
-              "$ref": "cartridge.schema.json#/$defs/DerivedStat"
+            "damage": {"description":"Bonus to the player's damage, by attribute value or skill level.",
+              "$ref": "cartridge.schema.json#/$defs/BlowStat"
             },
             "carry_grams": {"description":"Bonus to how much the player can carry, in grams, by attribute value.",
               "$ref": "cartridge.schema.json#/$defs/DerivedStat"
@@ -1481,6 +1481,67 @@
         }
       ]
     },
+    "BlowStat": {
+      "description": "A bonus to a blow, from attributes, skills or both: for each term, the attribute's value or the skill's level minus pivot, times `per_point`; the sum is divided by divisor (default 1) and rounded down. A skill's term counts only for the player's blows struck with that skill.",
+      "type": "object",
+      "properties": {
+        "terms": {"description":"What makes up the bonus; each adds `per_point` times (the value or level minus pivot).",
+          "type": "array",
+          "minItems": 1,
+          "items": {"description":"One term of the bonus.",
+            "type": "object",
+            "properties": {
+              "attribute": {"description":"The attribute read.",
+                "$ref": "identity.schema.json#/$defs/DefinitionRef"
+              },
+              "skill": {"description":"The skill whose level is read, for a blow struck with it; it must declare growth.",
+                "$ref": "identity.schema.json#/$defs/DefinitionRef"
+              },
+              "per_point": {"description":"Bonus added per point of the attribute, or per level of the skill, above pivot (below it, taken away).",
+                "$ref": "resource.schema.json#/$defs/ResourceInt"
+              },
+              "pivot": {"description":"The value or level at which this term adds nothing; a skill just learned is at level 1.",
+                "$ref": "resource.schema.json#/$defs/ResourceInt"
+              }
+            },
+            "required": [
+              "per_point",
+              "pivot"
+            ],
+            "exactlyOneRequired": [
+              "attribute",
+              "skill"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "divisor": {"description":"The sum of the terms is divided by this, rounded down; default 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "additionalProperties": false,
+      "examples": [
+        {
+          "terms": [
+            {
+              "skill": {
+                "cartridge_id": "c",
+                "cartridge_version": "1.0.0",
+                "kind": "skill",
+                "key": "blade"
+              },
+              "per_point": 1,
+              "pivot": 1
+            }
+          ]
+        }
+      ]
+    },
     "DerivedStat": {
       "description": "One stat's bonus from attributes: for each term, the attribute's value minus pivot, times `per_point`; the sum is divided by divisor (default 1) and rounded down.",
       "type": "object",
@@ -1705,11 +1766,88 @@
         }
       ]
     },
+    "PlayerAttack": {
+      "type": "object",
+      "properties": {
+        "chance": {"description":"Percent chance an attack is accurate; a defense can still prevent the hit.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "damage_min": {"description":"Least positive damage.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "damage_max": {"description":"Most positive damage; at least `damage_min`.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "on_positive_hit": {"description":"What a hit that takes off HP also does.",
+          "type": "object",
+          "properties": {
+            "effect": {"description":"The bleed applied to the player; used only when the attacker is spawned as a population hunter.",
+              "$ref": "identity.schema.json#/$defs/DefinitionRef"
+            }
+          },
+          "required": [
+            "effect"
+          ],
+          "additionalProperties": false
+        },
+        "kind": {"description":"The damage kind (cold, fire, physical or poison); the target's resistance to it reduces the damage.",
+          "$ref": "entity.schema.json#/$defs/DamageKind"
+        },
+        "attacks": {
+          "description": "Swings: how many swings one opportunity makes, each rolled on its own, their damage summed (1 to 10; default 1).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "crit": {
+          "description": "A hit whose accuracy roll (the hit draw, uniform in [0, 100)) is below chance is critical and its damage is multiplied by multiplier, before resistances.",
+          "type": "object",
+          "properties": {
+            "chance": {"description":"Percent of all attacks, sharing the accuracy draw: a hit whose draw is below this is critical, so a chance above the accuracy makes every hit critical.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "multiplier": {"description":"Damage of a critical hit is multiplied by this (2 to 10).",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "chance",
+            "multiplier"
+          ],
+          "additionalProperties": false
+        },
+        "skill": {"description":"The skill a blow with bare hands is struck with: a win trains it and its level may add to the blow. It must declare growth.",
+          "$ref": "identity.schema.json#/$defs/DefinitionRef"
+        }
+      },
+      "required": [
+        "chance",
+        "damage_min",
+        "damage_max"
+      ],
+      "additionalProperties": false,
+      "examples": [
+        {
+          "chance": 75,
+          "damage_min": 1,
+          "damage_max": 2
+        }
+      ],
+      "description": "The player's attack with bare hands: an attack's numbers and, when it can be trained, its skill."
+    },
     "CombatSettings": {
       "type": "object",
       "properties": {
-        "player_attack": {"description":"The player's unarmed attack: chance to hit and damage range.",
-          "$ref": "entity.schema.json#/$defs/AttackProfile"
+        "player_attack": {"description":"The player's unarmed attack: chance to hit, damage range and, optionally, its skill.",
+          "$ref": "cartridge.schema.json#/$defs/PlayerAttack"
         },
         "interval": {"description":"Clock units between combat rounds.",
           "type": "integer",

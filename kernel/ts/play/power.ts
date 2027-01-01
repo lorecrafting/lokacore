@@ -4,7 +4,7 @@
 // authors, not a check: nothing reads its output.
 import { readFileSync } from 'node:fs';
 import { INSTALLED, loadCartridge } from '../src/index.ts';
-import type { DerivedStat, ItemAffect } from '../src/contracts.gen.ts';
+import type { BlowStat, ItemAffect } from '../src/contracts.gen.ts';
 import type { Obj } from '../src/content/cartridge_refs.ts';
 import { encode, type Json } from '../src/foundation/canonical.ts';
 import { saturate } from '../src/foundation/int.ts';
@@ -12,10 +12,11 @@ import { derived } from '../src/mechanics/attribute/shared.ts';
 import { refString } from '../src/runtime/decision.ts';
 
 type Values = Record<string, number>; // attribute DefinitionRefString -> value
-type Table = { name: string; stat: DerivedStat; final: (bonus: number) => Json };
+type Table = { name: string; stat: BlowStat; final: (bonus: number) => Json };
 
-// The engine's bonus at these values: given its own `read`, derived never touches World or actor.
-const bonus = (stat: DerivedStat, values: Values) =>
+// The engine's bonus at these values: given its own `read` and no blow struck, derived never touches World or actor
+// and a skill's term adds nothing.
+const bonus = (stat: BlowStat, values: Values) =>
   derived(undefined as never, undefined as never, stat, (a) => values[refString(a)]);
 
 // The authored derived tables whose base exists, each with its clamp (mechanics.md derived stats).
@@ -52,8 +53,9 @@ export function powerCurve(c: Obj) {
     const level: Obj = { level: i + 1 };
     for (const { name, stat, final } of ts) {
       const focused = Math.max(
-        ...stat.terms.map(({ attribute }) => {
-          const r = refString(attribute);
+        ...stat.terms.map((t) => {
+          if (!t.attribute) return bonus(stat, base); // a point raises no skill
+          const r = refString(t.attribute);
           return bonus(stat, { ...base, [r]: saturate(base[r] + points) });
         }),
       );

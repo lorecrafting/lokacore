@@ -800,6 +800,19 @@ A door's state: open, closed or locked. A locked door is always closed.
 
 Type: `open` or `closed` or `locked`.
 
+### BlowStat
+
+A bonus to a blow, from attributes, skills or both: for each term, the attribute's value or the skill's level minus pivot, times `per_point`; the sum is divided by divisor (default 1) and rounded down. A skill's term counts only for the player's blows struck with that skill.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| divisor | integer |  | The sum of the terms is divided by this, rounded down; default 1. |
+| terms | list of object | yes | What makes up the bonus; each adds `per_point` times (the value or level minus pivot). |
+| terms[].attribute | [DefinitionRef](source-kinds.gen.md#definitionref) | one of a group | The attribute read. |
+| terms[].per_point | [ResourceInt](source-kinds.gen.md#resourceint) | yes | Bonus added per point of the attribute, or per level of the skill, above pivot (below it, taken away). |
+| terms[].pivot | [ResourceInt](source-kinds.gen.md#resourceint) | yes | The value or level at which this term adds nothing; a skill just learned is at level 1. |
+| terms[].skill | [DefinitionRef](source-kinds.gen.md#definitionref) | one of a group | The skill whose level is read, for a blow struck with it; it must declare growth. |
+
 ### Calendar
 
 The game's clock: how many time units make an hour, hours in a day, the parts of the day shown to the player, and optional sun and moon phases. Seasons, tides and a weather table can be added.
@@ -937,7 +950,7 @@ How fights run: the player's unarmed attack, the time between rounds, extra dama
 | narration.player_volley_one | [TextKey](source-kinds.gen.md#textkey) |  | Swings: the summary line before the player's strike line when its profile makes more than one swing and exactly one hit; binds count and hits. No key, no line. |
 | narration.shot_hit | [TextKey](source-kinds.gen.md#textkey) |  | Told when a ranged first strike hits. Required when any item declares weapon.ranged. |
 | narration.shot_miss | [TextKey](source-kinds.gen.md#textkey) |  | Told when a ranged first strike misses. Required when any item declares weapon.ranged. |
-| player_attack | [AttackProfile](source-kinds.gen.md#attackprofile) | yes | The player's unarmed attack: chance to hit and damage range. |
+| player_attack | [PlayerAttack](source-kinds.gen.md#playerattack) | yes | The player's unarmed attack: chance to hit, damage range and, optionally, its skill. |
 | sleep_multiplier | integer | yes | Multiplies an NPC's damage against a sleeping player. |
 | target_choice | `true` |  | Opts into target choice: during a roster encounter the player's attack on another present active member makes it the primary the player strikes. |
 | tiers | list of object |  | Damage tiers, highest `at_percent` first: a hit whose hp loss reaches `at_percent` of the target's hp maximum is told with the first such tier's key for that perspective instead of the plain hit key. |
@@ -1395,6 +1408,24 @@ This NPC's health: its lowest, highest and starting value and how much it regain
 | minimum | [ResourceInt](source-kinds.gen.md#resourceint) | yes | Lower HP bound. |
 | start | [ResourceInt](source-kinds.gen.md#resourceint) | yes | Starting HP, between the bounds. |
 
+### PlayerAttack
+
+The player's attack with bare hands: an attack's numbers and, when it can be trained, its skill.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| attacks | integer |  | Swings: how many swings one opportunity makes, each rolled on its own, their damage summed (1 to 10; default 1). |
+| chance | integer | yes | Percent chance an attack is accurate; a defense can still prevent the hit. |
+| crit | object |  | A hit whose accuracy roll (the hit draw, uniform in [0, 100)) is below chance is critical and its damage is multiplied by multiplier, before resistances. |
+| crit.chance | integer | yes | Percent of all attacks, sharing the accuracy draw: a hit whose draw is below this is critical, so a chance above the accuracy makes every hit critical. |
+| crit.multiplier | integer | yes | Damage of a critical hit is multiplied by this (2 to 10). |
+| damage_max | integer | yes | Most positive damage; at least `damage_min`. |
+| damage_min | integer | yes | Least positive damage. |
+| kind | [DamageKind](source-kinds.gen.md#damagekind) |  | The damage kind (cold, fire, physical or poison); the target's resistance to it reduces the damage. |
+| on_positive_hit | object |  | What a hit that takes off HP also does. |
+| on_positive_hit.effect | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The bleed applied to the player; used only when the attacker is spawned as a population hunter. |
+| skill | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The skill a blow with bare hands is struck with: a win trains it and its level may add to the blow. It must declare growth. |
+
 ### QuestJournal
 
 The journal text for each stage of the quest; all five stages are required. outcomes can replace the ending text per outcome, `active_variants` can replace the active text while a condition holds (the first that holds wins), and hints add text after a number of real minutes in a stage.
@@ -1719,10 +1750,10 @@ Settings for the whole world, each optional with a default: what a move costs (m
 | construction.max_total | integer | yes | The most structures built in this world at once. |
 | death | [DeathSettings](source-kinds.gen.md#deathsettings) |  | What happens when a player or NPC dies: corpses, how long they last and how the player comes back. |
 | death_credit | list of [DeathCredit](source-kinds.gen.md#deathcredit) |  | NPCs whose death is credited to the player: killing one sets a true-or-false player fact. |
-| derived | object |  | Opts into stats derived from the player's attributes. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values. |
+| derived | object |  | Opts into stats derived from the player's attributes and, for a blow, the level of the skill it is struck with. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values. |
 | derived.carry_grams | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to how much the player can carry, in grams, by attribute value. |
-| derived.damage | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to the player's damage, by attribute value. |
-| derived.hit_chance | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to the player's chance to hit, by attribute value. |
+| derived.damage | [BlowStat](source-kinds.gen.md#blowstat) |  | Bonus to the player's damage, by attribute value or skill level. |
+| derived.hit_chance | [BlowStat](source-kinds.gen.md#blowstat) |  | Bonus to the player's chance to hit, by attribute value or skill level. |
 | derived.hp_max | [DerivedStat](source-kinds.gen.md#derivedstat) |  | Bonus to the player's maximum hit points, by attribute value. |
 | ending | [EndingSettings](source-kinds.gen.md#endingsettings) |  | What the player reads once a rule's `end_story` step has closed the story. |
 | gear_budget | object |  | For balancing only: how much bonus an item in each slot may carry at level 1 (`per_slot`), and how much each level above 1 adds (`per_level`). It does not change play; only the power report reads it. |

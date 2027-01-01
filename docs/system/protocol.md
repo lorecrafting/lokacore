@@ -561,8 +561,13 @@ they were made, so rules and views read the same order in play as after a reopen
 ## Encounter and round supplements (M6-A)
 
 Combat adds nominal EncounterId and optional State `encounters` keyed by that ID.
-EncounterRow is `{character_id, body_id, npc_id, room_id, status, round, job_id}`:
-status open/closed; round is a positive integer. `encounter.open` requires an absent ID
+EncounterRow is `{character_id, body_id, npc_id, room_id, status, round, job_id, helpless_ids?}`:
+status open/closed; round is a positive integer; `helpless_ids` names the foes that have
+had no chance to strike back ([A win](mechanics.md#a-win-loka-kgd201)), sorted, unique and
+never empty. `encounter.advance` writes it, absent for none: from round 1, some of the
+encounter's own foes; from a later round, some of the row's list still in the fight.
+Composition refuses any other list; the save check refuses on an open row a list in round 1,
+a foe not in the fight and one named twice. `encounter.open` requires an absent ID
 and validated distinct participants in a real room, with no other open encounter for
 either participant. `encounter.advance` compares the open row's current job and round,
 then replaces both with the next occurrence; `encounter.close` compares the current job

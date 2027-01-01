@@ -153,7 +153,10 @@
     "requirement": "skill.blade.requirement",
     "acquired": false,
     "qualified": true,
-    "usable": false
+    "usable": false,
+    "level": 0,
+    "uses": 0,
+    "next": 3
    },
    {
     "skill": {
@@ -168,6 +171,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 2,
     "locked": true,
     "profession": "profession.forestry"
    },
@@ -184,6 +189,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 2,
     "locked": true,
     "profession": "profession.woodcraft"
    },
@@ -200,6 +207,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 2,
     "profession": "profession.kitchen"
    },
    {
@@ -214,7 +223,9 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "uses": 0,
+    "next": 1
    },
    {
     "skill": {
@@ -228,7 +239,9 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "uses": 0,
+    "next": 1
    },
    {
     "skill": {
@@ -242,7 +255,9 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "uses": 0,
+    "next": 1
    },
    {
     "skill": {
@@ -256,7 +271,9 @@
     "acquired": false,
     "qualified": true,
     "usable": false,
-    "level": 0
+    "level": 0,
+    "uses": 0,
+    "next": 1
    },
    {
     "skill": {
@@ -271,6 +288,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.woodcraft"
    },
    {
@@ -286,6 +305,8 @@
     "qualified": true,
     "usable": false,
     "level": 0,
+    "uses": 0,
+    "next": 1,
     "profession": "profession.forestry"
    }
   ],
