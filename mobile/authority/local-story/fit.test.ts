@@ -18,6 +18,7 @@ import { sqliteHost } from './__tests__/elapsed-host.test.ts';
 import {
   added,
   carry,
+  damage,
   edited,
   ferry,
   folder,
@@ -132,14 +133,6 @@ test('a new room, person and thing come into a played save; the player, every ol
 // Breaks: each of these opens, moves the pin, adds a row, makes a copy for nothing or is called damage.
 const release = (from: Bundled, edit: (c: any) => void = () => {}) =>
   carry(from, edited(more(from), edit));
-/** Zeroes the first page of one table or index of the file. */
-const damage = (path: string, name: string) => {
-  const file = new DatabaseSync(path);
-  const { n } = file.prepare('SELECT rootpage AS n FROM sqlite_master WHERE name = ?').get(name)!;
-  const size = Number(file.prepare('PRAGMA page_size').get()!.page_size);
-  file.close();
-  writeFileSync(path, readFileSync(path).fill(0, (Number(n) - 1) * size, Number(n) * size));
-};
 const pin = (value: string) => (dir: string) => sql(dir, `UPDATE save SET pin = ${value}`);
 const job = (kind: string) => (dir: string) => sql(dir, `INSERT INTO state_row VALUES ('jobs', '${startId(99)}', '{"due_time":100000,"job":{"cartridge_id":"ferry_sampler","cartridge_version":"0.0.1","key":"gone","kind":"${kind}"},"status":"pending"}')`); // prettier-ignore
 const accept = (app: App) => {

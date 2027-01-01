@@ -252,7 +252,7 @@ export function broken(db: Db, fresh: World): boolean {
     return !load(db, fresh, unsaved, true, (state) => state); // dev: what parses and does not fit throws
   } catch (e) {
     if (corrupt(e)) throw e;
-    return false;
+    return false; // mutate-skip: what falling off the end answers too
   }
 }
 

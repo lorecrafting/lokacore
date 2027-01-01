@@ -127,6 +127,18 @@ test('a release that an older save does not survive stops, says why, and writes 
   );
 });
 
+// Breaks: time is waited for no longer than a player's long wait (8 hours here), so what a save's later job does is never met.
+test('a save is played on until its furthest job', (t) => {
+  const dir = folder(t);
+  const green = { cartridge_id: 'ferry_sampler', cartridge_version: '0.0.1', kind: 'room', key: 'village_green' }; // prettier-ignore
+  const late = edited(ferry, (c) => (c.npcs[at('npc', 'bram')].daily_schedule = { 17: green })); // 23 hours on
+  passes(dir, late);
+  one(dir, 1);
+  const out = release(dir, edited(late, flood({ event: 'entity_entered_room', room: green })));
+  assert.ok('failed' in out);
+  assert.match(out.failed[0]!, /^releases\/1\/0-presses.db.gz opens, then: .*fault/);
+});
+
 // Breaks: a save put there by hand stands for a release it was not made in, or a damaged one, or a folder with no save, for none.
 test('a kept save of another release, and a damaged one, are refused', (t) => {
   const dir = folder(t);
