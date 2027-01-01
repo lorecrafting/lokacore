@@ -95,6 +95,8 @@ test('a foe held through the whole fight teaches and pays nothing; its corpse an
 test('a foe that had one chance teaches and pays', () => {
   const tripped = say(wait(attack(field()), 150), 'hold');
   assert.deepEqual(left(wait(tripped, 150)), won);
+  const longer = wait(say(attack(field()), 'hold'), 150); // a round ends with the foe held
+  assert.deepEqual(left(wait(longer, 150)), won);
   const freed = wait(holding(100), 150);
   assert.ok(!('helpless_ids' in held(freed)));
   assert.deepEqual(left(wait(say(freed, 'hold'), 150)), won);
