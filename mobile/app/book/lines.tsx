@@ -6,7 +6,6 @@ import type { GameView } from '../../packages/game-view/session.ts';
 import { plain } from './model.ts';
 import { LABEL } from './labels.ts';
 import { InkText, Reanimated } from './fade.ts';
-import { haptic } from './haptic';
 import { logMark, markDrawn, type DetailLine } from './logs.ts';
 import { GiltLine } from './GiltLine.tsx';
 import { useDry } from './press.ts';
@@ -26,8 +25,8 @@ export const onKey = (f: (key: string) => unknown) =>
  * A MUD line that opens a detail: the name, then `rest` verbatim, a carried-item note below.
  * - Use: every row that opens a detail: held and worn, Inside, notices, Contents entries; never
  *   the room's people and items (Here).
- * - Rules: the whole line is the touch target, its hit area Tap's bleed, so a run of lines
- *   touches at the body pitch. Name: the shown text in order, then ", open".
+ * - Rules: the whole line is the touch target, in its own touch-high box, so a run of lines
+ *   steps by that box. Name: the shown text in order, then ", open".
  * - Story: EntityLine.stories.tsx
  */
 export function EntityLine(p: { name: string; rest?: string; note?: string; onPress: () => void }) {
@@ -275,14 +274,13 @@ export const unseen = {
 /**
  * A press that threw (a damaged page, a full disk): its message, and Start over beside the retry
  * that any press still sends (03 §14).
- * - Use: Book's foot, after a press throws.
+ * - Use: Passing, after a press throws.
  * - Rules: the message sits outside the button, since its accessibilityLabel replaces the
- *   children it reads. An error haptic once per fault, no sound.
+ *   children it reads. Its error haptic is BookView's, which no page turn mounts again; no sound.
  * - Story: Live.stories.tsx
  */
 export function Fault(p: { fault: string; startOver: () => void }) {
   const c = usePalette();
-  useEffect(() => haptic('error'), [p.fault]);
   return (
     <View style={{ alignItems: 'center' }}>
       <Text style={{ ...useType().small, color: c.dim }}>{p.fault}</Text>

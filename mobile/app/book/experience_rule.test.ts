@@ -143,15 +143,15 @@ test('the rule is under the row, the icons under the rule, unreachable and absen
       time: 0,
       text: (k: string) => k,
       locked: false,
-      pending: false,
       open: () => {},
       openCharacter: () => {},
       rule,
     } as never) as any;
-  const kids = line({ levelling: at(10), drawn: {} }).props.children;
-  assert.deepEqual(
-    kids.slice(1, 3).map((k: any) => k.type),
-    [ExperienceRule, StatusIcons],
+  const icons = line({ levelling: at(10), drawn: {} });
+  assert.deepEqual([icons.props.children[1].type, icons.type], [ExperienceRule, StatusIcons]);
+  assert.equal(
+    StatusIcons({ ...icons.props, conditions: [] }).props.children[1],
+    icons.props.children,
   );
   assert.ok(!line().props.children[1]);
   const drawn = nodes(ExperienceRule({ levelling: at(10), drawn: {} }));

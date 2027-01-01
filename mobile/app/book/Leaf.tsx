@@ -35,7 +35,7 @@ export function Leaf(p: Props) {
         world={!fight && !p.page && !v.scene && !v.ancestry_choices && !v.closed}
       />
       {fight ? (
-        <Combat screen={p.screen} g={p.g} press={p.press} world={p.world} />
+        <Combat {...p} />
       ) : (
         <Body
           {...p}

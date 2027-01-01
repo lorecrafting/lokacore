@@ -121,7 +121,6 @@ export const UnderStatusRow: Story = {
         time={3}
         text={(key: string) => key}
         locked={false}
-        pending={false}
         open={() => {}}
         openCharacter={() => {}}
         rule={{ levelling: at(40), drawn }}

@@ -72,8 +72,8 @@ export const readingType = (f: number): Type =>
   Object.fromEntries(
     Object.entries(type).map(([k, s]) => [k, 'fontSize' in s ? scale(s, f) : s]),
   ) as Type;
-// A Tap's bleed, below only: a reading line grown to a touch-sized target (BOOK-UI-COMPONENTS.md).
-export const tapBleed = (lineHeight: number) => Math.max(0, size.touch - lineHeight);
+// What a Tap adds to one reading line to make it touch-high (BOOK-UI-COMPONENTS.md).
+export const tapSpace = (lineHeight: number) => Math.max(0, size.touch - lineHeight);
 export const effectStores = (store: Store) =>
   Object.fromEntries(effects.map((e) => [e, onOff(store, `effects.${e}`)])) as EffectStores;
 

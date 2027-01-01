@@ -1,9 +1,10 @@
 import type { Preview } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
-import { configure } from 'storybook/test';
+import { configure, waitFor } from 'storybook/test';
 import { PaletteContext, TypeContext, useFocusRing } from '../book/palette.ts';
 import { readingType } from '../book/reading.ts';
 import { color, reading } from '../book/tokens.ts';
+import { boxesApart } from '../stories/boxes.ts';
 import './picker/overlay.ts'; // the Loka picker's hover/pin layer (manager side: picker/manager.tsx)
 
 const device = (
@@ -122,7 +123,9 @@ const preview: Preview = {
   // Label in name (book-ui.md): every button's accessible name starts with its shown text (a run of
   // whitespace as one space); a button that shows no text (the minimap at rest, whose stair words
   // are aria-hidden drawing) or is not rendered (a status icon behind the +N disc) is skipped.
-  afterEach: ({ canvasElement }) => {
+  // On a page, each press has its own touch-sized box (stories/boxes.ts), once a leaving icon's fade ends.
+  afterEach: async ({ canvasElement, title }) => {
+    if (title.startsWith('Pages/')) await waitFor(() => boxesApart(canvasElement));
     const words = (s: string) => s.replace(/\s+/g, ' ').trim();
     for (const b of canvasElement.querySelectorAll<HTMLElement>('[role="button"], button')) {
       if (b.closest('[aria-hidden="true"]') && !b.checkVisibility()) continue;

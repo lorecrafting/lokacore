@@ -1,5 +1,5 @@
 // C row Pages, Sections; routes: stories/routes.ts.
-// size: allow 310, one story per Carrying and Character state the view can reach
+// size: allow 325, one story per Carrying and Character state the view can reach
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, fn, userEvent, waitFor, type Mock } from 'storybook/test';
 import { ContentsPage } from '../book/Menu.tsx';
@@ -53,6 +53,25 @@ export const CarryingStacked: StoryObj = {
     view: { ...CarryingHeldView.view, inventory: [loaf, again('e1'), again('e2')] },
   }),
   name: 'Carrying stacked',
+};
+// Six different things, one row each. Breaks: two rows share a press (stories/boxes.ts).
+const kinds = ['bread', 'waterskin', 'lantern', 'cloak', 'knife', 'rope'];
+export const CarryingSeveral: StoryObj = {
+  ...pageStory(
+    {
+      ...CarryingHeldView,
+      view: {
+        ...CarryingHeldView.view,
+        inventory: kinds.map((k) => ({ ...again(k), name: `kind.${k}`, words: undefined })),
+      },
+    },
+    undefined,
+  ),
+  args: { words: Object.fromEntries(kinds.map((k) => [`kind.${k}`, `a ${k}`])) },
+  name: 'Carrying several',
+  play: async ({ canvas }) => {
+    await expect(await canvas.findAllByRole('button', { name: /^A \w+, open$/i })).toHaveLength(6);
+  },
 };
 export const CharacterUnknown: StoryObj = {
   ...pageStory(CharacterUnknownView),

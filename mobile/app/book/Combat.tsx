@@ -1,16 +1,18 @@
 // A full reading page with the offered actions following its combat history.
 import { useRef, useState, type RefObject } from 'react';
-import type { View } from 'react-native';
+import { View } from 'react-native';
 import { Hotbar, HotbarList } from './Hotbar.tsx';
 import type { group } from './model.ts';
 import { ActionCard, Cards, PickLists, type Shown } from './actions.tsx';
 import { picks } from './pick.ts';
 import { commandOf } from './buttons.ts';
 import { LogLines } from './lines.tsx';
+import { Passing } from './Passing.tsx';
 import { LABEL } from './labels.ts';
 import { Control, Page } from './pages.tsx';
 import { RunningHead } from './RunningHead.tsx';
 import { UnderInk } from './UnderInk.tsx';
+import { space } from './tokens.ts';
 import { Blow } from './Blow.tsx';
 import { Reanimated } from './fade.ts';
 import { useDry } from './press.ts';
@@ -39,6 +41,7 @@ type Props = {
   g: ReturnType<typeof group>;
   press: (button: Button) => void;
   world: () => void;
+  startOver: () => void;
 };
 
 type Foe = { name: string; words?: { bare: string; article?: string } };
@@ -141,7 +144,12 @@ export function Combat(p: Props) {
         foot={foot}
         scrollToEnd={combatLog.length > 0}
         strip={
-          view.combat && <Hotbar {...p.screen} press={p.press} shown={shown} opener={opener} />
+          <>
+            <View style={{ paddingHorizontal: space.xl }}>
+              <Passing {...p} />
+            </View>
+            {view.combat && <Hotbar {...p.screen} press={p.press} shown={shown} opener={opener} />}
+          </>
         }
       >
         <LogLines lines={combatLog} rounds />

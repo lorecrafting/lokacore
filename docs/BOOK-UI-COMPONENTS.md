@@ -23,7 +23,7 @@ For every agent writing `mobile/app/book/` or its stories ([audit](https://githu
 - **Interaction** (what shows when, what a tap does, returns, freshness): [Book UI](system/book-ui.md). It names no token, colour or size.
 - **Working examples:** `npm run storybook` in `mobile/app` ([how](web-preview.md#storybook)); the `Story:` file a doc comment names, one story per state. A story carries no rule beyond a one-line link to its component.
 - **References:** the two mocks in [docs/design](design/README.md); the owner's rulings in [decisions](decisions/README.md).
-- Every pressable's box is at least `size.touch` in both axes, except an inline link inside a sentence (the room's name links, [Book UI](system/book-ui.md)): it is one line of `type.named` text, as WCAG 2.5.8's inline exception allows. A text pressable (`Tap`: entity lines, verb lines, the room title, the status position) takes no visible height for it: its box is `minHeight: size.touch` with a bottom padding of its bleed (below) and an equal negative bottom margin, so the shown line keeps the page rhythm and the hit area bleeds onto the paper below it, never above, so the next line in a run never covers this one's shown line and a press anywhere on a shown line opens that line (owner, loka-462d). The bleed is a target only where nothing paints over it: whatever renders later (the next line in a run, the scroll area under the fixed title, the row under the status position, the block under a Worn item or the water Surface line) takes the overlap. A Tap's guaranteed target is its shown box plus its uncovered bleed: a body line inside a run, a Worn item, the Surface line and the status position their shown line (28 px at Standard), the room title 38 px (pageTitle 30 + its 8 below), the full `size.touch` for a line with free paper below (a run's last line); never under WCAG 2.5.8's 24 px. Cards, tiles and Controls (`size.card`, `size.touch` with their own padding) keep their height visible; only `Tap` bleeds. Every text role reads at 4.5:1 on `bg` and `card` in all four palettes. Every control's accessible name follows the [label-in-name rule](system/book-ui.md#minimap-map-and-presentation-controls): its shown text first, then its suffix.
+- Every pressable's box is at least `size.touch` in both axes, except an inline link inside a sentence (the room's name links, [Book UI](system/book-ui.md)): it is one line of `type.named` text, as WCAG 2.5.8's inline exception allows. **Every press has its own box, and no two boxes meet** (loka-v1wne.1): a text pressable (`Tap`: entity lines, verb lines, the status position) keeps `minHeight: size.touch` as visible height, with no negative margin and no `hitSlop`; lines in a run stand one box apart, and the room title's box is exactly `size.touch`. The one exception is the inline link above. Cards, tiles and Controls (`size.card`, `size.touch` with their own padding) keep their height visible too. Every text role reads at 4.5:1 on `bg` and `card` in all four palettes. Every control's accessible name follows the [label-in-name rule](system/book-ui.md#minimap-map-and-presentation-controls): its shown text first, then its suffix.
 - A change lands in one place: a value in tokens, a component rule in its doc comment, a cross-component rule here, a behaviour in Book UI; code and its story follow in the same slice.
 
 ## Grammar
@@ -100,10 +100,9 @@ off, consolidated; the [Tokens story](../mobile/app/stories/Tokens.stories.tsx) 
   size and line height each rounded): read them through `useType()`. Every Book `Text` sets
   `allowFontScaling={false}`.
 - **Space, size, radius.** Margins, gaps and padding come from `space`; touch, card, rule
-  (`size.experienceRule`) and minimap sizes from `size`; corners from `radius`. `Tap`'s bleed, below only, is
+  (`size.experienceRule`) and minimap sizes from `size`; corners from `radius`. `Tap`'s space is
   `size.touch` − the scaled `type.body.lineHeight`, never negative: 16 px at Standard, 12, 8
-  and 2 px at Large, Larger and the cap, so a body line keeps a 44 px hit area with no visible
-  padding. Map drawing geometry
+  and 2 px at Large, Larger and the cap, half above the line and half below. Map drawing geometry
   (`MapDrawing`, `DiscoveredMap` layout, `joystick`) is exempt: its numbers are a drawing,
   not spacing.
 - **Experience rule.** `size.experienceRule` (2 px) under the status row: `line` track, `fg` fill.
@@ -211,6 +210,7 @@ a new component needs a real consumer, its comment and its line here in the same
 | `NpcPage` | `book/Npc.tsx` | NpcPage |
 | `NpcDetail` | `book/Npc.tsx` | NpcPage |
 | `PageTurn` | `book/PageTurn.tsx` | PageTurn |
+| `Passing` | `book/Passing.tsx` | FootPages |
 | `RightWord` | `book/Riddle.tsx` | Riddle |
 | `Riddle` | `book/Riddle.tsx` | Riddle |
 | `LetterTile` | `book/Riddle.tsx` | LetterTile |

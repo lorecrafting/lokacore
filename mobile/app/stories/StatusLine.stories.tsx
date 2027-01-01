@@ -1,4 +1,4 @@
-// size: allow 400, one story per status-line state the designer ruled; the prologue at 360 px
+// size: allow 422, one story per status-line state the designer ruled; the prologue at 360 px
 // StatusLine: the centred status line under the footer (StatusLine's doc comment).
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
@@ -27,7 +27,6 @@ const meta = {
     resources: rested,
     text: (key: string) => key.replace('condition.', ''),
     locked: false,
-    pending: false,
     open: fn(),
     openCharacter: fn(),
   },
@@ -35,7 +34,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Breaks (the bottom): an empty icon row that keeps a height (status-line-rulings.md, loka-x6t.134).
+// Breaks (the bottom): an empty icon row takes no height, so the foot moves when a status comes
+// (status-line-rulings.md, loka-v1wne.1).
 export const Plain: Story = {
   decorators: [
     (Story) => (
@@ -49,7 +49,7 @@ export const Plain: Story = {
     const name = 'hp 30/30 ma 10/10 mv 60/60; hp normal; opens Contents';
     const bottom = (e: HTMLElement) => e.getBoundingClientRect().bottom;
     const stats = canvas.getByRole('button', { name });
-    await expect(bottom(canvas.getByTestId('line')) - bottom(stats)).toBeLessThan(1);
+    await expect(Math.round(bottom(canvas.getByTestId('line')) - bottom(stats))).toBe(size.touch);
     await userEvent.click(stats);
     await expect(args.open.mock.calls).toEqual([[]]); // the component sends no press event
   },
@@ -134,7 +134,7 @@ export const DangerHp: Story = {
 };
 
 // Bleeding is the first status icon, in the debuff look and without a ring; the line keeps no
-// bleeding text (status-line-rulings.md).
+// bleeding text (status-line-rulings.md). Breaks (the tip): a held icon's tip covers the pools.
 export const Bleeding: Story = {
   args: {
     bleeding: {
@@ -150,7 +150,12 @@ export const Bleeding: Story = {
     const name = 'bleeding, 37s remaining, 1 HP each 60s, debuff, opens Character';
     const icon = canvas.getByRole('button', { name });
     await userEvent.hover(icon);
-    await expect(await canvas.findByText('bleeding, 37s remaining')).toBeVisible();
+    const tip = await canvas.findByText('bleeding, 37s remaining');
+    await expect(tip).toBeVisible();
+    const pools = canvas.getByRole('button', { name: /opens Contents$/ });
+    await expect(tip.parentElement!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      pools.getBoundingClientRect().top,
+    );
     await expect(canvas.queryByText(/HP each/)).toBeNull();
     await userEvent.click(icon);
     await expect(args.openCharacter).toHaveBeenCalled();
@@ -233,12 +238,9 @@ export const Locked: Story = {
   },
 };
 
-export const Pending: Story = { args: { pending: true } };
-
 // The narrowest phone at the Max Reading size with three-digit pools: the pools take line two,
-// whole, and position keeps line one (loka-x6t.86). Bleeding is an icon above, so two-digit pools
-// fit on one line and position no longer needs its ellipsis here.
-// Breaks: the row loses flexWrap (the pools stay on line one and are cut at the edge).
+// whole, and position keeps line one (loka-x6t.86).
+// Breaks: the pools stay on line one and are cut at the edge.
 export const Narrow: Story = {
   globals: { viewport: { value: 'galaxyS25', isRotated: false }, reading: 'Max' },
   args: {
@@ -255,9 +257,8 @@ export const Narrow: Story = {
       canvasElement.getBoundingClientRect().right,
     );
     await expect(position.getBoundingClientRect().height).toBe(size.touch); // one line
-    // on line two: both boxes bleed, so compare tops (one row: equal; wrapped: about a line lower)
-    await expect(stats.getBoundingClientRect().top).toBeGreaterThan(
-      position.getBoundingClientRect().top + size.touch / 2,
+    await expect(stats.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      position.getBoundingClientRect().bottom, // on line two
     );
   },
 };
@@ -302,6 +303,28 @@ export const PrologueNarrow: Story = {
     ).toBeLessThan(size.touch / 2); // one line
     await expect(icons[0].getBoundingClientRect().top).toBeGreaterThanOrEqual(
       stats.getBoundingClientRect().bottom,
+    );
+  },
+};
+
+// The longest line on the narrowest phone at Standard: whole, on one line, inside the padding.
+// Breaks: a longer word or a wider gap cuts the position or runs the pools past the edge.
+export const LongestNarrow: Story = {
+  ...PrologueNarrow,
+  args: {
+    calendar: { day: 1, hour: 12, subdivision: 0, solar: 'day', lunar: 'new', weather: 'drought' },
+    position: 'standing' as never,
+    openPosition: fn(),
+    resources: [pool('hp', 300, 300), pool('ma', 300, 300), pool('mv', 300, 300)],
+  },
+  play: async ({ canvas, canvasElement, args }) => {
+    const stats = canvas.getByRole('button', { name: /opens Contents$/ }).getBoundingClientRect();
+    const position = canvas.getByRole('button', { name: /change position$/ });
+    await expect(position.getBoundingClientRect().top).toBe(stats.top);
+    const word = canvas.getByText(args.position as string);
+    await expect(word.scrollWidth).toBeLessThanOrEqual(word.clientWidth); // no ellipsis
+    await expect(stats.right).toBeLessThanOrEqual(
+      canvasElement.getBoundingClientRect().right - space.xl,
     );
   },
 };
@@ -362,14 +385,16 @@ const rainy: Story = {
   },
 };
 
-// Breaks: the line wraps (or the gap grows) while one line still fits at 390 px.
-export const OneLineLarger: Story = {
+// The line count follows the text size alone (book-ui.md, World and status entry): two above Standard,
+// also where one would fit. Breaks: longer numbers or a longer word add a line and move the foot.
+export const TwoLinesLarge: Story = {
   ...rainy,
-  globals: { ...rainy.globals, reading: 'Larger' },
+  globals: { ...rainy.globals, reading: 'Large' },
   play: async ({ canvas, canvasElement }) => {
     const position = canvas.getByRole('button', { name: 'standing, change position' });
     await expect(lines(canvasElement, position)).toEqual([
-      '○ rain · standing hp 10/10 ma 5/5 mv 100/100',
+      '○ rain · standing',
+      'hp 10/10 ma 5/5 mv 100/100',
     ]);
   },
 };
