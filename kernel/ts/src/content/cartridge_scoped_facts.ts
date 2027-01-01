@@ -27,7 +27,7 @@ const GROUP = ['member', 'stay', 'fight']
 // speaker's (mobile dialogue-consequences).
 const BOUND = ['escort', 'receive', 'hand_over'];
 // Definitions whose policies are read with no action target (reaction when, quest offer, objective
-// and journal, barrier opens_when, skill qualification, a room or exit lock): subject "target"
+// and journal, a barrier's, skill qualification, a room or exit lock): subject "target"
 // there never holds. Rows W15, FD9: a name variant's target is the player's body, no fact subject.
 const TARGETLESS = ['reactions', 'quests', 'barriers', 'skills', 'world.identity'].map(
   (k) => `.cartridge.${k}`,

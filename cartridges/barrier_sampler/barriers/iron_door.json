@@ -12,5 +12,6 @@
     "op": "fact_compare",
     "fact": "iron_forced",
     "equals": true
-  }
+  },
+  "opens_reason": "barrier.iron_door.opens_reason"
 }

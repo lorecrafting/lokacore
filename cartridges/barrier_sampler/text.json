@@ -28,5 +28,7 @@
   "narration.force_door.failure": "The wooden door holds.",
   "actions.force_iron": "Force the iron door",
   "narration.force_iron.success": "The iron door gives.",
-  "narration.force_iron.failure": "The iron door holds."
+  "narration.force_iron.failure": "The iron door holds.",
+  "barrier.wooden_door.closes_reason": "The broken door hangs from one hinge.",
+  "barrier.iron_door.opens_reason": "The iron door does not move at all."
 }

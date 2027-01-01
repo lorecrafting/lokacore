@@ -26,5 +26,9 @@
   "dialogue.ada.settle": "Ask to move in",
   "narration.ada.invite": "Ada says you may come in.",
   "narration.ada.revoke": "Ada says you are no longer welcome.",
-  "narration.ada.settle": "Ada hands you the run of the place."
+  "narration.ada.settle": "Ada hands you the run of the place.",
+  "room.hut.enter_reason": "Ada has not asked you in.",
+  "room.lane.east.traverse_reason": "The shed is for those who live here.",
+  "item.chest.get_reason": "Ada is watching the chest.",
+  "item.chest.put_reason": "Ada wants nothing of yours in there."
 }
