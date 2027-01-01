@@ -317,11 +317,11 @@ export const LongestNarrow: Story = {
     openPosition: fn(),
     resources: [pool('hp', 300, 300), pool('ma', 300, 300), pool('mv', 300, 300)],
   },
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas, canvasElement, args }) => {
     const stats = canvas.getByRole('button', { name: /opens Contents$/ }).getBoundingClientRect();
     const position = canvas.getByRole('button', { name: /change position$/ });
     await expect(position.getBoundingClientRect().top).toBe(stats.top);
-    const word = canvas.getByText('standing');
+    const word = canvas.getByText(args.position as string);
     await expect(word.scrollWidth).toBeLessThanOrEqual(word.clientWidth); // no ellipsis
     await expect(stats.right).toBeLessThanOrEqual(
       canvasElement.getBoundingClientRect().right - space.xl,

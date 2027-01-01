@@ -52,9 +52,11 @@ const with_ = (saved: { view: object }, more: object) => ({
   ...saved,
   view: { ...saved.view, ...more },
 });
+// Three-digit pools: at Large the shorter words would still fit beside them, the longer not.
 const sky = (weather: string, position: string) => ({
   calendar_status: { ...RoomView.view.calendar_status, weather },
   position,
+  resources: RoomView.view.resources.map((r) => ({ ...r, current: 300, maximum: 300 })),
 });
 // Where a press stands once `s` is drawn (a slot has no height until its drawing loads).
 const top = async (canvas: Canvas, s: Shown, name: string) => {
