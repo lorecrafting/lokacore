@@ -72,11 +72,11 @@ test('who came and who went is told by who they are, never by the words', () => 
 
 // Breaks: a fourth name is listed, or dropped without "more".
 test('a note names three, then how many more', () => {
-  const quests = ['head', 'a', 'b', 'c', 'd', 'e'].map((q): Quest => [q]);
+  const quests = ['head', 'a', 'b', 'c', 'd'].map((q): Quest => [q]);
   const topics = ['f', 'g', 'h'].map((t): [string, true] => [t, true]);
   const [entry] = settled([], back(quests, topics)).log;
   assert.deepEqual((entry as { notes: string[] }).notes, [
-    'You have the a, the b, the c and 2 more still open.',
+    'You have the a, the b, the c and 1 more still open.',
     'You have the f, the g, the h on your mind.',
   ]);
 });
