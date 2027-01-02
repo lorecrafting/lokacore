@@ -88,12 +88,12 @@
   },
   "known_npcs": [
    {
-    "id": "593cde40-19af-8308-aa99-da8ce3ba202a",
-    "name": "npc.fence.short"
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "name": "npc.hob.short"
    },
    {
-    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
-    "name": "npc.hob.short"
+    "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
+    "name": "npc.fence.short"
    }
   ],
   "levelling": {
@@ -675,7 +675,7 @@
   ],
   "entities": [
    {
-    "id": "593cde40-19af-8308-aa99-da8ce3ba202a",
+    "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41",
     "name": "npc.fence.short",
     "words": {
      "article": "the",
@@ -701,7 +701,7 @@
     ],
     "shop": [
      {
-      "item_id": "bb15f733-79a8-837e-899e-eeee029dcb27",
+      "item_id": "1c86bb96-7424-85bc-baa1-8771734cc7fc",
       "name": "item.merchant_purse.short",
       "buy": {
        "price": 6,
@@ -715,7 +715,7 @@
       }
      },
      {
-      "item_id": "124169af-8fcb-888a-9cc6-ebb5cf09ae9e",
+      "item_id": "ed46889f-3b43-8c50-854e-eb0f678931e7",
       "name": "item.beeswax_candle.short",
       "buy": {
        "price": 4,
@@ -729,7 +729,7 @@
       }
      },
      {
-      "item_id": "27686c68-5cd7-8e7e-b008-c578b4317d9d",
+      "item_id": "f2a76b80-2150-8d3a-b9b1-382f91a3aad7",
       "name": "item.yard_purse.short",
       "buy": {
        "price": 6,
@@ -860,7 +860,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "593cde40-19af-8308-aa99-da8ce3ba202a"
+   "id": "f7e3955e-3427-824a-b8e9-7974dd3a4a41"
   }
  ],
  "log": [

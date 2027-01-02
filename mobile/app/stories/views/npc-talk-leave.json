@@ -71,16 +71,16 @@
   },
   "known_npcs": [
    {
-    "id": "3b4da12e-4604-8c79-b8c2-2d3f1db2681c",
-    "name": "npc.reeve.short"
-   },
-   {
-    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
     "name": "npc.hob.short"
    },
    {
-    "id": "677c012e-ec39-8552-8d4f-1811aa3e08b5",
+    "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
     "name": "npc.nell.short"
+   },
+   {
+    "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
+    "name": "npc.reeve.short"
    }
   ],
   "levelling": {
@@ -549,12 +549,12 @@
      "title": "room.warden_gate.title",
      "entities": [
       {
-       "id": "16c513e4-940c-8c24-9a21-94f7e33adc7d",
+       "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
        "name": "npc.tam.short",
        "kind": "npc"
       },
       {
-       "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
+       "id": "6fae7b67-794e-8f5e-accf-fff819cf4067",
        "name": "npc.warden.short",
        "kind": "npc"
       }
@@ -569,17 +569,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
+       "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "fe377551-b50d-8562-9080-46c0f6e2912d",
+       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "317bdc5a-5cf6-85fa-a6a4-96909485ca24",
+       "id": "bee16550-3787-8858-8fd5-961393e5e99e",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -594,17 +594,17 @@
      "title": "room.moot_hall.title",
      "entities": [
       {
-       "id": "9a0f312a-387f-8e76-8eb6-1f14e438f88a",
+       "id": "59e11a1f-678f-806b-8298-5d98484981dc",
        "name": "npc.bess.short",
        "kind": "npc"
       },
       {
-       "id": "bc3d071f-472b-8655-9e2d-d5d0fe2edc5c",
+       "id": "c9efb5ea-df51-8e53-a6fb-53b0fabfb73a",
        "name": "item.hall_roll.short",
        "kind": "item"
       },
       {
-       "id": "7fe722a7-4730-80ff-afdf-8c18385f2ac0",
+       "id": "bc3d071f-472b-8655-9e2d-d5d0fe2edc5c",
        "name": "item.hall_strongbox.short",
        "kind": "item"
       }
@@ -628,7 +628,7 @@
      "title": "room.church.title",
      "entities": [
       {
-       "id": "7eb7f6cf-081e-86ed-8a70-7944c226b64a",
+       "id": "4a9bf0dc-3c16-8c2d-ae4f-0821021e5bec",
        "name": "item.parish_roll.short",
        "kind": "item"
       }
@@ -730,7 +730,7 @@
   ],
   "entities": [
    {
-    "id": "677c012e-ec39-8552-8d4f-1811aa3e08b5",
+    "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
     "name": "npc.nell.short",
     "words": {
      "bare": "npc.nell.bare"
@@ -786,7 +786,7 @@
     ],
     "shop": [
      {
-      "item_id": "8cc7de14-8a90-8e87-86ec-1c743f77e9ee",
+      "item_id": "c0cb9608-9c13-82b3-9d76-a4202ff015f5",
       "name": "item.bread.short",
       "buy": {
        "price": 4,
@@ -802,7 +802,7 @@
     "room_line": "npc.nell.room",
     "contents": [
      {
-      "id": "8cc7de14-8a90-8e87-86ec-1c743f77e9ee",
+      "id": "c0cb9608-9c13-82b3-9d76-a4202ff015f5",
       "name": "item.bread.short",
       "words": {
        "article": "a",
@@ -825,12 +825,12 @@
         "input": []
        }
       ],
-      "container_id": "677c012e-ec39-8552-8d4f-1811aa3e08b5"
+      "container_id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae"
      }
     ]
    },
    {
-    "id": "3b4da12e-4604-8c79-b8c2-2d3f1db2681c",
+    "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
     "name": "npc.reeve.short",
     "words": {
      "article": "the",
@@ -855,7 +855,7 @@
     "room_line": "npc.reeve.room"
    },
    {
-    "id": "d0820591-6938-8fa5-901b-328a572a0789",
+    "id": "501c86cf-4ccd-8392-a43b-5e8e9da838dd",
     "name": "item.apple.short",
     "words": {
      "article": "an",
@@ -880,7 +880,7 @@
     "room_line": "item.apple.room"
    },
    {
-    "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
+    "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
     "name": "item.letter.short",
     "words": {
      "article": "a",
@@ -948,7 +948,7 @@
    "prompt": {
     "key": "dialogue.nell_talk.prompt"
    },
-   "speaker_id": "677c012e-ec39-8552-8d4f-1811aa3e08b5",
+   "speaker_id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
    "closable": true,
    "choices": [
     {
@@ -1034,7 +1034,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "677c012e-ec39-8552-8d4f-1811aa3e08b5"
+   "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae"
   }
  ],
  "log": [
@@ -1043,7 +1043,7 @@
  ],
  "combatLog": [],
  "details": {
-  "677c012e-ec39-8552-8d4f-1811aa3e08b5": [
+  "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae": [
    "Nell nods over her loaves."
   ]
  }

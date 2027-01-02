@@ -172,10 +172,10 @@ test('Merrin speaks once of a key taken unasked, and never of one she gave', () 
   assert.ok(!after.lines.includes('narration.merrin_key_taken'));
 });
 
-// Breaks: cliff-thyme only in the ruin it helps you into; two pickings on one stamp.
-test('thyme grows on the road as in the ward, each picked on its own', () => {
-  const w = walk(ibb(hearth()), 'east', 'south');
-  const r = perform(w, 'pick_road_thyme').world;
-  refused(r, act('pick_road_thyme'));
-  assert.equal(card(r, 'pick_road_thyme')?.available, false);
+// Breaks: cliff-thyme only in the ruin it helps you into; a well that gives it without end.
+test('thyme grows at the well, and wants time after a picking', () => {
+  const w = walk(ibb(hearth()), 'east');
+  const r = perform(w, 'pick_well_thyme').world;
+  refused(r, act('pick_well_thyme'));
+  assert.equal(card(r, 'pick_well_thyme')?.available, false);
 });

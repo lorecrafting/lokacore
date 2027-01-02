@@ -942,7 +942,7 @@
       ],
       "meaning": "Merrin has said her piece to the player about the brass key, taken unasked."
     },
-    "road_thyme_picked": {
+    "well_thyme_picked": {
       "version": 1,
       "value_type": {
         "type": "int",
@@ -951,7 +951,7 @@
       "scopes": [
         "instance"
       ],
-      "meaning": "When cliff-thyme was last picked from the milestone on the Withy Road."
+      "meaning": "When cliff-thyme was last picked from between the stones of the well."
     },
     "pot_over": {
       "version": 1,

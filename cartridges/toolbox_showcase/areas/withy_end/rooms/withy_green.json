@@ -32,6 +32,7 @@
       ],
       "description": "detail.withy_well",
       "title": "detail.withy_well.title",
+      "rating": 1,
       "variants": [
         {
           "when": {

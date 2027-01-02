@@ -6,8 +6,8 @@
   "reason": "reason.pick_herb",
   "target": {
     "kind": "detail",
-    "room": "withy_road",
-    "detail": "road_thyme"
+    "room": "withy_green",
+    "detail": "withy_well"
   },
   "priority": 5,
   "policy": {
@@ -34,7 +34,7 @@
         "items": [
           {
             "op": "time_since",
-            "fact": "road_thyme_picked",
+            "fact": "well_thyme_picked",
             "at_least": 21600
           },
           {
@@ -47,7 +47,7 @@
               },
               {
                 "op": "time_since",
-                "fact": "road_thyme_picked",
+                "fact": "well_thyme_picked",
                 "at_least": 3600
               }
             ]
@@ -74,7 +74,7 @@
     ]
   },
   "check": {
-    "key": "pick_road_thyme",
+    "key": "pick_well_thyme",
     "kind": "opposed",
     "skill": "herbs"
   },

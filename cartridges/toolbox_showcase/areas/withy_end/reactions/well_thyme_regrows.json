@@ -1,13 +1,13 @@
 {
   "on": {
     "event": "action_completed",
-    "action": "pick_road_thyme"
+    "action": "pick_well_thyme"
   },
   "silent": true,
   "steps": [
     {
       "op": "fact.stamp",
-      "fact": "road_thyme_picked"
+      "fact": "well_thyme_picked"
     }
   ]
 }

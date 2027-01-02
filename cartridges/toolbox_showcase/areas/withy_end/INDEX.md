@@ -186,7 +186,6 @@ pick_press_opens
 pot_goes_over
 press_broken_shut
 restoring_draught_filled
-road_thyme_regrows
 salve_filled
 sleep_root_regrows
 smoke_rises  steps.0.status -> statuses/sleep_smoke, steps.1.status -> statuses/asleep
@@ -204,6 +203,7 @@ tend_self_stamps_slip
 village_thanks @withy_green
 ward_shows_rock @hospice_ward
 warming_draught_filled
+well_thyme_regrows
 wicket_key_back
 wicket_key_lost
 wicket_picked
@@ -250,8 +250,8 @@ actions/pick_ford_reed
 actions/pick_frost_berry
 actions/pick_night_flower
 actions/pick_press  check.skill -> skills/pick
-actions/pick_road_thyme
 actions/pick_sleep_root
+actions/pick_well_thyme
 actions/pick_wicket  check.skill -> skills/pick, policy.items.0.items.0.items.0.status -> statuses/unseen, policy.items.0.items.0.items.1.skill -> skills/stealth
 actions/pick_wound_leaf
 skills/preserve  prerequisite.skill -> skills/cooking

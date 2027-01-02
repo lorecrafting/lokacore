@@ -105,12 +105,12 @@
   },
   "known_npcs": [
    {
-    "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca",
-    "name": "npc.wat.short"
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "name": "npc.hob.short"
    },
    {
-    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
-    "name": "npc.hob.short"
+    "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
+    "name": "npc.wat.short"
    }
   ],
   "levelling": {
@@ -685,7 +685,7 @@
   ],
   "entities": [
    {
-    "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca",
+    "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
     "name": "npc.wat.short",
     "words": {
      "bare": "npc.wat.bare"
@@ -727,7 +727,7 @@
     "room_line": "npc.wat.room"
    },
    {
-    "id": "9c71d3ac-0152-870d-ae3b-9fc5ae74e4fe",
+    "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
     "name": "item.hut_loaf.short",
     "words": {
      "article": "a",
@@ -753,7 +753,7 @@
     "room_line": "item.hut_loaf.room"
    },
    {
-    "id": "4facc918-946a-8ac9-8a10-68e2df52df35",
+    "id": "739eb063-ccde-8058-8a89-fbf83c8d91f3",
     "name": "item.trough_skin.short",
     "words": {
      "article": "a",
@@ -905,7 +905,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca"
+   "id": "fe91520e-73f4-8409-a933-1ef6d86a4055"
   }
  ],
  "log": [

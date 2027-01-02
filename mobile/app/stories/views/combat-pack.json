@@ -531,7 +531,7 @@
   "topics": [],
   "combat": {
    "encounter_id": "d8de6604-8212-8c0d-a187-64bf21f91e3c",
-   "opponent_id": "04a688a5-774b-8793-8def-7a235f974b3c",
+   "opponent_id": "135171af-5b84-8628-8519-bc1738128ab5",
    "name": "npc.goblin.short",
    "words": {
     "article": "a",
@@ -541,7 +541,7 @@
    "band": "hurt",
    "active_opponents": [
     {
-     "id": "04a688a5-774b-8793-8def-7a235f974b3c",
+     "id": "135171af-5b84-8628-8519-bc1738128ab5",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -551,7 +551,7 @@
      "band": "hurt"
     },
     {
-     "id": "506d2f7d-21b2-87df-a059-52ebdb1c424c",
+     "id": "d62ee2ff-186f-8433-9ca1-ab79cede60ae",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -581,12 +581,12 @@
      "title": "room.drill_yard.title",
      "entities": [
       {
-       "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
+       "id": "c02e04c1-54a8-850e-ac17-20b61b7c9630",
        "name": "npc.aldous.short",
        "kind": "npc"
       },
       {
-       "id": "17f7ae44-cfca-8148-b5cc-da1c85a21aff",
+       "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
        "name": "item.poultice.short",
        "kind": "item"
       }
@@ -666,7 +666,7 @@
   ],
   "entities": [
    {
-    "id": "04a688a5-774b-8793-8def-7a235f974b3c",
+    "id": "135171af-5b84-8628-8519-bc1738128ab5",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -695,7 +695,7 @@
     "band": "hurt",
     "contents": [
      {
-      "id": "75f897a7-95d4-820a-b04c-ad39ff8e506e",
+      "id": "506d2f7d-21b2-87df-a059-52ebdb1c424c",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -704,12 +704,12 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "04a688a5-774b-8793-8def-7a235f974b3c"
+      "container_id": "135171af-5b84-8628-8519-bc1738128ab5"
      }
     ]
    },
    {
-    "id": "506d2f7d-21b2-87df-a059-52ebdb1c424c",
+    "id": "d62ee2ff-186f-8433-9ca1-ab79cede60ae",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -735,7 +735,7 @@
     "band": "ready",
     "contents": [
      {
-      "id": "d62ee2ff-186f-8433-9ca1-ab79cede60ae",
+      "id": "04a688a5-774b-8793-8def-7a235f974b3c",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -744,7 +744,7 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "506d2f7d-21b2-87df-a059-52ebdb1c424c"
+      "container_id": "d62ee2ff-186f-8433-9ca1-ab79cede60ae"
      }
     ]
    }

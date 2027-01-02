@@ -630,7 +630,7 @@
   ],
   "entities": [
    {
-    "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca",
+    "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
     "name": "npc.wat.short",
     "words": {
      "bare": "npc.wat.bare"
@@ -642,7 +642,7 @@
     "room_line": "npc.wat.room",
     "contents": [
      {
-      "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
+      "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
       "name": "item.letter.short",
       "words": {
        "article": "a",
@@ -651,12 +651,12 @@
       "description": "item.letter.description",
       "kind": "item",
       "actions": [],
-      "container_id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca"
+      "container_id": "fe91520e-73f4-8409-a933-1ef6d86a4055"
      }
     ]
    },
    {
-    "id": "9c71d3ac-0152-870d-ae3b-9fc5ae74e4fe",
+    "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
     "name": "item.hut_loaf.short",
     "words": {
      "article": "a",
@@ -669,7 +669,7 @@
     "room_line": "item.hut_loaf.room"
    },
    {
-    "id": "4facc918-946a-8ac9-8a10-68e2df52df35",
+    "id": "739eb063-ccde-8058-8a89-fbf83c8d91f3",
     "name": "item.trough_skin.short",
     "words": {
      "article": "a",
@@ -834,7 +834,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca"
+   "id": "fe91520e-73f4-8409-a933-1ef6d86a4055"
   }
  ],
  "log": [
@@ -844,7 +844,7 @@
  ],
  "combatLog": [],
  "details": {
-  "5d0ee8a3-538e-860b-beed-a91c1c9fc9ca": [
+  "fe91520e-73f4-8409-a933-1ef6d86a4055": [
    "Wat eyes the letter in your hand.",
    "Wat takes the letter and breaks the seal.",
    {
