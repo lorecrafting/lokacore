@@ -1,5 +1,5 @@
 // A death's authored lines outside the combat round's own (loka-3w3q).
-import type { CharacterId, DeltaOp, DomainEvent, Text } from '../../contracts.gen.ts';
+import type { CharacterId, DeltaOp, DomainEvent, EntityId, Text } from '../../contracts.gen.ts';
 import type { World } from '../../runtime/decision.ts';
 import { levelUp } from '../levelling/shared.ts';
 
@@ -49,8 +49,17 @@ export function say(
 
 /** Once after any player's death (an NPC victim carries its definition), combat included; a wake_after's waking tells it instead (job.ts). */
 function woke(world: World, events: DomainEvent[]): Text[] {
-  const { narration, wake_after } = world.cartridge.world?.death ?? {};
-  const key = wake_after === undefined && narration?.woke;
-  const died = events.some((e) => e.payload.type === 'entity_died' && !e.payload.victim_definition);
-  return key && died ? [{ key }] : [];
+  if (world.cartridge.world?.death?.wake_after !== undefined) return [];
+  for (const { payload } of events)
+    if (payload.type === 'entity_died' && !payload.victim_definition)
+      return wakingLine(world, payload.room_id);
+  return [];
+}
+
+/** The authored waking line; a {place} in it is the title of `room`, where the body lies. */
+export function wakingLine(world: World, room: EntityId | undefined): Text[] {
+  const key = world.cartridge.world?.death?.narration?.woke;
+  if (!key) return [];
+  const place = room && world.cartridge.text[key]?.includes('{place}') && world.rooms[room]?.name;
+  return [place ? { key, bindings: { place } } : { key }];
 }

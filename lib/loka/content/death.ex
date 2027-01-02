@@ -31,7 +31,8 @@ defmodule Loka.Content.Death do
           settings(m, defs, death) ++
             penalty(death["penalty"], settings, v2) ++
             narration(death["narration"], v2) ++
-            revival(death["revival"], v2) ++ decay(m, death) ++ waking(m, death),
+            revival(death["revival"], v2) ++
+            decay(m, death) ++ waking(m, death) ++ place(death, v2),
         else: []
       )
   end
@@ -87,6 +88,24 @@ defmodule Loka.Content.Death do
   end
 
   defp waking(_, _), do: []
+
+  # loka-dsq9y.3: {place} in the waking line is the room the body lies in; a body gone first lies in none,
+  # and of two jobs due at one time either may run first.
+  defp place(
+         %{
+           "wake_after" => wake,
+           "player_corpse_decay" => decay,
+           "narration" => %{"woke" => key}
+         },
+         {_, %{} = text}
+       )
+       when decay <= wake do
+    if String.contains?(text[key] || "", "{place}"),
+      do: [bad("cartridge.world.death.narration.woke")],
+      else: []
+  end
+
+  defp place(_, _), do: []
 
   # Toolbox row 47: an experience penalty needs world.levelling and its narration in text.
   defp penalty(%{"experience" => lost}, settings, {_, text}) do

@@ -12,7 +12,6 @@ import { separate } from '../escort/shared.ts';
 import { cmp } from '../../foundation/validate.ts';
 import { uniform, type RngState } from '../../foundation/rng.ts';
 import { key } from '../../foundation/compose.ts';
-
 import { leave } from '../water/shared.ts';
 import { died as crowDied } from '../crow/behavior.ts';
 import { clearBleed } from '../bleed/shared.ts';
@@ -38,7 +37,7 @@ export type Fatal = {
  * statuses but permanent ones (row W8) end in its return; a dead NPC's all end here, so no tick
  * lands on it (row G3).
  */
-// size: allow 43, a player's waking job (loka-czoln); drop rolls (toolbox row 8) thread the combat round's RNG through custody
+// size: allow 46, what was worn (loka-dsq9y.3); a player's waking job (loka-czoln); drop rolls (toolbox row 8) thread the combat round's RNG through custody
 export function deathSequence(
   world: World,
   command: Pick<Command, 'id'>,
@@ -54,6 +53,9 @@ export function deathSequence(
   const id = mint() as DomainEvent['id'];
   const corpse_id = mint() as EntityId;
   const definition = corpseDefinition(world, victim_id, player);
+  const drops = rollDrops(world, victim_id, rng);
+  const taken = transferRoots(world, victim_id, corpse_id, player, writer_group, drops.kept);
+  const worn = taken.flatMap((t) => (t.source_id === victim_id ? [] : [t.entity_id]));
   const ops: DeltaOp[] = [
     {
       op: 'entity.create',
@@ -61,7 +63,7 @@ export function deathSequence(
       identity: {
         id: corpse_id,
         definition,
-        origin: { kind: 'death', victim_id, event_id: id, owner_id },
+        origin: { kind: 'death', victim_id, event_id: id, owner_id, ...(worn.length && { worn }) },
       },
     },
     {
@@ -72,10 +74,9 @@ export function deathSequence(
       destination_id: room_id,
     },
     ...decayJob(world, corpse_id, player, writer_group, mint), // mints the third id
-    ...(player ? wakeJob(world, writer_group, mint) : []),
+    ...(player ? wakeJob(world, corpse_id, writer_group, mint) : []),
   ];
-  const drops = rollDrops(world, victim_id, rng);
-  ops.push(...transferRoots(world, victim_id, corpse_id, player, writer_group, drops.kept));
+  ops.push(...taken);
   ops.push(...crowDied(world, victim_id, writer_group));
   ops.push(...populationLoss(world, loss));
   ops.push(...(player ? returnBody(world, fatal) : clearStatuses(world, victim_id, writer_group)));
@@ -181,10 +182,10 @@ function transferRoots(
   player: boolean,
   writer_group: number,
   kept: Set<string>,
-): DeltaOp[] {
+): Extract<DeltaOp, { op: 'entity.transfer' }>[] {
   // Row 47: a kept penalty leaves the player's held items on the body; the corpse stays empty.
   if (player && world.cartridge.world?.death?.penalty?.items === 'kept') return [];
-  const ops: DeltaOp[] = [];
+  const ops: ReturnType<typeof transferRoots> = [];
   const roots = Object.keys(world.entities).filter(
     (item) =>
       world.entities[item].kind === 'item' &&

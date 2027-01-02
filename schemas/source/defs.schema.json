@@ -1289,7 +1289,7 @@
             },
             "woke": {
               "$ref": "#/$defs/TextKey",
-              "description": "Told once after every player death, after the penalty line; with `wake_after`, when the player wakes."
+              "description": "Told once after every player death, after the penalty line; with `wake_after`, when the player wakes. `{place}` in it is the title of the room where the body lies."
             }
           },
           "type": "object"

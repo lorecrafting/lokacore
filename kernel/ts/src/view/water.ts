@@ -13,6 +13,7 @@ function corpseViews(world: World, actor: CharacterId, steps: Steps): CorpseReco
     const plan = recovery(world, actor, corpse_id, steps);
     if (
       typeof plan === 'string' ||
+      plan.here || // its card is on the body's own page
       refusal(
         world,
         { type: 'recover_corpse', actor_id: actor, corpse_id },

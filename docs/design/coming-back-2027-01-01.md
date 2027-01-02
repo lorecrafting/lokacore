@@ -2,7 +2,7 @@
 
 Design for loka-x6t.46, loka-dsq9y.3, .4 and .6, from the [experience audit](../rnd/experience-audit-2027-01-01.md)
 (findings 3, 6, 7, 8, 13 and idea 1) and the
-[owner's answers](../decisions/owner-decision-experience-and-fights-2027-01-01.md). Built: part 1; part 3's hour and Contents. Words in
+[owner's answers](../decisions/owner-decision-experience-and-fights-2027-01-01.md). Built: parts 1 and 2; part 3's hour and Contents. Words in
 [brackets] are placeholders: the owner writes them ([the list](#words-for-the-owner)).
 
 | Part | Size | Needs | Engine or compiler change |
@@ -107,7 +107,7 @@ stays in the log until the room changes, then in the Chronicle.
 The limit counts the affects of what has just been put on: otherwise a thing that gives strength leaves other things
 behind. Look inside and each Take stay, for a player who wants one thing.
 
-**A number to change in the showcase:** `player_corpse_decay` is 90000 and `wake_after` 3600, so 86400 is left at the
+**A number to change in the showcase** (done; it is 180000): `player_corpse_decay` was 90000 and `wake_after` 3600, so 86400 was left at the
 waking: exactly the one game day an absence can credit. Waking and then closing the book for the night scatters
 everything. Recommended: 180000 or more.
 

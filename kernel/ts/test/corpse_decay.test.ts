@@ -35,7 +35,9 @@ function died(change?: (c: any) => void) {
 }
 
 const jobOf = (world: World, corpse: string) =>
-  Object.values(world.state.jobs ?? {}).find((j) => j.corpse_id === corpse);
+  Object.values(world.state.jobs ?? {}).find(
+    (j) => j.corpse_id === corpse && j.job.kind === 'decay',
+  );
 
 // Breaks: a death that schedules no decay, the wrong delay, or a spill that loses an item,
 // leaves the corpse in play, or fires early.

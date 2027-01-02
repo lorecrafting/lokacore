@@ -81,4 +81,32 @@ defmodule Loka.ContentDeathTest do
       assert for(d <- diags, d["path"] == path, do: d["code"]) == [code]
     end
   end
+
+  # Breaks (loka-dsq9y.3): a waking line that names the body's room is admitted where the body is gone
+  # before it is told, or refused where the body still lies there.
+  test "a waking line's {place} needs a body that lasts to the waking" do
+    dir = Loka.ContentSource.copy("cartridges/recap_sampler")
+    path = "cartridge.world.death.narration.woke"
+
+    place =
+      {"text.json", &Map.put(&1, "narration.poison.expired", "Your things lie in {place}.")}
+
+    plain = {"text.json", & &1}
+
+    for {line, decay, expected} <- [
+          {place, 10_800, [{"SCHEMA_VIOLATION", path}]},
+          {place, 10_801, []},
+          {plain, 10_800, []}
+        ] do
+      rot = {"cartridge.json", &put_in(&1, ["world", "death", "player_corpse_decay"], decay)}
+
+      diags =
+        case Loka.ContentSource.compile(dir, [line, rot]) do
+          {:ok, _, warnings} -> warnings
+          {:error, diags} -> diags
+        end
+
+      assert for(d <- diags, d["path"] == path, do: {d["code"], d["path"]}) == expected
+    end
+  end
 end

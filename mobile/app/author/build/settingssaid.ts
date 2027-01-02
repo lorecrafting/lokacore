@@ -128,6 +128,10 @@ const death: Say = ({ world: w }, v, named) => {
     waits === undefined
       ? []
       : ['The words they read before they wake show for ', v(times(waits, 'second'), ...at, 'revival', 'seconds'), '.'], // prettier-ignore
+    // No link: its box below stays drawn. The compiler refuses {place} where the body is gone first (death.ex).
+    !d.narration?.woke || lasts <= after
+      ? []
+      : ['In the words as they wake, {place} is the room where the body lies.'],
   ];
 };
 /** Each part a sentence says, in the order of the page: its heading, and what it says of cartridge.json `d`. */

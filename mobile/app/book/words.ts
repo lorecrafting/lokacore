@@ -1,4 +1,4 @@
-// size: allow 344, every foe of an absence (loka-x6t.46), the queue_full cause (loka-yv6fu.2); corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
+// size: allow 345, a label no cartridge words (loka-dsq9y.3); every foe of an absence (loka-x6t.46), the queue_full cause (loka-yv6fu.2); corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -28,6 +28,7 @@ export const sayers = (g: Game): { text: Say; label: Say } => ({
   text: (key) => g.text(key) ?? UNAUTHORED[key] ?? key,
   label: (key) =>
     g.text(key) ??
+    UNAUTHORED[key] ??
     key
       .replace(/^actions?\./, '')
       .replaceAll('_', ' ')

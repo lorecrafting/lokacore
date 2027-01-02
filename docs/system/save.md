@@ -666,7 +666,9 @@ entities. Invalid rows are `save_corrupt`, without repairs or skipped possession
 Forced death custody does not apply a voluntary carrying ceiling. Unknown COMMIT
 continues fencing input and elapsed work until the existing reconciliation confirms
 all prior or all next rows. The exact release pin refuses a missing or mismatched release;
-this addition uses existing save-v2 rows without a format bump or old-save migration.
+this addition uses existing save-v2 rows without a format bump or old-save migration. So does the identity's optional
+`worn` and a `wake` job's `corpse_id` (loka-dsq9y.3): a save without them opens, its corpse gives everything in hand, and its waking
+names the room of a body of theirs still lying in one.
 
 ## Built rooms
 
@@ -1079,7 +1081,7 @@ returns `stale_view` at Chapel with one corpse, without executing Chapel Up.
 Ordinary same-generation clock settlement preserves the reserved Surface.
 
 Recovery receipt binds original actor/actual corpse, its eligible underwater
-room location at acceptance, existing roots and their source/destination custody. Replay transfers nothing twice. Later movement or
+room location (or the actor's own room) at acceptance, existing roots and their source/destination custody. Replay transfers nothing twice. Later movement or
 another death cannot invalidate valid historical custody; emptied corpse remains.
 Malformed occupancy/deadline/job/cause/ownership yields typed `save_corrupt` with
 in-place Start over, no reset/repair/deletion. Prove cold reopen at every committed

@@ -187,11 +187,12 @@ const restorable = (world: World) =>
         (validate('LogicalTime', q.started_at).length || q.started_at > world.state.clock)),
   ) &&
   !recoveryFault(world) &&
-  // death@1: a corpse-bound job is a decay of a death's corpse (an unbound decay fails upstream).
+  // death@1: a corpse-bound job is the decay or the waking of a death's corpse (an unbound decay fails upstream).
   Object.values(world.state.jobs ?? {}).every(
     (j) =>
       j.corpse_id == null ||
-      (j.job.kind === 'decay' && world.state.created?.[j.corpse_id]?.origin.kind === 'death'),
+      (['decay', 'wake'].includes(j.job.kind) &&
+        world.state.created?.[j.corpse_id]?.origin.kind === 'death'),
   ) &&
   Object.entries(world.entityResourceSpecs).every(([target, spec]) =>
     validOverrideRow(world.state.resources?.[target], spec, world.state.clock),

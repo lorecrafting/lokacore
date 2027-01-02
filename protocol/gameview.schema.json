@@ -598,6 +598,10 @@
         "carrying": {
           "$ref": "text.schema.json#/$defs/TextKey"
         },
+        "own": {
+          "description": "The viewer's own dead body (its death origin's owner); absent otherwise.",
+          "const": true
+        },
         "victim": {
           "description": "An NPC's death-created corpse: the victim's short as the viewer sees it, filling {victim} in the corpse's text (owner decision 2026-11-02); absent otherwise.",
           "$ref": "text.schema.json#/$defs/TextKey"

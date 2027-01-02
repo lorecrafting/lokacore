@@ -33342,5 +33342,59 @@
         "code": "unknown_property"
       }
     ]
+  },
+  {
+    "name": "death_origin_worn_nothing",
+    "contract": "EntityOrigin",
+    "value": {
+      "kind": "death",
+      "victim_id": "00000000-0000-4000-8000-000000000001",
+      "event_id": "00000000-0000-4000-8000-000000000008",
+      "owner_id": "00000000-0000-4000-8000-000000000007",
+      "worn": []
+    },
+    "errors": [
+      {
+        "path": "/worn",
+        "code": "too_few_items"
+      }
+    ]
+  },
+  {
+    "name": "death_origin_worn_twice",
+    "contract": "EntityOrigin",
+    "value": {
+      "kind": "death",
+      "victim_id": "00000000-0000-4000-8000-000000000001",
+      "event_id": "00000000-0000-4000-8000-000000000008",
+      "owner_id": "00000000-0000-4000-8000-000000000007",
+      "worn": [
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000003"
+      ]
+    },
+    "errors": [
+      {
+        "path": "/worn",
+        "code": "duplicate_items"
+      }
+    ]
+  },
+  {
+    "name": "entity_own_false",
+    "contract": "EntityView",
+    "value": {
+      "id": "d4e5f6a7-b8c9-8d0e-9f1a-3b4c5d6e7f8a",
+      "name": "item.trunk.short",
+      "kind": "item",
+      "actions": [],
+      "own": false
+    },
+    "errors": [
+      {
+        "path": "/own",
+        "code": "const_mismatch"
+      }
+    ]
   }
 ]

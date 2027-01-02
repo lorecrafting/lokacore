@@ -202,7 +202,7 @@
   "cue.boar": "a boar grunting",
   "cue.smoke": "Woodsmoke, thick and bitter",
   "cue.withy_lock": "the shriek of a dry lock",
-  "death.woke": "You gasp and sit up on the cold stone, alive.",
+  "death.woke": "You gasp and sit up on the cold stone, alive. Your things are where you fell: {place}.",
   "detail.attic_hearth.description": "A small hearth. Its ash is soft and grey.",
   "detail.attic_hearth.title": "The hearth",
   "detail.barrels": "Empty barrels stacked against the alley wall, deep enough to crouch behind.",

@@ -33,7 +33,7 @@ const REFUSED: readonly string[] = ['not_present', 'permission_denied', 'too_hea
 // size: allow 58, finite Harvest, the G7 get-lock walk and row 33 theft join the conserved-transfer decision
 const transfer: Rule<'containment'> = (world, command, mint, steps = { n: 0 }) => {
   const p = command.payload;
-  if (p.type === 'recover_corpse') return recover(world, p, steps);
+  if (p.type === 'recover_corpse') return recover(world, { ...command, payload: p }, mint, steps);
   if (p.type === 'harvest') return decideHarvest(world, { ...command, payload: p }, mint, steps);
   const body = bodyOf(world, p.actor_id);
   if (!body || !has(world.entities, p.item_id)) return rejected('not_found');
