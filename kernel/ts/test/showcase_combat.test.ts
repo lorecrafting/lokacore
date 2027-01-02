@@ -203,7 +203,7 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
   const after = talk(go(w, 'east').world, 'aldous');
   // The bounty reaches the purse, once.
   const paid = choose(after.world, 'collect').world;
-  assert.equal(pool(paid, 'pennies') - pool(w, 'pennies'), 10);
+  assert.deepEqual([pool(w, 'pennies'), pool(paid, 'pennies')], [10, 20]);
   assert.equal(talk(paid, 'aldous').opened, 'aldous_yard');
 });
 

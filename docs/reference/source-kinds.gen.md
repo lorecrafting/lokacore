@@ -87,10 +87,13 @@ A door, gate, or passage between rooms that can be opened, closed, locked, or un
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
+| closes_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when the condition to close refuses them, in place of the usual words. |
+| closes_when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition that must be met before the player can close the barrier; a broken door has one that fails. Nothing else is affected, and a reaction may still close it. |
 | initial | [BarrierState](source-kinds.gen.md#barrierstate) | yes | The barrier's state in a fresh world. |
 | key_item | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The item whose holder may lock and unlock this barrier. |
 | keywords | list of [Alias](source-kinds.gen.md#alias) | yes | Words a player names it by. |
 | name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the barrier's short description. |
+| opens_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when the condition to open refuses them, in place of the usual words. |
 | opens_when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition that must be met before the barrier can be opened. Closing, locking, unlocking, and an already-open barrier are unaffected. |
 | tags | list of [Tag](source-kinds.gen.md#tag) |  | Its tags: words a condition can check for. |
 
@@ -221,7 +224,9 @@ An item: something the player can pick up, carry, wear or open. It has names and
 | location | [ItemLocation](source-kinds.gen.md#itemlocation) | yes | Where a fresh world puts it. |
 | locks | object |  | Conditions to take this item (get) or put things into it (put); a player who fails one is refused. |
 | locks.get | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to take this item or anything inside it. |
+| locks.get_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when the condition to take refuses them, in place of the usual words. |
 | locks.put | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to put something into this container. |
+| locks.put_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when the condition to put refuses them, in place of the usual words. |
 | mass_grams | integer |  | The item shell mass in grams, excluding its contents. Required on every item under world.carry; explicit zero is valid. |
 | name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its short description. |
 | name_variants | [NameVariants](source-kinds.gen.md#namevariants) |  | Name variants; first match wins. |
@@ -309,6 +314,7 @@ A character other than the player: its key, words, name, room line and descripti
 | keywords | list of [Alias](source-kinds.gen.md#alias) | yes | Words a player names it by. |
 | locks | object |  | A condition the player must meet to take an item this NPC holds; otherwise taking it is refused. |
 | locks.get | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to take an item this NPC holds. |
+| locks.get_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when the condition refuses them. With it, the player sees what the condition keeps from them; without it, those things stay unseen. |
 | mount | object |  | This NPC can be ridden (needs mount in the world settings). While a character rides it, the character can only move into rooms with one of terrain, each move costs `cost_percent` of the usual (default 100), and the NPC moves along. Not on a spawn template. |
 | mount.cost_percent | integer |  | Percent, 0 to 1000, applied last to the rider's move cost, rounded down. Absent: the cost is not scaled. |
 | mount.terrain | list of [Tag](source-kinds.gen.md#tag) | yes | Room tags this mount carries a rider over; a move into a room with none of them is refused. 1 to 8 unique tags. |
@@ -527,6 +533,7 @@ A place the player can be: its name, description, exits by direction (north, sou
 | exits.west | [Connection](source-kinds.gen.md#connection) |  | The exit to the west. |
 | locks | object |  | A condition the player must meet to enter this room; otherwise the move is refused. |
 | locks.enter | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to come into this room. |
+| locks.enter_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when this room's condition refuses them, in place of the usual words. |
 | name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | sanctuary | boolean |  | Combat cannot be opened here and hostile NPCs do not engage on entry. |
 | site | object |  | Where a structure can be built from this room: directions, the directions a built room may open on (none may be an existing exit), and structures, the kinds that may be built. |
@@ -620,6 +627,7 @@ A buildable room or building a player can construct at a dedicated site. Defines
 | description | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the description of the room this structure becomes. |
 | locks | object |  | Rules for the built room; enter is the policy a mover must meet to come in. |
 | locks.enter | [Policy](vocabulary.gen.md#policy-leaves) |  | The policy a character must meet to enter the built room. |
+| locks.enter_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when the built room's condition refuses them, in place of the usual words. |
 | max_per_owner | integer |  | The most rooms of this structure one character may own at once; an order past it is refused. |
 | name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the name of the room this structure becomes. |
 | ruin | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The status a mend cures; mending is refused unless the room has it. |
@@ -1003,6 +1011,7 @@ An exit to another room of this game. Add a door with barrier; the room on the o
 | knock | [KnockResponse](source-kinds.gen.md#knockresponse) |  | The face's answer to a knock. |
 | locks | object |  | A condition the player must meet to go through this exit; otherwise the move is refused. |
 | locks.traverse | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to go through this exit. |
+| locks.traverse_reason | [TextKey](source-kinds.gen.md#textkey) |  | What the player reads when this exit's condition refuses them, in place of the usual words. |
 | to | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room this exit leads to. |
 
 ### Cue

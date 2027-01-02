@@ -24,6 +24,8 @@ To re-pin a `walk_*` transcript after a content change, run `node kernel/ts/play
 - **One district per mechanic family**: body, world, social, combat, Homestead, economy/law,
   magic/use-on, traps. Settlement is tabled (owner, 2026-10-15). Withy End, north off `fell_top`, is the first place of the
   skill trees instead: a village and a ruin with no fight and no signpost ([its plan](design/trees-step-1-2027-01-01.md)).
+  - Its reaction `press_broken_shut` stays, though it cannot fire since the press doors' own `closes_when` refuses first:
+    saves of an older release hold its name.
 - **Each district** is a guided loop of 3 to 6 rooms that opens with a signpost readable
   explaining what to try, plus one sandbox room where the district's mechanics can be combined
   freely.

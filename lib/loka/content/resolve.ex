@@ -370,7 +370,8 @@ defmodule Loka.Content.Resolve do
       do: d
     ) ++
       RoomParts.details(defs, text) ++
-      RoomParts.variant_texts(defs, text) ++ Entities.texts(defs, text)
+      RoomParts.variant_texts(defs, text) ++
+      Entities.texts(defs, text) ++ Loka.Content.Locks.texts(defs, text)
   end
 
   # Without a valid manifest the entry is unknown, not missing.

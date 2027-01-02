@@ -18,7 +18,8 @@ sheet read it, so a file changed since is refused, never overwritten.
   the Book prints (`HP`), and typing finds it in capitals or not (loka-mgcff.19). A schema's note in the file's own
   words is not drawn. A root `name` or `title` field is named `Name` (loka-hcnlh.133, audit F4.4). A field that holds
   fields (an object or a list) is folded: its name is a button that opens or closes it, closed at first. A field the
-  schema does not require, and every list item, has `Remove`, which deletes it. An optional constant (a flag such as
+  schema does not require, and every list item, has `Remove`, which deletes it. A condition goes with the words of its refusal (`Words when they
+  cannot`), which do not compile alone: one write, so one `Undo` brings both back. An optional constant (a flag such as
   `hidden`) is a switch instead: `On` writes it, `Off` deletes it, and the one that holds is picked; a required constant
   shows its value as plain text.
 - **Objects.** The fields present in the order an author uses them (loka-hcnlh.133, audit F4.4): `name` or `title`,

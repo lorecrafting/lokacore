@@ -56,6 +56,7 @@ const OWNERS: Record<string, string> = {
   'reactions.cooldown': 'policy fact',
   'dialogues.choices.once': 'policy fact', // dialogue_once.ex
   'barriers.opens_when': 'policy',
+  'barriers.closes_when': 'policy',
   'barriers.tags': 'tag',
   'structures.tags': 'tag',
   'statuses.cues': 'sense_cue',
@@ -114,6 +115,8 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
   'quests.deadline': (doc) => !run(doc) && doc.exchange === undefined,
   'quests.exchange': (doc) => !run(doc) && doc.offer === undefined && doc.deadline === undefined,
   'liquids.amount': (doc) => doc.resource !== undefined, // dependentRequired, defs.schema.json:11423
+  'barriers.opens_reason': (doc) => doc.opens_when !== undefined, // dependentRequired, as amount
+  'barriers.closes_reason': (doc) => doc.closes_when !== undefined,
   'statuses.pierced_by': (doc) => doc.concealment !== undefined, // status.ex pierced_by
   'skills.hidden': (doc) => doc.prerequisite !== undefined, // dependentRequired, defs.schema.json:13641
   'skills.ranks': (doc) => Array.isArray(doc.growth), // skills.ex:107-108; card.ts SEEDS sizes it

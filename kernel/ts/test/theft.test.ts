@@ -205,6 +205,38 @@ test('7. the vault refuses and hides its ledger; nested items stay out of reach'
   );
 });
 
+// Breaks: a get lock's line not told for what a person holds, or the thing listed without its refusal.
+test('7b. a get lock with a line lists what the vault holds, and take tells the line', () => {
+  const w = go(
+    fresh((c) => (c.npcs[`${S}:npc/vault`].locks.get_reason = 'npc.vault.description')),
+    'south',
+  );
+  const why = { code: 'permission_denied', message: { key: 'npc.vault.description' } };
+  const { decision } = send(w, take(w, 'ledger'));
+  assert.deepEqual(decision.kind === 'rejected' && decision.error, why);
+  const view = gameView(w);
+  assert.deepEqual(validate('GameView', view), []);
+  const [held] = view.entities.find((e) => e.id === npc(w, 'vault'))!.contents!;
+  assert.deepEqual(
+    [held!.id, held!.actions.map((a) => [a.action_key, !a.available && a.reason])],
+    [item(w, 'ledger'), [['take', why]]],
+  );
+});
+
+// Break: the thing's own lock asked before its holder's, so the wrong one of two lines is told.
+test("7c. where the holder's get lock and the thing's both refuse, the holder's line is told", () => {
+  const edit = (c: any) => {
+    const { locks } = c.npcs[`${S}:npc/vault`];
+    locks.get_reason = 'npc.vault.description';
+    c.items[`${S}:item/ledger`].locks = { get: locks.get, get_reason: 'item.ledger.description' };
+  };
+  const w = go(fresh(edit), 'south');
+  const { decision } = send(w, take(w, 'ledger'));
+  assert.deepEqual(decision.kind === 'rejected' && decision.error.message, {
+    key: 'npc.vault.description',
+  });
+});
+
 // loka-ysbt (PM ruling a): only an NPC with its own hp shows a condition band. Breaks: a band on
 // the hp-less shopkeeper (this regen hp pool gives it NaN, which crashed the view), the guard's
 // band missing, or the band read off the wrong row of the engine default table (world.bands

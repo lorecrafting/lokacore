@@ -18,7 +18,8 @@
           "equals": "resident"
         }
       ]
-    }
+    },
+    "enter_reason": "room.hut.enter_reason"
   },
   "exits": {
     "south": {

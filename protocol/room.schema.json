@@ -91,7 +91,15 @@
           "properties": {
             "traverse": {"description":"A condition the player must meet to go through this exit.",
               "$ref": "policy.schema.json#/$defs/Policy"
+            },
+            "traverse_reason": {"description":"What the player reads when this exit's condition refuses them, in place of the usual words.",
+              "$ref": "text.schema.json#/$defs/TextKey"
             }
+          },
+          "dependentRequired": {
+            "traverse_reason": [
+              "traverse"
+            ]
           },
           "additionalProperties": false
         }
@@ -542,7 +550,15 @@
           "properties": {
             "enter": {"description":"A condition the player must meet to come into this room.",
               "$ref": "policy.schema.json#/$defs/Policy"
+            },
+            "enter_reason": {"description":"What the player reads when this room's condition refuses them, in place of the usual words.",
+              "$ref": "text.schema.json#/$defs/TextKey"
             }
+          },
+          "dependentRequired": {
+            "enter_reason": [
+              "enter"
+            ]
           },
           "additionalProperties": false
         }
@@ -714,7 +730,27 @@
         "opens_when": {
           "description": "A condition that must be met before the barrier can be opened. Closing, locking, unlocking, and an already-open barrier are unaffected.",
           "$ref": "policy.schema.json#/$defs/Policy"
+        },
+        "opens_reason": {
+          "description": "What the player reads when the condition to open refuses them, in place of the usual words.",
+          "$ref": "text.schema.json#/$defs/TextKey"
+        },
+        "closes_when": {
+          "description": "A condition that must be met before the player can close the barrier; a broken door has one that fails. Nothing else is affected, and a reaction may still close it.",
+          "$ref": "policy.schema.json#/$defs/Policy"
+        },
+        "closes_reason": {
+          "description": "What the player reads when the condition to close refuses them, in place of the usual words.",
+          "$ref": "text.schema.json#/$defs/TextKey"
         }
+      },
+      "dependentRequired": {
+        "opens_reason": [
+          "opens_when"
+        ],
+        "closes_reason": [
+          "closes_when"
+        ]
       },
       "required": [
         "key",

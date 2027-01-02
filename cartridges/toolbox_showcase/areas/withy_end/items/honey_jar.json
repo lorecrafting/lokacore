@@ -38,7 +38,8 @@
         "fact": "press_forced",
         "equals": true
       }
-    }
+    },
+    "get_reason": "item.honey_jar.spoilt"
   },
   "edible": {
     "label": "action.eat",

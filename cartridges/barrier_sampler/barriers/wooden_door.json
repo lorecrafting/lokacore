@@ -23,5 +23,11 @@
         "equals": true
       }
     ]
-  }
+  },
+  "closes_when": {
+    "op": "fact_compare",
+    "fact": "door_forced",
+    "equals": false
+  },
+  "closes_reason": "barrier.wooden_door.closes_reason"
 }

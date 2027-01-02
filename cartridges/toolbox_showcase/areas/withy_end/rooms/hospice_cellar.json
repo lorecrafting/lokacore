@@ -31,7 +31,8 @@
               ]
             }
           ]
-        }
+        },
+        "traverse_reason": "reason.drain_full"
       }
     }
   },

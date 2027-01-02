@@ -1,23 +1,41 @@
 // Toolbox row G7 (Beads loka-kgd.123; docs/system/mechanics.md access locks): an exit's
 // `traverse`, a room's `enter` and an item's `get` and `put` lock name a policy@1 tree the actor
-// must hold; a failing lock refuses permission_denied. Read by movementPlan, take (rule and
-// GameView) and putRefused, containment@1's one Put admission, below; writes nothing.
-import type { CharacterId, EntityId, Policy } from '../contracts.gen.ts';
+// must hold; a failing lock refuses permission_denied, with its `<name>_reason` line as the message
+// when the author wrote one. Read by movementPlan, take (rule and GameView) and putRefused, containment@1's one Put admission, below; writes nothing.
+import type {
+  CharacterId,
+  EntityId,
+  ErrorCode,
+  GameError,
+  Policy,
+  TextKey,
+} from '../contracts.gen.ts';
 import { LIMITS } from '../contracts.gen.ts';
 import { movable } from '../runtime/created.ts';
 import type { Entity, Steps, World } from '../runtime/decision.ts';
 import { barrierState, opened, reach } from './lookups.ts';
 import { holds } from './policy.ts';
 
-/** permission_denied when `lock` exists and does not hold for `actor` (target: the locked item). */
+/** A refusal by an authored condition: `code`, with the line the author wrote for it, if any. */
+export const told = <C extends ErrorCode>(code: C, reason: TextKey | undefined) =>
+  reason ? { code, message: { key: reason } } : code;
+
+type Locks = { readonly [name in `${string}_reason`]?: TextKey } & {
+  readonly [name: string]: unknown;
+};
+
+/** permission_denied when lock `name` of `locks` exists and does not hold for `actor` (target: the locked item). */
 export function lockRefused(
   world: World,
   actor: CharacterId,
-  lock: Policy | undefined,
+  locks: Locks | undefined,
+  name: 'traverse' | 'enter' | 'get' | 'put',
   target: EntityId | undefined,
   steps: Steps,
 ) {
-  if (lock && !holds(world, actor, lock, { target, steps })) return 'permission_denied' as const;
+  const lock = locks?.[name] as Policy | undefined;
+  if (lock && !holds(world, actor, lock, { target, steps }))
+    return told('permission_denied', locks![`${name}_reason`]);
 }
 
 /**
@@ -39,7 +57,7 @@ export function chainRefused(
     if (seen.has(at)) return 'containment_cycle' as const;
     if (++steps.n > LIMITS.query_steps) return 'budget_exceeded' as const;
     seen.add(at);
-    const refused = lockRefused(world, actor, held.locks?.[access], at, steps);
+    const refused = lockRefused(world, actor, held.locks, access, at, steps);
     if (refused) return refused;
   }
 }
@@ -57,9 +75,9 @@ function holders(world: World, id: EntityId, steps: Steps) {
   return seen;
 }
 
-/** Every container open to a Put now, each with its holders: the same for all the actor carries. */
+/** Every container open to a Put now, or whose lock says why not, each with its holders: the same for all the actor carries. */
 export function boxes(world: World, actor: CharacterId, body: EntityId, steps: Steps) {
-  const found = new Map<EntityId, Set<string>>();
+  const found = new Map<EntityId, { over: Set<string>; refused?: GameError }>();
   for (const id in world.entities) {
     if (!Object.hasOwn(world.entities, id)) continue;
     if (++steps.n > LIMITS.query_steps) return 'budget_exceeded' as const;
@@ -69,7 +87,9 @@ export function boxes(world: World, actor: CharacterId, body: EntityId, steps: S
     const code =
       typeof over === 'string' ? over : boxRefused(world, actor, body, id as EntityId, steps);
     if (code === 'budget_exceeded') return code;
-    if (!code) found.set(id as EntityId, over as Set<string>);
+    if (!code) found.set(id as EntityId, { over: over as Set<string> });
+    else if (typeof code === 'object')
+      found.set(id as EntityId, { over: over as Set<string>, refused: code });
   }
   return found;
 }

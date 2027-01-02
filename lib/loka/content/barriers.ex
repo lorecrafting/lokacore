@@ -38,12 +38,14 @@ defmodule Loka.Content.Barriers do
       items(m, defs) ++ lockout(entry, m, defs)
   end
 
-  @doc "Each barrier's opens_when policy root (toolbox row 10), located for the policy checks."
+  @doc "Each barrier's opens_when and closes_when policy roots (toolbox row 10), located for the policy checks."
   def conditions(defs),
     do:
       for(
-        {_, {rel, [], %{"opens_when" => p}}} <- defs["barrier"] || %{},
-        do: {rel, ["opens_when"], p}
+        {_, {rel, [], b}} <- defs["barrier"] || %{},
+        f <- ~w(opens_when closes_when),
+        is_map_key(b, f),
+        do: {rel, [f], b[f]}
       )
 
   defp knock(m, defs) do

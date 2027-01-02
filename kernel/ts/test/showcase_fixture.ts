@@ -83,6 +83,10 @@ export function refused(w: World, p: object) {
   return (r.decision as unknown as { error: { code: string } }).error.code;
 }
 
+/** The author's words in such a refusal. */
+export const told = (w: World, p: object) =>
+  (act(w, p).decision as { error?: { message?: { key: string } } }).error?.message?.key;
+
 /**
  * As the host (mobile/authority/local-story/elapsed.ts): elapsed steps to `target`, stopping at each
  * pending job but the calendar job; every narration key and event payload on the way.
