@@ -277,7 +277,7 @@ test('the chapel lamp goes home from any hand or box but its taker, and the curs
   assert.equal(where(minute(boxed).world, lamp), chapel);
   const back = minute(take(boxed, 'chapel_lamp'));
   assert.deepEqual([where(back.world, lamp), back.lines], [boxed.body, []]);
-  const fact = { ...resourceRef(w, 'hp'), kind: 'fact', key: 'lamp_blessed' } as never;
+  const fact = { ...resourceRef(w, 'hp'), kind: 'fact' as const, key: 'lamp_blessed' };
   const at = resourceKey(targetOf(w, w.character, fact));
   const washed = (x: World) => ({
     ...x,
