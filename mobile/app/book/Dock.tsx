@@ -101,7 +101,10 @@ function QueueRow({ names, clear }: { names: string[]; clear: () => void }) {
     >
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {before !== '' && (
-          <Text numberOfLines={1} style={{ ...t.log, color: c.fg, maxWidth: '100%' }}>
+          <Text
+            numberOfLines={1}
+            style={{ ...t.log, color: c.fg, maxWidth: '100%', flexShrink: 0 }}
+          >
             {`${before},\u00a0`}
           </Text>
         )}

@@ -19,7 +19,7 @@ const waiting = combat({
 });
 
 // Breaks: at the largest text on the small phone a part of the dock leaves the window or is under a touch high, a long
-// list pushes Clear out, or moves lined up move Flee or a round button.
+// list pushes Clear out or is cut in two places, or moves lined up move Flee or a round button.
 export const Largest: StoryObj = {
   ...story([pack], [waiting]),
   name: 'Largest text, small phone',
@@ -39,6 +39,8 @@ export const Largest: StoryObj = {
       await expect(x! + w!).toBeLessThan(innerWidth);
       await expect(y! + h!).toBeLessThanOrEqual(innerHeight);
     }
+    const before = canvas.getByText(/^Strong blow, Guard,/);
+    await expect(before.scrollWidth).toBe(before.clientWidth); // the one cut is at the end
     const [x, , w] = box(row);
     const [at, , wide] = box(canvas.getByText(LABEL.clear));
     await expect(at! + wide!).toBeCloseTo(x! + w!, 0);
