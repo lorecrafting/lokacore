@@ -82,7 +82,7 @@ export const Focus: StoryObj = {
     const cooling = await canvas.findByRole('button', { name: 'Guard' });
     await expect(cooling).not.toHaveAttribute('aria-disabled');
     await expect(cooling).toHaveAccessibleDescription('1 of 2');
-    await expect(document.activeElement).toHaveAttribute('tabindex', '-1'); // the page's title
+    await expect(canvas.getByRole('button', { name: LABEL.hotbarOpener })).toHaveFocus();
     const attack = canvas.getByRole('button', { name: /^Attack/ });
     attack.focus();
     turn();

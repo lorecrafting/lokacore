@@ -16,7 +16,6 @@ import { reasonSentence } from './reasons.ts';
 import { cardKey } from './presenter.ts';
 import { Text } from './Text.tsx';
 import { size, space } from './tokens.ts';
-import { focusTitle, titleContext } from './title.ts';
 import { footContext } from './UnderInk.tsx';
 import { why } from './words.ts';
 
@@ -86,16 +85,19 @@ function Leave(p: Props & { refused: (line: DetailLine) => void }) {
 }
 
 // The moves lined up, and Clear: one button, its last name drying in after a press. Empty, its height alone.
-function QueueRow({ names, clear }: { names: string[]; clear: () => void }) {
+function QueueRow({
+  names,
+  clear,
+  opener,
+}: Pick<Props, 'opener'> & { names: string[]; clear: () => void }) {
   const [c, t] = [usePalette(), useType()];
   const press = usePress('selection');
   const thin = useThin(press, false);
   const dry = useDry(c.fg);
   const before = names.slice(0, -1).join(', ');
-  const title = useContext(titleContext);
   const focused = useRef(false);
-  // Gone from under the focus (Clear, or a round that took the last move): the page's title takes it.
-  useLayoutEffect(() => () => void (focused.current && focusTitle(title.last)), []);
+  // Gone from under the focus (Clear, or a round that took the last move): the opener takes it, which scrolls nothing.
+  useLayoutEffect(() => () => void (focused.current && opener.current?.focus()), []);
   return (
     <LiftPressable
       {...press.handlers}
@@ -131,7 +133,7 @@ const queueRow = {
 } as const;
 
 // The queue row's place. A press that lines a move up reads the row once; a round that takes one says nothing here.
-function Queue({ screen: { view, text, buttons }, press }: Pick<Props, 'screen' | 'press'>) {
+function Queue({ screen: { view, text, buttons }, press, opener }: Omit<Props, 'shown'>) {
   const queue = view.combat?.queue ?? [];
   const labels = useRef<Record<string, string>>({}); // a move that waits may no longer be offered
   for (const a of view.actions) labels.current[a.action_key] = a.label;
@@ -148,7 +150,7 @@ function Queue({ screen: { view, text, buttons }, press }: Pick<Props, 'screen' 
   }, [now]);
   return (
     <View style={{ height: size.touch }}>
-      {clear && <QueueRow key={now} names={names} clear={() => press(clear)} />}
+      {clear && <QueueRow key={now} {...{ names, opener }} clear={() => press(clear)} />}
       <View aria-live="polite" style={unseen}>
         {now > 0 && said === names.join(', ') && (
           <Text key={now} unseen>

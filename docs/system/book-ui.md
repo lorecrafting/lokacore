@@ -1083,7 +1083,7 @@ quick taps does not press it: no haptic, and no reason read.
 A press in the fight is a result where the player stands: it turns no page
 ([Page turns](../design/interaction-patterns.md#page-turns)), so the dock stays as it is under the thumb.
 No turn moves the focus either: a card that replaces another keeps it, and when the queue row goes (Clear, or the round
-that took the last move) the page's title takes it.
+that took the last move) the opener takes it, so the log does not scroll.
 
 A world without moves has no dock: its page is as above.
 
