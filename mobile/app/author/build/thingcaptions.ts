@@ -181,7 +181,7 @@ const OWN: Record<string, Record<string, string>> = {
     'facts.*.version': 'Version',
     facts: 'Facts',
   },
-  topics: { name: 'Name', fact: 'Fact: the player knows it' },
+  topics: { name: 'Name', fact: 'Fact: the player knows it', used_when: 'Used when' },
   emotes: {
     others: 'Words everyone reads',
     to: 'Done to someone',
