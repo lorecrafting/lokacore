@@ -21,7 +21,7 @@
   "steps": [
     {
       "op": "narrate",
-      "text": "narration.warden_a_book.ledger"
+      "text": "narration.ledger_to_warden"
     },
     {
       "op": "fact.assign",

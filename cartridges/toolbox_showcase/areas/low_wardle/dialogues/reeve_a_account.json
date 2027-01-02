@@ -1,5 +1,5 @@
 {
-  "extends": "reeve_talk",
+  "extends": "reeve_after",
   "policy": {
     "op": "all",
     "items": [
@@ -10,6 +10,11 @@
       {
         "op": "has_item",
         "item": "mill_ledger"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "letter_taken",
+        "equals": true
       }
     ]
   },
@@ -59,9 +64,6 @@
         }
       ],
       "then": "end"
-    },
-    "accept": {
-      "story_point": "letter_taken/ledger"
     }
   }
 }

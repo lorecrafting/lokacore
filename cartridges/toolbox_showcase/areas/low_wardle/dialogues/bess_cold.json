@@ -9,12 +9,20 @@
   "choices": {
     "boast": {
       "check": {
-        "key": "boast_bess_cold"
+        "key": "boast_bess_cold",
+        "kind": "opposed",
+        "attribute": "cha",
+        "rating": 1,
+        "failure": "narration.boast_bess_failed"
       }
     },
     "lean": {
       "check": {
-        "key": "lean_bess_cold"
+        "key": "lean_bess_cold",
+        "kind": "opposed",
+        "skill": "intimidate",
+        "rating": 3,
+        "failure": "narration.lean_bess_failed"
       }
     }
   }

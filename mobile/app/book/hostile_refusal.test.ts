@@ -85,7 +85,7 @@ test('an insult mid-talk keeps the conversation page, no refusal Note', () => {
   for (const d of ['south', 'south']) b.go(d);
   for (const c of [/^Bess/, /^Talk/, 'Insult the village']) b.tap(c);
   const shown = b.text();
-  assert.ok(shown.includes('Bess scowls and turns to her next customer, as she will every time.'));
+  assert.ok(shown.includes('Bess scowls, and wipes the barrel where you had your hand.'));
   assert.ok(
     !shown.includes('Bess turns to her barrel and does not look up.'),
     JSON.stringify(shown),

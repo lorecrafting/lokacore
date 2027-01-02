@@ -12,8 +12,10 @@ hob @crossroads_inn
 loaf @crossroads_inn  edible.applies.0.status -> statuses/well_fed
 waterskin @crossroads_inn  vessel.initial.kind -> liquids/water
 
-## Dialogues and scenes (3)
+## Dialogues and scenes (5)
 hob_asleep
+hob_had_it
+hob_has_nobody
 hob_heir
 hob_talk
 

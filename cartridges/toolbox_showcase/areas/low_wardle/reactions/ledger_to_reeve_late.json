@@ -1,0 +1,28 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "has_ledger"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "has_ledger",
+        "npc": "reeve",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 1
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.ledger_to_reeve_late"
+    }
+  ]
+}

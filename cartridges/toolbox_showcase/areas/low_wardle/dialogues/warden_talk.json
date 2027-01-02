@@ -21,6 +21,36 @@
     }
   },
   "choices": {
+    "ledger": {
+      "label": "dialogue.warden_talk.ledger",
+      "narration": "narration.warden_talk.ledger",
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "heir_end",
+          "value": 1
+        },
+        {
+          "op": "fact.assign",
+          "fact": "warden_lets_pass",
+          "value": true
+        }
+      ],
+      "then": "end",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "named",
+            "key": "heir_open"
+          },
+          {
+            "op": "has_item",
+            "item": "mill_ledger"
+          }
+        ]
+      }
+    },
     "hale": {
       "label": "dialogue.warden_talk.hale",
       "narration": "narration.warden_talk.hale",

@@ -140,7 +140,6 @@ toolbox_showcase areas/magic/items/lamp_oil.json: nothing takes it out of play
 toolbox_showcase areas/magic/items/lantern.json: nothing takes it out of play
 toolbox_showcase areas/magic/items/loft_bucket.json: nothing takes it out of play
 toolbox_showcase areas/fell_road/items/lute.json: nothing takes it out of play
-toolbox_showcase areas/low_wardle/items/mill_ledger.json: nothing takes it out of play
 toolbox_showcase areas/homestead/items/nest.json: nothing takes it out of play
 toolbox_showcase areas/tidewater/items/net.json: nothing takes it out of play
 toolbox_showcase items/npc_corpse.json: nothing takes it out of play

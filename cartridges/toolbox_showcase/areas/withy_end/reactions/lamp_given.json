@@ -1,0 +1,37 @@
+{
+  "on": {
+    "event": "item_acquired",
+    "item": "chapel_lamp"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "has_item",
+          "item": "chapel_lamp"
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "lamp_blessed",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.unwelcome.applied"
+    },
+    {
+      "op": "status.apply",
+      "status": "unwelcome",
+      "item": "chapel_lamp"
+    }
+  ]
+}

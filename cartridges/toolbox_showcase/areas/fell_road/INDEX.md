@@ -41,11 +41,12 @@ smithy_bucket @smithy  vessel.initial.kind -> liquids/water
 smithy_torch @smithy
 trough_skin @shepherd_hut  vessel.initial.kind -> liquids/water
 
-## Dialogues and scenes (8)
+## Dialogues and scenes (9)
 drover_talk
 orla_robbed
 orla_shelf
 orla_talk
+wat_a_home
 wat_ash
 wat_letter  policy.items.0.quest -> quests/carry_letter, policy.items.1.item -> items/letter, quest -> quests/carry_letter, roles.letter.item -> items/letter
 wat_read  policy.items.0.quest -> quests/carry_letter

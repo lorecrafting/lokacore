@@ -103,6 +103,28 @@
           ]
         }
       }
+    },
+    "show": {
+      "label": "dialogue.reeve_talk.show",
+      "narration": "narration.reeve_talk.show",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "named",
+            "key": "heir_open"
+          },
+          {
+            "op": "has_item",
+            "item": "mill_ledger"
+          },
+          {
+            "op": "fact_compare",
+            "fact": "letter_taken",
+            "equals": false
+          }
+        ]
+      }
     }
   },
   "policy": {

@@ -22,12 +22,20 @@
   "choices": {
     "reason": {
       "check": {
-        "key": "reason_warden_night"
+        "key": "reason_warden_night",
+        "kind": "opposed",
+        "attribute": "cha",
+        "npc": "warden",
+        "failure": "narration.reason_warden_failed"
       }
     },
     "lean": {
       "check": {
-        "key": "lean_warden_night"
+        "key": "lean_warden_night",
+        "kind": "opposed",
+        "skill": "intimidate",
+        "rating": 1,
+        "failure": "narration.lean_warden_failed"
       }
     }
   }

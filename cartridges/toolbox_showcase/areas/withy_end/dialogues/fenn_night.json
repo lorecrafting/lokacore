@@ -9,17 +9,29 @@
   "choices": {
     "tell": {
       "check": {
-        "key": "fenn_talk_tell_night"
+        "key": "fenn_talk_tell_night",
+        "kind": "opposed",
+        "skill": "tales",
+        "rating": 1,
+        "failure": "narration.fenn_talk.tell_failed"
       }
     },
     "turn": {
       "check": {
-        "key": "fenn_talk_turn_night"
+        "key": "fenn_talk_turn_night",
+        "kind": "opposed",
+        "skill": "win_over",
+        "rating": 1,
+        "failure": "narration.fenn_talk.turn_failed"
       }
     },
     "lamp": {
       "check": {
-        "key": "fenn_talk_lamp_night"
+        "key": "fenn_talk_lamp_night",
+        "kind": "opposed",
+        "skill": "draw_secret",
+        "rating": 1,
+        "failure": "narration.fenn_talk.lamp_failed"
       }
     }
   }

@@ -14,7 +14,11 @@
   "choices": {
     "reason": {
       "check": {
-        "key": "reason_warden_book"
+        "key": "reason_warden_book",
+        "kind": "opposed",
+        "attribute": "cha",
+        "npc": "warden",
+        "failure": "narration.reason_warden_failed"
       },
       "policy": {
         "op": "not",
@@ -27,7 +31,11 @@
     },
     "lean": {
       "check": {
-        "key": "lean_warden_book"
+        "key": "lean_warden_book",
+        "kind": "opposed",
+        "skill": "intimidate",
+        "rating": 1,
+        "failure": "narration.lean_warden_failed"
       },
       "policy": {
         "op": "not",

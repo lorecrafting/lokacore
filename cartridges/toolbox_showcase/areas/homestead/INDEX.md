@@ -160,4 +160,5 @@ skills/woodcutting
 
 ## Crosses the border
 Names other areas' rooms: holding_lane.exits.east.to -> fell_road/fell_gate
+Named from the root: homestead/midden <- reactions/letter_gone (steps.0.room)
 Names the root: skills/cooking (cook_lesson, cook_feast, cook_stew, cook_stew_croft); statuses/growing (croft_plot, nest, plot, sack, trough, ripen_plot, sow, wither_plot); statuses/well_fed (feast_01, stew_hearty_01, stew_hearty_02, stew_hearty_03, stew_plain_01); statuses/growing_croft (nest, plot, sack, trough, ripen_croft, sow, wither_croft); liquids/water (watering_can, holding_croft); items/npc_corpse (hens)

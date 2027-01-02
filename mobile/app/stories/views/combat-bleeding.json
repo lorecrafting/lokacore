@@ -832,7 +832,7 @@
  ],
  "log": [
   "You arrive from the south.",
-  "a boar grunting",
+  "A boar grunting",
   {
    "text": "You quickly attack 2 times and hit once.",
    "mark": "count"
@@ -855,7 +855,7 @@
    "mark": "harm"
   },
   "The tusk leaves a scar that will not fade.",
-  "the iron smell of your own blood",
+  "The iron smell of your own blood",
   "You miss the boar.",
   "The boar has a few bruises.",
   "The boar quickly attacks and hits 2 times.",

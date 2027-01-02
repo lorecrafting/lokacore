@@ -116,12 +116,13 @@ test('body 4: under the roof the chill ticks once more at 11:00 and expires at 1
   w = r.world;
 });
 
-// Breaks: the `not wearing warm` leaf is missing or reads carried items.
-test('body 5: a worn cloak keeps the frost out; the frost variant still shows', () => {
+// Breaks: the `not wearing warm` leaf is missing or reads carried items; the fell tells a player dressed for it to
+// dress for it.
+test('body 5: a worn cloak keeps the frost out; the fell says so', () => {
   const r = go(wear(w, 'cloak'), 'north');
   assert.ok(!r.lines.includes('narration.chilled.applied'), JSON.stringify(r.lines));
   assert.ok(!labels(r.world).includes('condition.chilled'));
-  assert.equal(place(r.world), 'room.fell_top.frost');
+  assert.equal(place(r.world), 'room.fell_top.frost_worn');
   w = r.world;
 });
 
@@ -131,7 +132,7 @@ test('body 6: on a rain day the cloak lets the rain in; the oilskin keeps it out
   assert.ok(labels(go(rainy, 'north').world).includes('condition.soaked'));
   const dry = go(wear(rainy, 'oilskin'), 'north').world;
   assert.ok(!labels(dry).includes('condition.soaked'));
-  assert.equal(place(dry), 'room.fell_top.rain');
+  assert.equal(place(dry), 'room.fell_top.rain_worn');
 });
 
 // Breaks: Wat's frost rule is missing or does not reach the entrant NPC (row G3, W3 filter); his

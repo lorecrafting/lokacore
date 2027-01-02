@@ -8,6 +8,7 @@ import { pending } from '../src/mechanics/dialogue/shared.ts';
 import type { World } from '../src/runtime/decision.ts';
 import {
   attribute,
+  content,
   DAY,
   detail,
   fact,
@@ -220,4 +221,83 @@ test('an empty skin is filled at the well', () => {
   w = walk(w, 'north', 'north', 'north', 'north');
   w = play(w, { type: 'fill', source_id: detail(w, 'withy_well'), vessel_id: skin }).world;
   assert.equal(w.state.liquids![skin]!.quantity, 4);
+});
+
+// Breaks: a Corm who nods off on duty laid to rest in the words of his own bed, or with Dagna never told of.
+test('Corm asleep at the gate is told as a man asleep at the gate', () => {
+  const nap = wait(gate(hearth()), 15 * HOUR).world;
+  assert.equal(talk(nap, 'corm').opened, 'corm_a_nap');
+  assert.equal(talk(wait(hearth(), 23 * HOUR).world, 'corm').opened, 'corm_asleep');
+});
+
+// Breaks: a thing some talk here takes, given plainly, gone with nothing said.
+test('what a talk takes is never swallowed by a plain Give', () => {
+  const w = hearth();
+  const keys = [
+    'corm_whistle',
+    'ale_jug',
+    'sisters_knife',
+    'press_key',
+    'well_rope',
+    'rushlight',
+    'wicket_key',
+  ];
+  const recipient_id = id(w, 'npc', 'hanne');
+  for (const item_id of keys.map((k) => id(w, 'item', k))) {
+    const held = {
+      ...w,
+      state: { ...w.state, containers: { ...w.state.containers, [item_id]: w.body } },
+    };
+    assert.equal(refused(held, { type: 'give', item_id, recipient_id }), 'invalid_state');
+  }
+});
+
+// Breaks: the cursed lamp given away for good (no way left to lift the curse), or a gift that lifts it.
+test('the chapel lamp is walked back from whoever is given it, and the curse stays until it is set down', () => {
+  let w = walk(cured(), 'down', 'west', 'north', 'east', 'north', 'north', 'west', 'west');
+  w = take(w, 'chapel_lamp');
+  const lamp = id(w, 'item', 'chapel_lamp');
+  const chapel = where(w, w.body);
+  for (let i = 0; i < 2; i++) {
+    w = walk(w, 'east', 'east', 'south', 'south', 'west');
+    const given = play(w, { type: 'give', item_id: lamp, recipient_id: id(w, 'npc', 'quill') });
+    assert.ok(given.lines.includes('narration.unwelcome.applied'));
+    const r = wait(given.world, given.world.state.clock + 700);
+    assert.deepEqual([where(r.world, lamp), has(r.world, 'cursed')], [chapel, true]);
+    w = take(walk(r.world, 'east', 'north', 'north', 'west', 'west'), 'chapel_lamp');
+  }
+  w = perform(w, 'return_lamp').world;
+  assert.deepEqual([where(w, lamp), has(w, 'cursed')], [chapel, false]);
+});
+
+// Breaks: Tam still warns of a fever that is over.
+test('Tam has heard that the fever is gone', () => {
+  const w = walk(wait(cured(), DAY + 11 * HOUR).world, 'down', 'west', ...Array(5).fill('south'));
+  assert.equal(say(w, 'tam', 'moor').lines[0], 'narration.tam_talk.moor_cured');
+});
+
+// Breaks: two tries that fail in the same words, so the page cannot say whose fault this one was.
+test('no two failed tries read the same', () => {
+  type Tried = {
+    check?: { failure?: string };
+    outcomes?: { failure?: { narration?: { actor: string } } };
+  };
+  const { text, dialogues, scripted_actions } = content as unknown as {
+    text: Record<string, string>;
+    dialogues: Record<string, { choices: Record<string, Tried> }>;
+    scripted_actions: Record<string, Tried>;
+  };
+  const lines = Object.values(scripted_actions).flatMap((a) =>
+    a.check ? (a.outcomes?.failure?.narration?.actor ?? []) : [],
+  );
+  // One talk asked another way keeps its try, and so its line.
+  const said = Object.values(dialogues).flatMap((d) =>
+    Object.values(d.choices).flatMap((c) => c.check?.failure ?? []),
+  );
+  const words = [...lines, ...new Set(said)].map((k) => text[k]);
+  assert.ok(words.length > 30);
+  assert.deepEqual(
+    words.filter((t, i) => words.indexOf(t) !== i),
+    [],
+  );
 });
