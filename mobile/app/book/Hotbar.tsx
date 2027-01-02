@@ -148,8 +148,10 @@ function SlotButton(p: Pick<Props, 'view' | 'press' | 'pending' | 'unsaved'> & {
 
 // One place: its slot's button, or the empty ring.
 function Place({ s, ...p }: Omit<Parameters<typeof SlotButton>[0], 's'> & { s?: Slot }) {
-  const settled = useSettled(s?.key);
-  if (s) return <SlotButton key={s.key} {...p} s={s} press={(b) => settled() && p.press(b)} />;
+  const dock = !!p.view.combat?.moves;
+  const settled = useSettled(dock ? s?.key : undefined);
+  const press = (b: Button) => settled() && p.press(b);
+  if (s) return <SlotButton key={s.key} {...p} {...{ s, press }} pending={dock && p.pending} />;
   return <View aria-hidden>{drawing(OPENER, 'empty')}</View>;
 }
 

@@ -169,3 +169,13 @@ test('a button that has just replaced another takes no press for a moment', (t) 
     assert.equal(sent.length, 1, `${under}: settled`);
   }
 });
+
+// Breaks: a press in the fight turns the page, which mounts the dock afresh: a ring closes up, and a second quick tap
+// presses what has just come.
+test('a press in the fight turns no page', () => {
+  const h = mounted(moving(['guard', 'bash']));
+  const done = { kind: 'saved', decision: { kind: 'accepted', events: [], narration: [] } };
+  h.answer(done, moving(['bash'], ['guard']));
+  h.tap('action.guard');
+  assert.equal(h.node((n) => n.type?.name === 'PageTurn')!.props.turn, 0);
+});

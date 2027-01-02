@@ -1080,6 +1080,8 @@ the status line a death hides leaves its height too.
 A button of the dock that has just taken another's place (Flee after Stand, the next foe's Attack, a move in the ring
 another left) is drawn as usual and takes no press for 400 ms, so the second of two quick taps does
 not press it.
+A press in the fight is a result where the player stands: it turns no page
+([Page turns](../design/interaction-patterns.md#page-turns)), so the dock stays as it is under the thumb.
 
 A world without moves has no dock: its page is as above.
 
@@ -1280,7 +1282,7 @@ back); a refused press reads its reason sentence once in the polite region, as c
 whatever it holds, and its opener's list lies over the log, with the bandage and each foe's spells in it.
 - **Places.** Six, the last always the opener; the number is one named value (`PLACES`, Hotbar.tsx; owner, 2027-01-01:
   six now, and able to grow). They fill in the GameView's order when the fight opens and are then fixed: one that
-  vanishes leaves a ring and finds it again, one offered later takes the  first ring, and none moves another. What
+  vanishes leaves a ring and finds it again, one offered later takes the first ring, and none moves another. What
   finds no ring is in the opener's list alone.
 - **A press** shows at once: its name dries into the queue row, and the row is read once; a round that
   takes a move is not read. While the save is not confirmed the pressed disc keeps its pressed look, with `aria-busy`.
