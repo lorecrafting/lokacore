@@ -17,8 +17,10 @@ import { View } from 'react-native';
 import { arc, disc, frame, glyph, inked, ring, still } from '../book/HotbarGlyph.tsx';
 import { usePalette, useType, type Palette } from '../book/palette.ts';
 import { glyphs } from '../book/statusGlyphs.ts';
+import type { DetailLine } from '../book/logs.ts';
 import { Text } from '../book/Text.tsx';
 import { opacity, size, space } from '../book/tokens.ts';
+import { lineText } from '../book/words.ts';
 import CombatOneFoeView from './views/combat-one-foe.json';
 
 const { SIDE, MID, R, W } = frame;
@@ -159,7 +161,7 @@ function Slot({ label, d, draw, off }: { label: string; d: string; draw: Draw; o
   );
 }
 
-const lines = CombatOneFoeView.combatLog.slice(-3); // mutate-skip: the sheet's sample lines
+const lines = CombatOneFoeView.combatLog.slice(-3).map((l) => lineText(l as DetailLine)); // mutate-skip: the sheet's sample lines
 function Row({ name, draw, chosen }: { name: string; draw: Draw; chosen?: true }) {
   const c = usePalette();
   const t = useType();

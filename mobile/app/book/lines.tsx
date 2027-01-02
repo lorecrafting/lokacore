@@ -1,3 +1,4 @@
+// size: allow 315, a fight's entry and its harm (loka-yv6fu.9)
 // Entity lines, log lines and a press's fault (their doc comments).
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -80,9 +81,10 @@ export function Note({ children }: { children: string }) {
  *   drawn yet dries in, a narrated event `motion.dry.lag` later; a quiet merge, a page return and
  *   restored history do not. `keep` hides lines without renumbering the rest. A log
  *   with round marks (the combat log, logs.ts `newRound`) draws each round as its own block: `space.sm`
- *   inside, `space.xl` between (book-ui.md, Live combat response).
+ *   inside, `space.xl` between (book-ui.md, Live combat response). A fight's line that tells harm to the player is
+ *   in `danger`.
  * - States: narration (a repeated quiet line reads `<line> (N times)`); narrated event; refused;
- *   an away recap entry, drawn as AwayRecap; drying; rounds.
+ *   harm; an away recap or a closed fight, drawn as AwayRecap; drying; rounds.
  * - Story: LogLines.stories.tsx
  */
 export function LogLines({
@@ -125,16 +127,24 @@ export function LogLines({
 
 // `fresh` is read once: the redraw after this one must not cut the drying, and an old line stays a
 // plain Text, so a long log carries no animation.
+// size: allow 41, an entry is a recap or a fight (loka-yv6fu.9)
 function LogLine({ line, fresh, reword }: { line: DetailLine; fresh: boolean; reword?: true }) {
   const c = usePalette();
   const t = useType();
   const dries = useRef(fresh).current;
-  if (typeof line === 'object' && 'recap' in line) {
-    const recap = <AwayRecap lines={grouped(line.recap)} />;
-    return dries ? <DryBlock>{recap}</DryBlock> : recap;
+  if (typeof line === 'object' && ('recap' in line || 'fight' in line)) {
+    const entry =
+      'fight' in line ? (
+        <AwayRecap lines={line.fight} heading={line.text} rounds />
+      ) : (
+        <AwayRecap lines={grouped(line.recap)} />
+      );
+    return dries ? <DryBlock>{entry}</DryBlock> : entry;
   }
-  const plain = typeof line === 'string' || 'quiet' in line || 'level' in line;
-  const style = plain ? { ...t.log, color: c.fg } : narrated(c, t);
+  const mark = typeof line === 'object' && 'mark' in line && line.mark;
+  const plain = typeof line === 'string' || 'quiet' in line || 'level' in line || !!mark;
+  const ink = mark === 'harm' ? c.danger : c.fg;
+  const style = plain ? { ...t.log, color: ink } : narrated(c, t);
   const stored = plain ? lineText(line) : line.text;
   const words = (reword && worded.made?.get(stored)?.()) || stored;
   const name =
@@ -175,13 +185,13 @@ const DryBlock = ({ children }: { children: ReactNode }) => (
 );
 
 /**
- * A room log entry after an absence (book-ui.md, Away recap).
- * - Use: the room log (LogLines); the Chronicle's day headings (`heading` "Day N"),
+ * A room log entry after an absence or a fight (book-ui.md, Away recap; Live combat response, After a fight).
+ * - Use: the room log (LogLines), a fight under its page's title; the Chronicle's day headings (`heading` "Day N"),
  *   in the Journal and in the closed book.
  * - Rules: a dim italic Tap heading, named with ", show" or ", hide"; open, one line
  *   per group, " (N times)" after a repeat; `milestone` lines named "<line>, story point".
  *   Wording pending the designer (loka-x6t.14).
- * - States: collapsed; open; milestone.
+ * - States: collapsed; open; milestone; rounds (a fight's, one blank line between).
  * - Story: AwayRecap.stories.tsx
  */
 export function AwayRecap({
@@ -189,29 +199,34 @@ export function AwayRecap({
   heading = LABEL.awayRecap,
   open: first = false,
   milestone = () => false,
+  rounds,
 }: {
   lines: readonly RecapLine[];
   heading?: string;
   open?: boolean;
   milestone?: (line: string) => boolean; // the Chronicle: a story point's line in body type
+  rounds?: true; // a fight: a round's lines run on, one blank line between rounds, as LogLines
 }) {
   const c = usePalette();
   const t = useType();
   const [open, setOpen] = useState(first);
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ gap: rounds ? 0 : space.sm }}>
       <Tap label={`${heading}, ${open ? 'hide' : 'show'}`} onPress={() => setOpen(!open)}>
         <Text style={{ ...t.log, color: c.dim, ...type.italic }}>{heading}</Text>
       </Tap>
       {open &&
-        lines.map(({ line, count }, i) => {
+        lines.map(({ line, count, round }, i) => {
           const shown = count > 1 ? `${line} (${count} times)` : line;
           return milestone(line) ? (
             <Text key={i} style={prose(c, t)} accessibilityLabel={`${shown}, story point`}>
               {shown}
             </Text>
           ) : (
-            <Text key={i} style={{ ...t.log, color: c.fg }}>
+            <Text
+              key={i}
+              style={{ ...t.log, color: c.fg, marginTop: round ? t.log.lineHeight : 0 }}
+            >
               {shown}
             </Text>
           );

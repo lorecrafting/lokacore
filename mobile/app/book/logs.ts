@@ -8,8 +8,11 @@ import type {
   ElapsedStatus,
   NarrationRecord,
   DecisionResult,
+  RoundMark,
 } from '../../packages/game-view/session.ts';
 import type { Button } from './presenter.ts';
+import type { RecapLine } from './recap.ts';
+import { drawRound, placeFight, type Fight } from './rounds.ts';
 import { cueLine } from './model.ts';
 import { LABEL } from './labels.ts';
 import { lineText, lineWords, withoutHeading, worded } from './words.ts';
@@ -48,9 +51,10 @@ export const rendered = (
   ).map((line): DetailLine => {
     const words = fullLine(line, text, view, was);
     // By its key, never its words: a cartridge chooses both (book-ui.md, Gilt).
-    return line.key === view.levelling?.level_up
-      ? { text: words, level: true, first: was?.levelling?.level === 1 }
-      : words;
+    if (line.key === view.levelling?.level_up)
+      return { text: words, level: true, first: was?.levelling?.level === 1 };
+    const mark = last!.round?.[last!.lines.indexOf(line)];
+    return mark ? { text: words, mark } : words;
   });
 
 // A refused line (a barred exit) leads with its reason tag (LogLines's doc comment); a quiet line
@@ -62,7 +66,9 @@ export type DetailLine =
   | { text: string; level: true; first: boolean }
   | { kind: 'refused'; reason: string; text: string }
   | { quiet: string; plain: string; times: number; text: string }
-  | { recap: string[]; text: string };
+  | { mark: RoundMark; text: string } // a fight's line, in a world with a queue (rounds.ts)
+  | { recap: string[]; text: string }
+  | { fight: RecapLine[]; text: string }; // a closed fight in its room's log, under its title (rounds.ts)
 export type Logs = {
   log: DetailLine[];
   combatLog: DetailLine[];
@@ -87,6 +93,9 @@ export type Logs = {
   away?: { from: number; log: string[] };
   ended?: GameView['combat']; // a closed encounter's page, until Back to World (book-ui.md, Closure)
   fell?: GameView['combat']; // the encounter the player died in: its page closes on Let go
+  fight?: Fight; // the open fight's place in the room log, until its entry (rounds.ts)
+  past?: Fight[]; // closed ones another fight followed before their entry
+  hushed?: Set<number>; // the room log's lines the live region skips (rounds.ts)
   closing?: boolean; // this view closed a fight (resetLogs), so a death in it is that fight's
   woke?: number; // where the last death's return starts in the log (spirit.ts, end): held in the spirit state
   spirit?: Spirit; // the spirit state, from Let go to the rise (spirit.ts)
@@ -175,6 +184,7 @@ export function restoredLogs(game: Game, text: Say): Logs {
     projection: game.view(),
     status: { kind: 'ready' },
     lies: last?.lies,
+    ...(view.combat && { fight: { from: 0, rounds: [] } }),
   };
   const [narrated, combat] = narrationLines(last && arrived(s, last), view, text, true);
   const speaker = view.choice && (view.choice.speaker_id ?? 'conversation');
@@ -187,7 +197,8 @@ export function restoredLogs(game: Game, text: Say): Logs {
       page ? detailLines(s, page) : undefined,
       quietOf(s, last?.lines, last?.detail_id),
     );
-  logLines(s, combat, s.combatLog);
+  s.log.push(...combat);
+  drawRound(s, combat);
   // A talk receipt already holds its prompt (received.ts conversationLines guards the same way).
   if (speaker && !last?.lines.some((l) => l.key === view.choice!.prompt.key))
     detailLines(s, speaker).push(
@@ -228,24 +239,10 @@ export function resetLogs(s: Logs, now: GameView) {
   if (was.place.id !== now.place.id) {
     markDrawn((s.room = { title: was.place.title.key, log: dropLines(s.log) }).log); // drawn: no dry
     s.noted = new Set();
-    s.away = undefined; // held lines belong to the room left, as its log
+    s.away = s.fight = s.past = undefined; // held lines belong to the room left, as its log
   }
-  if (now.combat && now.combat.encounter_id !== was.combat?.encounter_id) dropLines(s.combatLog);
-  s.closing = !!was.combat && !now.combat;
-  if (s.closing) s.ended = was.combat;
+  placeFight(s, was, now);
 }
-
-// A closing receipt's lines all end the fight on its Combat page, whatever their key (book-ui.md,
-// Closure); so do a spell's cast in the fight (a foe's Cast a spell…, loka-x6t.109.5).
-export const closing = (
-  last: NarrationRecord,
-  was: GameView,
-  now: GameView,
-  cast = false,
-): NarrationRecord =>
-  was.combat && (!now.combat || cast)
-    ? { ...last, combat_lines: last.lines.map((_, i) => i) }
-    : last;
 
 export const combatResult = (d: Extract<DecisionResult, { kind: 'accepted' }> | undefined) =>
   !!d &&
@@ -302,7 +299,9 @@ export function closedLog(s: Logs, accepted: boolean) {
 // No line from the arrival on belongs to the fight left behind.
 export const arrived = (s: Logs, last: NarrationRecord): NarrationRecord => {
   const at = arrival(s, last);
-  return at ? { ...last, lines: last.lines.slice(at), combat_lines: undefined } : last;
+  return at
+    ? { ...last, lines: last.lines.slice(at), combat_lines: undefined, round: undefined }
+    : last;
 };
 // How many of the receipt's lines come before that arrival. A death with no waking line in its receipt
 // has none after: the player lies dead, or fell in a fight that tells no waking. A second death's wait

@@ -39,6 +39,7 @@ test('committed opponent death narrates once through the existing subscription',
     command_id: 'round',
     lines: [{ key: 'combat.result' }, { key: 'ambient.event' }],
     combat_lines: [0],
+    death_line: 0,
   } as never;
   for (token of ['view:2', 'view:2', 'view:3'])
     p.update({ kind: 'state', projection: { view: current, token }, status: { kind: 'ready' } });
@@ -120,9 +121,9 @@ test('a death after a closed fight shows the dead page, not the closed fight', (
     h.die(view({ combat: undefined }), ['bleed.tick', 'death.fell', 'combat.death']);
     const t = h.texts();
     assert.ok(t.includes('You wake at the shrine.') && t.includes('Let go'));
-    assert.equal(t.includes('Back to World') || t.includes(TITLE), false);
+    assert.equal(t.includes('Back to World'), false);
     h.tap('Let go');
-    assert.equal(h.texts().includes(TITLE), false);
+    assert.equal(h.texts().includes('Back to World'), false);
   } finally {
     h.close();
   }
@@ -184,15 +185,17 @@ test('confirmed encounter foregrounds another page; closure keeps Combat until i
       for (const shut of [CONTENTS, 'sitting', 'Stand', 'Flee', not])
         assert.throws(() => h.tap(shut), undefined, `${ending}: ${shut}`);
       h.tap(foot);
-      assert.equal(h.texts().includes(TITLE), false);
-      // The fight's lines stay in the room log; a death's room change clears the cellar's, and
-      // its own receipt's fight lines stay on the Combat page: the shrine opens at woke (loka-glj8).
+      assert.equal(h.texts().includes(foot), false);
+      // The fight is one closed entry in the room log, its first death below it; a death's room change
+      // clears the cellar's, and its own receipt's fight lines stay on the Combat page: the shrine
+      // opens at woke (loka-glj8).
       const kept = {
-        closed: ['You strike the marsh rat.'],
-        opponent_dead: ['You strike the marsh rat.', 'The marsh rat falls.'],
+        closed: [TITLE],
+        opponent_dead: [TITLE, 'The marsh rat falls.'],
         player_dead: ['You wake at the shrine.'],
       }[ending]!;
       for (const text of [
+        TITLE,
         'You strike the marsh rat.',
         'The marsh rat falls.',
         'You wake at the shrine.',

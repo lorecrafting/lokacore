@@ -54,3 +54,23 @@ export const Milestone: Story = {
     await expect(canvas.queryByLabelText(/poison burns.*story point/)).toBeNull();
   },
 };
+
+// A closed fight in its room's log (book-ui.md, After a fight).
+// Breaks: the heading is not the fight's title, or its rounds run together when opened.
+export const Fight: Story = {
+  args: {
+    heading: 'You attack a goblin!',
+    rounds: true,
+    lines: [
+      { line: 'You hit a goblin hard.', count: 1 },
+      { line: 'A goblin hits you.', count: 1 },
+      { line: 'You miss a goblin.', count: 1, round: true },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'You attack a goblin!, show' }));
+    const top = (t: string) => canvas.getByText(t).getBoundingClientRect().top;
+    const line = top('A goblin hits you.') - top('You hit a goblin hard.');
+    await expect(top('You miss a goblin.') - top('A goblin hits you.')).toBeCloseTo(2 * line, 0);
+  },
+};
