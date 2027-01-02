@@ -16,7 +16,15 @@
           "op": "skill.acquire",
           "skill": "whittling"
         }
-      ]
+      ],
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "skill_compare",
+          "skill": "whittling",
+          "at_least": 1
+        }
+      }
     },
     "woodcutting": {
       "label": "dialogue.carpenter_lessons.woodcutting",
@@ -26,7 +34,15 @@
           "op": "skill.acquire",
           "skill": "woodcutting"
         }
-      ]
+      ],
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "skill_compare",
+          "skill": "woodcutting",
+          "at_least": 1
+        }
+      }
     },
     "carving": {
       "label": "dialogue.carpenter_lessons.carving",
@@ -41,6 +57,14 @@
         "to": "teacher",
         "resource": "pennies",
         "amount": 2
+      },
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "skill_compare",
+          "skill": "carving",
+          "at_least": 1
+        }
       }
     },
     "carpentry": {
@@ -56,6 +80,14 @@
         "to": "teacher",
         "resource": "pennies",
         "amount": 2
+      },
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "skill_compare",
+          "skill": "carpentry",
+          "at_least": 1
+        }
       }
     },
     "joinery": {
@@ -66,7 +98,20 @@
           "op": "skill.acquire",
           "skill": "joinery"
         }
-      ]
+      ],
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "skill_compare",
+          "skill": "joinery",
+          "at_least": 1
+        }
+      }
+    },
+    "wood": {
+      "label": "dialogue.carpenter_lessons.wood",
+      "narration": "narration.carpenter_lessons.wood",
+      "asked": true
     }
   }
 }
