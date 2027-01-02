@@ -51,5 +51,5 @@ export function barrierPage(m: Made, drop: ReactNode): ReactNode[] {
 
 export function topicPage(m: Made, drop: ReactNode): ReactNode[] {
   const said = sayable(m, topicSaid(m.whole, valued(m), naming(m).named));
-  return [nameless(m), ...rest(m, 'topics', said, { is: ['fact'] }, drop)];
+  return [nameless(m), ...rest(m, 'topics', said, { is: ['fact', 'used_when'] }, drop)];
 }

@@ -1,9 +1,10 @@
 import type { CharacterId, DefinitionRef } from '../../contracts.gen.ts';
-import { refString, type World } from '../../runtime/decision.ts';
+import { refString, type Steps, type World } from '../../runtime/decision.ts';
 import { key } from '../../foundation/compose.ts';
 import { assigned, value, scopeOf, type Assigned } from '../fact.ts';
 import { KernelError } from '../../foundation/error.ts';
 import { cmp } from '../../foundation/validate.ts';
+import { holds } from '../policy.ts';
 
 export function grant(world: World, actor: CharacterId, run: Assigned, topic: DefinitionRef) {
   const definition = world.cartridge.topics?.[refString(topic)];
@@ -18,11 +19,13 @@ export function grant(world: World, actor: CharacterId, run: Assigned, topic: De
   return known ? run : assigned(world, actor, run, { fact: definition.fact, value: true });
 }
 
-export function knownTopics(world: World, actor: CharacterId) {
+/** The topics `actor` knows, without each whose `used_when` holds; one whose `used_when` does not hold yet is open. */
+export function knownTopics(world: World, actor: CharacterId, steps: Steps) {
   return Object.values(world.cartridge.topics ?? {})
     .sort((a, b) => cmp(a.key, b.key))
     .flatMap((d) =>
-      value(world, actor, d.fact) === true
+      value(world, actor, d.fact) === true &&
+      !(d.used_when && holds(world, actor, d.used_when, { steps }))
         ? [
             {
               topic: {
@@ -32,6 +35,7 @@ export function knownTopics(world: World, actor: CharacterId) {
                 key: d.key,
               } as DefinitionRef,
               label: d.name,
+              ...(d.used_when && { open: true as const }),
             },
           ]
         : [],
@@ -42,7 +46,7 @@ export function knownTopics(world: World, actor: CharacterId) {
 // more topics' facts true and whose success assigns another topic's fact true) while the actor
 // knows those topics and not that one; the scripted action's other policy items show on its own action.
 // Absent when none, so a cartridge opts in by content.
-export function lore(world: World, actor: CharacterId) {
+export function lore(world: World, actor: CharacterId, steps: Steps) {
   const topics = Object.values(world.cartridge.topics ?? {});
   const topicOf = (fact: DefinitionRef) =>
     topics.find((t) => refString(t.fact) === refString(fact));
@@ -69,7 +73,7 @@ export function lore(world: World, actor: CharacterId) {
         : [];
     });
   return {
-    topics: knownTopics(world, actor),
+    topics: knownTopics(world, actor, steps),
     ...(deductions.length > 0 && { deductions }),
   };
 }

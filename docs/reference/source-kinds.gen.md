@@ -649,6 +649,7 @@ A topic the player can learn, with its name and the true-or-false player fact th
 |---|---|---|---|
 | fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The true-or-false player fact that is true once the player knows the topic. |
 | name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
+| used_when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition that is true once the player has done what the topic points at. Until then a known topic is on the player's mind; after that it leaves their lore and can no longer be asked about. |
 
 ## transports
 

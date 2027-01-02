@@ -23,6 +23,7 @@ const bundle = compiled('cartridges/recap_sampler');
 const TICK = 'The poison burns in your veins.';
 const ROOM = 'A bare hall of grey stone. A doorway opens east; a door leads north to the garden.';
 
+const MOVES = ['Maud leaves.', 'Maud arrives.'];
 const HOURS3 = 3 * 3600 * 1000; // 150 game hours at rate 50
 type Book = ReturnType<typeof book>;
 const pulse = (b: Book) => (b.game as unknown as { pulse(): { kind: string } }).pulse();
@@ -55,7 +56,7 @@ const heard = (b: Book) => {
 
 // Breaks: the settlement's lines go to the log one by one (no grouping or threshold); the block is
 // drawn below the room instead of opening the page; counts or first-seen order are wrong; a press
-// keeps the recap.
+// keeps the recap; someone's comings and goings that came to nothing are told.
 test('a three-hour absence logs one collapsed recap entry at the end, counts by line', () => {
   const b = away(HOURS3); // from 07:00: six evenings (she leaves) and six mornings (she arrives)
   let shown = b.text();
@@ -67,15 +68,17 @@ test('a three-hour absence logs one collapsed recap entry at the end, counts by 
   b.tap(`${LABEL.awayRecap}, show`);
   shown = b.text();
   const at = shown.indexOf(LABEL.awayRecap);
-  assert.deepEqual(shown.slice(at, at + 7), [
+  assert.deepEqual(shown.slice(at, at + 5), [
     LABEL.awayRecap,
     'You shiver.',
     `${TICK} (11 times)`,
     'The chill passes.',
     'The poison fades from your blood.',
-    'Maud leaves. (6 times)',
-    'Maud arrives. (6 times)',
   ]);
+  assert.ok(
+    !shown.some((l) => MOVES.includes(l.replace(/ \(.*/, ''))),
+    'back where she was: no news',
+  );
   // The recap's lines are in ink, unlike its dim heading, and never a Chronicle story point.
   const line = (s: string) => b.draw().find((x) => x.type === 'Text' && x.props.children === s);
   assert.notEqual(line('You shiver.').props.style.color, line(LABEL.awayRecap).props.style.color);
@@ -86,7 +89,7 @@ test('a three-hour absence logs one collapsed recap entry at the end, counts by 
   b.tap(`${LABEL.awayRecap}, show`); // the detail page unmounted the room page: closed again
   shown = b.text();
   assert.equal(count(shown, LABEL.awayRecap), 1);
-  assert.equal(shown[shown.indexOf(LABEL.awayRecap) + 7], 'You take a pebble.');
+  assert.equal(shown[shown.indexOf(LABEL.awayRecap) + 5], 'You take a pebble.');
   b.go('north');
   assert.equal(count(b.text(), LABEL.awayRecap), 0);
 });
@@ -128,8 +131,10 @@ test('a second long absence before a press adds its lines to the same recap', ()
   b.tap(`${LABEL.awayRecap}, show`);
   const shown = b.text();
   assert.equal(count(shown, LABEL.awayRecap), 1);
-  assert.ok(
-    shown.includes('Maud leaves. (13 times)') && shown.includes('Maud arrives. (12 times)'),
+  // She came back by the first and is gone by the second: once, and no arrival.
+  assert.deepEqual(
+    shown.filter((l) => MOVES.includes(l.replace(/ \(.*/, ''))),
+    ['Maud leaves.'],
   );
 });
 
@@ -173,7 +178,7 @@ test('a press in place during catch-up logs the held lines, in order, before its
 
 // Breaks: the player moved without a press keeps the old room's held lines or recap entry.
 test('a room change drops the held lines and the recap entry; staying keeps them', () => {
-  const entry = { recap: ['b'], text: LABEL.awayRecap };
+  const entry = { recap: ['b'], notes: [], text: LABEL.awayRecap };
   const logs = () =>
     ({
       log: [entry],
@@ -199,7 +204,7 @@ test('a cold reopen catches up once the Book has subscribed: the full recap', ()
   const b = book(bundle as never, a as never, undefined, (on) => on && wait(a, 0));
   b.tap(`${LABEL.awayRecap}, show`);
   const shown = b.text();
-  assert.ok(shown.includes(`${TICK} (11 times)`) && shown.includes('Maud leaves. (6 times)'));
+  assert.ok(shown.includes(`${TICK} (11 times)`) && shown.includes('You shiver.'));
 });
 
 // Break: a settlement that ends in a save fault drops its held lines instead of logging them.
@@ -210,7 +215,7 @@ test('a settlement that ends without settling keeps its lines in the log', () =>
     projection: { view: { time: 99999, recap_after: 1 } },
     away: { from: 0, log: ['a', 'a'] },
   } as unknown as Logs;
-  settle(s);
+  settle(s, String);
   assert.deepEqual([s.log, s.away], [['a', 'a'], undefined]);
 });
 
@@ -220,13 +225,13 @@ test('a settled recap is a log entry in time order; a second one before any line
   const s = {
     log: ['a'],
     status: { kind: 'ready' },
-    projection: { view: { time: 100, recap_after: 50 } },
+    projection: { view: { time: 100, recap_after: 50, journal: [], place: {}, entities: [] } },
   } as unknown as Logs;
   const after = (from: number, log: string[]) => (
-    settle(Object.assign(s, { away: { from, log } })),
+    settle(Object.assign(s, { away: { from, was: s.projection.view, log, told: log } }), String),
     s.log
   );
-  const entry = (recap: string[]) => ({ recap, text: LABEL.awayRecap });
+  const entry = (recap: string[]) => ({ recap, notes: [], text: LABEL.awayRecap });
   assert.deepEqual(after(0, ['b', 'b']), ['a', entry(['b', 'b'])]);
   assert.deepEqual(after(0, ['d']), ['a', entry(['b', 'b', 'd'])]);
   assert.deepEqual(after(90, ['c']), ['a', entry(['b', 'b', 'd']), 'c']);

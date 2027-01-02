@@ -115,7 +115,7 @@ test('a narrated event dries motion.dry.lag later; reduced motion is a plain fad
 // Breaks: an away recap entering the log has no drying, or an old one re-dries; the cap drifts.
 test('an away recap dries in like a line; the log keeps its last 200', (t) => {
   effects(t);
-  const lines: any[] = [{ recap: ['b'], text: 'While you were away' }];
+  const lines: any[] = [{ recap: ['b'], notes: [], text: 'While you were away' }];
   const opacities = (shown: any[]) =>
     shown.map((n) => flat(n.props?.style ?? {}).opacity).filter((o) => o !== undefined);
   assert.ok(opacities(rig(t)(() => nodes(LogLines({ lines })))).includes(0));

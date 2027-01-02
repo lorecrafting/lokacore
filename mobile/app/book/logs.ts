@@ -59,7 +59,7 @@ export const rendered = (
 
 // A refused line (a barred exit) leads with its reason tag (LogLines's doc comment); a quiet line
 // keeps its structured identity and count, `text` with " (N times)" once merged (logLines); an away
-// recap (recap.ts) holds its settlement's lines, `text` its heading.
+// recap (recap.ts) holds its settlement's lines and its notes, `text` what is read of it.
 export type DetailLine =
   | string
   | { text: string; event: true; gilt?: true }
@@ -67,7 +67,7 @@ export type DetailLine =
   | { kind: 'refused'; reason: string; text: string }
   | { quiet: string; plain: string; times: number; text: string }
   | { mark: RoundMark; text: string } // a fight's line, in a world with a queue (rounds.ts)
-  | { recap: string[]; text: string }
+  | { recap: string[]; notes: string[]; text: string }
   | { fight: RecapLine[]; text: string }; // a closed fight in its room's log, under its title (rounds.ts)
 export type Logs = {
   log: DetailLine[];
@@ -89,8 +89,9 @@ export type Logs = {
   merged?: string[]; // lines the live region reads though the room log gets none new: merged quiet lines, a death's (spirit.ts, tell)
   fault?: string;
   title?: { id: string; said?: string }; // the Combat page's: a page turn remounts the page (combat-title.ts)
-  // An open elapsed settlement's held World entries, one per line.
-  away?: { from: number; log: string[] };
+  // An open elapsed settlement: the view it began at, its held World entries, one per line, and those
+  // of them (`told`) that are no one's coming or going, and every foe met in it: a dead one has not left.
+  away?: { from: number; was: GameView; log: string[]; told: string[]; foes: string[] };
   ended?: GameView['combat']; // a closed encounter's page, until Back to World (book-ui.md, Closure)
   fell?: GameView['combat']; // the encounter the player died in: its page closes on Let go
   fight?: Fight; // the open fight's place in the room log, until its entry (rounds.ts)

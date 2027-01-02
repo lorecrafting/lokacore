@@ -457,6 +457,7 @@ The format is in [Writing the game](guides/writing-the-game.md).
 |---|---|---|---|
 | fact | The true-or-false player fact that is true once the player knows the topic. | [DefinitionRef](reference/source-kinds.gen.md#definitionref) | [cartridges/ask_sampler/topics/mill.json](../cartridges/ask_sampler/topics/mill.json) |
 | name | The words for its name. | [TextKey](reference/source-kinds.gen.md#textkey) | [cartridges/ask_sampler/topics/mill.json](../cartridges/ask_sampler/topics/mill.json) |
+| used_when | A condition that is true once the player has done what the topic points at. Until then a known topic is on the player's mind; after that it leaves their lore and can no longer be asked about. | [Policy](reference/vocabulary.gen.md#policy-leaves) |  |
 
 ## transports
 

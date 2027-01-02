@@ -120,7 +120,7 @@ function narrate(
   if (!last.read) {
     const said = narrationLines(arrived(s, last), now, text, false, was).flat();
     hush(s, last, was, now, said);
-    if (away) away.log.push(...said.map(lineText));
+    if (away) for (const log of [away.log, away.told]) log.push(...said.map(lineText));
     else s.log.push(...said);
   }
   // A quiet receipt settled in the background is the room log's only, as when restored.
@@ -220,7 +220,7 @@ function updated(game: Game, update: GameSubscription, s: Logs, text: Say): bool
   s.recovered = false;
   if (update.kind === 'state') {
     background(game, update, s, text);
-    settle(s);
+    settle(s, text);
     // Cues are present tense: never held for the away recap; they log once it settles.
     if (!s.away) s.log.push(...cueLines(s, s.projection.view, text));
     return false;

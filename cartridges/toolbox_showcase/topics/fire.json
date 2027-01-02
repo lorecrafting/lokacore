@@ -1,4 +1,9 @@
 {
   "name": "topic.fire",
-  "fact": "topic_fire_known"
+  "fact": "topic_fire_known",
+  "used_when": {
+    "op": "fact_compare",
+    "fact": "topic_heir_known",
+    "equals": true
+  }
 }

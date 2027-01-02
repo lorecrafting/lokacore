@@ -1,5 +1,5 @@
 // C row Pages, Sections; routes: stories/routes.ts.
-// size: allow 362, one story per Carrying, Character and Contents state the view can reach
+// size: allow 364, one story per Carrying, Character and Contents state the view can reach
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { expect, fn, userEvent, waitFor, type Mock } from 'storybook/test';
@@ -255,10 +255,11 @@ const loreStory = (
   actions: object[],
   name: string,
   journal = JournalView.view.journal,
+  topics = lore.topics,
 ): StoryObj => {
   const story = pageStory({
     ...JournalView,
-    view: { ...JournalView.view, ...lore, actions, journal },
+    view: { ...JournalView.view, ...lore, topics, actions, journal },
   });
   return { ...story, args: { words: loreWords }, name };
 };
@@ -279,11 +280,12 @@ export const JournalLoreAway: StoryObj = {
     await waitFor(() => expect(card).toHaveTextContent("Think it through You can't do that here."));
   },
 };
-// No quests yet, and the deduction listed here but refused with its own reason (a cost), not "You can't do that here."
+// No quests, both topics used (the deduction stays), and it is refused here with its own reason (a cost).
 export const JournalLoreRefused: StoryObj = {
   ...loreStory(
     [{ ...deduce, available: false, reason: { code: 'insufficient_resource' } }],
     'Journal lore only, deduction refused here',
+    [],
     [],
   ),
   play: async ({ canvas, userEvent }) => {

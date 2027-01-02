@@ -1,4 +1,9 @@
 {
   "name": "topic.mill",
-  "fact": "topic_mill_known"
+  "fact": "topic_mill_known",
+  "used_when": {
+    "op": "fact_compare",
+    "fact": "topic_parish_known",
+    "equals": true
+  }
 }

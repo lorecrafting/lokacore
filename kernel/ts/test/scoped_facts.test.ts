@@ -209,7 +209,7 @@ test('a per_subject fact in a reconciled choice is FACT_SCOPE_UNSUPPORTED', () =
   const root = { op: 'fact_compare', fact: fact('trust'), equals: 0, subject: 'target' };
   const when = variant((_, c) => (c.reactions[fed].when = root));
   assert.deepEqual(when, [`.cartridge.reactions[${JSON.stringify(fed)}].when.subject`]);
-  for (const kind of ['quests', 'barriers', 'skills']) {
+  for (const kind of ['quests', 'barriers', 'skills', 'topics']) {
     const k = `${S}:${kind}/x`;
     const paths = variant((_, c) => (c[kind] = { [k]: { policy: root } }));
     assert.deepEqual(paths, [`.cartridge.${kind}[${JSON.stringify(k)}].policy.subject`]);

@@ -392,6 +392,41 @@ defmodule Loka.ContentRefusalsTest do
     end
   end
 
+  # Breaks: used_when is no checked condition (a fact it names goes unchecked), or its short names are left
+  # unexpanded, or expanding them leaves the topic's own fact short.
+  test "a topic's used_when is a checked condition in short names", %{codex_sampler: dir} do
+    used = &%{"used_when" => %{"op" => "fact_compare", "fact" => &1, "equals" => true}}
+    edit = fn fact -> [{"topics/missing_cart.json", &Map.merge(&1, used.(fact))}] end
+
+    assert {"UNRESOLVED_REFERENCE", "topics/missing_cart.used_when.fact"} in codes(
+             dir,
+             edit.("nope")
+           )
+
+    assert {:ok, artifact, []} = Source.compile(dir, edit.("topic_mill_known"))
+
+    topic =
+      JSON.decode!(artifact)["cartridge"]["topics"]["codex_sampler@0.0.1:topic/missing_cart"]
+
+    keys = [topic["used_when"]["fact"]["key"], topic["fact"]["key"]]
+    assert keys == ["topic_mill_known", "topic_missing_cart_known"]
+  end
+
+  # Breaks: a topic that is used before it is heard, or as soon as it is, compiles and is never listed.
+  test "a topic is not used from the start, nor by its own fact", %{codex_sampler: dir} do
+    edit = fn used -> [{"topics/mill.json", &Map.put(&1, "used_when", used)}] end
+    own = %{"op" => "fact_compare", "fact" => "topic_mill_known", "equals" => true}
+
+    for {used, refused} <- [
+          {%{"op" => "all", "items" => []},
+           [{"SCHEMA_VIOLATION", "topics/mill.used_when.items"}]},
+          {own, [{"OUTCOME_MISMATCH", "topics/mill.used_when.fact"}]}
+        ],
+        do: assert(codes(dir, edit.(used)) == refused)
+
+    assert {:ok, _, _} = Source.compile(dir, edit.(%{own | "equals" => false}))
+  end
+
   # Breaks: a topic fact that is instance-scoped or not boolean compiles, so a topic is learned
   # per match or holds a number.
   test "a topic fact must be a boolean player fact", %{codex_sampler: dir} do

@@ -680,7 +680,8 @@ The marker declares `perception: {self_luminous: true, title: TextKey}`;
 the NPC declares `perception: {discovered: DefinitionRef}` to a player Boolean.
 The shared visible-target query consumes both metadata forms; Book reuses the
 existing detail view for the marker.
-Known topics project as key-sorted `{topic: DefinitionRef, label: TextKey}` entries;
+Known topics project as key-sorted `{topic: DefinitionRef, label: TextKey, open?: true}` entries (`open` and the
+leaving out of a used one: [hooks](mechanics.md#hooks));
 the ward consumer reads the same declared Boolean membership as its admission.
 
 Dialogue owns a typed continuation attempt supplement and `choice.attempt` operation:

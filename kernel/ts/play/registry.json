@@ -1875,6 +1875,13 @@
       "delete": "generic"
     }
   },
+  "topics.used_when": {
+    "book": {
+      "create": "generic",
+      "edit": "generic",
+      "delete": "generic"
+    }
+  },
   "transports.abstract": {
     "book": {
       "create": "world.tsx",

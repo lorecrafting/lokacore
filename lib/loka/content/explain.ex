@@ -1,4 +1,4 @@
-# size: allow 422, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 423, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -152,6 +152,7 @@ defmodule Loka.Content.Explain do
          command_action | A rule cannot wait for this action: it is a built-in command. | Let the rule wait for an action with its own steps, or remove `{field}` to wait for any.
          end_story_no_ending | This step ends the story for good, and the world has no ending for it to open. | Add the ending in World settings, or remove the step.
          afterword_link | Only a web address can be a link here, written `[words](https://...)`. | Write the full `https://` address, with `%28` and `%29` for any round brackets in it, or remove the square brackets.
+         topic_used_by_itself | This topic is used as soon as it is known, so nobody would ever see it. | Name another fact in `used_when`, one that is true once the player has acted on the topic.
          story_point_then | An answer that reaches a story point ends the talk, so it cannot also have a `then` or lead to nested choices. | Remove the `then`, or put the story point on a choice that has none.
          gift_repeats | Picking this choice gives or starts something, and the dialogue can come back to it, so the player could take it again. | Add `once` under the choice in a scene; in JSON, gate it on a fact its steps set.
          then_into | A `then` cannot lead to `{target}`, which has a `{part}`: that dialogue only opens its own way. | Remove the `then`, or remove `{part}` from `{target}`.

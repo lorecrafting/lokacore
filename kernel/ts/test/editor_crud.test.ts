@@ -56,6 +56,7 @@ const GAPS: Record<string, string> = {
   'dialogues.riddle edit': 'awaits its answer',
   'items.fuel edit': 'awaits its supply, the item that refills it',
   'statuses.perception edit': 'an empty object, awaits its `sight` or `hearing`',
+  'topics.used_when edit': 'awaits its first condition',
 };
 
 const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loka-crud-')));

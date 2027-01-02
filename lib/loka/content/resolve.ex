@@ -178,6 +178,10 @@ defmodule Loka.Content.Resolve do
       )
 
   def expand(%{"discovered" => f} = n, m), do: Map.put(n, "discovered", ref(f, "fact", m))
+
+  def expand(%{"used_when" => w} = topic, m),
+    do: topic |> Map.delete("used_when") |> expand(m) |> Map.put("used_when", expand(w, m))
+
   def expand(%{"name" => _, "fact" => f} = n, m), do: Map.put(n, "fact", ref(f, "fact", m))
 
   def expand(%{"skill" => s} = n, m) when is_binary(s),
@@ -425,7 +429,8 @@ defmodule Loka.Content.Resolve do
       Loka.Content.Skills.conditions(defs),
       Loka.Content.Barriers.conditions(defs),
       Loka.Content.Cues.conditions(defs) ++ Emotes.conditions(defs),
-      Loka.Content.Population.conditions(defs)
+      Loka.Content.Population.conditions(defs),
+      Loka.Content.Topics.conditions(defs)
     ])
   end
 

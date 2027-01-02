@@ -279,7 +279,8 @@ test('social 8, rain: at 11:00 Tam makes for the church; Nell learns nothing', (
 });
 
 // Breaks: the badge needs fewer than the five rooms or is granted again by Tam's later entries,
-// the roll grants no topic, the deduction is offered before both topics or after its own, or Hob cannot be told.
+// the roll grants no topic, the deduction is offered before both topics or after its own, or Hob cannot be told;
+// a topic stays once it is used, or the badge goes with them.
 test('social 9: the church makes five rooms (Wardle walker); the roll and the lectern give "The heir"', () => {
   w = go(w, 'west').world;
   assert.ok(topics(w).includes('topic.walker'), JSON.stringify(topics(w)));
@@ -296,17 +297,13 @@ test('social 9: the church makes five rooms (Wardle walker); the roll and the le
   // Beads loka-kgd.64).
   assert.equal(refused(w, { type: 'perform', action: 'think_hall_lectern' }), 'not_present');
   w = perform(w, 'think_lectern').world;
-  assert.deepEqual(topics(w), [
-    'topic.fire',
-    'topic.heir',
-    'topic.mill',
-    'topic.parish',
-    'topic.walker',
-  ]);
+  // The roll used the mill and this the fire, so both are gone; the heir waits to be told.
+  assert.deepEqual(topics(w), ['topic.heir', 'topic.parish', 'topic.walker']);
   assert.equal(gameView(w).deductions, undefined);
   // The inn that sent the player south hears the answer, once.
   const inn = go(go(w, 'east').world, 'north').world;
   const told = say(inn, 'hob', 'tell').world;
+  assert.deepEqual(topics(told), ['topic.parish', 'topic.walker']);
   assert.equal(talk(told, 'hob').opened, 'hob_heir');
   // Tam's next entries into the five rooms leave one badge row.
   const later = wait(w, 24 * HOUR + AT_SEVEN + 5 * HOUR).world;

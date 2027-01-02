@@ -1,4 +1,4 @@
-// size: allow 602, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 619, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ const WHOLE = {
   populations: { npc: 'bram', area: ['hall', 'yard'], home: 'hall', cap: 3, day_target: 1, night_target: 2, night_start: 20, night_end: 6, replacement_delay: 60, wander_interval: 60, birth_when: KEY, wander_when: KEY, floor: 1, item: 'key', corpse: 'body', pack: { assist: true }, scavenge: { chance: 5, narration: 'cut' }, sight: 'day', hunts: ['flock'], member_role: 'prey', trail: 'spoor', walks: true }, // prettier-ignore
   services: { provider: 'bram', action: 'buy', name: 'ride', narration: 'cut', currency: 'coin', price: 3, benefit: { op: 'entitlement', fact: 'paid', escrow: { items: ['key', 'pole'], quantity: 2, custody: 'yard', output: 'boat', ready_after: 3600 } } }, // prettier-ignore
   structures: { name: 'hut', description: 'plain', variants: [{ when: KEY, description: 'worn' }], locks: { enter: KEY, enter_reason: 'plain' }, ruin: 'fallen', weathering: 'new', max_per_owner: 1, tags: ['shelter'] }, // prettier-ignore
-  topics: { name: 'hut', fact: 'heard' },
+  topics: { name: 'hut', fact: 'heard', used_when: KEY },
   transports: { room: 'hall', detail: 'cart', destination: 'yard', reverse: 'back', fare: 5, currency: 'coin', recipient: 'bram', recovery_rooms: ['hall'], name: 'ride', narration: 'cut', action: 'board' }, // prettier-ignore
 } as const;
 type Kind = keyof typeof WHOLE;
@@ -62,7 +62,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (writes.push(sent), [200, { id: 1 }]);
   if (path === '/story') {
     const all = [...Object.keys(NAMES), ...Object.keys(HOMES)].map((r) => ({ ref: r, kind: /:(\w+)\//.exec(r)![1] })); // prettier-ignore
-    return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: HOMES }];
+    return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: { ...HOMES } }];
   }
   if (path === '/templates') return [200, []];
   if (path.startsWith('/users?')) return [200, used];
@@ -93,8 +93,8 @@ beforeEach(() => (folds.clear(), void went.splice(0), (used = [])));
 let n = 0;
 type Page = Awaited<ReturnType<typeof page>>;
 /** `doc` opened as a file of `kind`; a world with the policy module, for the conditions. */
-async function page(kind: string, doc: object, file = `${kind}/p${n++}.json`) {
-  files.set('cartridge.json', { requires: { capabilities: {} }, time_policy: { rate: 50 } });
+async function page(kind: string, doc: object, file = `${kind}/p${n++}.json`, capabilities = {}) {
+  files.set('cartridge.json', { requires: { capabilities }, time_policy: { rate: 50 } });
   files.set('text.json', TEXT);
   story(api, none, none, none);
   await settle();
@@ -156,7 +156,7 @@ async function reached(p: Page) {
 const COVERED: Record<Kind, string> = {
   barriers: 'name initial keywords key_item opens_when opens_reason closes_when closes_reason tags',
   services: 'provider action name narration currency price benefit',
-  topics: 'name fact',
+  topics: 'name fact used_when',
   bleeds: 'duration hp_loss narration tick_every',
   liquids: 'name applies cures drink_amount resource amount grams_per_unit unit_label',
   populations: 'npc area home cap day_target night_target night_start night_end replacement_delay wander_interval birth_when wander_when floor item corpse pack scavenge sight hunts member_role trail walks', // prettier-ignore
@@ -276,8 +276,9 @@ test('a service that is free asks no price, and one of a money is not said as ma
   assert.match(one, /in the same room\. The price is 1, in coin\. It is an order/);
 });
 
-// Breaks: a fact by its key, or a topic's with no way to what sets and reads it. A service's own fact is the engine's to
-// write, so /story's facts leave it out (reach.ts factUsage): only the build says what it means.
+// Breaks: a fact by its key, a topic that does not say what uses it, or a topic's fact with no way to what sets and
+// reads it. A service's own fact is the engine's to write, so /story's facts leave it out (reach.ts factUsage): only
+// the build says what it means.
 test('a topic and a service call a fact what it means, a topic a way to it', async () => {
   const facts = [{ key: 'heard', ref: ref('fact', 'heard'), meaning: 'The heard one. More.' }];
   runs({ facts: { [ref('fact', 'paid')]: { meaning: 'The paid one. More.' } } });
@@ -287,12 +288,28 @@ test('a topic and a service call a fact what it means, a topic a way to it', asy
     return p;
   };
   const topic = await read('topics');
-  assert.match(topic.says(), /The player knows it once this is true: The heard one\./);
+  assert.match(topic.says(), /once this is true: The heard one\. It is used, .*, once /);
   await topic.press('The heard one');
   assert.deepEqual(went, [`facts:${ref('fact', 'heard')}`]);
   const service = await read('services');
   assert.match(service.says(), /After that this is true: The paid one\. If that/);
   runs({});
+});
+
+// Breaks: what uses a topic, added, opens under Everything else, away from the sentence that says it; or is written
+// before it has a condition, so that the topic is used at once and gone from the game.
+test('what uses a topic is added to what it is', async () => {
+  const p = await page('topics', { name: 'hut', fact: 'heard' }, undefined, { policy: 1 });
+  writes.splice(0);
+  await p.press('＋ Add to it');
+  await p.press('Used when');
+  assert.equal(folds.has(`${p.file} rest`), false);
+  assert.match(p.says(), /Used when \| Not in the game yet\./);
+  assert.deepEqual(writes, []);
+  await p.press('Add condition');
+  await p.press('the player holds no lit light');
+  const wrote = writes.splice(0).flatMap((w) => (w.file === p.file ? w.ops : []));
+  assert.deepEqual(wrote, [{ path: ['used_when'], value: { op: 'light_off' } }]);
 });
 
 // Breaks: a door that does not say which rooms it is between, one said twice for its two ways, a lid with no word of its item, or a pattern said to stand on every way with no door.

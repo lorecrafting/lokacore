@@ -39,6 +39,33 @@ export const Open: Story = {
   },
 };
 
+const notes = [
+  'The bounty is still open.',
+  'The rock, The fire, The mill and 2 more are on your mind.',
+];
+
+// Breaks: the notes wait for the tap, or come before the heading; one line told has no heading to open it.
+export const Notes: Story = {
+  args: { lines: [{ line: 'The rain stops.', count: 1 }], notes },
+  play: async ({ canvas }) => {
+    const top = (e: HTMLElement) => e.getBoundingClientRect().top;
+    const heading = canvas.getByRole('button', { name: `${LABEL.awayRecap}, show` });
+    await expect(top(canvas.getByText(notes[0]!))).toBeGreaterThan(top(heading));
+    await expect(top(canvas.getByText(notes[1]!))).toBeGreaterThan(
+      top(canvas.getByText(notes[0]!)),
+    );
+  },
+};
+
+// Break: with nothing told, a heading that opens nothing is drawn.
+export const NothingTold: Story = {
+  args: { lines: [], notes },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(notes[0]!)).toBeVisible();
+    await expect(canvas.queryByRole('button')).toBeNull();
+  },
+};
+
 // The Chronicle's day (book-ui.md, Chronicle details): a story point's line in body type, named as one.
 // Breaks: the milestone line keeps the log look or loses its ", story point" name; another line gains it.
 export const Milestone: Story = {

@@ -85,6 +85,11 @@ export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
   ];
 }
 
-export const topicSaid = (d: Obj, v: Value, named: Named): Piece[][] => [
-  ['The player knows it once this is true: ', v(named('fact', d.fact), 'fact'), '.'],
-];
+/** What makes a topic known, and what it is used up by. */
+export const topicSaid = (d: Obj, v: Value, named: Named): Piece[][] => {
+  const until = d.used_when && v(named('condition', d.used_when), 'used_when');
+  return [
+    ['The player knows it once this is true: ', v(named('fact', d.fact), 'fact'), '.'],
+    ...(until ? [['It is used, and no longer listed, once ', until, '.']] : []),
+  ];
+};

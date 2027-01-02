@@ -36,7 +36,7 @@ const P = 'ask_sampler@0.0.1:';
 const ref = (kind: string, key: string) =>
   ({ cartridge_id: 'ask_sampler', cartridge_version: '0.0.1', kind, key }) as DefinitionRef;
 const id = (w: World, key: string) => w.entityIds[`${P}npc/${key}`] as EntityId;
-const topics = (w: World) => knownTopics(w, w.character).map((t) => t.topic.key);
+const topics = (w: World) => knownTopics(w, w.character, { n: 0 }).map((t) => t.topic.key);
 
 let n = 0;
 function play(w: World, p: object) {
@@ -167,6 +167,17 @@ test('a topic the actor does not know is refused; the first answer whose when ho
     [answer(f1, 'smith', 'smugglers').text, answer(f0, 'smith', 'smugglers').text],
     ['smith.smugglers', 'smith.mill'],
   );
+});
+
+// Breaks: the loader refuses used_when on a topic, or a topic that is used is still answered (the lore hides it and
+// its card, and a press from before would be told again).
+test('a topic that is used can no longer be asked about', () => {
+  const known = { op: 'fact_compare', fact: ref('fact', 'topic_smugglers_known'), equals: true };
+  const hook = reload(content, (c) => (c.topics[`${P}topic/mill`].used_when = known));
+  assert.ok(hook.ok, JSON.stringify(hook));
+  const { w } = answer(square(hook.cartridge as Cartridge), 'smith', 'mill');
+  assert.deepEqual(topics(w), ['moon', 'smugglers']);
+  assert.equal(refused(w, 'smith', 'mill'), 'invalid_state');
 });
 
 // Breaks: an NPC without ask, in another room or not an NPC admitted, the asked reaction's
