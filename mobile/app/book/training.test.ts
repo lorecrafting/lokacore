@@ -197,10 +197,10 @@ test('a practised skill keeps its level, and names the lesson it still needs', (
   };
   assert.deepEqual(words(SkillsPage({ view, text, world: () => {} })), [
     'Skills',
-    'locks, level 1 — practised, not taught. locks req',
+    'locks, level 1 — practised. locks req',
     'climb, level 1 — locked. climb req',
     'Woodcraft',
-    'carving, level 2  4 / 9 — practised, not taught. carving req',
+    'carving, level 2  4 / 9 — practised. carving req',
     'turning — not learned. turning req',
     'Back to World',
   ]);

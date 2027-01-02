@@ -20,11 +20,11 @@ type Skill = NonNullable<GameView['skills']>[number];
 type SpellWord = NonNullable<GameView['spell_words']>[number];
 
 // book-ui.md Skill tree details: a qualified learned box has nothing left to meet (pass-1 H3). One raised by
-// practice alone still has its lesson to come, and names it (loka-3vv5d.20).
+// practice alone says so, with its requirement: the lesson to come, or that it has none (loka-3vv5d.20).
 const learned = (s: Skill, text: (key: string) => string) =>
   s.acquired && s.qualified
     ? 'learned'
-    : `${s.acquired ? 'learned, unqualified' : s.locked ? 'locked' : 'practised, not taught'}. ${text(s.requirement)}`;
+    : `${s.acquired ? 'learned, unqualified' : s.locked ? 'locked' : 'practised'}. ${text(s.requirement)}`;
 
 // The uses a growing skill has and those its next level needs, as the xp line says them; none at the top level.
 const practice = (s: Skill) => (s.next === undefined ? '' : `  ${s.uses} / ${s.next}`);

@@ -117,7 +117,7 @@ osk_talk  choices.reason.policy.items.1.item.status -> statuses/calm, choices.re
 quill_talk  choices.climb.policy.items.1.skill -> skills/stealth, choices.climb.steps.0.skill -> skills/climb, choices.quiet.steps.0.skill -> skills/stealth, choices.way.steps.0.skill -> skills/wayfinding
 sela_talk
 
-## Reactions (89)
+## Reactions (90)
 antidote_filled
 break_fever_works  steps.0.status -> statuses/chilled, steps.1.status -> statuses/wet, steps.2.status -> statuses/soaked
 clear_mind_draught_filled
@@ -141,8 +141,8 @@ corm_shut_win_hard
 corm_shuts_it @withy_green
 corm_sleeps @withy_hearth  steps.0.status -> statuses/asleep
 corm_stands_over  on.status -> statuses/drowsed, when.items.4.item.items.0.status -> statuses/unseen, when.items.4.item.items.1.skill -> skills/stealth
-corm_stirs_robbed  on.status -> statuses/asleep, when.items.4.item.items.0.status -> statuses/unseen, when.items.4.item.items.1.skill -> skills/stealth
-corm_stirs_smoked  on.status -> statuses/asleep, when.items.4.item.items.0.status -> statuses/unseen, when.items.4.item.items.1.skill -> skills/stealth
+corm_stirs_robbed  on.status -> statuses/asleep, when.items.5.item.items.0.status -> statuses/unseen, when.items.5.item.items.1.skill -> skills/stealth
+corm_stirs_smoked  on.status -> statuses/asleep, when.items.5.item.items.0.status -> statuses/unseen, when.items.5.item.items.1.skill -> skills/stealth
 corm_told_tale  steps.0.status -> statuses/calm
 corm_wakes @withy_green  steps.0.status -> statuses/steadied
 corm_wakes_robbed  when.items.5.item.items.0.status -> statuses/unseen, when.items.5.item.items.1.skill -> skills/stealth
@@ -158,6 +158,7 @@ divers_draught_filled
 drain_drips_in @hospice_cellar  steps.1.status -> statuses/wet
 drain_drips_out  steps.1.status -> statuses/wet
 drain_drips_up @withy_ledge  steps.1.status -> statuses/wet
+drain_drowns @hospice_drain
 drain_soaks @hospice_drain  steps.0.status -> statuses/wet, steps.1.status -> statuses/chilled
 draw_poison_ward_works  steps.0.status -> statuses/poisoned, steps.1.status -> statuses/bleeding
 draw_poison_works  steps.0.status -> statuses/poisoned, steps.1.status -> statuses/bleeding

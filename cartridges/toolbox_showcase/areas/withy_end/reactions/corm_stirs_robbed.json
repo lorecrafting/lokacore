@@ -20,6 +20,11 @@
         }
       },
       {
+        "op": "has_tag",
+        "subject": "room",
+        "tag": "warm"
+      },
+      {
         "op": "npc_present",
         "npc": "corm"
       },

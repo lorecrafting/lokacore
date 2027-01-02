@@ -1,12 +1,15 @@
 // Withy End as the blind replay of 2027-01-01 found it broken (loka-3vv5d.20); showcase_withy.test.ts holds its ways in.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { key as resourceKey } from '../src/foundation/compose.ts';
+import { resourceRef } from '../src/mechanics/resource.ts';
 import { gameView } from '../src/index.ts';
 import { pending } from '../src/mechanics/dialogue/shared.ts';
 import type { World } from '../src/runtime/decision.ts';
 import {
   attribute,
   DAY,
+  fact,
   fresh,
   go,
   HOUR,
@@ -114,7 +117,19 @@ test('the gate says when Corm nods off and when he wakes', () => {
   assert.equal(r.lines.filter((l) => l === 'narration.corm_comes_to').length, nods);
 });
 
-// Breaks: wet under the water, or dry out of it, by either end or when the chain is pulled.
+/** `w` with one hp left. */
+const dying = (w: World) => {
+  const at = resourceKey({
+    kind: 'resource',
+    resource: resourceRef(w, 'hp'),
+    entity_id: w.body,
+  });
+  const resources = { ...w.state.resources, [at]: { ...w.state.resources![at]!, value: 1 } };
+  return { ...w, state: { ...w.state, resources } };
+};
+
+// Breaks: wet under the water, or dry out of it, by either end or when the chain is pulled; one who died down
+// there soaked on dry ground later.
 test('the drain wets whoever comes up out of it', () => {
   let w = times(times(ibb(hearth()), 2, 'pick_wound_leaf'), 2, 'brew_restoring_draught');
   w = done(say(w, 'ibb', 'changing').world);
@@ -128,6 +143,9 @@ test('the drain wets whoever comes up out of it', () => {
   assert.ok(has(walk(w, 'up'), 'wet'));
   assert.ok(has(walk(w, 'north'), 'wet'));
   assert.ok(has(perform(w, 'pull_chain').world, 'wet'));
+  const died = wait(dying(w), w.state.clock + 2 * HOUR).world;
+  assert.notEqual(where(died, died.body), where(w, w.body));
+  assert.equal(fact(died, 'in_deep'), false);
 });
 
 // Breaks: a basin that never tells the time left from a whole skin, or helps twice in the hour.
@@ -160,6 +178,15 @@ test('Corm misses his key, is wary of the stranger, and is easy again when he ha
   w = wait(w, DAY + 15 * HOUR).world;
   w = play(w, key(w)).world;
   assert.ok(wait(w, DAY + 16 * HOUR).lines.includes('narration.corm_misses_key'));
+});
+
+// Breaks: Corm wakes in bed at the inn and says his piece of the gate there.
+test('Corm keeps his words about the gate for the gate', () => {
+  const night = wait(hearth(), 23 * HOUR).world;
+  const r = wait(play(night, key(night)).world, DAY + 6 * HOUR);
+  assert.ok(!r.lines.includes('narration.corm_misses_key'));
+  const day = wait(r.world, DAY + 8 * HOUR).world;
+  assert.ok(go(walk(day, 'west', 'north'), 'north').lines.includes('narration.corm_misses_key'));
 });
 
 // Breaks: Merrin silent about her key taken unasked, or sharp about the one she gave.
