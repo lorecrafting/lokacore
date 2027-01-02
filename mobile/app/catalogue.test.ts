@@ -18,6 +18,7 @@ const EXEMPT: Record<string, string> = {
   'book/StatusIcon.tsx:Tooltip':
     'the status icon tip, shown through the StatusIcon Held and Focused stories',
   'book/StatusGlyph.tsx:StatusGlyph': "an icon's drawing, shown through StatusIcon Drawings",
+  'book/StatusGlyph.web.tsx:StatusGlyph': 'the same drawing in the browser',
   'book/Chip.tsx:Row': 'a titled chip row, shown through Chip ReadingSize',
   'book/StatusIcon.tsx:Ring':
     'shown through StatusIcon Ring*, and the rise card through ActionCard Waiting',
@@ -34,6 +35,7 @@ const EXEMPT: Record<string, string> = {
   'book/Dock.tsx:DockList': 'the opener list over the log, shown through the CombatDock stories',
   'book/HotbarGlyph.tsx:HotbarGlyph':
     "a slot's drawing, shown through the CombatPage Hotbar stories",
+  'book/HotbarGlyph.web.tsx:HotbarGlyph': 'the same drawing in the browser',
 };
 
 // Every exported component, with its doc comment (stories/specs.ts, shared with the specs page).

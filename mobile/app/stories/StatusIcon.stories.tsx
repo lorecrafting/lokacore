@@ -300,26 +300,17 @@ export const Drawings: Story = {
       )}
     </View>
   ),
-  // Breaks: a drawing Skia cannot parse (it draws nothing), a disc that draws no canvas, or a
-  // canvas left blank, as when it keeps a WebGL context past the browser's cap and loses it.
+  // Breaks: a drawing Skia cannot parse (the phone draws nothing), or a disc with no drawing, or an empty one.
   play: async ({ canvasElement }) => {
     const { Skia } = await import('@shopify/react-native-skia');
     const bad = [...Object.values(glyphs), ...Object.values(fallback)].filter(
       (d) => !Skia.Path.MakeFromSVGString(d),
     );
     await expect(bad).toEqual([]);
-    await waitFor(() =>
-      expect(canvasElement.querySelectorAll('canvas')).toHaveLength(labels.length * kinds.length),
-    );
-    const inked = (c: HTMLCanvasElement) =>
-      c
-        .getContext('2d')
-        ?.getImageData(0, 0, c.width, c.height)
-        .data.some((v, i) => i % 4 === 3 && v > 0);
-    await waitFor(
-      () =>
-        expect([...canvasElement.querySelectorAll('canvas')].filter((c) => !inked(c))).toEqual([]),
-      { timeout: 5000 },
-    );
+    const drawn = () =>
+      [...canvasElement.querySelectorAll<SVGPathElement>('svg path')].filter(
+        (path) => path.getTotalLength() > 0,
+      );
+    await waitFor(() => expect(drawn()).toHaveLength(labels.length * kinds.length));
   },
 };

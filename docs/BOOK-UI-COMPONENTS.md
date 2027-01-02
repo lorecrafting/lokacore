@@ -200,6 +200,7 @@ a new component needs a real consumer, its comment and its line here in the same
 | `Hotbar` | `book/Hotbar.tsx` | CombatPage |
 | `HotbarList` | `book/Hotbar.tsx` | CombatPage |
 | `HotbarGlyph` | `book/HotbarGlyph.tsx` | CombatPage |
+| `HotbarGlyph` | `book/HotbarGlyph.web.tsx` | CombatPage |
 | `ItemPop` | `book/ItemPop.tsx` | LogLines |
 | `Leaf` | `book/Leaf.tsx` | CombatPage |
 | `LevelWash` | `book/LevelWash.tsx` | LevelWash |
@@ -223,6 +224,7 @@ a new component needs a real consumer, its comment and its line here in the same
 | `ShelfPage` | `book/Shelf.tsx` | NpcPage |
 | `StatusLine` | `book/Status.tsx` | StatusLine |
 | `StatusGlyph` | `book/StatusGlyph.tsx` | StatusIcon |
+| `StatusGlyph` | `book/StatusGlyph.web.tsx` | StatusIcon |
 | `StatusIcons` | `book/StatusIcon.tsx` | StatusIcon |
 | `Ring` | `book/StatusIcon.tsx` | StatusIcon |
 | `Tooltip` | `book/StatusIcon.tsx` | StatusIcon |

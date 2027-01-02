@@ -14,7 +14,7 @@ rule:
     - kind: call_expression
       has: { field: function, regex: '^(import|require)$' }
       # UnderInk and StatusIcon load Skia only when a page can draw it; the test rigs and a story without CanvasKit never do.
-      not: { regex: "^import\\('\\./(Gradient|StatusGlyph|HotbarGlyph)\\.tsx'\\)$" }
+      not: { regex: "^import\\('\\./(Gradient\\.tsx|StatusGlyph|HotbarGlyph)'\\)$" }
     - kind: string_fragment
       inside: { matches: module-specifier }
       any:

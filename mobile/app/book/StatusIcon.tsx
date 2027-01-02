@@ -31,7 +31,7 @@ import { usePalette, useType, type Palette } from './palette.ts';
 import { fallback, glyphs } from './statusGlyphs.ts';
 import { motion, radius, size, space, type } from './tokens.ts';
 
-const StatusGlyph = lazy(() => import('./StatusGlyph.tsx'));
+const StatusGlyph = lazy(() => import('./StatusGlyph'));
 
 type Say = (key: string) => string;
 type Look = 'buff' | 'debuff' | 'neutral';
@@ -114,7 +114,7 @@ export const ringFraction = (c: Condition, time: number) =>
  * - Use: below the status line and its experience rule (its children); the row is always touch-high.
  * - Rules: a tap opens Character; a hold, hover or focus shows a Tooltip; cap, order and ring are
  *   Conditions details. A 22 px disc in a 44 px box, boxes abutting (no gap, no hitSlop). Its
- *   drawing, keyed by label (statusGlyphs.ts), is a Skia stroke path in the look's ink: viewBox 24,
+ *   drawing, keyed by label (statusGlyphs.ts), is a stroke path in the look's ink (Skia; SVG in the browser): viewBox 24,
  *   drawn in the centred 14 px area (size.statusIcon − space.md), stroke 2.5 units, round caps
  *   and joins, no fill, inside 3 to 21, aria-hidden; no letters or emoji. No drawing: the polarity fallback (status-line-rulings.md).
  * - States: bleeding (first, debuff look, no ring); buff; debuff; neutral; permanent; overflow

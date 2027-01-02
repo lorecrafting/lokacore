@@ -28,7 +28,7 @@ export const wedgeMs = (from: number, to: number, gap: number, reduced: boolean)
 
 // The drawing's measures, for the exploration sheets (one lowercase export: the catalogue reads capitals as
 // components).
-export const frame = { SIDE, MID, R, W };
+export const frame = { SIDE, MID, R, W, INK };
 export const glyph = (d: string, ink: string, w = W, effect?: ReactNode) => (
   <Group
     transform={[{ translateX: MID - INK / 2 }, { translateY: MID - INK / 2 }, { scale: INK / BOX }]}

@@ -100,6 +100,10 @@ const inkOf = (el: Element) => {
   for (let e: Element | null = el; e; e = e.parentElement) ink *= +getComputedStyle(e).opacity;
   return ink;
 };
+// What keeps its height (Dock's Place, the status line's) has measured it: a frame or two after it is drawn.
+export const measured = async () => {
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+};
 // Axe reads the settled page: an answer mid-lift measures a contrast no one reads.
 export const settled = async (
   canvas: {

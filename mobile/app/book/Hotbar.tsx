@@ -19,7 +19,7 @@ import { Text } from './Text.tsx';
 import { opacity, space } from './tokens.ts';
 import { why } from './words.ts';
 
-const HotbarGlyph = lazy(() => import('./HotbarGlyph.tsx'));
+const HotbarGlyph = lazy(() => import('./HotbarGlyph'));
 
 // The Combat page's own verbs, by command: their cards stay in the scroll, never a slot.
 const VERBS = ['stand', 'flee', 'bandage', 'cast', 'look', 'scan', 'move', 'clear_queue'];

@@ -5,6 +5,7 @@ import { Dock } from '../book/Dock.tsx';
 import { LABEL } from '../book/labels.ts';
 import { size } from '../book/tokens.ts';
 import { box, combat, fight, pack, places, story, turn } from './fight.tsx';
+import { measured } from './screen.tsx';
 
 const meta = { title: 'Pages/Combat/Queue', component: Dock, tags: ['!autodocs'] };
 export default meta;
@@ -33,9 +34,11 @@ export const Largest: StoryObj = {
   globals: { viewport: { value: 'iphoneSE', isRotated: false }, reading: 'Max' },
   play: async ({ canvas }) => {
     const attack = await canvas.findByRole('button', { name: 'Attack the other goblin' });
+    // The discs' drawings load by themselves, and give the discs their height.
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Guard' }).clientHeight).toBeTruthy(),
-    ); // drawn
+    );
+    await measured();
     const was = places(canvas);
     turn();
     const row = await canvas.findByRole('button', { name: / Clear$/ });
@@ -77,6 +80,7 @@ export const Focus: StoryObj = {
   name: 'Focus after a press',
   play: async ({ canvas }) => {
     (await canvas.findByRole('button', { name: 'Guard Clear' })).focus();
+    await measured();
     await expect(canvas.getByRole('button', { name: /^Guard, / })).toHaveAttribute('aria-disabled');
     turn();
     const cooling = await canvas.findByRole('button', { name: 'Guard' });
