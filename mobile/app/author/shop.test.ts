@@ -7,6 +7,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 const { story } = await import('./build/room.tsx');
 const { holding } = await import('./build/formwrite.ts');
+const { worded } = await import('./build/lacks.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 
@@ -192,7 +193,8 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
 });
 
 // Breaks: a condition removed without the words of its refusal, which then stop the world; or its words by a second
-// write, so one Undo leaves half; or a removal taking the words of another condition.
+// write, so one Undo leaves half; or a removal taking the words of another condition, or a
+// change of the condition its own.
 test('a condition is removed with its words, in one write', async () => {
   const when = { op: 'all', items: [] };
   const locks = { get: when, get_reason: 'No.' };
@@ -203,6 +205,8 @@ test('a condition is removed with its words, in one write', async () => {
   const keys = ['Edit what it is', '9 tray', 'remove @:["opens_when"]'];
   const opens = await pressed(door, keys, 'barriers/d.json');
   assert.deepEqual(opens.ops, [cut(['opens_when']), cut(['opens_reason'])]);
+  const changed = [{ path: ['opens_when'], value: when }];
+  assert.deepEqual(worded(door, changed), changed, 'a changed condition keeps them');
 });
 
 // Breaks: a list that is a map entry's value named from the author's key (`Add guard.greet`).
