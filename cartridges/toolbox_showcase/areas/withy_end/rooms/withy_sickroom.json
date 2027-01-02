@@ -28,6 +28,27 @@
       "variants": [
         {
           "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "quest_state",
+                "quest": "sisters_book",
+                "state": "resolved"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "skill_compare",
+                  "skill": "tend",
+                  "at_least": 2
+                }
+              }
+            ]
+          },
+          "description": "detail.sick_beds.jory"
+        },
+        {
+          "when": {
             "op": "quest_state",
             "quest": "sisters_book",
             "state": "resolved"
