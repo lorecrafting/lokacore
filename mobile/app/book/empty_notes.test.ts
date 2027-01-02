@@ -61,6 +61,24 @@ test('Map says no way out is known only when the room has no exit', () => {
   assert.equal(page([{ direction: 'north', available: true }]).includes('No way out'), false);
 });
 
+// Breaks: an empty Journal draws nothing at all, or its note stands over a known topic.
+test('Journal says nothing is written only when no quest and no lore is', () => {
+  const page = (topics: object[]) =>
+    text(
+      JournalPage({
+        view: { journal: [], topics },
+        text: say,
+        world: none,
+        chronicle: () => [],
+      } as any),
+    );
+  assert.ok(page([]).includes('Nothing written yet.'));
+  assert.equal(
+    page([{ topic: { key: 'mill' }, label: 'mill' }]).includes('Nothing written yet.'),
+    false,
+  );
+});
+
 // Breaks: a quest without a hint still draws a Hint line, or a set hint is dropped.
 test('Journal draws a Hint line only for a quest that has one', () => {
   const quest = (hint?: string) => ({

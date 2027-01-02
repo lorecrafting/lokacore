@@ -44,9 +44,9 @@ const notes = [
   'You have The rock, The fire, The mill and 2 more on your mind.',
 ];
 
-// Breaks: the notes wait for the tap, or come before the heading.
+// Breaks: the notes wait for the tap, or come before the heading; one line told has no heading to open it.
 export const Notes: Story = {
-  args: { notes },
+  args: { lines: [{ line: 'The rain stops.', count: 1 }], notes },
   play: async ({ canvas }) => {
     const top = (e: HTMLElement) => e.getBoundingClientRect().top;
     const heading = canvas.getByRole('button', { name: `${LABEL.awayRecap}, show` });
