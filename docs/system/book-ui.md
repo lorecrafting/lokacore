@@ -1279,8 +1279,9 @@ back); a refused press reads its reason sentence once in the polite region, as c
 **In a world with moves** the strip is the last row of [the fight's dock](#live-combat-response-m6-a): it is there
 whatever it holds, and its opener's list lies over the log, with the bandage and each foe's spells in it.
 - **Places.** Six, the last always the opener; the number is one named value (`PLACES`, Hotbar.tsx; owner, 2027-01-01:
-  six now, and able to grow). They fill in the GameView's order when the fight opens and are then fixed: one that vanishes leaves a ring and finds it again, one offered later takes the
-  first ring, and none moves another. What finds no ring is in the opener's list alone.
+  six now, and able to grow). They fill in the GameView's order when the fight opens and are then fixed: one that
+  vanishes leaves a ring and finds it again, one offered later takes the  first ring, and none moves another. What
+  finds no ring is in the opener's list alone.
 - **A press** shows at once: its name dries into the queue row, and the row is read once; a round that
   takes a move is not read. While the save is not confirmed the pressed disc keeps its pressed look, with `aria-busy`.
 - **A full list** bars every move's disc, and a press says so; the queue row, the opener and Flee stay.
