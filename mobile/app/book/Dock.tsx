@@ -27,12 +27,12 @@ type Props = {
 // from it moves the rest.
 function Place({ children }: { children?: ReactNode }) {
   const line = useType().body.lineHeight;
-  const held = useRef(0);
+  const [held, hold] = useState(0);
   const card = Math.max(size.card, line + 2 * space.md + 2 * size.rule);
   return (
     <View
-      onLayout={(e) => (held.current = e.nativeEvent.layout.height)}
-      style={{ minHeight: Math.max(card, held.current) }}
+      onLayout={(e) => hold(e.nativeEvent.layout.height)}
+      style={{ minHeight: Math.max(card, held) }}
     >
       {children}
     </View>
