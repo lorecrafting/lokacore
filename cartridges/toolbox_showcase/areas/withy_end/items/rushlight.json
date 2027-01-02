@@ -10,6 +10,7 @@
     "room": "withy_hearth"
   },
   "mass_grams": 200,
+  "give_allowed": false,
   "tags": [
     "lamp"
   ],

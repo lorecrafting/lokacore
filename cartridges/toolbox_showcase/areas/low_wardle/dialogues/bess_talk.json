@@ -63,6 +63,11 @@
           "op": "fact.adjust",
           "fact": "wardle_standing",
           "amount": -2
+        },
+        {
+          "op": "fact.assign",
+          "fact": "bess_insulted",
+          "value": true
         }
       ]
     },
@@ -94,6 +99,34 @@
       "label": "dialogue.bess_talk.hale",
       "narration": "narration.bess_talk.hale",
       "asked": true
+    },
+    "heir": {
+      "label": "dialogue.bess_talk.heir",
+      "narration": "narration.bess_talk.heir",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "heir_end",
+            "equals": 1
+          },
+          "description": "narration.bess_talk.heir_home"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "heir_end",
+            "equals": 2
+          },
+          "description": "narration.bess_talk.heir_nobody"
+        }
+      ],
+      "asked": true,
+      "policy": {
+        "op": "fact_compare",
+        "fact": "hob_talk_tell_done",
+        "equals": true
+      }
     }
   }
 }

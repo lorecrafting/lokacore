@@ -10,6 +10,7 @@
     "room": "hospice_drain"
   },
   "mass_grams": 40,
+  "give_allowed": false,
   "words": {
     "bare": "item.corm_whistle.bare",
     "article": "a"

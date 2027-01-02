@@ -5,10 +5,23 @@
     "npc": "tam"
   },
   "when": {
-    "op": "fact_compare",
-    "fact": "knows_ash",
-    "npc": "tam",
-    "equals": true
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "knows_ash",
+        "npc": "tam",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "hal_out",
+          "equals": true
+        }
+      }
+    ]
   },
   "steps": [
     {

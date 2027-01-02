@@ -68,5 +68,13 @@
   },
   "check": {
     "key": "pick_well_thyme"
+  },
+  "outcomes": {
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_well_thyme.failure"
+      }
+    }
   }
 }

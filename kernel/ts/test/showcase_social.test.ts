@@ -205,7 +205,7 @@ test('social 5: lean fails once, then passes with practice; the toll gate opens'
   w = say(w, 'warden', 'lean').world;
   assert.deepEqual([...intimidate(w), fact(w, 'warden_lets_pass')], [2, 2, true]);
   // Breaks (review 377): Talk after the lift opens warden_talk, "Toll gate's shut."
-  assert.equal(talk(w, 'warden').opened, 'warden_passed');
+  assert.equal(talk(w, 'warden').opened, 'warden_leant');
   assert.equal(where(go(w, 'east').world, w.body), room(w, 'tollhouse'));
   const reason = say(go(green(), 'east').world, 'warden', 'reason');
   assert.equal(outcome(reason), 'reason');
@@ -300,10 +300,10 @@ test('social 9: the church makes five rooms (Wardle walker); the roll and the le
   // The roll used the mill and this the fire, so both are gone; the heir waits to be told.
   assert.deepEqual(topics(w), ['topic.heir', 'topic.parish', 'topic.walker']);
   assert.equal(gameView(w).deductions, undefined);
-  // The inn that sent the player south hears the answer, once.
+  // The inn that sent the player south hears the answer, once; the heir is done with in showcase_wardle_mend.test.ts.
   const inn = go(go(w, 'east').world, 'north').world;
   const told = say(inn, 'hob', 'tell').world;
-  assert.deepEqual(topics(told), ['topic.parish', 'topic.walker']);
+  assert.deepEqual(topics(told), ['topic.heir', 'topic.parish', 'topic.walker']);
   assert.equal(talk(told, 'hob').opened, 'hob_heir');
   // Tam's next entries into the five rooms leave one badge row.
   const later = wait(w, 24 * HOUR + AT_SEVEN + 5 * HOUR).world;

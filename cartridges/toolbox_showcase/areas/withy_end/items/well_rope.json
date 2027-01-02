@@ -10,6 +10,7 @@
     "npc": "hanne"
   },
   "mass_grams": 1500,
+  "give_allowed": false,
   "words": {
     "bare": "item.well_rope.bare",
     "article": "the"

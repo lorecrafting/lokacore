@@ -1,0 +1,29 @@
+{
+  "on": {
+    "event": "item_acquired",
+    "item": "chapel_lamp"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "has_item",
+          "item": "chapel_lamp"
+        }
+      },
+      {
+        "op": "fact_compare",
+        "fact": "lamp_blessed",
+        "equals": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "emote",
+      "emote": "keeps_lamp"
+    }
+  ]
+}

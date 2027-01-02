@@ -16,6 +16,14 @@
           "from": 22,
           "to": 5
         }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "hal_out",
+          "equals": true
+        }
       }
     ]
   },

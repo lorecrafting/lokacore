@@ -1,0 +1,9 @@
+{
+  "extends": "quill_talk",
+  "policy": {
+    "op": "time_window",
+    "from": 0,
+    "to": 5
+  },
+  "prompt": "dialogue.quill_night.prompt"
+}

@@ -1,0 +1,29 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "letter_burnt"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 2
+      },
+      {
+        "op": "fact_compare",
+        "fact": "letter_burnt",
+        "equals": true
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "hal_out",
+      "value": true
+    }
+  ]
+}

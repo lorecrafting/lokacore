@@ -13,7 +13,15 @@ const path = (key: string, c = source) => questPath(c, at('quest', key));
 // limit's outcome left out, or taken for an ending; what answers the quest taken for what ends it.
 test('what starts, ends, fails and answers each quest', () => {
   const letter = at('dialogue', 'wat_letter');
-  const offers = ['reeve_cheat', 'reeve_met', 'reeve_talk']; // each greeting that still offers the letter
+  // Each greeting that still offers the letter.
+  const offers = [
+    'reeve_a_bill',
+    'reeve_a_book',
+    'reeve_a_night',
+    'reeve_cheat',
+    'reeve_met',
+    'reeve_talk',
+  ];
   assert.deepEqual(path('carry_letter'), {
     starts: offers.map((k) => ({ ref: at('dialogue', k), answer: 'accept' })),
     endings: [

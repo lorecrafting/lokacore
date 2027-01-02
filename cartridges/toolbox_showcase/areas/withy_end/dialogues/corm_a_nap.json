@@ -1,0 +1,33 @@
+{
+  "npc": "corm",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "is_asleep",
+        "npc": "corm",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "corm_napping",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.corm_a_nap.prompt",
+  "roles": {
+    "corm": {
+      "role": "npc",
+      "npc": "corm"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.corm_asleep.walk_on",
+      "narration": "narration.corm_asleep.walk_on",
+      "then": "end"
+    }
+  }
+}

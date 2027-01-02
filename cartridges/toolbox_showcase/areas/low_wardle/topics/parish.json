@@ -1,4 +1,19 @@
 {
   "name": "topic.parish",
-  "fact": "topic_parish_known"
+  "fact": "topic_parish_known",
+  "used_when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "topic_heir_known",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "topic_letter_known",
+        "equals": true
+      }
+    ]
+  }
 }

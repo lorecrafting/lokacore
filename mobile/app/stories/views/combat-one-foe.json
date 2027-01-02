@@ -740,6 +740,16 @@
     "available": true
    }
   ],
+  "emotes": [
+   {
+    "key": "keeps_lamp",
+    "others": "emote.keeps_lamp.others"
+   },
+   {
+    "key": "reads_ledger",
+    "others": "emote.reads_ledger.others"
+   }
+  ],
   "time": 25200,
   "calendar_status": {
    "day": 1,
@@ -832,7 +842,7 @@
  ],
  "log": [
   "You arrive from the south.",
-  "a boar grunting",
+  "A boar grunting",
   {
    "text": "You quickly attack 2 times and hit once.",
    "mark": "count"
@@ -855,7 +865,7 @@
    "mark": "harm"
   },
   "The tusk leaves a scar that will not fade.",
-  "the iron smell of your own blood"
+  "The iron smell of your own blood"
  ],
  "combatLog": [
   "You hardly hit the boar.",

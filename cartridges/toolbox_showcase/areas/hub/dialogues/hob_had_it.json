@@ -1,0 +1,22 @@
+{
+  "extends": "hob_heir",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 1
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 0,
+          "to": 6
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.hob_had_it.prompt"
+}

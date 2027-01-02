@@ -1,0 +1,12 @@
+{
+  "name": "topic.keeper",
+  "fact": "topic_keeper_known",
+  "used_when": {
+    "op": "not",
+    "item": {
+      "op": "fact_compare",
+      "fact": "heir_end",
+      "equals": 0
+    }
+  }
+}

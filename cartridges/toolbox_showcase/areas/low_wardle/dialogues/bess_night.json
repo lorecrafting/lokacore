@@ -1,0 +1,29 @@
+{
+  "extends": "bess_talk",
+  "policy": {
+    "op": "time_window",
+    "from": 0,
+    "to": 5
+  },
+  "prompt": "dialogue.bess_night.prompt",
+  "choices": {
+    "boast": {
+      "check": {
+        "key": "boast_bess_night",
+        "kind": "opposed",
+        "attribute": "cha",
+        "rating": 1,
+        "failure": "narration.boast_bess_failed"
+      }
+    },
+    "lean": {
+      "check": {
+        "key": "lean_bess_night",
+        "kind": "opposed",
+        "skill": "intimidate",
+        "rating": 3,
+        "failure": "narration.lean_bess_failed"
+      }
+    }
+  }
+}

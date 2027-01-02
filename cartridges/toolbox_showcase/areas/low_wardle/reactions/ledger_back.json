@@ -1,0 +1,25 @@
+{
+  "on": {
+    "event": "item_acquired",
+    "item": "mill_ledger"
+  },
+  "when": {
+    "op": "has_item",
+    "item": "mill_ledger"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "has_ledger",
+      "npc": "warden",
+      "value": false
+    },
+    {
+      "op": "fact.assign",
+      "fact": "has_ledger",
+      "npc": "reeve",
+      "value": false
+    }
+  ]
+}

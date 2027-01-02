@@ -808,6 +808,81 @@
     "actions": [
      {
       "available": false,
+      "action_key": "reeve_a_account",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "reeve_a_bill",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "reeve_a_book",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "reeve_a_cheat",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "reeve_a_night",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
       "action_key": "reeve_after",
       "label": "action.talk",
       "target": {
@@ -974,6 +1049,16 @@
    {
     "word": "mend",
     "available": true
+   }
+  ],
+  "emotes": [
+   {
+    "key": "keeps_lamp",
+    "others": "emote.keeps_lamp.others"
+   },
+   {
+    "key": "reads_ledger",
+    "others": "emote.reads_ledger.others"
    }
   ],
   "time": 25200,

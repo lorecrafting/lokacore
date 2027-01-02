@@ -1,0 +1,20 @@
+{
+  "on": {
+    "event": "status_expired",
+    "status": "going_home"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "has_item",
+      "item": "chapel_lamp"
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "item.move",
+      "room": "hospice_chapel"
+    }
+  ]
+}

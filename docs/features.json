@@ -551,7 +551,7 @@
     "summary": "Social gestures between the player and NPCs.",
     "declares": ["emotes", "rooms.ambient", "npcs.ambient", "items.ambient"],
     "sampler": "emote_sampler",
-    "showcase": "none: the showcase cartridge does not require emote",
+    "showcase": "areas/low_wardle",
     "mechanics": "#npc-emotes-g9",
     "spec": "docs/system/mechanics.md NPC emotes (G9), Ambient emotes; docs/system/cartridge.md Emote declarations, Ambient declarations",
     "contracts": [

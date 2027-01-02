@@ -28,13 +28,24 @@ mill_ledger in strongbox
 parish_roll @church
 strongbox @tollhouse  immune.0 -> statuses/growing, immune.1 -> statuses/growing_croft
 
-## Dialogues and scenes (19)
+## Dialogues and scenes (37)
+bess_cold
+bess_night
 bess_talk
 nell_ash
+nell_heir
 nell_rumour
+nell_small_hours
+nell_son_home
+nell_son_nobody
 nell_talk
 nell_talk_cold
 nell_talk_warm
+reeve_a_account  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_a_bill  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_a_book  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_a_cheat  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter, policy.items.0.quest -> quests/carry_letter
+reeve_a_night  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
 reeve_after  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter, policy.items.0.quest -> quests/carry_letter
 reeve_ash  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
 reeve_cheat  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
@@ -43,18 +54,36 @@ reeve_met  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item
 reeve_talk  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
 tam_ash
 tam_asleep
+tam_heir
+tam_home
 tam_read  policy.items.0.quest -> quests/carry_letter
 tam_talk
-warden_box
-warden_passed
-warden_talk
+warden_a_hale  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_b_book  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_box  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_dark  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_leant  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_night  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_passed  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
+warden_talk  choices.hal.narration_variants.1.when.items.0.quest -> quests/carry_letter
 
-## Reactions (26)
+## Reactions (37)
 box_forced
 gate_lifted
 gate_shut @warden_gate
 gift_apple
 gift_ledger
+ledger_back
+ledger_held
+ledger_to_other  steps.0.emote -> emotes/reads_ledger
+ledger_to_reeve
+ledger_to_reeve_cheat
+ledger_to_reeve_early
+ledger_to_reeve_hal
+ledger_to_reeve_late
+ledger_to_warden
+ledger_to_warden_early
+ledger_to_warden_late
 letter_taken_seen
 nell_cools
 nell_cools_met @village_green
@@ -77,7 +106,7 @@ warden_why_met @warden_gate
 warden_why_mood @warden_gate
 word_out
 
-## Other (19)
+## Other (20)
 actions/force_hall_cupboard
 actions/force_iron_door
 actions/force_strongbox
@@ -86,6 +115,7 @@ barriers/hall_cupboard
 barriers/hall_strongbox_lid
 skills/intimidate
 barriers/iron_door
+topics/keeper
 topics/mill
 topics/parish
 actions/pick_hall_strongbox  check.skill -> skills/pick
@@ -101,4 +131,4 @@ statuses/word_travels
 ## Crosses the border
 Names other areas' rooms: village_green.exits.north.to -> hub/crossroads_inn
 Named from the root: low_wardle/village_green <- items/letter (location.room); low_wardle/tam <- reactions/tam_hears_wat (on.npc); low_wardle/warden_gate <- reactions/tam_hears_wat (on.room); low_wardle/tam <- reactions/tam_hears_wat (steps.0.npc); low_wardle/warden_gate <- reactions/wat_at_gate (on.room)
-Names the root: quests/carry_letter (reeve_after, reeve_ash, reeve_cheat, reeve_late, reeve_met, reeve_talk, tam_read); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox); skills/pick (pick_hall_strongbox, pick_strongbox)
+Names the root: quests/carry_letter (reeve_a_account, reeve_a_bill, reeve_a_book, reeve_a_cheat, reeve_a_night, reeve_after, reeve_ash, reeve_cheat, reeve_late, reeve_met, reeve_talk, tam_read, warden_a_hale, warden_b_book, warden_box, warden_dark, warden_leant, warden_night, warden_passed, warden_talk); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox); emotes/reads_ledger (ledger_to_other); skills/pick (pick_hall_strongbox, pick_strongbox)

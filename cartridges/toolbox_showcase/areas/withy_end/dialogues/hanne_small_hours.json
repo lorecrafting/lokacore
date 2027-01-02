@@ -1,0 +1,34 @@
+{
+  "extends": "hanne_talk",
+  "policy": {
+    "op": "not",
+    "item": {
+      "op": "any",
+      "items": [
+        {
+          "op": "not",
+          "item": {
+            "op": "time_window",
+            "from": 22,
+            "to": 6
+          }
+        },
+        {
+          "op": "all",
+          "items": [
+            {
+              "op": "quest_state",
+              "quest": "sisters_book",
+              "state": "resolved"
+            },
+            {
+              "op": "has_item",
+              "item": "rushlight"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "prompt": "dialogue.hanne_small_hours.prompt"
+}

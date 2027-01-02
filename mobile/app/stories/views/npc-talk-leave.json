@@ -755,7 +755,67 @@
      },
      {
       "available": false,
+      "action_key": "nell_heir",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
       "action_key": "nell_rumour",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "nell_small_hours",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "nell_son_home",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "nell_son_nobody",
       "label": "action.talk",
       "target": {
        "kind": "entity",
@@ -959,6 +1019,16 @@
    {
     "word": "mend",
     "available": true
+   }
+  ],
+  "emotes": [
+   {
+    "key": "keeps_lamp",
+    "others": "emote.keeps_lamp.others"
+   },
+   {
+    "key": "reads_ledger",
+    "others": "emote.reads_ledger.others"
    }
   ],
   "time": 25200,

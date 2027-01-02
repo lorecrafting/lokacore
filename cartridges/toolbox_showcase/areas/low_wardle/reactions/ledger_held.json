@@ -1,0 +1,21 @@
+{
+  "on": {
+    "event": "item_acquired",
+    "item": "mill_ledger"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "has_item",
+      "item": "mill_ledger"
+    }
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "has_ledger",
+      "value": true
+    }
+  ]
+}

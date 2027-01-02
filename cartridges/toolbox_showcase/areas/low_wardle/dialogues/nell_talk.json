@@ -8,6 +8,53 @@
     }
   },
   "choices": {
+    "heir": {
+      "label": "dialogue.nell_talk.heir",
+      "narration": "narration.nell_talk.heir",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "heir_end",
+            "equals": 1
+          },
+          "description": "narration.nell_talk.heir_home"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "heir_end",
+            "equals": 2
+          },
+          "description": "narration.nell_talk.heir_nobody"
+        },
+        {
+          "when": {
+            "op": "fact_at_least",
+            "fact": "wardle_standing",
+            "at_least": 1
+          },
+          "description": "narration.nell_talk.heir_warm"
+        },
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "fact_at_least",
+              "fact": "wardle_standing",
+              "at_least": 0
+            }
+          },
+          "description": "narration.nell_talk.heir_cold"
+        }
+      ],
+      "asked": true,
+      "policy": {
+        "op": "fact_compare",
+        "fact": "hob_talk_tell_done",
+        "equals": true
+      }
+    },
     "mill": {
       "label": "dialogue.nell_talk.mill",
       "narration": "narration.nell_talk.mill",

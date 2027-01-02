@@ -1,0 +1,42 @@
+{
+  "extends": "warden_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 0,
+        "to": 5
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "warden_lets_pass",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.warden_night.prompt",
+  "choices": {
+    "reason": {
+      "check": {
+        "key": "reason_warden_night",
+        "kind": "opposed",
+        "attribute": "cha",
+        "npc": "warden",
+        "failure": "narration.reason_warden_failed"
+      }
+    },
+    "lean": {
+      "check": {
+        "key": "lean_warden_night",
+        "kind": "opposed",
+        "skill": "intimidate",
+        "rating": 1,
+        "failure": "narration.lean_warden_failed"
+      }
+    }
+  }
+}

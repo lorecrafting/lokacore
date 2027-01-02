@@ -93,7 +93,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.pick_herb.failure"
+        "actor": "narration.pick_night_flower.failure"
       }
     }
   }

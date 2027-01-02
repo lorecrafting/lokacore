@@ -1,0 +1,19 @@
+{
+  "extends": "warden_passed",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "warden_lets_pass",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "warden_leaned",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.warden_leant.prompt"
+}

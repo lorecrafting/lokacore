@@ -8,5 +8,15 @@
   "room": "withy_ford",
   "words": {
     "bare": "npc.quill.bare"
-  }
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "time_window",
+        "from": 20,
+        "to": 5
+      },
+      "description": "npc.quill.night"
+    }
+  ]
 }

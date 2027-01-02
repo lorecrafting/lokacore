@@ -63,7 +63,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.brew.failure"
+        "actor": "narration.brew_warming_draught.failure"
       }
     }
   }

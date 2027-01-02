@@ -1,0 +1,14 @@
+{
+  "extends": "warden_passed",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 1
+      }
+    ]
+  },
+  "prompt": "dialogue.warden_a_hale.prompt"
+}

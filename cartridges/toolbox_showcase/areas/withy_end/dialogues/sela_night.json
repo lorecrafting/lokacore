@@ -1,0 +1,47 @@
+{
+  "extends": "sela_talk",
+  "policy": {
+    "op": "time_window",
+    "from": 0,
+    "to": 5
+  },
+  "prompt": "dialogue.sela_night.prompt",
+  "choices": {
+    "try_corm": {
+      "check": {
+        "key": "sela_talk_try_corm_night",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.sela_talk.try_corm_failed"
+      }
+    },
+    "try_osk": {
+      "check": {
+        "key": "sela_talk_try_osk_night",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.sela_talk.try_osk_failed"
+      }
+    },
+    "try_dagna": {
+      "check": {
+        "key": "sela_talk_try_dagna_night",
+        "kind": "opposed",
+        "skill": "feel_mood",
+        "rating": 1,
+        "failure": "narration.sela_talk.try_dagna_failed"
+      }
+    },
+    "game": {
+      "check": {
+        "key": "sela_talk_game_night",
+        "kind": "opposed",
+        "skill": "know_lie",
+        "rating": 1,
+        "failure": "narration.sela_talk.game_failed"
+      }
+    }
+  }
+}

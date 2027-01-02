@@ -43,7 +43,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.fish.miss"
+        "actor": "narration.fish_croft.miss"
       }
     }
   }

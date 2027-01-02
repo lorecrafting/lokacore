@@ -8,6 +8,73 @@
     }
   },
   "choices": {
+    "heir": {
+      "label": "dialogue.tam_talk.heir",
+      "narration": "narration.tam_talk.heir",
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "hob_talk_tell_done",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "topic_keeper_known",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "topic_keeper_known",
+          "value": true
+        }
+      ]
+    },
+    "heir_again": {
+      "label": "dialogue.tam_talk.heir_again",
+      "narration": "narration.tam_talk.heir_again",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "heir_end",
+            "equals": 1
+          },
+          "description": "narration.tam_talk.heir_home"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "heir_end",
+            "equals": 2
+          },
+          "description": "narration.tam_talk.heir_nobody"
+        }
+      ],
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "hob_talk_tell_done",
+            "equals": true
+          },
+          {
+            "op": "fact_compare",
+            "fact": "topic_keeper_known",
+            "equals": true
+          }
+        ]
+      }
+    },
     "mill": {
       "label": "dialogue.tam_talk.mill",
       "narration": "narration.tam_talk.mill",
@@ -36,7 +103,17 @@
     "moor": {
       "label": "dialogue.tam_talk.moor",
       "narration": "narration.tam_talk.moor",
-      "asked": true
+      "asked": true,
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "fever_gone",
+            "equals": true
+          },
+          "description": "narration.tam_talk.moor_cured"
+        }
+      ]
     }
   }
 }

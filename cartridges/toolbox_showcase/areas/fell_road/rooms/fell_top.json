@@ -21,6 +21,22 @@
   "variants": [
     {
       "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "sky",
+            "weather": "frost"
+          },
+          {
+            "op": "wearing",
+            "tag": "warm"
+          }
+        ]
+      },
+      "description": "room.fell_top.frost_worn"
+    },
+    {
+      "when": {
         "op": "sky",
         "weather": "frost"
       },
@@ -28,10 +44,42 @@
     },
     {
       "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "sky",
+            "weather": "rain"
+          },
+          {
+            "op": "wearing",
+            "tag": "waterproof"
+          }
+        ]
+      },
+      "description": "room.fell_top.rain_worn"
+    },
+    {
+      "when": {
         "op": "sky",
         "weather": "rain"
       },
       "description": "room.fell_top.rain"
+    },
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "sky",
+            "weather": "gale"
+          },
+          {
+            "op": "wearing",
+            "tag": "windproof"
+          }
+        ]
+      },
+      "description": "room.fell_top.gale_worn"
     },
     {
       "when": {
@@ -56,6 +104,22 @@
         ]
       },
       "description": "room.fell_top.heat_night"
+    },
+    {
+      "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "sky",
+            "weather": "heat"
+          },
+          {
+            "op": "wearing",
+            "tag": "cool"
+          }
+        ]
+      },
+      "description": "room.fell_top.heat_worn"
     },
     {
       "when": {
