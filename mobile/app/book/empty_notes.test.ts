@@ -61,7 +61,7 @@ test('Map says no way out is known only when the room has no exit', () => {
   assert.equal(page([{ direction: 'north', available: true }]).includes('No way out'), false);
 });
 
-// Breaks: an empty Journal draws nothing at all, or its note stands over a known topic.
+// Breaks: an empty Journal draws nothing at all or a Lore heading over nothing, or its note stands over a known topic.
 test('Journal says nothing is written only when no quest and no lore is', () => {
   const page = (topics: object[]) =>
     text(
@@ -72,7 +72,7 @@ test('Journal says nothing is written only when no quest and no lore is', () => 
         chronicle: () => [],
       } as any),
     );
-  assert.ok(page([]).includes('Nothing written yet.'));
+  assert.ok(page([]).includes('Nothing written yet.') && !page([]).includes('Lore'));
   assert.equal(
     page([{ topic: { key: 'mill' }, label: 'mill' }]).includes('Nothing written yet.'),
     false,
