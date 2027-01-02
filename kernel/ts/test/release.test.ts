@@ -153,19 +153,24 @@ test('a save that stops after its jobs are met is refused', () => {
 });
 
 // Breaks: a save refused for a number, where no name is gone, is told of a removal or of nothing;
-// or every change of the release is blamed for it.
+// or a change is blamed that it does open with, or all of them when none is the cause; a damaged one is told the same.
 test('a save that does not open names what the new version changed', () => {
   const first = opened(showcase);
   const save = readFileSync(first.file);
   first.close();
   const next = edited(showcase, (c) => {
     c.npcs[of('npc', 'goblin')].hp.start = 6; // a change that it does open with
-    c.populations[of('population', 'hens')].cap = 1;
+    for (const key of ['den_goblins', 'hens']) c.populations[of('population', key)].cap = 1;
   });
+  const into = carry(showcase, next);
+  const no = 'does not open: this version does not allow';
   assert.equal(
-    refusal(carry(showcase, next), showcase, save, 1),
-    'does not open: this version does not allow what changed in populations hens (cap)',
+    refusal(into, showcase, save, 1),
+    `${no} what changed in populations den_goblins (cap); populations hens (cap)`,
   );
+  const apart = edited(next, (c) => (c.npcs[of('npc', 'goblin')].hp.start = 5)); // has the small caps too: not the cause
+  assert.equal(refusal(into, apart, save, 1), `${no} something the save holds`);
+  assert.equal(refusal(into, showcase, Buffer.from('no save'), 1), 'does not open: save_corrupt');
 });
 
 // Breaks: a save put there by hand stands for a release it was not made in, or a damaged one, or a folder with no save, for none.

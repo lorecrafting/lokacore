@@ -113,7 +113,7 @@ function blamed(next: Bundled, from: Bundled, save: Uint8Array): string[] {
       opened({ canonical: encode(json), sha256: hash(json), carries }, save).close();
       return true;
     } catch {
-      return false;
+      return false; // mutate-skip: what no return gives too
     }
   };
   if (!opensWith(changed)) return [];
