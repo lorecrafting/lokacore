@@ -597,6 +597,9 @@ in the same receipt for the existing subscription/reopen narration path. Direct 
 combat Flee command uses a shared movement sequence and declares combat→movement.
 
 `attack {actor_id, target_id}`, `flee {actor_id}` and `clear_queue {actor_id}` are complete engine verbs. `CombatView.queue?` shows the keys lined up, in order.
+`CombatView.moves?` counts the cartridge's moves (`total`) and how many may wait (`may_wait`, its `world.combat.queue`);
+it is absent where that is not set, which is how the Book knows a world without moves. Both are counted at each view and
+never saved.
 `attack_result {encounter_id, attacker_id, target_id, hit, loss}` is instance-scoped and
 actor-free when caused by run_job. Loss is nonnegative actual clamped HP loss; miss
 requires zero. Event IDs use the existing due command allocator. The credit delivery

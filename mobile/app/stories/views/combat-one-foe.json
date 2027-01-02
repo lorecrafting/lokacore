@@ -538,6 +538,10 @@
     "bare": "npc.boar.bare"
    },
    "band": "hurt",
+   "moves": {
+    "total": 3,
+    "may_wait": 3
+   },
    "interval": 300
   },
   "conditions": [

@@ -2322,6 +2322,28 @@
           "maxItems": 5,
           "description": "The keys of the moves lined up, in the order the coming rounds use them; absent when there are none."
         },
+        "moves": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many moves the cartridge has, whether or not the player may make them now."
+            },
+            "may_wait": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "How many moves the player may line up at once, the cartridge's world.combat.queue."
+            }
+          },
+          "required": [
+            "total",
+            "may_wait"
+          ],
+          "additionalProperties": false,
+          "description": "The world's moves, counted from the cartridge and never saved; absent where world.combat.queue is not set, a world without moves."
+        },
         "interval": {
           "type": "integer",
           "minimum": 1,

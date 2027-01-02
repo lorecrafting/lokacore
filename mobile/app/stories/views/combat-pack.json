@@ -561,6 +561,10 @@
      "band": "ready"
     }
    ],
+   "moves": {
+    "total": 3,
+    "may_wait": 3
+   },
    "interval": 300
   },
   "place": {
