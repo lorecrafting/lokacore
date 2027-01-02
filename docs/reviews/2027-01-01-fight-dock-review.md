@@ -90,6 +90,8 @@ Verdict: FIX FIRST (T1; T2 in the same change if the PM agrees).
 - **T1** fixed: each foe's list keeps its own state. Story "Two foes, both open", red with one state for all. Taking the state out of
   the list showed a second fault, which "Two taps on a foe, small phone" caught: the list's held height was set only when the whole
   list drew again, so closing one foe's spells while scrolled down moved the rows. It is state now.
+  This sets aside the Pick list's "one list is open at a time" for the dock; book-ui.md says so, and the test of that rule
+  (`cast_pick.test.ts`) now runs in a world without moves, where it still holds, with its expected answer unchanged.
 - **T2** fixed: `total` is gone from the schema, the view, the specs and the tests.
 - **T3** fixed: the field is there only in a world that has a move. The test's world without moves now keeps its `queue`.
 - **T4** fixed: seven rows for `CombatView.moves` in `moves_contracts.json` (1, 5, 0, 6, text, missing, unknown).

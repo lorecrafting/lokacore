@@ -14,7 +14,7 @@ const { LABEL } = await import('./labels.ts');
 
 // The showcase with flamma and lux known from the start, the game starting in a lit crypt beside the wight (8 hp,
 // one flamma kills it) and the lantern, with `ash` ash for lux. `den` starts in the goblin den
-// instead, with flamma's wight-only policy negated so each goblin offers it.
+// instead, with flamma's wight-only policy negated so each goblin offers it, in a world without moves (no dock).
 function cartridge(ash = 0, den = false, luxCooldown = 0) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-cast-pick-'));
   const source = new URL('../../../cartridges/toolbox_showcase', import.meta.url);
@@ -31,8 +31,11 @@ function cartridge(ash = 0, den = false, luxCooldown = 0) {
     for (const spell of ['areas/magic/actions/flamma', 'actions/lux'])
       edit(`${spell}.json`, (j) => (j.target.learned = 'known_here'));
     edit('cartridge.json', (j) => (j.entry = den ? 'chief_den' : 'crypt'));
-    if (den)
+    if (den) {
       edit('areas/magic/actions/flamma.json', (j) => (j.policy = { op: 'not', item: j.policy }));
+      for (const move of ['guard', 'strong_blow', 'break'])
+        rmSync(join(dir, `areas/combat/actions/${move}.json`));
+    }
     if (luxCooldown) edit('actions/lux.json', (j) => (j.cooldown = luxCooldown));
     edit('resources.json', (j) => (j.resources.ash.start = ash));
     edit('areas/magic/rooms/crypt.json', (j) => delete j.dark_description);
@@ -191,13 +194,12 @@ test('Spells keeps every learned word, in one order, whatever can be cast', () =
 });
 
 // Breaks: one list per foe each with its own open state, so two lists open at once
-// (book-ui.md Pick list: one list open at a time).
+// (book-ui.md Pick list: one list open at a time; the dock's are the exception, CombatDock.stories.tsx).
 test("opening a second foe's Cast a spell… closes the first", (t) => {
   const b = book(cartridge(0, true) as never);
   t.after(() => b.sql.close());
   b.tap('Two goblins, open');
   b.tap(/^Attack/);
-  b.tap(LABEL.hotbarOpener);
   const options = () =>
     b.draw().filter((n) => n.props?.accessibilityLabel === 'Cast a spell on the goblin…');
   assert.equal(options().length, 2, b.labels().join(' | '));
