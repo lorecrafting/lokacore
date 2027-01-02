@@ -227,7 +227,7 @@ function Spell({ s, state, ...p }: SpellsProps & { s: SpellWord; state: Shown })
   const shut = wordless(view!) ? reasonOf({ code: 'invalid_state' }) : LABEL.notHere;
   if (s.available) {
     const cast = buttons.find((b) => b.action_key === 'cast' && !('word' in b.input));
-    if (!cast || !press) return <ActionCard label={label} reason={shut} />;
+    if (!cast || !press || wordless(view!)) return <ActionCard label={label} reason={shut} />;
     return <ActionCard b={{ ...cast, label, input: { word: s.word }, pick: {} }} press={press} />;
   }
   const { aimed, reason } = s;
