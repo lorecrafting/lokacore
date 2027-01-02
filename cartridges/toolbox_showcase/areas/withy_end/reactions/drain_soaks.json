@@ -15,12 +15,17 @@
   "silent": true,
   "steps": [
     {
-      "op": "status.apply",
+      "op": "status.cure",
       "status": "wet"
     },
     {
       "op": "status.apply",
       "status": "chilled"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "in_deep",
+      "value": true
     }
   ]
 }

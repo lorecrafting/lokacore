@@ -136,7 +136,17 @@
             "equals": true
           }
         ]
-      }
+      },
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "watch_smoked",
+            "equals": true
+          },
+          "description": "narration.dagna_gate.ale_no_smoked"
+        }
+      ]
     }
   }
 }

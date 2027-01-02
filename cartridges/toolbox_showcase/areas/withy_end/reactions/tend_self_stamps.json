@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "tend_self"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.stamp",
+      "fact": "self_tended"
+    }
+  ]
+}

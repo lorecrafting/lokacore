@@ -88,12 +88,13 @@ wound_leaf_02 in withy_chest
 ## Quests (1)
 sisters_book
 
-## Dialogues and scenes (26)
+## Dialogues and scenes (27)
 corm_asleep
 corm_friend
 corm_key
 corm_lost
 corm_talk  choices.boy.policy.items.2.item.status -> statuses/calm, choices.tale.policy.items.2.item.status -> statuses/calm, choices.turn.policy.items.2.items.0.items.0.status -> statuses/calm, choices.turn.policy.items.2.items.0.items.1.status -> statuses/heartened, choices.turn.policy.items.2.items.1.item.status -> statuses/cursed, choices.turn.policy.items.2.items.2.item.status -> statuses/wanted, choices.turn_hard.policy.items.4.item.items.0.items.0.status -> statuses/calm, choices.turn_hard.policy.items.4.item.items.0.items.1.status -> statuses/heartened, choices.turn_hard.policy.items.4.item.items.1.item.status -> statuses/cursed, choices.turn_hard.policy.items.4.item.items.2.item.status -> statuses/wanted, choices.turn_hard.policy.items.5.item.items.0.status -> statuses/cursed, choices.turn_hard.policy.items.5.item.items.1.status -> statuses/wanted, choices.turn_no.narration_variants.0.when.item.status -> statuses/cursed, choices.turn_no.policy.items.1.items.1.status -> statuses/calm, choices.turn_no.policy.items.1.items.2.status -> statuses/heartened, choices.turn_no.policy.items.2.items.0.status -> statuses/cursed, choices.turn_no.policy.items.2.items.1.status -> statuses/wanted
+corm_wary
 dagna_asleep
 dagna_gate
 dagna_talk
@@ -116,27 +117,35 @@ osk_talk  choices.reason.policy.items.1.item.status -> statuses/calm, choices.re
 quill_talk  choices.climb.policy.items.1.skill -> skills/stealth, choices.climb.steps.0.skill -> skills/climb, choices.quiet.steps.0.skill -> skills/stealth, choices.way.steps.0.skill -> skills/wayfinding
 sela_talk
 
-## Reactions (73)
+## Reactions (90)
 antidote_filled
 break_fever_works  steps.0.status -> statuses/chilled, steps.1.status -> statuses/wet, steps.2.status -> statuses/soaked
 clear_mind_draught_filled
 cliff_thyme_regrows
 climb_slips  steps.0.status -> statuses/wet
+corm_after_smoke @hospice_gate  when.items.4.item.items.0.status -> statuses/unseen, when.items.4.item.items.1.skill -> skills/stealth
 corm_asked_boy  steps.0.status -> statuses/calm
+corm_comes_to
 corm_drinks  steps.0.status -> statuses/asleep
 corm_finds_it_open @hospice_gate
 corm_hears  steps.1.status -> statuses/steadied, steps.2.status -> statuses/unseen
 corm_hushed_lie
 corm_hushed_win
 corm_looks_back @withy_hearth
+corm_misses_key @hospice_gate  when.items.4.item.items.0.status -> statuses/unseen, when.items.4.item.items.1.skill -> skills/stealth
 corm_naps @withy_hearth  steps.0.status -> statuses/asleep
+corm_nods_off
 corm_opens_it
 corm_sees_wanted @hospice_gate  when.items.3.item.status -> statuses/unseen, when.items.4.status -> statuses/wanted
 corm_shut_win_hard
 corm_shuts_it @withy_green
 corm_sleeps @withy_hearth  steps.0.status -> statuses/asleep
+corm_stands_over  on.status -> statuses/drowsed, when.items.4.item.items.0.status -> statuses/unseen, when.items.4.item.items.1.skill -> skills/stealth
+corm_stirs_robbed  on.status -> statuses/asleep, when.items.5.item.items.0.status -> statuses/unseen, when.items.5.item.items.1.skill -> skills/stealth
+corm_stirs_smoked  on.status -> statuses/asleep, when.items.5.item.items.0.status -> statuses/unseen, when.items.5.item.items.1.skill -> skills/stealth
 corm_told_tale  steps.0.status -> statuses/calm
 corm_wakes @withy_green  steps.0.status -> statuses/steadied
+corm_wakes_robbed  when.items.5.item.items.0.status -> statuses/unseen, when.items.5.item.items.1.skill -> skills/stealth
 curse_lifted  steps.0.status -> statuses/cursed
 dagna_drinks  steps.0.status -> statuses/asleep
 dagna_full  steps.1.status -> statuses/asleep
@@ -146,6 +155,10 @@ dagna_rises @withy_green  steps.0.status -> statuses/steadied
 dagna_sees_wanted @hospice_gate  when.items.2.item.status -> statuses/unseen, when.items.3.status -> statuses/wanted
 dagna_sleeps @withy_hearth  steps.0.status -> statuses/asleep
 divers_draught_filled
+drain_drips_in @hospice_cellar  steps.1.status -> statuses/wet
+drain_drips_out  steps.1.status -> statuses/wet
+drain_drips_up @withy_ledge  steps.1.status -> statuses/wet
+drain_drowns @hospice_drain
 drain_soaks @hospice_drain  steps.0.status -> statuses/wet, steps.1.status -> statuses/chilled
 draw_poison_ward_works  steps.0.status -> statuses/poisoned, steps.1.status -> statuses/bleeding
 draw_poison_works  steps.0.status -> statuses/poisoned, steps.1.status -> statuses/bleeding
@@ -153,9 +166,11 @@ feast_shared  steps.0.status -> statuses/calm, steps.1.status -> statuses/well_f
 force_press_opens
 ford_wets @withy_ford  steps.0.status -> statuses/wet
 frost_berry_regrows
+gate_left_empty @withy_hearth
 gate_seen_empty @hospice_gate
 lamp_returned  steps.0.status -> statuses/cursed
 lamp_taken  steps.0.status -> statuses/cursed
+merrin_key_taken
 merrin_sees_blood @withy_sickroom  when.items.1.status -> statuses/bleeding
 merrin_sees_curse @withy_sickroom  when.items.1.status -> statuses/cursed, when.items.2.item.status -> statuses/poisoned, when.items.3.item.status -> statuses/bleeding
 merrin_sees_poison @withy_sickroom  when.items.1.status -> statuses/poisoned, when.items.2.item.status -> statuses/bleeding
@@ -184,14 +199,17 @@ snare_springs @hospice_garden  steps.1.status -> statuses/poisoned
 soaked_ledge @withy_ledge  steps.0.status -> statuses/soaked
 soaked_road @withy_road  steps.0.status -> statuses/soaked
 table_shared  steps.0.status -> statuses/calm, steps.1.status -> statuses/well_fed, steps.2.status -> statuses/well_fed, steps.3.status -> statuses/calm
+tend_self_stamps
+tend_self_stamps_slip
 village_thanks @withy_green
 ward_shows_rock @hospice_ward
 warming_draught_filled
+well_thyme_regrows
 wicket_key_back
 wicket_key_lost
 wicket_picked
 
-## Other (65)
+## Other (66)
 actions/break_fever  policy.items.0.status -> statuses/chilled, policy.items.1.items.0.status -> statuses/wet, policy.items.1.items.1.status -> statuses/soaked
 skills/break_fever
 actions/brew_antidote
@@ -234,6 +252,7 @@ actions/pick_frost_berry
 actions/pick_night_flower
 actions/pick_press  check.skill -> skills/pick
 actions/pick_sleep_root
+actions/pick_well_thyme
 actions/pick_wicket  check.skill -> skills/pick, policy.items.0.items.0.items.0.status -> statuses/unseen, policy.items.0.items.0.items.1.skill -> skills/stealth
 actions/pick_wound_leaf
 skills/preserve  prerequisite.skill -> skills/cooking
@@ -260,4 +279,4 @@ barriers/withy_wicket  opens_when.items.0.items.0.items.0.items.0.status -> stat
 
 ## Crosses the border
 Names other areas' rooms: withy_road.exits.south.to -> fell_road/fell_top
-Names the root: statuses/unseen (withy_wicket, corm, dagna, sela, corm_hears, corm_sees_wanted, dagna_hears, dagna_sees_wanted, hospice_gate, hide_stack, pick_wicket, smoke_brazier); skills/stealth (withy_wicket, quill_talk, corm, dagna, hospice_gate, hide_hedge, hide_pillars, hide_reeds, hide_stack, pick_wicket, smoke_brazier); statuses/calm (corm_talk, osk_talk, corm, osk, corm_asked_boy, corm_told_tale, feast_shared, osk_eased, osk_told_tale, perch_shared, table_shared, hospice_chapel, lift_curse); statuses/heartened (corm_talk, osk_talk, feast_shared); statuses/cursed (corm_talk, osk_talk, chapel_lamp, curse_lifted, lamp_returned, lamp_taken, merrin_sees_curse, hospice_chapel, lift_curse); statuses/wanted (corm_talk, osk_talk, corm_sees_wanted, dagna_sees_wanted); skills/cooking (hanne_talk, set_table, feast, preserve); statuses/afraid (osk_talk, osk, osk_shaken); skills/climb (quill_talk, withy_ledge, climb_rock); skills/wayfinding (quill_talk, find_stones, search_path); statuses/poisoned (antidote_01, antidote_02, antidote_03, honey_jar, draw_poison_ward_works, draw_poison_works, merrin_sees_curse, merrin_sees_poison, snare_slips, snare_springs, draw_poison, draw_poison_ward); statuses/clear_mind (clear_mind_draught_01, clear_mind_draught_02, clear_mind_draught_03, smoke_spares_you, smoke_takes_you, smoke_waits); statuses/water_breath (divers_draught_01, divers_draught_02, divers_draught_03, hospice_cellar, hospice_drain, withy_ledge, try_drain); statuses/night_eyes (night_eye_01, night_eye_02, night_eye_03, hospice_cellar, follow_marks); statuses/growing (press, withy_chest); statuses/growing_croft (press, withy_chest); statuses/refreshed (restoring_draught_01, restoring_draught_02, restoring_draught_03); statuses/mending (salve_01, salve_02, salve_03); statuses/bleeding (salve_01, salve_02, salve_03, draw_poison_ward_works, draw_poison_works, merrin_sees_blood, merrin_sees_curse, merrin_sees_poison); statuses/chilled (warming_draught_01, warming_draught_02, warming_draught_03, break_fever_works, drain_soaks, break_fever); statuses/wet (warming_draught_01, warming_draught_02, warming_draught_03, break_fever_works, climb_slips, drain_soaks, ford_wets, withy_ledge, break_fever, climb_rock); statuses/soaked (warming_draught_01, warming_draught_02, warming_draught_03, break_fever_works, soaked_ledge, soaked_road, withy_ledge, break_fever, climb_rock); statuses/asleep (corm_drinks, corm_naps, corm_sleeps, dagna_drinks, dagna_full, dagna_nods, dagna_sleeps, smoke_rises); statuses/steadied (corm_hears, corm_wakes, dagna_hears, dagna_rises); statuses/well_fed (feast_shared, perch_shared, table_shared); statuses/sleep_smoke (smoke_rises, smoke_waits, hospice_gate); statuses/drowsed (smoke_takes_you, smoke_waits); skills/pick (hospice_cellar, hospice_gate, pick_press, pick_wicket); skills/disarm (hospice_court, disarm_snare); items/rope (climb_rope)
+Names the root: statuses/unseen (withy_wicket, corm, dagna, sela, corm_after_smoke, corm_hears, corm_misses_key, corm_sees_wanted, corm_stands_over, corm_stirs_robbed, corm_stirs_smoked, corm_wakes_robbed, dagna_hears, dagna_sees_wanted, hospice_gate, hide_stack, pick_wicket, smoke_brazier); skills/stealth (withy_wicket, quill_talk, corm, dagna, corm_after_smoke, corm_misses_key, corm_stands_over, corm_stirs_robbed, corm_stirs_smoked, corm_wakes_robbed, hospice_gate, hide_hedge, hide_pillars, hide_reeds, hide_stack, pick_wicket, smoke_brazier); statuses/calm (corm_talk, osk_talk, corm, osk, corm_asked_boy, corm_told_tale, feast_shared, osk_eased, osk_told_tale, perch_shared, table_shared, hospice_chapel, lift_curse); statuses/heartened (corm_talk, osk_talk, feast_shared); statuses/cursed (corm_talk, osk_talk, chapel_lamp, curse_lifted, lamp_returned, lamp_taken, merrin_sees_curse, hospice_chapel, lift_curse); statuses/wanted (corm_talk, osk_talk, corm_sees_wanted, dagna_sees_wanted); skills/cooking (hanne_talk, set_table, feast, preserve); statuses/afraid (osk_talk, osk, osk_shaken); skills/climb (quill_talk, withy_ledge, climb_rock); skills/wayfinding (quill_talk, find_stones, search_path); statuses/poisoned (antidote_01, antidote_02, antidote_03, honey_jar, draw_poison_ward_works, draw_poison_works, merrin_sees_curse, merrin_sees_poison, snare_slips, snare_springs, draw_poison, draw_poison_ward); statuses/clear_mind (clear_mind_draught_01, clear_mind_draught_02, clear_mind_draught_03, smoke_spares_you, smoke_takes_you, smoke_waits); statuses/water_breath (divers_draught_01, divers_draught_02, divers_draught_03, hospice_cellar, hospice_drain, withy_ledge, try_drain); statuses/night_eyes (night_eye_01, night_eye_02, night_eye_03, hospice_cellar, follow_marks); statuses/growing (press, withy_chest); statuses/growing_croft (press, withy_chest); statuses/refreshed (restoring_draught_01, restoring_draught_02, restoring_draught_03); statuses/mending (salve_01, salve_02, salve_03); statuses/bleeding (salve_01, salve_02, salve_03, draw_poison_ward_works, draw_poison_works, merrin_sees_blood, merrin_sees_curse, merrin_sees_poison); statuses/chilled (warming_draught_01, warming_draught_02, warming_draught_03, break_fever_works, drain_soaks, break_fever); statuses/wet (warming_draught_01, warming_draught_02, warming_draught_03, break_fever_works, climb_slips, drain_drips_in, drain_drips_out, drain_drips_up, drain_soaks, ford_wets, withy_ledge, break_fever, climb_rock); statuses/soaked (warming_draught_01, warming_draught_02, warming_draught_03, break_fever_works, soaked_ledge, soaked_road, withy_ledge, break_fever, climb_rock); statuses/asleep (corm_drinks, corm_naps, corm_sleeps, corm_stirs_robbed, corm_stirs_smoked, dagna_drinks, dagna_full, dagna_nods, dagna_sleeps, smoke_rises); statuses/steadied (corm_hears, corm_wakes, dagna_hears, dagna_rises); statuses/drowsed (corm_stands_over, smoke_takes_you, smoke_waits); statuses/well_fed (feast_shared, perch_shared, table_shared); statuses/sleep_smoke (smoke_rises, smoke_waits, hospice_gate); skills/pick (hospice_cellar, hospice_gate, pick_press, pick_wicket); skills/disarm (hospice_court, disarm_snare); items/rope (climb_rope)

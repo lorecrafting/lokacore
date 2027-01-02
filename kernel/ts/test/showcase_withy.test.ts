@@ -112,7 +112,8 @@ test('no lesson: dry hands up the rock, a shoulder to the press, and the book be
     'item.honey_jar.spoilt',
   );
   const shut = { type: 'close', target_id: id(w, 'item', 'press') };
-  assert.equal(told(w, shut), 'detail.press_boards.forced');
+  refused(w, shut);
+  assert.equal(told(w, shut), undefined); // and with no words, its page has no Close (view/doors.ts)
   w = take(w, 'sisters_book');
   w = walk(w, 'up', 'south', 'west', 'south', 'east', 'up');
   w = say(say(w, 'merrin', 'fetch').world, 'merrin', 'give').world;

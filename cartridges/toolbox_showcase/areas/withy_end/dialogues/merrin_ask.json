@@ -38,6 +38,13 @@
             "item": "sisters_book"
           },
           "description": "narration.merrin_ask.fetch_have"
+        },
+        {
+          "when": {
+            "op": "has_item",
+            "item": "press_key"
+          },
+          "description": "narration.merrin_ask.fetch_key"
         }
       ]
     },
@@ -97,7 +104,20 @@
             }
           }
         ]
-      }
+      },
+      "narration_variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_tend",
+              "equals": true
+            }
+          },
+          "description": "narration.merrin_teach.knife_untaught"
+        }
+      ]
     },
     "poison": {
       "label": "dialogue.merrin_teach.poison",

@@ -1,0 +1,24 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_ledge",
+    "player": true
+  },
+  "when": {
+    "op": "fact_compare",
+    "fact": "in_deep",
+    "equals": true
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "in_deep",
+      "value": false
+    },
+    {
+      "op": "status.apply",
+      "status": "wet"
+    }
+  ]
+}
