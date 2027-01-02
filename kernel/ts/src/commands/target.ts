@@ -12,7 +12,7 @@ import {
   type TargetResolution,
 } from '../contracts.gen.ts';
 import { bodyOf, COMPASS, refString, type Steps, type World } from '../runtime/decision.ts';
-import { exitOf } from '../mechanics/lookups.ts';
+import { shownExit } from '../mechanics/lookups.ts';
 import { cmp } from '../foundation/validate.ts';
 
 /**
@@ -99,7 +99,7 @@ export function doors(world: World, actor: CharacterId, text: string): Key[] {
   if (!body) return [];
   const room = world.rooms[world.state.containers[body]];
   return COMPASS.filter((d) => {
-    const barrier = exitOf(room, d)?.barrier;
+    const barrier = shownExit(world, room, d, actor)?.barrier;
     return (
       barrier && world.cartridge.barriers![refString(barrier)].keywords.includes(phrase as never)
     );

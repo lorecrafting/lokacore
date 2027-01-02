@@ -23,6 +23,8 @@
       "fact": "role",
       "npc": "ada",
       "equals": "resident"
-    }
+    },
+    "get_reason": "item.chest.get_reason",
+    "put_reason": "item.chest.put_reason"
   }
 }

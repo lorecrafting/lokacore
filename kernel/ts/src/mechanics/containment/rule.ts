@@ -56,11 +56,12 @@ const transfer: Rule<'containment'> = (world, command, mint, steps = { n: 0 }) =
     if (at === body) return rejected('invalid_state');
     const reached = reach(world, body, p.item_id, steps);
     if (typeof reached === 'string') return { kind: 'fault', code: reached };
-    const code = reached
+    const why = reached
       ? (chainRefused(world, p.actor_id, p.item_id, 'get', steps) ??
         carrying(world, body, steps)(p.item_id))
       : theftRefused(world, p.actor_id, body, p.item_id, steps);
-    if (code && REFUSED.includes(code)) return rejected(code);
+    const code = typeof why === 'object' ? why.code : why;
+    if (code && REFUSED.includes(code)) return rejected(why!);
     if (code) return { kind: 'fault', code };
     if (!reached)
       return stolen(world, command, mint, [body, p.item_id], move(body), acquired(body));

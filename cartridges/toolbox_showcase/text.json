@@ -1793,6 +1793,8 @@
   "reason.shout_warning": "Gil has heard your warning already",
   "reason.ward": "Needs level 2 and CHA 7",
   "reason.way_known": "You know the way here already.",
+  "reason.drain_full": "It is full of black water to the roof. That wants a long breath, and no flame.",
+  "reason.open_wicket": "You want the key to it, and whoever keeps this gate looking the other way.",
   "reason.withy_watched": "Not with someone looking straight at you.",
   "room.boar_run.description": "A muddy pen of split rails. The only way out is south, back to the yard.",
   "room.boar_run.title": "Boar Run",

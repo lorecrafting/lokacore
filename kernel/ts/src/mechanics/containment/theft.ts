@@ -30,7 +30,7 @@ export function theftRefused(
   )
     return 'not_present' as const;
   return (
-    lockRefused(world, actor, npc.locks?.get, item, steps) ??
+    lockRefused(world, actor, npc.locks, 'get', item, steps) ??
     chainRefused(world, actor, item, 'get', steps) ??
     carrying(world, body, steps)(item)
   );

@@ -29,5 +29,6 @@
         "equals": true
       }
     ]
-  }
+  },
+  "opens_reason": "reason.open_wicket"
 }

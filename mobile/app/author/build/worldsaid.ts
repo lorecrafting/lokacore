@@ -11,6 +11,7 @@ import {
   type Value,
 } from './abilitysaid.ts';
 import { bare } from './refs.ts';
+import { otherwise } from './servicesaid.ts';
 import { pool, weighs, type Named, type Piece } from './itemsaid.ts';
 
 const n = (x: unknown) => String(x ?? '…');
@@ -99,7 +100,7 @@ export function buildingSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const status = (k: string) => v(named('status', d[k]), k);
   return [
     ['This is the room it becomes once it is raised.'],
-    ...(d.locks?.enter ? [['The player can go in only if ', v(named('condition', d.locks.enter), 'locks', 'enter'), '.']] : []), // prettier-ignore
+    ...(d.locks?.enter ? [['The player can go in only if ', v(named('condition', d.locks.enter), 'locks', 'enter'), ...otherwise(d.locks.enter_reason && named('text', d.locks.enter_reason), v, 'locks', 'enter_reason')]] : []), // prettier-ignore
     ...(d.max_per_owner === undefined ? [] : [['The player can own at most ', v(n(d.max_per_owner), 'max_per_owner'), ' at once.']]), // prettier-ignore
     ...(d.weathering ? [['Raised or mended, it has the status ', status('weathering'), '.']] : []),
     ...(d.ruin ? [['It can be mended only while it has the status ', status('ruin'), ', which mending cures.']] : []), // prettier-ignore

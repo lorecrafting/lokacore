@@ -184,7 +184,7 @@ function within(
         e.kind === 'item' && !worn
           ? inside(world, actor, body, actions, id, scope, steps)
           : world.cartridge.world?.theft
-            ? held.filter((c) => !lockRefused(world, actor, e.locks?.get, c.id, steps))
+            ? held.filter((c) => shownHeld(lockRefused(world, actor, e.locks, 'get', c.id, steps)))
             : [];
       return {
         ...viewOf(world, actor, id, e, worn ? worn(id) : actions.of(scope, id), steps),
@@ -195,6 +195,8 @@ function within(
     });
 }
 
+// A lock with words to say shows what it keeps: the refused Take carries them (lock get_reason).
+const shownHeld = (refused: ReturnType<typeof lockRefused>) => typeof refused !== 'string';
 const SCOPE = { item: 'room_contents', npc: 'room_occupants' } as const;
 
 // What lies in another thing, looked up once a drawing for all that may hold it.

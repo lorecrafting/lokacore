@@ -93,7 +93,7 @@ const ringTake = (w: World) => {
 const putPairs = (w: World) =>
   gameView(w)
     .inventory.find((i) => i.id === id(w, 'item', 'pebble'))!
-    .actions.filter((a) => a.action_key === 'put')
+    .actions.filter((a) => a.action_key === 'put' && a.available)
     .map((a) => a.target_ids);
 
 // Breaks: movementPlan reads no traverse or no enter lock (north or east accepted), the GameView's
@@ -180,11 +180,14 @@ test('a closed door before the hut answers exit_closed first', () => {
   const lane = w.roomIds[`${S}:room/lane`];
   const room = w.rooms[lane];
   const door = ref('barrier', 'door');
+  const def = { key: 'door', keywords: ['door'], name: 'door', initial: 'closed' };
+  const barriers: any = { [`${S}:barrier/door`]: def };
   const north = { ...room.exits.north, barrier: door };
   const shut = {
     ...w,
     rooms: { ...w.rooms, [lane]: { ...room, exits: { ...room.exits, north } } },
     barrierInitial: { ...w.barrierInitial, [key(door)]: 'closed' },
+    cartridge: { ...w.cartridge, barriers },
   } as World;
   assert.equal(code(shut, go('north')), 'exit_closed');
 });

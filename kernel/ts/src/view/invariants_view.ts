@@ -24,8 +24,8 @@ type Any = any;
 // unavailable is never accepted, and a refusal with such a code is the view's code. A door verb
 // (04 §15 as amended by c1-doors) is listed on its exit's door only when admission and the barrier
 // rule accept it, under any key that resolves to it: listed, it is never refused with a code they give (not_found aside: a foreign
-// actor's or world's command is the envelope's); not listed, it is never accepted. Likewise a door
-// verb on the item it targets (a container, c1-locks, nested ones in contents included), and wear
+// actor's or world's command is the envelope's); not listed, or listed with why not, it is never
+// accepted. Likewise a door verb on the item it targets (a container, c1-locks, nested ones in contents included), and wear
 // and remove (protocol.md GameView as amended by c1-equipment) on the item they name, and never
 // among the place's actions; a listed take is never refused not_present. A position verb
 // (position@1, c1-position) uses the selected action_key when supplied, else any matching place
@@ -60,7 +60,7 @@ export const gameview_agrees_with_admission = ({
         : direction !== undefined
           ? view.exits.find((e: ExitView) => e.direction === direction)?.door?.actions
           : entityView(view, target_id)?.actions;
-    const listed = actions?.some((a: AdvertisedAction) => commandOf(a) === type);
+    const listed = actions?.some((a: AdvertisedAction) => a.available && commandOf(a) === type);
     return listed ? !VERB_CODES.includes(code) : decision.kind !== 'accepted';
   }
   if (type === 'read' || Object.hasOwn(POSITION_VERBS, type))

@@ -11,8 +11,9 @@ const SAID: Record<string, string> = {
   [LABEL.notHere]: "You can't do that here.",
   '': "You can't do that.",
 };
+// A sentence may open or end in speech.
 const said = (r: string) =>
-  (/^[A-Z]/.test(r) ? r : `You can't do that—${r}`).replace(/[.!?]?$/, (m) => m || '.');
+  `${/^["“]?[A-Z]/.test(r) ? r : `You can't do that—${r}`}${/[.!?]["”]?$/.test(r) ? '' : '.'}`;
 export const reasonSentence = (r = '') => SAID[r] ?? said(r);
 // A permanent refusal hides its card; the player cannot change it (book-ui.md, Unavailable actions).
 const HIDDEN = ['cannot_be_hurt'].map((k) => reason(k, k));

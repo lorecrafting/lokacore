@@ -13,8 +13,8 @@ import { Text, underThing } from './Text.tsx';
 import { prose, usePalette, useType } from './palette.ts';
 import { Control, Page, SectionTitle, type Thing } from './pages.tsx';
 import { ItemDetails } from './skills.tsx';
-import { heldBy, NOTED, reasonOf, type Refusal } from './words.ts';
-import { commandOf, other } from './buttons.ts';
+import { heldBy, NOTED, reasonOf, why, type Refusal } from './words.ts';
+import { commandOf, objects, other } from './buttons.ts';
 import { LABEL } from './labels.ts';
 type Say = (key: string) => string;
 
@@ -57,28 +57,35 @@ type Screen = ReturnType<ReturnType<typeof presenter>['screen']>;
 // A refusal's cause names it (a curse: "it will not come off", loka-x6t.38), else the noted code.
 const noted = (r: Refusal) =>
   r.cause ? reasonOf(r) : Object.hasOwn(NOTED, r.code) ? NOTED[r.code] : undefined;
-const notes = (thing: Thing | undefined, label: Say, held?: string) => {
+// The verbs a lock or a barrier's condition refuses, in the words the author wrote beside it.
+const LOCKED = ['take', 'put', 'open', 'close'];
+type Noted = { thing?: Thing; holder?: string; text: Say; label: Say; view: GameView };
+const notes = ({ thing, holder, text, label, view }: Noted) => {
+  const named = (id: string) => {
+    const e = things(view).find((t) => t.id === id);
+    return e && victimWords(text, e, e.name);
+  };
   const shown = (thing?.actions ?? [])
     .flatMap((a) => {
       // A resting use pair, or any refused aimed spell, is its Pick list row instead (book-ui.md, Pick a second thing).
       const row = (r: Refusal) =>
         commandOf(a) === 'cast' || (!!thing && !!other(a, thing.id) && r.code === 'cooldown');
-      const word = !a.available && !row(a.reason) && noted(a.reason);
-      return word ? [{ ...a, word }] : [];
+      if (a.available || row(a.reason)) return [];
+      const own = a.reason.message && LOCKED.includes(commandOf(a));
+      const word = own ? why(a, text) : noted(a.reason);
+      // Each container says its own words, so it is named as an offered Put names it.
+      const [item, into] = (own && commandOf(a) === 'put' && a.target_ids?.map(named)) || [];
+      const verb = holder && commandOf(a) === 'take' ? LABEL.lift : label(a.label); // E14, refused too
+      const shownAs = into ? `${verb}${objects(a, item, into)}` : verb;
+      return word ? [{ key: `${a.action_key} ${shownAs}`, label: shownAs, reason: word }] : [];
     })
-    .filter((a, i, all) => all.findIndex((b) => b.action_key === a.action_key) === i); // one note per use, however many targets (loka-x6t.80)
+    .filter((a, i, all) => all.findIndex((b) => b.key === a.key) === i); // one note per use, however many targets (loka-x6t.80)
   return (
-    shown.length > 0 && (
-      <View>
-        {shown.map((a) => (
-          <ActionCard
-            key={a.action_key}
-            label={held && commandOf(a) === 'take' ? LABEL.lift : label(a.label)} // E14, refused too
-            reason={a.word}
-          />
-        ))}
-      </View>
-    )
+    <Cards>
+      {shown.map(({ key, ...a }) => (
+        <ActionCard key={key} {...a} />
+      ))}
+    </Cards>
   );
 };
 
@@ -132,7 +139,7 @@ export function ThingPage(p: {
       <ItemDetails thing={p.thing} text={p.text} />
       <LogLines lines={p.log} />
       {p.holder && <Note>{heldBy(cap(p.text(p.holder)))}</Note>}
-      {notes(p.thing, p.label, p.holder)}
+      {notes(p)}
       <Cards>
         {p.actions
           .filter((b) => !b.pick)

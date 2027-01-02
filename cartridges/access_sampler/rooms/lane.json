@@ -13,7 +13,8 @@
           "fact": "role",
           "npc": "ada",
           "equals": "resident"
-        }
+        },
+        "traverse_reason": "room.lane.east.traverse_reason"
       }
     }
   }

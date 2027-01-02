@@ -467,6 +467,30 @@ shut" facts. A player who cannot pick can force, and neither blocks the other.
   two barriers.
 - **Check:** one transcript per route. `coverage.ts` names an action no transcript ever completed.
 
+### A way that says why it is shut
+
+A door, a guard or a lid that refuses the player says why in one line of yours, beside the
+condition that refuses.
+
+- **Keys:** `locks.traverse` and `traverse_reason` on an exit; `locks.enter` and `enter_reason` on a
+  room; `locks.get`, `locks.put` and their `_reason` on an item (an NPC has `get` only);
+  `opens_when`, `opens_reason`, `closes_when` and `closes_reason` on a barrier
+  ([rules](system/mechanics.md#locks-own-words)).
+- **Example** ([`press_doors.json`](../cartridges/toolbox_showcase/areas/withy_end/barriers/press_doors.json)):
+  doors broken open cannot be pushed shut, and say so:
+
+  ```json
+  "closes_when": {"op": "not", "item": {"op": "fact_compare", "fact": "press_forced", "equals": true}},
+  "closes_reason": "detail.press_boards.forced"
+  ```
+
+- One line serves its lock for as long as the lock refuses, so write what stays true: what is in the
+  way, not what the player just did. Where two locks refuse, the exit's speaks before the room's and
+  a thing's before its container's.
+- On an NPC, `get_reason` also shows the player what the person keeps from them; leave it out to keep
+  that secret.
+- **Check:** walk into it once and read the refusal.
+
 ### Word gets around
 
 A deed the player is seen doing becomes something a different NPC already knows, so a visitor is

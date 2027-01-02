@@ -1,7 +1,7 @@
 // Put and Give list one offer per admitted [item, target] pair on the held item (book-ui.md
 // "Item details"); every other action keeps its one offer.
 import { LIMITS } from '../contracts.gen.ts';
-import type { AdvertisedAction, CharacterId, EntityId } from '../contracts.gen.ts';
+import type { AdvertisedAction, CharacterId, EntityId, GameError } from '../contracts.gen.ts';
 import { giveRefused, keepsakes, recipient } from '../mechanics/containment/shared.ts';
 import { visible } from '../mechanics/light/shared.ts';
 import { boxes } from '../mechanics/locks.ts';
@@ -40,8 +40,9 @@ export function itemPairs(
           for (const id of open.keys()) if (!visible(world, actor, id, steps)) open.delete(id);
       }
       if (open === 'budget_exceeded') return [spent(shown)];
-      const into = [...open].filter(([, holders]) => !holders.has(item)).map(([id]) => id);
-      return pairs(item, into, shown, put);
+      const found = open;
+      const into = [...found].filter(([, { over }]) => !over.has(item)).map(([id]) => id);
+      return pairs(item, into, shown, put, (id) => found.get(id)!.refused);
     }
     // A refused item lists no Give pair; exhaustion still replaces the offer.
     if (!shown.available) return shown.reason.code === 'budget_exceeded' ? [shown] : [];
@@ -62,14 +63,24 @@ export function giveAdmission(world: World, give: Steps) {
   return (item: EntityId) => giveRefused(world, item, give, (kept ??= keepsakes(world, give)));
 }
 
+/** A listed offer with the refusal its author worded, if any. */
+export const refusedBy = (a: AdvertisedAction, reason?: GameError): AdvertisedAction =>
+  reason && a.available ? { ...a, available: false, reason } : a;
+
 const spent = (shown: AdvertisedAction): AdvertisedAction => ({
   ...shown,
   available: false,
   reason: { code: 'budget_exceeded' },
 });
 
-function pairs(item: EntityId, targets: EntityId[], shown: AdvertisedAction, cost: Steps) {
+function pairs(
+  item: EntityId,
+  targets: EntityId[],
+  shown: AdvertisedAction,
+  cost: Steps,
+  refused?: (id: EntityId) => GameError | undefined,
+) {
   cost.n += targets.length;
   if (cost.n > LIMITS.query_steps) return [spent(shown)];
-  return targets.map((id) => ({ ...shown, target_ids: [item, id] }));
+  return targets.map((id) => refusedBy({ ...shown, target_ids: [item, id] }, refused?.(id)));
 }

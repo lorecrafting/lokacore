@@ -193,6 +193,8 @@ function placeButtons(v: GameView, button: ToButton) {
 }
 
 const JOIN: Record<string, string> = { refuel: 'from', pour: 'into' };
+export const objects = (a: Parameters<typeof commandOf>[0], name?: string, second?: string) =>
+  ` ${name}${second ? ` ${JOIN[commandOf(a)] ?? 'in'} ${second}` : ''}`;
 // Two-target commands that are no use pair (kernel commands/invocation.ts TARGETS); Put keeps its card.
 // ponytail: an authored key aliasing one of these, with no projected command, reads as a use pair.
 const NOT_USE = ['fill', 'pour', 'refuel', 'put', 'buy', 'sell'];
@@ -244,10 +246,8 @@ function heldButtons(
           return names.has(two)
             ? pickRows(button(a, ''), a.available ? '' : `${NOTED.cooldown}.`, [e.id, two])
             : [];
-        const destination = a.target_ids?.[1] && names.get(a.target_ids[1]);
-        const join = JOIN[commandOf(a)] ?? 'in';
         const offered = {
-          ...button(a, ` ${names.get(e.id)}${destination ? ` ${join} ${destination}` : ''}`, e.id),
+          ...button(a, objects(a, names.get(e.id), names.get(a.target_ids?.[1] ?? '')), e.id),
           // A vessel's Consume is a Drink (loka-kgd.209): its log reads on the vessel, as Drink's did.
           ...(commandOf(a) === 'consume' && 'liquid' in e && e.liquid && { detail_id: e.id }),
         };

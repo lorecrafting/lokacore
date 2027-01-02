@@ -3,7 +3,7 @@
 // (lib/loka) stays the judge of what a definition means: this reads the shape alone.
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { asked } from '../../../../kernel/ts/play/say.ts';
-import type { Step } from './formwrite.ts';
+import type { Ops, Step } from './formwrite.ts';
 
 type Obj = Record<string, unknown>;
 /** `need` is what the value at `path` is short of: `missing`, `few` (a list or map with too little in it), or the
@@ -92,3 +92,11 @@ function nearest(all: Lack[][], path: Step[]) {
     l.reduce((sum, x) => sum + (['const', 'type', 'unknown', 'enum'].includes(x.need) && x.path.length <= path.length + 1 ? 100 : 1), 0); // prettier-ignore
   return all.reduce((a, b) => (far(b) < far(a) ? b : a));
 }
+
+/** `o` with the words of each condition it removes (a lock's `get` and `get_reason`), which do not compile alone. */
+export const worded = (after: unknown, o: Ops) =>
+  o.flatMap((x) => {
+    const path = [...x.path.slice(0, -1), `${String(x.path.at(-1)).replace(/_when$/, '')}_reason`];
+    const there = path.reduce((d, k) => (d as Obj)?.[k], after as unknown);
+    return x.delete && there !== undefined ? [x, { path, delete: true as const }] : [x];
+  });
