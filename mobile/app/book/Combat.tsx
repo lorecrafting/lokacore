@@ -1,14 +1,15 @@
 // A full reading page with the offered actions following its combat history.
-import { useRef, useState, type RefObject } from 'react';
+import { type ComponentProps, useRef, useState, type RefObject } from 'react';
 import { View } from 'react-native';
-import { Hotbar, HotbarList } from './Hotbar.tsx';
+import { Hotbar, HotbarList, hotbarPage } from './Hotbar.tsx';
 import type { group } from './model.ts';
 import { ActionCard, Cards, PickLists, type Shown } from './actions.tsx';
-import { picks } from './pick.ts';
-import { commandOf } from './buttons.ts';
+import { Dock, DockList } from './Dock.tsx';
+import { attacks, foeLists, foesOf } from './foes.ts';
 import { LogLines } from './lines.tsx';
 import { Passing } from './Passing.tsx';
 import { LABEL } from './labels.ts';
+import type { DetailLine } from './logs.ts';
 import { Control, Page } from './pages.tsx';
 import { RunningHead } from './RunningHead.tsx';
 import { UnderInk } from './UnderInk.tsx';
@@ -17,7 +18,6 @@ import { Blow } from './Blow.tsx';
 import { Reanimated } from './fade.ts';
 import { useDry } from './press.ts';
 import type { presenter, Button } from './presenter.ts';
-import { victimWords } from '../../packages/game-view/line_words.ts';
 import { cardKey } from './presenter.ts';
 
 /**
@@ -42,45 +42,14 @@ type Props = {
   press: (button: Button) => void;
   world: () => void;
   startOver: () => void;
+  refused: (line: DetailLine) => void; // an unavailable Flee's sentence, for the fight's log
 };
-
-type Foe = { name: string; words?: { bare: string; article?: string } };
-// A foe as its projected name, definite with name words ("the goblin"); a proper name stays bare.
-const named = (o: Foe, text: (key: string) => string) =>
-  o.words ? `${o.words.article ? `${LABEL.the} ` : ''}${text(o.words.bare)}` : text(o.name);
-
-// A foe's pick lists, its Cast a spell… option naming it.
-const foeLists = (
-  view: Parameters<typeof picks>[0],
-  casts: Button[],
-  o: Foe & { id: string },
-  text: (key: string) => string,
-) =>
-  picks(
-    view,
-    casts.filter((b) => b.detail_id === o.id),
-    o.id,
-    text,
-  ).map((k) =>
-    k.label === LABEL.castASpell ? { ...k, label: LABEL.castASpellOn(named(o, text)) } : k,
-  );
-
-// A foe's Attack while the view offers it, naming the foe as its lists do.
-const attacks = ({ buttons, text }: Props['screen'], o: Foe & { id: string }) =>
-  buttons
-    .filter((b) => commandOf(b) === 'attack' && b.target_ids[0] === o.id)
-    .map((b) => ({
-      b,
-      label: b.label.replace(victimWords(text, o, o.name), () => named(o, text)),
-    }));
 
 // A live fight's response cards, each foe's Cast a spell on it… last. ponytail: two foes of one
 // name read alike, their Attack and their spells (book-ui.md, Aimed spells off the target's page).
 function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) {
-  const { view, text } = p.screen;
-  const casts = p.screen.buttons.filter((b) => commandOf(b) === 'cast');
-  const c = view.combat!;
-  const foes = c.active_opponents ?? [{ ...c, id: c.opponent_id }];
+  const { view, text, buttons } = p.screen;
+  const foes = foesOf(view.combat!);
   const stand = p.g.position.find((b) => b.action_key === 'stand');
   return (
     <Cards>
@@ -93,7 +62,9 @@ function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) 
       ))}
       {/* a foe the view offers to turn on (mechanics.md, Target choice) */}
       {foes.flatMap((o) =>
-        attacks(p.screen, o).map((a) => <ActionCard key={cardKey(a.b)} {...a} press={p.press} />),
+        attacks(buttons, text, o).map((a) => (
+          <ActionCard key={cardKey(a.b)} {...a} press={p.press} />
+        )),
       )}
       {/* a pick keeps the combat page (loka-x6t.109.5) */}
       {foes.map((o) => (
@@ -101,7 +72,7 @@ function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) 
           key={o.id}
           page={o.id}
           view={view}
-          lists={foeLists(view, casts, o, text)}
+          lists={foeLists(view, buttons, o, text)}
           text={text}
           press={p.press}
           pending={p.screen.pending}
@@ -113,12 +84,25 @@ function Responses(p: Props & { shown: Shown; opener: RefObject<View | null> }) 
   );
 }
 
+// Under the log: what comes and goes, then the dock, or the hotbar in a world without moves.
+function Under(p: ComponentProps<typeof Dock> & { dock: boolean; startOver: () => void }) {
+  return (
+    <>
+      <View style={{ paddingHorizontal: space.xl }}>
+        <Passing {...p} />
+      </View>
+      {p.dock ? <Dock {...p} /> : p.screen.view.combat && <Hotbar {...p.screen} {...p} />}
+    </>
+  );
+}
+
 /**
  * The combat foreground (book-ui.md, Live combat response).
  * - Use: while a fight is on, and its closed page until the foot is pressed.
  * - Rules: the page opens with its log (no foe or band line above it, owner 2026-11-02), then the
  *   response cards (Stand, Flee, Bandage, Attack on each other foe the view offers), each live foe's
- *   Cast a spell on it… last; no PageFoot. The page follows its newest
+ *   Cast a spell on it… last; no PageFoot. In a world with moves the cards and the foot control stand in the Dock instead,
+ *   and the log at the bottom of its scroll. The page follows its newest
  *   line; each round's lines (one receipt) run on as one block, one blank line between rounds. A closed
  *   fight has one foot control: Back to World, or Let go when the player fell in it (Falling).
  * - States: one foe; pack (Attack on the other foe); bleeding; rounds; death (held red, Let go, no countdown).
@@ -134,6 +118,9 @@ export function Combat(p: Props) {
   const foot = !view.combat && (
     <Foot label={fell ? LABEL.letGo : LABEL.backToWorld} onPress={p.world} />
   );
+  const live = view.combat;
+  const dock = !!(live ?? ended)?.moves;
+  const own = { ...p, shown, opener, dock, foot };
   return (
     // Paper behind the running head too: the leaving page fades over the arriving one.
     <Blow under={<UnderInk view={view} />}>
@@ -141,19 +128,18 @@ export function Combat(p: Props) {
       <Page
         paperless
         title={p.screen.title ?? 'Combat'}
-        foot={foot}
-        scrollToEnd={combatLog.length > 0}
-        strip={
-          <>
-            <View style={{ paddingHorizontal: space.xl }}>
-              <Passing {...p} />
-            </View>
-            {view.combat && <Hotbar {...p.screen} press={p.press} shown={shown} opener={opener} />}
-          </>
+        foot={!dock && foot}
+        low={dock}
+        over={
+          dock &&
+          live &&
+          shown[0]?.page === hotbarPage && <DockList {...own} bandage={p.g.bandage} />
         }
+        scrollToEnd={combatLog.length > 0}
+        strip={<Under {...own} />}
       >
         <LogLines lines={combatLog} rounds />
-        {view.combat && <Responses {...p} shown={shown} opener={opener} />}
+        {live && !dock && <Responses {...own} />}
       </Page>
     </Blow>
   );

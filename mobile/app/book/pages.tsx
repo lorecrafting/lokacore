@@ -121,9 +121,11 @@ type PageProps = {
   scrollToEnd?: boolean;
   centred?: boolean; // centres the blocks vertically: the save error, the chapter card
   fills?: boolean; // the content fills the page, so a block's `marginTop: 'auto'` stands it low: Contents
+  low?: boolean; // the title and blocks stand at the bottom, the newest line just above what is under them: a fight's dock
+  over?: ReactNode; // laid over the scroll, which keeps its place under it: the dock's open list
   paperless?: boolean; // its owner paints the paper, with something on it under the ink
   foot?: ReactNode;
-  strip?: ReactNode; // fixed under the scroll, above the foot: the Combat hotbar
+  strip?: ReactNode; // fixed under the scroll, above the foot: the Combat hotbar or dock
   children: ReactNode;
 };
 
@@ -137,7 +139,7 @@ type PageProps = {
  *   its end while the reader is there (within `size.touch`); a reader scrolled up stays put until
  *   they press anywhere on the page, which follows its own result.
  * - States: scrolling title; fixed title; no title; centred (no game behind it); filled (Contents:
- *   its lines stand low).
+ *   its lines stand low); low (a fight's log over its dock); a list over the scroll.
  * - Story: Page.stories.tsx
  */
 export function Page(p: PageProps) {
@@ -155,31 +157,37 @@ export function Page(p: PageProps) {
     >
       <LevelWash />
       {p.fixedTitle && <View style={fixedBar}>{title}</View>}
-      <ScrollView
-        ref={scroll}
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          padding: space.page,
-          ...(p.fixedTitle && { paddingTop: space.xs }), // the title's own space.md below it, then this: 12 to the description
-          gap: space.xl,
-          ...((p.centred || p.fills) && { flexGrow: 1 }),
-          ...(p.centred && { justifyContent: 'center' }),
-        }}
-        onContentSizeChange={(_, h) => p.scrollToEnd && grown(h) && toEnd()}
-        onLayout={(e) => laid(e.nativeEvent.layout.height) && p.scrollToEnd && toEnd()} // a line arriving in the foot shortens the view
-        scrollEventThrottle={motion.quick.duration} // web sends one onScroll without it
-        onScroll={track}
-        onScrollEndDrag={track} // a sampled scroll can miss where it stopped
-        onMomentumScrollEnd={track}
-      >
-        {!p.fixedTitle && title}
-        {p.children}
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          ref={scroll}
+          style={{ flex: 1 }}
+          contentContainerStyle={blocks(p)}
+          onContentSizeChange={(_, h) => p.scrollToEnd && grown(h) && toEnd()}
+          onLayout={(e) => laid(e.nativeEvent.layout.height) && p.scrollToEnd && toEnd()} // a line arriving in the foot shortens the view
+          scrollEventThrottle={motion.quick.duration} // web sends one onScroll without it
+          onScroll={track}
+          onScrollEndDrag={track} // a sampled scroll can miss where it stopped
+          onMomentumScrollEnd={track}
+        >
+          {!p.fixedTitle && title}
+          {p.children}
+        </ScrollView>
+        {p.over}
+      </View>
       {p.strip}
       {p.foot && <PageFoot>{p.foot}</PageFoot>}
     </View>
   );
 }
+
+const blocks = (p: PageProps) => ({
+  padding: space.page,
+  ...(p.fixedTitle && { paddingTop: space.xs }), // the title's own space.md below it, then this: 12 to the description
+  gap: space.xl,
+  ...((p.centred || p.fills || p.low) && { flexGrow: 1 }),
+  ...(p.centred && { justifyContent: 'center' as const }),
+  ...(p.low && { justifyContent: 'flex-end' as const, paddingBottom: space.md }),
+});
 
 // A reader scrolled up to an earlier line is not pulled down; a press anywhere on the page (a Here
 // exit, a card, the foot) follows its own result.

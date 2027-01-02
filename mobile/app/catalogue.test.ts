@@ -30,6 +30,8 @@ const EXEMPT: Record<string, string> = {
   'book/ScenePage.tsx:Scene': 'one line of ScenePage, shown through the ChapterPages scene stories',
   'book/Hotbar.tsx:Hotbar': "the Combat page's strip, shown through the CombatPage Hotbar stories",
   'book/Hotbar.tsx:HotbarList': 'the opener list, shown through CombatPage Hotbar, opener open',
+  'book/Dock.tsx:Dock': "the Combat page's strip with moves, shown through the CombatDock stories",
+  'book/Dock.tsx:DockList': 'the opener list over the log, shown through the CombatDock stories',
   'book/HotbarGlyph.tsx:HotbarGlyph':
     "a slot's drawing, shown through the CombatPage Hotbar stories",
 };

@@ -1047,12 +1047,31 @@ Attack initiates combat from the NPC page. During an open encounter it is offere
 [target choice](mechanics.md#target-choice-in-the-same-room-toolbox-row-6a): the combat page then draws one Action card
 for each other foe the view offers it on, naming the foe ("Attack the goblin"), after Flee and the bandage and before
 the spell lists. Never one for the foe being fought, and a foe that dies or leaves takes its card along. A press keeps
-the page, which logs the turn. Two foes of one name read alike (known limit).
+the page, which logs the turn. Two foes of one name read alike (known limit), except in the dock below.
 Flee lets the engine choose a random currently legal exit; success shows the actual resulting
 room. Stand, Flee, a bandage, Attack on another foe and each foe's pick lists appear as a vertical dialogue-style list below the log inside
 the same ScrollView; the player's skills and untargeted spell words are the page's one fixed strip, the
 [Combat hotbar](#combat-hotbar) (owner 2026-11-05). No unavailable or future skill actions are invented. World time continues
 while the combat page is open.
+
+**The fight's dock** ([design](../design/fight-page-2027-01-01.md#the-dock)). In a world with moves (`CombatView.moves`)
+nothing above is a card in the scroll: what a player presses stands in a dock under the log, and the log alone grows
+and shrinks, its title and lines at the bottom of its scroll. From the top, each in a place that keeps its height when
+empty:
+- **The warning's** two lines, never pressable; its words are to come.
+- **Attack on the next foe**, from the moment a second foe is in the fight to its end: the first foe after the one
+  fought, in the fight's own order and round again, that the view offers Attack on. It reads "Attack the wolf"; a foe of
+  the same name as the one fought is "the other goblin" when two are alike, "another goblin" when more are.
+- **Flee**, or **Stand** while the player is down. One that cannot be pressed keeps its height: its reason goes to
+  the fight's log, and is read once.
+- **A touch's height** kept for the moves that wait.
+- **The [Combat hotbar](#combat-hotbar)**, always there, with the other slots' list behind its opener.
+
+The opener's list lies over the log, from the dock up, in its own scroll: the slots, then the bandage, then each foe's
+**Cast a spell on**. A round does not close it; a press does, unless a save is pending. When the fight closes the dock's
+places go blank at the same height and its one control (Back to World, or Let go) stands where the warning did, so a press
+made as the fight ends meets nothing; the status line a death hides leaves its height too. A world without moves has no
+dock: its page is as above.
 
 **Rounds.** The page follows its newest line as other growing pages do (Page: it follows the end
 while the reader is there; a reader scrolled up to an earlier round stays put until they press), so a round's lines
@@ -1247,6 +1266,9 @@ Space presses; the opener's list takes Tab, Shift-Tab, Enter, Space and Escape a
 button named by its action's text (the key's words, no caption); a barred or cooling slot adds its reason word
 to the name and exposes disabled, as [unavailable actions](#unavailable-actions) do. A cooldown ending is silent (no
 announcement; the ink is back); a refused press reads its reason sentence once in the polite region, as cards do.
+
+**In a world with moves** the strip is the last row of [the fight's dock](#live-combat-response-m6-a): it is there
+whatever it holds, and its opener's list lies over the log, with the bandage and each foe's spells in it.
 
 **Word bar and chips.** No chip row in the game-world pane (owner 2026-10-23); the hotbar is the only in-fight
 place a spell word is cast from, and the Skills page's **Spells** section ([Word bar](#word-bar)) is unchanged

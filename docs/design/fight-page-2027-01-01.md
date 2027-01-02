@@ -1,7 +1,7 @@
 # The fight page
 
 Design for slices 2 and 3 of the [combat design](combat-round-2026-12-31.md#6-the-page-at-390-wide) (loka-yv6fu.9). It
-replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slice 2a is built
+replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slices 2a and 2b are built
 ([book-ui.md](../system/book-ui.md#live-combat-response-m6-a)).
 
 **Settled by the owner, not reopened:** a round every six seconds that waits for nobody

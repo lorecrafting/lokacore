@@ -26,8 +26,9 @@ function edited(name: string, edits: Record<string, (json: any) => void>) {
   }
 }
 
-// The goblin den: a chief with `hp` who hits at `chance`, flamma for the goblins and ward known from the start.
-export const den = (hp = 40, chance = 100) =>
+// The goblin den: a chief with `hp` who hits at `chance`, flamma for the goblins and ward known from the start; `shut`
+// locks its way out.
+export const den = (hp = 40, chance = 100, shut = false) =>
   edited('toolbox_showcase', {
     facts: (j) => {
       j.facts.known_here = { ...j.facts.lux_known, value_type: { type: 'bool', default: true } };
@@ -43,6 +44,12 @@ export const den = (hp = 40, chance = 100) =>
     'areas/traps/npcs/chief': (j) => {
       Object.assign(j.hp, { maximum: hp, start: hp });
       j.attack.chance = chance;
+    },
+    'areas/traps/rooms/chief_den': (j) => {
+      if (shut)
+        j.exits.south.locks = {
+          traverse: { op: 'fact_compare', fact: 'known_here', equals: false },
+        };
     },
     cartridge: (j) => (j.entry = 'chief_den'),
   });

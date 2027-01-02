@@ -10,6 +10,7 @@ import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
 import { book, nodes } from './__tests__/polish-book.test.ts';
 
 const { SkillsPage } = await import('./skills.tsx');
+const { LABEL } = await import('./labels.ts');
 
 // The showcase with flamma and lux known from the start, the game starting in a lit crypt beside the wight (8 hp,
 // one flamma kills it) and the lantern, with `ash` ash for lux. `den` starts in the goblin den
@@ -74,6 +75,7 @@ test("a foe's list casts on the Combat page, into its log, until the foe dies", 
   b.tap('Take the lantern'); // lux is offered on the held lantern, never on the foe
   b.tap('wight, open');
   b.tap('Attack a wight');
+  b.tap(LABEL.hotbarOpener); // the dock's list holds the foe's spells
   assert.ok(!b.labels().includes('Lux, cast on…'), "only the foe's own spells in its list");
   b.tap('Cast a spell on the wight…'); // named by the foe, with no foe line above it
   b.tap('Flamma, cast flamma on a wight'); // the wight lives: the fight goes on
@@ -83,6 +85,7 @@ test("a foe's list casts on the Combat page, into its log, until the foe dies", 
   );
   assert.ok(b.p.screen().combatLog.includes(FLAMMA));
   assert.ok(b.p.screen().log.includes(FLAMMA), 'the room log is the full record, combat too');
+  b.tap(LABEL.hotbarOpener);
   b.tap('Cast a spell on the wight…');
   b.tap('Flamma, cast flamma on a wight');
   assert.ok(b.labels().includes('Back to World'), 'the closed fight keeps its page');
@@ -194,6 +197,7 @@ test("opening a second foe's Cast a spell… closes the first", (t) => {
   t.after(() => b.sql.close());
   b.tap('Two goblins, open');
   b.tap(/^Attack/);
+  b.tap(LABEL.hotbarOpener);
   const options = () =>
     b.draw().filter((n) => n.props?.accessibilityLabel === 'Cast a spell on the goblin…');
   assert.equal(options().length, 2, b.labels().join(' | '));

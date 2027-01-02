@@ -24,7 +24,7 @@ const HotbarGlyph = lazy(() => import('./HotbarGlyph.tsx'));
 
 // The Combat page's own verbs, by command: their cards stay in the scroll, never a slot.
 const VERBS = ['stand', 'flee', 'bandage', 'cast', 'look', 'scan', 'move', 'clear_queue'];
-const PAGE = 'hotbar'; // the opener's list in Combat's one-open-list state
+export const hotbarPage = 'hotbar'; // the opener's list in Combat's one-open-list state
 
 type Cooldown = { ends_at?: number; duration?: number };
 // `reason` is the refusal's word ('' when offered); `b` what a ready press sends.
@@ -127,6 +127,13 @@ function SlotButton(p: { s: Slot; view: GameView; press: (b: Button) => void }) 
   );
 }
 
+const strip = {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  gap: space.xl,
+  paddingBottom: space.lg,
+} as const;
+
 /**
  * The Combat hotbar: three slots and the opener, fixed under the Combat page's scroll.
  * - Use: Combat's Page `strip`, while a fight is on.
@@ -142,15 +149,16 @@ function SlotButton(p: { s: Slot; view: GameView; press: (b: Button) => void }) 
 export function Hotbar(p: Props) {
   const slots = slotsOf(p.view, p.buttons, p.text);
   const [shown, setShown] = p.shown;
-  const open = shown?.page === PAGE;
+  const open = shown?.page === hotbarPage;
   const press = usePress('selection');
   const thin = useThin(press, false);
-  if (!slots.length) return null;
+  const dock = !!p.view.combat?.moves; // its row stands whatever is offered: the opener holds the rest
+  if (!slots.length && !dock) return null;
   return (
     <View
       role="group"
       aria-label={LABEL.hotbar}
-      style={{ flexDirection: 'row', justifyContent: 'center', gap: space.xl, padding: space.lg }}
+      style={[strip, { paddingTop: dock ? space.xs : space.lg }]}
     >
       {[0, 1, 2].map((i) =>
         slots[i] ? (
@@ -168,7 +176,7 @@ export function Hotbar(p: Props) {
         accessibilityLabel={LABEL.hotbarOpener}
         aria-expanded={open}
         onPress={press.commit(() =>
-          setShown(open ? undefined : { page: PAGE, label: LABEL.hotbar }),
+          setShown(open ? undefined : { page: hotbarPage, label: LABEL.hotbar }),
         )}
         style={thin}
       >
@@ -178,24 +186,30 @@ export function Hotbar(p: Props) {
   );
 }
 
+export const slotList = (p: {
+  view: GameView;
+  buttons: Button[];
+  text: (key: string) => string;
+}): Pick => ({
+  label: LABEL.hotbar,
+  rows: slotsOf(p.view, p.buttons, p.text).map((s) =>
+    s.reason || !s.b
+      ? { label: s.label, reason: s.reason }
+      : { b: s.b, label: s.label, name: s.label },
+  ),
+});
+
 /**
  * The opener's list: every slot filler, the three slots included, as Action cards in their order.
- * - Use: the end of Combat's response cards, while the opener is open.
+ * - Use: the end of Combat's response cards, while the opener is open, in a world without moves (else Dock.tsx's list).
  * - Rules: as a Pick list's rows: opening focuses the first available row; a row press sends and
  *   closes, unless an action is pending; Escape closes; closing puts focus back on the opener.
  * - Story: CombatPage.stories.tsx
  */
 export function HotbarList(p: Props & { pending?: boolean }) {
   const [shown, setShown] = p.shown;
-  const open = shown?.page === PAGE ? shown.label : undefined;
-  const list: Pick = {
-    label: LABEL.hotbar,
-    rows: slotsOf(p.view, p.buttons, p.text).map((s) =>
-      s.reason || !s.b
-        ? { label: s.label, reason: s.reason }
-        : { b: s.b, label: s.label, name: s.label },
-    ),
-  };
+  const open = shown?.page === hotbarPage ? shown.label : undefined;
+  const list = slotList(p);
   const { first, sent } = useFocus(open, p.view, [list]);
   if (!open) return null;
   const close = () => {

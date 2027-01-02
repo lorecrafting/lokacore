@@ -35,6 +35,7 @@ type CardProps = (
       link?: string;
       wait?: Wait;
       focus?: (on: boolean) => void;
+      told?: (sentence: string) => void;
     }
 ) & { ref?: Ref<View> };
 /**
@@ -56,7 +57,8 @@ type CardProps = (
  * - Effects: a card lifts with a selection haptic; an unavailable press does not lift, its reason
  *   dries and it gives a warning haptic. With `wait` (the rise card, book-ui.md, Spirit state) it has
  *   no reason: a countdown ring leads its label, the two centred, its value the whole seconds left;
- *   ready, the rise card's label stays centred (`centred`).
+ *   ready, the rise card's label stays centred (`centred`). With `told` (the fight's dock) the press hands its sentence
+ *   to the page's log and the card keeps its height.
  * - Story: ActionCard.stories.tsx
  */
 export function ActionCard(p: CardProps) {
@@ -111,17 +113,17 @@ function Available(
 // An open list's rows, inset as the option's children; Escape anywhere in it closes it.
 export const rows = (k: Pick, first: Ref<View>, press: (b: Button) => void, close: () => void) => (
   <View style={{ paddingLeft: space.lg }} {...onKey((key) => key === 'Escape' && close())}>
-    <Cards>
-      {k.rows.map((r, i) => (
-        <ActionCard
-          key={i}
-          ref={r === k.rows.find((o) => 'b' in o) ? first : undefined}
-          {...('b' in r ? { ...r, press } : r)}
-        />
-      ))}
-    </Cards>
+    <Cards>{rowCards(k, first, press)}</Cards>
   </View>
 );
+export const rowCards = (k: Pick, first: Ref<View>, press: (b: Button) => void) =>
+  k.rows.map((r, i) => (
+    <ActionCard
+      key={i}
+      ref={r === k.rows.find((o) => 'b' in o) ? first : undefined}
+      {...('b' in r ? { ...r, press } : r)}
+    />
+  ));
 
 // Opening focuses the first row. `sent` is the option whose row was pressed: the next view keeps
 // focus on it, or moves it to the page title when the option went (also a shop page's sold row).
