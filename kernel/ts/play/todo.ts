@@ -12,11 +12,11 @@ import { saidLine } from './scene_choice.ts';
 export type Todo = { file: string; words: number; placeholders: string[] };
 
 /** The source tree's regular files, relative, text.json first (a key's definition beats a
- * mention); checkpoints are the author's, not the cartridge's. */
+ * mention); checkpoints and kept releases are the author's, not the cartridge's. */
 export const files = (dir: string, under = ''): string[] =>
   readdirSync(join(dir, under), { withFileTypes: true })
     .flatMap((f) => (f.isDirectory() ? files(dir, join(under, f.name)) : join(under, f.name)))
-    .filter((rel) => !rel.startsWith('checkpoints/'))
+    .filter((rel) => !/^(checkpoints|releases)\//.test(rel))
     .sort() // readdir order differs by platform
     .sort((a, b) => Number(b === 'text.json') - Number(a === 'text.json'));
 

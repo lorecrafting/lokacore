@@ -531,7 +531,7 @@
   "topics": [],
   "combat": {
    "encounter_id": "d8de6604-8212-8c0d-a187-64bf21f91e3c",
-   "opponent_id": "135171af-5b84-8628-8519-bc1738128ab5",
+   "opponent_id": "75f897a7-95d4-820a-b04c-ad39ff8e506e",
    "name": "npc.goblin.short",
    "words": {
     "article": "a",
@@ -541,7 +541,7 @@
    "band": "hurt",
    "active_opponents": [
     {
-     "id": "135171af-5b84-8628-8519-bc1738128ab5",
+     "id": "75f897a7-95d4-820a-b04c-ad39ff8e506e",
      "name": "npc.goblin.short",
      "words": {
       "article": "a",
@@ -666,7 +666,7 @@
   ],
   "entities": [
    {
-    "id": "135171af-5b84-8628-8519-bc1738128ab5",
+    "id": "75f897a7-95d4-820a-b04c-ad39ff8e506e",
     "name": "npc.goblin.short",
     "words": {
      "article": "a",
@@ -695,7 +695,7 @@
     "band": "hurt",
     "contents": [
      {
-      "id": "506d2f7d-21b2-87df-a059-52ebdb1c424c",
+      "id": "a8ee2187-2d65-80a7-9d7c-a5c1a0df7451",
       "name": "item.ear.short",
       "words": {
        "article": "a",
@@ -704,7 +704,7 @@
       "description": "item.ear.description",
       "kind": "item",
       "actions": [],
-      "container_id": "135171af-5b84-8628-8519-bc1738128ab5"
+      "container_id": "75f897a7-95d4-820a-b04c-ad39ff8e506e"
      }
     ]
    },

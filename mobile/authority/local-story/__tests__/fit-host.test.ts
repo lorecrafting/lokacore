@@ -1,6 +1,6 @@
 // What the tests of a fit share: releases edited from a cartridge, and a save read back row by row.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -80,6 +80,15 @@ export const sql = (dir: string, statement: string) => {
   const save = new DatabaseSync(join(dir, 'save.db'));
   save.exec(statement);
   save.close();
+};
+
+/** Zeroes the first page of one table or index of the file. */
+export const damage = (path: string, name: string) => {
+  const file = new DatabaseSync(path);
+  const { n } = file.prepare('SELECT rootpage AS n FROM sqlite_master WHERE name = ?').get(name)!;
+  const size = Number(file.prepare('PRAGMA page_size').get()!.page_size);
+  file.close();
+  writeFileSync(path, readFileSync(path).fill(0, (Number(n) - 1) * size, Number(n) * size));
 };
 
 export const showcase = read('protocol/fixtures/toolbox_showcase_hash.json') as Bundled;

@@ -37,7 +37,7 @@ import { effectStores, pageLight, readingSize } from './book/reading.ts';
 import { LABEL } from './book/labels.ts';
 import { locked } from './book/words.ts';
 import chapter from '../../protocol/fixtures/toolbox_showcase_hash.json';
-import carries from './carries.json'; // the older releases this one opens the saves of (docs/system/save.md)
+import carries from '../../cartridges/toolbox_showcase/releases/carries.json'; // written by `bin/loka release`
 import { SaveError } from './SaveError';
 
 // The bundled fonts (OFL, book/fonts/OFL-*.txt); the shell loads them, the renderer only names them.
@@ -53,8 +53,7 @@ export const fonts = {
 // deletes the file (expo refuses to delete an open database).
 // deleteDatabaseSync leaves a -journal; SQLite discards one beside a new, empty file.
 // The bundled chapter is the toolbox showcase (retired chapter: docs/decisions/owner-decision-retire-first-chapter-2026-10-21.md). One fixed
-// save name: web keeps a storage slot per file, so after a content change or a kernel_api bump the pinned-release
-// refusal offers Start over; earlier chapters' saves stay untouched.
+// save name: web keeps a storage slot per file. A save of a release this one does not carry is refused and kept.
 // ponytail: no story picker until the approved release needs one.
 // The author preview (metro.config.js) keeps one save per kernel_api and clock, never the release save: the
 // browser keeps a pool file for each save for good, so a save per edit would pile up (loka-wfrgk.58). A
@@ -101,6 +100,7 @@ const createSession = (open: () => Db) =>
       latency:
         Platform.OS === 'web' ? undefined : { host: 'hermes_ios', now: () => performance.now() },
       kernel_version,
+      renews: __DEV__,
       // The author preview plays the one seed and frozen clock of `bin/loka check` (no random: the
       // template world); only its dev clock can move them, so any other dev build keeps real time.
       ...(devClock

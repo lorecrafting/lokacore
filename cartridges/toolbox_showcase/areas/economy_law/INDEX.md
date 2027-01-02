@@ -51,10 +51,20 @@ yard_candle_02 in yard_crate
 yard_crate @vault_yard  immune.0 -> statuses/growing, immune.1 -> statuses/growing_croft
 yard_purse held by mark
 
-## Dialogues and scenes (3)
+## Dialogues and scenes (13)
+chandler_talk
+clerk_b_talk
 clerk_fine
+clerk_talk
+guard_talk
+jailer_after
 jailer_broke
 jailer_talk
+merchant_robbed
+merchant_talk
+smith_talk
+watchman_talk
+yard_chandler_talk
 
 ## Reactions (2)
 charge @cell

@@ -124,7 +124,7 @@ defmodule Loka.ContentTest do
                [d("DUPLICATE_KEY", "actions/talk.policy.items[0].op")]
     end
 
-    # Break: a checkpoint file (author preview) reads as a stray .json.
+    # Break: a checkpoint file (author preview) or a kept release's list reads as a stray .json.
     test "UNKNOWN_FIELD: stray .json files (dot directories too), an authored key, an unregistered field",
          %{tmp_dir: tmp} do
       assert errors(tmp, %{
@@ -132,6 +132,7 @@ defmodule Loka.ContentTest do
                "policies/x.json" => @present,
                ".hidden/x.json" => @present,
                "checkpoints/start.json" => %{"steps" => []},
+               "releases/carries.json" => [],
                "notes.txt" => {:raw, "ignored"},
                "actions/talk.json" => Map.put(@talk, "key", "talk"),
                "cartridge.json" => Map.merge(@manifest, %{"unregistered" => true, "key" => "c"})

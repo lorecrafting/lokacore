@@ -18,6 +18,13 @@ keeper @wayside_shrine
 ## Items (1)
 net @shore_steps
 
+## Dialogues and scenes (5)
+idony_doze
+idony_found
+idony_talk
+keeper_knows
+keeper_talk
+
 ## Reactions (4)
 keeper_line_1
 keeper_line_2

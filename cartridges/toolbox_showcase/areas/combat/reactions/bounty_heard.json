@@ -1,0 +1,17 @@
+{
+  "on": {
+    "event": "story_point_reached",
+    "story_point": "bounty_taken"
+  },
+  "when": {
+    "op": "time_window",
+    "from": 6,
+    "to": 21
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.bounty_heard"
+    }
+  ]
+}

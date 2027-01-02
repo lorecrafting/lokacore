@@ -4,14 +4,14 @@ An area folder's rules: [Cartridge layout](../../../docs/BUILDERS-GUIDE.md#cartr
 
 | area                                | rooms | npcs | items | quests | dialogues | reactions | other |
 | ----------------------------------- | ----- | ---- | ----- | ------ | --------- | --------- | ----- |
-| [combat](combat/INDEX.md)           | 5     | 7    | 8     | 1      | 3         | 4         | 10    |
-| [economy_law](economy_law/INDEX.md) | 11    | 12   | 20    | 0      | 3         | 2         | 20    |
-| [fell_road](fell_road/INDEX.md)     | 7     | 3    | 23    | 0      | 1         | 23        | 13    |
-| [homestead](homestead/INDEX.md)     | 13    | 4    | 56    | 0      | 2         | 22        | 45    |
-| [hub](hub/INDEX.md)                 | 1     | 1    | 2     | 0      | 0         | 0         | 0     |
-| [low_wardle](low_wardle/INDEX.md)   | 7     | 5    | 8     | 0      | 7         | 14        | 19    |
-| [magic](magic/INDEX.md)             | 6     | 5    | 14    | 1      | 5         | 10        | 11    |
-| [tidewater](tidewater/INDEX.md)     | 7     | 2    | 1     | 0      | 0         | 4         | 5     |
+| [combat](combat/INDEX.md)           | 5     | 7    | 8     | 1      | 9         | 6         | 10    |
+| [economy_law](economy_law/INDEX.md) | 11    | 12   | 20    | 0      | 13        | 2         | 20    |
+| [fell_road](fell_road/INDEX.md)     | 7     | 3    | 23    | 0      | 8         | 24        | 13    |
+| [homestead](homestead/INDEX.md)     | 13    | 4    | 56    | 0      | 4         | 22        | 45    |
+| [hub](hub/INDEX.md)                 | 1     | 1    | 2     | 0      | 3         | 1         | 0     |
+| [low_wardle](low_wardle/INDEX.md)   | 7     | 5    | 8     | 0      | 19        | 26        | 19    |
+| [magic](magic/INDEX.md)             | 6     | 5    | 14    | 1      | 5         | 12        | 11    |
+| [tidewater](tidewater/INDEX.md)     | 7     | 2    | 1     | 0      | 5         | 4         | 5     |
 | [traps](traps/INDEX.md)             | 7     | 4    | 2     | 0      | 0         | 7         | 17    |
 | [withy_end](withy_end/INDEX.md)     | 15    | 10   | 52    | 1      | 26        | 73        | 65    |
 | (root)                              | 0     | 0    | 5     | 1      | 2         | 60        | 57    |

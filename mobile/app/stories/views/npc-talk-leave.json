@@ -782,6 +782,36 @@
       "reason": {
        "code": "invalid_state"
       }
+     },
+     {
+      "available": false,
+      "action_key": "nell_talk_cold",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
+     },
+     {
+      "available": false,
+      "action_key": "nell_talk_warm",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": [],
+      "reason": {
+       "code": "invalid_state"
+      }
      }
     ],
     "shop": [
@@ -954,6 +984,11 @@
     {
      "choice_id": "leave",
      "label": "dialogue.nell_talk.leave",
+     "available": true
+    },
+    {
+     "choice_id": "mill",
+     "label": "dialogue.nell_talk.mill",
      "available": true
     }
    ]

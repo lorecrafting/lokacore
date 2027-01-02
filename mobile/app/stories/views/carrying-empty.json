@@ -764,6 +764,18 @@
     "actions": [
      {
       "available": true,
+      "action_key": "hob_talk",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": []
+     },
+     {
+      "available": true,
       "action_key": "whisper",
       "label": "action.whisper",
       "target": {

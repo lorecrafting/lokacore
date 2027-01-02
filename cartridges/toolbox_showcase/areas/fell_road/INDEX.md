@@ -41,10 +41,17 @@ smithy_bucket @smithy  vessel.initial.kind -> liquids/water
 smithy_torch @smithy
 trough_skin @shepherd_hut  vessel.initial.kind -> liquids/water
 
-## Dialogues and scenes (1)
+## Dialogues and scenes (8)
+drover_talk
+orla_robbed
+orla_shelf
+orla_talk
+wat_ash
 wat_letter  policy.items.0.quest -> quests/carry_letter, policy.items.1.item -> items/letter, quest -> quests/carry_letter, roles.letter.item -> items/letter
+wat_read  policy.items.0.quest -> quests/carry_letter
+wat_talk
 
-## Reactions (23)
+## Reactions (24)
 chilled_enter @fell_top  steps.0.status -> statuses/chilled
 chilled_fold @the_fold  steps.0.status -> statuses/chilled
 chilled_hour  steps.0.status -> statuses/chilled
@@ -52,6 +59,7 @@ fire_spreads
 flamma_sparks
 fold_song  steps.0.status -> statuses/heartened
 kindle
+orla_watches @fell_top
 overheated_enter @fell_top
 overheated_fold @the_fold
 overheated_hour
@@ -87,4 +95,4 @@ statuses/windburnt
 ## Crosses the border
 Names other areas' rooms: wat.schedule_cases.14.0.room -> low_wardle/warden_gate; fell_gate.exits.south.to -> hub/crossroads_inn; fell_gate.exits.west.to -> homestead/holding_lane; fell_top.exits.north.to -> withy_end/withy_road
 Named from the root: fell_road/parched <- liquids/water (cures.0); fell_road/wat <- reactions/tam_hears_wat (when.npc); fell_road/wat <- reactions/wat_at_gate (on.npc)
-Names the root: quests/carry_letter (wat_letter); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench); statuses/heartened (orla, fold_song, song, song_orla); statuses/chilled (wat, chilled_enter, chilled_fold, chilled_hour, wat_frost); statuses/soaked (soaked_enter, soaked_fold, soaked_hour, wat_rain)
+Names the root: quests/carry_letter (wat_letter, wat_read); items/letter (wat_letter); liquids/draught (cask, fold_cask); statuses/well_fed (fold_loaf_1, fold_loaf_2, hut_loaf); liquids/water (fold_skin, smithy_bucket, trough_skin, quench); statuses/heartened (orla, fold_song, song, song_orla); statuses/chilled (wat, chilled_enter, chilled_fold, chilled_hour, wat_frost); statuses/soaked (soaked_enter, soaked_fold, soaked_hour, wat_rain)

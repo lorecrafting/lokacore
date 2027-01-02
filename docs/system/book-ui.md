@@ -775,7 +775,8 @@ players, a retry where a retry can clear the cause. The
 save-error screen has no GameView, so no phase; it shows a headline and at most
 one plain line under it, never a raw kind or code and never the headline repeated; where the cause is
 not known and Start over is not offered, the line goes on "Your save is kept. Please don't delete the
-app." (owner, 2026-12-31, loka-zsnco), so that no one deletes a sound save; the
+app." (owner, 2026-12-31, loka-zsnco), so that no one deletes a sound save; a save of another version that this
+one does not open has those words as its line, and no Start over ([refusals](save.md#opening-a-story)); the
 browser's save-file lock reads "Loka is already open in another tab." On web, that lock and the
 save worker's timeout (Safari; its line is that one) add a
 **Try again** Control that reloads the page to open the save again in a fresh worker; while the

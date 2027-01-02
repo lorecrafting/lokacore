@@ -81,9 +81,11 @@ turnip_02 @larder
 turnip_03 @larder
 watering_can @farm_yard  vessel.initial.kind -> liquids/water
 
-## Dialogues and scenes (2)
+## Dialogues and scenes (4)
 carpenter_lessons
 cook_lesson  choices.cooking.steps.0.skill -> skills/cooking
+cook_talk
+farmer_talk
 
 ## Reactions (22)
 cot_rest @holding_lane

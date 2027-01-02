@@ -1304,6 +1304,17 @@
         "player"
       ],
       "meaning": "Orla saw the player go off with her cask or her lute."
+    },
+    "bounty_collected": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Orla saw the player go off with her cask or her lute."
     }
   }
 }

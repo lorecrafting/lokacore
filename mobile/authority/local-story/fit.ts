@@ -28,13 +28,29 @@ import { CatchUpRefusedError, ClockDriver } from './elapsed.ts';
 import { natural } from './elapsed-store.ts';
 import type { Story } from './save.ts';
 import { damaged } from './shape-save.ts';
-import { load, transaction, UPSERT, type Db, type Meta } from './store.ts';
+import { corrupt, load, transaction, UPSERT, type Db, type Meta } from './store.ts';
 
 /**
  * An older release whose kept saves were played in this one before it went out. `into` is this one's rules_hash as
  * it was tried: beside any other cartridge the entry carries nothing.
  */
 export type Carried = { rules_hash: string; kernel_api: string; into: string };
+const SHAPE = { into: /^[0-9a-f]{64}$/, kernel_api: /^\d+\.\d+$/, rules_hash: /^[0-9a-f]{64}$/ };
+
+/**
+ * The list as the release `into` may use it. One entry that is not whole, is there twice or was tried in another
+ * release, and nothing is carried: an older save is then refused, and kept.
+ */
+export function carriedInto(into: string, list: unknown): readonly Carried[] {
+  const whole = (c: Record<string, unknown> | null) =>
+    !!c &&
+    Object.keys(c).sort().join() === Object.keys(SHAPE).join() &&
+    Object.entries(SHAPE).every(([k, form]) => typeof c[k] === 'string' && form.test(c[k])) &&
+    c.into === into;
+  const good = Array.isArray(list) && list.every(whole);
+  const pairs = good && new Set(list.map((c) => `${c.rules_hash} ${c.kernel_api}`));
+  return pairs && pairs.size === list.length ? list : [];
+}
 type Pin = Meta['pin'];
 
 /** What a pin says of the release it names (10 §32). */
@@ -59,11 +75,8 @@ const carrier = (releases: readonly Release[], pin: Pin) =>
     ({ carries, fresh: { cartridge } }) =>
       pin.cartridge_id === cartridge.manifest.id &&
       pin.cartridge_version === cartridge.manifest.version &&
-      carries?.some(
-        (c) =>
-          c.rules_hash === pin.rules_hash &&
-          c.kernel_api === pin.kernel_api &&
-          c.into === rulesHash(cartridge),
+      carriedInto(rulesHash(cartridge), carries).some(
+        (c) => c.rules_hash === pin.rules_hash && c.kernel_api === pin.kernel_api,
       ),
   );
 
@@ -232,6 +245,16 @@ function tried(db: Db, release: Release, pin: Pin, names: readonly string[], hos
 const unsaved = () => {
   throw new Error('no save to fit'); // mutate-skip: never reached, `pin` came from the save row this would make
 };
+
+/** Whether a save that no release opens is damaged whatever the release: a table, its identity or a row does not parse. */
+export function broken(db: Db, fresh: World): boolean {
+  try {
+    return !load(db, fresh, unsaved, true, (state) => state); // dev: what parses and does not fit throws
+  } catch (e) {
+    if (corrupt(e)) throw e;
+    return false; // mutate-skip: what falling off the end answers too
+  }
+}
 
 /** The save's identity once its pin has moved, in one transaction with the rows a fit writes (save.md). */
 export function repin(db: Db, meta: Meta, to: Record<string, unknown>, rows: Changed = []): Meta {

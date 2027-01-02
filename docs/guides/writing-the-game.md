@@ -362,6 +362,14 @@ expect quest.bell_rope.name (active)
 To read one path's output: `bin/loka play <compiled file> --path <path file>`. Its seed is fixed, so a chance roll comes out
 the same every run.
 
+## Before each release
+
+Run `bin/loka release cartridges/<name>`. It opens the saves it kept of your older releases in this one and plays on for about a
+minute. When it passes, commit the cartridge's `releases/` folder (a private cartridge's stays with its private source) and
+build the app. When it fails it names what is wrong and nothing is written: put back the name you
+removed or renamed, or mend what the save ran into, and run it again. After a release, add and change, and never remove or rename: close a
+room off instead ([what it checks](../system/save.md#the-release-check)).
+
 ## Read the area index
 
 `bin/loka index cartridges/<name>` writes `areas/INDEX.md` and one `areas/<area>/INDEX.md` for a

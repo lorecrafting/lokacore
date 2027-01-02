@@ -11,7 +11,7 @@ import { startWorld } from '../../../kernel/ts/src/runtime/fresh.ts';
 import { newWorld } from '../../../kernel/ts/src/runtime/world.ts';
 import { CartridgeError, corrupt, identityOf, load, reconcile, replace } from './store.ts';
 import type { Db, Meta } from './store.ts';
-import { fitted, listed, opens, pinOf, repin, type Carried } from './fit.ts';
+import { broken, fitted, listed, opens, pinOf, repin } from './fit.ts';
 import { chronicle } from './chronicle.ts';
 import { narration } from './narration.ts';
 import { opener } from './combat-receipt.ts';
@@ -44,7 +44,7 @@ export type Reply =
   | Saved;
 
 /** An installed release (10 §16); the app bundles them newest first and downloads none (PREP-03). */
-export type Release = { content_hash: string; fresh: World; carries?: readonly Carried[] };
+export type Release = { content_hash: string; fresh: World; carries?: unknown };
 
 /**
  * What the host supplies besides the releases: the build's kernel version (ADR-075 RunIds) and a
@@ -69,8 +69,7 @@ const SAVE_FORMAT = 'loka-save-v2';
 /**
  * The story saved in `db`, on the installed release its pin names (10 §32, OFF-11) or one whose words alone
  * differ, to which the pin then moves (save.md, When only words changed), or one that carries it and it fits
- * (When the rules changed), or the newest
- * release's fresh world saved at revision 0 as a new save pinning it. Its idempotency scope is
+ * (When the rules changed), or the newest release's fresh world saved at revision 0 as a new save pinning it. Its idempotency scope is
  * the save's lineage and the world's character; its actor is the character. Not opened, nothing
  * written: a newer format (`unsupported_save_format`, checked first; the player updates the app,
  * 10 §§31-32), and, offering only the player's new game (settled as any; reopen once `replaced`),
@@ -91,12 +90,11 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
     const saved = identityOf(db);
     if (saved?.format === SAVE_FORMAT || (host.time && fresh.cartridge.manifest.time_policy))
       s.recoveryHeader = saved ? { format: saved.format, run_id: saved.run_id } : null;
-    const format = saved?.format; // a higher loka-save-vN: a newer app's; other than ours: corrupt
-    const problem = formatProblem(format);
+    const problem = formatProblem(saved?.format); // a higher loka-save-vN: a newer app's; other than ours: corrupt
     if (problem === 'unsupported_save_format')
       return {
         kind: 'unsupported_save_format' as const,
-        format,
+        format: saved?.format,
         supported: ['loka-save-v1', SAVE_FORMAT],
       };
     if (saved && (problem || !saved.pin)) return refuse({ kind: 'save_corrupt' as const });
@@ -104,6 +102,7 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
     const pin = saved?.pin && fitted(db, releases, saved.pin, host);
     const release = pin ? opens(releases, pin) : releases[0];
     const installed = releases.map((r) => r.content_hash);
+    if (!release && broken(db, fresh)) return refuse({ kind: 'save_corrupt' as const });
     if (!release)
       return refuse({ kind: 'pinned_release_missing' as const, pinned: pin!, installed });
     const base = pin ? pinned(release, pin) : drawn(release, host);

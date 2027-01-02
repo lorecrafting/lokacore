@@ -23,17 +23,6 @@
     }
   },
   "choices": {
-    "collect": {
-      "label": "dialogue.aldous_yard.collect",
-      "narration": "narration.aldous_yard.collect",
-      "once": true,
-      "policy": {
-        "op": "quest_state",
-        "quest": "bounty",
-        "state": "resolved"
-      },
-      "story_point": "bounty_paid/paid"
-    },
     "leave": {
       "label": "dialogue.aldous_talk.leave",
       "narration": "narration.aldous_talk.leave"

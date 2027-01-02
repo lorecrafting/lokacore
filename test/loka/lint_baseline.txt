@@ -18,9 +18,6 @@ toolbox_showcase areas/homestead/actions/saw.json: policy refuses with no reason
 toolbox_showcase areas/tidewater/actions/search_cleft.json: policy refuses with no reason
 toolbox_showcase areas/traps/actions/search_floor.json: policy refuses with no reason
 toolbox_showcase areas/fell_road/actions/shove_drover.json: policy refuses with no reason
-toolbox_showcase areas/low_wardle/actions/think_hall_lectern.json: policy refuses with no reason
-toolbox_showcase areas/low_wardle/actions/think_lectern.json: policy refuses with no reason
-toolbox_showcase areas/low_wardle/actions/think_letter.json: policy refuses with no reason
 toolbox_showcase actions/water_croft.json: policy refuses with no reason
 toolbox_showcase actions/water_plot.json: policy refuses with no reason
 toolbox_showcase cartridge.json: world.bands have no normal band below 100%

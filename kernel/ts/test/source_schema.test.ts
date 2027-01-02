@@ -24,7 +24,7 @@ test('every committed cartridge source file validates against its kind schema', 
   for (const cart of readdirSync(join(root, 'cartridges'))) {
     const base = join(root, 'cartridges', cart);
     for (const entry of readdirSync(base)) {
-      if (entry === 'checkpoints') continue; // recorded walks, not compiled source
+      if (['checkpoints', 'releases'].includes(entry)) continue; // recorded walks and saves, not compiled source
       const path = join(base, entry);
       const sources = statSync(path).isDirectory()
         ? // areas/<area>/<dir>/<file> takes the schema of <dir>; areas/<area>.json is an `areas` bundle

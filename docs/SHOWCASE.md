@@ -8,9 +8,10 @@ one playable cartridge where finished mechanics meet each other, so a pair that 
 own sampler shows up here ([owner decision](decisions/owner-decision-showcase-2026-10-10.md)).
 Integration rows such as W22 Fire live in it. It replaced the retired first chapter as the regression fixture.
 
-**Coverage** (2026-12-30, Beads `loka-jc23s`, `node kernel/ts/play/coverage.ts <artifact>` over the 29
-showcase transcripts, `walk_*` included): 126 of 141 reactions fired, 49 of 53 scripted actions completed,
-26 of 34 choices taken, 3 of 3 quests done.
+**Coverage** (2027-01-01, Beads `loka-dsq9y.1`, `node kernel/ts/play/coverage.ts <artifact>` over the 29
+showcase transcripts, `walk_*` included): 148 of 237 reactions fired, 49 of 102 scripted actions completed,
+28 of 244 choices taken, 3 of 4 quests done. No walk enters Withy End yet, and no walk asks anybody about
+anybody else: `showcase_*.test.ts` and `paths/` hold those.
 To re-pin a `walk_*` transcript after a content change, run `node kernel/ts/play/record.ts <transcript.jsonl>`: it replays the transcript's own commands and rewrites it. To record a new walk, drive `Rec` in a script (`new Rec(ctx)`, its moves, `r.save(out)`).
 
 ## Structure

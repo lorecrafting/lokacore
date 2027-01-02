@@ -31,14 +31,22 @@ tusk held by boar
 ## Quests (1)
 bounty
 
-## Dialogues and scenes (3)
+## Dialogues and scenes (9)
+aldous_bounty
 aldous_lesson
+aldous_pay
 aldous_talk
+aldous_unpaid
 aldous_yard
+gil_fought
+gil_late
+gil_talk
 
-## Reactions (4)
+## Reactions (6)
 boar_gore  steps.0.status -> statuses/bleeding
 bounty_done
+bounty_heard
+bounty_purse
 bounty_reward
 tilt_boar_gore  steps.0.status -> statuses/bleeding
 

@@ -586,7 +586,7 @@
     "duration": 9000,
     "next_tick_at": 32400,
     "resource": "hp",
-    "per_tick": -1,
+    "per_tick": -2,
     "tick_every": 7200,
     "kind": "debuff"
    }

@@ -1723,6 +1723,7 @@
   "npc.yard_chandler.room": "A [chandler](yard_chandler) keeps a one-candle stall.",
   "npc.yard_chandler.short": "the yard chandler",
   "profession.forestry": "Forestry",
+  "profession.kitchen": "Kitchen",
   "profession.scout": "Scout",
   "profession.woodcraft": "Woodcraft",
   "quest.bounty.abandoned": "You gave up the bounty.",
@@ -2759,8 +2760,6 @@
   "dialogue.aldous_talk.gil": "Ask about the man on the gate",
   "narration.aldous_talk.gil": "\"Gil? Good spear. No initiative,\" says Aldous. \"Shout to him at the yard gate before you go in, and he'll be ready. Don't, and he'll watch.\"",
   "dialogue.aldous_bounty.prompt": "Aldous nods at the gate. \"He's still standing,\" he says. \"I don't pay for standing.\"",
-  "dialogue.aldous_yard.collect": "Take the bounty",
-  "narration.aldous_yard.collect": "Aldous counts ten pennies into your hand, and then counts them again, out loud, so that you will know he did.",
   "dialogue.aldous_unpaid.prompt": "\"The raider's down,\" says Aldous, \"and nobody had asked me for the money first. That's the way I like it.\"",
   "dialogue.gil_talk.prompt": "\"Raider,\" says Gil, without taking his eyes off him. \"We've been looking at each other since breakfast.\"",
   "dialogue.gil_talk.bounty": "Ask what the raider is worth",
@@ -2813,5 +2812,13 @@
   "dialogue.cook_talk.prompt": "\"The farmer's anybody's for an apple,\" says the cook. \"Don't bring her a rat. Somebody brought her a rat.\"",
   "dialogue.jailer_after.prompt": "\"Nobody in, and that's how I like it,\" says the jailer. \"Mind that grate. It's looser than it looks. I've told them.\"",
   "dialogue.carpenter_lessons.wood": "Ask where the good wood is",
-  "narration.carpenter_lessons.wood": "\"There's an oak in the glade, west of the farm yard. It grows back,\" says the carpenter. \"I don't ask it how. Stand where I showed you.\""
+  "narration.carpenter_lessons.wood": "\"There's an oak in the glade, west of the farm yard. It grows back,\" says the carpenter. \"I don't ask it how. Stand where I showed you.\"",
+  "narration.letter_taken_seen": "\"That's for Wat,\" says Nell from the well, to her loaves. \"He won't like it.\"",
+  "narration.hob_spreads": "He is already leaning across the bar to the next man. It will be in Low Wardle before you are.",
+  "narration.bounty_heard": "Over the wall, somebody in the gate yard says, \"At last.\"",
+  "narration.second_word_sent": "\"She's sent another one north,\" says Hob's voice, under the floor.",
+  "narration.second_word_told": "\"This one came back,\" says Hob's voice, under the floor.",
+  "dialogue.aldous_pay.collect": "Take the bounty",
+  "narration.aldous_pay.collect": "Aldous counts ten pennies into your hand, and then counts them again, out loud, so that you will know he did.",
+  "dialogue.aldous_pay.prompt": "\"He's down,\" says Aldous. \"That's ten pennies. Hold your hand out flat.\""
 }

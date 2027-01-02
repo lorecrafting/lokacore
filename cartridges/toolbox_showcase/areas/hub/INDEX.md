@@ -12,6 +12,14 @@ hob @crossroads_inn
 loaf @crossroads_inn  edible.applies.0.status -> statuses/well_fed
 waterskin @crossroads_inn  vessel.initial.kind -> liquids/water
 
+## Dialogues and scenes (3)
+hob_asleep
+hob_heir
+hob_talk
+
+## Reactions (1)
+hob_spreads
+
 ## Crosses the border
 Names other areas' rooms: crossroads_inn.exits.down.to -> economy_law/undercroft; crossroads_inn.exits.east.to -> tidewater/shore_steps; crossroads_inn.exits.north.to -> fell_road/fell_gate; crossroads_inn.exits.south.to -> low_wardle/village_green; crossroads_inn.exits.up.to -> magic/loft; crossroads_inn.exits.west.to -> combat/drill_yard
 Names the root: statuses/well_fed (loaf); liquids/water (waterskin)

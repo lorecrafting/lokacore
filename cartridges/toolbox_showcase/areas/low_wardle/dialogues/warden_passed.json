@@ -21,11 +21,6 @@
     "leave": {
       "label": "dialogue.warden_passed.leave",
       "narration": "narration.warden_passed.leave"
-    },
-    "hal": {
-      "label": "dialogue.warden_talk.hal",
-      "narration": "narration.warden_talk.hal",
-      "asked": true
     }
   }
 }

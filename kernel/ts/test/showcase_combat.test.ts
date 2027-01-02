@@ -201,11 +201,10 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
   assert.equal(r.lines.indexOf(LEVEL_UP), r.lines.length - 1); // once, and last
   assert.deepEqual(inside(w, corpseOf(w, raider)), []);
   const after = talk(go(w, 'east').world, 'aldous');
-  assert.equal(after.opened, 'aldous_yard');
   // The bounty reaches the purse, once.
   const paid = choose(after.world, 'collect').world;
   assert.equal(pool(paid, 'pennies') - pool(w, 'pennies'), 10);
-  assert.ok(!offers(talk(paid, 'aldous').world).includes('collect'));
+  assert.equal(talk(paid, 'aldous').opened, 'aldous_yard');
 });
 
 // Breaks: Raise keeps the point or does not raise str (step 9 holds the bonus the second point gives).
