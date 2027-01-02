@@ -10,8 +10,8 @@
         "by_position": {
           "standing": 0,
           "sitting": 0,
-          "resting": 1,
-          "sleeping": 2
+          "resting": 2,
+          "sleeping": 4
         }
       }
     },

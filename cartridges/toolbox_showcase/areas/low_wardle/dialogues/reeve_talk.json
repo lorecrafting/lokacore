@@ -33,6 +33,16 @@
           "fact": "wardle_standing",
           "amount": -2
         }
+      ],
+      "narration_variants": [
+        {
+          "when": {
+            "op": "time_window",
+            "from": 21,
+            "to": 6
+          },
+          "description": "narration.reeve_talk.wrong_hall"
+        }
       ]
     }
   }

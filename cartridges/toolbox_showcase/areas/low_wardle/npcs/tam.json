@@ -24,5 +24,27 @@
   },
   "words": {
     "bare": "npc.tam.bare"
-  }
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "time_window",
+        "from": 22,
+        "to": 5
+      },
+      "description": "npc.tam.sleeps"
+    },
+    {
+      "room": "mill",
+      "description": "npc.tam.mill"
+    },
+    {
+      "room": "church",
+      "description": "npc.tam.church"
+    },
+    {
+      "room": "village_green",
+      "description": "npc.tam.green"
+    }
+  ]
 }

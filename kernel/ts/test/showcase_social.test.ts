@@ -344,7 +344,7 @@ test('social 11: on the frost fell at 19:30 the chill ticks at 21:30 while 7800 
   assert.ok(labels(x).includes('condition.chilled'));
   assert.equal(quest(x).remaining, 15000);
   x = wait(x, 21 * HOUR + 1800).world;
-  assert.deepEqual([pool(x, 'hp'), quest(x).remaining], [19, 7800]);
+  assert.deepEqual([pool(x, 'hp'), quest(x).remaining], [18, 7800]);
   assert.ok(labels(x).includes('condition.chilled'));
   atWat = go(x, 'east').world;
 });
