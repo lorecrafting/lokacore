@@ -142,7 +142,7 @@ test('the basin helps once an hour', () => {
 });
 
 // Breaks: a stolen key he never misses, or blames on nobody; a wary Corm who talks, or naps, as before; one
-// who stays wary with his key in his hand.
+// who stays wary with his key in his hand, or never misses it a second time.
 test('Corm misses his key, is wary of the stranger, and is easy again when he has it', () => {
   let w = wait(gate(hearth()), 15 * HOUR).world;
   w = play(w, key(w)).world;
@@ -157,6 +157,9 @@ test('Corm misses his key, is wary of the stranger, and is easy again when he ha
   w = take(walk(w, 'south'), 'wicket_key');
   w = say(walk(w, 'north'), 'corm', 'give').world;
   assert.equal(talk(w, 'corm').opened, 'corm_talk');
+  w = wait(w, DAY + 15 * HOUR).world;
+  w = play(w, key(w)).world;
+  assert.ok(wait(w, DAY + 16 * HOUR).lines.includes('narration.corm_misses_key'));
 });
 
 // Breaks: Merrin silent about her key taken unasked, or sharp about the one she gave.
