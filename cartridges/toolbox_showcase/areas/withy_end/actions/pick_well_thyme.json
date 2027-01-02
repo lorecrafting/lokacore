@@ -1,0 +1,112 @@
+{
+  "name": "actions.pick_cliff_thyme",
+  "aliases": [
+    "gather"
+  ],
+  "reason": "reason.pick_herb",
+  "target": {
+    "kind": "detail",
+    "room": "withy_green",
+    "detail": "withy_well"
+  },
+  "priority": 5,
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "all",
+          "items": [
+            {
+              "op": "has_item",
+              "item": "cliff_thyme_01"
+            },
+            {
+              "op": "has_item",
+              "item": "cliff_thyme_02"
+            }
+          ]
+        }
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "time_since",
+            "fact": "well_thyme_picked",
+            "at_least": 21600
+          },
+          {
+            "op": "all",
+            "items": [
+              {
+                "op": "skill_compare",
+                "skill": "careful",
+                "at_least": 1
+              },
+              {
+                "op": "time_since",
+                "fact": "well_thyme_picked",
+                "at_least": 3600
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "named",
+              "key": "cold_season"
+            }
+          },
+          {
+            "op": "skill_compare",
+            "skill": "rare_herbs",
+            "at_least": 1
+          }
+        ]
+      }
+    ]
+  },
+  "check": {
+    "key": "pick_well_thyme",
+    "kind": "opposed",
+    "skill": "herbs"
+  },
+  "craft": {
+    "yield": {
+      "items": [
+        "cliff_thyme_01",
+        "cliff_thyme_02"
+      ],
+      "from": {
+        "in": "item",
+        "item": "withy_chest"
+      }
+    }
+  },
+  "outcomes": {
+    "success": {
+      "steps": [
+        {
+          "op": "event.emit",
+          "event": "withy_done"
+        }
+      ],
+      "narration": {
+        "actor": "narration.pick_cliff_thyme.success"
+      }
+    },
+    "failure": {
+      "steps": [],
+      "narration": {
+        "actor": "narration.pick_herb.failure"
+      }
+    }
+  }
+}

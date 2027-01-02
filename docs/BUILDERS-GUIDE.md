@@ -436,6 +436,24 @@ machinery as above, so there is no separate mechanic to learn.
   variant, a reaction's `when`, or a choice's `policy`.
 - **Check:** as with regard, replay the transcript through the moment and confirm the changed line.
 
+### An action of your own, or a built-in one
+
+An action you write (`actions/<key>.json`) is for what only this place offers. Decided by the owner on 2027-01-01
+(paraphrased): authored actions are welcome, by these four rules.
+
+1. **If a built-in action fits, use it.** Water from a well is Fill (`liquid_source` on the detail), a thing on a
+   shelf is Take. A player learns a built-in once and trusts it everywhere.
+2. **It changes something** the player can use or notice later: a thing, a fact somebody speaks of, a way, a skill's
+   use. One that changes nothing is a sentence of the description.
+3. **Its label says what it really does.** A favour done once names the person ("Draw water for Hanne"); a label that
+   sounds general ("Draw water") promises the general thing.
+4. **The third copy becomes one shared piece:** a parent the others take with `extends`, or an engine mechanic when a
+   parent cannot hold it. Plan that before writing the third.
+
+- **Example** ([`pick_cliff_thyme.json`](../cartridges/toolbox_showcase/areas/withy_end/actions/pick_cliff_thyme.json)):
+  a check of Herb lore, a real herb that heals, and a time to grow back, all from parts that exist.
+- **Check:** do it, then name what is different. If you cannot, cut it.
+
 ### Two ways past every gate
 
 One barrier, several ways through, each a separate action that shares the same "is this gate still
@@ -476,13 +494,16 @@ condition that refuses.
   room; `locks.get`, `locks.put` and their `_reason` on an item (an NPC has `get` only);
   `opens_when`, `opens_reason`, `closes_when` and `closes_reason` on a barrier
   ([rules](system/mechanics.md#locks-own-words)).
-- **Example** ([`press_doors.json`](../cartridges/toolbox_showcase/areas/withy_end/barriers/press_doors.json)):
-  doors broken open cannot be pushed shut, and say so:
+- **Example** ([`wooden_door.json`](../cartridges/barrier_sampler/barriers/wooden_door.json)):
+  a door broken open cannot be pulled shut, and says so:
 
   ```json
-  "closes_when": {"op": "not", "item": {"op": "fact_compare", "fact": "press_forced", "equals": true}},
-  "closes_reason": "detail.press_boards.forced"
+  "closes_when": {"op": "fact_compare", "fact": "door_forced", "equals": false},
+  "closes_reason": "barrier.wooden_door.closes_reason"
   ```
+
+  Without a `closes_reason` the verb is not offered at all: the better choice where nothing is left to close
+  (the hospice's stove-in press).
 
 - One line serves its lock for as long as the lock refuses, so write what stays true: what is in the
   way, not what the player just did. Where two locks refuse, the exit's speaks before the room's and

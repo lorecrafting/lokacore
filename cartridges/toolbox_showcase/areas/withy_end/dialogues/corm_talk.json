@@ -18,6 +18,13 @@
           "op": "has_item",
           "item": "wicket_key"
         }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "named",
+          "key": "corm_wary"
+        }
       }
     ]
   },
@@ -184,7 +191,17 @@
             "equals": true
           }
         ]
-      }
+      },
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "watch_smoked",
+            "equals": true
+          },
+          "description": "narration.corm_talk.ale_no_smoked"
+        }
+      ]
     },
     "feel": {
       "label": "dialogue.corm_talk.feel",

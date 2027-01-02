@@ -1,0 +1,19 @@
+{
+  "on": {
+    "event": "entity_died",
+    "room": "hospice_drain"
+  },
+  "when": {
+    "op": "fact_compare",
+    "fact": "in_deep",
+    "equals": true
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "in_deep",
+      "value": false
+    }
+  ]
+}

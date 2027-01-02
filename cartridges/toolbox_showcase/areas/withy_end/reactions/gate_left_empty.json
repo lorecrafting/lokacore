@@ -1,0 +1,30 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "withy_hearth",
+    "npc": "dagna"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 2,
+        "to": 6
+      },
+      {
+        "op": "has_tag",
+        "subject": "room",
+        "tag": "warm"
+      }
+    ]
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "heard_gate_empty",
+      "value": true
+    }
+  ]
+}
