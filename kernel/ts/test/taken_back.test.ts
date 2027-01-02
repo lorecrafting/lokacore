@@ -1,7 +1,15 @@
 // One card on the player's own body takes everything back and puts on what was worn
 // (docs/system/mechanics.md Taking your things back; loka-dsq9y.3).
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import {
+  carry,
+  showcase as release2,
+} from '../../../mobile/authority/local-story/__tests__/fit-host.test.ts';
+import { opened } from '../play/breaks.ts';
+import { partsOf } from '../play/compiled.ts';
 import { fragment } from './fragment.ts';
 import { fatal } from './death_fixture.ts';
 import { command } from './c5_bleed_fixture.ts';
@@ -217,18 +225,29 @@ test('no card on the body of another, and no reach from another room', () => {
   assert.equal(press(away, corpse).decision.kind, 'rejected');
 });
 
-// Breaks: a body a save made before `worn` was kept will not give its things back, or guesses.
-test('a body with no worn list gives everything in hand', () => {
-  const { w, corpse } = back({ cloak: 'cloak', apple: 'held' });
-  const { worn, ...origin } = w.state.created![corpse]!.origin as { worn?: string[] };
-  assert.deepEqual(worn, [id(w, 'cloak')]);
-  const old = {
-    ...w,
-    state: {
-      ...w.state,
-      created: { ...w.state.created, [corpse]: { ...w.state.created![corpse]!, origin } },
-    },
-  } as unknown as World;
-  const r = press(old, corpse);
-  assert.deepEqual(where(r.world, corpse, 'cloak', 'apple'), ['held', 'held']);
+const gz = (path: string) => gunzipSync(readFileSync(new URL(path, import.meta.url)));
+
+// A real save of release 1, played by that release's own engine (commit fe2ec358a): they wore a cloak
+// and a hat, held a scarf, died in the goblin pit and woke at the shrine.
+// Breaks: a body made before `worn` was kept closes the save, loses a thing, or puts on a guess.
+test('a body in an older save opens, and gives everything in hand', () => {
+  const release1 = partsOf(
+    gz('../../../cartridges/toolbox_showcase/releases/1/cartridge.json.gz').toString(),
+  )!;
+  const open = opened(
+    carry(release1, release2, { kernel_api: '1.168' }),
+    gz('died_in_release_1.db.gz'),
+  );
+  const w = open.game().world();
+  open.close();
+  const [corpse, { origin }] = Object.entries(w.state.created!).find(
+    ([, e]) => e.origin.kind === 'death' && e.origin.victim_id === w.body,
+  )!;
+  assert.ok(!('worn' in origin));
+  const containers = { ...w.state.containers, [w.body]: w.state.containers[corpse]! };
+  const there = { ...w, state: { ...w.state, containers } };
+  assert.equal(card(there, corpse)!.available, true);
+  const r = press(there, corpse);
+  assert.deepEqual(where(r.world, corpse, 'cloak', 'hat', 'scarf'), ['held', 'held', 'held']);
+  assert.deepEqual(said(r), ['corpse.all_back']);
 });

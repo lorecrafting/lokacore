@@ -32,6 +32,8 @@ export const LABEL = {
   // An open container's Inside page: the item page's control and the empty page's note.
   lookInside: 'Look inside',
   nothingInside: 'There is nothing inside.',
+  // One's own body, where it lies (book-ui.md, Item details and Take/Drop).
+  takeAllBack: 'Take everything back',
   // A person's page control to their Look page (loka-aqnc).
   lookPerson: 'Look',
   held: 'Held',
@@ -167,5 +169,6 @@ export const COUNT: readonly string[] = [
 export const UNAUTHORED: Record<string, string> = {
   'place.dark': "It's too dark to see...",
   'combat.sanctuary': LABEL.notHere,
+  'action.recover_corpse': LABEL.takeAllBack,
 };
 export const AT: Record<string, string> = { up: 'above', down: 'below' };

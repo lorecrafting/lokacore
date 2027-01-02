@@ -12,8 +12,9 @@ type Case = {
   revival?: boolean;
   wake?: boolean | number;
   woke?: boolean;
+  change?: (c: any) => void;
 };
-function world({ fight, revival, wake, woke = true }: Case) {
+function world({ fight, revival, wake, woke = true, change }: Case) {
   const name = fight ? 'targets_sampler' : 'recap_sampler';
   const c = JSON.parse(compiled(`cartridges/${name}`).canonical);
   c.resources[`${name}@0.0.1:resource/hp`].start = 2;
@@ -25,6 +26,7 @@ function world({ fight, revival, wake, woke = true }: Case) {
     ...(wake && { wake_after: wake === true ? 3600 : wake }),
     ...(revival && { revival: { lines: ['r.dark'], seconds: 10 } }),
   };
+  change?.(c);
   return bundled(c) as never;
 }
 type Shown = ReturnType<typeof book>;
@@ -134,3 +136,53 @@ for (const fight of [true, false])
     settle(again);
     assert.deepEqual(told(again, own), [...WAKE, ...(fight ? [] : GREETING)]);
   });
+
+// Breaks: one's own body has no card, or one under Look inside, or named as the shrine's; the reply
+// leaves the page, or says a line a thing or none; a card that can take nothing gives no reason; an
+// emptied body keeps the card or Look inside.
+test('one card on the body takes everything back, as far as it can be carried', () => {
+  const AT = 'recap_sampler@0.0.1';
+  const change = (c: any) => {
+    c.world.death.shrine.key = 'dart_room';
+    c.world.carry = { max_grams: 30 };
+    const pebble = c.items[`${AT}:item/pebble`];
+    for (const [key, room] of [
+      ['pebble', 'hall'],
+      ['flint', 'hall'],
+      ['rock', 'dart_room'],
+    ]) {
+      const location = { in: 'room', room: { ...pebble.location.room, key: room } };
+      c.items[`${AT}:item/${key}`] = { ...pebble, key, location, name: `item.${key}.short`, room_line: `item.${key}.room`, mass_grams: 15 }; // prettier-ignore
+      c.text[`item.${key}.short`] = `a ${key}`;
+      c.text[`item.${key}.room`] = `A [${key}] lies here.`;
+    }
+  };
+  const b = book(world({ fight: false, change }));
+  for (const key of ['pebble', 'flint'])
+    (b.tap(new RegExp(`${key}, open`)), b.tap(`Take a ${key}`));
+  die(b, false);
+  settle(b);
+  b.tap('Let go');
+  b.tap(/rock, open/);
+  b.tap('Take a rock');
+  b.tap(/corpse, open/);
+  const body = ['Take everything back', 'Put a rock in your corpse', 'Look inside', 'Leave'];
+  assert.deepEqual(b.labels(), body);
+  b.tap('Take everything back');
+  assert.ok(b.text().includes('You take what you can carry. The rest is still here.'));
+  b.refuse('Take everything back');
+  assert.ok(b.text().includes("That's more than you can carry."));
+  b.tap('Leave');
+  b.tap(/opens Contents/);
+  b.tap('Inventory, open');
+  b.tap(/rock, open/);
+  b.tap('Drop a rock');
+  b.tap('Back to Contents');
+  b.tap('Back to World');
+  b.tap(/corpse, open/);
+  b.tap('Take everything back');
+  assert.equal(b.text().filter((t) => t === 'You take everything back.').length, 1);
+  const left = b.labels();
+  assert.ok(!left.includes('Take everything back') && !left.includes('Look inside'), `${left}`);
+  assert.equal(left.at(-1), 'Leave');
+});

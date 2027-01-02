@@ -1,4 +1,4 @@
-// size: allow 302, corpse names bind their victim (loka-kgd.203)
+// size: allow 304, one's own body (loka-dsq9y.3); corpse names bind their victim (loka-kgd.203)
 // GameView's offered actions as the book's buttons: place, door, held-item, notice, travel,
 // dream, shop, service, transport and conversation answers, each with its exact intent.
 import type { GameView } from '../../packages/game-view/session.ts';
@@ -236,6 +236,8 @@ function heldButtons(
       .flatMap((a) => {
         // An aimed spell is a Cast a spell… row on its target, an unavailable `Lux` row when refused (pick.ts).
         if (commandOf(a) === 'cast') return pickRows(button(a, ''), why(a, text), [e.id]);
+        // Its page is the body's own, so the card names nothing; the shrine's card is corpseButtons.
+        if (commandOf(a) === 'recover_corpse') return 'own' in e ? button(a, '', e.id) : [];
         // An action naming its own target (a quest offer): the card reads its label, on this page.
         if (a.target_ids?.length === 0) return { ...button(a, ''), detail_id: e.id };
         if (!a.available && a.reason?.cause === 'sanctuary')

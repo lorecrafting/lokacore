@@ -11,6 +11,14 @@ export const LINE_WORDS = new Map<
   ['item.dropped', ['You drop {item}.', '{actor} drops {item}.']],
   ['item.given', ['You give {item} to {to}.', '{actor} gives {item} to {to}.']],
   ['item.put', ['You put {item} in {container}.', '{actor} puts {item} in {container}.']],
+  ['corpse.all_back', ['You take everything back.', '{actor} takes everything back.']],
+  [
+    'corpse.some_left',
+    [
+      'You take what you can carry. The rest is still here.',
+      '{actor} takes what they can carry. The rest is still here.',
+    ],
+  ],
   ['barrier.opened', ['You open {barrier}.', '{actor} opens {barrier}.']],
   ['barrier.closed', ['You close {barrier}.', '{actor} closes {barrier}.']],
   ['barrier.locked', ['You lock {barrier}.', '{actor} locks {barrier}.']],
