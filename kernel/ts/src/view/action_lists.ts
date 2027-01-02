@@ -252,8 +252,8 @@ function advertise(
   // The unpaid cost names itself (pass-1 R1); an authored refusal wins.
   const short = unpaid(world, bodyOf(world, actor)!, admitted, a.scripted?.costs ?? []);
   const reason = code && (refused ?? (typeof code === 'object' ? code : { code, ...short }));
-  const cooled = reason?.code === 'cooldown' && a.scripted && cooling(world, a.scripted, actor);
-  return reason ? { available: false, ...shown, reason, ...cooled } : { available: true, ...shown };
+  const entry = { ...shown, ...cooled(world, actor, a, reason?.code) };
+  return reason ? { available: false, ...entry, reason } : { available: true, ...entry };
 }
 
 function harvestOffered(
@@ -300,9 +300,16 @@ function equipRefused(world: World, actor: CharacterId, a: Offered, set: ActionS
 const fits = (world: World, actor: CharacterId, a: Offered, set: ActionSet, item: string) =>
   !equipRefused(world, actor, a, set, item);
 const isMove = (a: Offered) => a.scripted?.target.kind === 'move';
+const admits = (world: World, actor: CharacterId, r: NonNullable<Offered['scripted']>) =>
+  admission(world, r, actor, bodyOf(world, actor)!);
 // A move's cost and cooldown wait for the round that uses it (mechanics.md "Moves").
 const admittedNow = (world: World, actor: CharacterId, a: Offered) =>
-  a.scripted && !isMove(a) ? admission(world, a.scripted, actor, bodyOf(world, actor)!) : undefined;
+  a.scripted && !isMove(a) ? admits(world, actor, a.scripted) : undefined;
+// A refused cooldown's end and length; and those of a move still cooling, offered since its round may find it ready.
+const cooled = (world: World, actor: CharacterId, a: Offered, code?: string) =>
+  a.scripted &&
+  (code ? code === 'cooldown' : isMove(a) && admits(world, actor, a.scripted) === 'cooldown') &&
+  cooling(world, a.scripted, actor);
 // The curse holding a worn item on (mechanics.md Held on): its Remove stays listed with it (loka-x6t.38);
 // or the full queue a move cannot join; or the author's words for a door that will not open or close.
 function heldOn(world: World, actor: CharacterId, a: Offered, set: ActionSet, item?: string) {

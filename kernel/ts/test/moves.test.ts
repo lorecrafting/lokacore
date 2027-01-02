@@ -262,6 +262,35 @@ test('a press that cannot wait is refused, and shown so', () => {
   assert.deepEqual([refused(barred, blow), why(barred)], [{ code }, shown]);
 });
 
+// Breaks: the Book cannot tell a cooling move from a ready one; a cooling move is refused; one that is ready, was never
+// used, or cannot be paid is told as cooling; or the full list's refusal carries the pair.
+test('a cooling move is offered with its end and length', () => {
+  const blow = (w: World) => {
+    const a = gameView(w).actions.find((a) => a.action_key === 'blow')!;
+    const { available, ends_at, duration } = a as typeof a & {
+      ends_at?: number;
+      duration?: number;
+    };
+    return [available, ends_at, duration];
+  };
+  const w = fight();
+  const used = w.state.clock + 150; // its round, where its cooldown of 300 starts
+  const first = wait(press(w, 'blow'));
+  assert.deepEqual(
+    [blow(w), blow(first)],
+    [
+      [true, undefined, undefined],
+      [true, used + 300, 300],
+    ],
+  );
+  assert.deepEqual(validate('GameView', gameView(first)), []);
+  assert.deepEqual(queue(press(first, 'blow')), ['blow']);
+  assert.deepEqual(blow(press(first, 'blow', 'guard', 'trip')), [false, undefined, undefined]);
+  assert.deepEqual(blow(wait(first)), [true, used + 300, 300]);
+  const spent = wait(press(wait(wait(first)), 'blow'), 450); // the last arrow goes; 300 pass
+  assert.deepEqual([arrows(spent), blow(spent)], [0, [true, undefined, undefined]]);
+});
+
 // Breaks: Clear leaves a move, pays for one, or is offered with nothing lined up.
 test('Clear empties the list', () => {
   const w = fight();
