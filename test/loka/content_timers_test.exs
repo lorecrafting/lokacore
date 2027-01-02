@@ -4,17 +4,17 @@ defmodule Loka.ContentTimersTest do
   @kind "TIMERS_CROWDED"
 
   # Break: a kind of timer left out of the count or counted twice, or the warning early, late or
-  # missing. The showcase starts with 28 jobs in the kernel (`newWorld`): 15 restocks, 5
-  # populations, 7 routines and one for its 7 hourly rules; half of `pending_jobs` is 512.
+  # missing. The showcase starts with 30 jobs in the kernel (`newWorld`): 15 restocks, 5
+  # populations, 9 routines and one for its 7 hourly rules; half of `pending_jobs` is 512.
   test "a world over half full of timers warns and still compiles" do
     dir = Loka.ContentSource.copy("cartridges/toolbox_showcase")
     home = Path.join(dir, "areas/homestead/replenish")
     eel = File.read!(Path.join(home, "eel.json"))
-    for i <- 1..484, do: File.write!(Path.join(home, "eel_#{i}.json"), eel)
+    for i <- 1..482, do: File.write!(Path.join(home, "eel_#{i}.json"), eel)
     assert {:ok, _, half} = Loka.ContentSource.compile(dir, [])
     refute Enum.any?(half, &(&1["code"] == @kind))
 
-    File.write!(Path.join(home, "eel_485.json"), eel)
+    File.write!(Path.join(home, "eel_483.json"), eel)
     assert {:ok, _, over} = Loka.ContentSource.compile(dir, [])
 
     assert [%{"severity" => "warning", "data" => data}] =

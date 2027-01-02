@@ -97,7 +97,7 @@ test('homestead 1: west from fell_gate, the sign, the skill tree', () => {
 
 // Breaks: a lesson not taught, the paid carving lesson offered before whittling 2, the hidden
 // joinery choice listed, carpentry open at woodcutting 1, or a forged carving choose admitted
-// (hs-14).
+// (hs-14), or a lesson sold again once it is learned.
 test('homestead 2: the two free lessons; carving offered but unavailable; take the kit', () => {
   w = note(go(w, 'west')).world;
   assert.equal(here(w), room(w, 'carpenter_shop'));
@@ -107,11 +107,17 @@ test('homestead 2: the two free lessons; carving offered but unavailable; take t
     ['carpentry', false],
     ['carving', false],
     ['whittling', true],
+    ['wood', true],
     ['woodcutting', true],
   ]);
   w = note(choose(w, 'whittling')).world;
   w = note(choose(w, 'woodcutting')).world;
-  assert.deepEqual(choices(w)[0], ['carpentry', false]); // woodcutting 1, one under the gate
+  // What is learned is gone; carpentry waits: woodcutting 1, one under the gate.
+  assert.deepEqual(choices(w), [
+    ['carpentry', false],
+    ['carving', false],
+    ['wood', true],
+  ]);
   const forged = note(act(w, { type: 'choose', choice_id: 'carving', continuation_id: cont(w) }));
   assert.equal(forged.decision.kind, 'rejected');
   assert.equal((forged.decision as { error: { code: string } }).error.code, 'invalid_state');

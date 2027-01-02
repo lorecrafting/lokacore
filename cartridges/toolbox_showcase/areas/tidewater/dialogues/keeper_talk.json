@@ -1,0 +1,17 @@
+{
+  "npc": "keeper",
+  "prompt": "dialogue.keeper_talk.prompt",
+  "roles": {
+    "keeper": {
+      "role": "npc",
+      "npc": "keeper"
+    }
+  },
+  "choices": {
+    "who": {
+      "label": "dialogue.keeper_talk.who",
+      "narration": "narration.keeper_talk.who",
+      "asked": true
+    }
+  }
+}

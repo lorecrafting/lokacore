@@ -53,5 +53,15 @@
   },
   "words": {
     "bare": "npc.nell.bare"
-  }
+  },
+  "daily_schedule": {
+    "5": "village_green",
+    "21": "moot_hall"
+  },
+  "room_line_variants": [
+    {
+      "room": "moot_hall",
+      "description": "npc.nell.hall"
+    }
+  ]
 }

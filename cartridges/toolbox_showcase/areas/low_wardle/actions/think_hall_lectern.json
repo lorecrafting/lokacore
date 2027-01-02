@@ -45,5 +45,6 @@
         "actor": "narration.think_hall_lectern.success"
       }
     }
-  }
+  },
+  "reason": "reason.think"
 }

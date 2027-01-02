@@ -88,7 +88,7 @@ test('body 2: the bare fell on a frost day chills, and only chills, in one recei
 // Breaks: the hourly refresh repeats the applied line or a tick lands at the wrong time.
 test('body 3: two hours on the fell: one chill tick, a silent refresh', () => {
   const r = wait(w, 9 * HOUR);
-  assert.equal(pool(r.world, 'hp'), 19);
+  assert.equal(pool(r.world, 'hp'), 18);
   assert.ok(!r.lines.includes('narration.chilled.applied'), JSON.stringify(r.lines));
   w = r.world;
   // Wat arrived at 08:00 with the bare player on the moor: only his own frost rule's chill, none
@@ -104,11 +104,11 @@ test('body 3: two hours on the fell: one chill tick, a silent refresh', () => {
 });
 
 // Breaks: shelter keeps refreshing, or the refresh moved more than ends_at (row 1): the 09:00
-// refresh ends it at 32400 + 9000 = 41400 (11:30); the 11:00 tick (25200 + 2 x 7200) puts hp at 18.
+// refresh ends it at 32400 + 9000 = 41400 (11:30); the 11:00 tick (25200 + 2 x 7200) puts hp at 16.
 test('body 4: under the roof the chill ticks once more at 11:00 and expires at 11:30', () => {
   w = go(w, 'south').world;
   w = wait(w, 11 * HOUR).world;
-  assert.equal(pool(w, 'hp'), 18);
+  assert.equal(pool(w, 'hp'), 16);
   assert.ok(labels(w).includes('condition.chilled'));
   const r = wait(w, 11 * HOUR + 1800);
   assert.ok(r.lines.includes('narration.chilled.expired'), JSON.stringify(r.lines));
@@ -149,7 +149,7 @@ test('body 7: Wat arrives at 08:00, is chilled, leaves at 09:00, ticks at 10:00,
   x = wait(x, 9 * HOUR).world;
   assert.equal(where(x, 'wat'), x.roomIds[ref('room', 'shepherd_hut')]);
   x = wait(x, 10 * HOUR).world;
-  assert.equal(hpOf(x, 'wat'), 9);
+  assert.equal(hpOf(x, 'wat'), 8);
   assert.equal(line(x), 'npc.wat.description_chilled');
   x = wait(x, 10 * HOUR + 1800).world;
   assert.equal(line(x), 'npc.wat.description');
@@ -163,32 +163,33 @@ function hurt(w: World, value: number): World {
 }
 
 // Breaks: hp never comes back, comes back on one's feet, or no faster asleep than at rest.
-test('body 7b: six hours of rest mend 1 hp, of sleep 2, on your feet none', () => {
+test('body 7b: six hours of rest mend 2 hp, of sleep 4, on your feet none', () => {
   const inn = hurt(fresh(BODY), 3);
   const after = (w: World) => pool(wait(w, w.state.clock + 6 * HOUR).world, 'hp');
   const lie = (type: string) => play(inn, { type }).world;
   assert.deepEqual(
     [after(inn), after(lie('sit')), after(lie('rest')), after(lie('sleep'))],
-    [3, 3, 4, 5],
+    [3, 3, 5, 7],
   );
 });
 
 // Breaks: sleep mends more than the weather takes, so the moor's bill is never paid with a life
-// (the Fell Road sign). Twelve hours of frost take 6, sleep gives back at most 4.
+// (the Fell Road sign). Twelve hours of frost take 12, sleep gives back at most 8.
 test('body 7c: a sleeper out in the frost without the cloak still loses hp', () => {
-  const moor = play(hurt(go(atGate, 'north').world, 6), { type: 'sleep' }).world;
-  assert.ok(pool(wait(moor, AT_SEVEN + 12 * HOUR).world, 'hp')! < 6);
+  const moor = play(hurt(go(atGate, 'north').world, 12), { type: 'sleep' }).world;
+  assert.ok(pool(wait(moor, AT_SEVEN + 12 * HOUR).world, 'hp')! < 12);
 });
 
 // Breaks: bread applies no well fed or it ticks one pool only, water applies no refreshed, or
-// either buff lasts the wrong span (statuses/well_fed.json: hp +1 and mv +5 every 1800 for 3600,
+// either buff lasts the wrong span (statuses/well_fed.json: hp +2 and mv +5 every 1200 for 3600,
 // the loaf restores mv 5; refreshed.json: mv +5 every 900 for 1800), or a receipt's events skip
 // or repeat a position (a drink's status_applied follows its drank). Body 9 starts in the hut.
 test('body 8: in the hut bread leaves you well fed and water refreshed', () => {
   w = go(w, 'east').world;
   const at = key({ kind: 'resource', resource: resourceRef(w, 'mv'), entity_id: w.body });
   const resources = { ...w.state.resources, [at]: { ...w.state.resources![at]!, value: 50 } };
-  const low = take(take({ ...w, state: { ...w.state, resources } }, 'hut_loaf'), 'trough_skin');
+  const thin = hurt({ ...w, state: { ...w.state, resources } }, 10); // room for both bread ticks
+  const low = take(take(thin, 'hut_loaf'), 'trough_skin');
   const t0 = low.state.clock;
   // Against the same world that only waits, so mv regen and the chill cancel out: [hp, mv] gained.
   const gain = (x: World, t: number) => {
@@ -206,16 +207,16 @@ test('body 8: in the hut bread leaves you well fed and water refreshed', () => {
   const view = gameView(eat.world);
   assert.deepEqual(validate('GameView', view), []);
   assert.deepEqual(view.conditions?.[0]?.ticks, [
-    { resource: 'hp', per_tick: 1 },
+    { resource: 'hp', per_tick: 2 },
     { resource: 'mv', per_tick: 5 },
   ]);
   assert.deepEqual(
     [gain(eat.world, 0), gain(eat.world, 1200), gain(eat.world, 2400), gain(eat.world, 3600)],
     [
       [0, 5],
-      [1, 10],
-      [2, 15],
-      [2, 15],
+      [2, 10],
+      [4, 15],
+      [4, 15],
     ],
   );
   assert.ok(wait(eat.world, t0 + 3600).lines.includes('narration.well_fed.expired'));

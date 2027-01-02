@@ -28,21 +28,42 @@ mill_ledger in strongbox
 parish_roll @church
 strongbox @tollhouse  immune.0 -> statuses/growing, immune.1 -> statuses/growing_croft
 
-## Dialogues and scenes (7)
+## Dialogues and scenes (19)
 bess_talk
 nell_ash
 nell_rumour
 nell_talk
-reeve_talk  choices.accept.accept -> quests/carry_letter
+nell_talk_cold
+nell_talk_warm
+reeve_after  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter, policy.items.0.quest -> quests/carry_letter
+reeve_ash  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_cheat  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_late  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_met  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_talk  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+tam_ash
+tam_asleep
+tam_read  policy.items.0.quest -> quests/carry_letter
+tam_talk
+warden_box
 warden_passed
 warden_talk
 
-## Reactions (14)
+## Reactions (26)
 box_forced
 gate_lifted
 gate_shut @warden_gate
 gift_apple
 gift_ledger
+letter_taken_seen
+nell_cools
+nell_cools_met @village_green
+nell_refuses
+nell_refuses_met @village_green
+nell_warms
+nell_warms_met @village_green
+tam_seen_telling @village_green
+tam_seen_telling_ash @village_green
 tam_sees @mill
 tam_tells_nell @village_green
 tam_tells_nell_ash @village_green
@@ -51,6 +72,9 @@ walker_mill @mill
 walker_tollhouse @tollhouse
 walker_village_green @village_green
 walker_warden_gate @warden_gate
+warden_why_comes @village_green
+warden_why_met @warden_gate
+warden_why_mood @warden_gate
 word_out
 
 ## Other (19)
@@ -77,4 +101,4 @@ statuses/word_travels
 ## Crosses the border
 Names other areas' rooms: village_green.exits.north.to -> hub/crossroads_inn
 Named from the root: low_wardle/village_green <- items/letter (location.room); low_wardle/tam <- reactions/tam_hears_wat (on.npc); low_wardle/warden_gate <- reactions/tam_hears_wat (on.room); low_wardle/tam <- reactions/tam_hears_wat (steps.0.npc); low_wardle/warden_gate <- reactions/wat_at_gate (on.room)
-Names the root: quests/carry_letter (reeve_talk); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox); skills/pick (pick_hall_strongbox, pick_strongbox)
+Names the root: quests/carry_letter (reeve_after, reeve_ash, reeve_cheat, reeve_late, reeve_met, reeve_talk, tam_read); statuses/well_fed (bread, hall_bread); statuses/growing (hall_strongbox, strongbox); statuses/growing_croft (hall_strongbox, strongbox); skills/pick (pick_hall_strongbox, pick_strongbox)

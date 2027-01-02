@@ -1,5 +1,5 @@
 {
-  "npc": "aldous",
+  "extends": "aldous_bounty",
   "policy": {
     "op": "all",
     "items": [
@@ -16,21 +16,41 @@
     ]
   },
   "prompt": "dialogue.aldous_talk.prompt",
-  "roles": {
-    "aldous": {
-      "role": "npc",
-      "npc": "aldous"
-    }
-  },
   "choices": {
     "bounty": {
       "label": "dialogue.aldous_talk.bounty",
       "narration": "narration.aldous_talk.bounty",
-      "accept": "bounty"
-    },
-    "steel": {
-      "label": "dialogue.aldous_talk.steel",
-      "narration": "narration.aldous_talk.steel"
+      "accept": "bounty",
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "any",
+          "items": [
+            {
+              "op": "quest_state",
+              "quest": "bounty",
+              "state": "active"
+            },
+            {
+              "op": "quest_state",
+              "quest": "bounty",
+              "state": "objectives_complete"
+            },
+            {
+              "op": "quest_state",
+              "quest": "bounty",
+              "state": "resolved"
+            },
+            {
+              "op": "quest_state",
+              "quest": "bounty",
+              "state": "failed"
+            }
+          ]
+        }
+      },
+      "once": true,
+      "story_point": "bounty_taken/taken"
     }
   }
 }

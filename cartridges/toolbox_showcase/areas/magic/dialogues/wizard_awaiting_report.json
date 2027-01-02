@@ -25,7 +25,9 @@
   "choices": {
     "done": {
       "label": "dialogue.wizard_awaiting_report.done",
-      "narration": "narration.wizard_awaiting_report.done"
+      "narration": "narration.wizard_awaiting_report.done",
+      "story_point": "second_word_told/told",
+      "once": true
     }
   },
   "quest": "errand"

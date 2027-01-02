@@ -1,0 +1,32 @@
+{
+  "npc": "gil",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "raider_slain",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "gil_warned",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.gil_fought.prompt",
+  "roles": {
+    "gil": {
+      "role": "npc",
+      "npc": "gil"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

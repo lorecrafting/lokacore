@@ -53,5 +53,15 @@
   },
   "words": {
     "bare": "npc.bess.bare"
-  }
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "time_window",
+        "from": 21,
+        "to": 5
+      },
+      "description": "npc.bess.night"
+    }
+  ]
 }

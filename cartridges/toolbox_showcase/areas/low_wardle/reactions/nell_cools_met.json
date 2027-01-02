@@ -1,0 +1,66 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "village_green",
+    "player": true
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "nell"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_at_least",
+          "fact": "wardle_standing",
+          "at_least": 1
+        }
+      },
+      {
+        "op": "fact_at_least",
+        "fact": "wardle_standing",
+        "at_least": -1
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "nell_heard",
+          "equals": -1
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "all",
+          "items": [
+            {
+              "op": "fact_compare",
+              "fact": "wardle_standing",
+              "equals": 0
+            },
+            {
+              "op": "fact_compare",
+              "fact": "nell_heard",
+              "equals": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.nell_cools"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "nell_heard",
+      "value": -1
+    }
+  ]
+}

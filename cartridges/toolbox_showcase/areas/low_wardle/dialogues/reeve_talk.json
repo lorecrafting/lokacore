@@ -1,37 +1,42 @@
 {
-  "npc": "reeve",
-  "prompt": "dialogue.reeve_talk.prompt",
-  "roles": {
-    "reeve": {
-      "role": "npc",
-      "npc": "reeve"
-    }
+  "extends": "reeve_after",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "letter_burnt",
+        "equals": false
+      }
+    ]
   },
+  "prompt": "dialogue.reeve_talk.prompt",
   "choices": {
     "accept": {
       "label": "dialogue.reeve_talk.accept",
       "narration": "narration.reeve_talk.accept",
-      "accept": "carry_letter"
-    },
-    "help": {
-      "label": "dialogue.reeve_talk.help",
-      "narration": "narration.reeve_talk.help",
+      "accept": "carry_letter",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "letter_taken",
+        "equals": false
+      },
       "steps": [
         {
-          "op": "fact.adjust",
-          "fact": "wardle_standing",
-          "amount": 1
+          "op": "fact.assign",
+          "fact": "letter_taken",
+          "value": true
         }
-      ]
-    },
-    "wrong": {
-      "label": "dialogue.reeve_talk.wrong",
-      "narration": "narration.reeve_talk.wrong",
-      "steps": [
+      ],
+      "story_point": "letter_taken/taken",
+      "narration_variants": [
         {
-          "op": "fact.adjust",
-          "fact": "wardle_standing",
-          "amount": -2
+          "when": {
+            "op": "time_window",
+            "from": 21,
+            "to": 6
+          },
+          "description": "narration.reeve_talk.accept_hall"
         }
       ]
     }

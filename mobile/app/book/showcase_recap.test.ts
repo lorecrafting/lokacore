@@ -16,6 +16,9 @@ import { LABEL } from './labels.ts';
 const bundle = compiled('cartridges/toolbox_showcase');
 const pulse = (b: Book) => (b.game as unknown as { pulse(): { kind: string } }).pulse();
 type Book = ReturnType<typeof book>;
+// The one telling a player on the green hears (narration.tam_seen_telling): a clue to the mill fire.
+const TOLD =
+  'Tam goes straight to Nell at the well and bends his head to hers. You hear "the loft", and "his face". Then they both look at you, and talk about flour.';
 // `ms` of open session time passes (an active pulse, so the away cap does not apply); pulses until
 // time stops catching up.
 function away(ms: number) {
@@ -41,11 +44,17 @@ test('three real hours away (07:00 day 1 to 13:00 day 7): one recap of Tam on th
   const shown = b.text();
   const at = shown.indexOf(LABEL.awayRecap);
   assert.ok(at > shown.findIndex((l) => l.startsWith('A trodden green'))); // the log's last entry
-  // Arrivals at 11:00 on days 1 to 7 and leavings at 15:00 on days 1 to 6, less rainy day 6; then
-  // the status line's weather, where the log ends.
-  assert.deepEqual(shown.slice(at + 1, at + 4), [
+  // Arrivals at 11:00 on days 1 to 7 and leavings at 15:00 on days 1 to 6, less rainy day 6.
+  // Nell and the Reeve go in at 21:00 on days 1 to 6 and are back by 06:00 on days 2 to 7. Then the
+  // status line's weather, where the log ends.
+  assert.deepEqual(shown.slice(at + 1, at + 9), [
     'Tam arrives. (6 times)',
+    TOLD,
     'Tam leaves. (5 times)',
+    'Nell, the baker leaves. (6 times)',
+    'The Reeve leaves. (6 times)',
+    'Nell, the baker arrives. (6 times)',
+    'The Reeve arrives. (6 times)',
     '☀︎ one, drought',
   ]);
 });
@@ -77,6 +86,6 @@ test('a year closed and a real reopen: one recap of the capped day', (t) => {
   b.tap(`${LABEL.awayRecap}, show`);
   const shown = b.text();
   const at = shown.indexOf(LABEL.awayRecap);
-  assert.deepEqual(shown.slice(at + 1, at + 3), ['Tam arrives.', 'Tam leaves.']);
+  assert.deepEqual(shown.slice(at + 1, at + 4), ['Tam arrives.', TOLD, 'Tam leaves.']);
   r.sql.close();
 });

@@ -1,0 +1,53 @@
+{
+  "npc": "hob",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "hob_talk_tell_done",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 0,
+          "to": 6
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.hob_heir.prompt",
+  "roles": {
+    "hob": {
+      "role": "npc",
+      "npc": "hob"
+    }
+  },
+  "choices": {
+    "mill": {
+      "label": "dialogue.hob_heir.mill",
+      "narration": "narration.hob_heir.mill",
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "topic_heir_known",
+          "equals": true
+        }
+      }
+    },
+    "roads": {
+      "label": "dialogue.hob_heir.roads",
+      "narration": "narration.hob_heir.roads",
+      "asked": true
+    },
+    "walk_on": {
+      "label": "dialogue.hob_heir.walk_on",
+      "narration": "narration.hob_heir.walk_on",
+      "then": "end"
+    }
+  }
+}

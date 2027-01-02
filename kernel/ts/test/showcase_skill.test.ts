@@ -17,7 +17,7 @@ test('mend casts inside a fight, then cools for 900 s and is refused cooldown', 
   const at = s.state.clock;
   const w = play(s, { type: 'cast', word: 'mend' }).world;
   assert.ok(engaged(w, w.body));
-  assert.deepEqual([pool(s, 'hp'), pool(w, 'hp')], [18, 19]);
+  assert.deepEqual([pool(s, 'hp'), pool(w, 'hp')], [18, 20]);
   const v = gameView(w);
   assert.deepEqual(validate('GameView', v), []);
   assert.deepEqual(

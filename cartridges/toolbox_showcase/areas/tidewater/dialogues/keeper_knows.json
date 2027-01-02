@@ -1,0 +1,14 @@
+{
+  "extends": "keeper_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_at_least",
+        "fact": "keeper_greeted",
+        "at_least": 1
+      }
+    ]
+  },
+  "prompt": "dialogue.keeper_knows.prompt"
+}

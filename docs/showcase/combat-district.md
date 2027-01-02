@@ -122,9 +122,9 @@ No combat room is `exposed`, so no weather drain lands; no door is gated; rooms 
   Nell's: `aldous_lesson` (policy `fact_compare skill_blade false`; roles `teacher` and `sword`;
   choice `learn`: `sequence [skill.acquire blade]`, `receive {item: sword, from: teacher}`, no
   `lesson_payment`; `leave`), then `aldous_talk` (policy `all(skill_blade true, raider_slain false)`, so Talk lists one dialogue at a time; the lesson ends "Keep your guard up.", which promises no work; `bounty`
-  with `accept: bounty`, `leave`), then `aldous_yard` (policy `fact_compare raider_slain true`; its
-  own prompt and `leave` only, so no bounty is offered once the raider is dead); `aldous_talk` also offers `steel` while `skill_blade` is true and `raider_slain` false
-  (its narration is the answer; with two answers the talk is a hub, so `bounty` returns to it). `description_variants` none.
+  with `accept: bounty`, which goes once taken: `aldous_bounty` greets until the raider falls), then `aldous_yard` (policy `fact_compare raider_slain true`; its
+  own prompt and `leave` only, so no bounty is offered once the raider is dead); before it `aldous_pay` pays the ten pennies once, or `aldous_unpaid` says the bounty was never taken; `aldous_talk` also offers `steel` while `skill_blade` is true and `raider_slain` false
+  (its narration is the answer). `description_variants` none.
 - **The boar**: `room: boar_run`; hp 0..13 start 13 gain 0; `attack {attacks 2, chance 60, 1..3, kind: physical}`;
   `immune: [bleeding, gored]` (`npc_status_sampler/npcs/golem.json`); `drops: [{tusk, 100},
   {purse, 50}]` with `tusk` and `purse` `location {in: npc, npc: boar}` (`loot_sampler/npcs/rat.json`);
@@ -221,7 +221,7 @@ Steps 1 to 10 and the sandbox pack are built and pinned by `kernel/ts/test/showc
 - `combat.npc_hit` and `combat.npc_miss` no longer name the Warden's cudgel (every foe uses them).
 - `walk_combat` (re-scripted for Beads `loka-yv6fu.3`) plays every fight to its end, a round at a time: the raider
   in five rounds, bare hands against the boar until the player falls in the sixth, the boar again with the sword in
-  five (it keeps the wounds the fists gave it), a second Raise, six hours of sleep for 2 hp, then the pit.
+  five (it keeps the wounds the fists gave it), a second Raise, six hours of sleep for 4 hp, then the pit.
 - `walk_social_standing`: the player flees the Warden after one more round.
 
 ## The pack and Beads `loka-6ql4`

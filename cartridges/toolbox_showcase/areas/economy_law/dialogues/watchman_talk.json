@@ -1,0 +1,17 @@
+{
+  "npc": "watchman",
+  "prompt": "dialogue.watchman_talk.prompt",
+  "roles": {
+    "watchman": {
+      "role": "npc",
+      "npc": "watchman"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

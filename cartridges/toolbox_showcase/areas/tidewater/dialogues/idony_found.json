@@ -1,0 +1,35 @@
+{
+  "npc": "idony",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "stair_found",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 0,
+          "to": 6
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.idony_found.prompt",
+  "roles": {
+    "idony": {
+      "role": "npc",
+      "npc": "idony"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

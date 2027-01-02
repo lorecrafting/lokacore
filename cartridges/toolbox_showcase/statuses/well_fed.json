@@ -4,7 +4,7 @@
   "ticks": [
     {
       "resource": "hp",
-      "per_tick": 1
+      "per_tick": 2
     },
     {
       "resource": "mv",

@@ -43,7 +43,7 @@ wizard_done
 wizard_errand
 wizard_lux
 
-## Reactions (10)
+## Reactions (12)
 attic_drench  steps.0.status -> statuses/wet
 attic_kindle
 attic_spark
@@ -51,6 +51,8 @@ drench  steps.0.status -> statuses/wet
 errand_reward
 hush @reading_room
 kindle_golem
+second_word_sent
+second_word_told
 shock_on_wet  steps.2.status -> statuses/wet, when.status -> statuses/wet
 spark
 warmth_dries  steps.0.status -> statuses/wet

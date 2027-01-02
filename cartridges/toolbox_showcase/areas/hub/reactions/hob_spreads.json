@@ -1,0 +1,17 @@
+{
+  "on": {
+    "event": "story_point_reached",
+    "story_point": "mill_heir"
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.hob_spreads"
+    },
+    {
+      "op": "fact.adjust",
+      "fact": "wardle_standing",
+      "amount": 1
+    }
+  ]
+}

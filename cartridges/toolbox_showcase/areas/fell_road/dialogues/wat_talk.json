@@ -1,0 +1,17 @@
+{
+  "npc": "wat",
+  "prompt": "dialogue.wat_talk.prompt",
+  "roles": {
+    "wat": {
+      "role": "npc",
+      "npc": "wat"
+    }
+  },
+  "choices": {
+    "weather": {
+      "label": "dialogue.wat_talk.weather",
+      "narration": "narration.wat_talk.weather",
+      "asked": true
+    }
+  }
+}

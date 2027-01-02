@@ -1,0 +1,14 @@
+{
+  "on": {
+    "event": "story_point_reached",
+    "story_point": "bounty_paid"
+  },
+  "steps": [
+    {
+      "op": "resource.adjust",
+      "resource": "pennies",
+      "by": 10
+    }
+  ],
+  "silent": true
+}

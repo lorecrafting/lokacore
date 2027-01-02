@@ -1324,6 +1324,74 @@
         "player"
       ],
       "meaning": "How often the player has asked Corm after his boy."
+    },
+    "nell_heard": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": -2,
+        "maximum": 1
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "What Nell last told the player of their standing: -2 no bread, -1 a stranger's price, 0 nothing yet, 1 a friend's price."
+    },
+    "warden_accused": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The Warden has told the player that he knows about his strongbox."
+    },
+    "letter_taken": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has taken the Reeve's letter for Wat."
+    },
+    "reeve_insulted": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has called the Reeve a cheat to his face."
+    },
+    "orla_watched": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Orla saw the player go off with her cask or her lute."
+    },
+    "bounty_collected": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Orla saw the player go off with her cask or her lute."
     }
   }
 }

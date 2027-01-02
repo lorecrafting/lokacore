@@ -1,0 +1,20 @@
+{
+  "on": {
+    "event": "story_point_reached",
+    "story_point": "second_word"
+  },
+  "when": {
+    "op": "not",
+    "item": {
+      "op": "time_window",
+      "from": 0,
+      "to": 6
+    }
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.second_word_sent"
+    }
+  ]
+}

@@ -19,5 +19,15 @@
   ],
   "words": {
     "bare": "npc.hob.bare"
-  }
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "time_window",
+        "from": 0,
+        "to": 6
+      },
+      "description": "npc.hob.sleeps"
+    }
+  ]
 }

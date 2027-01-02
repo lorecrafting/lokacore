@@ -1,0 +1,44 @@
+{
+  "extends": "reeve_after",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "reeve_insulted",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.reeve_cheat.prompt",
+  "choices": {
+    "accept": {
+      "label": "dialogue.reeve_talk.accept",
+      "narration": "narration.reeve_talk.accept",
+      "accept": "carry_letter",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "letter_taken",
+        "equals": false
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "letter_taken",
+          "value": true
+        }
+      ],
+      "story_point": "letter_taken/after_words",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "time_window",
+            "from": 21,
+            "to": 6
+          },
+          "description": "narration.reeve_talk.accept_hall"
+        }
+      ]
+    }
+  }
+}

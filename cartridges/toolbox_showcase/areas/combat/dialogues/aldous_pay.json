@@ -1,0 +1,49 @@
+{
+  "npc": "aldous",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "raider_slain",
+        "equals": true
+      },
+      {
+        "op": "quest_state",
+        "quest": "bounty",
+        "state": "resolved"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "bounty_collected",
+        "equals": false
+      }
+    ]
+  },
+  "prompt": "dialogue.aldous_pay.prompt",
+  "roles": {
+    "aldous": {
+      "role": "npc",
+      "npc": "aldous"
+    }
+  },
+  "choices": {
+    "collect": {
+      "label": "dialogue.aldous_pay.collect",
+      "narration": "narration.aldous_pay.collect",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "bounty_collected",
+        "equals": false
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "bounty_collected",
+          "value": true
+        }
+      ],
+      "story_point": "bounty_paid/paid"
+    }
+  }
+}

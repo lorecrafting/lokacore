@@ -30,6 +30,7 @@ import {
   wait,
   leave,
   missing,
+  offers,
   seeded,
   attack,
   corpseOf,
@@ -53,8 +54,8 @@ const where = (w: World, k: string) => w.state.containers[k];
 const room = (w: World, k: string) => w.roomIds[ref('room', k)];
 const hp = (w: World, entity: string) => level(w, entity as never, resourceRef(w, 'hp'));
 const cues = (w: World) => gameView(w).cues;
-const withHp = (w: World, value: number, entity_id = w.body): World => {
-  const k = key({ kind: 'resource', entity_id, resource: resourceRef(w, 'hp') });
+const withHp = (w: World, value: number, entity_id = w.body, of = 'hp'): World => {
+  const k = key({ kind: 'resource', entity_id, resource: resourceRef(w, of) });
   const row = { ...w.state.resources![k]!, value, at: w.state.clock };
   return { ...w, state: { ...w.state, resources: { ...w.state.resources, [k]: row } } };
 };
@@ -123,7 +124,7 @@ test('combat 1: the Drill Yard sign reads; the boar is heard from the yard only'
 });
 
 // Breaks: the lesson grants no skill or sword, the lesson reopens after it is learned, Talk lacks the
-// steel answer, the hub ends on an answer, or the bounty is not accepted.
+// steel answer, the hub ends on an answer, the bounty is not accepted, or it is offered again once taken.
 test('combat 2: the lesson gives the blade and the sword; ask about steel; the bounty', () => {
   const lesson = talk(w, 'aldous');
   assert.equal(lesson.opened, 'aldous_lesson');
@@ -139,8 +140,8 @@ test('combat 2: the lesson gives the blade and the sword; ask about steel; the b
   assert.equal(open(steel.world), 'aldous_talk'); // two answers: the talk returns to its hub
   w = choose(steel.world, 'bounty').world;
   assert.equal(gameView(w).journal[0]?.state, 'active');
-  w = leave(w);
-  assert.equal(pending(w, w.character), undefined);
+  assert.equal(pending(w, w.character), undefined); // a story point ends the talk
+  assert.ok(!offers(talk(w, 'aldous').world).includes('bounty'));
 });
 
 // Breaks: the Shout a warning card is offered outside the yard (the inn), stays after use (its policy),
@@ -177,7 +178,7 @@ test('combat 3a: the raider condition follows Gil strike, the last at it, not th
 
 // Breaks: Gil does not strike or his kill is not credited to the player, the death credit fact,
 // the bounty's resolve or its reward is missing from the elapsed round, or the level-up line is
-// missing, doubled or not last, or Aldous still offers the bounty once the raider is dead.
+// missing, doubled or not last, or Aldous pays no bounty, pays it twice or into a full purse.
 test('combat 4: Gil kills the raider; the bounty resolves and the player reaches level 2', () => {
   // The raider at his last hp. rng_steps[2] as in 3a: the sword misses, the raider hits 2, Gil hits 1.
   const r = fight(seeded(withHp(w, 1, npc(w, 'raider')), MISS), 'raider');
@@ -200,9 +201,11 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
   assert.equal(r.lines.indexOf(LEVEL_UP), r.lines.length - 1); // once, and last
   assert.deepEqual(inside(w, corpseOf(w, raider)), []);
   const after = talk(go(w, 'east').world, 'aldous');
-  assert.equal(after.opened, 'aldous_yard');
-  const [continuation_id] = pending(after.world, after.world.character)!;
-  assert.ok(refused(after.world, { type: 'choose', choice_id: 'bounty', continuation_id }));
+  const full = withHp(w, 91, w.body, 'pennies'); // maximum 100: ten more would not fit
+  assert.equal(talk(go(full, 'east').world, 'aldous').opened, 'aldous_full');
+  const paid = choose(after.world, 'collect').world;
+  assert.deepEqual([pool(w, 'pennies'), pool(paid, 'pennies')], [10, 20]);
+  assert.equal(talk(paid, 'aldous').opened, 'aldous_yard');
 });
 
 // Breaks: Raise keeps the point or does not raise str (step 9 holds the bonus the second point gives).
