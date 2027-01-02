@@ -40,9 +40,12 @@ test('an absence with nothing told names what is open and on the mind', () => {
   ]);
 });
 
-// Break: an absence with nothing told, nothing else open and nothing on the mind leaves an empty entry.
+// Break: an absence with nothing told, or only someone gone and come back, nothing else open and nothing
+// on the mind leaves an empty entry.
 test('an absence with nothing to name leaves the log as it was', () => {
-  assert.deepEqual(settled(['a'], back([['letter']], [['badge']])).log, ['a']);
+  const view = back([['letter']], [['badge']]);
+  for (const told of [[], ['Maud leaves.', 'Maud arrives.']])
+    assert.deepEqual(settled(['a'], view, told).log, ['a']);
 });
 
 // Breaks: a fourth name is listed, or dropped without "more".

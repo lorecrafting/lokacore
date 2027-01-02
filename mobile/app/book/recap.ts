@@ -29,6 +29,18 @@ export function holding(s: Logs, was: GameView, now: GameView) {
   return (s.away ??= { from: was.place.id === now.place.id ? was.time : Infinity, log: [] });
 }
 
+// Someone back where they were is no news; someone who is not keeps the last of their comings and
+// goings (the Book's own two sentences, words.ts `comings`).
+function news(lines: string[]): string[] {
+  const times = (line: string) => lines.filter((l) => l === line).length;
+  return lines.filter((l, i) => {
+    const [, who, went] = l.match(/^(.+) (leaves|arrives)\.$/) ?? [];
+    if (!who) return true;
+    const net = times(`${who} arrives.`) - times(`${who} leaves.`);
+    return (went === 'arrives' ? net > 0 : net < 0) && i === lines.lastIndexOf(l);
+  });
+}
+
 // Three names, in the view's order, then how many more.
 const named = (names: string[]) =>
   names.slice(0, 3).join(', ') + (names.length > 3 ? LABEL.andMore(names.length - 3) : '');
@@ -59,7 +71,7 @@ export function settle(s: Logs, text: (key: string) => string) {
   const at = end(s.log);
   // A second absence before any other line adds to the same entry, and its notes replace the old.
   const was = typeof last === 'object' && 'recap' in last ? last : undefined;
-  const recap = [...(was?.recap ?? []), ...away.log];
+  const recap = news([...(was?.recap ?? []), ...away.log]);
   const left = notes(view, text);
   const entry = {
     recap,

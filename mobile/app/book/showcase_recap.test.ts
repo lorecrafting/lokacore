@@ -37,7 +37,7 @@ function away(ms: number) {
 }
 
 // Breaks: the showcase's recap threshold is missing (the lines log one by one), the recap counts
-// Tam's moves on the rain day (he goes to the church then) or shows the deadline or Tam's goal.
+// each of a villager's comings and goings, or shows the deadline or Tam's goal.
 test('three real hours away (07:00 day 1 to 13:00 day 7): one recap of Tam on the green', () => {
   const b = away(3 * 3600 * 1000);
   b.tap(`${LABEL.awayRecap}, show`);
@@ -45,18 +45,9 @@ test('three real hours away (07:00 day 1 to 13:00 day 7): one recap of Tam on th
   const at = shown.indexOf(LABEL.awayRecap);
   assert.ok(at > shown.findIndex((l) => l.startsWith('A trodden green'))); // the log's last entry
   // Arrivals at 11:00 on days 1 to 7 and leavings at 15:00 on days 1 to 6, less rainy day 6.
-  // Nell and the Reeve go in at 21:00 on days 1 to 6 and are back by 06:00 on days 2 to 7. Then the
-  // status line's weather, where the log ends.
-  assert.deepEqual(shown.slice(at + 1, at + 9), [
-    'Tam arrives. (6 times)',
-    TOLD,
-    'Tam leaves. (5 times)',
-    'Nell, the baker leaves. (6 times)',
-    'The Reeve leaves. (6 times)',
-    'Nell, the baker arrives. (6 times)',
-    'The Reeve arrives. (6 times)',
-    '☀︎ one, drought',
-  ]);
+  // He is there and was not, so the last of them is told. Nell and the Reeve go in at 21:00 on days 1 to 6 and are
+  // back by 06:00 on days 2 to 7: no news. Then the status line's weather, where the log ends.
+  assert.deepEqual(shown.slice(at + 1, at + 4), [TOLD, 'Tam arrives.', '☀︎ one, drought']);
 });
 
 // Breaks: the showcase authors a threshold of two real minutes or less, so a short absence collapses.
@@ -86,6 +77,6 @@ test('a year closed and a real reopen: one recap of the capped day', (t) => {
   b.tap(`${LABEL.awayRecap}, show`);
   const shown = b.text();
   const at = shown.indexOf(LABEL.awayRecap);
-  assert.deepEqual(shown.slice(at + 1, at + 4), ['Tam arrives.', TOLD, 'Tam leaves.']);
+  assert.deepEqual(shown.slice(at + 1, at + 3), [TOLD, '☀︎ seven, clear']); // Tam came and went
   r.sql.close();
 });
