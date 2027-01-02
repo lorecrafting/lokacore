@@ -96,6 +96,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 
 ### Combat
 
+- In a world with moves the actions stand in a dock under the log instead ([the fight's dock](../system/book-ui.md#live-combat-response-m6-a)).
 - Order: own page; combat log (its first line names the foe; no opponent block, owner 2026-11-02) (each line also in the World log); vertical action list (Stand, Flee,
   Look, item combat uses, Cast a spell… per foe); on closure the page stays with Back to World; the fight is then one closed entry in the
   room's log.
@@ -387,7 +388,7 @@ Gaps (no pattern or no check yet):
 - Label-in-name prefix rule: needs filing (one accessibility-name test).
 - Device Back on a pick list: loka-x6t.113. Whisper hidden until loka-x6t.115. Wider sale lists:
   loka-x6t.117. NPC conditions page: loka-x6t.70.
-- Two foes with the same name give two identical Cast options, and in a pack of three two identical Attack cards, on the Combat page: needs filing.
+- Two foes with the same name give two identical Cast options, and in a pack of three two identical Attack cards, on the Combat page of a world without moves: needs filing.
 - Skill-gated room depth: loka-x6t.126, on hold (owner, quoted: "hold on that for now").
 - Journal's "Nothing written yet." stays the one allowed empty state (owner 2026-10-23 chose
   "Keep it" over removal).

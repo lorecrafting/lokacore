@@ -35,6 +35,7 @@ type CardProps = (
       link?: string;
       wait?: Wait;
       focus?: (on: boolean) => void;
+      told?: (sentence: string) => void;
     }
 ) & { ref?: Ref<View> };
 /**
@@ -56,7 +57,8 @@ type CardProps = (
  * - Effects: a card lifts with a selection haptic; an unavailable press does not lift, its reason
  *   dries and it gives a warning haptic. With `wait` (the rise card, book-ui.md, Spirit state) it has
  *   no reason: a countdown ring leads its label, the two centred, its value the whole seconds left;
- *   ready, the rise card's label stays centred (`centred`).
+ *   ready, the rise card's label stays centred (`centred`). With `told` (the fight's dock) the press hands its sentence
+ *   to the page's log and the card keeps its height.
  * - Story: ActionCard.stories.tsx
  */
 export function ActionCard(p: CardProps) {
@@ -111,17 +113,17 @@ function Available(
 // An open list's rows, inset as the option's children; Escape anywhere in it closes it.
 export const rows = (k: Pick, first: Ref<View>, press: (b: Button) => void, close: () => void) => (
   <View style={{ paddingLeft: space.lg }} {...onKey((key) => key === 'Escape' && close())}>
-    <Cards>
-      {k.rows.map((r, i) => (
-        <ActionCard
-          key={i}
-          ref={r === k.rows.find((o) => 'b' in o) ? first : undefined}
-          {...('b' in r ? { ...r, press } : r)}
-        />
-      ))}
-    </Cards>
+    <Cards>{rowCards(k, first, press)}</Cards>
   </View>
 );
+export const rowCards = (k: Pick, first: Ref<View>, press: (b: Button) => void) =>
+  k.rows.map((r, i) => (
+    <ActionCard
+      key={i}
+      ref={r === k.rows.find((o) => 'b' in o) ? first : undefined}
+      {...('b' in r ? { ...r, press } : r)}
+    />
+  ));
 
 // Opening focuses the first row. `sent` is the option whose row was pressed: the next view keeps
 // focus on it, or moves it to the page title when the option went (also a shop page's sold row).
@@ -129,12 +131,15 @@ export function useFocus(
   open: string | undefined,
   view: GameView,
   all: readonly { label: string }[],
+  still?: boolean,
 ) {
   const title = useContext(titleContext);
   const first = useRef<View>(null);
   const sent = useRef<string>(undefined);
   useEffect(() => {
-    if (open) first.current?.focus();
+    // The web scrolls to what it focuses, which would move the rows under a second tap.
+    const row = first.current as { focus(o?: { preventScroll?: boolean }): void } | null;
+    if (open) row?.focus({ preventScroll: still });
   }, [open]);
   useEffect(() => {
     if (sent.current && !all.some((k) => k.label === sent.current)) focusTitle(title.last);
@@ -170,17 +175,16 @@ export function PickLists(p: {
   pending?: boolean;
   /** shared open state, for lists on one screen under several pages (Combat's foes) */
   state?: Shown;
+  /** opening it scrolls nothing (the fight's list, pressed in a hurry) */
+  still?: boolean;
 }) {
   const own = useState<{ page: string; label: string }>();
   const [shown, setShown] = p.state ?? own;
   const open = shown?.page === p.page ? shown.label : undefined;
   const options = useRef<Record<string, View | null>>({});
   const all = p.lists ?? picks(p.view, p.buttons ?? [], p.page, p.text);
-  const { first, sent } = useFocus(open, p.view, all);
-  const close = () => {
-    setShown(undefined);
-    if (open) options.current[open]?.focus();
-  };
+  const { first, sent } = useFocus(open, p.view, all, p.still);
+  const close = () => (setShown(undefined), open && options.current[open]?.focus());
   const press = (b: Button) => {
     p.press(b);
     if (p.pending) return;

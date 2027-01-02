@@ -189,7 +189,42 @@ playtest. It asks whether the page tells the player what happened.
 3. **Eight of ten passes.** Each wrong one is a finding: the page did not say it. Below eight, mend the step and play it
    again with a new blind agent.
 4. **The report** holds the ten rows with their marks, and says where the player was bored or lost. That last part is
-   not scored.
+   not scored here; the fun test below counts it.
+
+### Fun: the second scored part
+
+Ends every skill-tree step ([record](decisions/owner-decision-fun-tested-2027-01-01.md)). An agent cannot feel fun and
+tends to praise, so nobody asks it "was it fun": it logs what it wants and does, and a second agent counts.
+
+1. **Two new blind players,** one game each: one who wants to solve and win, one who cares about the people. Neither
+   took Say why, and neither is told which part is new or thought dull.
+2. **The log.** After every tenth press, before the next one, a row that is never changed:
+   - what I want now, and the line on the page that made me want it, or "nothing";
+   - what else I could do instead, and what it would cost or change, or "nothing";
+   - what I expect to happen;
+   - of the last ten presses: what surprised me, and whether I could have known; what I pressed through unread.
+
+   An idea no line gave me is written down when I try it, with the world's answer.
+3. **Stopping.** After twenty minutes the player may stop at any row. It writes why there, and what it would open the
+   book again for.
+4. **The marker** neither played nor built. It counts from the rows and the page, never from the player's praise. A want
+   with no line on the page, or a choice whose two ways end the same, does not count.
+
+| Count | Bar, for each player |
+|--|--|
+| **Pull:** rows with a want the page gave | 7 of 10 |
+| **Choice:** rows with a second way that costs or ends differently | 5 of 10 |
+| **Surprise:** unexpected, and fair once seen | 3 in a game |
+| **Own idea:** tried unprompted, and the world answered | 1 in a game |
+| **Dead stretch:** two rows running with no want and nothing new | none |
+| **Come back:** something named and unfinished at the stop | yes |
+
+5. **A miss is a finding** with its place. Mend the worst two stretches, play once more with new players, then tell the
+   owner what still misses. Compare each count with the step before: a fall is a finding too.
+6. **The bars are guesses until the test is tried.** Its first run also plays an older district that earlier reports
+   call dull. If that one does not score clearly below Withy End, the test is worth nothing: change it first.
+
+It finds what is dull. It does not prove fun: people do.
 
 ## Coverage limits
 

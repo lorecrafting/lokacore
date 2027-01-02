@@ -23,6 +23,7 @@ type Refusal = {
   send?: () => void;
   wait?: Wait;
   focus?: (on: boolean) => void; // the waiting card's focus, kept across its turn to Rise
+  told?: (sentence: string) => void; // takes a press's sentence in place of the card, which keeps its height
 };
 
 export const card = (c: ReturnType<typeof usePalette>, grayed = false) => ({
@@ -80,18 +81,18 @@ export function Unavailable(p: Refusal) {
   const sentence = p.wait ? '' : reasonSentence(p.reason); // a wait reads no sentence
   const [pressed, setPressed] = useState<string>();
   const shown = `${p.label}\n${sentence}`;
-  const grayed = pressed === shown;
+  const [said, grayed] = [pressed === shown, pressed === shown && !p.told];
   const label = p.link ? linked(p.label, p.link) : p.label;
   const a11y = (grayed && sentence ? shown : p.label) + (p.name ?? p.label).slice(p.label.length);
   const hint = grayed ? '' : sentence;
   const press = () => {
     if (!p.wait) setPressed(shown);
     haptic('warning');
-    if (p.send) p.send();
-    else if (sentence) AccessibilityInfo.announceForAccessibility(sentence);
+    if (p.send) return p.send();
+    p.told?.(sentence);
+    if (sentence) AccessibilityInfo.announceForAccessibility(sentence);
   };
-  const reason = grayed ? sentence : '';
-  const body = <Waiting wait={p.wait} grayed={grayed} label={label} reason={reason} />;
+  const body = <Waiting {...{ wait: p.wait, grayed, label, reason: grayed ? sentence : '' }} />;
   return (
     <View>
       {p.link ? (
@@ -111,7 +112,7 @@ export function Unavailable(p: Refusal) {
           {body}
         </Pressable>
       )}
-      <SaidReason>{p.send ? null : reason || null}</SaidReason>
+      <SaidReason>{said && !p.send ? sentence || null : null}</SaidReason>
     </View>
   );
 }

@@ -29,6 +29,12 @@ export const named = (world: World, actor: CharacterId, id: EntityId, steps: Ste
 };
 
 type Fight = NonNullable<ReturnType<typeof engaged>>;
+// How many moves may wait, in a world that has one (the compiler gives it a queue).
+function movesView({ world, scripted_actions }: World['cartridge']) {
+  const some = Object.values(scripted_actions ?? {}).some((a) => a.target.kind === 'move');
+  return some && { moves: { may_wait: world!.combat!.queue! } };
+}
+
 export function combatView(world: World, actor: CharacterId, fight: Fight, steps: Steps) {
   // A foe is always named (even unseen); its hp band word shows only when it has hp of its own (no
   // hp, no band: loka-ysbt ruling a, loka-zvwh), is seen and alive: a pack member a spell or status
@@ -51,6 +57,7 @@ export function combatView(world: World, actor: CharacterId, fight: Fight, steps
       active_opponents: fight.row.active_ids.map((id) => ({ id, ...foe(id) })),
     }),
     ...(fight.row.queue && { queue: fight.row.queue }),
+    ...movesView(world.cartridge),
     interval: world.cartridge.world!.combat!.interval, // the round job's spacing (mechanics/combat/rule.ts)
   };
 }
