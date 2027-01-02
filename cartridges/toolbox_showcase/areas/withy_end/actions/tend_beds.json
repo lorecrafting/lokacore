@@ -11,12 +11,25 @@
   },
   "priority": 5,
   "policy": {
-    "op": "not",
-    "item": {
-      "op": "quest_state",
-      "quest": "sisters_book",
-      "state": "resolved"
-    }
+    "op": "any",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "quest_state",
+          "quest": "sisters_book",
+          "state": "resolved"
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "skill_compare",
+          "skill": "tend",
+          "at_least": 2
+        }
+      }
+    ]
   },
   "check": {
     "key": "tend_beds",

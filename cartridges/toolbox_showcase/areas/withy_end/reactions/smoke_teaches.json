@@ -50,6 +50,11 @@
       "op": "fact.assign",
       "fact": "watch_wise",
       "value": true
+    },
+    {
+      "op": "fact.assign",
+      "fact": "watch_smoked",
+      "value": true
     }
   ]
 }

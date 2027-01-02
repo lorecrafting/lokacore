@@ -13,7 +13,7 @@ An area folder's rules: [Cartridge layout](../../../docs/BUILDERS-GUIDE.md#cartr
 | [magic](magic/INDEX.md)             | 6     | 5    | 14    | 1      | 5         | 12        | 11    |
 | [tidewater](tidewater/INDEX.md)     | 7     | 2    | 1     | 0      | 5         | 4         | 5     |
 | [traps](traps/INDEX.md)             | 7     | 4    | 2     | 0      | 0         | 7         | 17    |
-| [withy_end](withy_end/INDEX.md)     | 15    | 10   | 52    | 1      | 26        | 73        | 65    |
+| [withy_end](withy_end/INDEX.md)     | 15    | 10   | 52    | 1      | 27        | 90        | 66    |
 | (root)                              | 0     | 0    | 5     | 1      | 2         | 60        | 57    |
 
 Borders (exit or transport): combat --drill_yard down--> traps/sapper_stair; combat --drill_yard east--> hub/crossroads_inn; economy_law --undercroft up--> hub/crossroads_inn; fell_road --fell_gate south--> hub/crossroads_inn; fell_road --fell_gate west--> homestead/holding_lane; fell_road --fell_top north--> withy_end/withy_road; homestead --holding_lane east--> fell_road/fell_gate; hub --crossroads_inn down--> economy_law/undercroft; hub --crossroads_inn east--> tidewater/shore_steps; hub --crossroads_inn north--> fell_road/fell_gate; hub --crossroads_inn south--> low_wardle/village_green; hub --crossroads_inn up--> magic/loft; hub --crossroads_inn west--> combat/drill_yard; low_wardle --village_green north--> hub/crossroads_inn; magic --loft down--> hub/crossroads_inn; tidewater --shore_steps west--> hub/crossroads_inn; traps --sapper_stair up--> combat/drill_yard; withy_end --withy_road south--> fell_road/fell_top
