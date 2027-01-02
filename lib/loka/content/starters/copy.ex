@@ -7,8 +7,8 @@ defmodule Loka.Content.Starters.Copy do
   """
 
   @doc """
-  `cartridge <dir> --from <cartridge>`: the source's files, byte for byte, but checkpoints (saves,
-  not content) and the id, which becomes the new folder's name: cartridge.json's `id` and every
+  `cartridge <dir> --from <cartridge>`: the source's files, byte for byte, but checkpoints
+  and kept releases (saves, not content) and the id, which becomes the new folder's name: cartridge.json's `id` and every
   `cartridge_id` naming the source (a long-form reference) in a JSON file, which is rewritten in its
   own key order. A link anywhere refuses the copy before anything is written. `hook` runs before
   each write, as for every starter.
@@ -64,7 +64,7 @@ defmodule Loka.Content.Starters.Copy do
   defp files(dir, rel) do
     for name <- Enum.sort(File.ls!(Path.join(dir, rel))),
         rel = if(rel == "", do: name, else: Path.join(rel, name)),
-        rel != "checkpoints",
+        rel not in ["checkpoints", "releases"],
         file <-
           (case File.lstat!(Path.join(dir, rel)).type do
              :directory -> files(dir, rel)

@@ -14,6 +14,8 @@
 # `loka sim <cartridge dir> [--seeds N] [--days D]`: balancing numbers, no limit (kernel/ts/play/sim.ts).
 # `loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]`: a random player's coverage, and a
 # checkpoint for any invariant it breaks (kernel/ts/play/roam.ts).
+# `loka release <cartridge dir>`: run before each release; the saves kept of older releases must open and play on
+# in this one, or nothing is written (kernel/ts/play/release.ts).
 # mobile/app/package.json stays typeless (Metro); the warning is noise (also for `new`, whose todo runs node).
 export NODE_OPTIONS="${NODE_OPTIONS-} --disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 case "${1-}" in
@@ -33,9 +35,10 @@ check) shift; exec node "$(dirname "$0")/../kernel/ts/play/check.ts" "$@" ;;
 index) shift; exec node "$(dirname "$0")/../kernel/ts/play/index.ts" "$@" ;;
 sim) shift; exec node "$(dirname "$0")/../kernel/ts/play/sim.ts" "$@" ;;
 roam) shift; exec node "$(dirname "$0")/../kernel/ts/play/roam.ts" "$@" ;;
+release) shift; exec node "$(dirname "$0")/../kernel/ts/play/release.ts" "$@" ;;
 new)
   shift
   caller="$PWD"
   cd "$(dirname "$0")/.." && exec mix loka.new --cwd "$caller" "$@" ;;
-*) echo "usage: bin/loka play <artifact> [script | --path <file> | --replay <transcript>] | bin/loka dev [<cartridge dir>] [--watch] | bin/loka new <kind> <name> [--from <room> <direction>] [--from <cartridge dir>] [--area <area>] [--extends <key>] ... [cartridge dir] (scene <npc> <key>) | bin/loka todo <cartridge dir> | bin/loka lines <cartridge dir> [--speaker <key>] [--csv] | bin/loka story <cartridge dir> | bin/loka check <cartridge dir> | bin/loka index <cartridge dir> | bin/loka sim <cartridge dir> [--seeds N] [--days D] | bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]" >&2; exit 2 ;;
+*) echo "usage: bin/loka play <artifact> [script | --path <file> | --replay <transcript>] | bin/loka dev [<cartridge dir>] [--watch] | bin/loka new <kind> <name> [--from <room> <direction>] [--from <cartridge dir>] [--area <area>] [--extends <key>] ... [cartridge dir] (scene <npc> <key>) | bin/loka todo <cartridge dir> | bin/loka lines <cartridge dir> [--speaker <key>] [--csv] | bin/loka story <cartridge dir> | bin/loka check <cartridge dir> | bin/loka index <cartridge dir> | bin/loka sim <cartridge dir> [--seeds N] [--days D] | bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S] | bin/loka release <cartridge dir>" >&2; exit 2 ;;
 esac

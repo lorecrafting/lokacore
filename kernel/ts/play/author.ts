@@ -258,7 +258,7 @@ function enqueue() {
 }
 let timer: ReturnType<typeof setTimeout> | undefined;
 function saved(file: string) {
-  if (/^(checkpoints|paths)\//.test(file)) return; // recorded and written paths, not content
+  if (/^(checkpoints|paths|releases)\//.test(file)) return; // recorded and written paths and kept releases, not content
   saves++;
   clearTimeout(timer);
   // one build for an editor's burst of writes

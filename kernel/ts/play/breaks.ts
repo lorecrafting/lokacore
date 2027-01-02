@@ -1,7 +1,7 @@
 // The real game `bin/loka roam` plays (docs/design/story-tooling.md §2b W1) and what counts as a break
 // in it: a button on offer that is not accepted, time that does not move on, a rule's answer that is
 // dropped, an error thrown, a save that does not reopen as it was, and a page with nothing left to press.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -23,10 +23,13 @@ export type Opened = ReturnType<typeof opened>;
 
 export const thrown = (e: unknown) => `threw ${(e as Error).message}`;
 
-/** One game over a save file of its own; `load` opens the file again, as a new launch does. */
-function saved(bundled: Bundled) {
+/** One game over a save file of its own; `load` opens the file again, as a new launch does. A `kept` save is played
+ * on as an updated app would, but for the copy of it: the one here is a copy. */
+function saved(bundled: Bundled, kept?: Uint8Array) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-roam-'));
-  let ids = 0; // mutate-skip: any start
+  const file = join(dir, 'save.db');
+  if (kept) writeFileSync(file, kept);
+  let ids = kept ? 1_000_000 : 0; // mutate-skip: any start past the ids the save holds
   let moved = 0; // mutate-skip: any start
   let sql: DatabaseSync | undefined;
   const shut = () => sql?.isOpen && sql.close();
@@ -34,14 +37,15 @@ function saved(bundled: Bundled) {
     kernel_version: `${KERNEL_ID}@${'0'.repeat(40)}`,
     newId: () => `aaaaaaaa-0000-4000-8000-${(++ids).toString().padStart(12, '0')}`, // mutate-skip: any unique id
     time: frozenClock(() => moved),
-    dev: true,
+    ...(kept ? { spare: () => {} } : { dev: true }),
   };
   return {
+    file,
     move: (ms: number) => (moved += ms),
     dropped: () => dropped(sql!),
     load() {
       shut();
-      sql = new DatabaseSync(join(dir, 'save.db'));
+      sql = new DatabaseSync(file);
       return openGame(memory(sql), bundled, host);
     },
     close() {
@@ -51,13 +55,28 @@ function saved(bundled: Bundled) {
   };
 }
 
-/** A new game to play and to judge; `close` removes its save. */
-export function opened(bundled: Bundled) {
-  const { load, move, close, dropped } = saved(bundled);
-  let game = load();
+/** The first open. A kept save's clock starts at once, as after a reopen below: a story with a recap leaves the time
+ * away to the first pulse, and the wait to come would count as that. */
+function begun({ load, close }: ReturnType<typeof saved>, kept: boolean) {
+  try {
+    const game = load();
+    if (kept) game.pulse('active');
+    return game;
+  } catch (e) {
+    close();
+    throw e;
+  }
+}
+
+/** A new game to play and to judge, or a `kept` save opened in `bundled`; `close` removes its `file`. */
+export function opened(bundled: Bundled, kept?: Uint8Array) {
+  const own = saved(bundled, kept);
+  const { file, load, move, close, dropped } = own;
+  let game = begun(own, !!kept);
   const view = () => game.view().view as GameView;
   const seen = () => ({ ...view(), entity_order: Object.keys(game.world().entities) });
   return {
+    file,
     game: () => game,
     view,
     offered: () => presses(view(), game),

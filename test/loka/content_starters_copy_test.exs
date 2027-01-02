@@ -10,12 +10,16 @@ defmodule Loka.ContentStartersCopyTest do
   end
 
   # Break: the copy keeps the source's id (two worlds, one save slot), loses or changes a file,
-  # or carries the source's checkpoints (saves of another world).
+  # or carries the source's checkpoints or kept releases (saves of another world).
   test "a copy has its own id and every other byte of the source", %{tmp_dir: tmp} do
     src = Path.join(tmp, "src")
     new(~w(--cwd #{tmp} cartridge src rooms yard --from start east))
-    File.mkdir_p!(Path.join(src, "checkpoints"))
-    File.write!(Path.join(src, "checkpoints/one.json"), "{}")
+
+    for dir <- ["checkpoints", "releases"] do
+      File.mkdir_p!(Path.join(src, dir))
+      File.write!(Path.join(src, dir <> "/one.json"), "{}")
+    end
+
     new(~w(--cwd #{tmp} cartridge copy --from src))
     copy = Path.join(tmp, "copy")
 
@@ -26,7 +30,8 @@ defmodule Loka.ContentStartersCopyTest do
       for f <- Path.wildcard("#{dir}/**/*", match_dot: true), do: Path.relative_to(f, dir)
     end
 
-    assert files.(copy) == files.(src) -- ["checkpoints", "checkpoints/one.json"]
+    assert files.(copy) ==
+             files.(src) -- ~w(checkpoints checkpoints/one.json releases releases/one.json)
 
     for rel <- files.(copy) -- ["cartridge.json"],
         File.regular?(Path.join(copy, rel)),
