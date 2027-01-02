@@ -55,3 +55,32 @@ Verdict: CHANGES REQUIRED (S1, S2).
   The PM decides.
 - **N1** left for slice 3b, named with Stand in [the design's 400 ms rule](../design/fight-page-2027-01-01.md#the-dock).
 - **N2** fixed: the list closes with its fight. Story "The next fight", red without it.
+
+## Second opinion
+
+By an agent that wrote none of this and had not reviewed it, at `b9efdf00c`; the record above was read last. Scope: the field on
+`CombatView`, and the two fixes.
+
+- **T1 (should-fix, reproduced in the browser at 390 by 844)** `mobile/app/book/Dock.tsx`, `DockList` (`own`, one open list for all
+  foes): with the first foe's spells open, opening the second's closes the first's, and the second's row rises by what closed. Two
+  taps 180 ms apart on the second "Cast a spell on the goblin…" cast flamma on it (ma 5 to 4). book-ui.md says that "a second tap
+  lands on the row the first did". In a pack of two alike the rows read the same, so opening the wrong one first is likely.
+  Tried in scratch: without `own` and `state: own` each foe's list opens by itself, and the same taps open and close the row. No
+  story opens both.
+- **T2 (small)** `protocol/gameview.schema.json`, `CombatView.moves.total`: nothing reads it. The Book asks only whether `moves` is
+  there, and the design asks only for how many may wait. It counts what the cartridge has (the schema says so), not what the player
+  has learned, so the ready list of slice 16 will not want it either. Cheapest to drop before anything reads it.
+- **T3 (nit)** `kernel/ts/src/view/combat.ts`, `movesView`: the compiler allows `world.combat.queue` with no move, and such a world
+  gets a dock with empty rings, `total` 0, where the specs say "a world with moves".
+- **T4 (nit)** `protocol/fixtures/moves_contracts.json` has no row for `moves`, so its bounds are held by the schema alone.
+
+**Held:** the field is derived from the pinned cartridge at each view, and no save or op carries it. The queue row, a warning, the
+six places and the ready list can each come without changing it. A foe that falls with the list open left its space, live. A Flee
+with no way out kept its place and told its reason in the fight's log. With `on_guard` given `blocks: ["flee"]` its place was blank
+until the status ended, and nothing moved: acceptable for now, since no public cartridge does it and main shows nothing there either.
+`moves.test.ts`, `c4_schema_contracts.test.ts`, `foes.test.ts` and `fight_press.test.ts` pass.
+
+**Not checked:** a phone, a screen reader, 375 by 667, the stories, a Bandage row arriving (my try at one was not offered), the play
+tool and Build's preview by hand.
+
+Verdict: FIX FIRST (T1; T2 in the same change if the PM agrees).
