@@ -13,7 +13,8 @@
         "water"
       ],
       "description": "detail.croft_pool",
-      "title": "detail.croft_pool.title"
+      "title": "detail.croft_pool.title",
+      "liquid_source": "water"
     },
     "croft_hearth": {
       "aliases": [

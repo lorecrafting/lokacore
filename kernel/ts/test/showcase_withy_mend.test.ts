@@ -9,6 +9,7 @@ import type { World } from '../src/runtime/decision.ts';
 import {
   attribute,
   DAY,
+  detail,
   fact,
   fresh,
   go,
@@ -208,4 +209,15 @@ test('thyme grows at the well, and wants time after a picking', () => {
   const r = perform(w, 'pick_well_thyme').world;
   refused(r, act('pick_well_thyme'));
   assert.equal(card(r, 'pick_well_thyme')?.available, false);
+});
+
+// Breaks: a well nobody can fill a skin at; a favour for Hanne in the place of Fill.
+test('an empty skin is filled at the well', () => {
+  let w = take(fresh('5ca5e000-0000-4000-8000-00000000077b'), 'waterskin');
+  const skin = id(w, 'item', 'waterskin');
+  for (let i = 0; i < 4; i++) w = play(w, { type: 'consume', item_id: skin }).world;
+  assert.equal(w.state.liquids![skin]!.quantity, 0);
+  w = walk(w, 'north', 'north', 'north', 'north');
+  w = play(w, { type: 'fill', source_id: detail(w, 'withy_well'), vessel_id: skin }).world;
+  assert.equal(w.state.liquids![skin]!.quantity, 4);
 });

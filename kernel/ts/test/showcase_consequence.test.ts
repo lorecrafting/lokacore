@@ -181,9 +181,11 @@ test('social 18b: a hostile Warden shuts the toll gate; fleeing him lands on the
   assert.deepEqual([engaged(trusted, trusted.body), gate(trusted)], [undefined, 'open']);
 });
 
-/** 09:00 day 1 in Wat's hut; the letter, if `letter`, taken before the accept (standing 1 after help). */
+/** 09:00 day 1 in Wat's hut; the letter, if `letter`, taken before the accept (standing 1 after help, had once). */
 function hut(x = green(ECHO), letter = true) {
-  x = say(say(letter ? take(x, 'letter') : x, 'reeve', 'help').world, 'reeve', 'accept').world;
+  if (letter) x = take(x, 'letter');
+  if (!fact(x, 'reeve_helped')) x = say(x, 'reeve', 'help').world;
+  x = say(x, 'reeve', 'accept').world;
   x = wait(x, 9 * HOUR).world;
   return go(go(go(go(x, 'north').world, 'north').world, 'north').world, 'east').world;
 }
@@ -319,11 +321,11 @@ test('Nell says once what she heard, each time her price or her bread changes', 
   assert.deepEqual(heard(wrong), ['narration.nell_refuses']);
   const back = go(go(leave(wrong.world), 'north').world, 'south');
   assert.deepEqual(heard(back), []);
-  const walk = (w: World) => say(w, 'reeve', 'help');
-  const first = walk(back.world);
-  const second = walk(first.world);
-  const third = walk(second.world);
-  assert.deepEqual([first, second, third, walk(third.world)].map(heard), [
+  const first = say(back.world, 'reeve', 'help');
+  const second = say(first.world, 'reeve', 'help');
+  const warm = say(green(ECHO), 'reeve', 'help');
+  const again = go(go(leave(warm.world), 'north').world, 'south');
+  assert.deepEqual([first, second, warm, again].map(heard), [
     ['narration.nell_cools'],
     [],
     ['narration.nell_warms'],
