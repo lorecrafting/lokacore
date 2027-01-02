@@ -1,9 +1,8 @@
 # The fight page
 
 Design for slices 2 and 3 of the [combat design](combat-round-2026-12-31.md#6-the-page-at-390-wide) (loka-yv6fu.9). It
-replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slices 2a and 2b are
-built, but for the double press on Stand and on the attack card, which comes with 3b
-([book-ui.md](../system/book-ui.md#live-combat-response-m6-a)).
+replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slices 2a, 2b and
+3b are built ([book-ui.md](../system/book-ui.md#live-combat-response-m6-a)).
 
 **Settled by the owner, not reopened:** a round every six seconds that waits for nobody
 ([record](../decisions/owner-decision-experience-and-fights-2027-01-01.md)); named buttons come from rows and lists;
@@ -144,7 +143,7 @@ on…**. A press sends and closes it, as today. A round that comes while it is o
 - **The foe's states** (off balance, on guard) get no chip. Its round says it: "Your foe staggers, off balance."
 - **The engine must tell two things more**, a small GameView change: how many moves may be lined up, on `CombatView`, only
   where the world has a move (slice 2b; today the Book cannot tell whether a world has moves); and `ends_at` and
-  `duration` on a cooling move (slice 3b; today it comes as plainly available, so its disc looks ready).
+  `duration` on a cooling move (slice 3b).
 
 ## 5. An answer in one press
 
@@ -203,7 +202,7 @@ world's other fight settings.
 - **The closing receipt** is read whole. **After a press** the queue row is read once: "Guard, Strong blow".
 - **Order of focus:** log, warning, attack card, Flee, queue row, round buttons, opener.
 - **Names:** a disc has its move's name, "Guard"; a cooling one adds its rounds left as its value, as today, and is not
-  marked disabled. The queue row starts with its shown text: "Guard, Strong blow, Clear".
+  marked disabled. The queue row starts with its shown text: "Guard, Strong blow Clear".
 
 ## Words for the owner
 
@@ -212,9 +211,9 @@ world's other fight settings.
 | The queue row's end | Clear |
 | Attack card, exactly two alike | Attack the other {foe} |
 | Attack card, three or more alike | Attack another {foe} |
-| A move pressed with a full list (`queue_full`, `~` today) | You have planned as far as you can. |
-| The round buttons, for a screen reader (`LABEL.hotbar`, `~` today) | Moves |
-| The opener, for a screen reader (`LABEL.hotbarOpener`, `~` today) | All moves |
+| A move pressed with a full list (`queue_full`) | You have planned as far as you can. |
+| The round buttons, for a screen reader (`LABEL.hotbar`) | Moves |
+| The opener, for a screen reader (`LABEL.hotbarOpener`) | All moves |
 | Slice 5 | The warnings |
 
 ## Tests
@@ -250,5 +249,5 @@ Each names its break; drop any that an existing test already fails for. 1 to 9 a
 | 3b | Six fixed places, the queue row, the cooling pair, the words | M |
 | 3c | Build's three sentences | S |
 
-Order: 3a, 2a, 2b, 3b, 3c. Until 3b the dock has no queue row, but its 44 points are kept. Later, 4 puts a
+Order: 3a, 2a, 2b, 3b, 3c. Later, 4 puts a
 spell's name in the queue row, 5 fills the warning, 6 and 16 the last two rings.

@@ -2,32 +2,17 @@
 // on the mounted Book over controlled, schema-valid fight views.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import { basename } from 'node:path';
 import { test } from 'node:test';
-import { validate } from '../../authority/local-story/__tests__/validate.ts';
-import { nodes, view } from './__tests__/combat-book.test.ts';
+import { view } from './__tests__/combat-book.test.ts';
 import { mounted } from './__tests__/mounted.ts';
 import { pressable } from './__tests__/control.test.ts';
+import { act, all, barred, fight, glyphsOf, isGlyph, sends, slots } from './__tests__/hotbar.ts';
 import { actionGlyphs, OPENER } from './actionGlyphs.ts';
 import { LABEL } from './labels.ts';
 import { fallback, glyphs } from './statusGlyphs.ts';
 import { opacity, size, space } from './tokens.ts';
 
-// The slot drawing's hosts as leaves, so its Inked elements are readable (as effects_turn.test.ts).
-const stubs: Record<string, string> = {
-  '@shopify/react-native-skia':
-    "export const Canvas='Canvas',Circle='Circle',Group='Group',Path='Path';",
-  'react-native-reanimated':
-    'export const Easing={linear:t=>t},useDerivedValue=f=>({value:f()}),useReducedMotion=()=>false,' +
-    'useSharedValue=value=>({value}),withTiming=v=>v;',
-};
-registerHooks({
-  resolve: (specifier, context, next) =>
-    stubs[specifier]
-      ? { url: `data:text/javascript,${encodeURIComponent(stubs[specifier])}`, shortCircuit: true }
-      : next(specifier, context),
-});
 const { share } = await import('./Hotbar.tsx');
 const {
   arc,
@@ -38,51 +23,6 @@ const {
   wedgeMs,
 } = await import('./HotbarGlyph.tsx');
 const { AccessibilityInfo } = (await import('react-native')) as any;
-(globalThis as any).CanvasKit = {}; // so the slots' lazy drawings are drawn, their props readable
-
-const act = (action_key: string, more = {}) => ({
-  action_key,
-  label: `action.${action_key}`,
-  available: true,
-  input: [],
-  target: { kind: 'none' },
-  ...more,
-});
-const barred = { available: false, reason: { code: 'invalid_state' } };
-// A rat fight with the base flee and stand, Cast offered, and `more` actions and spell words.
-const fight = (more: object[], spell_words?: object[], extra = {}) => {
-  const v = view({
-    actions: [...(view() as any).actions, act('cast'), ...more],
-    ...(spell_words && { spell_words }),
-    ...extra,
-  });
-  const id = '00000000-0000-4000-8000-000000000000'; // the harness's ids are not schema ids
-  const wire = JSON.stringify(v).replace(/"(character|room|fight|rat)"/g, `"${id}"`);
-  assert.deepEqual(validate('GameView', JSON.parse(wire)), []);
-  return v;
-};
-const all = (h: ReturnType<typeof mounted>) => {
-  const drawn: any[] = [];
-  h.node((n) => (drawn.push(n), false));
-  return drawn;
-};
-const isGlyph = (n: any) => n?.props && 'state' in n.props && 'd' in n.props;
-// The strip's drawings in order: three slots, then the opener.
-const glyphsOf = (h: ReturnType<typeof mounted>) =>
-  all(h)
-    .filter(isGlyph)
-    .map((n) => [n.props.d, n.props.state]);
-// The strip's focusable slots by name (an unavailable slot is exposed disabled, so no control).
-const slots = (h: ReturnType<typeof mounted>) =>
-  all(h)
-    .filter((n) => n.type === 'Pressable' && nodes(n.props.children).some(isGlyph))
-    .map((n) => [n.props.accessibilityLabel, pressable(n)]);
-const sends = (h: ReturnType<typeof mounted>) => {
-  const sent: any[] = [];
-  h.game.invoke = ((a: any) => (sent.push(a), { kind: 'stale_view' })) as never;
-  return sent;
-};
-
 // Breaks: a page verb (look, cast) or an aimed action in a slot, spell words before the scripted
 // actions, an aimed spell's word, a barred filler dropped so the next one takes its place, or a word slot that sends no word.
 test('the slots fill in GameView order; a barred one keeps its place', () => {

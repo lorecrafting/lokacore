@@ -180,8 +180,8 @@ export const HotbarOpen: StoryObj = {
     const opener = await canvas.findByRole('button', { name: LABEL.hotbarOpener });
     await userEvent.click(opener);
     await expect(opener).toHaveAttribute('aria-expanded', 'true');
-    await expect(await canvas.findByRole('button', { name: 'lux, cast' })).toBeVisible();
-    await userEvent.click(canvas.getByRole('button', { name: /^mend, cast, / }));
+    await expect(canvas.getAllByRole('button', { name: 'lux, cast' })).toHaveLength(2); // its disc and its row
+    await userEvent.click(canvas.getAllByRole('button', { name: /^mend, cast, / })[0]!);
     const said = [...canvasElement.querySelectorAll('[aria-live="polite"]')].map(
       (n) => n.textContent,
     );

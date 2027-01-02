@@ -1,5 +1,5 @@
-// The Combat hotbar: four Inked slots fixed under the Combat page's scroll (book-ui.md, Combat hotbar).
-import { lazy, Suspense, useState, type RefObject } from 'react';
+// The Combat hotbar: Inked slots fixed under the Combat page's scroll (book-ui.md, Combat hotbar).
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { rows, useFocus, type Shown } from './actions.tsx';
@@ -11,19 +11,21 @@ import { haptic } from './haptic';
 import type { State } from './HotbarGlyph.tsx';
 import { LABEL } from './labels.ts';
 import { unseen } from './lines.tsx';
-import { refusedProps } from './pages.tsx';
-import type { Pick } from './pick.ts';
-import { usePress, useThin } from './press.ts';
-import type { Button } from './presenter.ts';
+import type { Pick as PickList } from './pick.ts';
+import { usePress, useSettled, useThin } from './press.ts';
+import { type Button, cardKey } from './presenter.ts';
 import { reasonSentence } from './reasons.ts';
 import { Text } from './Text.tsx';
-import { space } from './tokens.ts';
+import { opacity, space } from './tokens.ts';
 import { why } from './words.ts';
 
 const HotbarGlyph = lazy(() => import('./HotbarGlyph'));
 
 // The Combat page's own verbs, by command: their cards stay in the scroll, never a slot.
 const VERBS = ['stand', 'flee', 'bandage', 'cast', 'look', 'scan', 'move', 'clear_queue'];
+// The round places in a world with moves, the opener the last of them. Nothing else knows the number.
+// Six are the most one row holds on a narrow phone; more wrap.
+const PLACES = 6;
 export const hotbarPage = 'hotbar'; // the opener's list in Combat's one-open-list state
 
 type Cooldown = { ends_at?: number; duration?: number };
@@ -63,6 +65,19 @@ export const slotsOf = (view: GameView, buttons: Button[], text: (key: string) =
   return slots.filter((s) => s.reason || s.b);
 };
 
+// Who holds each place for the fight, and what was offered last. A filler newly offered takes the first place that
+// holds nothing offered; one that goes leaves its ring, and finds it again if no other took it. None moves another.
+type Held = { at: (string | undefined)[]; offered: string[] };
+const held = (was: Held, slots: Slot[]): Held => {
+  const offered = slots.map((s) => s.key);
+  const at = [...was.at];
+  for (const key of offered.filter((k) => !at.includes(k) && !was.offered.includes(k))) {
+    const ring = at.findIndex((k) => !k || !offered.includes(k));
+    if (ring >= 0) at[ring] = key;
+  }
+  return { at, offered };
+};
+
 // The share of a cooldown already elapsed, 0 to 1, from the confirmed view's time (as ringFraction).
 export const share = (s: Cooldown, time: number) =>
   s.ends_at === undefined || !s.duration
@@ -83,6 +98,8 @@ type Props = {
   press: (b: Button) => void;
   shown: Shown;
   opener: RefObject<View | null>;
+  pending?: boolean;
+  unsaved?: Button;
 };
 
 // Rounds left, for a screen reader only: the visible count's wording is the designer's (loka-x6t.138).
@@ -92,33 +109,52 @@ function roundsLeft(s: Slot, view: GameView) {
   return { min: 0, max: Math.ceil(s.duration / n), now: Math.ceil((s.ends_at - view.time) / n) };
 }
 
-function SlotButton(p: { s: Slot; view: GameView; press: (b: Button) => void }) {
+type Filled = Pick<Props, 'view' | 'press' | 'pending' | 'unsaved'> & { s: Slot };
+// Set by hand: the web drops both as props (pages.tsx refusedProps), and a slot's element outlives its refusal.
+function useByHand(values: Record<string, string | undefined>) {
+  const ref = useRef<View>(null);
+  useLayoutEffect(() => {
+    const e = ref.current as unknown as Element | null;
+    for (const [name, value] of Object.entries(values))
+      if (value) e?.setAttribute?.(name, value);
+      else e?.removeAttribute?.(name);
+  }, Object.values(values));
+  return ref;
+}
+
+// A refused press sends nothing and reads its sentence once, as an unavailable card does; the sentence goes with the
+// refusal.
+function SlotButton(p: Filled & { settled: () => boolean }) {
   const [said, setSaid] = useState<string>();
-  const press = usePress(p.s.reason ? undefined : 'selection');
-  const thin = useThin(press, false);
-  const at = share(p.s, p.view.time);
-  const sentence = reasonSentence(p.s.reason);
-  // A refused press sends nothing and reads its sentence once, as an unavailable card does.
+  if (said && !p.s.reason) setSaid(undefined);
+  const press = usePress(p.s.reason ? undefined : 'selection', p.settled);
+  const sent = p.pending && p.unsaved && p.s.b && cardKey(p.unsaved) === cardKey(p.s.b);
+  const thin = useThin(press, !!sent);
+  const [at, rounds] = [share(p.s, p.view.time), roundsLeft(p.s, p.view)];
+  const state = at !== undefined ? 'cooling' : p.s.reason ? 'barred' : 'ready';
+  const ref = useByHand({
+    'aria-disabled': p.s.reason && 'true',
+    'aria-description': rounds && LABEL.roundsLeft(rounds.now, rounds.max),
+  });
   const refuse = () => {
+    const sentence = reasonSentence(p.s.reason);
     haptic('warning');
     setSaid(sentence);
     AccessibilityInfo.announceForAccessibility(sentence);
   };
   return (
-    <View>
+    <View style={sent && { opacity: 1 - opacity.press }}>
       <LiftPressable
         {...press.handlers}
-        {...(p.s.reason ? refusedProps('') : { accessibilityRole: 'button' as const })}
+        aria-busy={!!sent}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!p.s.reason }}
         accessibilityLabel={p.s.reason ? `${p.s.label}, ${p.s.reason}` : p.s.label}
-        accessibilityValue={roundsLeft(p.s, p.view)}
-        onPress={p.s.reason ? refuse : press.commit(() => p.s.b && p.press(p.s.b))}
+        {...{ ref, accessibilityValue: rounds }}
+        onPress={press.commit(p.s.reason ? refuse : () => p.s.b && p.press(p.s.b))}
         style={thin}
       >
-        {drawing(
-          actionGlyph(p.s.key),
-          p.s.reason ? (at === undefined ? 'barred' : 'cooling') : 'ready',
-          at,
-        )}
+        {drawing(actionGlyph(p.s.key), state, at)}
       </LiftPressable>
       <View aria-live="polite" style={unseen}>
         {said ? <Text>{said}</Text> : null}
@@ -127,23 +163,32 @@ function SlotButton(p: { s: Slot; view: GameView; press: (b: Button) => void }) 
   );
 }
 
+// One place: its slot's button, or the empty ring.
+function Place({ s, ...p }: Omit<Filled, 's'> & { s?: Slot }) {
+  const dock = !!p.view.combat?.moves;
+  const settled = useSettled(dock ? s?.key : undefined);
+  if (s) return <SlotButton key={s.key} {...p} {...{ s, settled }} pending={dock && p.pending} />;
+  return <View aria-hidden>{drawing(OPENER, 'empty')}</View>;
+}
+
 const strip = {
   flexDirection: 'row',
+  flexWrap: PLACES > 6 ? 'wrap' : 'nowrap',
   justifyContent: 'center',
-  gap: space.xl,
   paddingBottom: space.lg,
 } as const;
 
 /**
- * The Combat hotbar: three slots and the opener, fixed under the Combat page's scroll.
+ * The Combat hotbar: its slots and the opener, fixed under the Combat page's scroll.
  * - Use: Combat's Page `strip`, while a fight is on.
  * - Rules: the slots fill in GameView order from the untargeted scripted actions that are not the
  *   page's own verbs, then the untargeted spell words (`slotsOf`); a barred one keeps its place. An
  *   empty slot is the hairline ring, unfocusable and nameless; no filler, no strip. One group named
- *   `LABEL.hotbar`, slots `space.xl` apart. A ready press sends as its card would; a barred or cooling
+ *   `LABEL.hotbar`, three slots `space.xl` apart. In a world with moves it has `PLACES`, fixed for the fight, and
+ *   stands whatever it holds; a cooling move on offer has the wedge and can be pressed. A ready press sends as its card would; a barred or cooling
  *   one is exposed disabled, named with its reason word, and reads its reason sentence once. The
  *   opener (never barred) opens `HotbarList` in Combat's one-open-list state; a second press closes it.
- * - States: ready; cooling (the wedge); barred; empty slots; opener open; no strip.
+ * - States: ready; cooling (the wedge); barred; busy (its answer has not come); empty slots; opener open; no strip.
  * - Story: CombatPage.stories.tsx
  */
 export function Hotbar(p: Props) {
@@ -153,22 +198,23 @@ export function Hotbar(p: Props) {
   const press = usePress('selection');
   const thin = useThin(press, false);
   const dock = !!p.view.combat?.moves; // its row stands whatever is offered: the opener holds the rest
+  const places = useRef<Held>({ at: Array(PLACES - 1).fill(undefined), offered: [] });
+  if (dock) places.current = held(places.current, slots);
+  const at = dock ? places.current.at.map((k) => slots.find((s) => s.key === k)) : null;
   if (!slots.length && !dock) return null;
   return (
     <View
       role="group"
       aria-label={LABEL.hotbar}
-      style={[strip, { paddingTop: dock ? space.xs : space.lg }]}
+      // In the dock a drawing's own margin makes the rest of the space between two discs.
+      style={[
+        strip,
+        dock ? { paddingTop: space.xs, gap: space.xs } : { paddingTop: space.lg, gap: space.xl },
+      ]}
     >
-      {[0, 1, 2].map((i) =>
-        slots[i] ? (
-          <SlotButton key={slots[i].key} s={slots[i]} view={p.view} press={p.press} />
-        ) : (
-          <View key={i} aria-hidden>
-            {drawing(OPENER, 'empty')}
-          </View>
-        ),
-      )}
+      {(at ?? [0, 1, 2].map((i) => slots[i])).map((s, i) => (
+        <Place key={i} {...p} s={s} />
+      ))}
       <LiftPressable
         ref={p.opener}
         {...press.handlers}
@@ -190,7 +236,7 @@ export const slotList = (p: {
   view: GameView;
   buttons: Button[];
   text: (key: string) => string;
-}): Pick => ({
+}): PickList => ({
   label: LABEL.hotbar,
   rows: slotsOf(p.view, p.buttons, p.text).map((s) =>
     s.reason || !s.b
@@ -200,13 +246,13 @@ export const slotList = (p: {
 });
 
 /**
- * The opener's list: every slot filler, the three slots included, as Action cards in their order.
+ * The opener's list: every slot filler, the slots included, as Action cards in their order.
  * - Use: the end of Combat's response cards, while the opener is open, in a world without moves (else Dock.tsx's list).
  * - Rules: as a Pick list's rows: opening focuses the first available row; a row press sends and
  *   closes, unless an action is pending; Escape closes; closing puts focus back on the opener.
  * - Story: CombatPage.stories.tsx
  */
-export function HotbarList(p: Props & { pending?: boolean }) {
+export function HotbarList(p: Props) {
   const [shown, setShown] = p.shown;
   const open = shown?.page === hotbarPage ? shown.label : undefined;
   const list = slotList(p);

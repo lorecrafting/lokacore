@@ -135,6 +135,15 @@
             },
             "command": {
               "$ref": "action.schema.json#/$defs/Key"
+            },
+            "ends_at": {
+              "$ref": "command.schema.json#/$defs/LogicalTime",
+              "description": "loka-yv6fu.9: a move (target kind move) still cooling is offered, since it may be ready when its round comes: the time its cooldown ends, as on a refused entry. On no other offered entry."
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "loka-yv6fu.9: the move's authored cooldown length; present exactly when ends_at is."
             }
           },
           "required": [
@@ -144,6 +153,14 @@
             "target",
             "input"
           ],
+          "dependentRequired": {
+            "ends_at": [
+              "duration"
+            ],
+            "duration": [
+              "ends_at"
+            ]
+          },
           "additionalProperties": false
         },
         {

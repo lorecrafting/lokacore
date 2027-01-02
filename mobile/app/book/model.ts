@@ -79,7 +79,7 @@ const DETAIL =
   'thing board notice dialogue shelf sale inside contents character skills carrying map journal settings credits afterword';
 export const detailPage = (page: Page | undefined) => DETAIL.split(' ').includes(page?.kind ?? '');
 
-export { nextPosition, POSITION_ACTIONS } from './positions.ts';
+export { nextPosition } from './positions.ts';
 
 export function pagesAfter(stack: Page[], before: GameView, after: GameView): Page[] {
   if (after.combat) return stack.at(-1)?.kind === 'combat' ? stack : [{ kind: 'combat' }];

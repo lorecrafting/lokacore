@@ -49,6 +49,7 @@ export const screenFrom = (
     chronicle: () => saved.chronicle ?? [],
     title: undefined, // a static page has no opening receipt: no title (combat-title.ts)
     pending: false,
+    unsaved: undefined,
     catchingUp: false,
     fault: undefined,
     stopped: undefined,

@@ -110,8 +110,7 @@ export const message = (m: { key: string; bindings?: Record<string, unknown> }, 
   m.key === 'resource.short'
     ? `need ${String(m.bindings?.amount)} ${String(m.bindings?.resource)}`
     : text(m.key);
-// A refusal's own sentence, not "The way north is …" or "You can't do that—…": keyed by the
-// GameError's cause (RefusalCause), then by its code.
+// A refusal's own sentence, not "You can't do that—…": keyed by its cause (RefusalCause), then by its code.
 export const SENTENCE: Record<string, string> = {
   insufficient_resource: 'You are too exhausted.',
   not_standing: 'You are not standing.',
@@ -119,6 +118,7 @@ export const SENTENCE: Record<string, string> = {
   too_heavy: "It's too heavy to carry.",
   over_load: "That's more than you can carry.",
   cannot_be_hurt: "That can't be hurt.",
+  queue_full: 'You have planned as far as you can.', // a working line, the owner's to change
 };
 export type Refusal = { code: string; cause?: string };
 // A shut door's refusal ("The door to the south is locked.", owner 2026-10-23); none when open.
@@ -135,7 +135,7 @@ const CAUSE: Record<string, string> = {
   cannot_be_hurt: 'cannot be hurt',
   sanctuary: 'sanctuary', // the reason's word; its sentence is the message key
   purse_full: '~', // the owner's word (loka-hcnlh.107): the shopkeeper's purse, on the Shelf's greyed line too
-  queue_full: '~', // the owner's word (loka-yv6fu.2): a move pressed when no more can be lined up
+  queue_full: SENTENCE.queue_full!, // it has no shorter word
 };
 export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
