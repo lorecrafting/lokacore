@@ -191,6 +191,22 @@ test('a fight opened in an absence keeps the rounds told after it', () => {
   assert.equal(rest.length, 0);
 });
 
+// Breaks: a fight closed over a recap with nothing told drops what is on the mind, or heads it "While you were away".
+test('a fight closed over a recap keeps what is on the mind', () => {
+  const at = (time: number, more = {}) =>
+    view({ time, recap_after: 30, topics: [{ label: 'mill', open: true }], ...more } as never);
+  const silent = { lines: [], combat_lines: [] };
+  const tell = made();
+  tell(['hit 1'], {}, at(10));
+  tell(['hour 1'], silent, at(20), 'catching_up');
+  tell(['hour 2'], silent, at(61));
+  const [entry] = tell(['end'], {}, at(62, { combat: undefined })).log as any[];
+  assert.deepEqual(
+    entry.fight.map((l: any) => l.line),
+    ['hit 1', LABEL.onYourMind('mill'), 'end'],
+  );
+});
+
 // Breaks: a fight that goes on after the recap has its rounds parted where the held ones began.
 test('a fight that goes on after an absence keeps its own rounds', () => {
   const tell = made();

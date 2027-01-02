@@ -1,4 +1,4 @@
-// size: allow 602, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 611, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -93,8 +93,8 @@ beforeEach(() => (folds.clear(), void went.splice(0), (used = [])));
 let n = 0;
 type Page = Awaited<ReturnType<typeof page>>;
 /** `doc` opened as a file of `kind`; a world with the policy module, for the conditions. */
-async function page(kind: string, doc: object, file = `${kind}/p${n++}.json`) {
-  files.set('cartridge.json', { requires: { capabilities: {} }, time_policy: { rate: 50 } });
+async function page(kind: string, doc: object, file = `${kind}/p${n++}.json`, capabilities = {}) {
+  files.set('cartridge.json', { requires: { capabilities }, time_policy: { rate: 50 } });
   files.set('text.json', TEXT);
   story(api, none, none, none);
   await settle();
@@ -276,8 +276,9 @@ test('a service that is free asks no price, and one of a money is not said as ma
   assert.match(one, /in the same room\. The price is 1, in coin\. It is an order/);
 });
 
-// Breaks: a fact by its key, a topic that does not say what uses it, or a topic's fact with no way to what sets and reads it. A service's own fact is the engine's to
-// write, so /story's facts leave it out (reach.ts factUsage): only the build says what it means.
+// Breaks: a fact by its key, a topic that does not say what uses it, or a topic's fact with no way to what sets and
+// reads it. A service's own fact is the engine's to write, so /story's facts leave it out (reach.ts factUsage): only
+// the build says what it means.
 test('a topic and a service call a fact what it means, a topic a way to it', async () => {
   const facts = [{ key: 'heard', ref: ref('fact', 'heard'), meaning: 'The heard one. More.' }];
   runs({ facts: { [ref('fact', 'paid')]: { meaning: 'The paid one. More.' } } });
@@ -293,6 +294,14 @@ test('a topic and a service call a fact what it means, a topic a way to it', asy
   const service = await read('services');
   assert.match(service.says(), /After that this is true: The paid one\. If that/);
   runs({});
+});
+
+// Break: what uses a topic, added, opens under Everything else, away from the sentence that says it.
+test('what uses a topic is added to what it is', async () => {
+  const p = await page('topics', { name: 'hut', fact: 'heard' }, undefined, { policy: 1 });
+  await p.press('＋ Add to it');
+  await p.press('Used when');
+  assert.equal(folds.has(`${p.file} rest`), false);
 });
 
 // Breaks: a door that does not say which rooms it is between, one said twice for its two ways, a lid with no word of its item, or a pattern said to stand on every way with no door.
