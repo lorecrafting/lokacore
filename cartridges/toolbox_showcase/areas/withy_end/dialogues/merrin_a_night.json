@@ -1,0 +1,26 @@
+{
+  "extends": "merrin_after",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 0,
+        "to": 5
+      },
+      {
+        "op": "quest_state",
+        "quest": "sisters_book",
+        "state": "resolved"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "has_item",
+          "item": "press_key"
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.merrin_a_night.prompt"
+}

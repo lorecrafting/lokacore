@@ -1,0 +1,9 @@
+{
+  "extends": "ibb_talk",
+  "policy": {
+    "op": "time_window",
+    "from": 0,
+    "to": 5
+  },
+  "prompt": "dialogue.ibb_night.prompt"
+}

@@ -1414,6 +1414,39 @@
         "player"
       ],
       "meaning": "Orla saw the player go off with her cask or her lute."
+    },
+    "bess_insulted": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has insulted the village to Bess's face."
+    },
+    "warden_leaned": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has leant on the Warden until he opened the gate."
+    },
+    "fever_gone": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The sisters' book has come to Merrin, and the fever has left Withy End."
     }
   }
 }

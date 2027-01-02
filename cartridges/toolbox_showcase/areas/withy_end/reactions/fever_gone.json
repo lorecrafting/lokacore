@@ -1,0 +1,15 @@
+{
+  "on": {
+    "event": "quest_resolved",
+    "quest": "sisters_book",
+    "outcome": "give"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.assign",
+      "fact": "fever_gone",
+      "value": true
+    }
+  ]
+}

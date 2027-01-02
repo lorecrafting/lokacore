@@ -1,0 +1,21 @@
+{
+  "extends": "bess_talk",
+  "policy": {
+    "op": "time_window",
+    "from": 0,
+    "to": 5
+  },
+  "prompt": "dialogue.bess_night.prompt",
+  "choices": {
+    "boast": {
+      "check": {
+        "key": "boast_bess_night"
+      }
+    },
+    "lean": {
+      "check": {
+        "key": "lean_bess_night"
+      }
+    }
+  }
+}

@@ -8,5 +8,15 @@
   "room": "hedge_house",
   "words": {
     "bare": "npc.ibb.bare"
-  }
+  },
+  "room_line_variants": [
+    {
+      "when": {
+        "op": "time_window",
+        "from": 22,
+        "to": 5
+      },
+      "description": "npc.ibb.night"
+    }
+  ]
 }

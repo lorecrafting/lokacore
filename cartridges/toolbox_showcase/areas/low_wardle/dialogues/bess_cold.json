@@ -1,0 +1,21 @@
+{
+  "extends": "bess_talk",
+  "policy": {
+    "op": "fact_compare",
+    "fact": "bess_insulted",
+    "equals": true
+  },
+  "prompt": "dialogue.bess_cold.prompt",
+  "choices": {
+    "boast": {
+      "check": {
+        "key": "boast_bess_cold"
+      }
+    },
+    "lean": {
+      "check": {
+        "key": "lean_bess_cold"
+      }
+    }
+  }
+}

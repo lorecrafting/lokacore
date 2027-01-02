@@ -1,0 +1,12 @@
+{
+  "on": {
+    "event": "status_applied",
+    "status": "ash"
+  },
+  "steps": [
+    {
+      "op": "item.move",
+      "room": "midden"
+    }
+  ]
+}

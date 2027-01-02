@@ -47,6 +47,11 @@
           "op": "fact.assign",
           "fact": "warden_lets_pass",
           "value": true
+        },
+        {
+          "op": "fact.assign",
+          "fact": "warden_leaned",
+          "value": true
         }
       ],
       "check": {

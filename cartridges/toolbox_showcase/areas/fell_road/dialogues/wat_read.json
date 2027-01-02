@@ -29,7 +29,14 @@
     "hal": {
       "label": "dialogue.wat_read.hal",
       "narration": "narration.wat_read.hal",
-      "asked": true
+      "asked": true,
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "topic_surety_known",
+          "value": true
+        }
+      ]
     }
   }
 }

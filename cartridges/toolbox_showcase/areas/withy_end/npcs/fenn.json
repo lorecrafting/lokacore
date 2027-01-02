@@ -16,6 +16,14 @@
   "room_line_variants": [
     {
       "when": {
+        "op": "time_window",
+        "from": 22,
+        "to": 5
+      },
+      "description": "npc.fenn.night"
+    },
+    {
+      "when": {
         "op": "quest_state",
         "quest": "sisters_book",
         "state": "resolved"

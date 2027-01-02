@@ -1,0 +1,13 @@
+{
+  "duration": 3600,
+  "tick_every": 1800,
+  "resource": "hp",
+  "per_tick": -1,
+  "name": "condition.ash",
+  "narration": {
+    "applied": "narration.ash.applied",
+    "tick": "narration.ash.tick",
+    "expired": "narration.ash.expired",
+    "observed": "narration.ash.applied"
+  }
+}
