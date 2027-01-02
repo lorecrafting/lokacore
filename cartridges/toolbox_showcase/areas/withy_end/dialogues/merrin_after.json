@@ -76,7 +76,20 @@
             }
           }
         ]
-      }
+      },
+      "narration_variants": [
+        {
+          "when": {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "skill_tend",
+              "equals": true
+            }
+          },
+          "description": "narration.merrin_teach.knife_untaught"
+        }
+      ]
     },
     "poison": {
       "label": "dialogue.merrin_teach.poison",
@@ -165,6 +178,36 @@
           "skill": "lift_curse"
         }
       ]
+    },
+    "more": {
+      "label": "dialogue.merrin_teach.more",
+      "narration": "narration.merrin_teach.more",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "skill_tend",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "has_item",
+              "item": "sisters_knife"
+            }
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "skill_compare",
+              "skill": "tend",
+              "at_least": 2
+            }
+          }
+        ]
+      }
     }
   }
 }

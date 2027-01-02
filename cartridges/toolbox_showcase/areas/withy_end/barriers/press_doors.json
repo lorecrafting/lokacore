@@ -15,6 +15,5 @@
       "fact": "press_forced",
       "equals": true
     }
-  },
-  "closes_reason": "detail.press_boards.forced"
+  }
 }

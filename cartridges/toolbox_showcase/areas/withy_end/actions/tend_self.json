@@ -11,19 +11,28 @@
   },
   "priority": 5,
   "policy": {
-    "op": "not",
-    "item": {
-      "op": "resource_compare",
-      "resource": "hp",
-      "at_least_percent": 100
-    }
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "resource_compare",
+          "resource": "hp",
+          "at_least_percent": 100
+        }
+      },
+      {
+        "op": "time_since",
+        "fact": "self_tended",
+        "at_least": 3600
+      }
+    ]
   },
   "check": {
     "key": "tend_self",
     "kind": "opposed",
     "skill": "tend"
   },
-  "cooldown": 3600,
   "outcomes": {
     "success": {
       "steps": [

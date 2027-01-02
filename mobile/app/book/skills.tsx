@@ -19,14 +19,12 @@ import { reasonOf } from './words.ts';
 type Skill = NonNullable<GameView['skills']>[number];
 type SpellWord = NonNullable<GameView['spell_words']>[number];
 
-// pass-1 H3 (book-ui.md Skill tree details): a qualified learned box has nothing left to meet. A practised
-// one a teacher still refuses names that need, as the teacher does.
+// book-ui.md Skill tree details: a qualified learned box has nothing left to meet (pass-1 H3). One raised by
+// practice alone says so, with its requirement: the lesson to come, or that it has none (loka-3vv5d.20).
 const learned = (s: Skill, text: (key: string) => string) =>
-  s.locked && !s.acquired
-    ? `locked. ${text(s.requirement)}`
-    : s.qualified
-      ? 'learned'
-      : `learned, unqualified. ${text(s.requirement)}`;
+  s.acquired && s.qualified
+    ? 'learned'
+    : `${s.acquired ? 'learned, unqualified' : s.locked ? 'locked' : 'practised'}. ${text(s.requirement)}`;
 
 // The uses a growing skill has and those its next level needs, as the xp line says them; none at the top level.
 const practice = (s: Skill) => (s.next === undefined ? '' : `  ${s.uses} / ${s.next}`);

@@ -1,0 +1,13 @@
+{
+  "on": {
+    "event": "action_completed",
+    "action": "pick_well_thyme"
+  },
+  "silent": true,
+  "steps": [
+    {
+      "op": "fact.stamp",
+      "fact": "well_thyme_picked"
+    }
+  ]
+}

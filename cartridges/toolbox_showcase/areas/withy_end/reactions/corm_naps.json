@@ -23,6 +23,14 @@
           "npc": "corm",
           "equals": true
         }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "wicket_key_gone",
+          "equals": true
+        }
       }
     ]
   },

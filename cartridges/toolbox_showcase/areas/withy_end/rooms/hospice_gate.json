@@ -1,6 +1,9 @@
 {
   "name": "room.hospice_gate.title",
   "description": "room.hospice_gate.description",
+  "tags": [
+    "warm"
+  ],
   "exits": {
     "south": {
       "to": "withy_ford"
