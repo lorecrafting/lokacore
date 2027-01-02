@@ -66,7 +66,8 @@ export const SecondFoe: StoryObj = {
   },
 };
 
-// Breaks: as the fight closes, the page's one control stands where Flee, the queue row or a round button was.
+// Breaks: as the fight closes, the page's one control stands where Flee, the queue row or a round button was; or the
+// log moves, its dock a little shorter.
 const closes = (shell: Frame[1], control: string): StoryObj => ({
   ...story([pack], [closed, { ended: fight as never, ...shell }]),
   play: async ({ canvas, canvasElement }) => {
@@ -81,6 +82,8 @@ const closes = (shell: Frame[1], control: string): StoryObj => ({
     const pressed = [...were, [x, y + h, w, size.touch + 16] as const].flatMap(([x, y, w, h]) =>
       [0.02, 0.5, 0.98].flatMap((dx) => [0.02, 0.5, 0.98].map((dy) => [x + w * dx, y + h * dy])),
     );
+    const bottom = () => canvas.getByTestId('log-lines').getBoundingClientRect().bottom;
+    const log = bottom();
     turn();
     const only = await canvas.findByRole('button', { name: control });
     await settled(canvas, new RegExp(control)); // it fades in
@@ -88,6 +91,7 @@ const closes = (shell: Frame[1], control: string): StoryObj => ({
       await expect(
         document.elementFromPoint(x!, y!)?.closest('button, [role="button"]'),
       ).toBeFalsy();
+    await expect(bottom()).toBeCloseTo(log, 0);
   },
 });
 export const Won: StoryObj = { ...closes({}, LABEL.backToWorld), name: 'Won' };

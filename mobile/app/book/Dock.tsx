@@ -23,7 +23,8 @@ type Props = {
   opener: React.RefObject<View | null>;
 };
 
-// One card's place: a card's height at this Reading size, or the tallest it has held, so an empty one keeps it.
+// One card's or the strip's place: at least a card's height at this Reading size, and the tallest it has held, so an
+// empty one keeps it.
 function Place({ children }: { children?: ReactNode }) {
   const line = useType().body.lineHeight;
   const held = useRef(0);
@@ -105,11 +106,9 @@ export function Dock(p: Props & { refused: (line: DetailLine) => void; foot: Rea
       )}
       <Place>{live && <Leave {...p} />}</Place>
       <View style={{ height: size.touch }} />
-      {live ? (
-        <Hotbar {...p.screen} press={p.press} shown={p.shown} opener={p.opener} />
-      ) : (
-        <View style={{ height: space.xs + size.touch + space.lg }} />
-      )}
+      <Place>
+        {live && <Hotbar {...p.screen} press={p.press} shown={p.shown} opener={p.opener} />}
+      </Place>
     </View>
   );
 }
