@@ -68,3 +68,22 @@ Not checked: a phone, VoiceOver, Storybook, the full suites.
   folded into a closed fight's entry stays there.
 - **N3** fixed in `3567a8993`: refused as `topic_used_by_itself`. Only the plain case is: the same fact inside a longer
   condition still compiles.
+
+## Second opinion
+
+2027-01-02, head `d8f00a997`, by an agent that wrote and reviewed none of it; the contracts only. **FIX FIRST**, one line.
+
+- **B1 (blocker, from the fix for S3)** `kernel/ts/test/editor_crud.test.ts:58`: "every field a card draws takes its add-menu value through
+  /change and compiles" is red. The add menu's value for `used_when` is an `all` with no items, and the compiler now refuses it:
+  "topics.used_when edit: compile: error: topics/cov_topics.json:8 `items` needs at least one entry." CI's `kernel (3)` failed so at
+  `e51f6cdcb`; it fails the same here. The refusal is right and Build holds the change, so the cure is a row in `GAPS`, like its neighbours:
+  `'topics.used_when edit': 'awaits its first condition'`. Tried: green with the row, red without. The push hook leaves this test out, so only CI says it.
+- **Sides agree.** Schema, generated types, kernel, compiler, source schema and `docs/system` say the same. The kernel refuses a wrong shape,
+  null, an unknown `op`, a `target` subject and `open` in a cartridge. Only the compiler refuses an empty list or the topic's own fact.
+- **Old worlds.** Random play over 42 cartridges, 2,225 steps (107 with topics): the view is main's, byte for byte.
+- **Old saves.** A save of main's showcase with the fire known, opened through a carry: the fire is open, play goes on and saves, and once used it is gone and
+  stays gone after a reopen. Without a carry it is refused and kept, as `save.md` says for changed rules; `carries.json` carries release 1, not a build of main between releases.
+- **With #1066** (`fedb84f9c`): one conflict, `docs/system-graph.gen.json`, which `bin/merge_resolve.py` settles; `bin/regen.sh` then changes nothing. The
+  app typechecks and the topic, contract, dock, hotbar and recap tests pass on the merged tree.
+
+Not checked: pages in a browser, a phone, the builder's tests, the whole suites.
