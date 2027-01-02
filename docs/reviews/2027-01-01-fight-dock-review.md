@@ -84,3 +84,15 @@ until the status ended, and nothing moved: acceptable for now, since no public c
 tool and Build's preview by hand.
 
 Verdict: FIX FIRST (T1; T2 in the same change if the PM agrees).
+
+### Disposition of the second opinion (the developer's, source head `43de2b7a4`)
+
+- **T1** fixed: each foe's list keeps its own state. Story "Two foes, both open", red with one state for all. Taking the state out of
+  the list showed a second fault, which "Two taps on a foe, small phone" caught: the list's held height was set only when the whole
+  list drew again, so closing one foe's spells while scrolled down moved the rows. It is state now.
+- **T2** fixed: `total` is gone from the schema, the view, the specs and the tests.
+- **T3** fixed: the field is there only in a world that has a move. The test's world without moves now keeps its `queue`.
+- **T4** fixed: seven rows for `CombatView.moves` in `moves_contracts.json` (1, 5, 0, 6, text, missing, unknown).
+- **The same fault looked for in every row:** in the browser, every row of the open list tapped twice with every foe's spells open, and
+  each foe's own row tapped twice both closed and open, at 390 by 844, 375 by 667, and 375 by 667 with the larger text. Nothing moved:
+  on a foe's row both taps hit that row; on any other row the first tap sent it and closed the list, and the second hit no button.
