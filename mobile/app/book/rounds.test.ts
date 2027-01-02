@@ -191,6 +191,43 @@ test('a fight opened in an absence keeps the rounds told after it', () => {
   assert.equal(rest.length, 0);
 });
 
+// Breaks: a fight that goes on after the recap has its rounds parted where the held ones began.
+test('a fight that goes on after an absence keeps its own rounds', () => {
+  const tell = made();
+  const at = (time: number, more = {}) => view({ time, recap_after: 30, ...more });
+  tell(['hit 1', 'miss'], {}, at(10));
+  tell(['hit 2', 'miss'], {}, at(20), 'catching_up');
+  tell(['hit 3', 'miss'], {}, at(60), 'catching_up');
+  tell([], {}, at(61));
+  tell(['hit 4', 'miss', 'cut', 'miss'], {}, at(62));
+  const [entry] = tell(['end'], {}, at(63, { combat: undefined })).log as any[];
+  const blocks = entry.fight.map((l: any) => (l.round ? `| ${l.line}` : l.line)).join(' ');
+  assert.match(blocks, /^hit 1 miss \| .* hit 2 miss hit 3 miss \| hit 4 miss cut miss \| end$/);
+});
+
+// Breaks: a fight whose last receipt opens the next one, or one that ends and is followed by another
+// while the player is away, leaves its lines loose in the room's log, or takes the other's.
+test('each of two fights that run together is its own entry', () => {
+  const second = { combat: { ...view().combat!, encounter_id: 'e2' } } as never;
+  const shape = (log: readonly unknown[]) =>
+    log.map((l: any) => l.fight?.map((f: any) => f.line) ?? lineText(l));
+  const tell = made();
+  tell(['hit 1']);
+  tell(['hit 2', 'dies', 'wolf attacks'], { death_line: 1 }, view(second));
+  tell(['hit 3'], {}, view(second));
+  const met = tell(['end'], {}, calm).log;
+  assert.deepEqual(shape(met), [['hit 1', 'hit 2'], 'dies', 'wolf attacks', ['hit 3', 'end']]);
+
+  const away = made();
+  const at = (time: number, more = {}) => view({ time, recap_after: 30, ...more });
+  away(['hit 1'], {}, at(10));
+  away(['hit 2', 'dies'], { death_line: 1 }, at(11, { combat: undefined }), 'catching_up');
+  away(['wolf attacks'], {}, at(12, second), 'catching_up');
+  away([], {}, at(13, second));
+  const held = away(['end'], {}, at(14, { combat: undefined })).log;
+  assert.deepEqual(shape(held), [['hit 1', 'hit 2'], 'dies', ['wolf attacks', 'end']]);
+});
+
 // Breaks: the reason of a dropped move is not read with the round's harm, or a tip told in it is.
 test('the live region reads why a move was dropped, then the harm', () => {
   const round = { 0: 'dropped', 1: 'count', 2: 'harm', 3: 'condition' };

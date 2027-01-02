@@ -102,7 +102,7 @@ function narrate(
 ) {
   const [lines, combat] = narrationLines(last, now, text, false, was);
   drawRound(s, combat);
-  closeFight(s, last, now);
+  closeFight(s, last, was, now);
   s.narrationId = last.command_id;
   // A death ends the recap, as a room change does, and is read at once (book-ui.md, Away recap).
   if (last.died && away) away.from = Infinity;
@@ -234,8 +234,8 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
   const { view, token } = game.view();
   const ghost = haunting(s, Date.now()); // its due lines first, so the live region reads them
   const said = heard(s, view, was, unheard(s) ?? drawn(s)); // before the trim, which drops lines from the front
-  const title = keptTitle(s, view.combat ?? s.ended, text, game.opener);
-  trimLogs(s, title);
+  const titled = (c: GameView['combat']) => keptTitle(s, c, text, game.opener);
+  trimLogs(s, titled);
   said.log = unheard(s) ?? drawn(s) ?? s.log.length;
   const buttons: Button[] = buttonsOf(view, label, text).map((b) => ({
     ...b,
@@ -253,7 +253,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
     combatLog: s.combatLog,
     said,
     chronicle: () => (view.closed ? lastDays : days)(game.chronicle(), view, text), // read when its page opens
-    title,
+    title: titled(view.combat ?? s.ended),
     detail: (id: string) => s.details.get(id) ?? [],
     leave: (id: string) => leaveLog(s, id, game.view().view.choice?.speaker_id === id),
     pending: s.status.kind === 'pending' || (s.status.kind === 'error' && game.pending()),

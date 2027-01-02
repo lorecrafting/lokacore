@@ -1104,7 +1104,8 @@ cards stay in the scroll.
 entry in its room's log, in the [away recap](#away-recap)'s form: the fight's page title as a dim italic heading, closed until
 tapped. It holds every line that log got from the opening on, lines the fight's page left out, tips and room sounds
 too, in order, one blank line between rounds. The closing receipt's lines from its first death on stand under it as ordinary
-lines; a fight that ends without a death is all in the entry. A long absence's recap stays its own entry after the fight's. While a
+lines; a fight that ends without a death is all in the entry. A long absence's recap stays its own entry after the fight's. A receipt
+that ends one fight and opens the next ends the first entry; the second starts after it. While a
 fight is open its room's log is not cut to its last 200 lines. Nothing is stored, so a reopened
 fight's entry starts with the last receipt before the reopen.
 

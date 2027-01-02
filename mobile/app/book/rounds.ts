@@ -5,25 +5,29 @@ import { dropLines, logMark, newRound, trimLog, type DetailLine, type Logs } fro
 import type { RecapLine } from './recap.ts';
 import { lineText, withoutHeading } from './words.ts';
 
-/** A fight's place in its room's log, as positions that survive a trim; `to` once it has closed. */
-export type Fight = { from: number; to?: number; rounds: number[] };
+/** A fight's place in its room's log, as positions that survive a trim; `to` and `of` once it has closed. */
+export type Fight = { from: number; to?: number; of?: GameView['combat']; rounds: number[] };
 
 /** Where the room log's next line lands, past the lines an open settlement holds. */
 export const next = (s: Logs) => logMark(s.log).gone + s.log.length + (s.away?.log.length ?? 0);
+
+type Title = (of: GameView['combat']) => string | undefined;
+const fights = (s: Logs) => [...(s.past ?? []), ...(s.fight ? [s.fight] : [])];
 
 const markOf = (l: DetailLine): RoundMark | undefined =>
   typeof l === 'object' && 'mark' in l ? l.mark : undefined;
 
 /** A new view's fight: one that opens takes its place in the room's log, one that closes ends there. */
 export function placeFight(s: Logs, was: GameView, now: GameView) {
-  if (now.combat && now.combat.encounter_id !== was.combat?.encounter_id) {
+  const same = now.combat?.encounter_id === was.combat?.encounter_id;
+  if (!same && was.combat && s.fight) Object.assign(s.fight, { to: next(s), of: was.combat });
+  if (!same && now.combat) {
     dropLines(s.combatLog);
+    if (s.fight) (s.past ??= []).push(s.fight);
     s.fight = { from: next(s), rounds: [] };
   }
   s.closing = !!was.combat && !now.combat;
-  if (!s.closing) return;
-  s.ended = was.combat;
-  if (s.fight) s.fight.to = next(s);
+  if (s.closing) s.ended = was.combat;
 }
 
 // A closing receipt's lines all end the fight on its Combat page, whatever their key (book-ui.md,
@@ -69,35 +73,44 @@ export function hush(
   });
 }
 
-/** Before a closing receipt is logged: the fight's entry ends at its first death's line. */
-export function closeFight(s: Logs, last: NarrationRecord, now: GameView) {
-  if (s.closing && s.fight)
-    s.fight.to = next(s) + withoutHeading(last.lines.slice(0, last.death_line), now).length;
+/** Before a closing receipt is logged: the fight's entry ends at its first death's line, and a fight
+ * the same receipt opened starts after it. */
+export function closeFight(s: Logs, last: NarrationRecord, was: GameView, now: GameView) {
+  if (!was.combat || was.combat.encounter_id === now.combat?.encounter_id) return;
+  const shut = now.combat ? s.past?.at(-1) : s.fight;
+  if (!shut) return;
+  const after = (line?: number) => next(s) + withoutHeading(last.lines.slice(0, line), now).length;
+  shut.to = after(last.death_line);
+  if (now.combat) s.fight!.from = after();
 }
 
 /** A settlement's held lines became one recap entry at `at`: the fight's entry takes none of it. */
 export function recapped(s: Logs, at: number) {
   s.hushed = undefined;
-  if (!s.fight) return;
-  s.fight.from = Math.min(s.fight.from, next(s));
-  if (s.fight.to !== undefined) s.fight.to = Math.min(s.fight.to, at);
+  for (const f of fights(s)) {
+    f.from = Math.min(f.from, next(s));
+    if (f.to !== undefined) f.to = Math.min(f.to, at);
+    f.rounds = f.rounds.filter((r) => r <= at);
+  }
 }
 
 /** Once the live region has read the logs: a closed fight becomes its entry, and each log keeps its last 200 lines. */
-export function trimLogs(s: Logs, title?: string) {
-  foldFight(s, title);
+export function trimLogs(s: Logs, title: Title) {
+  if (!s.away) {
+    for (const f of fights(s)) foldFight(s, f, title); // the oldest first: a fold moves the lines before it
+    s.past = undefined;
+    if (s.fight?.of) s.fight = undefined;
+  }
   const room = s.fight ? [] : [s.log]; // an open fight's lines wait whole for their entry
   [...room, s.combatLog, ...s.details.values()].forEach((lines) => trimLog(lines));
 }
 
 /** The closed fight's lines, once read, become one entry under its title; later lines keep their numbers. */
-function foldFight(s: Logs, title = 'Combat') {
-  if (s.fight?.to === undefined || s.away) return;
-  const { from, to, rounds } = s.fight;
-  s.fight = undefined;
+function foldFight(s: Logs, { from, to, of, rounds }: Fight, title: Title) {
+  if (to === undefined) return;
   const mark = logMark(s.log);
   const at = from - mark.gone;
-  const lines = s.log.slice(at, to! - mark.gone);
+  const lines = s.log.slice(at, Math.max(at, to - mark.gone));
   if (!lines.length) return;
   const fight = lines.flatMap((l, i): RecapLine[] => {
     const said = typeof l === 'object' && 'recap' in l ? [l.text, ...l.recap] : [lineText(l)];
@@ -107,7 +120,7 @@ function foldFight(s: Logs, title = 'Combat') {
       ...(i && !k && rounds.includes(from + i) && { round: true }),
     }));
   });
-  s.log.splice(at, lines.length, { fight, text: title });
+  s.log.splice(at, lines.length, { fight, text: title(of) ?? 'Combat' });
   mark.gone += lines.length - 1;
   mark.drawn = Math.max(mark.drawn, mark.gone + at); // the lines before it do not dry again
 }

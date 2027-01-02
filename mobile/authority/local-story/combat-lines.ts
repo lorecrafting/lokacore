@@ -1,4 +1,5 @@
 // Which of a receipt's lines are its fight's.
+import type { TextKey } from '../../../kernel/ts/src/contracts.gen.ts';
 import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
 import { fallLine } from '../../../kernel/ts/src/mechanics/death/lines.ts';
 import { ticksOf } from '../../../kernel/ts/src/mechanics/status/shared.ts';
@@ -121,15 +122,25 @@ function deathLine(w: World, lines: Lines) {
   return at < 0 ? {} : { death_line: at };
 }
 
+// A line told in another wording of its key counts as that key (kernel alternates.ts, vary).
+function asDeclared(w: World, lines: Lines): Lines {
+  const keys = Object.entries(w.cartridge.alternates ?? {});
+  return lines.map((line) => {
+    const key = keys.find(([, more]) => more.includes(line.key))?.[0];
+    return key ? { ...line, key: key as TextKey } : line;
+  });
+}
+
 /** What a narration record says of its receipt's fight: its lines, what they tell, and its first death's. */
 export function fightMarks(
   w: World,
   d: Accepted,
   lines: Lines,
 ): Pick<NarrationRecord, 'combat_lines' | 'round' | 'death_line'> {
-  const combat_lines = combatLines(w, d, lines);
+  const declared = asDeclared(w, lines);
+  const combat_lines = combatLines(w, d, declared);
   return {
-    ...(combat_lines.length && { combat_lines, ...roundMarks(w, lines) }),
-    ...deathLine(w, lines),
+    ...(combat_lines.length && { combat_lines, ...roundMarks(w, declared) }),
+    ...deathLine(w, declared),
   };
 }

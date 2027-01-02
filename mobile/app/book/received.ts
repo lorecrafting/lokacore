@@ -127,7 +127,7 @@ const routedLines = (
   b: Button,
   text: Say,
 ) => {
-  closeFight(s, retained, now);
+  closeFight(s, retained, was, now);
   const lines = (r: typeof retained) =>
     narrationLines(closing(r, was, now, commandOf(b) === 'cast'), now, text, false, was);
   // The room reached logs the lines from its arrival on; the fight page keeps the rest (loka-glj8).

@@ -94,6 +94,7 @@ export type Logs = {
   ended?: GameView['combat']; // a closed encounter's page, until Back to World (book-ui.md, Closure)
   fell?: GameView['combat']; // the encounter the player died in: its page closes on Let go
   fight?: Fight; // the open fight's place in the room log, until its entry (rounds.ts)
+  past?: Fight[]; // closed ones another fight followed before their entry
   hushed?: Set<number>; // the room log's lines the live region skips (rounds.ts)
   closing?: boolean; // this view closed a fight (resetLogs), so a death in it is that fight's
   woke?: number; // where the last death's return starts in the log (spirit.ts, end): held in the spirit state
@@ -238,7 +239,7 @@ export function resetLogs(s: Logs, now: GameView) {
   if (was.place.id !== now.place.id) {
     markDrawn((s.room = { title: was.place.title.key, log: dropLines(s.log) }).log); // drawn: no dry
     s.noted = new Set();
-    s.away = s.fight = undefined; // held lines belong to the room left, as its log
+    s.away = s.fight = s.past = undefined; // held lines belong to the room left, as its log
   }
   placeFight(s, was, now);
 }
