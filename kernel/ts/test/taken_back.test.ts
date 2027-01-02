@@ -81,7 +81,8 @@ const said = (r: ReturnType<typeof press>) =>
   (r.decision as { narration?: { key: string }[] }).narration!.map((l) => l.key);
 
 // Breaks: a held spare is put on for the worn one; a thing goes to neither place; the view leaves
-// the card or `own` out, or keeps the card on an emptied body.
+// the card or `own` out, or keeps the card on an emptied body; or a quest that waits for a thing is
+// not told it came back.
 test('everything comes back, and only what was worn goes on', () => {
   const { w, corpse } = back({ fold_hat: 'head', hat: 'held', cloak: 'cloak', apple: 'held' });
   const view = gameView(w);
@@ -97,6 +98,12 @@ test('everything comes back, and only what was worn goes on', () => {
     'held',
   ]);
   assert.deepEqual(said(r), ['corpse.all_back']);
+  const { events } = r.decision as unknown as { events: { payload: object }[] };
+  const got = ['fold_hat', 'hat', 'cloak', 'apple'].map((i) => id(w, i)).sort();
+  assert.deepEqual(
+    events.map((e) => e.payload).sort((a: any, b: any) => (a.item_id < b.item_id ? -1 : 1)),
+    got.map((item_id) => ({ type: 'item_acquired', item_id, holder_id: w.body })),
+  );
   assert.equal(page(r.world, corpse).own, true);
   assert.equal(card(r.world, corpse), undefined);
 });
@@ -223,6 +230,22 @@ test('no card on the body of another, and no reach from another room', () => {
     },
   };
   assert.equal(press(away, corpse).decision.kind, 'rejected');
+});
+
+// Breaks: the card says available where the press is refused by the action's own policy.
+test('the card keeps the policy of the action', () => {
+  const { w, corpse } = back({ cloak: 'cloak' }, (c) => {
+    c.actions[`${AT}:action/recover_corpse`] = {
+      ...{ key: 'recover_corpse', command: 'recover_corpse', name: 'death.woke' },
+      ...{ accessibility: 'death.woke', priority: 0 },
+      ...{ target: { kind: 'none' }, input: [] },
+      policy: { op: 'has_item', item: showcase.ref('item', 'hat') },
+    };
+  });
+  assert.equal(press(w, corpse).decision.kind, 'rejected');
+  assert.equal(card(w, corpse)!.available, false);
+  const held = place(w, { hat: 'held' });
+  assert.equal(card(held, corpse)!.available, true);
 });
 
 const gz = (path: string) => gunzipSync(readFileSync(new URL(path, import.meta.url)));

@@ -6,6 +6,8 @@ import {
   refString,
   accepted,
   rejected,
+  event,
+  type Mint,
   type World,
   type Steps,
 } from '../../runtime/decision.ts';
@@ -97,9 +99,11 @@ export function takenBack(
 
 export function recover(
   world: World,
-  p: Extract<Command['payload'], { type: 'recover_corpse' }>,
+  command: Command & { payload: Extract<Command['payload'], { type: 'recover_corpse' }> },
+  mint: Mint,
   steps: Steps,
 ) {
+  const p = command.payload;
   const plan = recovery(world, p.actor_id, p.corpse_id, steps);
   if (plan === 'budget_exceeded' || plan === 'precondition_failed')
     return { kind: 'fault' as const, code: plan };
@@ -121,11 +125,13 @@ export function recover(
   if (typeof moved === 'string') return { kind: 'fault' as const, code: moved };
   const ops = [...moved].map(([id, to]) => move(p.corpse_id, id, to));
   const line = moved.size === roots.length ? 'corpse.all_back' : 'corpse.some_left';
-  return accepted<never>(
+  return accepted(
     world,
     'corpse_recovered',
     [...settled(world, body, moved), ...ops],
-    [],
+    [...moved.keys()].map((item_id, i) =>
+      event(world, command, mint, i + 1, { type: 'item_acquired', item_id, holder_id: body }),
+    ),
     [engineLine(line, { actor: body })],
   );
 }

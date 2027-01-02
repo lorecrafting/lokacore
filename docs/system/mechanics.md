@@ -2288,9 +2288,9 @@ A player beside their own body takes everything back in one press ([design](../d
 - **What was worn.** The death writes the ids it took from slots into the corpse's origin as `worn`, omitted when there were none. A corpse from a save older than that has no list, so all of it comes in hand.
 - **Order.** What was worn goes back on first, each by Wear's own rule; then the rest comes in hand in EntityId order, each while it fits. A taken slot, a curse (a status that bars `remove`) or a body that may not wear leaves the thing in hand. A thing that is gone is passed over in silence.
 - **The limit.** Nothing here goes over the carrying limit, which counts the affects of what has just been put on, up or down. What does not fit stays on the body. When nothing fits the offer is unavailable and the press refused, both `over_load`.
-- **One line.** `corpse.all_back` when nothing is left, else `corpse.some_left`; no line or event for each thing.
-- **The offer.** On the corpse's entity, marked `own: true` in the GameView; never on another's or an animal's, nor an empty one.
-- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the player's return to their body. Reads: the corpse's origin and roots, slots, `world.carry`, statuses. Writes: `entity.transfer` ops, and a maximum as Wear settles it; events and jobs: none. Save rows: none new; `worn` in the corpse's identity. Reused: `recovery`, Wear's `transfer`, `over`, `settleMaxima`. New: `filling`, `takenBack`.
+- **One line.** `corpse.all_back` when nothing is left, else `corpse.some_left`; no line for each thing. Each thing emits `item_acquired` with the body as holder, as its own Take would, so a quest that waits for it is met.
+- **The offer.** On the corpse's entity, marked `own: true` in the GameView; never on another's or an animal's, nor an empty one. The action's own policy, a fight or a position that bars it makes it unavailable, as the press refuses it.
+- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the player's return to their body. Reads: the corpse's origin and roots, slots, `world.carry`, statuses. Writes: `entity.transfer` ops, and a maximum as Wear settles it. Events: `item_acquired`. Jobs: none. Save rows: none new; `worn` in the corpse's identity. Reused: `recovery`, Wear's `transfer`, `over`, `settleMaxima`. New: `filling`, `takenBack`.
 
 ## Waking later (loka-czoln)
 
