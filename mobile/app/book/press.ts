@@ -1,6 +1,6 @@
 // The press and ink-drying effects' one pair of hooks (book-ui.md, Effects, sound and haptics): on the
 // UI thread through shared values, no per-frame JS. Tokens only.
-import { createContext, useContext, useEffect } from 'react';
+import { createContext, useContext, useEffect, useRef } from 'react';
 import {
   curveOf,
   interpolateColor,
@@ -38,6 +38,17 @@ export function usePress(pulse?: HapticKind) {
     run();
   };
   return { pressed, handlers, commit };
+}
+
+/**
+ * Whether the button `id` takes a press yet: one that has just taken another's place takes none for
+ * `motion.settle.duration`, so the second of two quick taps does not press it (Stand, then Flee).
+ */
+export function useSettled(id: string | undefined) {
+  const last = useRef({ id, since: -Infinity });
+  if (last.current.id !== id)
+    last.current = { id, since: id && last.current.id ? performance.now() : -Infinity };
+  return () => performance.now() - last.current.since >= motion.settle.duration;
 }
 
 type Press = ReturnType<typeof usePress>;

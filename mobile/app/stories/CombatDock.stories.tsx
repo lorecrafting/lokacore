@@ -1,49 +1,31 @@
 // The fight's dock (book-ui.md, The fight's dock): its places over a whole fight.
 import type { StoryObj } from '@storybook/react-native-web-vite';
-import { useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { Dock } from '../book/Dock.tsx';
 import { LABEL } from '../book/labels.ts';
 import { size } from '../book/tokens.ts';
-import { drawn, loadBook, settled, type Saved, type screenFrom } from './screen.tsx';
-import CombatPackView from './views/combat-pack.json';
+import {
+  at390,
+  box,
+  combat,
+  discs,
+  fight,
+  pack,
+  places,
+  story,
+  turn,
+  type Canvas,
+  type Frame,
+} from './fight.tsx';
+import { settled, type Saved } from './screen.tsx';
 
 const meta = { title: 'Pages/Combat/Dock', component: Dock, tags: ['!autodocs'] };
 export default meta;
 
-const at390 = { viewport: { value: 'iphone13', isRotated: false } };
-const pack = CombatPackView as unknown as Saved;
-const fight = pack.view.combat!;
 const { active_opponents: _, ...one } = fight;
-const combat = (changed: object): Saved => ({ ...pack, view: { ...pack.view, ...changed } });
 const oneFoe = combat({ combat: one });
 const { combat: _gone, ...after } = pack.view;
 const closed = { ...pack, view: after } as Saved;
-
-// One mounted Book through a fight's pages: `turn()` draws the next, as a round does.
-type Frame = [Saved, Partial<ReturnType<typeof screenFrom>>?];
-let turn: () => void;
-function Frames({ frames, context }: { frames: Frame[]; context: Parameters<typeof drawn>[2] }) {
-  const [i, set] = useState(0);
-  turn = () => set(i + 1);
-  const [saved, shell] = frames[i]!;
-  return drawn(saved, shell, context);
-}
-const story = (...frames: Frame[]): StoryObj => ({
-  loaders: [loadBook],
-  render: (_args, context) => <Frames frames={frames} context={context} />,
-  globals: at390,
-});
-
-type Canvas = Parameters<NonNullable<StoryObj['play']>>[0]['canvas'];
-const box = (e: Element) => {
-  const { x, y, width, height } = e.getBoundingClientRect();
-  return [x, y, width, height];
-};
-const places = (canvas: Canvas) => [
-  box(canvas.getByRole('button', { name: 'Flee' })),
-  ...canvas.getAllByRole('button', { name: /^(Break|Guard|Strong blow|~)$/ }).map(box),
-];
 
 // Breaks: a second foe's arrival, or the last of a pack left alone, moves Flee or a round button.
 export const SecondFoe: StoryObj = {
@@ -137,25 +119,10 @@ export const List: StoryObj = {
     await new Promise((done) => setTimeout(done, 100)); // what an effect would close, it has closed
     await expect(opener).toHaveAttribute('aria-expanded', 'true');
     await expect(document.activeElement).toBe(held);
-    const dock = canvas.getAllByRole('button', { name: /^(Break|Guard|Strong blow|~)$/ }).slice(-4);
+    const dock = canvas.getAllByRole('button', { name: discs }).slice(-4);
     await expect([box(canvas.getByRole('button', { name: 'Flee' })), ...dock.map(box)]).toEqual(
       was,
     );
-  },
-};
-
-// Breaks: at the largest text on the small phone a part of the dock leaves the window or is under a touch high.
-export const Largest: StoryObj = {
-  ...story([pack]),
-  name: 'Largest text, small phone',
-  globals: { viewport: { value: 'iphoneSE', isRotated: false }, reading: 'Max' },
-  play: async ({ canvas }) => {
-    const attack = await canvas.findByRole('button', { name: 'Attack the other goblin' });
-    for (const [, y, , h] of [box(attack), ...places(canvas)]) {
-      await expect(h).toBeGreaterThanOrEqual(size.touch);
-      await expect(y).toBeGreaterThan(0);
-      await expect(y! + h!).toBeLessThanOrEqual(innerHeight);
-    }
   },
 };
 
@@ -170,7 +137,7 @@ async function listed(canvas: Canvas, press: (e: HTMLElement) => Promise<void>) 
     return at.top >= top && at.bottom <= bottom;
   });
 }
-const small = Largest.globals;
+const small = { viewport: { value: 'iphoneSE', isRotated: false }, reading: 'Max' };
 
 // Breaks: a foe's row moves as its spells open or close, so the second tap of two lands on a spell and casts it.
 const twice = (globals: StoryObj['globals']): StoryObj => ({

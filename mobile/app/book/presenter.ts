@@ -1,4 +1,4 @@
-// size: allow 312, a fight told to its page, its reader and its entry (loka-yv6fu.9); a rule's fault keeps the save (loka-oehox); a waking hours after a death is no absence (loka-czoln)
+// size: allow 318, a fight told to its page, its reader and its entry (loka-yv6fu.9); a rule's fault keeps the save (loka-oehox); a waking hours after a death is no absence (loka-czoln)
 // The book's words and state over a Game: the offered actions as buttons, the log of what each
 // press said, and who came or went. The engine returns structured results; every sentence here is
 // the app's own (docs/decisions/owner-decision-presenter-split-2026-10-02.md). No mechanics.
@@ -230,6 +230,12 @@ function updated(game: Game, update: GameSubscription, s: Logs, text: Say): bool
   return true;
 }
 
+// Whether a press's answer has not come, and the button that sent it.
+const unconfirmed = (game: Game, s: Logs) => ({
+  pending: s.status.kind === 'pending' || (s.status.kind === 'error' && game.pending()),
+  unsaved: s.retry?.button,
+});
+
 function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, was?: Said) {
   const { view, token } = game.view();
   const ghost = haunting(s, Date.now()); // its due lines first, so the live region reads them
@@ -256,7 +262,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
     title: titled(view.combat ?? s.ended),
     detail: (id: string) => s.details.get(id) ?? [],
     leave: (id: string) => leaveLog(s, id, game.view().view.choice?.speaker_id === id),
-    pending: s.status.kind === 'pending' || (s.status.kind === 'error' && game.pending()),
+    ...unconfirmed(game, s),
     catchingUp: s.status.kind === 'catching_up',
     fault: s.fault,
     stopped: s.fault?.startsWith('Time stopped'), // a rule of ours that failed: the save is good

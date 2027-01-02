@@ -1064,7 +1064,9 @@ empty:
   the same name as the one fought is "the other goblin" when two are alike, "another goblin" when more are.
 - **Flee**, or **Stand** while the player is down. One that cannot be pressed keeps its height: its reason goes to
   the fight's log, and is read once.
-- **A touch's height** kept for the moves that wait.
+- **The queue row**, a touch high: the names of the moves that wait, in their order on one line, and **Clear** at the
+  right. The whole row is one button that clears them; its accessible name has every name. With none waiting it draws
+  nothing and takes no press and no focus.
 - **The [Combat hotbar](#combat-hotbar)**, always there, with the other slots' list behind its opener.
 
 The opener's list lies over the log, from the dock up, in its own scroll: the slots, then the bandage, then each foe's
@@ -1073,7 +1075,13 @@ are: a foe's spells open downward, and one that falls leaves its space, so a sec
 did; spells that open below its edge are scrolled to. A round does not close it; a press does, unless a save is
 pending, and so does the end of the fight. When the fight closes the dock's places go blank at the same height and its
 one control (Back to World, or Let go) stands where the warning did, so a press made as the fight ends meets nothing;
-the status line a death hides leaves its height too. A world without moves has no dock: its page is as above.
+the status line a death hides leaves its height too.
+
+A button of the dock that has just taken another's place (Flee after Stand, the next foe's Attack, a move in the ring
+another left) is drawn as usual and takes no press for 400 ms, so the second of two quick taps does
+not press it.
+
+A world without moves has no dock: its page is as above.
 
 **Rounds.** The page follows its newest line as other growing pages do (Page: it follows the end
 while the reader is there; a reader scrolled up to an earlier round stays put until they press), so a round's lines
@@ -1220,14 +1228,15 @@ bandage and each foe's **Cast a spell on…** list stay cards in the scroll ([Li
 and no other page gets a strip. The scroll ends above the strip, so its last card and the newest line are never
 under it.
 
-**Slots.** Four, left to right, in the GameView's order (the cartridge's authoring order; configurable later,
-loka-x6t.111). They fill from the player's offered untargeted scripted actions (the GameView `actions` with no
-target that are not the page's own verbs: stand, flee, bandage, cast, look, scan, move, clear_queue), then the untargeted
-learned words of `spell_words` (no `aimed`), available or [unavailable](#unavailable-actions) alike (a barred skill keeps its
-place; a vanished one gives it up). The first three take the first three slots; the fourth is the opener. A slot
-with nothing to hold shows the style guide's empty form: not focusable, no name, so the row keeps its positions.
-No skill and no word: no strip (the page is as before the hotbar). An aimed spell (cartridge `aimed`) is never a
-slot: it stays in its target's **Cast a spell on…** list ([Word bar](#word-bar)).
+**Slots.** Four (a world with moves has more, below), left to right, in the GameView's order (the cartridge's
+authoring order; configurable later, loka-x6t.111). They fill from the player's offered untargeted scripted actions
+(the GameView `actions` with no target that are not the page's own verbs: stand, flee, bandage, cast, look, scan,
+move, clear_queue), then the untargeted learned words of `spell_words` (no `aimed`), available or
+[unavailable](#unavailable-actions) alike (a barred skill keeps its place; a vanished one gives it up). The first
+three take the first three slots; the fourth is the opener. A slot with nothing to hold shows the style guide's empty
+form: not focusable, no name, so the row keeps its positions. No skill and no word: no strip (the page is as before
+the hotbar). An aimed spell (cartridge `aimed`) is never a slot: it stays in its target's **Cast a spell on…** list
+([Word bar](#word-bar)).
 
 **The opener.** The fourth slot opens the skill and spell list (loka-x6t.110) over the cards as a
 [PickList](../BOOK-UI-COMPONENTS.md): every untargeted skill and spell word, slots included, each in its ActionCard
@@ -1241,36 +1250,40 @@ wordless twin of Cast with that word); the receipt's lines land in the log and t
 exposed disabled, still focusable and pressable; the press sends nothing and shows the slot's `reasonSentence`
 once, as an unavailable card does. Cooling: barred until the cooldown ends; the engine refuses an early press
 (action `cooldown`), and the Book never lets one through to be refused.
-A [move](mechanics.md#moves-loka-yv6fu2) is the exception: the GameView offers a cooling one as available, without its
-pair, so its slot is drawn ready and a press lines it up. The moves waiting, and `clear_queue`, draw nowhere yet; the
-design is [the fight page](../design/fight-page-2027-01-01.md).
+A [move](mechanics.md#moves-loka-yv6fu2) is the exception: the GameView offers a cooling one as available with its
+pair, so its slot has the wedge and its rounds left, is not disabled, and a press lines it up.
 
-**Cooldown timing.** The wedge shows the share of the cooldown already elapsed and reaches full ink at the end;
-the presenter keeps no clock and projects from the confirmed view's `time`, as the condition ring does
-(ConditionView `ends_at`, `duration`). The GameView gives the same pair on the slot's entry: an AdvertisedAction or
-SpellWord refused `cooldown` carries `ends_at` and `duration` (kernel_api 1.159, [protocol](protocol.md#gameview);
-the pair is together or absent, and absent when the end would overflow), and CombatView carries the round
-`interval`. The wedge's share is `(time - (ends_at - duration)) / duration`, clamped to 0..1. A cooling entry with
-no pair (the overflow case) shows the barred form with its reason word. The Book never estimates a cooldown from
-the cartridge or from the last press.
+**Cooldown timing.** The wedge shows the share of the cooldown already elapsed and reaches full ink at the end; the
+presenter keeps no clock and projects from the confirmed view's `time`, as the condition ring does (ConditionView
+`ends_at`, `duration`). The GameView gives the same pair on the slot's entry: an AdvertisedAction or SpellWord refused
+`cooldown`, and a cooling move on offer, carries `ends_at` and `duration` (kernel_api 1.159,
+[protocol](protocol.md#gameview); the pair is together or absent, and absent when the end would overflow), and
+CombatView carries the round `interval`. The wedge's share is `(time - (ends_at - duration)) / duration`, clamped to
+0..1. A cooling entry with no pair (the overflow case) shows the barred form with its reason word. The Book never
+estimates a cooldown from the cartridge or from the last press.
 
 **Rounds left (designer, 2026-11-05, loka-x6t.138).** No visible count anywhere: not in the glyph frame (no digit,
 [icon style guide](../design/icon-style-guide.md#grid)), no caption or badge under the slot (owner 2026-11-05: no
-captions), no count on the opener's list rows. The wedge is the slot's only visible clock, read as the condition
-ring is: a share, not a number. The count exists only as the cooling slot's
-`accessibilityValue`: `min` 0, `max` `ceil(duration / interval)`, `now` `ceil((ends_at - time) / interval)`, so a
-screen reader says the slot's name, its reason word and "n of m". A ready slot, a barred slot and a cooling entry
-with no pair carry no value.
+captions), no count on the opener's list rows. The wedge is the slot's only visible clock, read as the condition ring
+is: a share, not a number. The count exists only as the cooling slot's `accessibilityValue`: `min` 0, `max`
+`ceil(duration / interval)`, `now` `ceil((ends_at - time) / interval)`, so a screen reader says the slot's name, its
+reason word if it has one, and "n of m". A ready slot, a barred slot and a cooling entry with no pair carry no value.
 
-**Keyboard and screen reader.** The strip is one group named by its label key (a `LABEL` key, proposed:
-`LABEL.hotbar`), after the scroll's last card in the Tab order; slots left to right; empty slots skipped; Enter or
-Space presses; the opener's list takes Tab, Shift-Tab, Enter, Space and Escape as a PickList does. Each slot is a
-button named by its action's text (the key's words, no caption); a barred or cooling slot adds its reason word
-to the name and exposes disabled, as [unavailable actions](#unavailable-actions) do. A cooldown ending is silent (no
-announcement; the ink is back); a refused press reads its reason sentence once in the polite region, as cards do.
+**Keyboard and screen reader.** The strip is one group named by its label key (`LABEL.hotbar`), after the scroll's
+last card in the Tab order; slots left to right; empty slots skipped; Enter or Space presses; the opener's list takes
+Tab, Shift-Tab, Enter, Space and Escape as a PickList does. Each slot is a button named by its action's text (the
+key's words, no caption); a barred slot, or a cooling one refused, adds its reason word to the name and exposes
+disabled, as [unavailable actions](#unavailable-actions) do. A cooldown ending is silent (no announcement; the ink is
+back); a refused press reads its reason sentence once in the polite region, as cards do.
 
 **In a world with moves** the strip is the last row of [the fight's dock](#live-combat-response-m6-a): it is there
 whatever it holds, and its opener's list lies over the log, with the bandage and each foe's spells in it.
+- **Places.** Six, the last always the opener; the number is one named value (`PLACES`, Hotbar.tsx; owner, 2027-01-01:
+  six now, and able to grow). They fill in the GameView's order when the fight opens and are then fixed: one that vanishes leaves a ring and finds it again, one offered later takes the
+  first ring, and none moves another. What finds no ring is in the opener's list alone.
+- **A press** shows at once: its name dries into the queue row, and the row is read once; a round that
+  takes a move is not read. While the save is not confirmed the pressed disc keeps its pressed look, with `aria-busy`.
+- **A full list** bars every move's disc, and a press says so; the queue row, the opener and Flee stay.
 
 **Word bar and chips.** No chip row in the game-world pane (owner 2026-10-23); the hotbar is the only in-fight
 place a spell word is cast from, and the Skills page's **Spells** section ([Word bar](#word-bar)) is unchanged
