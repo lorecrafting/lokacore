@@ -1,0 +1,17 @@
+{
+  "npc": "clerk_b",
+  "prompt": "dialogue.clerk_b_talk.prompt",
+  "roles": {
+    "clerk_b": {
+      "role": "npc",
+      "npc": "clerk_b"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

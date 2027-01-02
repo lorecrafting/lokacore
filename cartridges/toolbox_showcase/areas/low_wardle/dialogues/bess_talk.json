@@ -53,6 +53,11 @@
         "rating": 3,
         "failure": "narration.lean_bess_failed"
       }
+    },
+    "hale": {
+      "label": "dialogue.bess_talk.hale",
+      "narration": "narration.bess_talk.hale",
+      "asked": true
     }
   }
 }

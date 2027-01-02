@@ -1,0 +1,17 @@
+{
+  "npc": "yard_chandler",
+  "prompt": "dialogue.yard_chandler_talk.prompt",
+  "roles": {
+    "yard_chandler": {
+      "role": "npc",
+      "npc": "yard_chandler"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "npc": "clerk_a",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "wanted",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.clerk_talk.prompt",
+  "roles": {
+    "clerk_a": {
+      "role": "npc",
+      "npc": "clerk_a"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

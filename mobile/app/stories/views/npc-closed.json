@@ -567,7 +567,7 @@
     "duration": 9000,
     "next_tick_at": 32400,
     "resource": "hp",
-    "per_tick": -1,
+    "per_tick": -2,
     "tick_every": 7200,
     "kind": "debuff"
    }
@@ -694,8 +694,8 @@
     "kind": "npc",
     "actions": [
      {
-      "available": false,
-      "action_key": "wat_letter",
+      "available": true,
+      "action_key": "wat_talk",
       "label": "action.talk",
       "target": {
        "kind": "entity",
@@ -703,10 +703,7 @@
         "room_occupants"
        ]
       },
-      "input": [],
-      "reason": {
-       "code": "invalid_state"
-      }
+      "input": []
      },
      {
       "available": true,

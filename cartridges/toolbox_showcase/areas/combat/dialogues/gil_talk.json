@@ -1,0 +1,30 @@
+{
+  "npc": "gil",
+  "prompt": "dialogue.gil_talk.prompt",
+  "roles": {
+    "gil": {
+      "role": "npc",
+      "npc": "gil"
+    }
+  },
+  "choices": {
+    "bounty": {
+      "label": "dialogue.gil_talk.bounty",
+      "narration": "narration.gil_talk.bounty",
+      "asked": true
+    },
+    "help": {
+      "label": "dialogue.gil_talk.help",
+      "narration": "narration.gil_talk.help",
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "gil_warned",
+          "equals": true
+        }
+      }
+    }
+  }
+}

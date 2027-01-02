@@ -1,0 +1,30 @@
+{
+  "extends": "hob_heir",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 0,
+          "to": 6
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.hob_talk.prompt",
+  "choices": {
+    "tell": {
+      "label": "dialogue.hob_talk.tell",
+      "narration": "narration.hob_talk.tell",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "topic_heir_known",
+        "equals": true
+      },
+      "once": true,
+      "story_point": "mill_heir/told"
+    }
+  }
+}

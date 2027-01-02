@@ -1,0 +1,17 @@
+{
+  "npc": "merchant",
+  "prompt": "dialogue.merchant_talk.prompt",
+  "roles": {
+    "merchant": {
+      "role": "npc",
+      "npc": "merchant"
+    }
+  },
+  "choices": {
+    "trade": {
+      "label": "dialogue.merchant_talk.trade",
+      "narration": "narration.merchant_talk.trade",
+      "asked": true
+    }
+  }
+}

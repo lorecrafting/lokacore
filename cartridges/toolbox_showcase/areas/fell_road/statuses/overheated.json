@@ -2,7 +2,7 @@
   "duration": 9000,
   "tick_every": 7200,
   "resource": "hp",
-  "per_tick": -1,
+  "per_tick": -2,
   "name": "condition.overheated",
   "narration": {
     "applied": "narration.overheated.applied",

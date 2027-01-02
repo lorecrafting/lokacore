@@ -565,16 +565,6 @@
      "title": "room.village_green.title",
      "entities": [
       {
-       "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
-       "name": "npc.nell.short",
-       "kind": "npc"
-      },
-      {
-       "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
-       "name": "npc.reeve.short",
-       "kind": "npc"
-      },
-      {
        "id": "501c86cf-4ccd-8392-a43b-5e8e9da838dd",
        "name": "item.apple.short",
        "kind": "item"
@@ -762,6 +752,18 @@
     "description": "npc.hob.description",
     "kind": "npc",
     "actions": [
+     {
+      "available": true,
+      "action_key": "hob_talk",
+      "label": "action.talk",
+      "target": {
+       "kind": "entity",
+       "scopes": [
+        "room_occupants"
+       ]
+      },
+      "input": []
+     },
      {
       "available": true,
       "action_key": "whisper",

@@ -1,0 +1,46 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "village_green",
+    "npc": "warden"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "warden"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "warden_knows",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "trust",
+        "npc": "warden",
+        "equals": 0
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "warden_accused",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.warden_why_box"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "warden_accused",
+      "value": true
+    }
+  ]
+}

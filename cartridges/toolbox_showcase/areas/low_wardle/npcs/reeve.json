@@ -14,10 +14,28 @@
         "equals": true
       },
       "description": "npc.reeve.description_cold"
+    },
+    {
+      "when": {
+        "op": "time_window",
+        "from": 21,
+        "to": 6
+      },
+      "description": "npc.reeve.description_night"
     }
   ],
   "words": {
     "bare": "npc.reeve.bare",
     "article": "the"
-  }
+  },
+  "daily_schedule": {
+    "6": "village_green",
+    "21": "moot_hall"
+  },
+  "room_line_variants": [
+    {
+      "room": "moot_hall",
+      "description": "npc.reeve.hall"
+    }
+  ]
 }

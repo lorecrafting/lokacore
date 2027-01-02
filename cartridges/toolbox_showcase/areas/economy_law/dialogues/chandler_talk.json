@@ -1,0 +1,17 @@
+{
+  "npc": "chandler",
+  "prompt": "dialogue.chandler_talk.prompt",
+  "roles": {
+    "chandler": {
+      "role": "npc",
+      "npc": "chandler"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

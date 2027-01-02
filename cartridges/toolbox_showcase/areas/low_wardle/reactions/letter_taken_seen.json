@@ -1,0 +1,26 @@
+{
+  "on": {
+    "event": "story_point_reached",
+    "story_point": "letter_taken"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "nell"
+      },
+      {
+        "op": "time_window",
+        "from": 5,
+        "to": 21
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.letter_taken_seen"
+    }
+  ]
+}

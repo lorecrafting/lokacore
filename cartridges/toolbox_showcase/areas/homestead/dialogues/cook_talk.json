@@ -1,0 +1,27 @@
+{
+  "npc": "cook",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "skill_cooking",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.cook_talk.prompt",
+  "roles": {
+    "cook": {
+      "role": "npc",
+      "npc": "cook"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

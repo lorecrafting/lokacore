@@ -1,0 +1,17 @@
+{
+  "npc": "smith",
+  "prompt": "dialogue.smith_talk.prompt",
+  "roles": {
+    "smith": {
+      "role": "npc",
+      "npc": "smith"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

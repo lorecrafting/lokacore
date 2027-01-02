@@ -10,7 +10,7 @@ out to need engine code is a finding against the toolbox row, not showcase work.
 
 Conventions. Room, item, NPC and fact ids are the snake_case names below. Text keys and the words
 themselves are the developer's, except the four signpost texts, given in full. The player's hp pool
-runs 1 to 10; rest mends 1 in six hours and sleep 2, less than the weather takes (`loka-jc23s`) (exposure sampler: a drain alone never kills; the combat district
+runs 1 to 10; rest mends 2 in six hours and sleep 4, less than the weather takes (`loka-jc23s`, `loka-dsq9y.10`) (exposure sampler: a drain alone never kills; the combat district
 lowers the minimum to 0 when death arrives). Times are the game clock; one game hour is 3600
 logical units and 72 real seconds (`real_elapsed`, rate 50), so one real minute is 3000 units.
 
@@ -47,7 +47,7 @@ of world id and day, [row 31](../system/mechanics.md#derived-sky-weather-season-
   (`exposure_sampler`; `drought` is the showcase's own); `season` period 345600 (four days, so winter is day 4): `spring` 0,
   `summer` 86400, `autumn` 172800, `winter` 259200; `tide` period 43200: `low` 0, `high` 21600;
   `lunar` period 345600: `new` 0, `full` 172800 (`sky_sampler`, `time_sampler`).
-- Pools: `hp` 1..10 start 10 gain 0, `regen` every 21600: 1 resting, 2 sleeping; `mv` 0..100 start 100; `pennies` 0..100 start 10, the
+- Pools: `hp` 1..10 start 10 gain 0, `regen` every 21600: 2 resting, 4 sleeping; `mv` 0..100 start 100; `pennies` 0..100 start 10, the
   shop currency (`standing_sampler/resources.json`).
 - Attributes: `str` 10, `dex` 10, `cha` 6 (`persuade_sampler/attributes.json`).
 - `world.derived.carry_grams`: base `carry.max_grams` 5000, term `str` per_point 1000, pivot 10
@@ -70,17 +70,15 @@ One room, `crossroads_inn`, the entry (the death shrine is `wayside_shrine`, lok
 `shore_steps` (world); slice B adds south `village_green` (social) when that room exists, so
 slice A builds alone; west is reserved for the combat district (no exit yet; the sign says so).
 
-- **Hob**, the innkeeper, stays in the inn (no schedule). `name_variants`: "Hob, asleep over the
+- **Hob**, the innkeeper, stays in the inn (no schedule); `hob_talk` names the mill fire and who to ask, `hob_heir` follows
+  once he is told, `hob_asleep` from 0 to 6. `name_variants`: "Hob, asleep over the
   bar" while `time_window {from: 0, to: 6}` ([row W6](../system/mechanics.md#entity-description-variants-toolbox-row-w6);
   `variants_sampler/npcs/guard.json`).
 - **sign_hub**, a readable room detail read in place (as the retired chapter's `reed_path` room
   `fox_prints`; a detail grants no topic), text:
 
-  > Three roads leave this inn. North, the Fell Road: what weather, hunger and a strong drink do
-  > to a body. East, Tidewater Steps: tide, moon, night, a hidden stair and a cliff. South, Low
-  > Wardle: a village that remembers what you did and talks about it. Each road starts with a
-  > signpost like this one. A fourth road, west, is not cut yet. Nothing here is a trap: when a
-  > door will not open, the words in the room say why.
+  > NORTH, the Fell Road, and over the top Withy End. EAST, Tidewater Steps. SOUTH, Low Wardle.
+  > WEST, the Drill Yard. UP, the Loft. DOWN, the Undercroft. The Holding is west of the Fell Gate.
 
 - **waterskin** (vessel, 4 units of `water`, `fed_sampler`) and a **loaf** (edible, `mv` +5,
   applies `well_fed` as `fed_sampler/items/bread.json` does) on the bar.
@@ -263,10 +261,8 @@ track climbs `up` from the green. The `hall_cupboard` exit is east of `moot_hall
 
 ### Signpost (`sign_social`, readable in `village_green`)
 
-> Low Wardle. Folk here have long memories and short tempers; mind how you go. The Reeve has work
-> for a willing stranger. The Warden keeps the toll gate east. Tam the carter reaches the green at
-> eleven with the news of the road. The church lectern is for quiet thought. The moot hall lies
-> south.
+> LOW WARDLE. North, the inn. East, the toll gate. West, St Wenna's. Up, the mill. South, the moot
+> hall. People here have long memories.
 
 ### Facts (`standing_sampler/facts.json`, `scoped_facts_sampler`, `codex_sampler`)
 
@@ -288,9 +284,12 @@ track climbs `up` from the green. The `hall_cupboard` exit is east of `moot_hall
   intimidate, rating: 2, failure}`, sequence `fact.assign topic_fire_known true`): a checked
   choice whose sequence assigns a fact the save proves by one receipt (a topic fact) is refused (`OUTCOME_MISMATCH`) in a dialogue with two or
   more choices, so this dialogue has no `leave`, and once the topic is known its policy fails;
-  then `nell_talk` (empty policy, one `leave` choice) so Talk always opens something.
-- **The Reeve**: dialogue `reeve_talk` (no quest): `accept` (`accept: carry_letter`), `help`
-  (`fact.adjust wardle_standing +1`), `wrong` (`fact.adjust wardle_standing -2`), `leave`;
+  then `nell_talk` (standing 0), `nell_talk_cold` and `nell_talk_warm`, which answer about the mill
+  and, once the fire is known, point to the parson's lectern.
+- **The Reeve**: dialogue `reeve_talk` (no quest): `accept` (`accept: carry_letter`, once, by
+  whichever greeting: `letter_taken`), `help` (`fact.adjust wardle_standing +1`), `wrong`
+  (`fact.adjust wardle_standing -2`), `wat` (the way to Wat's hut, until the letter's matter is over); the
+  greetings `reeve_cheat`, `reeve_met`, `reeve_after`, `reeve_ash` and `reeve_late` remember;
   `description_variants` on `fact_compare letter_late true` ("The Reeve does not look up.").
 - **Warden**: hp 5 gain 0, `attack {chance 0, 1..1}` (an NPC attack needs the manifest's `world.combat`
   block, `standing_sampler/cartridge.json`), `attributes {cha: 5}`; `disposition`

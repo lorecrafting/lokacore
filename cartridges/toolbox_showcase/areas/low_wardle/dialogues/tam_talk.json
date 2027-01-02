@@ -1,0 +1,42 @@
+{
+  "npc": "tam",
+  "prompt": "dialogue.tam_talk.prompt",
+  "roles": {
+    "tam": {
+      "role": "npc",
+      "npc": "tam"
+    }
+  },
+  "choices": {
+    "mill": {
+      "label": "dialogue.tam_talk.mill",
+      "narration": "narration.tam_talk.mill",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "knows_fire",
+            "npc": "nell",
+            "equals": true
+          },
+          "description": "narration.tam_talk.mill_told"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "knows_fire",
+            "npc": "tam",
+            "equals": true
+          },
+          "description": "narration.tam_talk.mill_seen"
+        }
+      ],
+      "asked": true
+    },
+    "moor": {
+      "label": "dialogue.tam_talk.moor",
+      "narration": "narration.tam_talk.moor",
+      "asked": true
+    }
+  }
+}

@@ -42,6 +42,23 @@
     },
     {
       "when": {
+        "op": "all",
+        "items": [
+          {
+            "op": "sky",
+            "weather": "heat"
+          },
+          {
+            "op": "time_window",
+            "from": 19,
+            "to": 6
+          }
+        ]
+      },
+      "description": "room.fell_top.heat_night"
+    },
+    {
+      "when": {
         "op": "sky",
         "weather": "heat"
       },

@@ -1,0 +1,41 @@
+{
+  "npc": "aldous",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "skill_blade",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "raider_slain",
+        "equals": false
+      },
+      {
+        "op": "quest_state",
+        "quest": "bounty",
+        "state": "active"
+      }
+    ]
+  },
+  "prompt": "dialogue.aldous_bounty.prompt",
+  "roles": {
+    "aldous": {
+      "role": "npc",
+      "npc": "aldous"
+    }
+  },
+  "choices": {
+    "steel": {
+      "label": "dialogue.aldous_talk.steel",
+      "narration": "narration.aldous_talk.steel"
+    },
+    "gil": {
+      "label": "dialogue.aldous_talk.gil",
+      "narration": "narration.aldous_talk.gil",
+      "asked": true
+    }
+  }
+}

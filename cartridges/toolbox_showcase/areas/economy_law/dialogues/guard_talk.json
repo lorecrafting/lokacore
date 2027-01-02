@@ -1,0 +1,17 @@
+{
+  "npc": "guard",
+  "prompt": "dialogue.guard_talk.prompt",
+  "roles": {
+    "guard": {
+      "role": "npc",
+      "npc": "guard"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

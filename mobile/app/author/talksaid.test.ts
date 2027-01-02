@@ -81,7 +81,7 @@ test('what is not given yet is said as …', () => {
 test('every answer of the sample world is said', () => {
   const cwd = new URL('cartridges/toolbox_showcase/', root);
   const all = globSync('**/dialogues/*.json', { cwd }).flatMap((f) =>
-    Object.values(JSON.parse(readFileSync(new URL(f, cwd), 'utf8')).choices as object[]),
+    Object.values(JSON.parse(readFileSync(new URL(f, cwd), 'utf8')).choices ?? {}),
   );
   assert.ok(all.length > 30);
   assert.deepEqual(all.map((c) => told(c)).filter((s) => /…|undefined|\[object/.test(s)), []); // prettier-ignore

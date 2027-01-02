@@ -1,0 +1,14 @@
+{
+  "extends": "reeve_after",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "letter_late",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.reeve_late.prompt"
+}

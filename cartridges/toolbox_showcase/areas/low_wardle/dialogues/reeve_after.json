@@ -1,0 +1,90 @@
+{
+  "npc": "reeve",
+  "prompt": "dialogue.reeve_after.prompt",
+  "roles": {
+    "reeve": {
+      "role": "npc",
+      "npc": "reeve"
+    }
+  },
+  "choices": {
+    "help": {
+      "label": "dialogue.reeve_talk.help",
+      "narration": "narration.reeve_talk.help",
+      "steps": [
+        {
+          "op": "fact.adjust",
+          "fact": "wardle_standing",
+          "amount": 1
+        }
+      ]
+    },
+    "wrong": {
+      "label": "dialogue.reeve_talk.wrong",
+      "narration": "narration.reeve_talk.wrong",
+      "steps": [
+        {
+          "op": "fact.adjust",
+          "fact": "wardle_standing",
+          "amount": -2
+        },
+        {
+          "op": "fact.assign",
+          "fact": "reeve_insulted",
+          "value": true
+        }
+      ],
+      "narration_variants": [
+        {
+          "when": {
+            "op": "time_window",
+            "from": 21,
+            "to": 6
+          },
+          "description": "narration.reeve_talk.wrong_hall"
+        }
+      ]
+    },
+    "wat": {
+      "label": "dialogue.reeve_talk.wat",
+      "narration": "narration.reeve_talk.wat",
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "any",
+          "items": [
+            {
+              "op": "quest_state",
+              "quest": "carry_letter",
+              "state": "resolved"
+            },
+            {
+              "op": "quest_state",
+              "quest": "carry_letter",
+              "state": "failed"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "quest_state",
+        "quest": "carry_letter",
+        "state": "resolved"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "letter_burnt",
+          "equals": true
+        }
+      }
+    ]
+  }
+}

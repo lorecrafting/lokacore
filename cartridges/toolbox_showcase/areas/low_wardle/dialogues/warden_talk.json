@@ -1,12 +1,17 @@
 {
   "npc": "warden",
   "policy": {
-    "op": "not",
-    "item": {
-      "op": "fact_compare",
-      "fact": "warden_lets_pass",
-      "equals": true
-    }
+    "op": "all",
+    "items": [
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "warden_lets_pass",
+          "equals": true
+        }
+      }
+    ]
   },
   "prompt": "dialogue.warden_talk.prompt",
   "roles": {
@@ -51,6 +56,11 @@
         "rating": 1,
         "failure": "narration.lean_warden_failed"
       }
+    },
+    "hal": {
+      "label": "dialogue.warden_talk.hal",
+      "narration": "narration.warden_talk.hal",
+      "asked": true
     }
   }
 }

@@ -8,16 +8,19 @@ one playable cartridge where finished mechanics meet each other, so a pair that 
 own sampler shows up here ([owner decision](decisions/owner-decision-showcase-2026-10-10.md)).
 Integration rows such as W22 Fire live in it. It replaced the retired first chapter as the regression fixture.
 
-**Coverage** (2026-12-30, Beads `loka-jc23s`, `node kernel/ts/play/coverage.ts <artifact>` over the 29
-showcase transcripts, `walk_*` included): 126 of 141 reactions fired, 49 of 53 scripted actions completed,
-26 of 34 choices taken, 3 of 3 quests done.
+**Coverage** (2027-01-01, Beads `loka-dsq9y.1`, `node kernel/ts/play/coverage.ts <artifact>` over the 29
+showcase transcripts, `walk_*` included): 148 of 237 reactions fired, 49 of 102 scripted actions completed,
+28 of 245 choices taken, 3 of 4 quests done. No walk enters Withy End yet, and no walk asks anybody about
+anybody else: `showcase_*.test.ts` and `paths/` hold those.
 To re-pin a `walk_*` transcript after a content change, run `node kernel/ts/play/record.ts <transcript.jsonl>`: it replays the transcript's own commands and rewrites it. To record a new walk, drive `Rec` in a script (`new Rec(ctx)`, its moves, `r.save(out)`).
 
 ## Structure
 
 - **Hub inn**: the start room, linked to every district: by its own exits while the six-way
   compass lasts, then through a district sign room one step away, named on the hub sign
-  ([plan 4](showcase/homestead-district.md#the-hub-has-two-faces-left)).
+  ([plan 4](showcase/homestead-district.md#the-hub-has-two-faces-left)). That sign gives names and
+  directions only; what each road shows is [below](#what-each-road-shows). Hob, the first person
+  met, gives the player a reason to go: the mill fire at Low Wardle.
 - **One district per mechanic family**: body, world, social, combat, Homestead, economy/law,
   magic/use-on, traps. Settlement is tabled (owner, 2026-10-15). Withy End, north off `fell_top`, is the first place of the
   skill trees instead: a village and a ruin with no fight and no signpost ([its plan](design/trees-step-1-2027-01-01.md)).
@@ -32,6 +35,37 @@ To re-pin a `walk_*` transcript after a content change, run `node kernel/ts/play
   `areas/<district>/` ([area layout](rnd/cartridge-area-layout-design-2026-11-04.md)); anything two
   districts share stays in the root folders.
 
+## What each road shows
+
+For whoever works on the showcase; the player's signpost does not say it.
+
+| Way from the inn | District | Shows |
+|---|---|---|
+| north | Fell Road | weather, hunger and a strong drink on a body; over the top, Withy End |
+| east | Tidewater Steps | tide, moon, night, a hidden stair, a cliff |
+| south | Low Wardle | a village that remembers what you did and talks about it |
+| west | Drill Yard | a sword lesson, a boar that marks you, a pack, a fall you come back from; the sappers' stair below is trapped, and its sign says so |
+| west of the Fell Gate | The Holding | trades, a hut of your own, farming, fishing, cooking, barter, a gift remembered |
+| down | Undercroft | a price that moves, ore on trust, a bank, a strongroom to buy, a purse to lift, seen or unseen |
+| up | Loft | three words that cost ash and breath, a dark crypt, a golem that minds the weather |
+
+## What people know, remember and say
+
+- **One thing each.** Every person who talks knows one thing about another person or place. The
+  sleeping man in the market yard and the fence in the alley stay silent on purpose: one is asleep,
+  and the other's silence is his trade.
+- **One deed each.** A greeting that follows a deed is its own dialogue, `extends` the plain one and
+  sorts before it by key (`reeve_after`, `aldous_bounty`, `gil_fought`, `orla_robbed`, `wat_ash`). A
+  greeting's policy never reads a fact its own choices change: the open talk would stop answering.
+- **Each consequence once.** `nell_heard` holds what Nell last said about the player's standing, so
+  she speaks when her price or her bread changes and not again; `warden_accused` does the same for
+  the strongbox. Tam is seen telling Nell only if the player is on the green.
+- **The mill fire.** Hob names it, Tam sees the mill at ten and tells Nell at the well at eleven,
+  Bess points at the parish roll, Nell points from the fire to the lectern, and each lectern's
+  description says which of the two thoughts is missing. The player joins them; Hob wants to hear.
+- **Story points** mark each quest's turns: `letter_taken`, `letter_fate`, `bounty_taken`,
+  `bounty_paid`, `second_word`, `second_word_told`, `mill_heir`.
+
 ## Pairwise mechanic matrix
 
 Each row is a set of mechanics that must work together in one room or loop. A batch fills in the
@@ -44,7 +78,7 @@ Status `planned (plan N)` means that showcase plan ([plan 1](showcase/hub-and-fi
 |---|---|---|---|---|
 | statuses x reactions | body | `fell_top` (exposure by weather), `still_room` (draught, song) | `kernel/ts/test/showcase_body.test.ts` (body 2, 3, 8, 12) | built |
 | sky x exposure x equipment | body | `fell_gate` garments, `fell_top` | `showcase_body.test.ts` (body 2, 5, 6, 13) | built |
-| disposition x commerce x dialogue | social | `village_green` (Nell's shop and prices, the Reeve's `help`/`wrong`, the apple), `warden_gate` (engage) | `kernel/ts/test/showcase_social.test.ts` (social 1-4) | built |
+| disposition x commerce x dialogue | social | `village_green` (Nell's shop, prices and what she heard, the Reeve's `help`/`wrong`, the apple), `warden_gate` (engage) | `kernel/ts/test/showcase_social.test.ts` (social 1-4) | built |
 | deadlines x schedules x away recap | social | the letter quest, Tam's day, the recap block on return | `mobile/app/book/showcase_recap.test.ts` (the block is Book-side); `showcase_social.test.ts` (social 14) for the facts | built |
 | combat x loot x levelling x death | combat | `boar_run` (an unarmed death and the corpse, then the boar's tusk and purse), the Raise after the bounty | `kernel/ts/test/showcase_combat.test.ts` (combat 4-8) | built |
 | hidden exits x senses x traps | world (hidden exits), combat (senses), traps | `sea_cave` night search; the boar's grunt heard from `drill_yard`; the `sapper_stair` plate found by search | `kernel/ts/test/showcase_world.test.ts` (world 5, 7); `showcase_combat.test.ts` (combat 1, 8); `showcase_traps.test.ts` (traps 2, 7) | hidden exits built; senses built; traps built |

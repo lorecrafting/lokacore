@@ -26,6 +26,7 @@ import {
   leave,
   mood,
   npc,
+  offers,
   outcome,
   perform,
   play,
@@ -278,7 +279,7 @@ test('social 8, rain: at 11:00 Tam makes for the church; Nell learns nothing', (
 });
 
 // Breaks: the badge needs fewer than the five rooms or is granted again by Tam's later entries,
-// the roll grants no topic, the deduction is offered before both topics or after its own.
+// the roll grants no topic, the deduction is offered before both topics or after its own, or Hob cannot be told.
 test('social 9: the church makes five rooms (Wardle walker); the roll and the lectern give "The heir"', () => {
   w = go(w, 'west').world;
   assert.ok(topics(w).includes('topic.walker'), JSON.stringify(topics(w)));
@@ -303,6 +304,10 @@ test('social 9: the church makes five rooms (Wardle walker); the roll and the le
     'topic.walker',
   ]);
   assert.equal(gameView(w).deductions, undefined);
+  // The inn that sent the player south hears the answer, once.
+  const inn = go(go(w, 'east').world, 'north').world;
+  const told = say(inn, 'hob', 'tell').world;
+  assert.equal(talk(told, 'hob').opened, 'hob_heir');
   // Tam's next entries into the five rooms leave one badge row.
   const later = wait(w, 24 * HOUR + AT_SEVEN + 5 * HOUR).world;
   const rows = Object.keys(later.state.facts ?? {}).filter((k) =>
@@ -344,7 +349,7 @@ test('social 11: on the frost fell at 19:30 the chill ticks at 21:30 while 7800 
   assert.ok(labels(x).includes('condition.chilled'));
   assert.equal(quest(x).remaining, 15000);
   x = wait(x, 21 * HOUR + 1800).world;
-  assert.deepEqual([pool(x, 'hp'), quest(x).remaining], [19, 7800]);
+  assert.deepEqual([pool(x, 'hp'), quest(x).remaining], [18, 7800]);
   assert.ok(labels(x).includes('condition.chilled'));
   atWat = go(x, 'east').world;
 });
@@ -372,7 +377,8 @@ test('social 12: deliver resolves the quest, plays letter_read and raises standi
   }
 });
 
-// Breaks: the deadline never fires or names another outcome, or its reaction misses a write.
+// Breaks: the deadline never fires or names another outcome, or its reaction misses a write, or
+// the Reeve still says where Wat lives.
 test('social 13: unfinished at +60000 the letter is late: the Reeve turns cold, standing -1', () => {
   const r = wait(say(green(), 'reeve', 'accept').world, AT_SEVEN + 60000);
   const x = r.world;
@@ -390,6 +396,7 @@ test('social 13: unfinished at +60000 the letter is late: the Reeve turns cold, 
     describeEntity(x, x.character, npc(x, 'reeve'), 'description'),
     'npc.reeve.description_cold',
   );
+  assert.ok(!offers(talk(go(x, 'south').world, 'reeve').world).includes('wat'));
 });
 
 // Breaks: the recap threshold is not authored (no recap_after), or a long absence loses the

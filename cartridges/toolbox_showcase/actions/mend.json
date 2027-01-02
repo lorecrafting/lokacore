@@ -22,7 +22,7 @@
         {
           "op": "resource.adjust",
           "resource": "hp",
-          "by": 1
+          "by": 2
         }
       ],
       "narration": {

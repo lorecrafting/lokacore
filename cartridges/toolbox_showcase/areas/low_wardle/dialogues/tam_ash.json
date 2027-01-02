@@ -1,0 +1,23 @@
+{
+  "extends": "tam_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "knows_ash",
+        "npc": "tam",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 22,
+          "to": 5
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.tam_ash.prompt"
+}

@@ -11,6 +11,11 @@
         "weather": "heat"
       },
       {
+        "op": "time_window",
+        "from": 6,
+        "to": 19
+      },
+      {
         "op": "has_tag",
         "subject": "room",
         "tag": "exposed"
