@@ -29,8 +29,15 @@ const OWN: Record<string, string> = {
   harvest: 'gathering what is there',
   expedition: 'a step of an expedition',
 };
-/** What is done to what. */
+/** What is done to what, and when it can be. */
 function done(d: Obj, v: Value, named: Named): Piece[] {
+  const only = d.policy ? [', if ', v(named('condition', d.policy), 'policy')] : [];
+  // its condition is asked as it is lined up, and again as the round uses it
+  if (d.command === undefined && d.target?.kind === 'move')
+    return ['The player lines it up in a fight', ...only, ', and a round uses it'];
+  return [...how(d, v, named), ...only];
+}
+function how(d: Obj, v: Value, named: Named): Piece[] {
   const t = (d.target ?? {}) as Obj;
   if (d.command !== undefined)
     return ['What it does is the game’s own: ', v(OWN[d.command] ?? words(d.command), 'command')];
@@ -76,7 +83,7 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
   };
   const time = (k: string) => [v(length(d[k]), k), clock(d[k]), '.'];
   return [
-    [...done(d, v, named), ...(d.policy ? [', if ', v(named('condition', d.policy), 'policy')] : []), '.'], // prettier-ignore
+    [...done(d, v, named), '.'],
     ...(d.target?.kind !== 'spell' && each(d.aliases).length
       ? [['The player can type ', v(list(each(d.aliases).map((a) => (a === d.aliases ? a : `“${a}”`)), 'or'), 'aliases'), '.']] // prettier-ignore
       : []),
