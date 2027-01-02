@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { configure, waitFor } from 'storybook/test';
 import { PaletteContext, TypeContext, useFocusRing } from '../book/palette.ts';
 import { readingType } from '../book/reading.ts';
-import { color, reading } from '../book/tokens.ts';
+import { color, motion, reading } from '../book/tokens.ts';
 import { boxesApart } from '../stories/boxes.ts';
 import './picker/overlay.ts'; // the Loka picker's hover/pin layer (manager side: picker/manager.tsx)
 
@@ -29,6 +29,23 @@ const readings = {
 // The Book's live region (lines.tsx Heard) repeats page lines for a screen reader: a play's text
 // query reads the page, not the region (Heard.stories.tsx reads the region).
 configure({ defaultIgnore: 'script, style, [aria-live] *' });
+
+// The colour of every word on the page, and the opacity of all that holds one.
+const inks = (page: HTMLElement) =>
+  [...page.querySelectorAll('*')]
+    .filter((e) => e.textContent)
+    .map((e) => `${getComputedStyle(e).color} ${getComputedStyle(e).opacity}`)
+    .join();
+// Until no word dries, fades or lifts any more: a colour halfway there fails axe's contrast by chance (loka-48lzs). At
+// most 20 looks: ink that never rests is axe's to judge. A look apart is longer than the lag a line waits before it dries.
+const dried = async (page: HTMLElement) => {
+  let was;
+  for (let look = 0, now = inks(page); look < 20 && now !== was; look++) {
+    was = now;
+    await new Promise((done) => setTimeout(done, 2 * motion.dry.lag));
+    now = inks(page);
+  }
+};
 
 const preview: Preview = {
   tags: ['autodocs'], // each component's doc comment on its Docs page (BOOK-UI-COMPONENTS.md, Component catalogue)
@@ -137,6 +154,7 @@ const preview: Preview = {
       if (shown && !name.startsWith(shown))
         throw new Error(`label in name: "${name}" does not start with "${shown}"`);
     }
+    await dried(canvasElement); // axe reads the page next
   },
   decorators: [
     (Story, { globals, title }) => {

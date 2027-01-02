@@ -5,7 +5,7 @@ import { expect, waitFor } from 'storybook/test';
 import { Dock } from '../book/Dock.tsx';
 import { LABEL } from '../book/labels.ts';
 import { size } from '../book/tokens.ts';
-import { drawn, loadBook, settled, type Saved, type screenFrom } from './screen.tsx';
+import { drawn, loadBook, measured, settled, type Saved, type screenFrom } from './screen.tsx';
 import CombatPackView from './views/combat-pack.json';
 
 const meta = { title: 'Pages/Combat/Dock', component: Dock, tags: ['!autodocs'] };
@@ -70,13 +70,9 @@ export const SecondFoe: StoryObj = {
 // log moves, its dock a little shorter.
 const closes = (shell: Frame[1], control: string): StoryObj => ({
   ...story([pack], [closed, { ended: fight as never, ...shell }]),
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     const flee = await canvas.findByRole('button', { name: 'Flee' });
-    // The discs' drawings are made, after the status line is measured: Skia throws on a canvas that leaves undrawn.
-    await waitFor(() => {
-      for (const c of canvasElement.querySelectorAll('canvas'))
-        expect(c.width).toBe(c.clientWidth * devicePixelRatio);
-    });
+    await measured();
     const were = places(canvas).map(([x, y, w, h]) => [x!, y!, w!, h!] as const);
     const [x, y, w, h] = box(flee) as [number, number, number, number];
     const pressed = [...were, [x, y + h, w, size.touch + 16] as const].flatMap(([x, y, w, h]) =>
@@ -162,6 +158,7 @@ export const Largest: StoryObj = {
 // The opener's list, scrolled to its end, and its rows that are whole in sight.
 async function listed(canvas: Canvas, press: (e: HTMLElement) => Promise<void>) {
   await press(await canvas.findByRole('button', { name: LABEL.hotbarOpener }));
+  await measured();
   const list = canvas.getAllByLabelText(LABEL.hotbar)[0]!;
   list.scrollTop = list.scrollHeight;
   const { top, bottom } = list.getBoundingClientRect();
@@ -182,6 +179,7 @@ const twice = (globals: StoryObj['globals']): StoryObj => ({
     const [x, y, w, h] = box(foe) as [number, number, number, number];
     await userEvent.click(foe);
     await canvas.findByRole('button', { name: /^Flamma/i });
+    await measured();
     const under = document.elementFromPoint(x + w / 2, y + h / 2)!.closest('[role="button"]');
     await expect(under).toBe(foe);
     const list = canvas.getAllByLabelText(LABEL.hotbar)[0]!;
