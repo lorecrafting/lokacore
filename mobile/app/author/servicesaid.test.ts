@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { barrierSaid, serviceSaid } from './build/servicesaid.ts';
+import { buildingSaid } from './build/worldsaid.ts';
 
 const plain = (d: object) =>
   serviceSaid(
@@ -38,4 +39,18 @@ test('a door says what it takes to open and to close, each with the words of its
     'The player can close it only if [closes_when: whole]. If not, they read [closes_reason: “It hangs.”]',
   ]); // prettier-ignore
   assert.deepEqual(said({}), []);
+});
+
+// Break: an author's words that end their own sentence followed by a second full stop, or words without one by none.
+test('words of a refusal end with one full stop', () => {
+  const said = (enter_reason: string) =>
+    buildingSaid(
+      { locks: { enter: 'dry', enter_reason } },
+      (text) => text,
+      (_kind, ref) => String(ref),
+    )[1]!.join('');
+  assert.deepEqual(['It leaks.', 'It leaks'].map(said), [
+    'The player can go in only if dry. If not, they read “It leaks.”',
+    'The player can go in only if dry. If not, they read “It leaks”.',
+  ]);
 });

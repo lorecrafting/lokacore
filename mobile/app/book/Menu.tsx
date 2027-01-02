@@ -76,13 +76,11 @@ const notes = ({ thing, holder, text, label, view }: Noted) => {
     })
     .filter((a, i, all) => all.findIndex((b) => b.key === a.key) === i); // one note per use, however many targets (loka-x6t.80)
   return (
-    shown.length > 0 && (
-      <View>
-        {shown.map(({ key, ...a }) => (
-          <ActionCard key={key} {...a} />
-        ))}
-      </View>
-    )
+    <Cards>
+      {shown.map(({ key, ...a }) => (
+        <ActionCard key={key} {...a} />
+      ))}
+    </Cards>
   );
 };
 

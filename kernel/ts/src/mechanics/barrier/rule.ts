@@ -35,7 +35,7 @@ import {
   type World,
 } from '../../runtime/decision.ts';
 import { engineLine } from '../line.ts';
-import { barrierState, exitOf, reach, shownExit } from '../lookups.ts';
+import { barrierState, reach, shownExit } from '../lookups.ts';
 import { told } from '../locks.ts';
 import { holds } from '../policy.ts';
 
@@ -140,7 +140,7 @@ export function knock(world: World, actor: CharacterId, direction: Key) {
   if (!COMPASS.includes(direction)) return 'invalid_target' as const;
   const body = bodyOf(world, actor);
   if (!body) return 'not_found' as const;
-  const exit = exitOf(world.rooms[world.state.containers[body]], direction);
+  const exit = shownExit(world, world.rooms[world.state.containers[body]], direction, actor);
   if (!exit) return 'not_found' as const;
   if (!exit.barrier || !exit.knock) return 'invalid_target' as const;
   const response = exit.knock;

@@ -67,7 +67,7 @@ async function pressed(doc: object, keys: string[], file = `npcs/s${n++}.json`) 
     );
   };
   posts.splice(0);
-  for (const k of keys) (at(k).props.onPress(), await settle());
+  for (const k of keys) (at(k).props.onPress({ stopPropagation() {} }), await settle());
   return { ops: posts.flatMap((p) => p.ops), at };
 }
 const removed = async (doc: object, path: unknown[]) =>
@@ -189,6 +189,20 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
   await settle();
   assert.deepEqual(posts.at(-1), { id });
   assert.equal(chip(), undefined, 'the chip stays after its Undo');
+});
+
+// Breaks: a condition removed without the words of its refusal, which then stop the world; or its words by a second
+// write, so one Undo leaves half; or a removal taking the words of another condition.
+test('a condition is removed with its words, in one write', async () => {
+  const when = { op: 'all', items: [] };
+  const locks = { get: when, get_reason: 'No.' };
+  const get = await pressed({ locks }, ['fold @:["locks"]', 'remove @:["locks","get"]']);
+  assert.deepEqual(get.ops, [cut(['locks', 'get']), cut(['locks', 'get_reason'])]);
+  assert.equal(posts.length, 1);
+  const door = { opens_when: when, opens_reason: 'No.', closes_when: when, closes_reason: 'No.' };
+  const keys = ['Edit what it is', '9 tray', 'remove @:["opens_when"]'];
+  const opens = await pressed(door, keys, 'barriers/d.json');
+  assert.deepEqual(opens.ops, [cut(['opens_when']), cut(['opens_reason'])]);
 });
 
 // Breaks: a list that is a map entry's value named from the author's key (`Add guard.greet`).

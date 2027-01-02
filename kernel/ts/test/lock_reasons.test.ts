@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import type { EntityId, EntityView } from '../src/contracts.gen.ts';
+import { doors } from '../src/commands/target.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { gameView, newWorld } from '../src/index.ts';
 import type { World } from '../src/runtime/decision.ts';
@@ -147,7 +148,8 @@ test("a chest's get and put each tell their own line; a put without one is not l
   assert.deepEqual([refusal(w, into), pebblePut(w)], [{ code: 'permission_denied' }, undefined]);
 });
 
-// Break: an exit the player has not found tells of itself through its lock's line or its door's.
+// Break: an exit the player has not found tells of itself through its lock's line, its door's, a knock or the words
+// that name the door.
 test('a hidden exit says nothing', () => {
   let w = fresh(access, (c) => {
     const { east } = c.rooms[A('room', 'lane')].exits;
@@ -162,9 +164,10 @@ test('a hidden exit says nothing', () => {
     const { east } = c.rooms[B('room', 'storeroom')].exits;
     east.hidden_until = { fact: ref('barrier_sampler', 'fact', 'found'), equals: true };
   });
-  for (const payload of [go('east'), { type: 'open', direction: 'east' }])
+  const at = (type: string) => ({ type, direction: 'east' });
+  for (const payload of [go('east'), at('open'), at('knock')])
     assert.deepEqual(refusal(w, payload), { code: 'not_found' });
-  assert.equal(exit(w, 'east'), undefined);
+  assert.deepEqual([doors(w, w.character, 'iron door'), exit(w, 'east')], [[], undefined]);
 });
 
 // Breaks: Open refused without its line, the closed way silent or under another code, a door without a line listed

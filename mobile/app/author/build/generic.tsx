@@ -36,6 +36,7 @@ import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
 import { anew } from './latest.ts';
 import { overlaid, settle, whole } from './held.ts';
+import { worded } from './lacks.ts';
 import { unplaced } from './unplaced.tsx';
 import { fares, leading, roomy, turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
@@ -226,7 +227,7 @@ const pair =
     } catch {
       return all; // ops that do not apply are left to the server
     }
-    const o = tested(file, after, all);
+    const o = worded(after, tested(file, after, all));
     const shop = o.some((x) => x.path[0] === 'shop');
     // the line itself, or an attack on arrival, added or removed, is the author's say
     const line = o.some((x) => ['engage', 'attacks_on_arrival'].includes(x.path[1] as string));
