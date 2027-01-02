@@ -160,7 +160,9 @@ Inventory separates held items from worn slots; Journal uses projected quest tex
 Settings retains Start over and its confirmation/error handling, and holds the
 [Sound, Music, Haptics and Flashes](#effects-sound-and-haptics) on/off controls. Contents and every
 section it opens draw no status line (owner, 2026-10-30, loka-8lpm; the [page foot](#detail-page-order)
-rule). A section opened from Contents returns with **Back to Contents** (one page back), and Contents
+rule). Its title stands at the top and the six lines low, just above Back to World, within a thumb's
+reach; lines too tall for the page scroll with it
+([design](../design/coming-back-2027-01-01.md#3-load-hour-contents)). A section opened from Contents returns with **Back to Contents** (one page back), and Contents
 returns with **Back to World**; a section opened another way (Character from a status icon, the map
 from the joystick or footer) says **Back to World** and clears the stack to World; an Inventory
 restored on reopen sits on Contents and returns with **Back to Contents**. A page a section opens returns to that section (an item page's Leave to Inventory).
@@ -193,11 +195,13 @@ count (pennies, ash: any resource other than the pools hp, ma and mv named above
 (`pennies  10`, `ash  0`; two spaces after the key, like `xp  30 / 50`), never `current / maximum`; a banded pool keeps `hp  10 / 10` (pass-1 UI). With a
 cartridge calendar, status shows the sky as one glyph from the confirmed solar and lunar phase
 labels (the sun by its phase while up, the moon by its phase at night, per
-`StatusLine`'s doc comment ([Status.tsx](../../mobile/app/book/Status.tsx))); the confirmed day, displayed time
-and phase words are its accessible label, not shown. With an authored weather table
+`StatusLine`'s doc comment ([Status.tsx](../../mobile/app/book/Status.tsx))) and after it the hour in one
+word, `one` to `twelve`, as people say it (`☾ ten`: no minutes, no "o'clock"; the glyph tells morning from night;
+[design](../design/coming-back-2027-01-01.md#3-load-hour-contents)). The confirmed day, displayed time
+and phase words are the glyph's accessible label, not shown; a new hour is not announced. With an authored weather table
 ([derived sky](mechanics.md#derived-sky-weather-season-and-tide-toolbox-row-31)) the day's
-weather shows as a word after the glyph in the same item (`☀ rain`; trap 12: the sign is in the
-words), and the label adds weather, season and tide (`day 1, 00:00, night, full moon, rain,
+weather shows as a word after the hour in the same item (`☀ ten, rain`; trap 12: the sign is in the
+words; where the line is too narrow the weather is cut), and the label adds weather, season and tide (`day 1, 00:00, night, full moon, rain,
 autumn, high tide`); season and tide are not shown (proposed wording, pending designer approval,
 loka-kgd.30). It updates from confirmed GameView
 time after actions, elapsed delivery and reopen, without settling elapsed on render. Historical

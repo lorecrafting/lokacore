@@ -1,10 +1,10 @@
-// size: allow 422, one story per status-line state the designer ruled; the prologue at 360 px
+// size: allow 427, one story per status-line state the designer ruled; the prologue at 360 px
 // StatusLine: the centred status line under the footer (StatusLine's doc comment).
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { expect, fn } from 'storybook/test';
 import wasm from 'canvaskit-wasm/bin/full/canvaskit.wasm?url';
-import { size, space } from '../book/tokens.ts';
+import { size, space, type } from '../book/tokens.ts';
 import type { Pool } from '../book/model.ts';
 import { StatusLine } from '../book/Status.tsx';
 
@@ -55,19 +55,19 @@ export const Plain: Story = {
   },
 };
 
-// The sky glyph carries the time in words as its label; the day and hour are not shown.
+// The sky glyph carries the time in words as its label; of it only the hour's word is shown.
 export const Dusk: Story = {
   args: {
     calendar: { day: 3, hour: 18, subdivision: 5, solar: 'dusk', lunar: 'waxing_crescent' },
   },
   play: async ({ canvas }) => {
     const glyph = canvas.getByLabelText('day 3, 18:05, dusk, waxing crescent moon');
-    await expect(glyph).toHaveTextContent('☉');
+    await expect(glyph).toHaveTextContent('☉ six');
     await expect(canvas.queryByText(/day 3/)).toBeNull();
   },
 };
 
-// The day's weather shows as a word after the glyph; season and tide are in its label only.
+// The day's weather shows as a word after the hour; season and tide are in its label only.
 export const Weather: Story = {
   args: {
     calendar: {
@@ -83,7 +83,7 @@ export const Weather: Story = {
   },
   play: async ({ canvas }) => {
     const sky = canvas.getByLabelText('day 1, 00:00, night, full moon, rain, autumn, high tide');
-    await expect(sky).toHaveTextContent('○ rain');
+    await expect(sky).toHaveTextContent('○ twelve, rain');
     await expect(canvas.queryByText(/autumn/)).toBeNull();
   },
 };
@@ -307,22 +307,26 @@ export const PrologueNarrow: Story = {
   },
 };
 
-// The longest line on the narrowest phone at Standard: whole, on one line, inside the padding.
-// Breaks: a longer word or a wider gap cuts the position or runs the pools past the edge.
+// The longest line on the narrowest phone at Standard: on one line, inside the padding, the position and
+// the pools whole. All three pools in three digits leave no room for the longest hour and weather: they are cut.
+// Breaks: a longer word or a wider gap cuts the position or runs the pools past the edge, or the hour and
+// weather take two lines or lie over the pools.
 export const LongestNarrow: Story = {
   ...PrologueNarrow,
   args: {
     calendar: { day: 1, hour: 12, subdivision: 0, solar: 'day', lunar: 'new', weather: 'drought' },
-    position: 'standing' as never,
-    openPosition: fn(),
+    position: 'standing' as never, // not pressable: a press keeps a touch's width by itself
     resources: [pool('hp', 300, 300), pool('ma', 300, 300), pool('mv', 300, 300)],
   },
   play: async ({ canvas, canvasElement, args }) => {
     const stats = canvas.getByRole('button', { name: /opens Contents$/ }).getBoundingClientRect();
-    const position = canvas.getByRole('button', { name: /change position$/ });
-    await expect(position.getBoundingClientRect().top).toBe(stats.top);
     const word = canvas.getByText(args.position as string);
+    const position = word.getBoundingClientRect();
+    await expect(position.bottom).toBeLessThanOrEqual(stats.bottom); // one line
     await expect(word.scrollWidth).toBeLessThanOrEqual(word.clientWidth); // no ellipsis
+    await expect(position.right).toBeLessThanOrEqual(stats.left);
+    const sky = canvas.getByText(/twelve, drought/).getBoundingClientRect();
+    await expect(sky.height).toBe(type.small.lineHeight);
     await expect(stats.right).toBeLessThanOrEqual(
       canvasElement.getBoundingClientRect().right - space.xl,
     );
@@ -393,7 +397,7 @@ export const TwoLinesLarge: Story = {
   play: async ({ canvas, canvasElement }) => {
     const position = canvas.getByRole('button', { name: 'standing, change position' });
     await expect(lines(canvasElement, position)).toEqual([
-      '○ rain · standing',
+      '○ twelve, rain · standing',
       'hp 10/10 ma 5/5 mv 100/100',
     ]);
   },
@@ -406,7 +410,7 @@ export const WrapsAtMax: Story = {
   play: async ({ canvas, canvasElement }) => {
     const position = canvas.getByRole('button', { name: 'standing, change position' });
     await expect(lines(canvasElement, position)).toEqual([
-      '○ rain · standing',
+      '○ twelve, rain · standing',
       'hp 10/10 ma 5/5 mv 100/100',
     ]);
   },

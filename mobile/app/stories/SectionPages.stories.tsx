@@ -1,6 +1,7 @@
 // C row Pages, Sections; routes: stories/routes.ts.
-// size: allow 340, one story per Carrying and Character state the view can reach
+// size: allow 362, one story per Carrying, Character and Contents state the view can reach
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { View } from 'react-native';
 import { expect, fn, userEvent, waitFor, type Mock } from 'storybook/test';
 import { ContentsPage } from '../book/Menu.tsx';
 import { Professions, RaiseCards, SkillDetails, SkillsPage } from '../book/skills.tsx';
@@ -8,6 +9,7 @@ import { AncestryPage, CarryingPage, CharacterPage, SettingsPage } from '../book
 import { CreditsPage } from '../book/CreditsPage.tsx';
 import { JournalPage } from '../book/journal.tsx';
 import { pageStory } from './screen.tsx';
+import { size } from '../book/tokens.ts';
 import JournalView from './views/journal.json';
 import CarryingEmptyView from './views/carrying-empty.json';
 import CarryingHeldView from './views/carrying-held.json';
@@ -185,6 +187,29 @@ export const ContentsEntries: StoryObj<{ open: Mock; world: Mock }> = {
     await expect(args.open.mock.calls).toEqual(
       ['character', 'skills', 'carrying', 'map', 'journal', 'settings'].map((k) => [k]),
     );
+  },
+};
+// The lines stand low, in a thumb's reach, and the title at the top (loka-dsq9y.4).
+// Breaks: the lines stay under the title, or the title comes down with them; at the largest text on a
+// page too short for them the last line cannot be scrolled clear of the foot.
+export const ContentsLow: StoryObj = {
+  name: 'Contents, within reach',
+  globals: { viewport: { value: 'iphoneSE', isRotated: false }, reading: 'Max' },
+  render: () => (
+    <View testID="page" style={{ height: '100vh' as never }}>
+      <ContentsPage open={fn()} world={fn()} />
+    </View>
+  ),
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { name: 'Contents' });
+    const last = canvas.getByRole('button', { name: 'Settings, open' });
+    const foot = canvas.getByRole('button', { name: 'Back to World' });
+    const room = () => foot.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+    await expect(title.getBoundingClientRect().top).toBeLessThan(size.touch);
+    await expect(room()).toBeLessThan(size.touch);
+    canvas.getByTestId('page').style.height = '300px';
+    last.scrollIntoView();
+    await expect(room()).toBeGreaterThan(0);
   },
 };
 // Opened from Contents: no status line, and the foot goes Back to Contents (loka-8lpm). The Page row
