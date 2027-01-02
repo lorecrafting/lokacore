@@ -125,6 +125,9 @@
   has it already. A skill has no such press: only an answer teaches one. A spell (an action cast by its word) is a kind
   of its own in Project; its `New spell` takes the word, letters alone, and makes the action with the fact that says it
   is learned. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
+  A [move](../mechanics.md#moves-loka-yv6fu2) says `The player lines it up in a fight, and a round uses it.`, its
+  condition between the two, as the game asks it at both; its kind, its strike and whom it falls on are under
+  `Everything else` (loka-yv6fu.9).
   The built-in action an action runs is picked from those the game has, and one that needs more than itself (a way to
   travel's, a service's) is offered no other.
 - **A spawn's, a transport's, a building's, a liquid's and a bleed's own page** (`worldpage.tsx`, `worldsaid.ts`;

@@ -1,4 +1,4 @@
-// size: allow 585, every page and box here is drawn from this file's one stubbed builder api
+// size: allow 620, every page and box here is drawn from this file's one stubbed builder api
 // mutate-covers: author/build/abilitypage.tsx
 // A rule's, a spell's, an action's, a skill's and a status's own page (loka-mgcff.8; author/build/rulepage.tsx, abilitypage.tsx,
 // madepage.tsx): each reads as it plays, a pencil opens the one part it stands at, and nothing is said twice.
@@ -193,6 +193,34 @@ test('a refusal opens the line it is at', async (t) => {
   ]);
 });
 
+// Breaks: what a move does said by its sentence too, and so gone from Everything else; its kind shown as the engine's `move`.
+test('a move has each field at one place, its kind in plain words', async (t) => {
+  t.after(() => Object.assign(aim, { key: '', due: false }));
+  const strike = { attacks: 1, chance: 5, damage: 3 };
+  const target = { kind: 'move', at: 'foe', strike };
+  const p = await page('actions', { ...LUX, target, policy: { op: 'has_item', item: 'key' }, cooldown: 600 }); // prettier-ignore
+  const opens = (...path: string[]) => {
+    folds.clear();
+    Object.assign(aim, { key: `${p.file}:${JSON.stringify(path)}`, due: true });
+    p.all();
+    return [...folds].filter((k) => k.startsWith('tray ') || k.endsWith(' rest'));
+  };
+  const rest = [`${p.file} rest`];
+  for (const path of [
+    ['target', 'kind'],
+    ['target', 'at'],
+    ['target', 'strike', 'damage'],
+  ])
+    assert.deepEqual(opens(...path), rest, path.join('.'));
+  const drawn = () => p.all().map((x) => x.key).filter((k) => k === `${p.file}:["target"]`); // prettier-ignore
+  assert.equal(drawn().length, 1);
+  folds.add(`${p.file}:["target"]`);
+  const said = p.says();
+  assert.ok(!said.includes('move') && said.includes('a move in a fight'), said.join(' | '));
+  for (const k of ['policy', 'cooldown'])
+    assert.deepEqual(opens(k), [`tray ${p.file}:["is","","${k}"] talk`]);
+});
+
 // Breaks: a spell whose words, price, test or teacher is not on its page; a status that does not say when it takes effect.
 test('a spell and a status read as they play', async () => {
   const spell = await page('actions', LUX);
@@ -303,6 +331,9 @@ test('each sentence says its own part', () => {
     act({ command: 'use_service' }),
     /^What it does is the game’s own: getting a service\./,
   );
+  const move = { kind: 'move', strike: {} };
+  assert.equal(act({ target: move }), 'The player lines it up in a fight, and a round uses it.');
+  assert.equal(act({ target: move, policy: {} }), 'The player lines it up in a fight, if it is night, and a round uses it.'); // prettier-ignore
   const test = (check: object) => /Its test is (.*?)\. */.exec(act({ target: at, check }))![1];
   assert.deepEqual(
     [

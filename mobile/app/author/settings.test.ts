@@ -1,4 +1,4 @@
-// size: allow 580, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 615, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 // mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
@@ -447,6 +447,8 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Fights', fight(swing, { damage: {} }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, by('damage', 'how hard'), flee], // prettier-ignore
     ['Fights', fight(swing, { hit_chance: {} }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, by('hit_chance', 'how often it hits'), flee], // prettier-ignore
     ['Fights', fight({ ...swing, skill: 'fists' }, { damage: { terms: [{ skill: 'blade' }] } }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, `A win with them trains [fists](${at('skill')}).`, flee], // prettier-ignore
+    ...([[3, '3 moves'], [1, '1 move']] as const).map(([queue, said]): (typeof cases)[0] => // prettier-ignore
+      ['Fights', { world: { combat: { queue, flee_multiplier: 3, player_attack: swing } } }, `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, `The player can line up [${said}](world.combat.queue).`, flee]), // prettier-ignore
     ['Death', {}],
     ['Death', { world: { death: { shrine: 'shrine', restore: { hp: 5, mv: 0 } } } }, `${wakes} with [5 HP](${back}.hp) and [0 MV](${back}.mv).`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', restore: {}, revival: { seconds: 1 } } } }, `${wakes}.`, 'The words they read before they wake show for [1 second](world.death.revival.seconds).'], // prettier-ignore
@@ -524,6 +526,37 @@ test('Add gives an ending one more line, one Undo takes it back', async () => {
   const line = 'ending.afterword.1';
   assert.deepEqual(posts.splice(0), [{ path: [line], value: '~' }, { path: ['world', 'ending', 'afterword', 1], value: line }]); // prettier-ignore
   assert.equal(undoes.at(-1)!.length, 2, 'both are taken back');
+});
+
+// Breaks: the number of moves not offered by Add to it in a world of fights that says none, offered in one without fights
+// or with moves, its list left open or its box shut once it is added, an empty box
+// where that is refused or undone, or its number drawn again under Everything else.
+test('Add to it lets a world of fights have moves, and its sentence then opens how many', async () => {
+  const at = ['world', 'combat', 'queue'];
+  const combat = { flee_multiplier: 2, player_attack: { chance: 40, damage_min: 1, damage_max: 1 } }; // prettier-ignore
+  const draw = async (world: Node) => {
+    opened.clear();
+    opened.add('cartridge.json adds').add('cartridge.json rest').add('cartridge.json:["world","combat"]'); // prettier-ignore
+    show('Combat and death');
+    const s = await page({ ...CART, world });
+    return { s, add: s.drawn().find((n) => n?.key === `add queue cartridge.json:["+",${at.map((k) => `"${k}"`)}]`) }; // prettier-ignore
+  };
+  assert.ok(!(await draw({})).add);
+  const without = await draw({ combat });
+  assert.ok(!without.s.drawn().some((n) => /line up/.test(words(n))));
+  posts.length = 0;
+  (without.add.props.onPress(), await settle());
+  assert.deepEqual(posts.splice(0), [{ path: at, value: 1 }]);
+  assert.ok(!opened.has('cartridge.json adds'), 'the list shuts');
+  const open = [...opened].filter((k) => k.startsWith('tray '));
+  assert.deepEqual(open, ['tray cartridge.json:["Fights","","world","combat","queue"] talk']);
+  const empty = without.s.drawn().some((n) => n?.key === 'picker' && !n.props.children);
+  assert.ok(!empty, 'refused or undone, no empty box');
+  const { s, add } = await draw({ combat: { ...combat, queue: 3 } });
+  assert.deepEqual([!!add, s.has(at)], [false, false]);
+  await s.press('Edit fights');
+  await s.press('3 moves');
+  assert.ok(s.has(at));
 });
 
 // Breaks: a wait after dying offered in a world with no clock, or its clock taken away from under it: neither world runs

@@ -56,10 +56,8 @@ export function sentence(
     .flat()
     .some((p) => typeof p !== 'string' && 'path' in p);
   const turn = () => openTray(editing ? undefined : whole);
-  const body = [
-    quiet.sentence(pieces.slice(1), editing || fresh),
-    now && quiet.picker(picker(pathIn(now, file, rest)!)),
-  ];
+  const box = now && picker(pathIn(now, file, rest)!); // none once its value is taken out, or was never written
+  const body = [quiet.sentence(pieces.slice(1), editing || fresh), box && quiet.picker(box)];
   const line = quiet.line(label, editing, any ? turn : undefined, body);
   return { line, editing, any, turn, body };
 }
