@@ -73,7 +73,8 @@
           },
           "description": "detail.sick_basin.knife"
         }
-      ]
+      ],
+      "liquid_source": "water"
     }
   }
 }

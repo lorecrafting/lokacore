@@ -435,3 +435,20 @@ test('moot hall: the sandbox has every Low Wardle mechanic behind one door', () 
   x = play(take(x, 'hall_roll'), { type: 'read', target_id: id(x, 'item', 'hall_roll') }).world;
   assert.deepEqual(topics(x), ['topic.parish']);
 });
+
+// Breaks: tallies or praise that raise the standing each time they are asked; a player below nothing with no way to
+// make it good.
+for (const [who, good, bad, again] of [
+  ['reeve', 'help', 'wrong', 'narration.reeve_talk.help_again'],
+  ['bess', 'praise', 'insult', 'narration.bess_talk.praise_again'],
+] as const)
+  test(`the ${good} ${who} asks for counts once, and again only to mend what is below nothing`, () => {
+    let w = who === 'bess' ? go(green(), 'south').world : green();
+    w = say(w, who, good).world;
+    assert.equal(fact(w, 'wardle_standing'), 1);
+    assert.ok(!offers(w).includes(good));
+    const mended = say(say(w, who, bad).world, who, good);
+    assert.equal(mended.lines[0], again);
+    assert.equal(fact(mended.world, 'wardle_standing'), 0);
+    assert.ok(!offers(mended.world).includes(good));
+  });

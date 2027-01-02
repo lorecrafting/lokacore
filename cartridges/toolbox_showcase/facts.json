@@ -1371,6 +1371,28 @@
       ],
       "meaning": "The player has called the Reeve a cheat to his face."
     },
+    "reeve_helped": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has sorted the Reeve's tallies once, which Low Wardle counts once."
+    },
+    "bess_praised": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player has praised the village to Bess once, which Low Wardle counts once."
+    },
     "orla_watched": {
       "version": 1,
       "value_type": {
