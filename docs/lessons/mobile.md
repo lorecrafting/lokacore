@@ -32,6 +32,11 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   so a ref left off a later render is never told null. Skia 2.6.2's web canvas never frees its paints or its WebGL
   context (Shopify/react-native-skia#3924; the context is freed from 2.7.0, the paints from 2.8.0): what a picture was
   made from is let go by us (`snapshot.web.ts`), and about nine small nodes a curl stay until Skia is upgraded.
+- The same Skia makes a new WebGL context at every draw of a still canvas (`__destroyWebGLContextAfterRender`) and keeps
+  it, and a page is drawn again at each tick of the clock, four times a second: one status icon on a quiet page left 71
+  contexts in 20 s (loka-egye0). A small still drawing is SVG in the browser (`StatusGlyph.web.tsx`,
+  `HotbarGlyph.web.tsx`). Import such a pair with no ending: a lazy `import('./X.tsx')` beside an `X.web.tsx` fails in
+  Metro's web page. Count nodes over CDP with no `getByRole` between two counts: it makes nodes of its own.
 - expo-sqlite 57.0.3 on web: closing the database does not free Safari's OPFS save files; only ending
   the worker does (#789, #803).
 - expo-sqlite 57.0.3 on web: the pool of save files is made once, six of them, and every save name keeps one for good; a
