@@ -55,7 +55,7 @@ export function fall(s: Logs, command_id: string, from = end(s.log)) {
 export function tell(s: Logs, last: NarrationRecord, now: GameView, text: Say, was: GameView) {
   const lines = last.lines.slice(0, arrival(s, last));
   if (!lines.length) return;
-  const own = { ...last, lines, combat_lines: undefined, cue: undefined };
+  const own = { ...last, lines, combat_lines: undefined, round: undefined, cue: undefined };
   const [told] = narrationLines(own, now, text, false, was);
   if (s.room) {
     s.down?.log.push(...told!);
@@ -110,8 +110,9 @@ export function letGo(s: Logs, text: Say) {
 /** An update in the spirit state: its new lines held; a fault, or an encounter, chapter or scene arriving, ends it
  * (wake's count). */
 export function haunt(s: Logs, from: number, chapter: number | undefined) {
-  s.spirit!.held.push(...since(s.log, from));
   const { combat, scene, chapter: now } = s.projection.view;
+  if (combat && s.fight) s.fight.from += s.spirit!.held.length; // what was held logs before the fight
+  s.spirit!.held.push(...since(s.log, from));
   return s.fault || combat || scene || now?.index !== chapter ? wake(s) : 0;
 }
 

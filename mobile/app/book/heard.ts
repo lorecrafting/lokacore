@@ -1,5 +1,5 @@
 import type { GameView } from '../../packages/game-view/session.ts';
-import type { Logs } from './logs.ts';
+import { logMark, type Logs } from './logs.ts';
 
 // What the live region reads (loka-x6t.43, book-ui.md Announcements): the room log's lines new
 // since the last screen, never history or another log; `key` changes per batch, so a repeated
@@ -11,9 +11,11 @@ export function heard(s: Logs, view: GameView, was: Said | undefined, cut?: numb
   const now = { log: s.log.length, place: view.place.id };
   was ??= { ...now, key: 0, text: '' };
   // A room change or a Look empties its log first, so all of it is new.
+  const from = !restarted.delete(s) && now.place === was.place ? was.log : 0;
+  const first = logMark(s.log).gone + from;
   const fresh = [
     ...(s.merged ?? []),
-    ...s.log.slice(!restarted.delete(s) && now.place === was.place ? was.log : 0, cut),
+    ...s.log.slice(from, cut).filter((_, i) => !s.hushed?.has(first + i)),
   ].map((l) =>
     typeof l === 'string'
       ? l
@@ -24,5 +26,6 @@ export function heard(s: Logs, view: GameView, was: Said | undefined, cut?: numb
           : l.text,
   );
   s.merged = undefined;
+  if (!s.away) s.hushed = undefined; // held lines are read once they log
   return fresh.length ? { ...now, key: was.key + 1, text: fresh.join(' ') } : { ...was, ...now };
 }

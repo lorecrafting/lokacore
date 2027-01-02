@@ -18,6 +18,8 @@ export type { ActionInput, ActionInvocation, DecisionResult, EntityId, ErrorCode
 /** Local display routing derived from the committed receipt; omitted for ordinary narration. */
 export type NarrationRecord = CommittedNarration & {
   combat_lines?: readonly number[];
+  round?: Readonly<Record<number, RoundMark>>; // a fight's receipt in a world with a queue: what each marked line tells
+  death_line?: number; // the first line that tells a death (book-ui.md, Closure)
   arrival?: number; // a room-changing closure's first line in the room reached (book-ui Line placement)
   detail_id?: string;
   pickup_name?: string; // confirmed corpse-content Take, routed from its saved receipt
@@ -28,6 +30,8 @@ export type NarrationRecord = CommittedNarration & {
   missed?: true; // the player's own attack in this receipt missed and none landed (book-ui.md, Fight music)
   read?: true; // Read text: its page's only, never the room log (book-ui.md)
 };
+/** What a round's line tells, by its key (book-ui.md, Rounds). */
+export type RoundMark = 'harm' | 'dropped' | 'count' | 'condition';
 /** One Chronicle entry (mechanics.md, Chronicle): a host projection, not a kernel contract. */
 export type ChronicleEntry = { day: number; record: NarrationRecord; milestone: boolean };
 
