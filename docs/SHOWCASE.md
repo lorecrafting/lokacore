@@ -63,6 +63,14 @@ For whoever works on the showcase; the player's signpost does not say it.
 - **The mill fire.** Hob names it, Tam sees the mill at ten and tells Nell at the well at eleven,
   Bess points at the parish roll, Nell points from the fire to the lectern, and each lectern's
   description says which of the two thoughts is missing. The player joins them; Hob wants to hear.
+- **Hale's heir.** Once Hob has sent the news on, Nell and Tam open with it, and Nell, Tam and Bess each point at the man
+  on the toll gate. The thread ends one of two ways (`heir_end`): the Warden says his name (told, or given the mill
+  ledger), or the Reeve is given the ledger and the mill is nobody's. Nell, Tam, Bess, Hob, the Reeve and the Warden
+  each remember which. With the letter burnt, only the Reeve's end lets Hal go home.
+- **A failed try says whose fault it was**, in words of its own: the skill, the thing or luck, and that another try may
+  do where trying teaches (`showcase_withy_mend.test.ts`).
+- **A gift is answered or refused.** What a talk takes is `give_allowed: false`, or the plain Give says what the talk
+  says. The chapel lamp comes back to its step by itself (`unwelcome`).
 - **Story points** mark each quest's turns: `letter_taken`, `letter_fate`, `bounty_taken`,
   `bounty_paid`, `second_word`, `second_word_told`, `mill_heir`.
 

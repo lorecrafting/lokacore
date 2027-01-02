@@ -289,7 +289,7 @@ track climbs `up` from the green. The `hall_cupboard` exit is east of `moot_hall
 - **The Reeve**: dialogue `reeve_talk` (no quest): `accept` (`accept: carry_letter`, once, by
   whichever greeting: `letter_taken`), `help` (`fact.adjust wardle_standing +1`), `wrong`
   (`fact.adjust wardle_standing -2`), `wat` (the way to Wat's hut, until the letter's matter is over); the
-  greetings `reeve_cheat`, `reeve_met`, `reeve_after`, `reeve_ash` and `reeve_late` remember;
+  greetings `reeve_cheat`, `reeve_met`, `reeve_after`, `reeve_ash`, `reeve_late` and `reeve_a_cheat` remember;
   `description_variants` on `fact_compare letter_late true` ("The Reeve does not look up.").
 - **Warden**: hp 5 gain 0, `attack {chance 0, 1..1}` (an NPC attack needs the manifest's `world.combat`
   block, `standing_sampler/cartridge.json`), `attributes {cha: 5}`; `disposition`
@@ -298,7 +298,9 @@ track climbs `up` from the green. The `hall_cupboard` exit is east of `moot_hall
   against `npc: warden`, sequence `fact.assign warden_lets_pass true`), `lean` (`check` skill
   `intimidate` rating 1, same sequence), `leave` (`persuade_sampler/dialogues/guard.json`).
   `warden_talk` holds while `warden_lets_pass` is not true; dialogue `warden_passed` (`fact_compare
-  warden_lets_pass true`, only `leave`) takes over, so after the pass Talk opens "Gate's open. Go on." instead of "Toll gate's shut." (review 377).
+  warden_lets_pass true`) takes over, so after the pass Talk opens "Gate's open. Go on." instead of "Toll gate's shut." (review 377);
+  `warden_leant` says it to a player who leaned on him. Once the heir is told of, each takes `hale` and `ledger`
+  ([Hale's heir](../SHOWCASE.md#what-people-know-remember-and-say)).
   Barrier `toll_gate` `opens_when fact_compare warden_lets_pass true`; reaction `gate_lifted` on
   `fact_changed warden_lets_pass` (when true) opens it with `barrier.set` (row W22), so the pass
   opens the gate (loka-y6yg.13).
@@ -316,7 +318,7 @@ track climbs `up` from the green. The `hall_cupboard` exit is east of `moot_hall
 - **Bess** (sandbox): shop as Nell's; disposition as Nell's; dialogue `bess_talk` (no quest):
   `praise` (+1 standing), `insult` (-2 standing), `boast` (`check` cha rating 1: passes),
   `lean` (`check` intimidate rating 3: fails until level 3 is never reached with growth
-  `[1, 2]`; shows a check that practice cannot beat), `leave`.
+  `[1, 2]`; shows a check that practice cannot beat), `leave`. `bess_cold` greets a player who insulted her.
 
 ### Reactions, scripted actions, quest, scene
 
