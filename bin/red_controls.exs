@@ -53,7 +53,7 @@ toolbox =
         {"district", "movement", &Map.put(&1, "showcase", "areas/nope"),
          "areas/nope: no such district"},
         {"root", "movement", &Map.put(&1, "showcase", "areas/"), "movement@1: missing showcase"},
-        {"requires", "emote", &Map.put(&1, "showcase", "areas/hub"), "does not require emote"},
+        {"requires", "patrol", &Map.put(&1, "showcase", "areas/hub"), "does not require patrol"},
         {"anchor", "dev", &Map.put(&1, "mechanics", "#nope"),
          "dev@1: mechanics #nope: no such heading"}
       ] do
