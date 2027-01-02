@@ -13,11 +13,11 @@ import { StatusIcons } from './StatusIcon.tsx';
 import { mixInk, usePalette, useType, washInk, type Palette, type Type } from './palette.ts';
 import { motion, size, space, type } from './tokens.ts';
 
-// The line: the sky glyph (sun by day, moon by night), the position, then the resource button,
-// which shows the condition pools coloured by band when GameView carries them (the room-view
+// The line: the sky glyph (sun by day, moon by night) with the hour and weather, the position, then the
+// resource button, which shows the condition pools coloured by band when GameView carries them (the room-view
 // status line, an owner-ruled departure) and opens Contents, the index of the existing book
 // sections. Standard text keeps it on one line and any larger text on two, the pools on the second,
-// whole; too wide, the position truncates (polish pick mv1j35ltxddx; loka-x6t.86). Below it and its
+// whole; too wide, the weather, then the position, truncates (polish pick mv1j35ltxddx; loka-x6t.86). Below it and its
 // experience rule, the status icon row (StatusIcon.tsx, bleeding first).
 type StatusProps = {
   time: number;
@@ -66,26 +66,29 @@ const calendarLine = (calendar: StatusProps['calendar']) =>
     .filter(Boolean)
     .join(', ');
 
-// The sky glyph, then the day's weather as a word (trap 12: the sign is in the words).
-const skyText = (p: StatusProps) =>
-  [sky(p.calendar?.solar, p.calendar?.lunar) ?? branch(p.time).glyph, words(p.calendar?.weather)]
-    .filter(Boolean)
-    .join(' ');
+// The sky glyph and the hour as people say it, then the day's weather as a word (trap 12: the sign
+// is in the words): `☾ ten, frost`. The glyph tells morning from night; no calendar, no hour.
+const HOURS = 'twelve one two three four five six seven eight nine ten eleven'.split(' ');
+const skyText = ({ calendar, time }: StatusProps) => {
+  const glyph = sky(calendar?.solar, calendar?.lunar) ?? branch(time).glyph;
+  if (!calendar) return glyph;
+  return `${glyph} ${[HOURS[calendar.hour % 12], words(calendar.weather)].filter(Boolean).join(', ')}`;
+};
 
 /**
- * A centred line: the sky glyph and weather, position, then hp, ma and mv
+ * A centred line: the sky glyph, hour and weather, position, then hp, ma and mv
  * (book-ui.md, World and status entry); no say icon in single-player (book-ui.md, Word bar).
  * - Use: under the footer on every page.
  * - Rules: the foot stands still, so its height depends on the text size alone: one line at
  *   Standard, two at any larger size (the pools whole on the second), and the status icons' row
  *   below, empty or not; a line that comes and goes is Passing's. Bleeding is the first status icon
- *   (book-ui.md Conditions details). The glyph and pools never shrink. The pools are one unbreakable
+ *   (book-ui.md Conditions details). The pools never shrink; too wide, the weather is cut first. The pools are one unbreakable
  *   run: no-break spaces as text, never a margin, so the shown words lead the button's name. A
  *   gap, not a dot, sets the pools apart.
  *   Every role scales with the Reading size. The sky glyphs are model.ts `sky`: ink is
  *   the moon's dark side, waxing lit on the right; the glyph's name is the time in words (`day 3,
- *   18:05, dusk, waxing crescent moon`). Position and pools are controls named by the
- *   label-in-name rule.
+ *   18:05, dusk, waxing crescent moon`); a new hour is not announced. Position and pools are
+ *   controls named by the label-in-name rule.
  * - States: enabled; weather; levelling (ExperienceRule under the row); locked (not pressable);
  *   resource tones normal, warning, danger; only pennies (the button says `character`).
  * - Story: StatusLine.stories.tsx
@@ -114,12 +117,13 @@ export function StatusLine(p: StatusProps) {
   );
 }
 
-// The items before the pools: the sky glyph and weather, then position when present.
+// The items before the pools: the sky glyph, hour and weather, then position when present.
 const leading = (c: Palette, t: Type, p: StatusProps) =>
   [
     <Text
       key="time"
-      style={{ ...t.small, color: c.dim }}
+      numberOfLines={1} // three-digit pools on a 360 px phone cut the weather, not the line
+      style={{ ...t.small, color: c.dim, flexShrink: 1 }}
       accessibilityLabel={calendarLine(p.calendar) ?? branch(p.time).label}
     >
       {skyText(p)}
