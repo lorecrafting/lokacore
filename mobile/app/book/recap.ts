@@ -4,8 +4,11 @@
 import type { GameView } from '../../packages/game-view/session.ts';
 import { LABEL } from './labels.ts';
 import type { Logs } from './logs.ts';
+import { recapped } from './rounds.ts';
+import { end } from './spirit.ts';
 
-export type RecapLine = { line: string; count: number };
+// `round`: a fight's round starts at this line.
+export type RecapLine = { line: string; count: number; round?: true };
 
 /** One group per distinct shown line, in first-seen order, with how often it was seen. */
 export function grouped(lines: readonly string[]): RecapLine[] {
@@ -37,11 +40,13 @@ export function settle(s: Logs) {
     time - away.from >= recap_after
   ) {
     const last = s.log.at(-1);
+    const at = end(s.log);
     // A second absence before any other line adds to the same entry.
     if (typeof last === 'object' && 'recap' in last) {
       last.recap.push(...away.log);
       (s.merged ??= []).push(last.text); // no new entry, so the live region reads the heading again
     } else s.log.push({ recap: [...away.log], text: LABEL.awayRecap });
+    recapped(s, at);
   } else s.log.push(...away.log);
 }
 

@@ -102,6 +102,24 @@ export const ThirtyLines: Story = {
   args: { lines: Array.from({ length: 30 }, (_, i) => `The tide turns (${i + 1}).`) },
 };
 
+// A round on a fight's page (book-ui.md, What a round leaves out).
+// Breaks: the line that tells harm to the player is drawn in the ink of the others.
+export const Harm: Story = {
+  args: {
+    rounds: true,
+    lines: [
+      'You hit a goblin hard.',
+      { mark: 'condition', text: 'A goblin has many nasty wounds.' },
+      { mark: 'harm', text: 'A goblin hardly hits you.' },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const ink = (t: string) => getComputedStyle(canvas.getByText(t)).color;
+    await expect(ink('A goblin has many nasty wounds.')).toBe(ink('You hit a goblin hard.'));
+    await expect(ink('A goblin hardly hits you.')).not.toBe(ink('You hit a goblin hard.'));
+  },
+};
+
 export const Empty: Story = { args: { lines: [] } };
 
 // G9 (loka-kgd.193): an NPC's emote as the reader sees it, untargeted, to the reader and to another.

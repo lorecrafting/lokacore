@@ -360,6 +360,7 @@ otherwise; an authored line keeps its own text, except an `emote.performed` line
 
 - Every line lands in the room event log: narration, refusals, arrivals and departures, combat
   lines and a detail page's lines. Read text is the one exception ([Notice-board details](#notice-board-details)).
+  A closed fight's lines stand there as one entry ([After a fight](#live-combat-response-m6-a)).
 - One display table, keyed by event key and the open page, gives each line one treatment:
   **in place** (the open page's history and the room log), **log** (the room log only) or
   **quiet** (the room log only, compacted; no text on the open page). Quiet so far: the player's
@@ -833,7 +834,9 @@ the rise or a new fight. A quiet line is read in its plain
 form on every press; its " (N times)" count is visual only ([line placement](#line-placement)). A refused line
 reads "<reason>, <sentence>". History, redraws, page turns and a reopen are never read again. A
 repeated line is read again. Condition changes arrive as log narration, so they are read the same
-way. The region is text only, so motion settings do not apply to it. The one exception is an
+way. In a world whose player lines up moves (`world.combat.queue`), a round on the clock of a fight that goes on reads
+only the reason of a dropped move and the harm to the player; a round with neither is silent
+([design](../design/fight-page-2027-01-01.md#9-screen-reader)). The receipt that opens the fight, the one that closes it and a press's own are read whole. The region is text only, so motion settings do not apply to it. The one exception is an
 [unavailable card](#unavailable-actions)'s own polite region: its press sends nothing and writes no log line, so it reads its sentence there. A sanctuary's gray Attack alone sends its press: the engine refuses it, the world does not change, and the refused line in the log tells the player and is read, not the card's region.
 
 ## Effects, sound and haptics
@@ -1052,6 +1055,13 @@ or one press's receipt) are one block at the log's line pitch with no gap betwee
 blank line (one log line height; owner 2026-11-04), as the prompt line parts rounds in a MUD log; no rule glyph, heading
 or words mark a round.
 
+**What a round leaves out** ([design](../design/fight-page-2027-01-01.md#1-a-round-in-six-seconds)). In a world whose player lines up
+moves (`world.combat.queue`) the page does not draw the line that counts swings ("You quickly attack 2 times and hit
+once."), nor a line of how hurt the foe is when the last one of its kind on the page says the same words. A line that
+tells harm to the player (a foe's blow that landed, a bleed's start or tick) stands out in its true
+place, in the ink [LogLines](../BOOK-UI-COMPONENTS.md#component-catalogue) gives it; its words say it too. The receipt's narration record marks these lines by their keys, never by their words
+(`mobile/authority/local-story/combat-lines.ts`). A world without a queue draws every line alike.
+
 Combat takes precedence over ordinary navigation until the encounter closes. **Opening.** The
 receipt that opens an encounter (a move's or Sleep's `engage`, Attack, a cast's fight-back)
 draws all of its narration in the combat log (and the World log), so the page opens with the engage line as its
@@ -1078,7 +1088,8 @@ never presents an unconfirmed hit, death, escape or encounter end as committed. 
 narrate once through the existing subscription and cartridge text. Combat narration, a [move](mechanics.md#moves-loka-yv6fu2)'s words, its strike's and its reason when dropped among it, draws on the
 combat page and its retained history and also lands in the World room event log, the full record
 (owner 2026-10-24), including the engage line, closure, death and Flee; a closure that changes room
-leaves the fight's lines (including "You flee north." or "You fall.") in the fight room's log, and the room reached
+leaves the fight's lines (including "You flee north." or "You fall.") in the fight room's log, lines the page left out
+with them (known limit: out of reach), and the room reached
 opens with its own arrival line ("You run in from the south.", "You wake at the inn.") ([line placement](#line-placement)). Routing to the combat page uses
 structured committed receipt metadata (an encounter present after the receipt that the settled
 pre-command view lacked, or gone after it), never rendered prose; ordinary room events draw
@@ -1088,6 +1099,14 @@ return reads there, once). This replaced the earlier
 persistent action strip ([owner combat-page decision](../decisions/owner-decision-m6-a-combat-pane-2026-10-04.md));
 the [Combat hotbar](#combat-hotbar) (owner 2026-11-05) brings back a strip for skills and spell words only, and the
 cards stay in the scroll.
+
+**After a fight** ([design](../design/fight-page-2027-01-01.md#6-the-room-page-after-a-fight)). In every world, a closed fight is one
+entry in its room's log, in the [away recap](#away-recap)'s form: the fight's page title as a dim italic heading, closed until
+tapped. It holds every line that log got from the opening on, lines the fight's page left out, tips and room sounds
+too, in order, one blank line between rounds. The closing receipt's lines from its first death on stand under it as ordinary
+lines; a fight that ends without a death is all in the entry. A long absence's recap stays its own entry after the fight's. While a
+fight is open its room's log is not cut to its last 200 lines. Nothing is stored, so a reopened
+fight's entry starts with the last receipt before the reopen.
 
 A committed dodge or block reads once from the structured attack result and authored text; a
 miss has its own line. During an encounter a held item's legal combat use (a bandage on a bleed)

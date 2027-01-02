@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { fightMarks } from './combat-lines.ts';
+
+// Breaks: a line told by an authored key of the cartridge's own loses its mark, a miss, a landed
+// move or a bleed's end gets one, or a world without a queue marks any (book-ui.md, Live combat response).
+test("a fight's lines are marked by their pinned keys, in a world with a queue alone", () => {
+  const combat = {
+    queue: 4,
+    narration: {
+      npc_hit: 'a.hurt',
+      npc_miss: 'a.miss',
+      npc_volley_all: 'a.swings',
+      player_volley_one: 'a.strokes',
+      npc_died: 'a.fall',
+    },
+    tiers: [{ at_percent: 50, player_hit: 'a.maim', npc_hit: 'a.maul' }],
+    conditions: [{ at_percent: 75, text: 'a.cuts' }],
+  };
+  const world = (combat: object) =>
+    ({
+      state: {},
+      cartridge: {
+        world: { combat },
+        bleeds: {
+          wound: {
+            narration: { applied: 'b.on', refreshed: 'b.more', tick: 'b.drip', ended: 'b.off' },
+          },
+        },
+        scripted_actions: {
+          bash: { target: { kind: 'move' }, reason: 'm.no_shield', outcomes: {} },
+          chop: { target: { kind: 'none' }, reason: 'chop.no_axe', outcomes: {} },
+        },
+      },
+    }) as never;
+  const keys = ['a.hurt', 'a.miss', 'a.swings', 'a.strokes', 'a.maim', 'a.maul', 'a.cuts'];
+  keys.push('b.on', 'b.more', 'b.drip', 'b.off', 'm.no_shield', 'chop.no_axe', 'a.fall');
+  const lines = keys.map((key) => ({ key }));
+  const round = { events: [{ payload: { type: 'attack_result' } }], delta: { ops: [] } } as never;
+  const { round: marks, death_line } = fightMarks(world(combat), round, lines);
+  assert.deepEqual(
+    Object.entries(marks!).map(([i, mark]) => `${keys[+i]} ${mark}`),
+    [
+      'a.hurt harm',
+      'a.swings count',
+      'a.strokes count',
+      'a.maul harm',
+      'a.cuts condition',
+      'b.on harm',
+      'b.more harm',
+      'b.drip harm',
+      'm.no_shield dropped',
+    ],
+  );
+  assert.equal(death_line, 13);
+  assert.equal(fightMarks(world({ ...combat, queue: undefined }), round, lines).round, undefined);
+});

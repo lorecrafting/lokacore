@@ -97,7 +97,8 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 ### Combat
 
 - Order: own page; combat log (its first line names the foe; no opponent block, owner 2026-11-02) (each line also in the World log); vertical action list (Stand, Flee,
-  Look, item combat uses, Cast a spell… per foe); on closure the page stays with Back to World.
+  Look, item combat uses, Cast a spell… per foe); on closure the page stays with Back to World; the fight is then one closed entry in the
+  room's log.
 - Never appears: a minimap or say field; horizontal buttons.
 - Source: [Combat interaction](../system/book-ui.md#combat-interaction),
   [Live combat response](../system/book-ui.md#live-combat-response-m6-a), owner decisions
@@ -274,7 +275,8 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 ### Screen-reader announcements
 
 - Rule: one polite live region reads each press's new room-log lines (detail-page, combat,
-  refused and quiet lines included), only the lines new since the last screen.
+  refused and quiet lines included), only the lines new since the last screen; of a round on the clock, in a world
+  with a queue, its dropped move and its harm alone.
 - Why: a sighted reader sees the line appear; a blind reader must hear the same line, once.
 - Source: [Announcements](../system/book-ui.md#announcements).
 - Enforcement: `live_region.test.ts:30`, `:42`.

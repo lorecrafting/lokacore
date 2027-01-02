@@ -1,4 +1,4 @@
-// size: allow 311, a rule's fault keeps the save (loka-oehox); a waking hours after a death is no absence (loka-czoln)
+// size: allow 312, a fight told to its page, its reader and its entry (loka-yv6fu.9); a rule's fault keeps the save (loka-oehox); a waking hours after a death is no absence (loka-czoln)
 // The book's words and state over a Game: the offered actions as buttons, the log of what each
 // press said, and who came or went. The engine returns structured results; every sentence here is
 // the app's own (docs/decisions/owner-decision-presenter-split-2026-10-02.md). No mechanics.
@@ -38,16 +38,13 @@ import {
   arrived,
   cueLines,
   closedLog,
-  closing,
   detailLines,
   visit,
   leaveLog,
   logLines,
   narrationLines,
-  newRound,
   quietOf,
   resetLogs,
-  trimLog,
   restoredLogs,
   type Logs,
 } from './logs.ts';
@@ -57,6 +54,7 @@ import { holding, pressedAway, settle } from './recap.ts';
 import { drawn, end, fall, fallen, haunt, haunting, letGo, tell, unheard, wake } from './spirit.ts';
 import { heard, type Said } from './heard.ts';
 import { keptTitle } from './combat-title.ts';
+import { closeFight, closing, drawRound, hush, startRound, trimLogs } from './rounds.ts';
 
 function background(
   game: Game,
@@ -103,7 +101,8 @@ function narrate(
   from: number,
 ) {
   const [lines, combat] = narrationLines(last, now, text, false, was);
-  s.combatLog.push(...combat);
+  drawRound(s, combat);
+  closeFight(s, last, now);
   s.narrationId = last.command_id;
   // A death ends the recap, as a room change does, and is read at once (book-ui.md, Away recap).
   if (last.died && away) away.from = Infinity;
@@ -120,6 +119,7 @@ function narrate(
   // Read text stays on its page, a room change's fight lines on Combat; the log opens at the arrival.
   if (!last.read) {
     const said = narrationLines(arrived(s, last), now, text, false, was).flat();
+    hush(s, last, was, now, said);
     if (away) away.log.push(...said.map(lineText));
     else s.log.push(...said);
   }
@@ -234,7 +234,8 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
   const { view, token } = game.view();
   const ghost = haunting(s, Date.now()); // its due lines first, so the live region reads them
   const said = heard(s, view, was, unheard(s) ?? drawn(s)); // before the trim, which drops lines from the front
-  [s.log, s.combatLog, ...s.details.values()].forEach((lines) => trimLog(lines));
+  const title = keptTitle(s, view.combat ?? s.ended, text, game.opener);
+  trimLogs(s, title);
   said.log = unheard(s) ?? drawn(s) ?? s.log.length;
   const buttons: Button[] = buttonsOf(view, label, text).map((b) => ({
     ...b,
@@ -252,7 +253,7 @@ function screen(game: Game, s: Logs, label: Say, text: Say, generation: number, 
     combatLog: s.combatLog,
     said,
     chronicle: () => (view.closed ? lastDays : days)(game.chronicle(), view, text), // read when its page opens
-    title: keptTitle(s, view.combat, text, game.opener),
+    title,
     detail: (id: string) => s.details.get(id) ?? [],
     leave: (id: string) => leaveLog(s, id, game.view().view.choice?.speaker_id === id),
     pending: s.status.kind === 'pending' || (s.status.kind === 'error' && game.pending()),
@@ -284,7 +285,7 @@ export function presenter(game: Game) {
       return shown;
     },
     update: (update: GameSubscription) => {
-      newRound(s.combatLog); // one update or press settles at most one receipt: one round
+      startRound(s); // one update or press settles at most one receipt: one round
       const [from, chapter] = [end(s.log), s.projection.view.chapter?.index];
       const terminal = updated(game, update, s, text);
       if (s.spirit) credit(haunt(s, from, chapter));
@@ -295,7 +296,7 @@ export function presenter(game: Game) {
     died: () => s.died, // screen() moves the live region's mark: read the death bare
     // A pending retry keeps the original detail, even when retried from the world.
     press: (b: Button, detail?: string) => {
-      newRound(s.combatLog);
+      startRound(s);
       const line = pressed(game, liveButton(game, b, label, text, generation), detail, s, text);
       if (s.recovered) generation++;
       return line;

@@ -6,7 +6,6 @@ import { things } from './item-pages.ts';
 import { skillChanges } from './skillChange.ts';
 import {
   arrived,
-  closing,
   combatResult,
   detailLines,
   dropLines,
@@ -22,6 +21,7 @@ import type { Button } from './presenter.ts';
 import { commandOf } from './buttons.ts';
 import { fall, tell } from './spirit.ts';
 import { restarted } from './heard.ts';
+import { closeFight, closing, drawRound } from './rounds.ts';
 
 type Say = (key: string) => string;
 
@@ -94,7 +94,7 @@ export function received(game: Game, reply: Reply, was: GameView, s: Logs, text:
   const fallback = fallbackLine(accepted, attempt);
   const said = routed?.[0] ?? replyLine(reply, text, now, fallback, was);
   if (!repeated) place(s, said, page, accepted, attempt.button.target_ids, detail);
-  if (!repeated && routed) (s.combatLog.push(...routed[1]), s.log.push(...routed[2]));
+  if (!repeated && routed) (drawRound(s, routed[1]), s.log.push(...routed[2]));
   s.log.push(...comings(s.projection.view, now, text, accepted?.events));
   const taught = conversationLines(s, was, now, accepted, attempt.detail, text);
   return repeated ? '' : [...said, ...taught].map(lineText).join(' ');
@@ -127,6 +127,7 @@ const routedLines = (
   b: Button,
   text: Say,
 ) => {
+  closeFight(s, retained, now);
   const lines = (r: typeof retained) =>
     narrationLines(closing(r, was, now, commandOf(b) === 'cast'), now, text, false, was);
   // The room reached logs the lines from its arrival on; the fight page keeps the rest (loka-glj8).

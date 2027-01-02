@@ -67,6 +67,7 @@ test('committed combat line indices come from pinned keys and structured receipt
       command_id: 'round',
       lines,
       combat_lines: [1, 3, 4, 5],
+      death_line: 3,
     });
     sql.close();
     sql = new DatabaseSync(path);
@@ -74,10 +75,11 @@ test('committed combat line indices come from pinned keys and structured receipt
       command_id: 'round',
       lines,
       combat_lines: [1, 3, 4, 5],
+      death_line: 3,
     });
     // The same text key without a combat occurrence remains an ordinary authored room event.
     sql.prepare('UPDATE receipt SET response = ?').run(JSON.stringify({ ...decision, events: [] }));
-    assert.deepEqual(narration(story()), { command_id: 'round', lines });
+    assert.deepEqual(narration(story()), { command_id: 'round', lines, death_line: 3 });
     // A root escape has an encounter close, not an attack event, and still routes to combat.
     sql.prepare('UPDATE receipt SET response = ?').run(
       JSON.stringify({
@@ -101,7 +103,7 @@ test('committed combat line indices come from pinned keys and structured receipt
         delta: { ops: [{ op: 'encounter.close', writer_group: 0 }] },
       }),
     );
-    assert.deepEqual(narration(story()), { command_id: 'round', lines });
+    assert.deepEqual(narration(story()), { command_id: 'round', lines, death_line: 3 });
     // Break (loka-x6t.32): a move that opens an encounter (a hostile engage) leaves its engage line
     // in the World log; the opening receipt's narration is all combat (book-ui.md, Opening).
     const engage = [{ key: 'fall' }, { key: 'npc.warden.engage' }];
