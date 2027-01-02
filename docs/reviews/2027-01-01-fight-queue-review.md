@@ -68,6 +68,7 @@ Verdict: APPROVE WITH NOTES (S1, S2, S3).
 
 - **S1** fixed: the page-turn test in `dock.test.ts` has a second case, a world without moves. Red with `!!after.combat`.
 - **S2** fixed: Guard is a wall of two courses. No drawing we had reads as blocking, so this one is new, in the same frame.
-- **S3** fixed: the row wraps when `PLACES` is above six, the opener last. At six nothing changes. Tried with 8.
+- **S3** fixed: the row wraps when `PLACES` is above six, the opener last. At six nothing changes. Run with 8 at 375 by
+  667 and the largest text: five and three, every control a touch high and in the window, four lines of log left.
 - **N1** filed as loka-yv6fu.22 (P3).
 - **N2** fixed: the hidden sentence goes with the refusal. Red without the line.
