@@ -72,3 +72,17 @@ Verdict: APPROVE WITH NOTES (S1, S2, S3).
   667 and the largest text: five and three, every control a touch high and in the window, four lines of log left.
 - **N1** filed as loka-yv6fu.22 (P3).
 - **N2** fixed: the hidden sentence goes with the refusal. Red without the line.
+
+## Second opinion
+
+2027-01-02, head `fedb84f9c`, by an agent that wrote and reviewed none of it; the contracts only. **MERGE.** No finding.
+
+- **Sides agree.** Schema, generated types, kernel and `docs/system` say the same of `ends_at` and `duration`. A half pair, a zero and a
+  negative are refused. The schema lets any available action but a spell word carry the pair; only its description, and the kernel, keep it to moves.
+- **Old worlds.** Random play over 42 cartridges, 2,225 steps: the view equals main's once the pair is taken off offered moves. No move was
+  cooling there; `moves.test.ts` holds that case and passes.
+- **Readers.** Only `mobile/app/book/Hotbar.tsx` reads an action's pair, and it bars a press by the refusal, not by `ends_at`.
+- **With #1065** (`d8f00a997`): one conflict, `docs/system-graph.gen.json`, which `bin/merge_resolve.py` settles; `bin/regen.sh` then changes nothing. The
+  app typechecks and the move, contract, dock, hotbar and recap tests pass on the merged tree.
+
+Not checked: pages in a browser, a phone, the builder's tests, the whole suites.
