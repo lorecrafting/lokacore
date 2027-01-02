@@ -201,7 +201,7 @@ word, `one` to `twelve`, as people say it (`☾ ten`: no minutes, no "o'clock"; 
 and phase words are the glyph's accessible label, not shown; a new hour is not announced. With an authored weather table
 ([derived sky](mechanics.md#derived-sky-weather-season-and-tide-toolbox-row-31)) the day's
 weather shows as a word after the hour in the same item (`☀ ten, rain`; trap 12: the sign is in the
-words; where the line is too narrow the weather is cut first), and the label adds weather, season and tide (`day 1, 00:00, night, full moon, rain,
+words; where the line is too narrow the weather is cut), and the label adds weather, season and tide (`day 1, 00:00, night, full moon, rain,
 autumn, high tide`); season and tide are not shown (proposed wording, pending designer approval,
 loka-kgd.30). It updates from confirmed GameView
 time after actions, elapsed delivery and reopen, without settling elapsed on render. Historical

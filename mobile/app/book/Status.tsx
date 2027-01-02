@@ -17,7 +17,7 @@ import { motion, size, space, type } from './tokens.ts';
 // resource button, which shows the condition pools coloured by band when GameView carries them (the room-view
 // status line, an owner-ruled departure) and opens Contents, the index of the existing book
 // sections. Standard text keeps it on one line and any larger text on two, the pools on the second,
-// whole; too wide, the weather, then the position, truncates (polish pick mv1j35ltxddx; loka-x6t.86). Below it and its
+// whole; too wide, the weather truncates, the position stays whole (polish pick mv1j35ltxddx; loka-x6t.86). Below it and its
 // experience rule, the status icon row (StatusIcon.tsx, bleeding first).
 type StatusProps = {
   time: number;
@@ -82,7 +82,7 @@ const skyText = ({ calendar, time }: StatusProps) => {
  * - Rules: the foot stands still, so its height depends on the text size alone: one line at
  *   Standard, two at any larger size (the pools whole on the second), and the status icons' row
  *   below, empty or not; a line that comes and goes is Passing's. Bleeding is the first status icon
- *   (book-ui.md Conditions details). The pools never shrink; too wide, the weather is cut first. The pools are one unbreakable
+ *   (book-ui.md Conditions details). The position and pools never shrink; too wide, the weather is cut. The pools are one unbreakable
  *   run: no-break spaces as text, never a margin, so the shown words lead the button's name. A
  *   gap, not a dot, sets the pools apart.
  *   Every role scales with the Reading size. The sky glyphs are model.ts `sky`: ink is
@@ -131,10 +131,10 @@ const leading = (c: Palette, t: Type, p: StatusProps) =>
     p.position && <Position key="position" value={p.position} open={p.openPosition} />,
   ].filter(Boolean) as ReactElement[];
 
-// Each " · " belongs to the item after it, so the line never starts with a lone dot; position may
-// shrink (it truncates).
+// Each " · " belongs to the item after it, so the line never starts with a lone dot. It keeps its
+// width: the sky beside it gives way.
 const joined = (c: Palette, t: Type, item: ReactElement) => (
-  <View key={item.key} style={{ ...group, ...shrink }}>
+  <View key={item.key} style={{ ...group, flexShrink: 0 }}>
     <Text aria-hidden style={{ ...t.small, color: c.dim }}>
       ·
     </Text>

@@ -315,17 +315,16 @@ export const LongestNarrow: Story = {
   ...PrologueNarrow,
   args: {
     calendar: { day: 1, hour: 12, subdivision: 0, solar: 'day', lunar: 'new', weather: 'drought' },
-    position: 'standing' as never,
-    openPosition: fn(),
+    position: 'standing' as never, // not pressable: a press keeps a touch's width by itself
     resources: [pool('hp', 300, 300), pool('ma', 300, 300), pool('mv', 300, 300)],
   },
   play: async ({ canvas, canvasElement, args }) => {
     const stats = canvas.getByRole('button', { name: /opens Contents$/ }).getBoundingClientRect();
-    const position = canvas.getByRole('button', { name: /change position$/ });
-    await expect(position.getBoundingClientRect().top).toBe(stats.top);
     const word = canvas.getByText(args.position as string);
+    const position = word.getBoundingClientRect();
+    await expect(position.bottom).toBeLessThanOrEqual(stats.bottom); // one line
     await expect(word.scrollWidth).toBeLessThanOrEqual(word.clientWidth); // no ellipsis
-    await expect(position.getBoundingClientRect().right).toBeLessThanOrEqual(stats.left);
+    await expect(position.right).toBeLessThanOrEqual(stats.left);
     const sky = canvas.getByText(/twelve, drought/).getBoundingClientRect();
     await expect(sky.height).toBe(type.small.lineHeight);
     await expect(stats.right).toBeLessThanOrEqual(
