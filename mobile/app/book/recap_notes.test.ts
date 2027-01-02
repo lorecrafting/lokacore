@@ -8,8 +8,10 @@ import { settle } from './recap.ts';
 
 // A long absence's view: quests by title, each with its state and journal text; topics, a hook `open`.
 type Quest = [title: string, state?: string, journal?: string];
-const back = (quests: Quest[], topics: [label: string, open?: true][] = []) =>
+const back = (quests: Quest[], topics: [label: string, open?: true][] = [], here: string[] = []) =>
   ({
+    place: { id: 'green' },
+    entities: here.map((id) => ({ id, kind: 'npc', name: id.replace(/\d/, '') })),
     time: 100,
     recap_after: 50,
     journal: quests.map(([title, state = 'active', journal = 'stage']) => ({
@@ -19,8 +21,9 @@ const back = (quests: Quest[], topics: [label: string, open?: true][] = []) =>
     })),
     topics: topics.map(([label, open]) => ({ label, open })),
   }) as unknown as GameView;
-const settled = (log: Logs['log'], view: GameView, told: string[] = []) => {
-  const s = { log, status: { kind: 'ready' }, projection: { view }, away: { from: 0, log: told } };
+const settled = (log: Logs['log'], view: GameView, told: string[] = [], was = view) => {
+  const away = { from: 0, was, log: [], told };
+  const s = { log, status: { kind: 'ready' }, projection: { view }, away };
   settle(s as unknown as Logs, (key) => `the ${key}`);
   return s as unknown as Logs;
 };
@@ -40,12 +43,31 @@ test('an absence with nothing told names what is open and on the mind', () => {
   ]);
 });
 
-// Break: an absence with nothing told, or only someone gone and come back, nothing else open and nothing
-// on the mind leaves an empty entry.
+// Break: an absence with nothing told, nothing else open and nothing on the mind leaves an empty entry,
+// or a second one leaves the first's, emptied.
 test('an absence with nothing to name leaves the log as it was', () => {
   const view = back([['letter']], [['badge']]);
-  for (const told of [[], ['Maud leaves.', 'Maud arrives.']])
-    assert.deepEqual(settled(['a'], view, told).log, ['a']);
+  assert.deepEqual(settled(['a'], view).log, ['a']);
+  const first = settled(['a'], back([['letter'], ['bounty']]));
+  assert.equal(first.log.length, 2);
+  const again = settled(first.log, view);
+  assert.deepEqual([again.log, again.merged], [['a'], undefined]);
+});
+
+// Breaks: a cartridge's own line is taken for someone's coming or going; one of two with the same name stands
+// for the other.
+test('who came and who went is told by who they are, never by the words', () => {
+  const told = ['The ferry arrives.', 'The ferry leaves.'];
+  const [was, now] = [
+    ['goblin1', 'crow'],
+    ['goblin2', 'crow'],
+  ].map((here) => back([], [], here));
+  const [entry] = settled([], now!, told, was).log;
+  assert.deepEqual((entry as { recap: string[] }).recap, [
+    ...told,
+    'The goblin leaves.',
+    'The goblin arrives.',
+  ]);
 });
 
 // Breaks: a fourth name is listed, or dropped without "more".

@@ -8,6 +8,7 @@ import { headQuest, unfinished } from './model.ts';
 import type { Logs } from './logs.ts';
 import { recapped } from './rounds.ts';
 import { end } from './spirit.ts';
+import { comings } from './words.ts';
 
 // `round`: a fight's round starts at this line.
 export type RecapLine = { line: string; count: number; round?: true };
@@ -26,19 +27,8 @@ export function grouped(lines: readonly string[]): RecapLine[] {
 export function holding(s: Logs, was: GameView, now: GameView) {
   if (now.recap_after === undefined || s.retry) return undefined;
   // A room change (a death's recovery room) ends the recap: the rest of the settlement logs.
-  return (s.away ??= { from: was.place.id === now.place.id ? was.time : Infinity, log: [] });
-}
-
-// Someone back where they were is no news; someone who is not keeps the last of their comings and
-// goings (the Book's own two sentences, words.ts `comings`).
-function news(lines: string[]): string[] {
-  const times = (line: string) => lines.filter((l) => l === line).length;
-  return lines.filter((l, i) => {
-    const [, who, went] = l.match(/^(.+) (leaves|arrives)\.$/) ?? [];
-    if (!who) return true;
-    const net = times(`${who} arrives.`) - times(`${who} leaves.`);
-    return (went === 'arrives' ? net > 0 : net < 0) && i === lines.lastIndexOf(l);
-  });
+  const from = was.place.id === now.place.id ? was.time : Infinity;
+  return (s.away ??= { from, was, log: [], told: [] });
 }
 
 // Three names, in the view's order, then how many more.
@@ -71,14 +61,16 @@ export function settle(s: Logs, text: (key: string) => string) {
   const at = end(s.log);
   // A second absence before any other line adds to the same entry, and its notes replace the old.
   const was = typeof last === 'object' && 'recap' in last ? last : undefined;
-  const recap = news([...(was?.recap ?? []), ...away.log]);
+  // Comings and goings by who was here then and is now: someone back where they were is no news.
+  const recap = [...(was?.recap ?? []), ...away.told, ...comings(away.was, view, text)];
   const left = notes(view, text);
   const entry = {
     recap,
     notes: left,
     text: [...(recap.length ? [LABEL.awayRecap] : []), ...left].join(' '),
   };
-  if (was) {
+  if (was && !entry.text) s.log.pop();
+  else if (was) {
     Object.assign(was, entry);
     (s.merged ??= []).push(entry.text); // no new entry, so the live region reads it again
   } else if (entry.text) s.log.push(entry);

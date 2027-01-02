@@ -120,7 +120,7 @@ function narrate(
   if (!last.read) {
     const said = narrationLines(arrived(s, last), now, text, false, was).flat();
     hush(s, last, was, now, said);
-    if (away) away.log.push(...said.map(lineText));
+    if (away) for (const log of [away.log, away.told]) log.push(...said.map(lineText));
     else s.log.push(...said);
   }
   // A quiet receipt settled in the background is the room log's only, as when restored.

@@ -225,10 +225,10 @@ test('a settled recap is a log entry in time order; a second one before any line
   const s = {
     log: ['a'],
     status: { kind: 'ready' },
-    projection: { view: { time: 100, recap_after: 50, journal: [] } },
+    projection: { view: { time: 100, recap_after: 50, journal: [], place: {}, entities: [] } },
   } as unknown as Logs;
   const after = (from: number, log: string[]) => (
-    settle(Object.assign(s, { away: { from, log } }), String),
+    settle(Object.assign(s, { away: { from, was: s.projection.view, log, told: log } }), String),
     s.log
   );
   const entry = (recap: string[]) => ({ recap, notes: [], text: LABEL.awayRecap });
