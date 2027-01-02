@@ -393,8 +393,8 @@ double health. Six scripted players:
 | **No best line** | No hand is best against all three foes in one place. At double health no one answer wins more than 90. Every box, and Flees, win at most 10 points more than the best reader of one tree in the same fight. A player who answers no warning wins under 10 points more than swings. Random does no worse than swings. No box is worth under 2 points in every fight of its step: the best play with it, against the best without. From step 4: no line is best in more than four fights of nine | 3, 4 |
 | **Say why** | A blind agent says from the page alone why ten fights or events ended as they did; a second agent marks it, eight of ten ([how](../SHOWCASE.md#say-why-the-scored-part)). From step 4 three late results must name their cause | Every step |
 
-Steps 1 and 2 have no fight: they take Say why, and a fresh reader finds three ways through one problem. Fun is not
-measured: where the player was bored is reported, not scored.
+Steps 1 and 2 have no fight: they take Say why, and a fresh reader finds three ways through one problem. Every step
+also takes the [fun test](../SHOWCASE.md#fun-the-second-scored-part).
 
 **Stop rule.** If step 3 fails "No best line" after one mending, step 4 is not built on it.
 

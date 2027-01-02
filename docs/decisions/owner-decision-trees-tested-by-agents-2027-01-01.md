@@ -8,7 +8,7 @@ would wait for them to play it, and that one of the four proposed
 1. **No skill-tree step waits for the owner's play.** Each is still played before the next begins, by agents.
 2. **"Say why" is taken by a blind agent and marked by a second one,** eight of ten to pass
    ([how](../SHOWCASE.md#say-why-the-scored-part)). A step that fails is mended and played again by a new blind agent.
-3. **Fun is not measured by this** (the writer's note, not the owner's words). The player's report says where it was
+3. *(Replaced the same day: [fun is tested too](owner-decision-fun-tested-2027-01-01.md).)* **Fun is not measured by this** (the writer's note, not the owner's words). The player's report says where it was
    bored or lost; that is a finding, not a pass or a fail. The owner may play any step when they like, and what they say
    goes before an agent's report.
 
