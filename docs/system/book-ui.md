@@ -1068,12 +1068,12 @@ empty:
 - **The [Combat hotbar](#combat-hotbar)**, always there, with the other slots' list behind its opener.
 
 The opener's list lies over the log, from the dock up, in its own scroll: the slots, then the bandage, then each foe's
-**Cast a spell on**. Its rows start at the top and stay where they are: a foe's spells open downward, and one that
-falls leaves its space, so a second tap lands on the row the first did; spells that open below its edge are scrolled
-to. A round does not close it; a press does, unless a save is pending, and so does the end of the fight. When the
-fight closes the dock's places go blank at the same height and its one control (Back to World, or Let go) stands where
-the warning did, so a press made as the fight ends meets nothing; the status line a death hides leaves its height too.
-A world without moves has no dock: its page is as above.
+**Cast a spell on**. Each foe's spells open and close by themselves. Its rows start at the top and stay where they
+are: a foe's spells open downward, and one that falls leaves its space, so a second tap lands on the row the first
+did; spells that open below its edge are scrolled to. A round does not close it; a press does, unless a save is
+pending, and so does the end of the fight. When the fight closes the dock's places go blank at the same height and its
+one control (Back to World, or Let go) stands where the warning did, so a press made as the fight ends meets nothing;
+the status line a death hides leaves its height too. A world without moves has no dock: its page is as above.
 
 **Rounds.** The page follows its newest line as other growing pages do (Page: it follows the end
 while the reader is there; a reader scrolled up to an earlier round stays put until they press), so a round's lines

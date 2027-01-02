@@ -539,7 +539,6 @@
    },
    "band": "hurt",
    "moves": {
-    "total": 3,
     "may_wait": 3
    },
    "interval": 300

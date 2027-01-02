@@ -82,13 +82,12 @@ test('a press only waits in the list', () => {
   assert.deepEqual(validate('GameView', gameView(world)), []);
 });
 
-// Breaks: the Book cannot tell a world with moves from one without, or is told a wrong number of either.
-test('the view counts the moves of a world that has them', () => {
+// Breaks: the Book cannot tell a world with moves from one without, though its queue is set, or is told a wrong number.
+test('the view tells how many moves may wait, in a world that has one', () => {
   const view = gameView(fight());
-  assert.deepEqual(view.combat!.moves, { total: 5, may_wait: 3 });
+  assert.deepEqual(view.combat!.moves, { may_wait: 3 });
   assert.deepEqual(validate('GameView', view), []);
   const without = fight((c) => {
-    delete c.world.combat.queue;
     for (const k of ['blow', 'guard', 'trip', 'reel', 'gamble'])
       delete c.scripted_actions[`${at}:action/${k}`];
   });

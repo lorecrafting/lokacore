@@ -165,11 +165,10 @@ async function listed(canvas: Canvas, press: (e: HTMLElement) => Promise<void>) 
   const list = canvas.getAllByLabelText(LABEL.hotbar)[0]!;
   list.scrollTop = list.scrollHeight;
   const { top, bottom } = list.getBoundingClientRect();
-  const rows = [...list.querySelectorAll<HTMLElement>('[role="button"]')].filter((r) => {
+  return [...list.querySelectorAll<HTMLElement>('[role="button"]')].filter((r) => {
     const at = r.getBoundingClientRect();
     return at.top >= top && at.bottom <= bottom;
   });
-  return rows;
 }
 const small = Largest.globals;
 
@@ -195,6 +194,22 @@ const twice = (globals: StoryObj['globals']): StoryObj => ({
 });
 export const Twice: StoryObj = { ...twice(at390), name: 'Two taps on a foe' };
 export const TwiceSmall: StoryObj = { ...twice(small), name: 'Two taps on a foe, small phone' };
+
+// Breaks: opening one foe's spells closes another's, and the second tap of two lands on a spell and casts it.
+export const Both: StoryObj = {
+  ...story([casting]),
+  name: 'Two foes, both open',
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: LABEL.hotbarOpener }));
+    const [first, second] = canvas.getAllByRole('button', { name: /^Cast a spell on/ });
+    await userEvent.click(first!);
+    await canvas.findByRole('button', { name: /^Flamma/i });
+    const was = box(second!);
+    await userEvent.click(second!);
+    await expect(canvas.getAllByRole('button', { name: /^Flamma/i })).toHaveLength(2);
+    await expect(box(second!)).toEqual(was);
+  },
+};
 
 // Breaks: a foe falls with the list open, and the moves slide under the thumb.
 export const Falls: StoryObj = {

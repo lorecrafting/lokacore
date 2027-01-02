@@ -24,8 +24,9 @@ the number of places is one named value that nothing else repeats, and the opene
 - **Components, all existing:** `Page`, `LogLines`, `ActionCard`, `Hotbar`, `PickList`, `Control`, `AwayRecap`. New: the
   **queue row**, one button. No new token.
 
-**A world without moves** (no `world.combat.queue`) keeps today's fight page: every line, cards in the scroll, four
-slots, no dock. Only the press fix (section 3) and the room page's entry (section 6) reach it.
+**A world without moves** (none in its cartridge, `world.combat.queue` set or not) keeps today's fight page: every
+line, cards in the scroll, four slots, no dock. Only the press fix (section 3) and the room page's entry (section 6)
+reach it.
 
 ## The dock
 
@@ -142,7 +143,7 @@ every move and untargeted word (the discs' own too, with their names), the banda
 on…**. A press sends and closes it, as today. A round that comes while it is open does not close it.
 - **The foe's states** (off balance, on guard) get no chip. Its round says it: "Your foe staggers, off balance."
 - **The engine must tell two things more**, a small GameView change: how many moves may be lined up, on `CombatView`, only
-  where the world has a queue (slice 2b; today the Book cannot tell whether a world has moves); and `ends_at` and
+  where the world has a move (slice 2b; today the Book cannot tell whether a world has moves); and `ends_at` and
   `duration` on a cooling move (slice 3b; today it comes as plainly available, so its disc looks ready).
 
 ## 5. An answer in one press

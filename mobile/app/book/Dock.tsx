@@ -129,13 +129,12 @@ export function Dock(p: Props & { refused: (line: DetailLine) => void; foot: Rea
  * - Use: Combat's Page `over`, while the opener is open.
  * - Rules: every slot filler, the discs' own too, then the bandage, then each foe's Cast a spell on it…; opening focuses
  *   the first row; a press sends and closes it, unless an action is pending; Escape closes; closing puts focus back on
- *   the opener. A round does not close it. Its rows start at the top and stay put: a foe's spells open downward, one
- *   that falls leaves its space, and the height never shrinks.
+ *   the opener. A round does not close it. Its rows start at the top and stay put: each foe's spells open downward and
+ *   by themselves, one that falls leaves its space, and the height never shrinks.
  * - Story: CombatDock.stories.tsx
  */
 export function DockList(p: Props & { bandage: Button[] }) {
   const { view, text, buttons, pending } = p.screen;
-  const own: Shown = useState(); // the one foe's list open in it
   const list = slotList(p.screen);
   const { first } = useFocus(hotbarPage, view, [list]);
   useEffect(() => () => p.opener.current?.focus(), []);
@@ -161,7 +160,7 @@ export function DockList(p: Props & { bandage: Button[] }) {
           {met.current.map((id) => {
             const o = foes.find((f) => f.id === id);
             const lists = o ? foeLists(view, buttons, o, text) : [];
-            const rows = { page: id, view, lists, text, press, pending, state: own, still: true };
+            const rows = { page: id, view, lists, text, press, pending, still: true };
             return <FoeRows key={id}>{lists.length > 0 && <PickLists {...rows} />}</FoeRows>;
           })}
         </Cards>

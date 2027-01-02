@@ -29,12 +29,10 @@ export const named = (world: World, actor: CharacterId, id: EntityId, steps: Ste
 };
 
 type Fight = NonNullable<ReturnType<typeof engaged>>;
-// How many moves the cartridge has and how many may wait; nothing where the world has no queue.
+// How many moves may wait, in a world that has one (the compiler gives it a queue).
 function movesView({ world, scripted_actions }: World['cartridge']) {
-  const may_wait = world!.combat!.queue;
-  if (!may_wait) return {};
-  const moves = Object.values(scripted_actions ?? {}).filter((a) => a.target.kind === 'move');
-  return { moves: { total: moves.length, may_wait } };
+  const some = Object.values(scripted_actions ?? {}).some((a) => a.target.kind === 'move');
+  return some && { moves: { may_wait: world!.combat!.queue! } };
 }
 
 export function combatView(world: World, actor: CharacterId, fight: Fight, steps: Steps) {
