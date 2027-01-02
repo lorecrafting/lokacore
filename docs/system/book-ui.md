@@ -1058,7 +1058,7 @@ or words mark a round.
 **What a round leaves out** ([design](../design/fight-page-2027-01-01.md#1-a-round-in-six-seconds)). In a world whose player lines up
 moves (`world.combat.queue`) the page does not draw the line that counts swings ("You quickly attack 2 times and hit
 once."), nor a line of how hurt the foe is when the last one of its kind on the page says the same words. A line that
-tells harm to the player (a foe's blow that landed, a bleed's start or tick) stands out in its true
+tells harm to the player (a foe's blow that landed, the start or tick of a bleed or of a status that drains them) stands out in its true
 place, in the ink [LogLines](../BOOK-UI-COMPONENTS.md#component-catalogue) gives it; its words say it too. The receipt's narration record marks these lines by their keys, never by their words
 (`mobile/authority/local-story/combat-lines.ts`). A world without a queue draws every line alike.
 

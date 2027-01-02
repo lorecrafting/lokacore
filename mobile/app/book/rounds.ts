@@ -48,7 +48,7 @@ export function startRound(s: Logs) {
 export function drawRound(s: Logs, lines: readonly DetailLine[]) {
   for (const l of lines) {
     const mark = markOf(l);
-    const told = s.combatLog.findLast((d) => markOf(d) === 'condition');
+    const told = s.combatLog.filter((d) => markOf(d) === 'condition').at(-1);
     if (mark === 'count' || (mark === 'condition' && told && lineText(told) === lineText(l)))
       continue;
     s.combatLog.push(l);

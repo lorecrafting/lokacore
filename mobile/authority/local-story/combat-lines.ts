@@ -1,6 +1,7 @@
 // Which of a receipt's lines are its fight's.
 import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
 import { fallLine } from '../../../kernel/ts/src/mechanics/death/lines.ts';
+import { ticksOf } from '../../../kernel/ts/src/mechanics/status/shared.ts';
 import type { Accepted, World } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { NarrationRecord, RoundMark } from '../../packages/game-view/session.ts';
 
@@ -86,6 +87,15 @@ function roundMarks(w: World, lines: Lines) {
         n.refreshed,
         n.tick,
       ]),
+    ],
+    // `applied` and `tick` are the player's alone (status/shared.ts, job.ts); one that heals is no harm
+    [
+      'harm',
+      Object.values(w.cartridge.statuses ?? {}).flatMap((status) =>
+        ticksOf(status).some((t) => t.per_tick < 0)
+          ? [status.narration.applied, status.narration.tick]
+          : [],
+      ),
     ],
     [
       'dropped',

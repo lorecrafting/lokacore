@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { TextKey } from '../../../kernel/ts/src/contracts.gen.ts';
 import { fightMarks } from './combat-lines.ts';
 
 // Breaks: a line told by an authored key of the cartridge's own loses its mark, a miss, a landed
-// move or a bleed's end gets one, or a world without a queue marks any (book-ui.md, Live combat response).
+// move, a bleed's end or a healing status gets one, or a world without a queue marks any (book-ui.md, Live combat response).
 test("a fight's lines are marked by their pinned keys, in a world with a queue alone", () => {
   const combat = {
     queue: 4,
@@ -27,6 +28,10 @@ test("a fight's lines are marked by their pinned keys, in a world with a queue a
             narration: { applied: 'b.on', refreshed: 'b.more', tick: 'b.drip', ended: 'b.off' },
           },
         },
+        statuses: {
+          gored: { per_tick: -1, narration: { applied: 's.on', tick: 's.drip', expired: 's.off' } },
+          mending: { per_tick: 3, narration: { applied: 's.well', tick: 's.knit' } },
+        },
         scripted_actions: {
           bash: { target: { kind: 'move' }, reason: 'm.no_shield', outcomes: {} },
           chop: { target: { kind: 'none' }, reason: 'chop.no_axe', outcomes: {} },
@@ -34,8 +39,9 @@ test("a fight's lines are marked by their pinned keys, in a world with a queue a
       },
     }) as never;
   const keys = ['a.hurt', 'a.miss', 'a.swings', 'a.strokes', 'a.maim', 'a.maul', 'a.cuts'];
-  keys.push('b.on', 'b.more', 'b.drip', 'b.off', 'm.no_shield', 'chop.no_axe', 'a.fall');
-  const lines = keys.map((key) => ({ key }));
+  keys.push('b.on', 'b.more', 'b.drip', 'b.off', 's.on', 's.drip', 's.off', 's.well', 's.knit');
+  keys.push('m.no_shield', 'chop.no_axe', 'a.fall');
+  const lines = keys.map((key) => ({ key: key as TextKey }));
   const round = { events: [{ payload: { type: 'attack_result' } }], delta: { ops: [] } } as never;
   const { round: marks, death_line } = fightMarks(world(combat), round, lines);
   assert.deepEqual(
@@ -49,9 +55,11 @@ test("a fight's lines are marked by their pinned keys, in a world with a queue a
       'b.on harm',
       'b.more harm',
       'b.drip harm',
+      's.on harm',
+      's.drip harm',
       'm.no_shield dropped',
     ],
   );
-  assert.equal(death_line, 13);
+  assert.equal(death_line, 18);
   assert.equal(fightMarks(world({ ...combat, queue: undefined }), round, lines).round, undefined);
 });
