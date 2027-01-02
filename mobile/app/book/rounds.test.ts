@@ -130,10 +130,10 @@ test('a fight ended by an absence keeps its rounds, then the recap', (t) => {
 
 const calm = view({ combat: undefined });
 // A Book over made receipts: `tell` settles one round and returns the screen.
-function made() {
-  let [current, token, last] = [calm, 'view:0', undefined as unknown];
+function made(first = calm) {
+  let [current, token, last] = [first, 'view:0', undefined as unknown];
   const p = presenter({
-    ...game(calm),
+    ...game(first),
     text: (key) => key,
     view: () => ({ view: current, token }),
     lastNarration: () => last as never,
@@ -226,6 +226,17 @@ test('each of two fights that run together is its own entry', () => {
   away([], {}, at(13, second));
   const held = away(['end'], {}, at(14, { combat: undefined })).log;
   assert.deepEqual(shape(held), [['hit 1', 'hit 2'], 'dies', ['wolf attacks', 'end']]);
+});
+
+// Breaks: a fight already open when the Book opens leaves its first line loose in the room's log.
+test('a fight the Book opens into is one entry from its first line', () => {
+  const tell = made(view());
+  tell(['hit 1']);
+  const { log } = tell(['end'], {}, calm);
+  assert.deepEqual(
+    log.map((l: any) => l.fight?.map((f: any) => f.line)),
+    [['hit 1', 'end']],
+  );
 });
 
 // Breaks: the reason of a dropped move is not read with the round's harm, or a tip told in it is.

@@ -4,7 +4,8 @@ import type { TextKey } from '../../../kernel/ts/src/contracts.gen.ts';
 import { fightMarks } from './combat-lines.ts';
 
 // Breaks: a line told by an authored key of the cartridge's own, or in its other wording, loses its mark, a miss, a landed
-// move, a bleed's end or a healing status gets one, or a world without a queue marks any (book-ui.md, Live combat response).
+// move, a bleed's end or a healing status gets one, a world without a queue marks any, or a death a receipt tells first, or in
+// the death's own words, is not found (book-ui.md, Live combat response).
 test("a fight's lines are marked by their pinned keys, in a world with a queue alone", () => {
   const combat = {
     queue: 4,
@@ -22,7 +23,7 @@ test("a fight's lines are marked by their pinned keys, in a world with a queue a
     ({
       state: {},
       cartridge: {
-        world: { combat },
+        world: { combat, death: { narration: { player_died: 'd.fall' } } },
         alternates: { 'a.hurt': ['a.hurt_b'], 'a.fall': ['a.fall_b'] },
         bleeds: {
           wound: {
@@ -72,5 +73,7 @@ test("a fight's lines are marked by their pinned keys, in a world with a queue a
     ],
   );
   assert.equal(death_line, 19);
+  const fell = [{ key: 'd.fall' as TextKey }];
+  assert.equal(fightMarks(world(combat), round, fell).death_line, 0);
   assert.equal(fightMarks(world({ ...combat, queue: undefined }), round, lines).round, undefined);
 });
