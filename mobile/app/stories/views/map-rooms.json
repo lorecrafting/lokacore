@@ -121,20 +121,20 @@
   },
   "known_npcs": [
    {
-    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "id": "3b4da12e-4604-8c79-b8c2-2d3f1db2681c",
+    "name": "npc.reeve.short"
+   },
+   {
+    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
     "name": "npc.hob.short"
    },
    {
-    "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+    "id": "677c012e-ec39-8552-8d4f-1811aa3e08b5",
     "name": "npc.nell.short"
    },
    {
-    "id": "59e11a1f-678f-806b-8298-5d98484981dc",
+    "id": "9a0f312a-387f-8e76-8eb6-1f14e438f88a",
     "name": "npc.bess.short"
-   },
-   {
-    "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
-    "name": "npc.reeve.short"
    }
   ],
   "levelling": {
@@ -614,22 +614,22 @@
      "title": "room.village_green.title",
      "entities": [
       {
-       "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+       "id": "677c012e-ec39-8552-8d4f-1811aa3e08b5",
        "name": "npc.nell.short",
        "kind": "npc"
       },
       {
-       "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
+       "id": "3b4da12e-4604-8c79-b8c2-2d3f1db2681c",
        "name": "npc.reeve.short",
        "kind": "npc"
       },
       {
-       "id": "501c86cf-4ccd-8392-a43b-5e8e9da838dd",
+       "id": "d0820591-6938-8fa5-901b-328a572a0789",
        "name": "item.apple.short",
        "kind": "item"
       },
       {
-       "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
+       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
        "name": "item.letter.short",
        "kind": "item"
       }
@@ -798,7 +798,7 @@
   ],
   "entities": [
    {
-    "id": "59e11a1f-678f-806b-8298-5d98484981dc",
+    "id": "9a0f312a-387f-8e76-8eb6-1f14e438f88a",
     "name": "npc.bess.short",
     "words": {
      "bare": "npc.bess.bare"
@@ -835,7 +835,7 @@
     ],
     "shop": [
      {
-      "item_id": "36fea1aa-9e0c-8d49-917c-8aaf3549837e",
+      "item_id": "c9efb5ea-df51-8e53-a6fb-53b0fabfb73a",
       "name": "item.hall_bread.short",
       "buy": {
        "price": 4,
@@ -851,7 +851,7 @@
     "room_line": "npc.bess.room",
     "contents": [
      {
-      "id": "36fea1aa-9e0c-8d49-917c-8aaf3549837e",
+      "id": "c9efb5ea-df51-8e53-a6fb-53b0fabfb73a",
       "name": "item.hall_bread.short",
       "words": {
        "article": "a",
@@ -874,12 +874,12 @@
         "input": []
        }
       ],
-      "container_id": "59e11a1f-678f-806b-8298-5d98484981dc"
+      "container_id": "9a0f312a-387f-8e76-8eb6-1f14e438f88a"
      }
     ]
    },
    {
-    "id": "c9efb5ea-df51-8e53-a6fb-53b0fabfb73a",
+    "id": "bc3d071f-472b-8655-9e2d-d5d0fe2edc5c",
     "name": "item.hall_roll.short",
     "words": {
      "article": "a",
@@ -904,7 +904,7 @@
     "room_line": "item.hall_roll.room"
    },
    {
-    "id": "bc3d071f-472b-8655-9e2d-d5d0fe2edc5c",
+    "id": "7fe722a7-4730-80ff-afdf-8c18385f2ac0",
     "name": "item.hall_strongbox.short",
     "words": {
      "article": "the",

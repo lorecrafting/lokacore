@@ -72,11 +72,11 @@
   "known_npcs": [
    {
     "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
-    "name": "npc.hob.short"
+    "name": "npc.hedge_wizard.short"
    },
    {
-    "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
-    "name": "npc.hedge_wizard.short"
+    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
+    "name": "npc.hob.short"
    }
   ],
   "levelling": {
@@ -544,17 +544,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+       "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
+       "id": "fe377551-b50d-8562-9080-46c0f6e2912d",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "bee16550-3787-8858-8fd5-961393e5e99e",
+       "id": "317bdc5a-5cf6-85fa-a6a4-96909485ca24",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -569,7 +569,7 @@
      "title": "room.crypt_stair.title",
      "entities": [
       {
-       "id": "c355767e-cdb9-8d96-988b-73404033b50a",
+       "id": "29586581-3133-881a-8621-da2d90000b86",
        "name": "item.gate_winch.short",
        "kind": "item"
       }
@@ -584,7 +584,7 @@
      "title": "room.reading_room.title",
      "entities": [
       {
-       "id": "c05ae6b4-6a5c-8cc0-a18c-1cd559a2812d",
+       "id": "36fea1aa-9e0c-8d49-917c-8aaf3549837e",
        "name": "item.grimoire.short",
        "kind": "item"
       }
@@ -599,32 +599,32 @@
      "title": "room.loft_attic.title",
      "entities": [
       {
-       "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
+       "id": "b13d227a-a283-8a8b-b713-79d0759b89cf",
        "name": "npc.attic_golem.short",
        "kind": "npc"
       },
       {
-       "id": "b13d227a-a283-8a8b-b713-79d0759b89cf",
+       "id": "59e11a1f-678f-806b-8298-5d98484981dc",
        "name": "npc.attic_wight.short",
        "kind": "npc"
       },
       {
-       "id": "d0820591-6938-8fa5-901b-328a572a0789",
+       "id": "72a863ed-f50b-8d73-80a2-06a8371df0c3",
        "name": "item.attic_bucket.short",
        "kind": "item"
       },
       {
-       "id": "72a863ed-f50b-8d73-80a2-06a8371df0c3",
+       "id": "4c709491-5686-8d11-8f80-4dbda590664a",
        "name": "item.attic_jar.short",
        "kind": "item"
       },
       {
-       "id": "4c709491-5686-8d11-8f80-4dbda590664a",
+       "id": "26deb06d-744f-8b74-90eb-d41dbd1bc785",
        "name": "item.attic_lantern.short",
        "kind": "item"
       },
       {
-       "id": "26deb06d-744f-8b74-90eb-d41dbd1bc785",
+       "id": "ecec7a97-7c7b-8d13-bb1f-3d1caf814abe",
        "name": "item.attic_torch.short",
        "kind": "item"
       }
@@ -639,22 +639,22 @@
      "title": "room.golem_yard.title",
      "entities": [
       {
-       "id": "515ae065-0916-84db-9f13-345580da21be",
+       "id": "c55efb87-747c-8fc0-aad9-94afc1782693",
        "name": "npc.golem.short",
        "kind": "npc"
       },
       {
-       "id": "19063b64-6921-869a-a0e1-ec8a71628830",
+       "id": "36ef9097-6390-85f0-a5bb-f767b2dd6e75",
        "name": "item.rain_bucket.short",
        "kind": "item"
       },
       {
-       "id": "fb0d3de9-e360-8d46-8455-4c11dcd79d29",
+       "id": "80908b64-37b9-8ec4-8d80-b62d2972d9d5",
        "name": "item.spark_jar.short",
        "kind": "item"
       },
       {
-       "id": "27686c68-5cd7-8e7e-b008-c578b4317d9d",
+       "id": "294fd55c-2be0-85a4-8c97-b0f76ee7cbf0",
        "name": "item.yard_torch.short",
        "kind": "item"
       }
@@ -795,7 +795,7 @@
   ],
   "entities": [
    {
-    "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
+    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
     "name": "npc.hedge_wizard.short",
     "words": {
      "article": "the",
@@ -834,7 +834,7 @@
     "room_line": "npc.hedge_wizard.room",
     "contents": [
      {
-      "id": "5342bf07-ced1-84ea-981c-19bf0e2006fd",
+      "id": "7148406b-175b-84ac-9801-82e8b8d40d43",
       "name": "item.lamp_oil.short",
       "words": {
        "article": "the",
@@ -861,12 +861,12 @@
        "capacity": 3600,
        "lit": false
       },
-      "container_id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812"
+      "container_id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66"
      }
     ]
    },
    {
-    "id": "7148406b-175b-84ac-9801-82e8b8d40d43",
+    "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
     "name": "item.lantern.short",
     "words": {
      "article": "the",
@@ -896,7 +896,7 @@
     "room_line": "item.lantern.room"
    },
    {
-    "id": "fe377551-b50d-8562-9080-46c0f6e2912d",
+    "id": "01b85b83-4acc-88fd-bb9d-4a6c69624320",
     "name": "item.loft_bucket.short",
     "words": {
      "article": "the",
@@ -933,7 +933,7 @@
     "room_line": "item.loft_bucket.room"
    },
    {
-    "id": "3adb9011-067f-8267-8dbb-c21876c47675",
+    "id": "7fc338cf-844d-8689-a860-dc5eba80ce43",
     "name": "item.oilcan.short",
     "words": {
      "article": "the",
@@ -1084,7 +1084,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "7148406b-175b-84ac-9801-82e8b8d40d43"
+   "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f"
   }
  ],
  "log": [

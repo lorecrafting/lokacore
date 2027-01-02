@@ -41,7 +41,7 @@
   },
   "known_npcs": [
    {
-    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
     "name": "npc.hob.short"
    }
   ],
@@ -520,7 +520,7 @@
      "title": "room.shore_steps.title",
      "entities": [
       {
-       "id": "b1948eb6-a467-8f69-8198-4f6d05903e6a",
+       "id": "52f72e08-a827-8b50-8e6a-42e86d941559",
        "name": "item.net.short",
        "kind": "item"
       }
@@ -535,22 +535,22 @@
      "title": "room.fell_gate.title",
      "entities": [
       {
-       "id": "331fb134-17eb-866f-a2fa-57583b9ac017",
+       "id": "070b866b-771e-858a-bc9d-634eb4dbe1d0",
        "name": "item.cloak.short",
        "kind": "item"
       },
       {
-       "id": "7fe722a7-4730-80ff-afdf-8c18385f2ac0",
+       "id": "90a83592-b743-8257-95a6-029721650767",
        "name": "item.hat.short",
        "kind": "item"
       },
       {
-       "id": "7fc338cf-844d-8689-a860-dc5eba80ce43",
+       "id": "f75066b4-beb1-826b-8f26-8b70e58a9bf3",
        "name": "item.oilskin.short",
        "kind": "item"
       },
       {
-       "id": "6153ea15-2532-8613-b92b-ae579db874bc",
+       "id": "a3f153c1-d9f5-8bf5-ac4f-fa536826aae0",
        "name": "item.scarf.short",
        "kind": "item"
       }
@@ -565,22 +565,22 @@
      "title": "room.village_green.title",
      "entities": [
       {
-       "id": "48c6f062-d9b1-8231-8f6d-d1a8dcded5ae",
+       "id": "677c012e-ec39-8552-8d4f-1811aa3e08b5",
        "name": "npc.nell.short",
        "kind": "npc"
       },
       {
-       "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
+       "id": "3b4da12e-4604-8c79-b8c2-2d3f1db2681c",
        "name": "npc.reeve.short",
        "kind": "npc"
       },
       {
-       "id": "501c86cf-4ccd-8392-a43b-5e8e9da838dd",
+       "id": "d0820591-6938-8fa5-901b-328a572a0789",
        "name": "item.apple.short",
        "kind": "item"
       },
       {
-       "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
+       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
        "name": "item.letter.short",
        "kind": "item"
       }
@@ -595,22 +595,22 @@
      "title": "room.loft.title",
      "entities": [
       {
-       "id": "a012d1bb-8754-8d99-9cd8-bbd86cad4812",
+       "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
        "name": "npc.hedge_wizard.short",
        "kind": "npc"
       },
       {
-       "id": "7148406b-175b-84ac-9801-82e8b8d40d43",
+       "id": "ee26add7-1154-8f05-a4cc-6b10a26e9b8f",
        "name": "item.lantern.short",
        "kind": "item"
       },
       {
-       "id": "fe377551-b50d-8562-9080-46c0f6e2912d",
+       "id": "01b85b83-4acc-88fd-bb9d-4a6c69624320",
        "name": "item.loft_bucket.short",
        "kind": "item"
       },
       {
-       "id": "3adb9011-067f-8267-8dbb-c21876c47675",
+       "id": "7fc338cf-844d-8689-a860-dc5eba80ce43",
        "name": "item.oilcan.short",
        "kind": "item"
       }
@@ -625,12 +625,12 @@
      "title": "room.drill_yard.title",
      "entities": [
       {
-       "id": "c02e04c1-54a8-850e-ac17-20b61b7c9630",
+       "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
        "name": "npc.aldous.short",
        "kind": "npc"
       },
       {
-       "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
+       "id": "17f7ae44-cfca-8148-b5cc-da1c85a21aff",
        "name": "item.poultice.short",
        "kind": "item"
       }
@@ -754,7 +754,7 @@
   ],
   "entities": [
    {
-    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
     "name": "npc.hob.short",
     "words": {
      "bare": "npc.hob.bare"
@@ -780,7 +780,7 @@
     "room_line": "npc.hob.room"
    },
    {
-    "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
+    "id": "fe377551-b50d-8562-9080-46c0f6e2912d",
     "name": "item.loaf.short",
     "words": {
      "article": "a",
@@ -806,7 +806,7 @@
     "room_line": "item.loaf.room"
    },
    {
-    "id": "bee16550-3787-8858-8fd5-961393e5e99e",
+    "id": "317bdc5a-5cf6-85fa-a6a4-96909485ca24",
     "name": "item.waterskin.short",
     "words": {
      "article": "a",

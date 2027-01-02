@@ -71,11 +71,11 @@
   },
   "known_npcs": [
    {
-    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
     "name": "npc.hob.short"
    },
    {
-    "id": "c02e04c1-54a8-850e-ac17-20b61b7c9630",
+    "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
     "name": "npc.aldous.short"
    }
   ],
@@ -560,17 +560,17 @@
      "title": "room.crossroads_inn.title",
      "entities": [
       {
-       "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
+       "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
        "name": "npc.hob.short",
        "kind": "npc"
       },
       {
-       "id": "34d018f9-beff-8c64-8ab1-345ff84280f3",
+       "id": "fe377551-b50d-8562-9080-46c0f6e2912d",
        "name": "item.loaf.short",
        "kind": "item"
       },
       {
-       "id": "bee16550-3787-8858-8fd5-961393e5e99e",
+       "id": "317bdc5a-5cf6-85fa-a6a4-96909485ca24",
        "name": "item.waterskin.short",
        "kind": "item"
       }
@@ -585,7 +585,7 @@
      "title": "room.boar_run.title",
      "entities": [
       {
-       "id": "9a0f312a-387f-8e76-8eb6-1f14e438f88a",
+       "id": "f0451a98-41ff-8311-9601-aac1681df6f7",
        "name": "npc.boar.short",
        "kind": "npc"
       }
@@ -600,12 +600,12 @@
      "title": "room.goblin_pit.title",
      "entities": [
       {
-       "id": "135171af-5b84-8628-8519-bc1738128ab5",
+       "id": "04a688a5-774b-8793-8def-7a235f974b3c",
        "name": "npc.goblin.short",
        "kind": "npc"
       },
       {
-       "id": "d62ee2ff-186f-8433-9ca1-ab79cede60ae",
+       "id": "506d2f7d-21b2-87df-a059-52ebdb1c424c",
        "name": "npc.goblin.short",
        "kind": "npc"
       }
@@ -620,12 +620,12 @@
      "title": "room.gate_yard.title",
      "entities": [
       {
-       "id": "639d7e64-e7d3-8a5f-b6eb-e5f1a4cd6afc",
+       "id": "515ae065-0916-84db-9f13-345580da21be",
        "name": "npc.gil.short",
        "kind": "npc"
       },
       {
-       "id": "2d56c2ba-0c40-8b90-aaa4-deafc9c16c53",
+       "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
        "name": "npc.raider.short",
        "kind": "npc"
       }
@@ -766,7 +766,7 @@
   ],
   "entities": [
    {
-    "id": "c02e04c1-54a8-850e-ac17-20b61b7c9630",
+    "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
     "name": "npc.aldous.short",
     "words": {
      "bare": "npc.aldous.bare"
@@ -812,7 +812,7 @@
     "room_line": "npc.aldous.room"
    },
    {
-    "id": "7b72a594-271c-8c13-93f9-9268c2d98f40",
+    "id": "17f7ae44-cfca-8148-b5cc-da1c85a21aff",
     "name": "item.poultice.short",
     "words": {
      "article": "a",
@@ -840,7 +840,7 @@
   ],
   "inventory": [
    {
-    "id": "bffa6929-54f0-8e7e-aeb0-41086771a75a",
+    "id": "fcde2ee2-8af5-8f71-8322-7d1271197340",
     "name": "item.training_sword.short",
     "words": {
      "article": "a",
@@ -891,8 +891,8 @@
       },
       "input": [],
       "target_ids": [
-       "bffa6929-54f0-8e7e-aeb0-41086771a75a",
-       "c02e04c1-54a8-850e-ac17-20b61b7c9630"
+       "fcde2ee2-8af5-8f71-8322-7d1271197340",
+       "ab0ecc27-da55-8e79-a207-6e4cb55436c9"
       ]
      },
      {

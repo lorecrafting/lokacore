@@ -109,28 +109,28 @@
   },
   "known_npcs": [
    {
-    "id": "1a3794b6-d460-8a60-b4f2-70aadb837df7",
-    "name": "npc.smith.short"
+    "id": "3ab2effd-14a0-802a-b01c-0da307a46379",
+    "name": "npc.chandler.short"
    },
    {
-    "id": "1dd992e3-2ac3-8d52-abe6-cdd0c1d4fc66",
-    "name": "npc.hob.short"
-   },
-   {
-    "id": "69ed4a97-f1f8-8bc5-8b45-c7f483f7e692",
-    "name": "npc.clerk_b.short"
-   },
-   {
-    "id": "7b70b331-f633-8ced-ad66-27ed17089d2a",
+    "id": "542dc207-7ae5-8fc4-8643-4854106d9e84",
     "name": "npc.merchant.short"
    },
    {
-    "id": "c55efb87-747c-8fc0-aad9-94afc1782693",
-    "name": "npc.guard.short"
+    "id": "627c8925-2e7b-8c6e-8bcf-4ebffdfc0ff1",
+    "name": "npc.hob.short"
    },
    {
-    "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
-    "name": "npc.chandler.short"
+    "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
+    "name": "npc.smith.short"
+   },
+   {
+    "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
+    "name": "npc.clerk_b.short"
+   },
+   {
+    "id": "fb97c65c-afa0-8d52-9528-de163b1baa45",
+    "name": "npc.guard.short"
    }
   ],
   "levelling": {
@@ -598,22 +598,22 @@
      "title": "room.market_row.title",
      "entities": [
       {
-       "id": "ec67c9b8-0fee-8470-bec6-ed8e5004b754",
+       "id": "3ab2effd-14a0-802a-b01c-0da307a46379",
        "name": "npc.chandler.short",
        "kind": "npc"
       },
       {
-       "id": "69ed4a97-f1f8-8bc5-8b45-c7f483f7e692",
+       "id": "ce2487e6-4790-88cd-8d1e-cbe55fb6c6f1",
        "name": "npc.clerk_b.short",
        "kind": "npc"
       },
       {
-       "id": "c55efb87-747c-8fc0-aad9-94afc1782693",
+       "id": "fb97c65c-afa0-8d52-9528-de163b1baa45",
        "name": "npc.guard.short",
        "kind": "npc"
       },
       {
-       "id": "7b70b331-f633-8ced-ad66-27ed17089d2a",
+       "id": "542dc207-7ae5-8fc4-8643-4854106d9e84",
        "name": "npc.merchant.short",
        "kind": "npc"
       }
@@ -714,7 +714,7 @@
   ],
   "entities": [
    {
-    "id": "1a3794b6-d460-8a60-b4f2-70aadb837df7",
+    "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
     "name": "npc.smith.short",
     "words": {
      "article": "the",
@@ -814,7 +814,7 @@
         "quoted_price"
        ],
        "target_ids": [
-        "1a3794b6-d460-8a60-b4f2-70aadb837df7"
+        "a6579cfe-0b81-8c71-af34-20947857b1f0"
        ],
        "available": false,
        "reason": {
@@ -858,7 +858,7 @@
         "quoted_price"
        ],
        "target_ids": [
-        "1a3794b6-d460-8a60-b4f2-70aadb837df7"
+        "a6579cfe-0b81-8c71-af34-20947857b1f0"
        ],
        "available": false,
        "reason": {
@@ -902,7 +902,7 @@
         "quoted_price"
        ],
        "target_ids": [
-        "1a3794b6-d460-8a60-b4f2-70aadb837df7"
+        "a6579cfe-0b81-8c71-af34-20947857b1f0"
        ],
        "available": false,
        "reason": {
@@ -917,7 +917,7 @@
     "room_line": "npc.smith.room"
    },
    {
-    "id": "f75066b4-beb1-826b-8f26-8b70e58a9bf3",
+    "id": "2978687d-81ae-892b-9df0-a92c773190c9",
     "name": "item.ore_01.short",
     "words": {
      "article": "a",
@@ -943,7 +943,7 @@
     "room_line": "item.ore_01.room"
    },
    {
-    "id": "2978687d-81ae-892b-9df0-a92c773190c9",
+    "id": "44a7a4e5-1bf2-817b-8af8-fceafb32dea9",
     "name": "item.ore_02.short",
     "words": {
      "article": "a",
@@ -969,7 +969,7 @@
     "room_line": "item.ore_02.room"
    },
    {
-    "id": "44a7a4e5-1bf2-817b-8af8-fceafb32dea9",
+    "id": "a9460f0c-3721-89ea-b587-a25d51232143",
     "name": "item.ore_03.short",
     "words": {
      "article": "a",
@@ -995,7 +995,7 @@
     "room_line": "item.ore_03.room"
    },
    {
-    "id": "a9460f0c-3721-89ea-b587-a25d51232143",
+    "id": "4a9bf0dc-3c16-8c2d-ae4f-0821021e5bec",
     "name": "item.ore_04.short",
     "words": {
      "article": "a",
@@ -1135,7 +1135,7 @@
  "stack": [
   {
    "kind": "thing",
-   "id": "1a3794b6-d460-8a60-b4f2-70aadb837df7"
+   "id": "a6579cfe-0b81-8c71-af34-20947857b1f0"
   }
  ],
  "log": [
