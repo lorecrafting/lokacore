@@ -1,5 +1,5 @@
 // The Combat hotbar: Inked slots fixed under the Combat page's scroll (book-ui.md, Combat hotbar).
-import { lazy, Suspense, useRef, useState, type RefObject } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { rows, useFocus, type Shown } from './actions.tsx';
@@ -11,7 +11,6 @@ import { haptic } from './haptic';
 import type { State } from './HotbarGlyph.tsx';
 import { LABEL } from './labels.ts';
 import { unseen } from './lines.tsx';
-import { refusedProps } from './pages.tsx';
 import type { Pick as PickList } from './pick.ts';
 import { usePress, useSettled, useThin } from './press.ts';
 import { type Button, cardKey } from './presenter.ts';
@@ -109,15 +108,33 @@ function roundsLeft(s: Slot, view: GameView) {
   return { min: 0, max: Math.ceil(s.duration / n), now: Math.ceil((s.ends_at - view.time) / n) };
 }
 
-function SlotButton(p: Pick<Props, 'view' | 'press' | 'pending' | 'unsaved'> & { s: Slot }) {
+type Filled = Pick<Props, 'view' | 'press' | 'pending' | 'unsaved'> & { s: Slot };
+// Set by hand: the web drops both as props (pages.tsx refusedProps), and a slot's element outlives its refusal.
+function useByHand(values: Record<string, string | undefined>) {
+  const ref = useRef<View>(null);
+  useLayoutEffect(() => {
+    const e = ref.current as unknown as Element | null;
+    for (const [name, value] of Object.entries(values))
+      if (value) e?.setAttribute?.(name, value);
+      else e?.removeAttribute?.(name);
+  }, Object.values(values));
+  return ref;
+}
+
+function SlotButton(p: Filled & { settled: () => boolean }) {
   const [said, setSaid] = useState<string>();
-  const press = usePress(p.s.reason ? undefined : 'selection');
+  const press = usePress(p.s.reason ? undefined : 'selection', p.settled);
   const sent = p.pending && p.unsaved && p.s.b && cardKey(p.unsaved) === cardKey(p.s.b);
   const thin = useThin(press, !!sent);
-  const at = share(p.s, p.view.time);
-  const sentence = reasonSentence(p.s.reason);
+  const [at, rounds] = [share(p.s, p.view.time), roundsLeft(p.s, p.view)];
+  const state = at !== undefined ? 'cooling' : p.s.reason ? 'barred' : 'ready';
+  const ref = useByHand({
+    'aria-disabled': p.s.reason && 'true',
+    'aria-description': rounds && LABEL.roundsLeft(rounds.now, rounds.max),
+  });
   // A refused press sends nothing and reads its sentence once, as an unavailable card does.
   const refuse = () => {
+    const sentence = reasonSentence(p.s.reason);
     haptic('warning');
     setSaid(sentence);
     AccessibilityInfo.announceForAccessibility(sentence);
@@ -127,17 +144,14 @@ function SlotButton(p: Pick<Props, 'view' | 'press' | 'pending' | 'unsaved'> & {
       <LiftPressable
         {...press.handlers}
         aria-busy={!!sent}
-        {...(p.s.reason ? refusedProps('') : { accessibilityRole: 'button' as const })}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!p.s.reason }}
         accessibilityLabel={p.s.reason ? `${p.s.label}, ${p.s.reason}` : p.s.label}
-        accessibilityValue={roundsLeft(p.s, p.view)}
-        onPress={p.s.reason ? refuse : press.commit(() => p.s.b && p.press(p.s.b))}
+        {...{ ref, accessibilityValue: rounds }}
+        onPress={press.commit(p.s.reason ? refuse : () => p.s.b && p.press(p.s.b))}
         style={thin}
       >
-        {drawing(
-          actionGlyph(p.s.key),
-          at !== undefined ? 'cooling' : p.s.reason ? 'barred' : 'ready',
-          at,
-        )}
+        {drawing(actionGlyph(p.s.key), state, at)}
       </LiftPressable>
       <View aria-live="polite" style={unseen}>
         {said ? <Text>{said}</Text> : null}
@@ -147,11 +161,10 @@ function SlotButton(p: Pick<Props, 'view' | 'press' | 'pending' | 'unsaved'> & {
 }
 
 // One place: its slot's button, or the empty ring.
-function Place({ s, ...p }: Omit<Parameters<typeof SlotButton>[0], 's'> & { s?: Slot }) {
+function Place({ s, ...p }: Omit<Filled, 's'> & { s?: Slot }) {
   const dock = !!p.view.combat?.moves;
   const settled = useSettled(dock ? s?.key : undefined);
-  const press = (b: Button) => settled() && p.press(b);
-  if (s) return <SlotButton key={s.key} {...p} {...{ s, press }} pending={dock && p.pending} />;
+  if (s) return <SlotButton key={s.key} {...p} {...{ s, settled }} pending={dock && p.pending} />;
   return <View aria-hidden>{drawing(OPENER, 'empty')}</View>;
 }
 

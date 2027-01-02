@@ -13,6 +13,13 @@ const clear = {
   ...pack.view.actions.find((a) => a.action_key === 'flee')!,
   action_key: 'clear_queue',
 };
+const goblins = pack.view.entities.slice(0, 2); // the first is fought, the second can be attacked
+const turned = combat({
+  combat: { ...fight, opponent_id: goblins[1]!.id },
+  entities: goblins.map((e, i) => ({ ...e, actions: goblins[1 - i]!.actions })),
+});
+const guard = (more: object) =>
+  pack.view.actions.map((a) => (a.action_key === 'guard' ? { ...a, ...more } : a));
 const waiting = combat({
   combat: { ...fight, queue: ['strong_blow', 'guard', 'strong_blow'] },
   actions: [...pack.view.actions, clear],
@@ -44,5 +51,42 @@ export const Largest: StoryObj = {
     const [x, , w] = box(row);
     const [at, , wide] = box(canvas.getByText(LABEL.clear));
     await expect(at! + wide!).toBeCloseTo(x! + w!, 0);
+  },
+};
+
+// Breaks: Clear, or Attack on the next foe, leaves the focus nowhere; a move a full list refused is still marked disabled
+// once it is offered; or a cooling move's rounds left are not in its description.
+export const Focus: StoryObj = {
+  ...story(
+    [
+      combat({
+        combat: { ...fight, queue: ['guard'] },
+        actions: [...guard({ available: false, reason: { code: 'invalid_state' } }), clear],
+      }),
+    ],
+    [
+      combat({
+        actions: guard({
+          ends_at: pack.view.time + fight.interval,
+          duration: 2 * fight.interval,
+        }),
+      }),
+    ],
+    [turned],
+  ),
+  name: 'Focus after a press',
+  play: async ({ canvas }) => {
+    (await canvas.findByRole('button', { name: 'Guard Clear' })).focus();
+    await expect(canvas.getByRole('button', { name: /^Guard, / })).toHaveAttribute('aria-disabled');
+    turn();
+    const cooling = await canvas.findByRole('button', { name: 'Guard' });
+    await expect(cooling).not.toHaveAttribute('aria-disabled');
+    await expect(cooling).toHaveAccessibleDescription('1 of 2');
+    await expect(document.activeElement).toHaveAttribute('tabindex', '-1'); // the page's title
+    const attack = canvas.getByRole('button', { name: /^Attack/ });
+    attack.focus();
+    turn();
+    await waitFor(() => expect(cooling).not.toHaveAccessibleDescription()); // the next page is drawn
+    await expect(document.activeElement).toBe(attack);
   },
 };

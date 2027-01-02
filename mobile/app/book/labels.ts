@@ -12,6 +12,7 @@ export const LABEL = {
   letGo: 'Let go', // a death's Combat page foot; owner-approved 2026-11-02 (loka-kgd.204)
   rise: 'Rise', // the spirit state's one card; owner-approved 2026-11-04 (loka-kgd.205)
   secondsLeft: (n: number) => (n === 1 ? '1 second' : `${n} seconds`), // the rise card's web description; PM-approved 2026-11-04
+  roundsLeft: (now: number, max: number) => `${now} of ${max}`, // a cooling slot's web description (book-ui.md, Rounds left)
   backToContents: 'Back to Contents',
   backToBoard: 'Back to board',
   backToSettings: 'Back to Settings',

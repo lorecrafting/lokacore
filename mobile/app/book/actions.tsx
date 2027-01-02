@@ -37,7 +37,7 @@ type CardProps = (
       focus?: (on: boolean) => void;
       told?: (sentence: string) => void;
     }
-) & { ref?: Ref<View> };
+) & { ref?: Ref<View>; settled?: () => boolean };
 /**
  * An offered action as a card.
  * - Use: a detail page's offered action or dialogue choice, the Raise cards, a Pick list's option and rows; never an accent text link.
@@ -65,8 +65,12 @@ export function ActionCard(p: CardProps) {
   const c = usePalette();
   const t = useType();
   if (!('b' in p) && !('onPress' in p)) return hides(p.reason) ? null : <Unavailable {...p} />;
-  if ('b' in p && p.b.refused)
-    return <Unavailable label={p.b.label} reason={p.b.refused} send={() => p.press(p.b)} />;
+  if ('b' in p && p.b.refused) {
+    const { b, press, settled } = p;
+    return (
+      <Unavailable label={b.label} reason={b.refused} send={() => press(b)} {...{ settled }} />
+    );
+  }
   const label = p.label ?? ('b' in p ? p.b.label : '');
   if ('b' in p && p.link)
     return (
@@ -83,7 +87,7 @@ function Available(
   const c = usePalette();
   const t = useType();
   const label = p.label;
-  const press = usePress('selection');
+  const press = usePress('selection', p.settled);
   const lift = useLift(press, c.card);
   return (
     <LiftPressable

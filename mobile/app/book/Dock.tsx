@@ -1,5 +1,5 @@
 // What stands under a fight's log in a world with moves (book-ui.md, The fight's dock).
-import { type ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, View } from 'react-native';
 import { ActionCard, Cards, PickLists, rowCards, type Shown, useFocus } from './actions.tsx';
 import { foeLists, foesOf, nextAttack } from './foes.ts';
@@ -16,6 +16,7 @@ import { reasonSentence } from './reasons.ts';
 import { cardKey } from './presenter.ts';
 import { Text } from './Text.tsx';
 import { size, space } from './tokens.ts';
+import { focusTitle, titleContext } from './title.ts';
 import { footContext } from './UnderInk.tsx';
 import { why } from './words.ts';
 
@@ -69,19 +70,19 @@ function Warning({ children }: { children: ReactNode }) {
   );
 }
 
-// Stand while the player is down, else Flee; one that cannot be pressed keeps its place, and the log says why.
+// Stand while the player is down, else Flee; one that cannot be pressed keeps its place, and the log says why. No key,
+// here or on Turn: the card that replaces another keeps the focus.
 function Leave(p: Props & { refused: (line: DetailLine) => void }) {
   const { view, text, label, buttons } = p.screen;
   const offer = (key: string) => view.actions.find((a) => a.action_key === key);
   const act = offer('stand') ?? offer('flee');
   const settled = useSettled(act?.action_key);
   const b = act?.available && buttons.find((o) => o.action_key === act.action_key);
-  if (b) return <ActionCard key={cardKey(b)} b={b} press={(b) => settled() && p.press(b)} />;
+  if (b) return <ActionCard b={b} press={p.press} settled={settled} />;
   if (!act) return null;
   const reason = why(act, text);
-  const told = (sentence: string) =>
-    settled() && p.refused({ kind: 'refused', reason, text: sentence });
-  return <ActionCard key={act.action_key} label={label(act.label)} reason={reason} told={told} />;
+  const told = (sentence: string) => p.refused({ kind: 'refused', reason, text: sentence });
+  return <ActionCard label={label(act.label)} {...{ reason, told, settled }} />;
 }
 
 // The moves lined up, and Clear: one button, its last name drying in after a press. Empty, its height alone.
@@ -91,12 +92,18 @@ function QueueRow({ names, clear }: { names: string[]; clear: () => void }) {
   const thin = useThin(press, false);
   const dry = useDry(c.fg);
   const before = names.slice(0, -1).join(', ');
+  const title = useContext(titleContext);
+  const focused = useRef(false);
+  // Gone from under the focus (Clear, or a round that took the last move): the page's title takes it.
+  useLayoutEffect(() => () => void (focused.current && focusTitle(title.last)), []);
   return (
     <LiftPressable
       {...press.handlers}
       accessibilityRole="button"
       accessibilityLabel={`${names.join(', ')} ${LABEL.clear}`} // as shown: a name starts with its text
       onPress={press.commit(clear)}
+      onFocus={() => (focused.current = true)}
+      onBlur={() => (focused.current = false)}
       style={[queueRow, thin]}
     >
       <View style={{ flex: 1, flexDirection: 'row' }}>
@@ -126,7 +133,9 @@ const queueRow = {
 // The queue row's place. A press that lines a move up reads the row once; a round that takes one says nothing here.
 function Queue({ screen: { view, text, buttons }, press }: Pick<Props, 'screen' | 'press'>) {
   const queue = view.combat?.queue ?? [];
-  const names = queue.map((k) => text(view.actions.find((a) => a.action_key === k)?.label ?? k));
+  const labels = useRef<Record<string, string>>({}); // a move that waits may no longer be offered
+  for (const a of view.actions) labels.current[a.action_key] = a.label;
+  const names = queue.map((k) => text(labels.current[k] ?? k));
   const clear = buttons.find((b) => b.action_key === 'clear_queue');
   const last = useRef({ queue, n: 0, said: '' });
   const { queue: was, n } = last.current;
@@ -141,7 +150,7 @@ function Queue({ screen: { view, text, buttons }, press }: Pick<Props, 'screen' 
     <View style={{ height: size.touch }}>
       {clear && <QueueRow key={now} names={names} clear={() => press(clear)} />}
       <View aria-live="polite" style={unseen}>
-        {now > 0 && (
+        {now > 0 && said === names.join(', ') && (
           <Text key={now} unseen>
             {said}
           </Text>
@@ -156,7 +165,7 @@ function Turn({ screen: { view, text, buttons }, press }: Pick<Props, 'screen' |
   const attack = view.combat && nextAttack(view.combat, buttons, text);
   const settled = useSettled(attack && cardKey(attack.b));
   if (!attack) return null;
-  return <ActionCard key={cardKey(attack.b)} {...attack} press={(b) => settled() && press(b)} />;
+  return <ActionCard {...attack} {...{ press, settled }} />;
 }
 
 /**

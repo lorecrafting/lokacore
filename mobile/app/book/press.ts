@@ -21,10 +21,10 @@ const reduceMotion = ReduceMotion.Never; // the state change still shows; only t
 
 /**
  * The look answers on press-in; the haptic waits for the commit, so a scroll never buzzes. Gives the
- * pressed amount, the Pressable's handlers, and `commit`, which wraps its onPress. A disabled Pressable
- * fires none of them.
+ * pressed amount, the Pressable's handlers, and `commit`, which wraps its onPress: nothing at all before
+ * the button has `settled` (useSettled). A disabled Pressable fires none of them.
  */
-export function usePress(pulse?: HapticKind) {
+export function usePress(pulse?: HapticKind, settled = () => true) {
   const pressed = useSharedValue(0);
   const to = (value: number, duration: number) => {
     pressed.value = withTiming(value, { duration, easing: pressCurve, reduceMotion });
@@ -34,6 +34,7 @@ export function usePress(pulse?: HapticKind) {
     onPressOut: () => to(0, motion.press.out),
   };
   const commit = (run: () => void) => () => {
+    if (!settled()) return;
     if (pulse) haptic(pulse);
     run();
   };
@@ -42,12 +43,13 @@ export function usePress(pulse?: HapticKind) {
 
 /**
  * Whether the button `id` takes a press yet: one that has just taken another's place takes none for
- * `motion.settle.duration`, so the second of two quick taps does not press it (Stand, then Flee).
+ * `motion.settle.duration`, so the second of two quick taps does not press it (Stand, then Flee). An empty place
+ * between the two does not end the wait.
  */
 export function useSettled(id: string | undefined) {
   const last = useRef({ id, since: -Infinity });
   if (last.current.id !== id)
-    last.current = { id, since: id && last.current.id ? performance.now() : -Infinity };
+    last.current = { id, since: last.current.id ? performance.now() : last.current.since };
   return () => performance.now() - last.current.since >= motion.settle.duration;
 }
 

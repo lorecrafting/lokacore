@@ -1078,10 +1078,12 @@ one control (Back to World, or Let go) stands where the warning did, so a press 
 the status line a death hides leaves its height too.
 
 A button of the dock that has just taken another's place (Flee after Stand, the next foe's Attack, a move in the ring
-another left) is drawn as usual and takes no press for 400 ms, so the second of two quick taps does
-not press it.
+another left, at once or after a moment empty) is drawn as usual and takes no press for 400 ms, so the second of two
+quick taps does not press it: no haptic, and no reason read.
 A press in the fight is a result where the player stands: it turns no page
 ([Page turns](../design/interaction-patterns.md#page-turns)), so the dock stays as it is under the thumb.
+No turn moves the focus either: a card that replaces another keeps it, and when the queue row goes (Clear, or the round
+that took the last move) the page's title takes it.
 
 A world without moves has no dock: its page is as above.
 
@@ -1269,7 +1271,8 @@ estimates a cooldown from the cartridge or from the last press.
 captions), no count on the opener's list rows. The wedge is the slot's only visible clock, read as the condition ring
 is: a share, not a number. The count exists only as the cooling slot's `accessibilityValue`: `min` 0, `max`
 `ceil(duration / interval)`, `now` `ceil((ends_at - time) / interval)`, so a screen reader says the slot's name, its
-reason word if it has one, and "n of m". A ready slot, a barred slot and a cooling entry with no pair carry no value.
+reason word if it has one, and "n of m" (on the web its description, which a button may
+have). A ready slot, a barred slot and a cooling entry with no pair carry no value.
 
 **Keyboard and screen reader.** The strip is one group named by its label key (`LABEL.hotbar`), after the scroll's
 last card in the Tab order; slots left to right; empty slots skipped; Enter or Space presses; the opener's list takes

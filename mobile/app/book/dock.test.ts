@@ -65,7 +65,7 @@ test('a cooling move on offer draws its wedge and can be pressed', () => {
 });
 
 // Breaks: the queue row does not name what waits, its press clears nothing, or it takes a press while nothing waits; or a
-// full list's move says "You can't do that—" before its sentence.
+// full list's move says "You can't do that—" before its sentence; or a move that waits and is offered no more shows its key.
 test('the queue row names the moves that wait and clears them; empty, it takes no press', () => {
   const full = { available: false, reason: { code: 'invalid_state', cause: 'queue_full' } };
   const h = mounted(
@@ -86,11 +86,14 @@ test('the queue row names the moves that wait and clears them; empty, it takes n
     .find((n) => /^action.guard, /.test(n.props?.accessibilityLabel ?? ''))
     .props.onPress();
   assert.deepEqual(read, ['You have planned as far as you can.']);
+  h.publish(moving(['bash'], ['guard']));
+  assert.equal(row().props.accessibilityLabel, 'action.guard Clear');
   h.publish(moving(['guard', 'bash']));
   assert.equal(row(), undefined);
 });
 
-// Breaks: a move lined up is not read, or a round that takes the first one reads the row again.
+// Breaks: a move lined up is not read, a round that takes the first one reads the row again, or the hidden words still
+// name moves that wait no more.
 test('a press reads the queue row once; a round does not', () => {
   const read: string[] = [];
   AccessibilityInfo.announceForAccessibility = (s: string) => read.push(s);
@@ -101,8 +104,11 @@ test('a press reads the queue row once; a round does not', () => {
   h.publish(moving(['guard', 'bash'], ['bash', 'guard']));
   draw();
   assert.deepEqual(read, ['action.bash, action.guard']);
+  const hidden = () => h.texts().filter((s) => /^action.bash, action.guard$/.test(s)).length;
+  assert.equal(hidden(), 1);
   h.publish(moving(['guard', 'bash'], ['guard']));
   draw();
+  assert.equal(hidden(), 0);
   h.publish(moving(['guard', 'bash']));
   draw();
   assert.equal(read.length, 1);
@@ -128,7 +134,7 @@ test('the move whose answer has not come is busy', () => {
 });
 
 // Breaks: the second of two quick taps presses the button that has just taken the first one's place: Flee after Stand,
-// the turn back after a turn, a move in the ring another left. Or that button never takes a press.
+// the turn back after a turn, a move in the ring another left, at once or a draw later. Or that button never takes a press.
 test('a button that has just replaced another takes no press for a moment', (t) => {
   let now = 1000;
   t.mock.method(performance, 'now', () => now);
@@ -158,6 +164,7 @@ test('a button that has just replaced another takes no press for a moment', (t) 
   for (const [first, tapped, then, under] of swaps) {
     const h = mounted(first);
     h.tap(tapped);
+    if (under === 'action.bash') (h.publish(moving([])), h.texts()); // its ring, for a draw
     h.publish(then);
     h.control(under);
     const sent = sends(h);
@@ -168,6 +175,27 @@ test('a button that has just replaced another takes no press for a moment', (t) 
     h.tap(under);
     assert.equal(sent.length, 1, `${under}: settled`);
   }
+});
+
+// Breaks: a second quick tap on a refused button that has just replaced another reads its reason.
+test('a refused button that has just replaced another says nothing for a moment', (t) => {
+  let now = 1000;
+  t.mock.method(performance, 'now', () => now);
+  const read: string[] = [];
+  AccessibilityInfo.announceForAccessibility = (s: string) => read.push(s);
+  const off = { available: false, reason: { code: 'invalid_state' } };
+  const h = mounted(moving(['guard'], [], {}, { actions: [act('guard'), act('stand')] }));
+  h.texts(); // drawn
+  h.publish(moving([], [], {}, { actions: [act('bash', off), act('flee', off)] }));
+  const press = (name: RegExp) =>
+    all(h)
+      .find((n) => n.type === 'Pressable' && name.test(n.props.accessibilityLabel))
+      .props.onPress();
+  for (const name of [/bash/, /flee/i]) press(name);
+  assert.deepEqual(read, []);
+  now += 400;
+  for (const name of [/bash/, /flee/i]) press(name);
+  assert.equal(read.length, 2);
 });
 
 // Breaks: a press in the fight turns the page, which mounts the dock afresh: a ring closes up, and a second quick tap
