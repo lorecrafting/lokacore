@@ -23,8 +23,8 @@ type Props = {
   opener: React.RefObject<View | null>;
 };
 
-// One card's or the strip's place: at least a card's height at this Reading size, and the tallest it has held, so an
-// empty one keeps it.
+// A place in a fight: at least a card's height at this Reading size, and the tallest it has held, so nothing that goes
+// from it moves the rest.
 function Place({ children }: { children?: ReactNode }) {
   const line = useType().body.lineHeight;
   const held = useRef(0);
@@ -118,13 +118,13 @@ export function Dock(p: Props & { refused: (line: DetailLine) => void; foot: Rea
  * - Use: Combat's Page `over`, while the opener is open.
  * - Rules: every slot filler, the discs' own too, then the bandage, then each foe's Cast a spell on it…; opening focuses
  *   the first row; a press sends and closes it, unless an action is pending; Escape closes; closing puts focus back on
- *   the opener. A round does not close it. An opened foe comes to the top of the scroll, its spells in sight.
+ *   the opener. A round does not close it. Its rows start at the top and its height never shrinks, so none moves as a
+ *   foe's spells open or a foe falls.
  * - Story: CombatDock.stories.tsx
  */
 export function DockList(p: Props & { bandage: Button[] }) {
   const { view, text, buttons, pending } = p.screen;
   const own: Shown = useState(); // the one foe's list open in it
-  const scroll = useRef<ScrollView>(null);
   const list = slotList(p.screen);
   const { first } = useFocus(hotbarPage, view, [list]);
   useEffect(() => () => p.opener.current?.focus(), []);
@@ -136,35 +136,34 @@ export function DockList(p: Props & { bandage: Button[] }) {
   const rows = [...list.rows, ...p.bandage.map((b) => ({ b, label: b.label, name: b.label }))];
   return (
     <ScrollView
-      ref={scroll}
       aria-label={LABEL.hotbar}
       style={{ ...over, backgroundColor: usePalette().bg }}
-      contentContainerStyle={low}
+      contentContainerStyle={rowsIn}
       {...onKey((key) => key === 'Escape' && (close(), true))}
     >
-      <Cards>
-        {rowCards({ ...list, rows }, first, press)}
-        {foesOf(view.combat!).map((o) => {
-          const lists = foeLists(view, buttons, o, text);
-          const seen = (y: number) => own[0]?.page === o.id && scroll.current?.scrollTo({ y });
-          return (
-            lists.length > 0 && (
-              <View key={o.id} onLayout={(e) => seen(e.nativeEvent.layout.y)}>
-                <Cards>
-                  <PickLists {...{ page: o.id, view, lists, text, press, pending, state: own }} />
-                </Cards>
-              </View>
-            )
-          );
-        })}
-      </Cards>
+      <Place>
+        <Cards>
+          {rowCards({ ...list, rows }, first, press)}
+          {foesOf(view.combat!).map((o) => (
+            <PickLists
+              key={o.id}
+              page={o.id}
+              view={view}
+              lists={foeLists(view, buttons, o, text)}
+              text={text}
+              press={press}
+              pending={pending}
+              state={own}
+              still
+            />
+          ))}
+        </Cards>
+      </Place>
     </ScrollView>
   );
 }
 const over = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
-const low = {
-  flexGrow: 1,
-  justifyContent: 'flex-end',
+const rowsIn = {
   paddingHorizontal: space.page,
   paddingVertical: space.md,
 } as const;

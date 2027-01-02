@@ -1,7 +1,8 @@
 # The fight page
 
 Design for slices 2 and 3 of the [combat design](combat-round-2026-12-31.md#6-the-page-at-390-wide) (loka-yv6fu.9). It
-replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slices 2a and 2b are built, but for the double press on Stand (with 3b)
+replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slices 2a and 2b are
+built, but for the double press on Stand and on the attack card, which comes with 3b
 ([book-ui.md](../system/book-ui.md#live-combat-response-m6-a)).
 
 **Settled by the owner, not reopened:** a round every six seconds that waits for nobody
@@ -102,7 +103,8 @@ places; the other two are today's empty rings, and later moves fill them without
 | Four fixed places | Safe, but with eight moves ready the answer may be in the list: three presses with Clear |
 
 **Flee and Stand share a place.** A double press on Stand must not become Flee. So a button that has just replaced
-another there takes no press for `motion.settle.duration` (400 ms). It is drawn as usual at once.
+another there takes no press for `motion.settle.duration` (400 ms). It is drawn as usual at once. The same rule covers
+the attack card: two quick taps on "Attack the other goblin" turn the player there and back (slice 3b, with Stand).
 
 ## 3. A press while the round is being told
 

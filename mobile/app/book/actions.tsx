@@ -131,12 +131,15 @@ export function useFocus(
   open: string | undefined,
   view: GameView,
   all: readonly { label: string }[],
+  still?: boolean,
 ) {
   const title = useContext(titleContext);
   const first = useRef<View>(null);
   const sent = useRef<string>(undefined);
   useEffect(() => {
-    if (open) first.current?.focus();
+    // The web scrolls to what it focuses, which would move the rows under a second tap.
+    const row = first.current as { focus(o?: { preventScroll?: boolean }): void } | null;
+    if (open) row?.focus({ preventScroll: still });
   }, [open]);
   useEffect(() => {
     if (sent.current && !all.some((k) => k.label === sent.current)) focusTitle(title.last);
@@ -172,17 +175,16 @@ export function PickLists(p: {
   pending?: boolean;
   /** shared open state, for lists on one screen under several pages (Combat's foes) */
   state?: Shown;
+  /** opening it scrolls nothing (the fight's list, pressed in a hurry) */
+  still?: boolean;
 }) {
   const own = useState<{ page: string; label: string }>();
   const [shown, setShown] = p.state ?? own;
   const open = shown?.page === p.page ? shown.label : undefined;
   const options = useRef<Record<string, View | null>>({});
   const all = p.lists ?? picks(p.view, p.buttons ?? [], p.page, p.text);
-  const { first, sent } = useFocus(open, p.view, all);
-  const close = () => {
-    setShown(undefined);
-    if (open) options.current[open]?.focus();
-  };
+  const { first, sent } = useFocus(open, p.view, all, p.still);
+  const close = () => (setShown(undefined), open && options.current[open]?.focus());
   const press = (b: Button) => {
     p.press(b);
     if (p.pending) return;

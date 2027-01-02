@@ -112,6 +112,7 @@ export function Combat(p: Props) {
   const { view, text, combatLog, ended, fell } = p.screen;
   const shown: Shown = useState(); // one for every foe's list and the hotbar's: one open at a time (book-ui.md)
   const opener = useRef<View>(null);
+  if (!view.combat && shown[0]) shown[1](undefined); // a list closes with its fight
   if (!view.combat && !ended) return null;
   // A closed encounter keeps its page: no actions, one foot control (book-ui.md, Closure).
   // Let go goes to World; with `revival` the presenter's leaveCombat makes it the spirit state.
