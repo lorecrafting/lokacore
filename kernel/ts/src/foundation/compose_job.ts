@@ -56,7 +56,7 @@ export function composeJob(
 
 // size: allow 43, one binding table per job kind (Built rooms S3: an order job may carry its owner)
 function bindingValid(op: Extract<DeltaOp, { op: 'job.schedule' }>) {
-  if (op.corpse_id !== undefined || op.job.kind === 'decay') return decayBindingValid(op);
+  if (op.corpse_id !== undefined || op.job.kind === 'decay') return corpseBindingValid(op);
   if (
     op.crow_member_id !== undefined ||
     op.crow_generation !== undefined ||
@@ -146,10 +146,10 @@ function pendingJob(op: Extract<DeltaOp, { op: 'job.schedule' }>): Json {
   };
 }
 
-// death@1 decay (owner decision 2026-11-02): a decay job binds its corpse and nothing else.
-const decayBindingValid = (op: { corpse_id?: unknown }) =>
+// death@1: a decay job (owner decision 2026-11-02) or a player's waking binds its corpse and nothing else.
+const corpseBindingValid = (op: { corpse_id?: unknown }) =>
   op.corpse_id != null &&
-  (op as unknown as { job: { kind: string } }).job.kind === 'decay' &&
+  ['decay', 'wake'].includes((op as unknown as { job: { kind: string } }).job.kind) &&
   Object.keys(op).every((k) =>
     ['op', 'writer_group', 'job_id', 'job', 'due_time', 'corpse_id'].includes(k),
   );

@@ -97,7 +97,7 @@ export function jobRoute(row: Omit<JobRow, 'status'>): Route {
   if (row.quest_instance_id) return 'quest';
   if (row.crow_phase !== undefined) return 'crow';
   if (row.sight) return 'sight';
-  if (row.corpse_id) return 'decay';
+  if (row.corpse_id && row.job.kind !== 'wake') return 'decay';
   return KIND_ROUTES.find((kind) => kind === row.job.kind) ?? 'npc';
 }
 

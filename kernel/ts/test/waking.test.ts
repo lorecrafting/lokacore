@@ -56,6 +56,7 @@ function dying(start: number, change: (c: any) => void = () => {}) {
 function until(w: World, target: number, whole = false) {
   const told: Told[] = [];
   const hps: number[] = [];
+  const lines: object[] = [];
   const woken: unknown[] = [];
   while (w.state.clock < target) {
     const to = Object.values(w.state.jobs ?? {})
@@ -73,14 +74,16 @@ function until(w: World, target: number, whole = false) {
     const id = elapsedCommandId(run_id, w.context, w.state.clock, to);
     const r = stepElapsed(w, cmd({ id, world_context_id: w.context, payload }), ++stream.n);
     assert.equal(r.decision.kind, 'accepted', JSON.stringify(r.decision));
-    for (const l of (r.decision as { narration?: { key: string }[] }).narration ?? [])
+    for (const l of (r.decision as { narration?: { key: string }[] }).narration ?? []) {
       told.push({ at: to, key: l.key });
+      lines.push(l);
+    }
     for (const e of (r.decision as { events: readonly { payload: { type: string } }[] }).events)
       if (e.payload.type === 'player_woke') woken.push(e.payload);
     w = r.world;
     hps.push(level(w, w.body, resourceRef(w, 'hp'))!);
   }
-  return { w, told, hps, woken };
+  return { w, told, hps, woken, lines };
 }
 const corpses = (w: World) =>
   Object.values(w.state.created ?? {}).filter((e) => e.origin.kind === 'death').length;
@@ -207,4 +210,27 @@ test('a level reached while the player lies dead reads after the waking lines', 
     until(w, 13 * HOUR + 60, true).told.map((l) => l.key),
     [WOKE, MAUD, 'band.dying'],
   );
+});
+
+// Breaks: the waking line names the shrine, or an unfilled {place}: told at the death, told later, or
+// by a waking an older save holds, which names no body. A line without {place} keeps its bytes.
+test('the waking line names the room the body lies in', () => {
+  const place = (wake_after?: number) => (c: any) => {
+    c.text[WOKE] = 'You wake. Your things lie in {place}.';
+    if (!wake_after) delete c.world.death.wake_after;
+  };
+  const line = (r: { lines: object[] }) =>
+    r.lines.find((l) => (l as { key: string }).key === WOKE) as object;
+  const named = { key: WOKE, bindings: { place: 'room.dart_room.title' } };
+  assert.deepEqual(line(dying(12 * HOUR, place())), named);
+  const { w } = dying(12 * HOUR, place(1));
+  assert.deepEqual(line(until(w, 16 * HOUR)), named);
+  const jobs = Object.fromEntries(
+    Object.entries(w.state.jobs!).map(([id, { corpse_id, ...j }]) => [
+      id,
+      j.job.kind === 'wake' ? j : { ...j, ...(corpse_id && { corpse_id }) },
+    ]),
+  );
+  assert.deepEqual(line(until({ ...w, state: { ...w.state, jobs } }, 16 * HOUR)), named);
+  assert.deepEqual(line(until(dying(12 * HOUR).w, 16 * HOUR)), { key: WOKE });
 });

@@ -3,6 +3,7 @@
 import type { Command, DeltaOp, DomainEvent, EntityId, JobId } from '../../contracts.gen.ts';
 import { accepted, admitted, type JobRow, type Mint, type World } from '../../runtime/decision.ts';
 import { cmp } from '../../foundation/validate.ts';
+import { wakingLine } from './lines.ts';
 
 /** The decay job a death schedules, or none when the world sets no decay for this victim. */
 export function decayJob(
@@ -61,7 +62,12 @@ export const wakeDue = (world: World): number | undefined =>
     ?.due_time;
 
 /** The waking a player's death schedules, or none when the world sets no wake_after. */
-export function wakeJob(world: World, writer_group: number, mint: Mint): DeltaOp[] {
+export function wakeJob(
+  world: World,
+  corpse_id: EntityId,
+  writer_group: number,
+  mint: Mint,
+): DeltaOp[] {
   const after = world.cartridge.world!.death!.wake_after;
   if (after === undefined) return [];
   const { id: cartridge_id, version: cartridge_version } = world.cartridge.manifest;
@@ -72,6 +78,7 @@ export function wakeJob(world: World, writer_group: number, mint: Mint): DeltaOp
       job_id: mint() as JobId,
       job: { cartridge_id, cartridge_version, kind: WAKE, key: 'player' },
       due_time: world.state.clock + after,
+      corpse_id,
     },
   ];
 }
@@ -84,7 +91,6 @@ export function runWake(
   job: JobRow,
   mint: Mint,
 ) {
-  const key = world.cartridge.world?.death?.narration?.woke;
   const [, body_id] = admitted(world)[0]!; // the one admitted player, as the wage job (escort/job.ts)
   return accepted(
     world,
@@ -102,6 +108,16 @@ export function runWake(
         payload: { type: 'player_woke', body_id },
       },
     ],
-    key ? [{ key }] : [],
+    wakingLine(world, world.state.containers[job.corpse_id ?? lastBody(world, body_id)!]),
   );
 }
+
+// ponytail: a waking an older save holds names no corpse; any body of theirs still lying in a room
+// stands in. Drop it when no such save is left.
+const lastBody = (world: World, body: EntityId) =>
+  Object.values(world.state.created ?? {}).find(
+    ({ id, origin }) =>
+      origin.kind === 'death' &&
+      origin.victim_id === body &&
+      world.rooms[world.state.containers[id]!],
+  )?.id;

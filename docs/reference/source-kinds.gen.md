@@ -1056,7 +1056,7 @@ What happens at death: the corpse made for the player and for NPCs, the room the
 |---|---|---|---|
 | narration | object |  | A player's death lines outside a combat round. `player_died`: the fall line when a bleed or status kills the player, told after its own line (default `world.combat.narration.player_died`; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line; with `wake_after`, when the player wakes. |
 | narration.player_died | [TextKey](source-kinds.gen.md#textkey) |  | The fall line when a bleed or status kills the player, told after its own line. |
-| narration.woke | [TextKey](source-kinds.gen.md#textkey) |  | Told once after every player death, after the penalty line; with `wake_after`, when the player wakes. |
+| narration.woke | [TextKey](source-kinds.gen.md#textkey) |  | Told once after every player death, after the penalty line; with `wake_after`, when the player wakes. `{place}` in it is the title of the room where the body lies. |
 | npc_corpse | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Corpse template for an NPC, unless its population names its own. |
 | npc_corpse_decay | integer |  | Game time units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never. |
 | penalty | object |  | What dying costs the player. experience: a percent of experience lost, but never below the start of the current level (needs levelling in the world settings). items: corpse (the default) moves what the player held into the corpse; kept leaves it with the player. |

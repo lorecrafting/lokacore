@@ -108,6 +108,26 @@ export function carrying(world: World, body: EntityId, steps: Steps = { n: 0 }) 
   };
 }
 
+/**
+ * One admission after another as things go to `body`: each that fits adds its mass. `put on`, a thing counts
+ * against the ceiling it leaves (`after`, its own affects in) even when it weighs nothing.
+ */
+export function filling(world: World, body: EntityId, steps: Steps) {
+  const context: Context = { world, body, steps, totals: new Map(), owned: new Map() };
+  let load = world.cartridge.world?.carry ? total(context, body) : 0;
+  return (item: EntityId, after: World, on: boolean): Failure | undefined => {
+    if (!world.cartridge.world?.carry) return;
+    const max = ceiling(after, body);
+    if (!Number.isSafeInteger(max) || max === undefined || max < 0) return 'precondition_failed';
+    const added = total(context, item);
+    if (typeof load === 'string') return load;
+    if (typeof added === 'string') return added;
+    const why = added || on ? over(load, added, max) : undefined;
+    if (!why) load = add(load, added);
+    return why;
+  };
+}
+
 function underBody(
   c: Pick<Context, 'world' | 'body' | 'steps' | 'owned'>,
   id: string,

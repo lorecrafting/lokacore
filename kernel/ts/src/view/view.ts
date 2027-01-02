@@ -1,4 +1,4 @@
-// size: allow 335, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
+// size: allow 336, the player's own body (loka-dsq9y.3); row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
 import { wordViews } from './spells.ts';
 import { knowledgeView } from './knowledge.ts';
 import { movementPlan, planned } from '../mechanics/movement/sequence.ts';
@@ -274,6 +274,7 @@ const viewOf = (
 // Owner decision 2026-11-02: an NPC's corpse names its victim, the victim's short as `actor` sees it.
 function victimView(world: World, actor: CharacterId, id: EntityId, steps: Steps) {
   const origin = world.state.created?.[id]?.origin;
+  if (origin?.kind === 'death' && origin.owner_id === actor) return { own: true as const };
   if (origin?.kind !== 'death' || world.entities[origin.victim_id]?.kind !== 'npc') return {};
   return { victim: describeEntity(world, actor, origin.victim_id, 'short', steps) };
 }

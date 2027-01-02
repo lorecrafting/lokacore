@@ -510,7 +510,7 @@
               "maximum": 2147483647
             },
             "corpse_id": {
-              "description": "death@1 decay: the corpse a decay job spills and retires (owner decision 2026-11-02).",
+              "description": "death@1: the corpse a decay job spills and retires (owner decision 2026-11-02), and the body whose room a wake job names (absent on a wake an older save holds).",
               "$ref": "identity.schema.json#/$defs/EntityId"
             },
             "sight": {

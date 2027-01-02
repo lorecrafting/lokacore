@@ -7,6 +7,7 @@ import {
 } from '../mechanics/scripted_action/shared.ts';
 import { running as modalScene } from '../mechanics/scene/shared.ts';
 import { foodActions } from './food.ts';
+import { corpseActions } from './corpse.ts';
 import { useActions } from './use.ts';
 import { bandageActions } from './bleed.ts';
 import { liquidActions } from './liquid.ts';
@@ -108,15 +109,7 @@ export function lists(world: World, actor: CharacterId, steps = unmetered()) {
     notice: (id: string) =>
       listed((a) => noticeOffer(world, a, id), id, 'inspectable_details').concat(liquid(id)),
     place: [
-      ...listed(
-        (a) =>
-          a.target.kind === 'none' &&
-          !detailScripted(world, a) &&
-          !door(a) &&
-          !equip(a) &&
-          !light.VERBS.includes(a.command) &&
-          a.command !== current,
-      ),
+      ...listed((a) => placeOffered(world, a) && a.command !== current),
       ...readActions(world, actor, set, steps),
     ].sort(byPriority(set)),
     of: (scope: string, id: string, nested = false) =>
@@ -129,6 +122,7 @@ export function lists(world: World, actor: CharacterId, steps = unmetered()) {
         useActions(world, actor, id, set, steps, use),
         bandageActions(world, actor, id, set, steps),
         readActions(world, actor, set, steps, id as EntityId),
+        corpseActions(world, actor, id, set, steps),
       ),
     worn: (id: string) =>
       listed((a) => entityOffered(world, actor, a, set, 'worn', id, false, steps), id).concat(
@@ -139,6 +133,13 @@ export function lists(world: World, actor: CharacterId, steps = unmetered()) {
     door: (direction: Key) => exitDoor(listed, world, actor, set, { direction }),
   };
 }
+
+const placeOffered = (world: World, a: Offered) =>
+  a.target.kind === 'none' &&
+  !detailScripted(world, a) &&
+  !door(a) &&
+  !equip(a) &&
+  !light.VERBS.includes(a.command);
 
 function takeAdmission(world: World, actor: CharacterId, body: EntityId | undefined, steps: Steps) {
   let carry: ReturnType<typeof carrying> | undefined;

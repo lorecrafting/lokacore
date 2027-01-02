@@ -30,11 +30,11 @@ export function cancelValid(op: Any, row: Any) {
 
 // size: allow 55, one binding table per job kind (FD1: a reaction job carries actor_id; S3: an order job may; death@1 decay)
 export function bindingValid(op: Any) {
-  // death@1 decay: bound by the corpse only (independent of compose_job.ts).
+  // death@1 decay or waking: bound by the corpse only (independent of compose_job.ts).
   if (op.corpse_id !== undefined || op.job.kind === 'decay')
     return (
       op.corpse_id != null &&
-      op.job.kind === 'decay' &&
+      (op.job.kind === 'decay' || op.job.kind === 'wake') &&
       Object.keys(op).every((k) =>
         ['op', 'writer_group', 'job_id', 'job', 'due_time', 'corpse_id'].includes(k),
       )
