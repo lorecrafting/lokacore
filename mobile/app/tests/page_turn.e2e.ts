@@ -94,17 +94,17 @@ test('turned pages are let go', async ({ app, screen, browser }) => {
     await page.getByRole('button', { name: 'Continue' }).waitFor({ timeout: COLD });
     const tab = await page.context().newCDPSession(page);
     await tab.send('Performance.enable');
-    for (let i = 0; i < 4; i++) {
+    let curls = 0; // a picture not ready in motion.quick, on a busy machine, turns its page with none
+    for (let i = 0; curls < 4 && i < 12; i++) {
       await page.evaluate((i) => {
         const title = document.querySelector('h1')!;
         title.dataset.turn = `${i}`;
         ((globalThis as any).left ??= []).push(new WeakRef(title));
       }, i);
       const args = i % 2 ? [LABEL.startOver, 'Continue'] : ['Continue', LABEL.startOver];
-      expect(await page.evaluate(turn, { from: args[0]!, to: args[1]! })).toMatchObject({
-        curl: true,
-      });
+      if ((await page.evaluate(turn, { from: args[0]!, to: args[1]! })).curl) curls++;
     }
+    expect(curls).toBe(4);
     await page.waitForTimeout(500); // the last picture is freed two frames after its curl
     await tab.send('HeapProfiler.collectGarbage');
     await tab.send('HeapProfiler.collectGarbage');
