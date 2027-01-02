@@ -55,7 +55,8 @@ function saved(bundled: Bundled, kept?: Uint8Array) {
   };
 }
 
-/** The first open. A kept save's clock starts at once, as after a reopen below. */
+/** The first open. A kept save's clock starts at once, as after a reopen below: a story with a recap leaves the time
+ * away to the first pulse, and the wait to come would count as that. */
 function begun({ load, close }: ReturnType<typeof saved>, kept: boolean) {
   try {
     const game = load();

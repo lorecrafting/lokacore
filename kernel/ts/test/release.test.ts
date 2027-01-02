@@ -127,14 +127,14 @@ test('a release that an older save does not survive stops, says why, and writes 
   );
 });
 
-// Breaks: time is waited for no longer than a player's long wait (8 hours here), or as time away, which the story caps (1
-// hour here), so what a save's later job does is never met.
+// Breaks: time is waited for no longer than a player's long wait (8 hours here), or as time away (a
+// story with a recap leaves that to the first pulse), which is capped at 1 hour here; so what a save's later job does is never met.
 test('a save is played on until its furthest job', (t) => {
   const dir = folder(t);
   const green = { cartridge_id: 'ferry_sampler', cartridge_version: '0.0.1', kind: 'room', key: 'village_green' }; // prettier-ignore
   const late = edited(ferry, (c) => {
     c.npcs[at('npc', 'bram')].daily_schedule = { 17: green }; // 23 hours on
-    c.manifest.time_policy.away_cap_hours = 1;
+    Object.assign(c.manifest.time_policy, { away_cap_hours: 1, recap_after_minutes: 30 });
   });
   passes(dir, late);
   one(dir, 1);
