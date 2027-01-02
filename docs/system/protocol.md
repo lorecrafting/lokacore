@@ -543,7 +543,8 @@ See [save](save.md#durable-elapsed-sessions).
 `entity.create {writer_group, identity}` writes one immutable `entity` target keyed by
 `identity.id` into optional State `created`. The identity is an `EntityIdentity` with death
 origin `{kind: "death", victim_id, event_id, owner_id}`; owner is the body's CharacterId
-for a player corpse and null for an NPC corpse. Shared corpses omit scope/audience.
+for a player corpse and null for an NPC corpse; optional `worn` lists the ids taken from
+slots, in the order they moved, never empty. Shared corpses omit scope/audience.
 The pinned `known_entities` observation maps every room, body, authored entity, detail
 and slot holder to its kind (the body also has `owner_id`); `corpse_templates` maps
 canonical template DefinitionRefs to `player` or `npc`. Neither observation is hashed.
@@ -739,7 +740,7 @@ ordinary `move` command and pays its ordinary fare. Study-east egress follows
 normal movement checks. A captured old exception is rechecked on invocation;
 forged corpse IDs, empty/foreign/moved corpses and stale offers cannot bypass
 the gate. The shared reciprocal barrier transition and door verbs are not
-changed. D6's `recover_corpse` remains restricted to its two underwater rooms.
+changed. D6's `recover_corpse` from the shrine remains restricted to its two underwater rooms.
 
 ## Commerce and services
 
@@ -1032,7 +1033,9 @@ Chapel `recover_corpse {actor_id, corpse_id}` binds `action_key: "recover_corpse
 actual shrine, selected death-origin ownership, nonempty direct roots and
 current corpse location in `well_bottom` or `pool_bottom`. Containment transfers existing roots once in one accepted
 writer group/receipt. Preserve descendants/empty corpse, forced overload, no
-rewearing and no general remote Take. Malformed custody never creates an offer.
+rewearing and no general remote Take. Malformed custody never creates an offer. With the corpse in
+the actor's own room the same command is [taking your things back](mechanics.md#taking-your-things-back-loka-dsq9y3):
+offered on the corpse's entity (`own: true`), limited by the carrying limit, refused `over_load` when nothing fits.
 
 ### Held-food composition
 

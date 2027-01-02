@@ -408,7 +408,7 @@ test('a new row of what adds to a hit waits for its attribute or skill', async (
 // Breaks: a number of another field, unit or default in a sentence, or a press that opens another field. Each value is
 // `[as said](the field it opens)`. A game hour is 3600 units and a day 24 of them unless the calendar says; `rate` is the
 // calendar's units in a real second; no `attacks` is one swing (combat/swings.ts); the attributes in `derived` add to the chance and to
-// both damages (combat/round_attack.ts).
+// both damages (combat/round_attack.ts). Or {place} is offered where the compiler refuses it.
 test('each section says what the engine does with its values, and opens the field of each', () => {
   const swing = { chance: 50, damage_min: 1, damage_max: 3 };
   const fight = (attack: Node, derived?: Node) => ({ world: { combat: { flee_multiplier: 3, player_attack: attack }, ...(derived && { derived }) } }); // prettier-ignore
@@ -455,6 +455,8 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Death', { world: { death: { shrine: 'shrine', player_corpse_decay: 1 } } }, `${wakes}.`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10801 } } }, `${wakes}.`, later], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10800 } } }, `${wakes}.`, later, 'What they leave behind lasts [3 hours](world.death.player_corpse_decay), so it is gone when they wake.'], // prettier-ignore
+    ['Death', { world: { death: { shrine: 'shrine', narration: { woke: 'w' } } } }, `${wakes}.`, 'In the words as they wake, {place} is the room where the body lies.'], // prettier-ignore
+    ['Death', { world: { death: { shrine: 'shrine', wake_after: 10800, player_corpse_decay: 10800, narration: { woke: 'w' } } } }, `${wakes}.`, later, 'What they leave behind lasts [3 hours](world.death.player_corpse_decay), so it is gone when they wake.'], // prettier-ignore
   ];
   const v = (text: unknown, ...path: unknown[]) => `[${text}](${path.join('.')})`;
   const named = (kind: string, key: string) => (kind === 'room' ? `the ${key}` : key);

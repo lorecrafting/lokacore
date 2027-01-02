@@ -89,7 +89,8 @@ defmodule Loka.Content.Death do
 
   defp waking(_, _), do: []
 
-  # loka-dsq9y.3: {place} in the waking line is the room the body lies in; a body gone first lies in none.
+  # loka-dsq9y.3: {place} in the waking line is the room the body lies in; a body gone first lies in none,
+  # and of two jobs due at one time either may run first.
   defp place(
          %{
            "wake_after" => wake,
@@ -98,7 +99,7 @@ defmodule Loka.Content.Death do
          },
          {_, %{} = text}
        )
-       when decay < wake do
+       when decay <= wake do
     if String.contains?(text[key] || "", "{place}"),
       do: [bad("cartridge.world.death.narration.woke")],
       else: []

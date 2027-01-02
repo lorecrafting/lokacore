@@ -94,9 +94,9 @@ defmodule Loka.ContentDeathTest do
     plain = {"text.json", & &1}
 
     for {line, decay, expected} <- [
-          {place, 10_799, [{"SCHEMA_VIOLATION", path}]},
-          {place, 10_800, []},
-          {plain, 10_799, []}
+          {place, 10_800, [{"SCHEMA_VIOLATION", path}]},
+          {place, 10_801, []},
+          {plain, 10_800, []}
         ] do
       rot = {"cartridge.json", &put_in(&1, ["world", "death", "player_corpse_decay"], decay)}
 

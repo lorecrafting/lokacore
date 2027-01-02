@@ -354,7 +354,7 @@ without the player having to remember to go anywhere.
 ### Waking hours after a death
 
 - **Keys:** `world.death.wake_after`, game seconds (10800 is three hours), in a world on the real
-  clock; `world.death.narration.woke`, told at the waking; a reaction on `player_woke`.
+  clock; `world.death.narration.woke`, told at the waking, where `{place}` is the room the body lies in; a reaction on `player_woke`.
 - **Example** ([`tended.json`](../cartridges/recap_sampler/reactions/tended.json)): the healer
   speaks only when her hours have her there as the player wakes.
 - **Check:** die an hour before the healer leaves and an hour before she comes

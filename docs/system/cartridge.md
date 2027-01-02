@@ -1278,8 +1278,8 @@ the schema refuses the bounds and any other field. `cartridges/penalty_sampler` 
 [Death lines](mechanics.md#death-lines-outside-a-combat-round-loka-3w3q) read the optional
 `world.death.narration` (`DeathSettings.narration`, Beads
 `loka-3w3q`): `player_died` and `woke`, each an optional TextKey. The compiler
-(`lib/loka/content/death.ex`) refuses an unknown key (UNRESOLVED_REFERENCE at `world.death.narration.<field>`); the schema refuses any other field. The toolbox showcase declares
-`woke`.
+(`lib/loka/content/death.ex`) refuses an unknown key (UNRESOLVED_REFERENCE at `world.death.narration.<field>`); the schema refuses any other field. `woke` may use `{place}`,
+the title of the room the body lies in. The toolbox showcase declares `woke`.
 
 ### Revival declarations
 
@@ -1299,8 +1299,8 @@ logical units from death to decay, each an integer of at least 1; the schema ref
 bounds. The compiler (`lib/loka/content/death.ex`) refuses either without schedule@1 and
 food@1 (UNDECLARED_CAPABILITY at the field): the run is a job and its sink is the consumed
 holder. Omitted means the corpse never decays. A corpse template's text may bind `{victim}`,
-the victim's short. The toolbox showcase declares 15000 and 90000 (5 and 30 real minutes at
-rate 50).
+the victim's short. The toolbox showcase declares 15000 and 180000 (5 and 60 real minutes at
+rate 50; the second outlasts the one game day an absence can credit).
 
 ### Waking declarations
 
@@ -1312,7 +1312,8 @@ compiler (`lib/loka/content/death.ex`) refuses it without `time_policy` `real_el
 (UNDECLARED_CAPABILITY at the field). Omitted, the player wakes at once. With it,
 `world.death.narration.woke` is told at the waking, and a reaction on `player_woke` answers it.
 A `player_corpse_decay` no longer than `wake_after` is allowed: the corpse is then gone, its
-things left in the room where the player fell, before they wake. `cartridges/recap_sampler`
+things left in the room where the player fell, before they wake; a `{place}` in `woke` is then refused
+(SCHEMA_VIOLATION at `world.death.narration.woke`). `cartridges/recap_sampler`
 declares 10800 (three hours).
 
 ### Ending declarations

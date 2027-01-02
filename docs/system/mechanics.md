@@ -2047,12 +2047,12 @@ with the body at Chapel and one corpse; never reinterpret it as a Chapel exit.
 Ordinary time settlement that retains the same occupancy does not block Surface.
 No second clock, wetness, drift, ghost mode or global movement rewrite.
 
-At Chapel, use `recover_corpse` only for an actual nonempty actor-owned corpse
+At Chapel, `recover_corpse` reaches only an actual nonempty actor-owned corpse
 currently in `well_bottom` or `pool_bottom`. Transfer its actual direct corpse roots to
 held body custody in one proposal; preserve descendants and empty corpse
 identity, allow forced overload, never auto-equip/copy or restore rewards/
 deadlines. Foreign/forged/empty/non-underwater corpses cannot yield belongings at Chapel.
-Ordinary physical corpse recovery remains available, including D1's fare-waived
+Where the corpse lies, the same command [takes everything back](#taking-your-things-back-loka-dsq9y3). Ordinary physical corpse recovery remains available, including D1's fare-waived
 isle return. No general remote Take or replacement-gear system.
 
 The compiler validates `world.water`. It requires `water@1`, `skill@1`, `resource@1`,
@@ -2276,17 +2276,28 @@ Nothing is stored: the stats are read at use, so a later attribute writer change
 Beads `loka-3w3q` (designer ruling 2026-10-22) and [declarations](cartridge.md#death-narration-declarations) govern it; [Book UI](book-ui.md) turns the World page with these lines (`loka-x6t.26`).
 
 - **Fall line.** A bleed tick (`bleed/job.ts`) or a status tick (`status/fatal.ts`) that kills a player tells, after its tick line, `world.death.narration.player_died`, else `world.combat.narration.player_died`, else nothing; a tick during an open fight is not a combat round and tells it too. A combat round tells its own `player_died` (`combat/round_flow.ts`) and nothing more; a drowning's fall line is its required `world.water.drowned`, so `player_died` never follows it.
-- **Waking line.** `world.death.narration.woke`, when declared, is told once in any proposal whose events hold a player's `entity_died` (combat and drowning included), after the [penalty line](#death-penalties-toolbox-row-47), where the first such death is delivered (`wokeAt`, `runtime/proposal.ts`): every line told after that delivery (the death's own reaction lines, a greeting at the return room, later due jobs) follows it, so the Book's arrival split puts them in the return room's log (loka-kgd.206). The receipt order is tick, fall, penalty, woke, then every later line; with no later line, woke is last.
+- **Waking line.** `world.death.narration.woke`, when declared, is told once in any proposal whose events hold a player's `entity_died` (combat and drowning included), after the [penalty line](#death-penalties-toolbox-row-47), where the first such death is delivered (`wokeAt`, `runtime/proposal.ts`): every line told after that delivery (the death's own reaction lines, a greeting at the return room, later due jobs) follows it, so the Book's arrival split puts them in the return room's log (loka-kgd.206). The receipt order is tick, fall, penalty, woke, then every later line; with no later line, woke is last. A `{place}` in it is the title of the room the player fell in (`wakingLine`, `mechanics/death/lines.ts`).
 - **NPC.** An NPC's death outside a combat round tells nothing, except a status tick that kills the last opponent of a player's open fight: it closes the fight and tells `world.combat.narration.npc_died`.
 - **Opt-in.** `narration` is optional; without it, the fall line still falls back to combat's and no waking line is told.
 - **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumers: the bleed and status fatal producers (fall and NPC lines) and `runtime/proposal.ts` (waking line). Reads: `world.death.narration`, `world.combat.narration`, the proposal's `entity_died` events. Writes: narration only; ops, events, jobs and save rows: none new. Writer groups and composers: unchanged.
+
+## Taking your things back (loka-dsq9y.3)
+
+A player beside their own body takes everything back in one press ([design](../design/coming-back-2027-01-01.md#2-after-death); the owner set the limit). It is `recover_corpse`'s second case: the corpse is in the player's room. The [first case](#d6-water-depths-and-owned-corpse-recovery-selected-contract), a corpse under water reached from the shrine, is unchanged.
+
+- **What was worn.** The death writes the ids it took from slots into the corpse's origin as `worn`, omitted when there were none. A corpse from a save older than that has no list, so all of it comes in hand.
+- **Order.** What was worn goes back on first, each by Wear's own rule; then the rest comes in hand in EntityId order, each while it fits. A taken slot, a curse (a status that bars `remove`) or a body that may not wear leaves the thing in hand. A thing that is gone is passed over in silence.
+- **The limit.** Nothing here goes over the carrying limit, which counts the affects of what has just been put on, up or down. What does not fit stays on the body. When nothing fits the offer is unavailable and the press refused, both `over_load`.
+- **One line.** `corpse.all_back` when nothing is left, else `corpse.some_left`; no line or event for each thing.
+- **The offer.** On the corpse's entity, marked `own: true` in the GameView; never on another's or an animal's, nor an empty one.
+- **Composition record** ([architecture](architecture.md#building-mechanics-by-composition)). Consumer: the player's return to their body. Reads: the corpse's origin and roots, slots, `world.carry`, statuses. Writes: `entity.transfer` ops, and a maximum as Wear settles it; events and jobs: none. Save rows: none new; `worn` in the corpse's identity. Reused: `recovery`, Wear's `transfer`, `over`, `settleMaxima`. New: `filling`, `takenBack`.
 
 ## Waking later (loka-czoln)
 
 A player who dies wakes some hours later, the hours set by the cartridge ([decision](../decisions/pm-decision-death-passes-time-2026-12-29.md), [declarations](cartridge.md#waking-declarations)). Without `world.death.wake_after` nothing here runs and a death is as above.
 
 - **The wait.** The death still moves the body to the shrine and restores it at once; the same proposal schedules one `wake` job at the fatal clock plus `wake_after` game seconds (`wakeJob`, `mechanics/death/job.ts`). That pending job is the only record of the wait (`wakeDue`): no other row is saved. The host's clock driver steps the clock to it at once, whatever real time has passed ([save](save.md#durable-elapsed-sessions)), so every other job due on the way runs at its own instant, in due order.
-- **The waking.** The job tells `world.death.narration.woke`, when declared, and emits `player_woke {body_id}`; no line is told at the death itself. A reaction on `player_woke` therefore reads the world as it is at the waking: an `npc_present` healer greets the player only when their hours have them there.
+- **The waking.** The job tells `world.death.narration.woke`, when declared, its `{place}` the title of the room the body lies in (the job carries `corpse_id`), and emits `player_woke {body_id}`; no line is told at the death itself. A reaction on `player_woke` therefore reads the world as it is at the waking: an `npc_present` healer greets the player only when their hours have them there.
 - **Silence.** From the step after the death to the waking no line is told: no ambience, tick, passer-by or quest line (`P.lying`, `runtime/proposal.ts`). Events, facts and quest results stand, and the journal shows them.
 - **HP.** No hp loss reaches the player while the job is pending, whatever its source: `spared` (`mechanics/resource.ts`) turns a loss in `adjust`, the one writer of a pool's loss (a lowered maximum only caps), to 0, and a status tick's amounts read the same rule, so no tick is fatal. Gains stand: natural recovery adds to `restore`, and the waking restores nothing a second time.
 - **Attack.** The wait's steps are `away` steps, so nobody who walks in starts a fight ([standing](#standing-and-disposition-toolbox-rows-15-and-g11)).
