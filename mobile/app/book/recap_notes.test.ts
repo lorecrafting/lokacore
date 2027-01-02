@@ -36,7 +36,7 @@ const settled = (log: Logs['log'], view: GameView, told: string[] = [], was = vi
 // head's quest is named again, or one with no journal text is taken for it; a finished quest or a
 // topic that is no hook is named.
 test('an absence with nothing told names what is open and on the mind', () => {
-  const open = ['the dog and the bounty are still open.', 'the rock is on your mind.'];
+  const open = ['The dog and the bounty are still open.', 'The rock is on your mind.'];
   const view = back(
     [['dog', 'active', ''], ['letter'], ['bounty', 'objectives_complete'], ['cart', 'resolved']],
     [['badge'], ['rock', true]],
@@ -74,14 +74,14 @@ test('who came and who went is told by who they are, never by the words', () => 
   ]);
 });
 
-// Breaks: a fourth name is listed, or dropped without "more"; three names run on without an "and".
+// Breaks: a fourth name is listed, or dropped without "more"; three names run on without an "and"; a name written small starts the sentence small.
 test('a note names three, then how many more', () => {
   const quests = ['head', 'a', 'b', 'c', 'd'].map((q): Quest => [q]);
   const topics = ['f', 'g', 'h'].map((t): [string, true] => [t, true]);
   const [entry] = settled([], back(quests, topics)).log;
   assert.deepEqual((entry as { notes: string[] }).notes, [
-    'the a, the b, the c and 1 more are still open.',
-    'the f, the g and the h are on your mind.',
+    'The a, the b, the c and 1 more are still open.',
+    'The f, the g and the h are on your mind.',
   ]);
 });
 
@@ -99,7 +99,7 @@ test('a second absence replaces the notes of the same entry', () => {
     ),
     ['wind'],
   );
-  const notes = ['the rock and the mill are on your mind.'];
+  const notes = ['The rock and the mill are on your mind.'];
   const text = `${LABEL.awayRecap} ${notes[0]}`;
   assert.deepEqual(again.log, [{ recap: ['rain', 'wind'], notes, text }]);
   assert.deepEqual(again.merged, [text]);
@@ -112,7 +112,7 @@ test('only the newest recap says what is open', (t) => {
   const view = back([['letter'], ['bounty']]);
   const { log } = settled([], view, ['rain']);
   for (const told of [[], ['wind']]) settled((log.push('a press'), log), view, told);
-  const notes = ['the bounty is still open.'];
+  const notes = ['The bounty is still open.'];
   const text = `${LABEL.awayRecap} ${notes[0]}`;
   assert.deepEqual(log, [
     { recap: ['rain'], notes: [], text: LABEL.awayRecap },

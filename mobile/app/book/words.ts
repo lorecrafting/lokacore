@@ -299,7 +299,7 @@ export const spoken = (how: string, word: unknown, to?: string) =>
     : undefined;
 
 type Events = Extract<DecisionResult, { kind: 'accepted' }>['events'];
-const sentence = (s: string) => s.replace(/^./, (a) => a.toUpperCase());
+export const sentence = (s: string) => s.replace(/^./, (a) => a.toUpperCase());
 
 // Navigation adds no duplicate heading. NPCs that leave or arrive while the player stays put
 // still have a meaningful status line; one that died in the decision (`events`) left a corpse and

@@ -203,7 +203,7 @@ test('a fight closed over a recap keeps what is on the mind', () => {
   const [entry] = tell(['end'], {}, at(62, { combat: undefined })).log as any[];
   assert.deepEqual(
     entry.fight.map((l: any) => l.line),
-    ['hit 1', LABEL.onYourMind('mill is'), 'end'],
+    ['hit 1', LABEL.onYourMind('Mill is'), 'end'],
   );
 });
 

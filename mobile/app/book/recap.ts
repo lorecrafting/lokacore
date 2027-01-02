@@ -8,7 +8,7 @@ import { headQuest, unfinished } from './model.ts';
 import type { Logs } from './logs.ts';
 import { recapped } from './rounds.ts';
 import { end } from './spirit.ts';
-import { comings } from './words.ts';
+import { comings, sentence } from './words.ts';
 
 // `round`: a fight's round starts at this line.
 export type RecapLine = { line: string; count: number; round?: true };
@@ -37,7 +37,9 @@ export function holding(s: Logs, was: GameView, now: GameView) {
 function named(all: string[]) {
   const names = all.length > 3 ? [...all.slice(0, 3), LABEL.more(all.length - 3)] : all;
   const last = names.at(-1);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last} are` : `${last} is`;
+  return sentence(
+    names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last} are` : `${last} is`,
+  );
 }
 
 /** The entry's last lines: the open quests the running head does not show, and the open hooks. */
