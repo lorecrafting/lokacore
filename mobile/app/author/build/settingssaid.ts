@@ -100,6 +100,9 @@ const fights: Say = ({ world: w }, v, named) => {
     ],
     more(w, v, { hit_chance: 'how often it hits', damage: 'how hard' }),
     a.skill ? ['A win with them trains ', v(named('skill', a.skill), ...at, 'skill'), '.'] : [],
+    c.queue === undefined
+      ? []
+      : ['The player can line up ', v(times(c.queue, 'move'), 'world', 'combat', 'queue'), '.'],
     ['Moving in a fight costs ', v(often(c.flee_multiplier), 'world', 'combat', 'flee_multiplier'), ' as much.'], // prettier-ignore
   ];
 };

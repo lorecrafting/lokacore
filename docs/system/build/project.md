@@ -97,8 +97,10 @@
   would take the clock from under one (`generic.tsx` `gate`). Added, it starts at three of the world's hours. Where what
   the player leaves behind lasts no longer than that wait, `Death` says it is gone when they wake. A value the file does
   not write is not said, but the one swing a round the engine then gives, which is no press. The pencil opens the
-  section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and `Everything else` is one
-  sentence a row, the values it names pressed to open their card under that row, one card at a time (loka-mgcff.19):
+  section's fields under it. Where the world has moves, `Fights` says `The player can line up 3 moves.` (loka-yv6fu.9).
+  At the foot `＋ Add to it` lists the fields not written yet, `Moves that may wait at once` among them in a world of
+  fights that has none: it starts at 1, open in its sentence. `Everything else` is one sentence a row, the values it
+  names pressed to open their card under that row, one card at a time (loka-mgcff.19):
   - **The game.** `It is called <title>.`; `Also set: …` for what no other row says (the opening scene, the chapters),
     each its own value; `It keeps N facts, N pools, N attributes, N restocks and N ambient lines, and its own words for
     N lines.` (`no pools` where the file is there and empty; a restock or an ambient line of an area's one file leads to
