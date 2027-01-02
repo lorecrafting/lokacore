@@ -436,6 +436,24 @@ machinery as above, so there is no separate mechanic to learn.
   variant, a reaction's `when`, or a choice's `policy`.
 - **Check:** as with regard, replay the transcript through the moment and confirm the changed line.
 
+### An action of your own, or a built-in one
+
+An action you write (`actions/<key>.json`) is for what only this place offers. Decided by the owner on 2027-01-01
+(paraphrased): authored actions are welcome, by these four rules.
+
+1. **If a built-in action fits, use it.** Water from a well is Fill (`liquid_source` on the detail), a thing on a
+   shelf is Take. A player learns a built-in once and trusts it everywhere.
+2. **It changes something** the player can use or notice later: a thing, a fact somebody speaks of, a way, a skill's
+   use. One that changes nothing is a sentence of the description.
+3. **Its label says what it really does.** A favour done once names the person ("Draw water for Hanne"); a label that
+   sounds general ("Draw water") promises the general thing.
+4. **The third copy becomes one shared piece:** a parent the others take with `extends`, or an engine mechanic when a
+   parent cannot hold it. Plan that before writing the third.
+
+- **Example** ([`pick_cliff_thyme.json`](../cartridges/toolbox_showcase/areas/withy_end/actions/pick_cliff_thyme.json)):
+  a check of Herb lore, a real herb that heals, and a time to grow back, all from parts that exist.
+- **Check:** do it, then name what is different. If you cannot, cut it.
+
 ### Two ways past every gate
 
 One barrier, several ways through, each a separate action that shares the same "is this gate still
