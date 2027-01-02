@@ -8,7 +8,7 @@ defmodule Loka.Content.Topics do
   def check(m, defs, {_, text}) do
     ts = for {_, {rel, _, d}} <- defs["topic"], do: {rel, d}
 
-    Enum.flat_map(ts, &topic(&1, ts, m, defs, text)) ++
+    Enum.flat_map(ts, &(topic(&1, ts, m, defs, text) ++ used(&1))) ++
       books(m, defs) ++ perception(m, defs) ++ markers(defs, text)
   end
 
@@ -31,6 +31,22 @@ defmodule Loka.Content.Topics do
         else: []
       )
   end
+
+  # A used_when that holds before the topic is heard, or as soon as it is: no one would ever see the topic.
+  defp used({rel, %{"used_when" => %{"items" => []}}}),
+    do: [diag("SCHEMA_VIOLATION", at(rel, ["used_when", "items"]), %{"error" => "too_few_items"})]
+
+  defp used(
+         {rel,
+          %{"fact" => f, "used_when" => %{"op" => "fact_compare", "fact" => f, "equals" => true}}}
+       ),
+       do: [
+         diag("OUTCOME_MISMATCH", at(rel, ["used_when", "fact"]), %{
+           "why" => "topic_used_by_itself"
+         })
+       ]
+
+  defp used(_), do: []
 
   defp fact(rel, steps, d, m, defs) do
     reference(rel, steps, "fact", d, m, defs) ++

@@ -1,4 +1,4 @@
-# size: allow 421, one generator translates every source contract and shortcut to JSON Schema
+# size: allow 429, one generator translates every source contract and shortcut to JSON Schema
 defmodule Loka.Content.SourceSchema do
   @moduledoc """
   JSON Schema (draft 2020-12) of each source file kind, for editors and LLM authors
@@ -117,6 +117,14 @@ defmodule Loka.Content.SourceSchema do
 
   defp shortcuts("ReactionRule", s),
     do: s |> put("zone", zone_rule()) |> zoned() |> Loka.Content.Waits.schema()
+
+  # No condition would hold at once: the topic would be used before it is heard (Loka.Content.Topics).
+  defp shortcuts("TopicDefinition", s),
+    do:
+      put_in(s, ["properties", "used_when", "not"], %{
+        "required" => ["items"],
+        "properties" => %{"items" => %{"maxItems" => 0, "description" => "No condition at all."}}
+      })
 
   # Its name and accessibility are text keys, so inline prose too (Loka.Content.Prose; a starter writes prose).
   defp shortcuts("ActionDefinition", s) do

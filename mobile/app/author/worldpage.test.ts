@@ -1,4 +1,4 @@
-// size: allow 611, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 619, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -296,12 +296,20 @@ test('a topic and a service call a fact what it means, a topic a way to it', asy
   runs({});
 });
 
-// Break: what uses a topic, added, opens under Everything else, away from the sentence that says it.
+// Breaks: what uses a topic, added, opens under Everything else, away from the sentence that says it; or is written
+// before it has a condition, so that the topic is used at once and gone from the game.
 test('what uses a topic is added to what it is', async () => {
   const p = await page('topics', { name: 'hut', fact: 'heard' }, undefined, { policy: 1 });
+  writes.splice(0);
   await p.press('＋ Add to it');
   await p.press('Used when');
   assert.equal(folds.has(`${p.file} rest`), false);
+  assert.match(p.says(), /Used when \| Not in the game yet\./);
+  assert.deepEqual(writes, []);
+  await p.press('Add condition');
+  await p.press('the player holds no lit light');
+  const wrote = writes.splice(0).flatMap((w) => (w.file === p.file ? w.ops : []));
+  assert.deepEqual(wrote, [{ path: ['used_when'], value: { op: 'light_off' } }]);
 });
 
 // Breaks: a door that does not say which rooms it is between, one said twice for its two ways, a lid with no word of its item, or a pattern said to stand on every way with no door.
