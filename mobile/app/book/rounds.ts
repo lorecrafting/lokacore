@@ -1,6 +1,7 @@
 // A fight's lines (book-ui.md, Live combat response): what its page draws of a round, what the live
 // region reads of it, and the one entry the closed fight leaves in its room's log.
 import type { GameView, NarrationRecord, RoundMark } from '../../packages/game-view/session.ts';
+import { LABEL } from './labels.ts';
 import { dropLines, logMark, newRound, trimLog, type DetailLine, type Logs } from './logs.ts';
 import type { RecapLine } from './recap.ts';
 import { lineText, withoutHeading } from './words.ts';
@@ -113,7 +114,10 @@ function foldFight(s: Logs, { from, to, of, rounds }: Fight, title: Title) {
   const lines = s.log.slice(at, Math.max(at, to - mark.gone));
   if (!lines.length) return;
   const fight = lines.flatMap((l, i): RecapLine[] => {
-    const said = typeof l === 'object' && 'recap' in l ? [l.text, ...l.recap] : [lineText(l)];
+    const said =
+      typeof l === 'object' && 'recap' in l
+        ? [...(l.recap.length ? [LABEL.awayRecap] : []), ...l.recap, ...l.notes]
+        : [lineText(l)];
     return said.map((line, k) => ({
       line,
       count: 1,

@@ -173,7 +173,7 @@ test('a press in place during catch-up logs the held lines, in order, before its
 
 // Breaks: the player moved without a press keeps the old room's held lines or recap entry.
 test('a room change drops the held lines and the recap entry; staying keeps them', () => {
-  const entry = { recap: ['b'], text: LABEL.awayRecap };
+  const entry = { recap: ['b'], notes: [], text: LABEL.awayRecap };
   const logs = () =>
     ({
       log: [entry],
@@ -210,7 +210,7 @@ test('a settlement that ends without settling keeps its lines in the log', () =>
     projection: { view: { time: 99999, recap_after: 1 } },
     away: { from: 0, log: ['a', 'a'] },
   } as unknown as Logs;
-  settle(s);
+  settle(s, String);
   assert.deepEqual([s.log, s.away], [['a', 'a'], undefined]);
 });
 
@@ -220,13 +220,13 @@ test('a settled recap is a log entry in time order; a second one before any line
   const s = {
     log: ['a'],
     status: { kind: 'ready' },
-    projection: { view: { time: 100, recap_after: 50 } },
+    projection: { view: { time: 100, recap_after: 50, journal: [] } },
   } as unknown as Logs;
   const after = (from: number, log: string[]) => (
-    settle(Object.assign(s, { away: { from, log } })),
+    settle(Object.assign(s, { away: { from, log } }), String),
     s.log
   );
-  const entry = (recap: string[]) => ({ recap, text: LABEL.awayRecap });
+  const entry = (recap: string[]) => ({ recap, notes: [], text: LABEL.awayRecap });
   assert.deepEqual(after(0, ['b', 'b']), ['a', entry(['b', 'b'])]);
   assert.deepEqual(after(0, ['d']), ['a', entry(['b', 'b', 'd'])]);
   assert.deepEqual(after(90, ['c']), ['a', entry(['b', 'b', 'd']), 'c']);

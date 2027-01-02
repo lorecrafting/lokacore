@@ -76,7 +76,11 @@ export const AwayRecap: StoryObj = {
     ...RoomLongLogView,
     log: [
       ...RoomLongLogView.log,
-      { recap: ['Maud leaves.', 'Maud arrives.', 'Maud leaves.'], text: LABEL.awayRecap },
+      {
+        recap: ['Maud leaves.', 'Maud arrives.', 'Maud leaves.'],
+        notes: [],
+        text: LABEL.awayRecap,
+      },
     ],
   }),
   name: 'Away recap',

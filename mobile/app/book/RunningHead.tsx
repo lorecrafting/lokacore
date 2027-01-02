@@ -5,7 +5,7 @@ import { Text } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { onCue } from './cues.ts';
 import { InkText, Reanimated, useAnimatedStyle } from './fade.ts';
-import { plain } from './model.ts';
+import { headQuest, plain } from './model.ts';
 import { useDrying, useInk } from './press.ts';
 import { usePalette, useType } from './palette.ts';
 import { motion, opacity, space } from './tokens.ts';
@@ -114,10 +114,7 @@ function useFirstQuest() {
 export function RunningHead({ view, text }: { view: GameView; text: Say }) {
   const c = usePalette();
   const t = useType();
-  // ponytail: the first unfinished quest in journal order; several at once await a GameView answer.
-  const quest = view.journal.find(
-    (q) => (q.state === 'active' || q.state === 'objectives_complete') && q.journal,
-  );
+  const quest = headQuest(view);
   const words = quest && plain(text(quest.journal!));
   const first = useFirstQuest();
   useEffect(() => {

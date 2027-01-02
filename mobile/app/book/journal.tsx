@@ -52,7 +52,7 @@ export function JournalPage(p: JournalProps) {
   const gilt = useResolved();
   return (
     <Page title={LABEL.journal} foot={home(p)}>
-      {!view.journal.length && !view.topics?.length && !days.length && (
+      {!view.journal.length && !loreful(view) && !days.length && (
         <Note>{LABEL.nothingWritten}</Note>
       )}
       {view.journal.map((q) => (
@@ -85,6 +85,9 @@ export function JournalPage(p: JournalProps) {
   );
 }
 
+// A used topic leaves the list, and a deduction from it stays.
+const loreful = (v: GameView) => !!(v.topics?.length || v.deductions?.length);
+
 /** The Journal's lore (toolbox row 46; wording pending designer, loka-x6t.14): the known topics, then
  * each deduction's topics and its card: refused with the view's reason when listed here but unavailable,
  * "You can't do that here." when this place does not list it. */
@@ -96,11 +99,11 @@ function LoreDetails(p: {
 }) {
   const c = usePalette();
   const t = useType();
-  if (!p.view.topics?.length) return null;
+  if (!loreful(p.view)) return null;
   return (
     <>
       <SectionTitle>{LABEL.lore}</SectionTitle>
-      {p.view.topics.map((k) => (
+      {p.view.topics?.map((k) => (
         <Text key={k.topic.key} style={prose(c, t)}>
           {p.text(k.label)}
         </Text>

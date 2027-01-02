@@ -59,7 +59,7 @@ export const rendered = (
 
 // A refused line (a barred exit) leads with its reason tag (LogLines's doc comment); a quiet line
 // keeps its structured identity and count, `text` with " (N times)" once merged (logLines); an away
-// recap (recap.ts) holds its settlement's lines, `text` its heading.
+// recap (recap.ts) holds its settlement's lines and its notes, `text` what is read of it.
 export type DetailLine =
   | string
   | { text: string; event: true; gilt?: true }
@@ -67,7 +67,7 @@ export type DetailLine =
   | { kind: 'refused'; reason: string; text: string }
   | { quiet: string; plain: string; times: number; text: string }
   | { mark: RoundMark; text: string } // a fight's line, in a world with a queue (rounds.ts)
-  | { recap: string[]; text: string }
+  | { recap: string[]; notes: string[]; text: string }
   | { fight: RecapLine[]; text: string }; // a closed fight in its room's log, under its title (rounds.ts)
 export type Logs = {
   log: DetailLine[];

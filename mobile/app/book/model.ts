@@ -1,4 +1,4 @@
-// size: allow 313, the condition line names one tick or several (loka-kgd.209); bleeding's parts
+// size: allow 318, the condition line names one tick or several (loka-kgd.209); bleeding's parts
 import { dreamPages, dreamAt } from './dreams.ts';
 import type {
   ActionInput,
@@ -14,6 +14,10 @@ import { cap, doorSentence, dur, message, reasonOf, refusedSentence, why } from 
 import { opens, things } from './item-pages.ts';
 export { things, restoredItemPages } from './item-pages.ts';
 type Say = (key: string) => string;
+type Quest = GameView['journal'][number];
+export const unfinished = (q: Quest) => q.state === 'active' || q.state === 'objectives_complete';
+// The running head's quest. ponytail: the first in journal order; several at once await a GameView answer.
+export const headQuest = (view: GameView) => view.journal.find((q) => unfinished(q) && q.journal);
 // Bleeding's label, time left and cadence: the status icon's tip takes two, its name all three.
 export const bleedingParts = (b: NonNullable<GameView['bleeding']>, time: number, text: Say) => [
   text(b.label),

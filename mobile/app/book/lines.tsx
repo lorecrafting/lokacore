@@ -1,4 +1,4 @@
-// size: allow 315, a fight's entry and its harm (loka-yv6fu.9)
+// size: allow 324, a fight's entry and its harm (loka-yv6fu.9); an absence's notes (loka-x6t.46)
 // Entity lines, log lines and a press's fault (their doc comments).
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -137,7 +137,7 @@ function LogLine({ line, fresh, reword }: { line: DetailLine; fresh: boolean; re
       'fight' in line ? (
         <AwayRecap lines={line.fight} heading={line.text} rounds />
       ) : (
-        <AwayRecap lines={grouped(line.recap)} />
+        <AwayRecap lines={grouped(line.recap)} notes={line.notes} />
       );
     return dries ? <DryBlock>{entry}</DryBlock> : entry;
   }
@@ -188,20 +188,23 @@ const DryBlock = ({ children }: { children: ReactNode }) => (
  * A room log entry after an absence or a fight (book-ui.md, Away recap; Live combat response, After a fight).
  * - Use: the room log (LogLines), a fight under its page's title; the Chronicle's day headings (`heading` "Day N"),
  *   in the Journal and in the closed book.
- * - Rules: a dim italic Tap heading, named with ", show" or ", hide"; open, one line
- *   per group, " (N times)" after a repeat; `milestone` lines named "<line>, story point".
- *   Wording pending the designer (loka-x6t.14).
- * - States: collapsed; open; milestone; rounds (a fight's, one blank line between).
+ * - Rules: a dim italic Tap heading, named with ", show" or ", hide", only with lines to show; open,
+ *   one line per group, " (N times)" after a repeat; `milestone` lines named "<line>, story point".
+ *   `notes` follow, always shown, as narrated events. Wording pending the designer (loka-x6t.14).
+ * - States: collapsed; open; notes, with and without the heading; milestone; rounds (a fight's, one blank line between).
  * - Story: AwayRecap.stories.tsx
  */
+// size: allow 49, the heading, its lines and the notes are one entry (loka-x6t.46)
 export function AwayRecap({
   lines,
+  notes = [],
   heading = LABEL.awayRecap,
   open: first = false,
   milestone = () => false,
   rounds,
 }: {
   lines: readonly RecapLine[];
+  notes?: readonly string[]; // after an absence: what is still open, what is on the player's mind
   heading?: string;
   open?: boolean;
   milestone?: (line: string) => boolean; // the Chronicle: a story point's line in body type
@@ -212,9 +215,11 @@ export function AwayRecap({
   const [open, setOpen] = useState(first);
   return (
     <View style={{ gap: rounds ? 0 : space.sm }}>
-      <Tap label={`${heading}, ${open ? 'hide' : 'show'}`} onPress={() => setOpen(!open)}>
-        <Text style={{ ...t.log, color: c.dim, ...type.italic }}>{heading}</Text>
-      </Tap>
+      {lines.length > 0 && (
+        <Tap label={`${heading}, ${open ? 'hide' : 'show'}`} onPress={() => setOpen(!open)}>
+          <Text style={{ ...t.log, color: c.dim, ...type.italic }}>{heading}</Text>
+        </Tap>
+      )}
       {open &&
         lines.map(({ line, count, round }, i) => {
           const shown = count > 1 ? `${line} (${count} times)` : line;
@@ -231,6 +236,11 @@ export function AwayRecap({
             </Text>
           );
         })}
+      {notes.map((n) => (
+        <Text key={n} style={narrated(c, t)}>
+          {n}
+        </Text>
+      ))}
     </View>
   );
 }
