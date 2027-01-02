@@ -123,10 +123,30 @@ test('the ledger given without a word is answered as the talk answers it', () =>
     ['narration.ledger_to_warden_late', 'narration.ledger_to_reeve_late'],
   );
   assert.equal(fact(late[1]!.world, 'heir_end'), 1);
-  const early = give(walk(found(), 'east'), 'mill_ledger', 'warden');
-  assert.ok(early.lines.includes('narration.ledger_to_warden_early'));
-  assert.equal(fact(early.world, 'heir_end'), undefined);
-  assert.ok(give(w, 'mill_ledger', 'nell').lines.includes('narration.ledger_to_other'));
+  const reads = (r: { lines: string[] }) => r.lines.includes('emote.performed');
+  assert.ok(reads(give(w, 'mill_ledger', 'nell')));
+  const toll = walk(w, 'east', 'east');
+  const put = play(toll, {
+    type: 'put',
+    item_id: id(w, 'item', 'mill_ledger'),
+    container_id: id(w, 'item', 'strongbox'),
+  });
+  assert.equal(where(put.world, id(w, 'item', 'mill_ledger')), id(w, 'item', 'strongbox'));
+  assert.ok(!reads(put));
+});
+
+// Breaks: the ledger given before Hob has the news ends the matter, and Hob is never told.
+test('the ledger given too soon ends nothing', () => {
+  const w = found();
+  for (const [at, who] of [
+    [w, 'reeve'],
+    [walk(w, 'east'), 'warden'],
+  ] as const) {
+    const early = give(at, 'mill_ledger', who);
+    assert.ok(early.lines.includes(`narration.ledger_to_${who}_early`));
+    const hob = who === 'reeve' ? walk(early.world, 'north') : walk(early.world, 'west', 'north');
+    assert.ok(offers(talk(hob, 'hob').world).includes('tell'));
+  }
 });
 
 /** The Reeve's letter taken to Wat, and his scene played out; in the hut. */
@@ -151,6 +171,11 @@ test("a burnt letter is gone, and the ledger in the Reeve's hands lets Hal go ho
   const r = say(home, 'reeve', 'ledger');
   assert.equal(r.lines[0], 'narration.reeve_a_account.ledger_hal');
   assert.deepEqual([wat(r.world), wat(warden(home))], ['wat_a_home', 'wat_ash']);
+  assert.ok(
+    give(home, 'mill_ledger', 'reeve').lines.includes('narration.reeve_a_account.ledger_hal'),
+  );
+  const book = letter(give(told(), 'mill_ledger', 'reeve').world, 'burn');
+  assert.equal(wat(walk(book, 'west', 'south', 'south', 'south')), 'wat_a_home');
 });
 
 // Breaks: a cheat called to his face, or an insult to Bess, forgotten by the next Talk.
@@ -159,7 +184,10 @@ test('the Reeve and Bess remember an insult', () => {
   const hall = say(walk(helped, 'south'), 'bess', 'insult').world;
   assert.equal(open(hall, 'bess'), 'bess_cold');
   const called = walk(letter(helped, 'deliver'), 'west', 'south', 'south', 'south');
-  assert.equal(open(say(called, 'reeve', 'wrong').world, 'reeve'), 'reeve_a_cheat');
+  const cheat = say(called, 'reeve', 'wrong').world;
+  assert.equal(open(cheat, 'reeve'), 'reeve_a_cheat');
+  const book = give(told(), 'mill_ledger', 'reeve').world;
+  assert.equal(open(say(book, 'reeve', 'wrong').world, 'reeve'), 'reeve_cheat');
 });
 
 // Breaks: whoever is awake at two in the morning greets the player with the day's words, or has lost what the day

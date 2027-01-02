@@ -3,7 +3,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { glyphs } from './statusGlyphs.ts';
 
-// Statuses never in the row (status-line-rulings.md, "Drawings"): a crop's or a hen's state, or
+// Statuses never in the row (status-line-rulings.md, "Drawings"): a crop's, a hen's or a thing's state, or
 // one the player never wears.
 const never = [
   'spoiling',
@@ -17,6 +17,8 @@ const never = [
   'hen_fed',
   'spent',
   'furious',
+  'ash',
+  'going_home',
 ].map((n) => `condition.${n}`);
 
 // Breaks: a cartridge status the row can show added without its drawing, so it falls back to a

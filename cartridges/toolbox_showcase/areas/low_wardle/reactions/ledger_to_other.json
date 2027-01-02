@@ -35,8 +35,8 @@
   },
   "steps": [
     {
-      "op": "narrate",
-      "text": "narration.ledger_to_other"
+      "op": "emote",
+      "emote": "reads_ledger"
     }
   ]
 }

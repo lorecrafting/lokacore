@@ -265,7 +265,8 @@ test('what a press opens on a phone is in view, with what was pressed', LONG, as
 // Breaks (loka-mgcff.27): a refused Delete's words, which come after the server's answer, left under the fold.
 test('why a Delete was refused is in view, however late it comes', LONG, async () => {
   const p = await book(390);
-  await search(p, 'warden', /^the WardenPerson/); // named in three places
+  await p.setViewportSize({ width: 390, height: 640 });
+  await search(p, 'osk', /^OskPerson/); // named in few places: a longer answer goes to the news line
   await rest(p);
   await p.route('**/__author/**', (r) => void setTimeout(() => r.continue(), 1500)); // mutate-skip: timing
   await sheet(p)
@@ -275,18 +276,19 @@ test('why a Delete was refused is in view, however late it comes', LONG, async (
   await why.waitFor();
   await p.waitForTimeout(300); // mutate-skip: timing
   const end = await why.evaluate((e) => e.getBoundingClientRect().bottom);
-  assert.ok(end <= 800, `it ends at ${end}`);
+  assert.ok(end <= 640, `it ends at ${end}`);
   await p.close();
 });
 
 // Breaks (loka-mgcff.5): a press whose words fit where they open scrolling the page to the end of the whole conversation.
 test('an answer played in view leaves the page where it was', LONG, async () => {
   const p = await book(390);
-  await p.setViewportSize({ width: 390, height: 640 });
+  await p.setViewportSize({ width: 390, height: 700 });
   await search(p, 'bess', /Bess/); // her talk has four answers
   await sheet(p)
     .getByRole('link', { name: /^\d+ conversations?$/ })
     .click(); // no pencil first
+  await sheet(p).getByText("What'll it be?", { exact: false }).last().click(); // she has more than one
   const every = sheet(p).getByRole('button', { name: 'Show every answer' });
   await every.waitFor();
   const first = sheet(p).locator('[data-testid=loka-line] [role=button][aria-expanded=false]:not([data-testid=loka-pen])').first(); // prettier-ignore
@@ -297,7 +299,7 @@ test('an answer played in view leaves the page where it was', LONG, async () => 
   await ask!.click();
   await p.waitForTimeout(300); // its size is told after it is drawn. mutate-skip: timing
   assert.equal(await ask!.getAttribute('aria-expanded'), 'true');
-  assert.ok((await every.boundingBox())!.y > 640, 'the end is out of view, or this shows nothing');
+  assert.ok((await every.boundingBox())!.y > 700, 'the end is out of view, or this shows nothing');
   assert.ok(Math.abs((await ask!.boundingBox())!.y - was) < 2, 'what was pressed moved');
   await p.close();
 });

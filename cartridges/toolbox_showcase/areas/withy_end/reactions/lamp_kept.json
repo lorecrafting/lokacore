@@ -22,8 +22,8 @@
   },
   "steps": [
     {
-      "op": "narrate",
-      "text": "narration.lamp_kept"
+      "op": "emote",
+      "emote": "keeps_lamp"
     }
   ]
 }

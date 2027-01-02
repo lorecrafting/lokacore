@@ -48,7 +48,8 @@
       "population": 1,
       "service": 1,
       "construction": 1,
-      "light": 1
+      "light": 1,
+      "emote": 1
     },
     "client_features": []
   },

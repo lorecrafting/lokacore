@@ -26,11 +26,11 @@
   "steps": [
     {
       "op": "narrate",
-      "text": "narration.unwelcome.applied"
+      "text": "narration.lamp_goes_home"
     },
     {
       "op": "status.apply",
-      "status": "unwelcome",
+      "status": "going_home",
       "item": "chapel_lamp"
     }
   ]

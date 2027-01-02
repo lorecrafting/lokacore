@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { key as resourceKey } from '../src/foundation/compose.ts';
+import { targetOf } from '../src/mechanics/fact.ts';
 import { resourceRef } from '../src/mechanics/resource.ts';
 import { gameView } from '../src/index.ts';
 import { pending } from '../src/mechanics/dialogue/shared.ts';
@@ -252,22 +253,44 @@ test('what a talk takes is never swallowed by a plain Give', () => {
   }
 });
 
-// Breaks: the cursed lamp given away for good (no way left to lift the curse), or a gift that lifts it.
-test('the chapel lamp is walked back from whoever is given it, and the curse stays until it is set down', () => {
+// Breaks: the cursed lamp given or put away for good (no way left to lift the curse), or gone home unsaid, or out of a
+// player's own hands; a gift that lifts the curse; the washed lamp going home too, or a box that hangs it up.
+test('the chapel lamp goes home from any hand or box but its taker, and the curse stays until it is set down', () => {
   let w = walk(cured(), 'down', 'west', 'north', 'east', 'north', 'north', 'west', 'west');
-  w = take(w, 'chapel_lamp');
-  const lamp = id(w, 'item', 'chapel_lamp');
   const chapel = where(w, w.body);
+  const lamp = id(w, 'item', 'chapel_lamp');
+  const toQuill = ['east', 'east', 'south', 'south', 'west'];
+  const gift = { type: 'give', item_id: lamp, recipient_id: id(w, 'npc', 'quill') };
+  const press = id(w, 'item', 'press');
+  const put = { type: 'put', item_id: lamp, container_id: press };
+  w = take(w, 'chapel_lamp');
   for (let i = 0; i < 2; i++) {
-    w = walk(w, 'east', 'east', 'south', 'south', 'west');
-    const given = play(w, { type: 'give', item_id: lamp, recipient_id: id(w, 'npc', 'quill') });
-    assert.ok(given.lines.includes('narration.unwelcome.applied'));
-    const r = wait(given.world, given.world.state.clock + 700);
+    const given = play(walk(w, ...toQuill), gift);
+    assert.ok(given.lines.includes('narration.lamp_goes_home'));
+    const r = wait(given.world, given.world.state.clock + 61);
     assert.deepEqual([where(r.world, lamp), has(r.world, 'cursed')], [chapel, true]);
     w = take(walk(r.world, 'east', 'north', 'north', 'west', 'west'), 'chapel_lamp');
   }
-  w = perform(w, 'return_lamp').world;
-  assert.deepEqual([where(w, lamp), has(w, 'cursed')], [chapel, false]);
+  const cellar = walk(w, 'east', 'east', 'south', 'down');
+  const boxed = play(cellar, put).world;
+  const minute = (x: World) => wait(x, boxed.state.clock + 61);
+  assert.equal(where(minute(boxed).world, lamp), chapel);
+  const back = minute(take(boxed, 'chapel_lamp'));
+  assert.deepEqual([where(back.world, lamp), back.lines], [boxed.body, []]);
+  const fact = { ...resourceRef(w, 'hp'), kind: 'fact', key: 'lamp_blessed' } as never;
+  const at = resourceKey(targetOf(w, w.character, fact));
+  const washed = (x: World) => ({
+    ...x,
+    state: { ...x.state, facts: { ...x.state.facts, [at]: true } },
+  });
+  const told = play(washed(walk(w, ...toQuill)), gift);
+  assert.deepEqual(told.lines.slice(-1), ['emote.performed']);
+  const stays = wait(told.world, told.world.state.clock + 61).world;
+  assert.equal(where(stays, lamp), id(w, 'npc', 'quill'));
+  const kept = play(washed(cellar), put);
+  assert.ok(!kept.lines.includes('emote.performed'));
+  const hung = perform(w, 'return_lamp').world;
+  assert.deepEqual([where(hung, lamp), has(hung, 'cursed')], [chapel, false]);
 });
 
 // Breaks: Tam still warns of a fever that is over.

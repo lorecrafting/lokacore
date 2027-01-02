@@ -1021,6 +1021,16 @@
     "available": true
    }
   ],
+  "emotes": [
+   {
+    "key": "keeps_lamp",
+    "others": "emote.keeps_lamp.others"
+   },
+   {
+    "key": "reads_ledger",
+    "others": "emote.reads_ledger.others"
+   }
+  ],
   "time": 25200,
   "calendar_status": {
    "day": 1,

@@ -1,0 +1,12 @@
+{
+  "duration": 60,
+  "tick_every": 30,
+  "resource": "hp",
+  "per_tick": -1,
+  "name": "condition.going_home",
+  "narration": {
+    "applied": "narration.lamp_goes_home",
+    "tick": "narration.lamp_goes_home",
+    "expired": "narration.going_home.expired"
+  }
+}

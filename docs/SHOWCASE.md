@@ -70,7 +70,7 @@ For whoever works on the showcase; the player's signpost does not say it.
 - **A failed try says whose fault it was**, in words of its own: the skill, the thing or luck, and that another try may
   do where trying teaches (`showcase_withy_mend.test.ts`).
 - **A gift is answered or refused.** What a talk takes is `give_allowed: false`, or the plain Give says what the talk
-  says. The chapel lamp comes back to its step by itself (`unwelcome`).
+  says. The cursed chapel lamp stays with nobody and in no box: it goes back to its ring, and says so. Whoever is handed the mill ledger with no cause to want it is seen to read it (emote `reads_ledger`); a box is not.
 - **Story points** mark each quest's turns: `letter_taken`, `letter_fate`, `bounty_taken`,
   `bounty_paid`, `second_word`, `second_word_told`, `mill_heir`.
 
