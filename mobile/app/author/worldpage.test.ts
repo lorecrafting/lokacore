@@ -62,7 +62,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (writes.push(sent), [200, { id: 1 }]);
   if (path === '/story') {
     const all = [...Object.keys(NAMES), ...Object.keys(HOMES)].map((r) => ({ ref: r, kind: /:(\w+)\//.exec(r)![1] })); // prettier-ignore
-    return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: HOMES }];
+    return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: { ...HOMES } }];
   }
   if (path === '/templates') return [200, []];
   if (path.startsWith('/users?')) return [200, used];
