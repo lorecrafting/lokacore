@@ -1519,6 +1519,9 @@
               },
               "label": {
                 "$ref": "text.schema.json#/$defs/TextKey"
+              },
+              "open": {
+                "const": true
               }
             },
             "required": [

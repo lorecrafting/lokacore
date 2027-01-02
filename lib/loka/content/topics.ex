@@ -12,6 +12,14 @@ defmodule Loka.Content.Topics do
       books(m, defs) ++ perception(m, defs) ++ markers(defs, text)
   end
 
+  @doc "Each topic's used_when, as `{rel, steps, root}`."
+  def conditions(defs),
+    do:
+      for(
+        {_, {rel, steps, %{"used_when" => w}}} <- defs["topic"] || %{},
+        do: {rel, steps ++ ["used_when"], w}
+      )
+
   defp topic({rel, d}, ts, m, defs, text) do
     fact(rel, [], d, m, defs) ++
       if(text != :unknown and not is_map_key(text, d["name"]),

@@ -110,6 +110,7 @@ test('a policy field waits for policy and an ambient for emote', () => {
   const rows = [
     ['barriers', 'opens_when', 'policy'],
     ['barriers', 'closes_when', 'policy'],
+    ['topics', 'used_when', 'policy'],
     ['dialogues', 'policy', 'policy'],
     ['dialogues.choices', 'policy', 'policy'],
     ['populations', 'birth_when', 'policy'],

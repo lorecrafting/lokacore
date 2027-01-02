@@ -538,6 +538,30 @@ greeted as though their reputation arrived first.
 - **Check:** replay the visit to the mill, then the inn; `why.ts` at the dialogue's ordinal says
   whether the policy's `fact_compare` held.
 
+### Something left on the player's mind
+
+A thing heard that points at something to do stays with the player until they have done it, and a
+player who comes back after a while is reminded of it.
+
+- **Key:** `used_when` on a topic, the condition that says it is done
+  ([rules](system/mechanics.md#hooks)).
+- **Example** ([`fire.json`](../cartridges/toolbox_showcase/topics/fire.json)): the fire at the mill is
+  on the player's mind until they have worked out who came home that week:
+
+  ```json
+  "name": "topic.fire",
+  "fact": "topic_fire_known",
+  "used_when": {"op": "fact_compare", "fact": "topic_heir_known", "equals": true}
+  ```
+
+- **What the player sees.** Known and not done, the topic is named when they come back after a long
+  absence (`time_policy.recap_after_minutes`) and can be asked about; done, it leaves the Journal's Lore and
+  nobody can be asked about it. What it taught stays true.
+- Name the topic as it reads in a list: "the rock", "Ibb's flower".
+- A topic that is a badge, or plain knowledge, has no `used_when`: it stays in Lore for good and is never named there.
+- Choose a condition that stays true. One that stops holding brings the topic back.
+- **Check:** do the thing once and see the topic leave the Journal.
+
 ### Not written yet
 
 - **Failure opens a *scene*** (row 1's stronger form) is the one shortlist mechanic still blocked:

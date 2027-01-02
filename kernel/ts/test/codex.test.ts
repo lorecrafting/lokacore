@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { gameView, INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
+import { validate } from '../src/foundation/validate.ts';
 import { ctx } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-codex-sampler-'));
@@ -82,4 +83,25 @@ test('reading two books offers the smugglers deduction, granted once', () => {
     act(solved, { type: 'perform', action: 'deduce_smugglers' }).decision.kind,
     'rejected',
   );
+});
+
+// Breaks: a known hook not marked open, or a badge marked; a hook still listed once it is used; a deduction lost
+// with a topic it is drawn from, when that topic is a used hook.
+test('a topic with used_when is open until used, then leaves the lore; a deduction from it stays', () => {
+  const at = (kind: string, key: string) => `codex_sampler@0.0.1:${kind}/${key}`;
+  const topics = structuredClone(content.topics!) as Record<string, { used_when?: unknown }>;
+  const fact = content.topics![at('topic', 'mill')]!.fact;
+  topics[at('topic', 'missing_cart')]!.used_when = { op: 'fact_compare', fact, equals: true };
+  const world = newWorld(
+    { ...content, topics } as Cartridge,
+    ctx('0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f'),
+    [1, 2, 3, 4],
+  );
+  const marks = (w: World) => gameView(w).topics!.map((t) => [t.label, t.open]);
+  const one = walk(read(walk(world, 'south'), 'carters_note'), 'north', 'west');
+  assert.deepEqual(marks(one), [['topic.missing_cart', true]]);
+  assert.deepEqual(validate('GameView', gameView(one)), []);
+  const both = read(one, 'mill_ledger');
+  assert.deepEqual(marks(both), [['topic.mill', undefined]]);
+  assert.deepEqual(gameView(both).deductions?.[0]?.from, ['topic.mill', 'topic.missing_cart']);
 });

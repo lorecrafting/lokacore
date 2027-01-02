@@ -52,7 +52,7 @@ export function ask(
   const { actor_id, target_id, topic } = command.payload;
   const code =
     askRefused(world, actor_id, target_id, steps) ??
-    (knownTopics(world, actor_id).some((t) => refString(t.topic) === refString(topic))
+    (knownTopics(world, actor_id, steps).some((t) => refString(t.topic) === refString(topic))
       ? undefined
       : 'invalid_state');
   if (code) return rejected(code);

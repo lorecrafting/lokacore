@@ -11912,6 +11912,10 @@
           "$ref": "#/$defs/partial.TextKey",
           "description": "The words for its name."
         },
+        "used_when": {
+          "$ref": "#/$defs/partial.Policy",
+          "description": "A condition that is true once the player has done what the topic points at. Until then a known topic is on the player's mind; after that it leaves their lore and can no longer be asked about."
+        },
         "with": { "type": "object" }
       },
       "type": "object"
@@ -15329,6 +15333,10 @@
         "name": {
           "$ref": "#/$defs/TextKey",
           "description": "The words for its name."
+        },
+        "used_when": {
+          "$ref": "#/$defs/Policy",
+          "description": "A condition that is true once the player has done what the topic points at. Until then a known topic is on the player's mind; after that it leaves their lore and can no longer be asked about."
         }
       },
       "required": [

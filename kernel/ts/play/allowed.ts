@@ -59,6 +59,7 @@ const OWNERS: Record<string, string> = {
   'barriers.closes_when': 'policy',
   'barriers.tags': 'tag',
   'structures.tags': 'tag',
+  'topics.used_when': 'policy',
   'statuses.cues': 'sense_cue',
   'dialogues.policy': 'policy',
   'dialogues.choices.policy': 'policy', // a choice's policy is a root too (dialogue_links.ex:12; policies.ex:26)

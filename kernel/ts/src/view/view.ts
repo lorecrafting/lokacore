@@ -98,7 +98,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
     ...knowledgeView(world, actor, steps, actions.set),
     ...(!over && waterViews(world, actor, steps)),
     ...skillViews(world, actor, steps),
-    ...(world.cartridge.topics && lore(world, actor)),
+    ...(world.cartridge.topics && lore(world, actor, steps)),
     ...(fight && { combat: combatView(world, actor, fight, steps) }),
     ...(bleed && { bleeding: bleedingView(world, bleed) }),
     ...(!over && conditionViews(world, body)),
