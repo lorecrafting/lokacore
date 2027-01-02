@@ -52,9 +52,19 @@
       "policy": {
         "op": "not",
         "item": {
-          "op": "quest_state",
-          "quest": "carry_letter",
-          "state": "resolved"
+          "op": "any",
+          "items": [
+            {
+              "op": "quest_state",
+              "quest": "carry_letter",
+              "state": "resolved"
+            },
+            {
+              "op": "quest_state",
+              "quest": "carry_letter",
+              "state": "failed"
+            }
+          ]
         }
       }
     }

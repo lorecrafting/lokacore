@@ -35,12 +35,12 @@ nell_rumour
 nell_talk
 nell_talk_cold
 nell_talk_warm
-reeve_after  choices.wat.policy.item.quest -> quests/carry_letter, policy.items.0.quest -> quests/carry_letter
-reeve_ash  choices.wat.policy.item.quest -> quests/carry_letter
-reeve_cheat  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.quest -> quests/carry_letter
-reeve_late  choices.wat.policy.item.quest -> quests/carry_letter
-reeve_met  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.quest -> quests/carry_letter
-reeve_talk  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.quest -> quests/carry_letter
+reeve_after  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter, policy.items.0.quest -> quests/carry_letter
+reeve_ash  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_cheat  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_late  choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_met  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
+reeve_talk  choices.accept.accept -> quests/carry_letter, choices.wat.policy.item.items.0.quest -> quests/carry_letter, choices.wat.policy.item.items.1.quest -> quests/carry_letter
 tam_ash
 tam_asleep
 tam_read  policy.items.0.quest -> quests/carry_letter

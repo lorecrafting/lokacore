@@ -28,7 +28,17 @@
           "value": true
         }
       ],
-      "story_point": "letter_taken/taken"
+      "story_point": "letter_taken/taken",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "time_window",
+            "from": 21,
+            "to": 6
+          },
+          "description": "narration.reeve_talk.accept_hall"
+        }
+      ]
     }
   }
 }

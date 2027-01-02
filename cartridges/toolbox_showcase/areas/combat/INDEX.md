@@ -31,8 +31,9 @@ tusk held by boar
 ## Quests (1)
 bounty
 
-## Dialogues and scenes (9)
+## Dialogues and scenes (10)
 aldous_bounty
+aldous_full
 aldous_lesson
 aldous_pay
 aldous_talk

@@ -4,7 +4,7 @@ An area folder's rules: [Cartridge layout](../../../docs/BUILDERS-GUIDE.md#cartr
 
 | area                                | rooms | npcs | items | quests | dialogues | reactions | other |
 | ----------------------------------- | ----- | ---- | ----- | ------ | --------- | --------- | ----- |
-| [combat](combat/INDEX.md)           | 5     | 7    | 8     | 1      | 9         | 6         | 10    |
+| [combat](combat/INDEX.md)           | 5     | 7    | 8     | 1      | 10        | 6         | 10    |
 | [economy_law](economy_law/INDEX.md) | 11    | 12   | 20    | 0      | 13        | 2         | 20    |
 | [fell_road](fell_road/INDEX.md)     | 7     | 3    | 23    | 0      | 8         | 24        | 13    |
 | [homestead](homestead/INDEX.md)     | 13    | 4    | 56    | 0      | 4         | 22        | 45    |

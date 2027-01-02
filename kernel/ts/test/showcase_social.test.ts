@@ -26,6 +26,7 @@ import {
   leave,
   mood,
   npc,
+  offers,
   outcome,
   perform,
   play,
@@ -376,7 +377,8 @@ test('social 12: deliver resolves the quest, plays letter_read and raises standi
   }
 });
 
-// Breaks: the deadline never fires or names another outcome, or its reaction misses a write.
+// Breaks: the deadline never fires or names another outcome, or its reaction misses a write, or
+// the Reeve still says where Wat lives.
 test('social 13: unfinished at +60000 the letter is late: the Reeve turns cold, standing -1', () => {
   const r = wait(say(green(), 'reeve', 'accept').world, AT_SEVEN + 60000);
   const x = r.world;
@@ -394,6 +396,7 @@ test('social 13: unfinished at +60000 the letter is late: the Reeve turns cold, 
     describeEntity(x, x.character, npc(x, 'reeve'), 'description'),
     'npc.reeve.description_cold',
   );
+  assert.ok(!offers(talk(go(x, 'south').world, 'reeve').world).includes('wat'));
 });
 
 // Breaks: the recap threshold is not authored (no recap_after), or a long absence loses the

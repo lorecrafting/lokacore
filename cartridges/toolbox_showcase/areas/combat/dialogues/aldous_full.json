@@ -1,0 +1,42 @@
+{
+  "npc": "aldous",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "raider_slain",
+        "equals": true
+      },
+      {
+        "op": "quest_state",
+        "quest": "bounty",
+        "state": "resolved"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "bounty_collected",
+        "equals": false
+      },
+      {
+        "op": "resource_compare",
+        "resource": "pennies",
+        "at_least": 91
+      }
+    ]
+  },
+  "prompt": "dialogue.aldous_full.prompt",
+  "roles": {
+    "aldous": {
+      "role": "npc",
+      "npc": "aldous"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}
