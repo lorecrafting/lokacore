@@ -1076,6 +1076,9 @@ build. The author tools below are reachable only in that bundle (a production ex
   and replays one, and a refused step offers dropping it and going on ([Book UI](book-ui.md)). `bin/loka check
   <cartridge>` replays each one headless on a fresh session through the same replay, without the
   browser's advance budget, and exits 1 on any refusal or [dropped answer](#when-a-rule-cannot-do-its-step); CI runs it for every cartridge with the directory.
+- **Releases.** `bin/loka release <cartridge dir>`, run before each release, keeps the built cartridge and a few saves of it in
+  `releases/`, and plays the saves of older ones in the new build ([the release check](save.md#the-release-check)). The compiler
+  and the watcher skip the directory, and a world made from this one does not get it.
 - **Path files.** `paths/<name>.txt` is a script of typed commands with `expect <text>` lines
   ([form](../guides/writing-the-game.md#keep-the-paths-you-play)). `bin/loka check` plays each on a fixed seed with
   `bin/loka play --path`, which prints text keys in place of words, and exits 1 on a missing `expect`, an unread command

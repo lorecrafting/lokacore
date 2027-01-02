@@ -107,7 +107,7 @@ export function PageTurn(p: Props) {
             {card && drawn && <CardBlur {...drawn} />}
             {[
               arrivingPage(p.turn, page(p.turn), p.children),
-              leaving && !leaving.image && leavingPage(leaving, fade),
+              leaving && !leaving.image && leavingPage(leaving, page(leaving.turn), fade),
             ]}
             {!card && drawn && <Curl {...drawn} paper={p.paper} sweeps={sweeps} />}
           </View>
@@ -127,8 +127,9 @@ const arrivingPage = (turn: number, ref: Ref<never>, children: ReactNode) => (
   </Animated.View>
 );
 
-const leavingPage = (l: { turn: number; page: ReactNode }, fade: object) => (
-  <Animated.View key={l.turn} {...over} style={[over.style, fade]}>
+// The same ref as when it arrived: Reanimated tells the ref it has at unmount, so `pages` lets go.
+const leavingPage = (l: { turn: number; page: ReactNode }, ref: Ref<never>, fade: object) => (
+  <Animated.View key={l.turn} ref={ref} {...over} style={[over.style, fade]}>
     {l.page}
   </Animated.View>
 );

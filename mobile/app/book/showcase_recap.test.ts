@@ -46,7 +46,7 @@ test('three real hours away (07:00 day 1 to 13:00 day 7): one recap of Tam on th
   assert.deepEqual(shown.slice(at + 1, at + 4), [
     'Tam arrives. (6 times)',
     'Tam leaves. (5 times)',
-    '☀︎ drought',
+    '☀︎ one, drought',
   ]);
 });
 

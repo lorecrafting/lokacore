@@ -328,7 +328,7 @@ test('an app update reopens a save on its pinned release; new games pin the newe
 });
 
 // Breaks (OFF-07): a head that does not parse replaced by the fresh world or opened at all; a
-// corrupt save under a release not installed reported corrupt, not missing; a save missing its
+// corrupt save under a release not installed reported missing, as a sound one that waits for it; a save missing its
 // head (or head and identity) taken for an empty one and overwritten; a head RNG or run seed
 // of the wrong shape opened; the player's new game not making a playable save
 // with new ids or its trace segment not starting fresh.
@@ -339,7 +339,7 @@ test('a save that does not parse is save_corrupt until the player starts a new g
   a.sql.exec(`UPDATE state_row SET value = '{' WHERE section = 'jobs'`);
   const before = stored(a);
   a.sql.close();
-  assert.equal(processOn(path, { releases: [bell] }).opened.kind, 'pinned_release_missing');
+  assert.equal(processOn(path, { releases: [bell] }).opened.kind, 'save_corrupt');
   const b = processOn(path, { newId: () => id(9) });
   assert.equal(b.opened.kind, 'save_corrupt');
   assert.deepEqual(stored(b), before);

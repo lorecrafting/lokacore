@@ -52,6 +52,13 @@ function journalChanged(was: GameView, now: GameView, detail: string) {
 // Pick a second thing).
 const CHANGED = ['taken', 'dropped', 'given', 'eaten', 'bandaged'];
 
+// A fight's button refused once its fight has closed: nothing to say (book-ui.md, Live action freshness).
+const late = (s: Logs, reply: Reply, now: GameView) =>
+  (reply.kind === 'stale_view' || (reply.kind === 'saved' && reply.decision.kind === 'rejected')) &&
+  !now.combat &&
+  !!s.ended &&
+  !!s.retry!.button.context?.includes(s.ended.encounter_id);
+
 export function received(game: Game, reply: Reply, was: GameView, s: Logs, text: Say): string {
   const attempt = s.retry!;
   const now = game.view().view;
@@ -78,7 +85,7 @@ export function received(game: Game, reply: Reply, was: GameView, s: Logs, text:
           (!moved || accepted?.outcome === 'read' || readableDetail)
         ? detailLines(s, detail)
         : undefined;
-  if (s.fault && combatResult(accepted)) return '';
+  if ((s.fault && combatResult(accepted)) || late(s, reply, now)) return '';
   const repeated = retained && retained.command_id === s.narrationId;
   if (retained) s.narrationId = retained.command_id;
   const routed = retained ? routedLines(s, retained, was, now, attempt.button, text) : undefined;

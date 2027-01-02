@@ -291,7 +291,7 @@ export function actionContext(
     view.place.id,
     view.choice,
     view.scene,
-    view.combat,
+    view.combat?.encounter_id, // a round changes the foe's condition and the queue, not the fight
     commandOf(b) === 'use_transport'
       ? view.notices?.find((n) => n.id === b.detail_id)?.transport
       : null,

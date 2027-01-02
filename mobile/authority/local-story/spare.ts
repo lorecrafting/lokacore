@@ -1,5 +1,5 @@
-// One spare copy of the save a day (docs/system/save.md, The spare copy): two names beside the save, and only a
-// copy that the game itself opened is marked good, by its day, before the older one goes.
+// One spare copy of the save a day, and one from before the last update (docs/system/save.md, The spare copy): names
+// beside the save, and only a copy that the game itself opened is marked good, by its day, before the older one goes.
 import { corrupt, identityOf, type Db } from './store.ts';
 
 /** The files beside the save, by what follows its name ('' is the save itself); the app passes them in. */
@@ -11,6 +11,9 @@ export type Files = {
   keep(): void;
 };
 export type Copy = { suffix: string; day: number };
+/** The copy a fit makes of the save as it was; it stays until the next fit. The day's copies take turns at `.a`, `.b`. */
+const BEFORE = '.before';
+const COPIES = ['.a', '.b', BEFORE];
 
 function use<T>(files: Files, suffix: string, f: (db: Db) => T): T {
   const db = files.open(suffix);
@@ -39,11 +42,11 @@ function dayOf(files: Files, suffix: string) {
   return day;
 }
 
-/** The copies marked good, the newest first. A name that cannot be read hides no good copy under the other. */
+/** The copies marked good, the newest first, the day's before the update's. A name that cannot be read hides no good copy under another. */
 function marked(files: Files): Copy[] {
   const copies: Copy[] = [];
   let unread: unknown;
-  for (const suffix of ['.a', '.b'])
+  for (const suffix of COPIES)
     try {
       const day = dayOf(files, suffix);
       if (day) copies.push({ suffix, day });
@@ -71,10 +74,10 @@ function make(files: Files, opens: (db: Db) => void, at: Date, db: Db, whole = f
   const today = at.getFullYear() * 10000 + (at.getMonth() + 1) * 100 + at.getDate();
   const copies = marked(files);
   if (!identityOf(db)) throw new Error('no save to copy'); // emptied while it was played: its copy would open as a new game
-  const stale = copies.some((copy) => abandoned(files, db, copy)); // or a damaged run_id reads as another run's
-  if (!whole && !stale && copies.some(({ day }) => day === today)) return;
-  const old = copies[0]?.suffix;
-  const to = old === '.a' ? '.b' : '.a';
+  const stale = copies.filter((copy) => abandoned(files, db, copy)); // or a damaged run_id reads as another run's
+  const daily = copies.filter(({ suffix }) => suffix !== BEFORE);
+  if (!whole && !stale.length && daily.some(({ day }) => day === today)) return;
+  const to = whole ? BEFORE : daily[0]?.suffix === '.a' ? '.b' : '.a';
   files.remove(to);
   try {
     if (count(db, 'user_version')) db.execSync('PRAGMA user_version = 0'); // a save played on from a copy still has its day
@@ -90,12 +93,14 @@ function make(files: Files, opens: (db: Db) => void, at: Date, db: Db, whole = f
   } finally {
     db.execSync('PRAGMA fullfsync = OFF');
   }
-  if (old) files.remove(old);
-  if (stale) ['.kept', '.kept-journal'].forEach(files.remove);
+  // Today's would stop the first copy of the fitted save, and holds no more than this one does.
+  const spent = daily.filter(({ day }) => !whole || day === today);
+  for (const { suffix } of [...spent, ...stale]) if (suffix !== to) files.remove(suffix);
+  if (stale.length) ['.kept', '.kept-journal'].forEach(files.remove);
 }
 
 /** Start over: nothing of the old run is offered in the new game. */
-const forget = (files: Files) => ['.a', '.b', '.kept', '.kept-journal'].forEach(files.remove);
+const forget = (files: Files) => [...COPIES, '.kept', '.kept-journal'].forEach(files.remove);
 
 /** What `f` answers; a failure may not hide what the caller already knows. */
 export function quietly<T>(f: () => T): T | undefined {
@@ -110,7 +115,7 @@ export function quietly<T>(f: () => T): T | undefined {
 export const spareCopy = (files: Files, opens: (db: Db) => void, now: () => number) => ({
   /** Makes today's copy of the open save, once a day. A failure leaves the older copy; the next hide tries again. */
   copy: (db: Db) => quietly(() => make(files, opens, new Date(now()), db)),
-  /** A copy of the save as it is now, every page of it checked, before a fit writes (fit.ts); throws when none could be made. */
+  /** The copy from before an update: the save as it is now, every page checked, before a fit writes (fit.ts). Throws when none could be made. */
   whole: (db: Db) => make(files, opens, new Date(now()), db, true),
   /** The newest good copy the game opens now; one it refuses stays. Throws where one may be good but cannot be opened now. */
   find: () =>

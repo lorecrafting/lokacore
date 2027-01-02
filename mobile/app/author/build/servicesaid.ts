@@ -55,13 +55,13 @@ export function serviceSaid(d: Obj, v: Value, named: Named, short: Short, clock:
   ];
 }
 
-/** What must hold for a door to open or close, and the words the player reads when it does not. */
 /** What the player reads when a condition fails: the author's words, or the game's own. */
 export function otherwise(words: string | undefined, v: Value, ...path: string[]): Piece[] {
   const said = v(words ? `“${words}”` : 'the game’s own words', ...path);
   return ['. If not, they read ', said, /[.!?…]$/.test(words ?? '') ? '' : '.'];
 }
 
+/** What must hold for a door to open or close, and the words the player reads when it does not. */
 function gate(d: Obj, v: Value, named: Named, verb: 'open' | 'close'): Piece[][] {
   const [when, why] = [`${verb}s_when`, `${verb}s_reason`];
   if (!d[when]) return [];

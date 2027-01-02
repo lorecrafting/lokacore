@@ -160,7 +160,9 @@ Inventory separates held items from worn slots; Journal uses projected quest tex
 Settings retains Start over and its confirmation/error handling, and holds the
 [Sound, Music, Haptics and Flashes](#effects-sound-and-haptics) on/off controls. Contents and every
 section it opens draw no status line (owner, 2026-10-30, loka-8lpm; the [page foot](#detail-page-order)
-rule). A section opened from Contents returns with **Back to Contents** (one page back), and Contents
+rule). Its title stands at the top and the six lines low, just above Back to World, within a thumb's
+reach; lines too tall for the page scroll with it
+([design](../design/coming-back-2027-01-01.md#3-load-hour-contents)). A section opened from Contents returns with **Back to Contents** (one page back), and Contents
 returns with **Back to World**; a section opened another way (Character from a status icon, the map
 from the joystick or footer) says **Back to World** and clears the stack to World; an Inventory
 restored on reopen sits on Contents and returns with **Back to Contents**. A page a section opens returns to that section (an item page's Leave to Inventory).
@@ -193,11 +195,13 @@ count (pennies, ash: any resource other than the pools hp, ma and mv named above
 (`pennies  10`, `ash  0`; two spaces after the key, like `xp  30 / 50`), never `current / maximum`; a banded pool keeps `hp  10 / 10` (pass-1 UI). With a
 cartridge calendar, status shows the sky as one glyph from the confirmed solar and lunar phase
 labels (the sun by its phase while up, the moon by its phase at night, per
-`StatusLine`'s doc comment ([Status.tsx](../../mobile/app/book/Status.tsx))); the confirmed day, displayed time
-and phase words are its accessible label, not shown. With an authored weather table
+`StatusLine`'s doc comment ([Status.tsx](../../mobile/app/book/Status.tsx))) and after it the hour in one
+word, `one` to `twelve`, as people say it (`☾ ten`: no minutes, no "o'clock"; the glyph tells morning from night;
+[design](../design/coming-back-2027-01-01.md#3-load-hour-contents)). The confirmed day, displayed time
+and phase words are the glyph's accessible label, not shown; a new hour is not announced. With an authored weather table
 ([derived sky](mechanics.md#derived-sky-weather-season-and-tide-toolbox-row-31)) the day's
-weather shows as a word after the glyph in the same item (`☀ rain`; trap 12: the sign is in the
-words), and the label adds weather, season and tide (`day 1, 00:00, night, full moon, rain,
+weather shows as a word after the hour in the same item (`☀ ten, rain`; trap 12: the sign is in the
+words; where the line is too narrow the weather is cut), and the label adds weather, season and tide (`day 1, 00:00, night, full moon, rain,
 autumn, high tide`); season and tide are not shown (proposed wording, pending designer approval,
 loka-kgd.30). It updates from confirmed GameView
 time after actions, elapsed delivery and reopen, without settling elapsed on render. Historical
@@ -226,12 +230,17 @@ shortcut. Movement and position admission remain kernel-owned.
 Buttons and gestures capture the offered action and interaction context when drawn or granted.
 Before a fresh invocation, the presenter may refresh the token only if no player invocation
 has been confirmed since capture and the exact action remains available: same action key, ordered target IDs and structured input, same actor and room, and
-unchanged pending choice/continuation, scene, combat and detail membership context. Movement also retains its
+unchanged pending choice/continuation, scene, encounter (`encounter_id`) and detail membership context. Movement also retains its
 projected destination and door state; position controls retain their drawn position. Elapsed-only
 clock/resource updates therefore do not strand unchanged controls. A changed room, unavailable
 exit, departed target, altered choice or other changed interaction context keeps its old token:
 the authority refuses the stale invocation, the Book redraws and nothing acts. No substituted
 target, extra movement or optimistic success is permitted. The clock and schedules keep running.
+
+A round does not spend a fight's buttons: the foe's condition and the queued moves are no part of the
+context, so a press made as a round lands acts while the same encounter still offers that action on the
+same targets. Otherwise the refusal says so in the log. Once its fight has closed, a fight's button does
+nothing and logs no line ([design](../design/fight-page-2027-01-01.md#3-a-press-while-the-round-is-being-told)).
 
 A scene's Continue carries the scene identity and line shown when
 drawn. A changed line or scene remains stale even if the presenter obtains a fresh
@@ -767,7 +776,8 @@ players, a retry where a retry can clear the cause. The
 save-error screen has no GameView, so no phase; it shows a headline and at most
 one plain line under it, never a raw kind or code and never the headline repeated; where the cause is
 not known and Start over is not offered, the line goes on "Your save is kept. Please don't delete the
-app." (owner, 2026-12-31, loka-zsnco), so that no one deletes a sound save; the
+app." (owner, 2026-12-31, loka-zsnco), so that no one deletes a sound save; a save of another version that this
+one does not open has those words as its line, and no Start over ([refusals](save.md#opening-a-story)); the
 browser's save-file lock reads "Loka is already open in another tab." On web, that lock and the
 save worker's timeout (Safari; its line is that one) add a
 **Try again** Control that reloads the page to open the save again in a fresh worker; while the
@@ -1190,6 +1200,9 @@ wordless twin of Cast with that word); the receipt's lines land in the log and t
 exposed disabled, still focusable and pressable; the press sends nothing and shows the slot's `reasonSentence`
 once, as an unavailable card does. Cooling: barred until the cooldown ends; the engine refuses an early press
 (action `cooldown`), and the Book never lets one through to be refused.
+A [move](mechanics.md#moves-loka-yv6fu2) is the exception: the GameView offers a cooling one as available, without its
+pair, so its slot is drawn ready and a press lines it up. The moves waiting, and `clear_queue`, draw nowhere yet; the
+design is [the fight page](../design/fight-page-2027-01-01.md).
 
 **Cooldown timing.** The wedge shows the share of the cooldown already elapsed and reaches full ink at the end;
 the presenter keeps no clock and projects from the confirmed view's `time`, as the condition ring does

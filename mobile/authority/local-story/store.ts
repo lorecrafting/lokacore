@@ -20,6 +20,7 @@ import {
 // Every write is one transaction opened and committed here, never by a driver helper (mobile
 // lessons).
 import { encode, type Json } from '../../../kernel/ts/src/foundation/canonical.ts';
+import { KernelError } from '../../../kernel/ts/src/foundation/error.ts';
 import type { State, World } from '../../../kernel/ts/src/runtime/decision.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { recoveryFault } from '../../../kernel/ts/src/mechanics/resource.ts';
@@ -208,11 +209,9 @@ function headOf(db: Db, format: Json) {
 }
 
 function saved(world: World, revision: number, meta: Meta, db: Db) {
-  if (
-    meta.format === 'loka-save-v2' &&
-    (!natural(revision) || !world.cartridge.manifest.time_policy)
-  )
-    throw new SyntaxError('malformed elapsed head');
+  const v2 = meta.format === 'loka-save-v2';
+  if (v2 && !natural(revision)) throw new SyntaxError('malformed elapsed head');
+  if (v2 && !world.cartridge.manifest.time_policy) throw new KernelError('no_time_policy'); // the release's fault: the save waits
   return { world, revision, meta, elapsed: loadElapsed(db, meta, world.state.clock) };
 }
 

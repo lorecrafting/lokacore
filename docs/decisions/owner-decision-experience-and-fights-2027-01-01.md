@@ -11,7 +11,11 @@ the [experience audit](../rnd/experience-audit-2027-01-01.md#7-questions-that-ar
 3. **Fights do not wait for the player.** No "Next round" and no setting for it: a round comes every six seconds. This
    replaces "may stand still while the reader asks" of [2026-12-31](owner-decision-fighting-skills-2026-12-31.md). That
    answer's other half, a fight standing still while the app is closed, was not asked again and stands. Build's Playtest
-   keeps its own button, for the author.
+   keeps its own button, for the author. There is no exception for a player who uses a screen reader (owner, asked
+   separately the same day).
+
+   **Six round buttons** in a fight instead of the four of 2026-11-05, and able to grow later for a richer, deeper fight
+   (owner, later the same day). The design: [the fight page](../design/fight-page-2027-01-01.md).
 
 **The experience**
 

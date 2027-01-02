@@ -18,5 +18,5 @@ test('the showcase night-inn checkpoint draws the dark page and a new moon in th
     drawn.find((n) => n.type === 'SafeAreaView').props.style.backgroundColor,
     color.dark.bg,
   );
-  assert.ok(b.text().includes('● heat'), b.text().slice(0, 200));
+  assert.ok(b.text().includes('● nine, heat'), b.text().slice(0, 200));
 });

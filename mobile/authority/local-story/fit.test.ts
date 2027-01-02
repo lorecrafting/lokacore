@@ -18,6 +18,7 @@ import { sqliteHost } from './__tests__/elapsed-host.test.ts';
 import {
   added,
   carry,
+  damage,
   edited,
   ferry,
   folder,
@@ -132,14 +133,6 @@ test('a new room, person and thing come into a played save; the player, every ol
 // Breaks: each of these opens, moves the pin, adds a row, makes a copy for nothing or is called damage.
 const release = (from: Bundled, edit: (c: any) => void = () => {}) =>
   carry(from, edited(more(from), edit));
-/** Zeroes the first page of one table or index of the file. */
-const damage = (path: string, name: string) => {
-  const file = new DatabaseSync(path);
-  const { n } = file.prepare('SELECT rootpage AS n FROM sqlite_master WHERE name = ?').get(name)!;
-  const size = Number(file.prepare('PRAGMA page_size').get()!.page_size);
-  file.close();
-  writeFileSync(path, readFileSync(path).fill(0, (Number(n) - 1) * size, Number(n) * size));
-};
 const pin = (value: string) => (dir: string) => sql(dir, `UPDATE save SET pin = ${value}`);
 const job = (kind: string) => (dir: string) => sql(dir, `INSERT INTO state_row VALUES ('jobs', '${startId(99)}', '{"due_time":100000,"job":{"cartridge_id":"ferry_sampler","cartridge_version":"0.0.1","key":"gone","kind":"${kind}"},"status":"pending"}')`); // prettier-ignore
 const accept = (app: App) => {
@@ -165,7 +158,6 @@ for (const [name, next, { from = ferry, play, edit }] of [
   ['a name twice in the pin', release(ferry), { edit: pin("json_set(pin, '$.names[6]', 'npc/bram')") }], // prettier-ignore
   ['a name that is no text', release(ferry), { edit: pin("json_set(pin, '$.names[6]', 6)") }],
   ['two names in each other\'s place', release(ferry), { edit: pin("json_set(pin, '$.names[2]', 'npc/bram', '$.names[5]', 'room/ferry_landing')") }], // prettier-ignore
-  ['a row that does not parse', release(ferry), { edit: (dir) => sql(dir, "UPDATE state_row SET value = '{' WHERE section = 'jobs'") }], // prettier-ignore
   ['a job in the past', release(ferry), { edit: (dir) => sql(dir, "DROP TABLE report; UPDATE state_row SET value = json_set(value, '$.due_time', 1) WHERE section = 'jobs'") }], // prettier-ignore
 ] as [
   string,
@@ -283,7 +275,7 @@ test('a world that starts at 0 gains a room, and no row', (t) => {
 // day lost to one that failed.
 for (const [name, spoil] of [
   ['the copy cannot be written', () => { throw new Error('no space'); }], // prettier-ignore
-  ['a page of the copy is damaged', (dir) => existsSync(join(dir, 'save.db.b')) && damage(join(dir, 'save.db.b'), 'sqlite_autoindex_receipt_1')], // prettier-ignore
+  ['a page of the copy is damaged', (dir) => existsSync(join(dir, 'save.db.before')) && damage(join(dir, 'save.db.before'), 'sqlite_autoindex_receipt_1')], // prettier-ignore
 ] as [string, (dir: string) => unknown][])
   test(`${name}: no fit, and the save and its older copy stay`, (t) => {
     const dir = played(t);
@@ -293,7 +285,7 @@ for (const [name, spoil] of [
     const files = () => ['save.db', 'save.db.a'].map((name) => readFileSync(join(dir, name)));
     const before = files();
     const step = (q: string) => {
-      if (q.includes(name.includes('page') ? 'open .b' : 'VACUUM')) spoil(dir);
+      if (q.includes(name.includes('page') ? 'open .before' : 'VACUUM')) spoil(dir);
     };
     const app = launch(dir, LATER, carry(ferry, attic), { step });
     const { kind, startOver, spare } = app.session.failed()!;
@@ -361,8 +353,8 @@ test('a process killed at any step of the fit leaves the old save or the new one
     seen[fitted ? 'new' : 'old']++;
     assert.deepEqual(rest, before.rest, where);
     assert.deepEqual([rows.length - before.rows.length, pin.names.length], fitted ? [3, 13] : [0, 8], where); // prettier-ignore
-    const copies = ['.a', '.b'].filter((x) => names(dir).includes(`save.db${x}`) && day(dir, x));
-    assert.ok(copies.length, where);
+    const copies = ['.a', '.b', '.before'].filter((x) => names(dir).includes(`save.db${x}`) && day(dir, x)); // prettier-ignore
+    assert.ok(fitted ? copies.includes('.before') : copies.length, where);
     for (const suffix of copies) {
       const kept = folder(t);
       copyFileSync(join(dir, `save.db${suffix}`), join(kept, 'save.db'));

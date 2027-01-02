@@ -30,14 +30,19 @@ const SECTIONS: [Section, string][] = [
 /**
  * The Contents: one Entity line per section.
  * - Use: the status line's Contents button.
- * - Rules: no status line; its foot is Back to World; a section it opens returns to it with Back to
+ * - Rules: the title stands at the top and the lines low, just above the foot, in a thumb's reach;
+ *   too tall, the page scrolls. No status line; its foot is Back to World; a section it opens returns to it with Back to
  *   Contents (book-ui.md, World and status entry).
  * - Story: SectionPages.stories.tsx
  */
 export function ContentsPage(p: { open: (section: Section) => void; world: () => void }) {
   return (
-    <Page title={LABEL.contents} foot={<Control label={LABEL.backToWorld} onPress={p.world} />}>
-      <View>
+    <Page
+      title={LABEL.contents}
+      fills
+      foot={<Control label={LABEL.backToWorld} onPress={p.world} />}
+    >
+      <View style={{ marginTop: 'auto' }}>
         {SECTIONS.map(([kind, label]) => (
           <EntityLine key={kind} name={label} onPress={() => p.open(kind)} />
         ))}

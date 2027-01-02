@@ -120,6 +120,7 @@ type PageProps = {
   onTitlePress?: () => void;
   scrollToEnd?: boolean;
   centred?: boolean; // centres the blocks vertically: the save error, the chapter card
+  fills?: boolean; // the content fills the page, so a block's `marginTop: 'auto'` stands it low: Contents
   paperless?: boolean; // its owner paints the paper, with something on it under the ink
   foot?: ReactNode;
   strip?: ReactNode; // fixed under the scroll, above the foot: the Combat hotbar
@@ -135,7 +136,8 @@ type PageProps = {
  *   when fixed (the room), left-aligned on every other page. A page that grows at the end follows
  *   its end while the reader is there (within `size.touch`); a reader scrolled up stays put until
  *   they press anywhere on the page, which follows its own result.
- * - States: scrolling title; fixed title; no title; centred (no game behind it).
+ * - States: scrolling title; fixed title; no title; centred (no game behind it); filled (Contents:
+ *   its lines stand low).
  * - Story: Page.stories.tsx
  */
 export function Page(p: PageProps) {
@@ -160,7 +162,8 @@ export function Page(p: PageProps) {
           padding: space.page,
           ...(p.fixedTitle && { paddingTop: space.xs }), // the title's own space.md below it, then this: 12 to the description
           gap: space.xl,
-          ...(p.centred && { flexGrow: 1, justifyContent: 'center' }),
+          ...((p.centred || p.fills) && { flexGrow: 1 }),
+          ...(p.centred && { justifyContent: 'center' }),
         }}
         onContentSizeChange={(_, h) => p.scrollToEnd && grown(h) && toEnd()}
         onLayout={(e) => laid(e.nativeEvent.layout.height) && p.scrollToEnd && toEnd()} // a line arriving in the foot shortens the view
