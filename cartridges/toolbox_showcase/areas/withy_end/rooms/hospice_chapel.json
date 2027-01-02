@@ -55,7 +55,8 @@
           },
           "description": "detail.chapel_font.waits"
         }
-      ]
+      ],
+      "liquid_source": "water"
     },
     "chapel_words": {
       "aliases": [

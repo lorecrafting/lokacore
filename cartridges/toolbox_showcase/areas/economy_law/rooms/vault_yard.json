@@ -13,7 +13,8 @@
       ],
       "description": "detail.yard_barrels",
       "title": "detail.yard_barrels.title",
-      "rating": 0
+      "rating": 0,
+      "liquid_source": "water"
     }
   }
 }

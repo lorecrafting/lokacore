@@ -1,17 +1,10 @@
 {
-  "name": "actions.pick_cliff_thyme",
-  "aliases": [
-    "gather"
-  ],
-  "reason": "reason.pick_herb",
+  "extends": "pick_cliff_thyme",
   "target": {
-    "kind": "detail",
     "room": "withy_green",
     "detail": "withy_well"
   },
-  "priority": 5,
   "policy": {
-    "op": "all",
     "items": [
       {
         "op": "not",
@@ -74,39 +67,6 @@
     ]
   },
   "check": {
-    "key": "pick_well_thyme",
-    "kind": "opposed",
-    "skill": "herbs"
-  },
-  "craft": {
-    "yield": {
-      "items": [
-        "cliff_thyme_01",
-        "cliff_thyme_02"
-      ],
-      "from": {
-        "in": "item",
-        "item": "withy_chest"
-      }
-    }
-  },
-  "outcomes": {
-    "success": {
-      "steps": [
-        {
-          "op": "event.emit",
-          "event": "withy_done"
-        }
-      ],
-      "narration": {
-        "actor": "narration.pick_cliff_thyme.success"
-      }
-    },
-    "failure": {
-      "steps": [],
-      "narration": {
-        "actor": "narration.pick_herb.failure"
-      }
-    }
+    "key": "pick_well_thyme"
   }
 }

@@ -94,4 +94,4 @@ replenish/yard_shelf from yard_crate
 
 ## Crosses the border
 Names other areas' rooms: undercroft.exits.up.to -> hub/crossroads_inn
-Names the root: statuses/growing (crate, hoard_chest, strongroom_chest, yard_crate); statuses/growing_croft (crate, hoard_chest, strongroom_chest, yard_crate); statuses/unseen (yard_hide); skills/stealth (hide, yard_hide)
+Names the root: statuses/growing (crate, hoard_chest, strongroom_chest, yard_crate); statuses/growing_croft (crate, hoard_chest, strongroom_chest, yard_crate); statuses/unseen (yard_hide); liquids/water (vault_yard); skills/stealth (hide, yard_hide)
