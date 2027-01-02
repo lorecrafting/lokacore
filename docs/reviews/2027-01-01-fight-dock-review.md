@@ -41,3 +41,17 @@ The dock itself holds still and the contract is right. The opener's list does no
 A phone, a real screen reader, and a live fight with three foes (the unit rows only).
 
 Verdict: CHANGES REQUIRED (S1, S2).
+
+## Fix disposition (the developer's, source head `c7301e149`)
+
+- **S1** fixed: the list starts at the top, a foe's spells open downward, a foe that falls leaves its space and the list's height
+  never shrinks while it is open. The web's focus no longer scrolls it. Stories, each red without its part: "Two taps on a foe" at
+  390 and on the small phone, "A foe falls, the list open", "The first foe falls, the list open". In the browser two taps 120 ms
+  apart cast nothing at 390, or at 375 with the larger text. Left: spells that open below the edge are scrolled to by hand, and a
+  Bandage that appears with the list open still moves the foes' rows, not the moves; no shipped cartridge has both.
+- **S2** not changed in the Book: the view drops the offer (`resolved` in `kernel/ts/src/commands/actions.ts` filters by `permits`; a
+  barred verb "is not listed", [mechanics.md](../system/mechanics.md)), so there is no reason to say. The smallest way to a word is
+  the engine's: list a barred Flee as unavailable with `invalid_state`, as a barred exit is; the dock already draws a refused Flee.
+  The PM decides.
+- **N1** left for slice 3b, named with Stand in [the design's 400 ms rule](../design/fight-page-2027-01-01.md#the-dock).
+- **N2** fixed: the list closes with its fight. Story "The next fight", red without it.
