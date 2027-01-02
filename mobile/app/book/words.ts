@@ -1,4 +1,4 @@
-// size: allow 335, the queue_full cause (loka-yv6fu.2); corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
+// size: allow 344, every foe of an absence (loka-x6t.46), the queue_full cause (loka-yv6fu.2); corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125), the kept save (zsnco, oehox)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -304,14 +304,23 @@ const sentence = (s: string) => s.replace(/^./, (a) => a.toUpperCase());
 // Navigation adds no duplicate heading. NPCs that leave or arrive while the player stays put
 // still have a meaningful status line; one that died in the decision (`events`) left a corpse and
 // the kill line told it. ponytail: inferred from the view; kernel schedule narration replaces it.
-export function comings(was: GameView, now: GameView, text: Say, events: Events = []): string[] {
+// `foes`: those met between the two views, whose ends the fight told.
+export function comings(
+  was: GameView,
+  now: GameView,
+  text: Say,
+  events: Events = [],
+  foes: string[] = [],
+): string[] {
   if (was.place.id !== now.place.id) return [];
   const dead = events.flatMap(({ payload: e }) => (e.type === 'entity_died' ? [e.victim_id] : []));
   const gone = (a: GameView, b: GameView) =>
     a.entities.filter((e) => e.kind === 'npc' && !b.entities.some((f) => f.id === e.id));
   return [
     ...gone(was, now)
-      .filter((e) => e.id !== was.combat?.opponent_id && !dead.includes(e.id))
+      .filter(
+        (e) => e.id !== was.combat?.opponent_id && !dead.includes(e.id) && !foes.includes(e.id),
+      )
       .map((e) => `${sentence(text(e.name))} leaves.`),
     ...gone(now, was).map((e) => `${sentence(text(e.name))} arrives.`),
   ];

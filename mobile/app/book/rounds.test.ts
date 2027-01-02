@@ -203,8 +203,24 @@ test('a fight closed over a recap keeps what is on the mind', () => {
   const [entry] = tell(['end'], {}, at(62, { combat: undefined })).log as any[];
   assert.deepEqual(
     entry.fight.map((l: any) => l.line),
-    ['hit 1', LABEL.onYourMind('mill'), 'end'],
+    ['hit 1', LABEL.onYourMind('mill is'), 'end'],
   );
+});
+
+// Break: of two foes killed in an absence, all but the first are told as gone too; or whoever else left is not.
+test('a foe killed in an absence has not left', () => {
+  const at = (time: number, foe: string | undefined, here: string[]) =>
+    view({
+      time,
+      recap_after: 30,
+      entities: here.map((id) => ({ id, kind: 'npc', name: id, actions: [] })),
+      combat: foe && { ...view().combat!, opponent_id: foe },
+    } as never);
+  const tell = made(at(0, undefined, ['wolf', 'bear', 'maud']));
+  tell(['hit'], {}, at(10, 'wolf', ['wolf', 'bear', 'maud']));
+  tell(['wolf dies'], {}, at(20, 'bear', ['bear', 'maud']), 'catching_up');
+  const { log } = tell(['bear dies'], {}, at(61, undefined, []));
+  assert.deepEqual((log.at(-1) as any).recap, ['wolf dies', 'bear dies', 'Maud leaves.']);
 });
 
 // Breaks: a fight that goes on after the recap has its rounds parted where the held ones began.

@@ -40,8 +40,8 @@ export const Open: Story = {
 };
 
 const notes = [
-  'You have The bounty still open.',
-  'You have The rock, The fire, The mill and 2 more on your mind.',
+  'The bounty is still open.',
+  'The rock, The fire, The mill and 2 more are on your mind.',
 ];
 
 // Breaks: the notes wait for the tap, or come before the heading; one line told has no heading to open it.

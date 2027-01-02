@@ -28,12 +28,17 @@ export function holding(s: Logs, was: GameView, now: GameView) {
   if (now.recap_after === undefined || s.retry) return undefined;
   // A room change (a death's recovery room) ends the recap: the rest of the settlement logs.
   const from = was.place.id === now.place.id ? was.time : Infinity;
-  return (s.away ??= { from, was, log: [], told: [] });
+  s.away ??= { from, was, log: [], told: [], foes: [] };
+  if (was.combat) s.away.foes.push(was.combat.opponent_id);
+  return s.away;
 }
 
-// Three names, in the view's order, then how many more.
-const named = (names: string[]) =>
-  names.slice(0, 3).join(', ') + (names.length > 3 ? LABEL.andMore(names.length - 3) : '');
+// Three names, in the view's order, then how many more: "A is", "A and B are", "A, B, C and 2 more are".
+function named(all: string[]) {
+  const names = all.length > 3 ? [...all.slice(0, 3), LABEL.more(all.length - 3)] : all;
+  const last = names.at(-1);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last} are` : `${last} is`;
+}
 
 /** The entry's last lines: the open quests the running head does not show, and the open hooks. */
 function notes(view: GameView, text: (key: string) => string): string[] {
@@ -62,8 +67,16 @@ export function settle(s: Logs, text: (key: string) => string) {
   // A second absence before any other line adds to the same entry, and its notes replace the old.
   const was = typeof last === 'object' && 'recap' in last ? last : undefined;
   // Comings and goings by who was here then and is now: someone back where they were is no news.
-  const recap = [...(was?.recap ?? []), ...away.told, ...comings(away.was, view, text)];
+  const recap = [
+    ...(was?.recap ?? []),
+    ...away.told,
+    ...comings(away.was, view, text, [], away.foes),
+  ];
   const left = notes(view, text);
+  // Only the newest recap says what is open: an older one keeps what happened (one with nothing else draws nothing).
+  for (const l of s.log)
+    if (typeof l === 'object' && 'recap' in l)
+      Object.assign(l, { notes: [], text: l.recap.length ? LABEL.awayRecap : '' });
   const entry = {
     recap,
     notes: left,

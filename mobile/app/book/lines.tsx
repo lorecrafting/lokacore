@@ -107,7 +107,7 @@ export function LogLines({
   lines.forEach((line, i) => {
     const n = gone + i;
     if (starts.has(n) && blocks.at(-1)![1].length) blocks.push([n, []]);
-    if (!keep || keep(line))
+    if (lineText(line) && (!keep || keep(line)))
       blocks.at(-1)![1].push(<LogLine key={n} line={line} fresh={n >= drawn} reword={reword} />);
   });
   const shown = blocks.filter(([, b]) => b.length);

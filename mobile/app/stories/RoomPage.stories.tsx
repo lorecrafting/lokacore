@@ -70,7 +70,7 @@ export const LongLog: StoryObj = {
   },
 };
 // The away recap as the presenter logs it: the log's last entry, collapsed (book-ui.md, Away
-// recap). Breaks: the recap draws above the log or open, or its heading does not open its lines.
+// recap). Breaks: the recap draws above the log or open, or without its note, or its heading does not open its lines.
 export const AwayRecap: StoryObj = {
   ...pageStory({
     ...RoomLongLogView,
@@ -78,8 +78,8 @@ export const AwayRecap: StoryObj = {
       ...RoomLongLogView.log,
       {
         recap: ['Maud leaves.', 'Maud arrives.', 'Maud leaves.'],
-        notes: [],
-        text: LABEL.awayRecap,
+        notes: ['The bounty is still open.'],
+        text: `${LABEL.awayRecap} The bounty is still open.`,
       },
     ],
   }),
@@ -91,6 +91,7 @@ export const AwayRecap: StoryObj = {
       taken.getBoundingClientRect().top,
     );
     await expect(canvas.queryByText(/Maud leaves/)).toBeNull();
+    await expect(canvas.getByText('The bounty is still open.')).toBeVisible();
     await userEvent.click(heading);
     await expect(canvas.getByText('Maud leaves. (2 times)')).toBeVisible();
     await expect(canvas.getByText('Maud arrives.')).toBeVisible();

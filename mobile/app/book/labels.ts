@@ -49,10 +49,10 @@ export const LABEL = {
   // The away recap's heading (toolbox row W27; wording pending designer, loka-x6t.14).
   awayRecap: 'While you were away',
   // Its two notes: the open quests, the topics not used yet, and the rest past three names
-  // (docs/design/coming-back-2027-01-01.md; words to come from the owner).
-  stillOpen: (names: string) => `You have ${names} still open.`,
-  onYourMind: (names: string) => `You have ${names} on your mind.`,
-  andMore: (n: number) => ` and ${n} more`,
+  // (docs/design/coming-back-2027-01-01.md); recap.ts joins the names and adds is or are.
+  stillOpen: (names: string) => `${names} still open.`,
+  onYourMind: (names: string) => `${names} on your mind.`,
+  more: (n: number) => `${n} more`,
   // The word field's sends (the Realm's room speech, loka-evzt); the Skills page's Spells.
   say: 'Say',
   shout: 'Shout',

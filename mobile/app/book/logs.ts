@@ -90,8 +90,8 @@ export type Logs = {
   fault?: string;
   title?: { id: string; said?: string }; // the Combat page's: a page turn remounts the page (combat-title.ts)
   // An open elapsed settlement: the view it began at, its held World entries, one per line, and those
-  // of them (`told`) that are no one's coming or going.
-  away?: { from: number; was: GameView; log: string[]; told: string[] };
+  // of them (`told`) that are no one's coming or going, and every foe met in it: a dead one has not left.
+  away?: { from: number; was: GameView; log: string[]; told: string[]; foes: string[] };
   ended?: GameView['combat']; // a closed encounter's page, until Back to World (book-ui.md, Closure)
   fell?: GameView['combat']; // the encounter the player died in: its page closes on Let go
   fight?: Fight; // the open fight's place in the room log, until its entry (rounds.ts)

@@ -28,10 +28,10 @@ other open quests, and what was heard and not used. Also, no entry is made when 
 | Line | Look | Drawn from | When |
 |--|--|--|--|
 | While you were away, show | as today: folded, a tap opens it | lines told during the absence | at least one was told |
-| [Still open:] The bounty. | narrated event (`type.log`, italic, `fg`) | titles of `journal` quests `active` or `objectives_complete`, without the one in the running head | at least one |
-| [On your mind:] the rock, Ibb's flower. | the same | labels of open hooks (below) | at least one |
+| The bounty is still open. | narrated event (`type.log`, italic, `fg`) | titles of `journal` quests `active` or `objectives_complete`, without the one in the running head | at least one |
+| The rock and Ibb's flower are on your mind. | the same | labels of open hooks (below) | at least one |
 
-Each list names three at most, in the view's order, then "and N more"; the Journal has them all. So the entry is two
+Each list names three at most, in the view's order, then "and N more"; the Journal has them all. Only the newest entry of a room's log shows them. So the entry is two
 short lines and a heading, however long the absence.
 
 **When.** Where a recap can come today: the settlement spanned `recap_after` (`settle`), 29 real minutes in the showcase.
@@ -198,7 +198,7 @@ compiler refuses `hours` without a calendar and a rate, without `used_when`, or 
 | More | time stopped after one game day, so it is the same hour as when the player left and the plan is as far off as then |
 
 So nobody finds a plan spoiled by a day away. The reopen card does not repeat the plan in the head; another plan is named
-under [On your mind:] as any hook.
+on the card ("is on your mind") as any hook.
 
 **Largest text, 375 by 667** (mock): a long objective takes four lines and the plan one, before the title. So a plan's
 name is about three words. **Screen reader:** the line is plain text and is not read as it counts. When a plan
@@ -226,9 +226,10 @@ ones. The same conversion would mend them.
 
 | Working name | Where |
 |--|--|
-| still open | reopen card, before quest titles |
-| on your mind | reopen card, before hooks |
-| and N more | reopen card, after three names |
+| "The sisters' book is still open." | reopen card, one quest |
+| "The sisters' book and The heir are still open." | reopen card, several quests |
+| "A, B, C and 2 more are still open." | reopen card, past three names |
+| "The heir is on your mind." (several: are) | reopen card, hooks |
 | take everything back | the card on one's own body |
 | all back; some left | the line after it: two |
 | the waking line, with `{place}` | showcase: replaces or follows `death.woke` |

@@ -2,9 +2,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GameView } from '../../packages/game-view/session.ts';
+import { effects, rig } from './__tests__/hook-rig.ts';
+import './__tests__/polish-book.test.ts'; // its loader reads the tsx
 import { LABEL } from './labels.ts';
 import type { Logs } from './logs.ts';
 import { settle } from './recap.ts';
+
+const { LogLines } = await import('./lines.tsx');
 
 // A long absence's view: quests by title, each with its state and journal text; topics, a hook `open`.
 type Quest = [title: string, state?: string, journal?: string];
@@ -32,7 +36,7 @@ const settled = (log: Logs['log'], view: GameView, told: string[] = [], was = vi
 // head's quest is named again, or one with no journal text is taken for it; a finished quest or a
 // topic that is no hook is named.
 test('an absence with nothing told names what is open and on the mind', () => {
-  const open = ['You have the dog, the bounty still open.', 'You have the rock on your mind.'];
+  const open = ['the dog and the bounty are still open.', 'the rock is on your mind.'];
   const view = back(
     [['dog', 'active', ''], ['letter'], ['bounty', 'objectives_complete'], ['cart', 'resolved']],
     [['badge'], ['rock', true]],
@@ -70,14 +74,14 @@ test('who came and who went is told by who they are, never by the words', () => 
   ]);
 });
 
-// Breaks: a fourth name is listed, or dropped without "more".
+// Breaks: a fourth name is listed, or dropped without "more"; three names run on without an "and".
 test('a note names three, then how many more', () => {
   const quests = ['head', 'a', 'b', 'c', 'd'].map((q): Quest => [q]);
   const topics = ['f', 'g', 'h'].map((t): [string, true] => [t, true]);
   const [entry] = settled([], back(quests, topics)).log;
   assert.deepEqual((entry as { notes: string[] }).notes, [
-    'You have the a, the b, the c and 1 more still open.',
-    'You have the f, the g, the h on your mind.',
+    'the a, the b, the c and 1 more are still open.',
+    'the f, the g and the h are on your mind.',
   ]);
 });
 
@@ -95,8 +99,32 @@ test('a second absence replaces the notes of the same entry', () => {
     ),
     ['wind'],
   );
-  const notes = ['You have the rock, the mill on your mind.'];
+  const notes = ['the rock and the mill are on your mind.'];
   const text = `${LABEL.awayRecap} ${notes[0]}`;
   assert.deepEqual(again.log, [{ recap: ['rain', 'wind'], notes, text }]);
   assert.deepEqual(again.merged, [text]);
+});
+
+// Breaks: each absence in a room leaves its own copy of a note in the log; an older entry loses what happened,
+// or one that had notes alone leaves a blank line, or the lines after it change their numbers.
+test('only the newest recap says what is open', (t) => {
+  effects(t);
+  const view = back([['letter'], ['bounty']]);
+  const { log } = settled([], view, ['rain']);
+  for (const told of [[], ['wind']]) settled((log.push('a press'), log), view, told);
+  const notes = ['the bounty is still open.'];
+  const text = `${LABEL.awayRecap} ${notes[0]}`;
+  assert.deepEqual(log, [
+    { recap: ['rain'], notes: [], text: LABEL.awayRecap },
+    'a press',
+    { recap: [], notes: [], text: '' },
+    'a press',
+    { recap: ['wind'], notes, text },
+  ]);
+  const page = rig(t)(() => LogLines({ lines: log })) as any;
+  const drawn = page.props.children.flatMap((block: any) => block.props.children);
+  assert.deepEqual(
+    drawn.map((l: any) => l.key),
+    ['0', '1', '3', '4'],
+  );
 });
