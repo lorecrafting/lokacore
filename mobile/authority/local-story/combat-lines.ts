@@ -1,7 +1,10 @@
 // Which of a receipt's lines are its fight's.
+import type { TextKey } from '../../../kernel/ts/src/contracts.gen.ts';
 import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
 import { fallLine } from '../../../kernel/ts/src/mechanics/death/lines.ts';
+import { ticksOf } from '../../../kernel/ts/src/mechanics/status/shared.ts';
 import type { Accepted, World } from '../../../kernel/ts/src/runtime/decision.ts';
+import type { NarrationRecord, RoundMark } from '../../packages/game-view/session.ts';
 
 type Lines = NonNullable<Accepted['narration']>;
 const bleedKeys = (w: World) =>
@@ -68,4 +71,76 @@ export function combatLines(w: World, d: Accepted, lines: Lines, ever = false) {
       ? [i]
       : [],
   );
+}
+
+/** What a fight's lines tell, by key, in a world whose player lines up moves (book-ui.md, Rounds). */
+function roundMarks(w: World, lines: Lines) {
+  const combat = w.cartridge.world?.combat;
+  if (!combat?.queue) return {};
+  const words = combat.narration;
+  const marks: readonly (readonly [RoundMark, readonly (string | undefined)[]])[] = [
+    ['harm', [words.npc_hit, ...(combat.tiers ?? []).map((t) => t.npc_hit)]],
+    // a bleed is only ever the player's (bleed/job.ts); its end is no harm
+    [
+      'harm',
+      Object.values(w.cartridge.bleeds ?? {}).flatMap(({ narration: n }) => [
+        n.applied,
+        n.refreshed,
+        n.tick,
+      ]),
+    ],
+    // `applied` and `tick` are the player's alone (status/shared.ts, job.ts); one that heals is no harm
+    [
+      'harm',
+      Object.values(w.cartridge.statuses ?? {}).flatMap((status) =>
+        ticksOf(status).some((t) => t.per_tick < 0)
+          ? [status.narration.applied, status.narration.tick]
+          : [],
+      ),
+    ],
+    [
+      'dropped',
+      Object.values(w.cartridge.scripted_actions ?? {}).map((a) =>
+        a.target.kind === 'move' ? a.reason : undefined,
+      ),
+    ],
+    ['count', Object.entries(words).map(([k, v]) => (k.includes('_volley') ? v : undefined))],
+    ['condition', (combat.conditions ?? []).map((c) => c.text)],
+  ];
+  const round = lines.flatMap((line, i) => {
+    const mark = marks.find(([, keys]) => keys.includes(line?.key))?.[0];
+    return mark ? [[i, mark] as const] : [];
+  });
+  return { round: Object.fromEntries(round) };
+}
+
+/** Where a receipt first tells a death: a foe's has one key, the player's the death's own or combat's. */
+function deathLine(w: World, lines: Lines) {
+  const words = w.cartridge.world?.combat?.narration;
+  const keys = [words?.npc_died, words?.player_died, fallLine(w)[0]?.key];
+  const at = lines.findIndex((l) => l?.key !== undefined && keys.includes(l.key));
+  return at < 0 ? {} : { death_line: at };
+}
+
+// A line told in another wording of its key counts as that key (kernel alternates.ts, vary).
+function asDeclared(w: World, lines: Lines): Lines {
+  const keys = Object.entries(w.cartridge.alternates ?? {});
+  return lines.map((line) => {
+    const key = keys.find(([, more]) => more.includes(line.key))?.[0];
+    return key ? { ...line, key: key as TextKey } : line;
+  });
+}
+
+/** What a narration record says of its receipt's fight: its lines, what they tell, and its first death's. */
+export function fightMarks(
+  w: World,
+  d: Accepted,
+  lines: Lines,
+): Pick<NarrationRecord, 'combat_lines' | 'round' | 'death_line'> {
+  const declared = asDeclared(w, lines);
+  const combat_lines = combatLines(w, d, declared);
+  return {
+    ...(combat_lines.length && { combat_lines, ...roundMarks(w, declared) }),
+    ...deathLine(w, declared),
+  };
 }

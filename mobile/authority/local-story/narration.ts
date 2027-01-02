@@ -6,7 +6,7 @@ import { bellCue } from '../../../kernel/ts/src/mechanics/bell/cue.ts';
 import { wakeDue } from '../../../kernel/ts/src/mechanics/death/job.ts';
 import { bodyOf, refString, type Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { NarrationRecord } from '../../packages/game-view/session.ts';
-import { combatLines } from './combat-lines.ts';
+import { fightMarks } from './combat-lines.ts';
 import { arrival, defenseEvidence } from './combat-receipt.ts';
 import { deedOf } from './deed-receipt.ts';
 import { dialogueDetail } from './dialogue-receipt.ts';
@@ -39,7 +39,7 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
       throw new Error('malformed JSON: invalid committed event evidence');
     defenseEvidence(d.events);
     const lines = d.narration ?? [];
-    const combat_lines = combatLines(s.world, d, lines);
+    const fight = fightMarks(s.world, d, lines);
     const pickup = corpsePickup(s, r, d);
     const died = d.events.some(
       (e) => e.payload.type === 'entity_died' && !e.payload.victim_definition,
@@ -59,7 +59,8 @@ export function narration(s: Story, command_id?: string): NarrationRecord | unde
       ...(wakeDue(s.world) !== undefined && { lies: true }),
       ...deed,
       ...(cue && { cue }),
-      ...(combat_lines.length && { combat_lines, ...arrival(s, lines) }),
+      ...fight,
+      ...(fight.combat_lines && arrival(s, lines)),
       ...(detail_id && { detail_id, ...(d.outcome === 'read' && { read: true }) }),
       ...(pickup && { pickup_name: s.world.entities[pickup.item_id].short }),
     } as NarrationRecord;

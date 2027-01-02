@@ -868,19 +868,35 @@
  "log": [
   "You arrive from the north.",
   "Another goblin joins the fight.",
-  "You quickly attack 2 times and hit once.",
+  {
+   "text": "You quickly attack 2 times and hit once.",
+   "mark": "count"
+  },
   "You hit a goblin.",
-  "A goblin has a few bruises.",
-  "A goblin quickly attacks 2 times and hits once.",
-  "A goblin hits you."
+  {
+   "text": "A goblin has a few bruises.",
+   "mark": "condition"
+  },
+  {
+   "text": "A goblin quickly attacks 2 times and hits once.",
+   "mark": "count"
+  },
+  {
+   "text": "A goblin hits you.",
+   "mark": "harm"
+  }
  ],
  "combatLog": [
   "Another goblin joins the fight.",
-  "You quickly attack 2 times and hit once.",
   "You hit a goblin.",
-  "A goblin has a few bruises.",
-  "A goblin quickly attacks 2 times and hits once.",
-  "A goblin hits you."
+  {
+   "text": "A goblin has a few bruises.",
+   "mark": "condition"
+  },
+  {
+   "text": "A goblin hits you.",
+   "mark": "harm"
+  }
  ],
  "details": {}
 }

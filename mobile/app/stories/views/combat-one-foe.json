@@ -830,22 +830,44 @@
  "log": [
   "You arrive from the south.",
   "a boar grunting",
-  "You quickly attack 2 times and hit once.",
+  {
+   "text": "You quickly attack 2 times and hit once.",
+   "mark": "count"
+  },
   "You hardly hit the boar.",
-  "The boar has a few bruises.",
-  "The boar quickly attacks 2 times and hits once.",
-  "The boar hits you.",
-  "You are bleeding.",
+  {
+   "text": "The boar has a few bruises.",
+   "mark": "condition"
+  },
+  {
+   "text": "The boar quickly attacks 2 times and hits once.",
+   "mark": "count"
+  },
+  {
+   "text": "The boar hits you.",
+   "mark": "harm"
+  },
+  {
+   "text": "You are bleeding.",
+   "mark": "harm"
+  },
   "The tusk leaves a scar that will not fade.",
   "the iron smell of your own blood"
  ],
  "combatLog": [
-  "You quickly attack 2 times and hit once.",
   "You hardly hit the boar.",
-  "The boar has a few bruises.",
-  "The boar quickly attacks 2 times and hits once.",
-  "The boar hits you.",
-  "You are bleeding.",
+  {
+   "text": "The boar has a few bruises.",
+   "mark": "condition"
+  },
+  {
+   "text": "The boar hits you.",
+   "mark": "harm"
+  },
+  {
+   "text": "You are bleeding.",
+   "mark": "harm"
+  },
   "The tusk leaves a scar that will not fade."
  ],
  "details": {}

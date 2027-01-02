@@ -112,6 +112,7 @@ export function mounted(initial: GameView, recovered?: ReturnType<Game['lastNarr
           combat_lines: fight ? [0, 1] : [0], // mutate-skip: test harness, moved unchanged from combat_flow.test.ts
           ...(fight && { arrival: 1 }),
           ...(line === 'combat.death' && { died: true }),
+          ...(line === 'combat.result' && { death_line: fight ? 1 : 0 }),
         } as never;
       listener?.({ kind: 'state', projection: projection(), status } as never);
     },
