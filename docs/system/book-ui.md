@@ -1189,6 +1189,9 @@ wordless twin of Cast with that word); the receipt's lines land in the log and t
 exposed disabled, still focusable and pressable; the press sends nothing and shows the slot's `reasonSentence`
 once, as an unavailable card does. Cooling: barred until the cooldown ends; the engine refuses an early press
 (action `cooldown`), and the Book never lets one through to be refused.
+A [move](mechanics.md#moves-loka-yv6fu2) is the exception: the GameView offers a cooling one as available, without its
+pair, so its slot is drawn ready and a press lines it up. The moves waiting, and `clear_queue`, draw nowhere yet; the
+design is [the fight page](../design/fight-page-2027-01-01.md).
 
 **Cooldown timing.** The wedge shows the share of the cooldown already elapsed and reaches full ink at the end;
 the presenter keeps no clock and projects from the confirmed view's `time`, as the condition ring does
