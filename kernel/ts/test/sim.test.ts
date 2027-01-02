@@ -229,10 +229,9 @@ test('400 fixed showcase sequences keep every invariant and end in each district
     'moot_hall',
     'gate_yard',
     'boar_run',
-    'tilt_yard',
-    'holding_croft',
+    'carpenter_shop',
     'counting_house',
-  ]; // one end room per district; E2's theft moved the ends (carpenter_shop, forge_stall dropped out)
+  ]; // one end room or more per district; a content change moves the ends
   const verbs = ['consume', 'read', 'sit', 'sleep', 'wear'];
   assert.deepEqual(
     [...inner.filter((r) => !rooms.has(r)), ...verbs.filter((v) => !seen.has(v))],

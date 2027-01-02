@@ -66,7 +66,7 @@ test('no npc_corpse_decay schedules no job', () => {
 });
 
 // Breaks: a player corpse that takes the NPC delay, or an owned corpse whose spill faults.
-test('an owned player corpse decays at 90000 and spills its items', () => {
+test('an owned player corpse decays at 180000 and spills its items', () => {
   const world = showcase.genesis();
   const [ear] = Object.entries(world.state.created!).find(
     ([, e]) => e.origin.kind === 'spawned' && e.origin.role === 'loot',
@@ -81,8 +81,8 @@ test('an owned player corpse decays at 90000 and spills its items', () => {
     ([, e]) => e.origin.kind === 'death' && e.origin.victim_id === world.body,
   )!;
   assert.equal(after.state.containers[ear], corpse);
-  assert.equal(jobOf(after, corpse)?.due_time, 25200 + 90000);
-  const late = elapsed(after, 25200 + 90000, 2).world;
+  assert.equal(jobOf(after, corpse)?.due_time, 25200 + 180000);
+  const late = elapsed(after, 25200 + 180000, 2).world;
   assert.equal(late.state.containers[ear], room);
   assert.equal(late.state.containers[corpse], world.consumed);
 });

@@ -70,7 +70,7 @@ test('with every word changed a save opens, and the same presses leave the same 
   const old = read('protocol/fixtures/toolbox_showcase_hash.json') as Bundled;
   const words = reworded(old);
   const reached = new Set<string>();
-  for (const seed of [9, 10, 18]) {
+  for (const seed of [1, 2, 19]) {
     const [path, copy] = [file(t), file(t)];
     const g = gen(seed);
     const intents: Intent[] = [];

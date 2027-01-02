@@ -12,9 +12,10 @@ const path = (key: string, c = source) => questPath(c, at('quest', key));
 // Breaks: another quest's answer or rule counted; an answer in the quest's own conversation not an ending; the time
 // limit's outcome left out, or taken for an ending; what answers the quest taken for what ends it.
 test('what starts, ends, fails and answers each quest', () => {
-  const [offer, letter] = [at('dialogue', 'reeve_talk'), at('dialogue', 'wat_letter')];
+  const letter = at('dialogue', 'wat_letter');
+  const offers = ['reeve_cheat', 'reeve_met', 'reeve_talk']; // each greeting that still offers the letter
   assert.deepEqual(path('carry_letter'), {
-    starts: [{ ref: offer, answer: 'accept' }],
+    starts: offers.map((k) => ({ ref: at('dialogue', k), answer: 'accept' })),
     endings: [
       { outcome: 'burn', by: [{ ref: letter, answer: 'burn' }] },
       { outcome: 'deliver', by: [{ ref: letter, answer: 'deliver' }] },

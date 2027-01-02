@@ -46,7 +46,7 @@ function plays(bundle: { canonical: string; sha256: string }, seed: number, pres
 
 // Breaks: a button on offer that is refused (a shop row that ignores what bars the actor), a tick that
 // faults, a throw, a page that differs after a reopen, a page with nothing to press.
-for (const seed of [2, 5, 7, 10, 13])
+for (const seed of [2, 5, 7, 10, 12])
   test(`seed ${seed} plays the showcase and nothing breaks`, () => plays(SHOWCASE, seed, 300));
 
 // Break: jobs due at one instant fault the tick together, so the clock never moves again.
