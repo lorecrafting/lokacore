@@ -11,6 +11,7 @@
     "room": "withy_sickroom"
   },
   "mass_grams": 10,
+  "give_allowed": false,
   "words": {
     "bare": "item.press_key.bare",
     "article": "a"

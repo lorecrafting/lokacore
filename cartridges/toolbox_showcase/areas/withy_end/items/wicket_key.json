@@ -11,6 +11,7 @@
     "npc": "corm"
   },
   "mass_grams": 60,
+  "give_allowed": false,
   "words": {
     "bare": "item.wicket_key.bare",
     "article": "an"

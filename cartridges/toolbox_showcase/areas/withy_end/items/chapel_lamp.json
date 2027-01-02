@@ -11,6 +11,7 @@
     "room": "hospice_chapel"
   },
   "mass_grams": 300,
+  "give_allowed": false,
   "tags": [
     "lamp"
   ],

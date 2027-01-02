@@ -10,6 +10,7 @@
     "room": "withy_store"
   },
   "mass_grams": 60,
+  "give_allowed": false,
   "tags": [
     "sharp",
     "metal"
