@@ -226,12 +226,17 @@ shortcut. Movement and position admission remain kernel-owned.
 Buttons and gestures capture the offered action and interaction context when drawn or granted.
 Before a fresh invocation, the presenter may refresh the token only if no player invocation
 has been confirmed since capture and the exact action remains available: same action key, ordered target IDs and structured input, same actor and room, and
-unchanged pending choice/continuation, scene, combat and detail membership context. Movement also retains its
+unchanged pending choice/continuation, scene, encounter (`encounter_id`) and detail membership context. Movement also retains its
 projected destination and door state; position controls retain their drawn position. Elapsed-only
 clock/resource updates therefore do not strand unchanged controls. A changed room, unavailable
 exit, departed target, altered choice or other changed interaction context keeps its old token:
 the authority refuses the stale invocation, the Book redraws and nothing acts. No substituted
 target, extra movement or optimistic success is permitted. The clock and schedules keep running.
+
+A round does not spend a fight's buttons: the foe's condition and the queued moves are no part of the
+context, so a press made as a round lands acts while the same encounter still offers that action on the
+same targets. Otherwise the refusal says so in the log. Once its fight has closed, a fight's button does
+nothing and logs no line ([design](../design/fight-page-2027-01-01.md#3-a-press-while-the-round-is-being-told)).
 
 A scene's Continue carries the scene identity and line shown when
 drawn. A changed line or scene remains stale even if the presenter obtains a fresh

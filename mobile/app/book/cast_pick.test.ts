@@ -183,6 +183,8 @@ test('Spells keeps every learned word, in one order, whatever can be cast', () =
   const talking = drawn([open('ember'), lux], [], { choice: {} });
   const now = "You can't do that—not now.";
   assert.deepEqual(reasons(talking), [now, now]);
+  const fighting = drawn([open('ember'), lux], [cast], { combat: {} }); // the hotbar's Cast twin
+  assert.deepEqual(reasons(fighting), [now, now]);
 });
 
 // Breaks: one list per foe each with its own open state, so two lists open at once

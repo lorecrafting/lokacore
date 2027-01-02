@@ -31,12 +31,10 @@ type Cooldown = { ends_at?: number; duration?: number };
 export type Slot = { key: string; label: string; reason: string; b?: Button } & Cooldown;
 
 // The fillers in GameView order: untargeted scripted actions not the page's own, then the untargeted
-// spell words (never an aimed one) while Cast is available, each sending Cast with its word as
-// the Skills page's cards do, with no pick mark, so the page keeps the strip. A fight is wordless
-// (buttons.ts), so no Cast twin is projected: the press is built here, under the view's token.
+// spell words (never an aimed one) while Cast is available, each sending Cast's wordless twin with its
+// word as the Skills page's cards do, with no pick mark, so the page keeps the strip.
 export const slotsOf = (view: GameView, buttons: Button[], text: (key: string) => string) => {
-  const cast = view.actions.some((a) => a.action_key === 'cast' && a.available);
-  const token = buttons[0]?.token;
+  const cast = buttons.find((b) => b.action_key === 'cast');
   const cooldown = (e: { available: boolean } & Cooldown) =>
     e.ends_at === undefined ? {} : { ends_at: e.ends_at, duration: e.duration };
   const slots: Slot[] = [
@@ -57,7 +55,7 @@ export const slotsOf = (view: GameView, buttons: Button[], text: (key: string) =
           key: s.word,
           label,
           reason: why(s, text),
-          b: { label, action_key: 'cast', target_ids: [], input: { word: s.word }, token },
+          b: cast && { ...cast, label, input: { word: s.word } },
           ...cooldown(s),
         };
       }),
