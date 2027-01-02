@@ -2,7 +2,7 @@ import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 // @ts-expect-error the app has no Node types; the e2e runner is Node
 import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { chromium, type CDPSession } from 'playwright';
 import { LABEL } from '../book/labels.ts';
 
 // In the page: press `from` and watch until the leaving page and its curl have gone (or it faded
@@ -45,6 +45,14 @@ const turn = async ({ from, to }: { from: string; to: string }) => {
     }
   }
   return { curl, hit, stayed, focused, reachable, first: progress[0] ?? null };
+};
+
+// What of a kind is still alive in the tab after a forced collection.
+const alive = async (tab: CDPSession, name: 'Documents' | 'Nodes') => {
+  await tab.send('HeapProfiler.collectGarbage');
+  await tab.send('HeapProfiler.collectGarbage');
+  const { metrics } = await tab.send('Performance.getMetrics');
+  return metrics.find((m) => m.name === name)!.value;
 };
 
 // Records the progress each curl shader is built with (CanvasKit's, as the preview runs it) into
@@ -106,15 +114,67 @@ test('turned pages are let go', async ({ app, screen, browser }) => {
     }
     expect(curls).toBe(4);
     await page.waitForTimeout(500); // the last picture is freed two frames after its curl
-    await tab.send('HeapProfiler.collectGarbage');
-    await tab.send('HeapProfiler.collectGarbage');
-    const { metrics } = await tab.send('Performance.getMetrics');
-    const documents = metrics.find((m) => m.name === 'Documents')!.value;
+    const documents = await alive(tab, 'Documents');
     const pages = await page.evaluate(
       () => (globalThis as any).left.filter((l: WeakRef<Element>) => l.deref()).length,
     );
     expect(documents).toBeLessThanOrEqual(3); // the page, and at most the last turn's picture
     expect(pages).toBeLessThanOrEqual(1);
+  } finally {
+    await own.close();
+  }
+});
+
+// Counts every drawing context asked for, from the page's first script on.
+const countDrawn = () => {
+  (globalThis as any).drawn = 0;
+  for (const Canvas of [HTMLCanvasElement, OffscreenCanvas] as any[]) {
+    const get = Canvas.prototype.getContext;
+    Canvas.prototype.getContext = function (...args: unknown[]) {
+      (globalThis as any).drawn++;
+      return get.apply(this, args);
+    };
+  }
+};
+
+// Breaks (loka-egye0): a status icon is drawn anew at each tick of the clock though nothing of it changed, each draw in a
+// new WebGL context that is never let go; or a tick leaves elements behind. Its own browser, as above.
+test('a quiet page with a timed status draws nothing and keeps nothing', async ({
+  app,
+  screen,
+  browser,
+}) => {
+  await app.open('/');
+  await expect(screen.getByRole('button', 'Crossroads Inn, look')).toBeVisible({ timeout: COLD });
+  const own = await chromium.launch();
+  try {
+    const page = await own.newPage({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'reduce', // no curl, which draws on a canvas too
+    });
+    await page.addInitScript(countDrawn);
+    await page.goto(await browser.url());
+    const press = (name: RegExp) => page.getByRole('button', { name }).first().click();
+    await page.getByRole('button', { name: 'Crossroads Inn, look' }).waitFor({ timeout: COLD });
+    for (const name of [/loaf/, /^Take/, /opens Contents$/, /^Inventory, open/, /loaf/, /^Eat/])
+      await press(name);
+    await page.locator('[aria-label^="well fed"] :is(svg, canvas)').first().waitFor();
+    await page.waitForTimeout(1000); // the page is still: what the meal wrote has come in
+    const tab = await page.context().newCDPSession(page);
+    await tab.send('Performance.enable');
+    const count = async () => ({
+      nodes: await alive(tab, 'Nodes'),
+      ...(await page.evaluate(() => ({
+        drawn: (globalThis as any).drawn as number,
+        name: document.querySelector('[aria-label^="well fed"]')?.getAttribute('aria-label'),
+      }))),
+    });
+    const was = await count();
+    await page.waitForTimeout(10_000); // 40 ticks
+    const now = await count();
+    expect(now.name).not.toBe(was.name); // the clock ran
+    expect(now.drawn).toBe(was.drawn);
+    expect(now.nodes).toBeLessThanOrEqual(was.nodes + 5);
   } finally {
     await own.close();
   }
