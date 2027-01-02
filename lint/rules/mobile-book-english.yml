@@ -10,6 +10,7 @@ ignores:
   - mobile/app/book/Body.tsx
   - mobile/app/book/Book.tsx
   - mobile/app/book/Combat.tsx
+  - mobile/app/book/Dock.tsx
   - mobile/app/book/DiscoveredMap.tsx
   - mobile/app/book/DreamPage.tsx
   - mobile/app/book/Footer.tsx

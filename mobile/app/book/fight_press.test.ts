@@ -60,3 +60,17 @@ test('a press made as the fight closes does nothing', (t) => {
     assert.equal(f.lines(), ended);
   }
 });
+
+// Breaks: the press of a Flee that cannot be used says nothing, or only in the room's log, which the fight hides.
+test("a Flee with no way out says so in the fight's log", (t) => {
+  const f = fight(t, () => den(40, 100, true));
+  const was = f.b.p.screen().log.length;
+  f.b.refuse('Flee');
+  const line = f.b.p.screen().combatLog.at(-1);
+  assert.deepEqual(line, {
+    kind: 'refused',
+    reason: 'not now',
+    text: "You can't do that\u2014not now.",
+  });
+  assert.equal(f.b.p.screen().log.length, was);
+});

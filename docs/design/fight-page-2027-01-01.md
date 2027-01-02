@@ -1,7 +1,8 @@
 # The fight page
 
 Design for slices 2 and 3 of the [combat design](combat-round-2026-12-31.md#6-the-page-at-390-wide) (loka-yv6fu.9). It
-replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slice 2a is built
+replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01. Slices 2a and 2b are
+built, but for the double press on Stand and on the attack card, which comes with 3b
 ([book-ui.md](../system/book-ui.md#live-combat-response-m6-a)).
 
 **Settled by the owner, not reopened:** a round every six seconds that waits for nobody
@@ -23,8 +24,9 @@ the number of places is one named value that nothing else repeats, and the opene
 - **Components, all existing:** `Page`, `LogLines`, `ActionCard`, `Hotbar`, `PickList`, `Control`, `AwayRecap`. New: the
   **queue row**, one button. No new token.
 
-**A world without moves** (no `world.combat.queue`) keeps today's fight page: every line, cards in the scroll, four
-slots, no dock. Only the press fix (section 3) and the room page's entry (section 6) reach it.
+**A world without moves** (none in its cartridge, `world.combat.queue` set or not) keeps today's fight page: every
+line, cards in the scroll, four slots, no dock. Only the press fix (section 3) and the room page's entry (section 6)
+reach it.
 
 ## The dock
 
@@ -102,7 +104,8 @@ places; the other two are today's empty rings, and later moves fill them without
 | Four fixed places | Safe, but with eight moves ready the answer may be in the list: three presses with Clear |
 
 **Flee and Stand share a place.** A double press on Stand must not become Flee. So a button that has just replaced
-another there takes no press for `motion.settle.duration` (400 ms). It is drawn as usual at once.
+another there takes no press for `motion.settle.duration` (400 ms). It is drawn as usual at once. The same rule covers
+the attack card: two quick taps on "Attack the other goblin" turn the player there and back (slice 3b, with Stand).
 
 ## 3. A press while the round is being told
 
@@ -140,7 +143,7 @@ every move and untargeted word (the discs' own too, with their names), the banda
 on…**. A press sends and closes it, as today. A round that comes while it is open does not close it.
 - **The foe's states** (off balance, on guard) get no chip. Its round says it: "Your foe staggers, off balance."
 - **The engine must tell two things more**, a small GameView change: how many moves may be lined up, on `CombatView`, only
-  where the world has a queue (slice 2b; today the Book cannot tell whether a world has moves); and `ends_at` and
+  where the world has a move (slice 2b; today the Book cannot tell whether a world has moves); and `ends_at` and
   `duration` on a cooling move (slice 3b; today it comes as plainly available, so its disc looks ready).
 
 ## 5. An answer in one press

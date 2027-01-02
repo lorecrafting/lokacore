@@ -681,7 +681,7 @@ and confirmed receipt routing. There is no separate storage session or recipient
 
 Rows keep the GameView's order. When one list holds pairs of more than one scripted action, each row reads the scripted action's authored label and the other object ("Douse with the bucket", "Fill from the trough" on the cart; "Douse the cart" under Use on…), so two pairs of one tool never read alike. Two things that share a name stay two rows, each bound to its own EntityId, never merged, with no invented suffix: a row shows the item's projected state (empty, full) as its quiet note when the GameView projects one, otherwise the rows stay identical in listed order (PM 2026-10-23). A row's accessible name is its shown label, then the action ("bucket, douse the cart"). Unavailable rows: a use pair refused `cooldown` is one [unavailable](#unavailable-actions) row under the tool's name; under Use on…, one row per scripted action, `Fish in`, whatever its targets; a refused aimed spell is an unavailable row under its target's name; any other refused use pair and every refused Give pair is no row. An option whose list would have no row is not drawn, and the Book never infers usability; an option shown with only unavailable rows still draws.
 
-The option is an Action card that sends nothing: a press opens its list in the page's flow directly beneath it, and focus moves to the first row; the option reads as expanded while open. The option again, Escape from anywhere in the list, or the device's Back (Android back, browser back) closes it unsent and returns focus to the option; Back closes an open list before it leaves the page (PM 2026-10-23). Device Back is not built yet: the Book has no Back handling on native or web (loka-x6t.113); until then the option and Escape close the list. One list is open at a time: opening another closes the first. Leaving the page by any route closes it, and a reopened page starts closed. A redraw keeps the list open with the latest rows; when it would be empty the option goes and focus moves to the page title.
+The option is an Action card that sends nothing: a press opens its list in the page's flow directly beneath it, and focus moves to the first row; the option reads as expanded while open. The option again, Escape from anywhere in the list, or the device's Back (Android back, browser back) closes it unsent and returns focus to the option; Back closes an open list before it leaves the page (PM 2026-10-23). Device Back is not built yet: the Book has no Back handling on native or web (loka-x6t.113); until then the option and Escape close the list. One list is open at a time: opening another closes the first, but for the foes' in [the fight's dock](#live-combat-response-m6-a), where that would move a row under the thumb. Leaving the page by any route closes it, and a reopened page starts closed. A redraw keeps the list open with the latest rows; when it would be empty the option goes and focus moves to the page title.
 
 A row press (or Enter on a focused row) sends that pair under [live action freshness](#live-action-freshness); nothing sends while an action is pending, and the list stays as it is. A confirmed accepted pick closes the detail page back to World and adds the receipt's authored narration to the World log once; without narration the Book writes one line from [`words.ts`](../../mobile/app/book/words.ts) with the original projected names: **You give an apple to the farmer.** (Give), **You douse the cart with the bucket.** (a use pair: the scripted action's authored label, first letter lowercased, then target and tool), **You cast lux on the cart.** (a spell). The existing [Announcements](#announcements) region reads it; the list adds no live region of its own. A refused pick keeps the page, closes the list, returns focus to the option, and the refusal shows as a refused line in that page's history; a stale pick redraws and nothing acts. An item the pick consumes follows the [consumed-item](#item-details-and-takedrop) line rule, which already ends in World. Put keeps its concrete pair button.
 
@@ -1047,12 +1047,33 @@ Attack initiates combat from the NPC page. During an open encounter it is offere
 [target choice](mechanics.md#target-choice-in-the-same-room-toolbox-row-6a): the combat page then draws one Action card
 for each other foe the view offers it on, naming the foe ("Attack the goblin"), after Flee and the bandage and before
 the spell lists. Never one for the foe being fought, and a foe that dies or leaves takes its card along. A press keeps
-the page, which logs the turn. Two foes of one name read alike (known limit).
+the page, which logs the turn. Two foes of one name read alike (known limit), except in the dock below.
 Flee lets the engine choose a random currently legal exit; success shows the actual resulting
 room. Stand, Flee, a bandage, Attack on another foe and each foe's pick lists appear as a vertical dialogue-style list below the log inside
 the same ScrollView; the player's skills and untargeted spell words are the page's one fixed strip, the
 [Combat hotbar](#combat-hotbar) (owner 2026-11-05). No unavailable or future skill actions are invented. World time continues
 while the combat page is open.
+
+**The fight's dock** ([design](../design/fight-page-2027-01-01.md#the-dock)). In a world with moves (`CombatView.moves`)
+nothing above is a card in the scroll: what a player presses stands in a dock under the log, and the log alone grows
+and shrinks, its title and lines at the bottom of its scroll. From the top, each in a place that keeps its height when
+empty:
+- **The warning's** two lines, never pressable; its words are to come.
+- **Attack on the next foe**, from the moment a second foe is in the fight to its end: the first foe after the one
+  fought, in the fight's own order and round again, that the view offers Attack on. It reads "Attack the wolf"; a foe of
+  the same name as the one fought is "the other goblin" when two are alike, "another goblin" when more are.
+- **Flee**, or **Stand** while the player is down. One that cannot be pressed keeps its height: its reason goes to
+  the fight's log, and is read once.
+- **A touch's height** kept for the moves that wait.
+- **The [Combat hotbar](#combat-hotbar)**, always there, with the other slots' list behind its opener.
+
+The opener's list lies over the log, from the dock up, in its own scroll: the slots, then the bandage, then each foe's
+**Cast a spell on**. Each foe's spells open and close by themselves. Its rows start at the top and stay where they
+are: a foe's spells open downward, and one that falls leaves its space, so a second tap lands on the row the first
+did; spells that open below its edge are scrolled to. A round does not close it; a press does, unless a save is
+pending, and so does the end of the fight. When the fight closes the dock's places go blank at the same height and its
+one control (Back to World, or Let go) stands where the warning did, so a press made as the fight ends meets nothing;
+the status line a death hides leaves its height too. A world without moves has no dock: its page is as above.
 
 **Rounds.** The page follows its newest line as other growing pages do (Page: it follows the end
 while the reader is there; a reader scrolled up to an earlier round stays put until they press), so a round's lines
@@ -1247,6 +1268,9 @@ Space presses; the opener's list takes Tab, Shift-Tab, Enter, Space and Escape a
 button named by its action's text (the key's words, no caption); a barred or cooling slot adds its reason word
 to the name and exposes disabled, as [unavailable actions](#unavailable-actions) do. A cooldown ending is silent (no
 announcement; the ink is back); a refused press reads its reason sentence once in the polite region, as cards do.
+
+**In a world with moves** the strip is the last row of [the fight's dock](#live-combat-response-m6-a): it is there
+whatever it holds, and its opener's list lies over the log, with the bandage and each foe's spells in it.
 
 **Word bar and chips.** No chip row in the game-world pane (owner 2026-10-23); the hotbar is the only in-fight
 place a spell word is cast from, and the Skills page's **Spells** section ([Word bar](#word-bar)) is unchanged

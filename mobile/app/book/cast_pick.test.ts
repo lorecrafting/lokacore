@@ -10,10 +10,11 @@ import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
 import { book, nodes } from './__tests__/polish-book.test.ts';
 
 const { SkillsPage } = await import('./skills.tsx');
+const { LABEL } = await import('./labels.ts');
 
 // The showcase with flamma and lux known from the start, the game starting in a lit crypt beside the wight (8 hp,
 // one flamma kills it) and the lantern, with `ash` ash for lux. `den` starts in the goblin den
-// instead, with flamma's wight-only policy negated so each goblin offers it.
+// instead, with flamma's wight-only policy negated so each goblin offers it, in a world without moves (no dock).
 function cartridge(ash = 0, den = false, luxCooldown = 0) {
   const dir = mkdtempSync(join(tmpdir(), 'loka-cast-pick-'));
   const source = new URL('../../../cartridges/toolbox_showcase', import.meta.url);
@@ -30,8 +31,11 @@ function cartridge(ash = 0, den = false, luxCooldown = 0) {
     for (const spell of ['areas/magic/actions/flamma', 'actions/lux'])
       edit(`${spell}.json`, (j) => (j.target.learned = 'known_here'));
     edit('cartridge.json', (j) => (j.entry = den ? 'chief_den' : 'crypt'));
-    if (den)
+    if (den) {
       edit('areas/magic/actions/flamma.json', (j) => (j.policy = { op: 'not', item: j.policy }));
+      for (const move of ['guard', 'strong_blow', 'break'])
+        rmSync(join(dir, `areas/combat/actions/${move}.json`));
+    }
     if (luxCooldown) edit('actions/lux.json', (j) => (j.cooldown = luxCooldown));
     edit('resources.json', (j) => (j.resources.ash.start = ash));
     edit('areas/magic/rooms/crypt.json', (j) => delete j.dark_description);
@@ -74,6 +78,7 @@ test("a foe's list casts on the Combat page, into its log, until the foe dies", 
   b.tap('Take the lantern'); // lux is offered on the held lantern, never on the foe
   b.tap('wight, open');
   b.tap('Attack a wight');
+  b.tap(LABEL.hotbarOpener); // the dock's list holds the foe's spells
   assert.ok(!b.labels().includes('Lux, cast on…'), "only the foe's own spells in its list");
   b.tap('Cast a spell on the wight…'); // named by the foe, with no foe line above it
   b.tap('Flamma, cast flamma on a wight'); // the wight lives: the fight goes on
@@ -83,6 +88,7 @@ test("a foe's list casts on the Combat page, into its log, until the foe dies", 
   );
   assert.ok(b.p.screen().combatLog.includes(FLAMMA));
   assert.ok(b.p.screen().log.includes(FLAMMA), 'the room log is the full record, combat too');
+  b.tap(LABEL.hotbarOpener);
   b.tap('Cast a spell on the wight…');
   b.tap('Flamma, cast flamma on a wight');
   assert.ok(b.labels().includes('Back to World'), 'the closed fight keeps its page');
@@ -188,7 +194,7 @@ test('Spells keeps every learned word, in one order, whatever can be cast', () =
 });
 
 // Breaks: one list per foe each with its own open state, so two lists open at once
-// (book-ui.md Pick list: one list open at a time).
+// (book-ui.md Pick list: one list open at a time; the dock's are the exception, CombatDock.stories.tsx).
 test("opening a second foe's Cast a spell… closes the first", (t) => {
   const b = book(cartridge(0, true) as never);
   t.after(() => b.sql.close());

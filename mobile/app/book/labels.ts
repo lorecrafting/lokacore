@@ -95,6 +95,9 @@ export const LABEL = {
   yourOrder: 'Your order',
   // A foe's definite article on the Combat page, "Cast a spell on the goblin…" (loka-6qi).
   the: 'the',
+  // The dock's Attack on a foe of the same name as the one fought: two alike, three or more; words to come from the owner.
+  theOther: (foe: string) => `the other ${foe}`,
+  another: (foe: string) => `another ${foe}`,
   // Page titles and the Contents lines (Menu.tsx, sections.tsx, journal.tsx; loka-x6t.61).
   contents: 'Contents',
   character: 'Character',

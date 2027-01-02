@@ -28,7 +28,7 @@ export const Pack: StoryObj = {
   // The foe not being fought has an Attack card (book-ui.md, Live combat response).
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole('button', { name: /^Attack/ })).toHaveLength(1);
-    await expect(canvas.getByRole('button', { name: 'Attack the goblin' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Attack the other goblin' })).toBeVisible();
   },
 };
 export const Bleeding: StoryObj = {
@@ -106,7 +106,7 @@ export const Rounds: StoryObj = {
     await expect([within, between]).toEqual([26, 104]);
   },
 };
-// Each live foe draws its Cast a spell on it… list among the cards (loka-x6t.109.5). Breaks: no list,
+// Each live foe draws its Cast a spell on it… list in the opener's list (loka-x6t.109.5). Breaks: no list,
 // or an option that names no foe.
 const boar = CombatOneFoeView.view.entities[0]!;
 const flamma = {
@@ -124,6 +124,7 @@ export const FoeCast: StoryObj = {
   }),
   name: 'Foe with Cast a spell…',
   play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: LABEL.hotbarOpener }));
     await userEvent.click(canvas.getByRole('button', { name: 'Cast a spell on the boar…' }));
     await expect(canvas.getByRole('button', { name: /^Flamma, cast flamma on/ })).toBeVisible();
   },
@@ -171,7 +172,7 @@ export const HotbarFew: StoryObj = {
     await expect(within(bar).getAllByRole('button')).toHaveLength(2);
   },
 };
-// The opener opens the list of every filler among the cards; a barred slot reads its reason.
+// The opener opens the list of every filler over the log; a barred slot reads its reason.
 export const HotbarOpen: StoryObj = {
   ...pageStory(worded([ready, cooling, barred, { word: 'lux', available: true }])),
   name: 'Hotbar, opener open',

@@ -187,6 +187,8 @@ a new component needs a real consumer, its comment and its line here in the same
 | `CreditsPage` | `book/CreditsPage.tsx` | SectionPages |
 | `DeadPage` | `book/DeadPage.tsx` | DeadPage |
 | `DiscoveredMap` | `book/DiscoveredMap.tsx` | MapPage |
+| `Dock` | `book/Dock.tsx` | CombatDock |
+| `DockList` | `book/Dock.tsx` | CombatDock |
 | `DreamPage` | `book/DreamPage.tsx` | ChapterPages |
 | `DreamResume` | `book/DreamPage.tsx` | NoticePage |
 | `ExperienceRule` | `book/ExperienceRule.tsx` | ExperienceRule |

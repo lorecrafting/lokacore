@@ -11,6 +11,7 @@ type Props = Omit<ComponentProps<typeof Body>, 'talkOn' | 'chapterDone'> & {
   flip: { turn: number };
   talkOn?: ComponentProps<typeof Body>['talkOn'];
   go: (pages: Page[], dir: 1 | -1) => void;
+  refused: ComponentProps<typeof Combat>['refused'];
 };
 
 /**

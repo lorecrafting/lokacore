@@ -127,6 +127,9 @@ function useLook(shell: SettingStores, solar?: string) {
   return { ...settings, palette: useBookPalette(target, usePaletteCurve()) };
 }
 
+// The log a press's own refusal is told in: the open fight's, else the room's.
+const toldIn = (s: Screen) => (s.view.combat ? s.combatLog : s.log);
+
 /**
  * The Book: draws GameView through its presenter; App injects the shell.
  * - Use: the app root.
@@ -152,7 +155,7 @@ export default function Book(p: BookProps) {
     setFlip((f) => ({ turn: f.turn + 1, dir }));
   };
   const press = (b: Button, detail?: string) => pressBook(p, pr, state, b, detail);
-  const refused = (line: DetailLine) => (screen.log.push(line), redraw((n) => n + 1));
+  const refused = (line: DetailLine) => (toldIn(screen).push(line), redraw((n) => n + 1));
   return (
     <BookView
       screen={screen}
