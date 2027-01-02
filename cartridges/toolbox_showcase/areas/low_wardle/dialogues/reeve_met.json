@@ -1,0 +1,34 @@
+{
+  "extends": "reeve_after",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "visited_count",
+        "room": "village_green",
+        "at_least": 3
+      }
+    ]
+  },
+  "prompt": "dialogue.reeve_met.prompt",
+  "choices": {
+    "accept": {
+      "label": "dialogue.reeve_talk.accept",
+      "narration": "narration.reeve_talk.accept",
+      "accept": "carry_letter",
+      "policy": {
+        "op": "fact_compare",
+        "fact": "letter_taken",
+        "equals": false
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "letter_taken",
+          "value": true
+        }
+      ],
+      "story_point": "letter_taken/later"
+    }
+  }
+}

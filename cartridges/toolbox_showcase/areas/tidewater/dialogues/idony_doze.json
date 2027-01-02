@@ -1,0 +1,27 @@
+{
+  "npc": "idony",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 0,
+        "to": 6
+      }
+    ]
+  },
+  "prompt": "dialogue.idony_doze.prompt",
+  "roles": {
+    "idony": {
+      "role": "npc",
+      "npc": "idony"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.idony_doze.walk_on",
+      "narration": "narration.idony_doze.walk_on",
+      "then": "end"
+    }
+  }
+}

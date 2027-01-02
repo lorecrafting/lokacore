@@ -1,0 +1,35 @@
+{
+  "npc": "wat",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "quest_state",
+        "quest": "carry_letter",
+        "state": "resolved"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "letter_burnt",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.wat_read.prompt",
+  "roles": {
+    "wat": {
+      "role": "npc",
+      "npc": "wat"
+    }
+  },
+  "choices": {
+    "hal": {
+      "label": "dialogue.wat_read.hal",
+      "narration": "narration.wat_read.hal",
+      "asked": true
+    }
+  }
+}

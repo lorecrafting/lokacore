@@ -8,9 +8,56 @@
     }
   },
   "choices": {
+    "mill": {
+      "label": "dialogue.nell_talk.mill",
+      "narration": "narration.nell_talk.mill",
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "topic_fire_known",
+          "equals": true
+        }
+      }
+    },
+    "son": {
+      "label": "dialogue.nell_talk.son",
+      "narration": "narration.nell_talk.son",
+      "asked": true,
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "fact_compare",
+            "fact": "topic_fire_known",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "topic_heir_known",
+              "equals": true
+            }
+          }
+        ]
+      }
+    },
     "leave": {
       "label": "dialogue.nell_talk.leave",
-      "narration": "narration.nell_talk.leave"
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
     }
+  },
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "wardle_standing",
+        "equals": 0
+      }
+    ]
   }
 }

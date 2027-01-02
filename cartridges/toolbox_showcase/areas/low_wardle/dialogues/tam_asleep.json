@@ -1,0 +1,27 @@
+{
+  "npc": "tam",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 22,
+        "to": 5
+      }
+    ]
+  },
+  "prompt": "dialogue.tam_asleep.prompt",
+  "roles": {
+    "tam": {
+      "role": "npc",
+      "npc": "tam"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.tam_asleep.walk_on",
+      "narration": "narration.tam_asleep.walk_on",
+      "then": "end"
+    }
+  }
+}

@@ -18,6 +18,7 @@ import {
   leave,
   mood,
   npc,
+  offers,
   outcome,
   perform,
   play,
@@ -204,7 +205,7 @@ test('letter taken first: the accept finds it held, and Wat opens the letter tal
   assert.equal(talk(at, 'wat').opened, 'wat_letter');
   // Breaks: Wat's letter talk ignores has_item, so an empty hand gets deliver and burn.
   const bare = hut(green(ECHO), false);
-  assert.equal(refused(bare, { type: 'talk', target_id: npc(bare, 'wat') }), 'invalid_state');
+  assert.equal(talk(bare, 'wat').opened, 'wat_talk');
 });
 const knows = (w: World) => ['wat', 'tam', 'nell'].map((k) => fact(w, 'knows_ash', npc(w, k)));
 const u = undefined;
@@ -309,4 +310,36 @@ test('social 21: forced and burnt, 90000 units away: the green log carries Tam, 
     r.lines.filter((l) => l.startsWith('narration.chilled')),
     ['narration.chilled.tick', 'narration.chilled.expired'],
   );
+});
+
+// Breaks: Nell never says what she heard at the well, says it again for the same standing, or the
+// dearer price comes before she has said why.
+test('Nell says once what she heard, each time her price or her bread changes', () => {
+  const heard = (r: { lines: string[] }) => r.lines.filter((l) => l.startsWith('narration.nell_'));
+  const wrong = say(green(ECHO), 'reeve', 'wrong');
+  assert.deepEqual(heard(wrong), ['narration.nell_refuses']);
+  const back = go(go(leave(wrong.world), 'north').world, 'south');
+  assert.deepEqual(heard(back), []);
+  const walk = (w: World) => say(w, 'reeve', 'help');
+  const first = walk(back.world);
+  const second = walk(first.world);
+  const third = walk(second.world);
+  assert.deepEqual([first, second, third, walk(third.world)].map(heard), [
+    ['narration.nell_cools'],
+    [],
+    ['narration.nell_warms'],
+    [],
+  ]);
+});
+
+// Breaks: what the Reeve's letter began is offered again once it is done.
+test('the letter is offered once, by any greeting', () => {
+  const met = talk(green(ECHO), 'reeve').world;
+  assert.ok(offers(met).includes('accept'));
+  const took = choose(met, 'accept').world;
+  assert.ok(!offers(talk(took, 'reeve').world).includes('accept'));
+  const cross = leave(say(took, 'reeve', 'wrong').world);
+  const again = talk(cross, 'reeve');
+  assert.equal(again.opened, 'reeve_cheat');
+  assert.ok(!offers(again.world).includes('accept'));
 });

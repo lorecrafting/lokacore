@@ -45,5 +45,6 @@
         "actor": "narration.think_letter.success"
       }
     }
-  }
+  },
+  "reason": "reason.think_letter"
 }

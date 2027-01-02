@@ -1,0 +1,17 @@
+{
+  "npc": "drover",
+  "prompt": "dialogue.drover_talk.prompt",
+  "roles": {
+    "drover": {
+      "role": "npc",
+      "npc": "drover"
+    }
+  },
+  "choices": {
+    "move": {
+      "label": "dialogue.drover_talk.move",
+      "narration": "narration.drover_talk.move",
+      "asked": true
+    }
+  }
+}

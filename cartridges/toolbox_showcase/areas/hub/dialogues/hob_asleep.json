@@ -1,0 +1,27 @@
+{
+  "npc": "hob",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "time_window",
+        "from": 0,
+        "to": 6
+      }
+    ]
+  },
+  "prompt": "dialogue.hob_asleep.prompt",
+  "roles": {
+    "hob": {
+      "role": "npc",
+      "npc": "hob"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.hob_asleep.walk_on",
+      "narration": "narration.hob_asleep.walk_on",
+      "then": "end"
+    }
+  }
+}

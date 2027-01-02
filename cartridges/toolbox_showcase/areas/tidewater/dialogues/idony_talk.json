@@ -1,0 +1,17 @@
+{
+  "npc": "idony",
+  "prompt": "dialogue.idony_talk.prompt",
+  "roles": {
+    "idony": {
+      "role": "npc",
+      "npc": "idony"
+    }
+  },
+  "choices": {
+    "cave": {
+      "label": "dialogue.idony_talk.cave",
+      "narration": "narration.idony_talk.cave",
+      "asked": true
+    }
+  }
+}

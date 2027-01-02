@@ -1,0 +1,40 @@
+{
+  "npc": "aldous",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "skill_blade",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "raider_slain",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "quest_state",
+          "quest": "bounty",
+          "state": "resolved"
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.aldous_unpaid.prompt",
+  "roles": {
+    "aldous": {
+      "role": "npc",
+      "npc": "aldous"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

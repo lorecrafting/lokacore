@@ -1,0 +1,14 @@
+{
+  "extends": "nell_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_at_least",
+        "fact": "wardle_standing",
+        "at_least": 1
+      }
+    ]
+  },
+  "prompt": "dialogue.nell_talk_warm.prompt"
+}

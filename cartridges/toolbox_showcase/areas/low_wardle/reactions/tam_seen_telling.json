@@ -1,0 +1,37 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "village_green",
+    "npc": "tam"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "nell"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "knows_fire",
+        "npc": "tam",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "topic_fire_known",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.tam_seen_telling"
+    }
+  ],
+  "once": true
+}

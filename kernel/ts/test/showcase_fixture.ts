@@ -184,6 +184,9 @@ export function choose(w: World, choice_id: string) {
 // An accepted decision's outcome.
 export const outcome = (r: ReturnType<typeof play>) =>
   r.decision.kind === 'accepted' ? r.decision.outcome : undefined;
+// The open talk's choices, by key.
+export const offers = (w: World) =>
+  gameView(w).choice?.choices.map((c) => c.choice_id as string) ?? [];
 // Pick `choice` from `who`'s dialogue, talking first unless its hub is still open.
 export const say = (w: World, who: string, choice: string) =>
   choose(pending(w, w.character) ? w : talk(w, who).world, choice);

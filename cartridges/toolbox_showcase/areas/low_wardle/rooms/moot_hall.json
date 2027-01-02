@@ -38,7 +38,51 @@
         "hall_lectern"
       ],
       "description": "detail.hall_lectern",
-      "title": "detail.hall_lectern.title"
+      "title": "detail.hall_lectern.title",
+      "variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "topic_heir_known",
+            "equals": true
+          },
+          "description": "detail.lectern.done"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "fact_compare",
+                "fact": "topic_fire_known",
+                "equals": true
+              },
+              {
+                "op": "fact_compare",
+                "fact": "topic_parish_known",
+                "equals": true
+              }
+            ]
+          },
+          "description": "detail.lectern.both"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "topic_fire_known",
+            "equals": true
+          },
+          "description": "detail.lectern.fire"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "topic_parish_known",
+            "equals": true
+          },
+          "description": "detail.lectern.parish"
+        }
+      ]
     }
   }
 }

@@ -1,0 +1,17 @@
+{
+  "npc": "farmer",
+  "prompt": "dialogue.farmer_talk.prompt",
+  "roles": {
+    "farmer": {
+      "role": "npc",
+      "npc": "farmer"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

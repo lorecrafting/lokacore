@@ -30,6 +30,7 @@ import {
   wait,
   leave,
   missing,
+  offers,
   seeded,
   attack,
   corpseOf,
@@ -123,7 +124,7 @@ test('combat 1: the Drill Yard sign reads; the boar is heard from the yard only'
 });
 
 // Breaks: the lesson grants no skill or sword, the lesson reopens after it is learned, Talk lacks the
-// steel answer, the hub ends on an answer, or the bounty is not accepted.
+// steel answer, the hub ends on an answer, the bounty is not accepted, or it is offered again once taken.
 test('combat 2: the lesson gives the blade and the sword; ask about steel; the bounty', () => {
   const lesson = talk(w, 'aldous');
   assert.equal(lesson.opened, 'aldous_lesson');
@@ -139,8 +140,8 @@ test('combat 2: the lesson gives the blade and the sword; ask about steel; the b
   assert.equal(open(steel.world), 'aldous_talk'); // two answers: the talk returns to its hub
   w = choose(steel.world, 'bounty').world;
   assert.equal(gameView(w).journal[0]?.state, 'active');
-  w = leave(w);
-  assert.equal(pending(w, w.character), undefined);
+  assert.equal(pending(w, w.character), undefined); // a story point ends the talk
+  assert.ok(!offers(talk(w, 'aldous').world).includes('bounty'));
 });
 
 // Breaks: the Shout a warning card is offered outside the yard (the inn), stays after use (its policy),
@@ -201,8 +202,10 @@ test('combat 4: Gil kills the raider; the bounty resolves and the player reaches
   assert.deepEqual(inside(w, corpseOf(w, raider)), []);
   const after = talk(go(w, 'east').world, 'aldous');
   assert.equal(after.opened, 'aldous_yard');
-  const [continuation_id] = pending(after.world, after.world.character)!;
-  assert.ok(refused(after.world, { type: 'choose', choice_id: 'bounty', continuation_id }));
+  // The bounty reaches the purse, once.
+  const paid = choose(after.world, 'collect').world;
+  assert.equal(pool(paid, 'pennies') - pool(w, 'pennies'), 10);
+  assert.ok(!offers(talk(paid, 'aldous').world).includes('collect'));
 });
 
 // Breaks: Raise keeps the point or does not raise str (step 9 holds the bonus the second point gives).

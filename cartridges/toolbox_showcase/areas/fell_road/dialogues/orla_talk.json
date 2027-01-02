@@ -1,0 +1,30 @@
+{
+  "npc": "orla",
+  "prompt": "dialogue.orla_talk.prompt",
+  "roles": {
+    "orla": {
+      "role": "npc",
+      "npc": "orla"
+    }
+  },
+  "choices": {
+    "cask": {
+      "label": "dialogue.orla_talk.cask",
+      "narration": "narration.orla_talk.cask",
+      "asked": true
+    },
+    "lute": {
+      "label": "dialogue.orla_talk.lute",
+      "narration": "narration.orla_talk.lute",
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "knows_tune",
+          "equals": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "npc": "merchant",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "stolen",
+        "item": "merchant_purse",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.merchant_robbed.prompt",
+  "roles": {
+    "merchant": {
+      "role": "npc",
+      "npc": "merchant"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

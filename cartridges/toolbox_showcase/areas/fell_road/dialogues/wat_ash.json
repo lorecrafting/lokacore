@@ -1,0 +1,27 @@
+{
+  "npc": "wat",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "letter_burnt",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.wat_ash.prompt",
+  "roles": {
+    "wat": {
+      "role": "npc",
+      "npc": "wat"
+    }
+  },
+  "choices": {
+    "walk_on": {
+      "label": "dialogue.nell_talk.leave",
+      "narration": "narration.nell_talk.leave",
+      "then": "end"
+    }
+  }
+}

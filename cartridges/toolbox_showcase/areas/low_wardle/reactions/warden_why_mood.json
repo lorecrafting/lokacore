@@ -1,0 +1,42 @@
+{
+  "on": {
+    "event": "entity_entered_room",
+    "room": "warden_gate",
+    "player": true
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "warden"
+      },
+      {
+        "op": "fact_compare",
+        "fact": "wardle_standing",
+        "equals": -2
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "warden_knows",
+          "equals": true
+        }
+      },
+      {
+        "op": "fact_compare",
+        "fact": "trust",
+        "npc": "warden",
+        "equals": 0
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.warden_why_mood"
+    }
+  ],
+  "once": true
+}

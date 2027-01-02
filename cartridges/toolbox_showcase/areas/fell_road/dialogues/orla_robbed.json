@@ -1,0 +1,27 @@
+{
+  "extends": "orla_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "orla_watched",
+        "equals": true
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "has_item",
+            "item": "cask"
+          },
+          {
+            "op": "has_item",
+            "item": "lute"
+          }
+        ]
+      }
+    ]
+  },
+  "prompt": "dialogue.orla_robbed.prompt"
+}

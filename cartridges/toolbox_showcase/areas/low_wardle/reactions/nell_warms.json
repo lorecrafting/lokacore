@@ -1,0 +1,39 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "wardle_standing"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "npc_present",
+        "npc": "nell"
+      },
+      {
+        "op": "fact_at_least",
+        "fact": "wardle_standing",
+        "at_least": 1
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "nell_heard",
+          "equals": 1
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.nell_warms"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "nell_heard",
+      "value": 1
+    }
+  ]
+}
