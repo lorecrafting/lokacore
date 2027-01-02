@@ -87,3 +87,5 @@ Not checked: a phone, VoiceOver, Storybook, the full suites.
   app typechecks and the topic, contract, dock, hotbar and recap tests pass on the merged tree.
 
 Not checked: pages in a browser, a phone, the builder's tests, the whole suites.
+
+**B1** fixed in `c26d0b2c8`: the row is in `GAPS`; the file is green (5).
