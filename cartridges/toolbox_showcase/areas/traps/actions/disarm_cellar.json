@@ -46,7 +46,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.disarm_plate.failure"
+        "actor": "narration.disarm_cellar.failure"
       }
     }
   }

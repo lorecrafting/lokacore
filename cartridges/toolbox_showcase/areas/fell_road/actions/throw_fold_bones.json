@@ -29,7 +29,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.throw_bones.failure"
+        "actor": "narration.throw_fold_bones.failure"
       }
     }
   }

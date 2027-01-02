@@ -44,7 +44,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.draw_poison.failure"
+        "actor": "narration.draw_poison_ward.failure"
       }
     }
   }

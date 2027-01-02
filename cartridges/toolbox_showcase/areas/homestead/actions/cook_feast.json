@@ -60,7 +60,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.cook.boils_over"
+        "actor": "narration.cook_feast.failure"
       }
     }
   }

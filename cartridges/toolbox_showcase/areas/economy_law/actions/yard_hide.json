@@ -29,7 +29,7 @@
     "failure": {
       "steps": [],
       "narration": {
-        "actor": "narration.hide.failure"
+        "actor": "narration.yard_hide.failure"
       }
     }
   }
