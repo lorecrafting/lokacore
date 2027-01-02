@@ -318,8 +318,8 @@ test('Chapel recovery faults on a non-item corpse root and on query_steps exhaus
   const r = run(malformed, { type: 'recover_corpse', corpse_id: corpse }, 3);
   assert.deepEqual(r.decision, { kind: 'fault', code: 'precondition_failed' });
   assert.equal(r.world, malformed);
-  const p = { type: 'recover_corpse', actor_id: dead.character, corpse_id: corpse } as never;
-  assert.deepEqual(recover(dead, p, { n: LIMITS.query_steps }), {
+  const payload = { type: 'recover_corpse', actor_id: dead.character, corpse_id: corpse };
+  assert.deepEqual(recover(dead, { payload } as never, null!, { n: LIMITS.query_steps }), {
     kind: 'fault',
     code: 'budget_exceeded',
   });
