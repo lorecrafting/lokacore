@@ -1,3 +1,4 @@
+// size: allow 315, every setting's Add stands with the page that offers it
 // The world's settings (loka-mgcff.10; docs/design/build-quiet.html): what it says of itself, a heading and a sentence a part
 // (settingssaid.ts), then, shut, what it may also have, and rows (settingsrows.tsx): what the game keeps and leaves out, each
 // other field of cartridge.json and its `world` in the part an author looks for it in, the worlds, and the files.
@@ -33,11 +34,12 @@ import { foot, words as read } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { leftSaid } from './rowsaid.ts';
-import { words } from './saidline.tsx'; // a cycle: read at render time only
+import { keyOf, words } from './saidline.tsx'; // a cycle: read at render time only
 import { SETTINGS } from './settingscaptions.ts';
 import { card, isOpen, openCard, programmerRow, rowOf, valuesRow } from './settingsrows.tsx';
 import { SECTIONS } from './settingssaid.ts';
 import { act, greyed, unless } from './sheet.tsx';
+import { openTray } from './tray.ts';
 import { naming } from './world.tsx';
 import { worldRows, WORDS as WORLDS } from './worlds.tsx';
 import { files, joined, keeps, leaves } from './worldtab.tsx';
@@ -196,6 +198,18 @@ function turnToAimed(m: Made, said: (string | number)[][]) {
   if (aim.due && aim.key.startsWith(`${FILE}:`) && !said.some((p) => aimed(m, p)))
     turnTo(partOf(JSON.parse(aim.key.slice(FILE.length + 1))));
 }
+/** Lets the player line up moves, in a world of fights without any; `w`: the world's fields. */
+function movesMore(at: At, doc: Obj, w: Fields) {
+  const path = ['world', 'combat'];
+  const combat = (doc.world as Obj)?.combat;
+  const [s] = shapeOf(w.props.combat, combat, at.defs, at.seen);
+  if (!combat || s.as !== 'object' || Object.hasOwn(combat, 'queue')) return [];
+  const first = () => {
+    opened.delete(addsKey(FILE));
+    openTray(keyOf(FILE, ['Fights', '', ...path, 'queue']));
+  };
+  return addOne(at, s, 'queue', SETTINGS['world.combat.queue']!, first, path);
+}
 /** cartridge.json's page. `read` reads a root file's doc. */
 export function settings(
   at: At,
@@ -228,7 +242,7 @@ export function settings(
       {chips(name)}
     </View>,
   ];
-  const adds = [...lineMore(inWorld, doc), ...chips()];
+  const adds = [...lineMore(inWorld, doc), ...(w.as === 'object' ? movesMore(inWorld, doc, w) : []), ...chips()]; // prettier-ignore
   return [
     ...lines,
     foot(
