@@ -214,12 +214,13 @@ begin.
 **Found, not part of this:** "17h left" on a quest, and the time left of conditions, are game hours that read as real
 ones. The same conversion would mend them.
 
-## Questions for the owner
+## Answered by the owner
 
-1. **May one press put you over the carrying limit, because the things were yours?** Recommended: no. What does not fit
-   stays on the body and the line says so.
-2. **Should the head show a plan all the time, or only in its last minutes?** Recommended: all the time in the Withy End
-   trial, one plan at most; the trial tells whether it tires.
+2027-01-01, both as recommended:
+
+1. Taking your own things back never puts you over the carrying limit. What does not fit stays on the body and the line
+   says so.
+2. In the Withy End trial the head shows a plan all the time, one plan at most. The trial tells whether it tires.
 
 ## Words for the owner
 
