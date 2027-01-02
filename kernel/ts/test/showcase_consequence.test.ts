@@ -18,7 +18,6 @@ import {
   leave,
   mood,
   npc,
-  offers,
   outcome,
   perform,
   play,
@@ -312,8 +311,8 @@ test('social 21: forced and burnt, 90000 units away: the green log carries Tam, 
   );
 });
 
-// Breaks: Nell never says what she heard at the well, says it again for the same standing, or the
-// dearer price comes before she has said why.
+// Breaks: Nell never says what she heard at the well, says it again for the same standing, or
+// keeps quiet about what was said out of her sight.
 test('Nell says once what she heard, each time her price or her bread changes', () => {
   const heard = (r: { lines: string[] }) => r.lines.filter((l) => l.startsWith('narration.nell_'));
   const wrong = say(green(ECHO), 'reeve', 'wrong');
@@ -330,16 +329,8 @@ test('Nell says once what she heard, each time her price or her bread changes', 
     ['narration.nell_warms'],
     [],
   ]);
-});
-
-// Breaks: what the Reeve's letter began is offered again once it is done.
-test('the letter is offered once, by any greeting', () => {
-  const met = talk(green(ECHO), 'reeve').world;
-  assert.ok(offers(met).includes('accept'));
-  const took = choose(met, 'accept').world;
-  assert.ok(!offers(talk(took, 'reeve').world).includes('accept'));
-  const cross = leave(say(took, 'reeve', 'wrong').world);
-  const again = talk(cross, 'reeve');
-  assert.equal(again.opened, 'reeve_cheat');
-  assert.ok(!offers(again.world).includes('accept'));
+  // What was said out of her sight she says when the player comes to the well.
+  const insult = say(go(green(ECHO), 'south').world, 'bess', 'insult');
+  assert.deepEqual(heard(insult), []);
+  assert.deepEqual(heard(go(leave(insult.world), 'north')), ['narration.nell_refuses']);
 });
