@@ -1,0 +1,19 @@
+{
+  "extends": "nell_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 2
+      },
+      {
+        "op": "fact_at_least",
+        "fact": "wardle_standing",
+        "at_least": 0
+      }
+    ]
+  },
+  "prompt": "dialogue.nell_son_nobody.prompt"
+}

@@ -1,0 +1,36 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "has_ledger"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "has_ledger",
+        "npc": "warden",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 0
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "hob_talk_tell_done",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.ledger_to_warden_early"
+    }
+  ]
+}

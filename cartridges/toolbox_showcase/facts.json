@@ -1447,6 +1447,53 @@
         "instance"
       ],
       "meaning": "The sisters' book has come to Merrin, and the fever has left Withy End."
+    },
+    "heir_end": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 2
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "How the mill's heir came out: 0 not yet, 1 the Warden said his name, 2 the Reeve has the book and there is no heir."
+    },
+    "topic_keeper_known": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Tam has put the face at the mill fire to the man on the toll gate."
+    },
+    "hal_out": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The Reeve has let Hal out of the toll cell: world state, so Wat's schedule may read it."
+    },
+    "has_ledger": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "per_subject": true,
+      "meaning": "This person holds the mill ledger now."
     }
   }
 }

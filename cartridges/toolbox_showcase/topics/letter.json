@@ -1,4 +1,32 @@
 {
   "name": "topic.letter",
-  "fact": "topic_letter_known"
+  "fact": "topic_letter_known",
+  "used_when": {
+    "op": "any",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "hal_out",
+        "equals": true
+      },
+      {
+        "op": "all",
+        "items": [
+          {
+            "op": "quest_state",
+            "quest": "carry_letter",
+            "state": "resolved"
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "letter_burnt",
+              "equals": true
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

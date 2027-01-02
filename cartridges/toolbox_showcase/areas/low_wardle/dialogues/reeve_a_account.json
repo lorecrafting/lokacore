@@ -1,0 +1,67 @@
+{
+  "extends": "reeve_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "named",
+        "key": "heir_open"
+      },
+      {
+        "op": "has_item",
+        "item": "mill_ledger"
+      }
+    ]
+  },
+  "prompt": "dialogue.reeve_a_account.prompt",
+  "roles": {
+    "mill_ledger": {
+      "role": "item",
+      "item": "mill_ledger"
+    }
+  },
+  "choices": {
+    "ledger": {
+      "label": "dialogue.reeve_a_account.ledger",
+      "narration": "narration.reeve_a_account.ledger",
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "letter_burnt",
+            "equals": true
+          },
+          "description": "narration.reeve_a_account.ledger_hal"
+        },
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "reeve_insulted",
+            "equals": true
+          },
+          "description": "narration.reeve_a_account.ledger_cheat"
+        }
+      ],
+      "hand_over": {
+        "item": "mill_ledger",
+        "to": "reeve"
+      },
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "heir_end",
+          "value": 2
+        },
+        {
+          "op": "fact.adjust",
+          "fact": "wardle_standing",
+          "amount": 1
+        }
+      ],
+      "then": "end"
+    },
+    "accept": {
+      "story_point": "letter_taken/ledger"
+    }
+  }
+}

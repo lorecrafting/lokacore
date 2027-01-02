@@ -1,0 +1,37 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "has_ledger"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "has_ledger",
+        "npc": "warden",
+        "equals": true
+      },
+      {
+        "op": "named",
+        "key": "heir_open"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.warden_a_book.ledger"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "heir_end",
+      "value": 1
+    },
+    {
+      "op": "fact.assign",
+      "fact": "warden_lets_pass",
+      "value": true
+    }
+  ]
+}

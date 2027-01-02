@@ -1,0 +1,14 @@
+{
+  "extends": "wat_ash",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "hal_out",
+        "equals": true
+      }
+    ]
+  },
+  "prompt": "dialogue.wat_a_home.prompt"
+}

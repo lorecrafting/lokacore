@@ -1,0 +1,27 @@
+{
+  "extends": "reeve_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 1
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "letter_burnt",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.reeve_a_bill.prompt",
+  "choices": {
+    "accept": {
+      "story_point": "letter_taken/bill"
+    }
+  }
+}

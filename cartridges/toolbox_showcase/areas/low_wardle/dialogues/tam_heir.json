@@ -1,0 +1,21 @@
+{
+  "extends": "tam_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "named",
+        "key": "heir_open"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "time_window",
+          "from": 22,
+          "to": 5
+        }
+      }
+    ]
+  },
+  "prompt": "dialogue.tam_heir.prompt"
+}

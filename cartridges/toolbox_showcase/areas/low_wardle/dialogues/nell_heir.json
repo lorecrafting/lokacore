@@ -1,0 +1,18 @@
+{
+  "extends": "nell_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "named",
+        "key": "heir_open"
+      },
+      {
+        "op": "fact_at_least",
+        "fact": "wardle_standing",
+        "at_least": 0
+      }
+    ]
+  },
+  "prompt": "dialogue.nell_heir.prompt"
+}

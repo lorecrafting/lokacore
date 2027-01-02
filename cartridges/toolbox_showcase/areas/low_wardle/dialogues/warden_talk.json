@@ -21,6 +21,44 @@
     }
   },
   "choices": {
+    "hale": {
+      "label": "dialogue.warden_talk.hale",
+      "narration": "narration.warden_talk.hale",
+      "steps": [
+        {
+          "op": "fact.assign",
+          "fact": "heir_end",
+          "value": 1
+        },
+        {
+          "op": "fact.assign",
+          "fact": "warden_lets_pass",
+          "value": true
+        }
+      ],
+      "policy": {
+        "op": "all",
+        "items": [
+          {
+            "op": "named",
+            "key": "heir_open"
+          },
+          {
+            "op": "fact_compare",
+            "fact": "topic_keeper_known",
+            "equals": true
+          },
+          {
+            "op": "not",
+            "item": {
+              "op": "has_item",
+              "item": "mill_ledger"
+            }
+          }
+        ]
+      },
+      "then": "end"
+    },
     "reason": {
       "label": "dialogue.warden_talk.reason",
       "narration": "narration.warden_talk.reason",
@@ -65,7 +103,38 @@
     "hal": {
       "label": "dialogue.warden_talk.hal",
       "narration": "narration.warden_talk.hal",
-      "asked": true
+      "asked": true,
+      "narration_variants": [
+        {
+          "when": {
+            "op": "fact_compare",
+            "fact": "hal_out",
+            "equals": true
+          },
+          "description": "narration.warden_talk.hal_out"
+        },
+        {
+          "when": {
+            "op": "all",
+            "items": [
+              {
+                "op": "quest_state",
+                "quest": "carry_letter",
+                "state": "resolved"
+              },
+              {
+                "op": "not",
+                "item": {
+                  "op": "fact_compare",
+                  "fact": "letter_burnt",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          "description": "narration.warden_talk.hal_paper"
+        }
+      ]
     }
   }
 }

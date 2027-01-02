@@ -1,0 +1,38 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "has_ledger"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "has_ledger",
+        "npc": "reeve",
+        "equals": true
+      },
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 0
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.reeve_a_account.ledger"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "heir_end",
+      "value": 2
+    },
+    {
+      "op": "fact.adjust",
+      "fact": "wardle_standing",
+      "amount": 1
+    }
+  ]
+}

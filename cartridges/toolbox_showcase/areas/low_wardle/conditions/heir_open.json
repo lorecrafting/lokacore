@@ -1,0 +1,15 @@
+{
+  "op": "all",
+  "items": [
+    {
+      "op": "fact_compare",
+      "fact": "hob_talk_tell_done",
+      "equals": true
+    },
+    {
+      "op": "fact_compare",
+      "fact": "heir_end",
+      "equals": 0
+    }
+  ]
+}

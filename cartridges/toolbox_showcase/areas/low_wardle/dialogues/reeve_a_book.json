@@ -1,0 +1,37 @@
+{
+  "extends": "reeve_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 2
+      },
+      {
+        "op": "any",
+        "items": [
+          {
+            "op": "not",
+            "item": {
+              "op": "fact_compare",
+              "fact": "letter_burnt",
+              "equals": true
+            }
+          },
+          {
+            "op": "fact_compare",
+            "fact": "hal_out",
+            "equals": true
+          }
+        ]
+      }
+    ]
+  },
+  "prompt": "dialogue.reeve_a_book.prompt",
+  "choices": {
+    "accept": {
+      "story_point": "letter_taken/book"
+    }
+  }
+}

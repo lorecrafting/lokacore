@@ -38,6 +38,9 @@
   "choices": {
     "accept": {
       "story_point": "letter_taken/night"
+    },
+    "wrong": {
+      "then": "end"
     }
   }
 }

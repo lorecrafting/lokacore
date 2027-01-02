@@ -1,0 +1,42 @@
+{
+  "extends": "warden_talk",
+  "policy": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "heir_end",
+        "equals": 2
+      }
+    ]
+  },
+  "prompt": "dialogue.warden_b_book.prompt",
+  "choices": {
+    "reason": {
+      "check": {
+        "key": "reason_warden_book"
+      },
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "warden_lets_pass",
+          "equals": true
+        }
+      }
+    },
+    "lean": {
+      "check": {
+        "key": "lean_warden_book"
+      },
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "warden_lets_pass",
+          "equals": true
+        }
+      }
+    }
+  }
+}
