@@ -20,8 +20,11 @@ Rules 5, 7, 9, 10 and 12 follow owner and PM rulings on the pass-1 questions (Q4
 13. A tag query matches only the items it means: list what it matches. (WIRING, M8a: oil on any `metal` item opens the gate.)
 14. Every item has a source and a sink; a vessel that must be filled has a fill source in reach. (WIRING, M8c: the dry flask.)
 15. The top (normal) band of a resource starts below its maximum, and no description variant shadows a later one. (WIRING, UK: "normal" starts at 100%, so 99 warns; W1: tide.)
-17. An action of your own follows the [four rules](../BUILDERS-GUIDE.md#an-action-of-your-own-or-a-built-in-one): a built-in one first, it changes something, its label says what it really does, the third copy is shared. (VERB, Withy End's well: "Draw a bucket of water" was a favour for Hanne and filled no waterskin.)
 16. A thing lives in the area that uses it; what two areas use lives at the root; rooms are the border. (WIRING, E14: a shop's stock item sat in the keep's folder and the market could not name it; the rule is [the border rule](../BUILDERS-GUIDE.md#cartridge-layout).) Read the generated `areas/INDEX.md` first: it names what is used by two areas and what crosses a border, and a crossing to a second area's non-room is a compile error.
+17. An action of your own follows the [four rules](../BUILDERS-GUIDE.md#an-action-of-your-own-or-a-built-in-one): a built-in one first, it changes something, its label says what it really does, the third copy is shared. (VERB, Withy End's well: "Draw a bucket of water" was a favour for Hanne and filled no waterskin.)
+18. A failed check says it was the player's own skill, and that trying teaches: a check is never a throw, and a line that only
+    shows the other person's mood reads as luck. (SAY WHY, [blind game 3](../playtests/2027-01-01-two-villages/marks.md): three of five wrong answers.)
+19. A thing a talk waits for has `"give_allowed": false`, or the plain Give answers as the talk does. (Blind game 3: two ways in lost.)
 
 Run `mix loka.lint cartridges/<id>` before review: it checks parts of rules 4, 6, 11 and 15 ([CHECKS.md](../CHECKS.md)).
 
