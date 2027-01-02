@@ -1,0 +1,71 @@
+{
+  "on": {
+    "event": "status_expired",
+    "status": "asleep"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "wicket_key_gone",
+        "equals": true
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "corm_missed_key",
+          "equals": true
+        }
+      },
+      {
+        "op": "npc_present",
+        "npc": "corm"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "is_asleep",
+          "npc": "corm",
+          "equals": true
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "named",
+          "key": "withy_hidden"
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "corm_friend",
+          "equals": true
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "corm_looks_away",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.corm_misses_key"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "corm_missed_key",
+      "value": true
+    }
+  ]
+}

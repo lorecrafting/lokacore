@@ -1,10 +1,12 @@
 // Withy End as the blind replay of 2027-01-01 found it broken (loka-3vv5d.20); showcase_withy.test.ts holds its ways in.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { gameView } from '../src/index.ts';
 import { pending } from '../src/mechanics/dialogue/shared.ts';
 import type { World } from '../src/runtime/decision.ts';
 import {
   attribute,
+  DAY,
   fresh,
   go,
   HOUR,
@@ -18,10 +20,18 @@ import {
   take,
   talk,
   wait,
+  where,
 } from './showcase_fixture.ts';
 
 const walk = (w: World, ...ds: string[]) => ds.reduce((x, d) => go(x, d).world, w);
 const act = (action: string) => ({ type: 'perform', action });
+type Card = { available: boolean; reason?: { message?: { key: string } } };
+/** An action as the card of something here offers it. */
+const card = (w: World, action: string) => {
+  let found: Card | undefined;
+  JSON.stringify(gameView(w), (_, v) => (v?.action_key === action ? (found = v) : v));
+  return found as Card | undefined;
+};
 const has = (w: World, state: string) => labels(w).includes(`condition.${state}`);
 const done = (w: World) => (pending(w, w.character) ? leave(w) : w);
 const hearth = () =>
@@ -61,4 +71,111 @@ test('after the cure Jory is there to tend until Merrin has more to teach', () =
   refused(w, act('tend_beds'));
   withheld(w, 'merrin', 'more');
   w = done(say(w, 'merrin', 'fever').world);
+});
+
+/** Taught the herbs and the restoring draughts, at Ibb's bench. */
+const ibb = (w: World) =>
+  done(say(say(walk(w, 'west', 'west'), 'ibb', 'herbs').world, 'ibb', 'restoring').world);
+const times = (w: World, n: number, action: string) =>
+  Array.from({ length: n }).reduce<World>((x) => perform(x, action).world, w);
+const gate = (w: World) => walk(w, 'west', 'north', 'north');
+const key = (w: World) => ({ type: 'take', item_id: id(w, 'item', 'wicket_key') });
+/** Smoke on the brazier by day with Corm awake at it, his ale in the player's hand; both asleep. */
+const smoked = () => {
+  let w = walk(ibb(take(hearth(), 'ale_jug')), 'east', 'north', 'east');
+  w = perform(w, 'pick_sleep_root').world;
+  return perform(walk(w, 'west', 'north'), 'smoke_brazier').world;
+};
+
+// Breaks: Corm laid out by the smoke says it was ale; he wakes over the player with nothing to say, or says it twice.
+test('Corm remembers the smoke as smoke, and says his piece once', () => {
+  const r = wait(smoked(), 16 * HOUR);
+  const said = (lines: string[], k: string) => lines.filter((l) => l === `narration.${k}`).length;
+  assert.equal(said(r.lines, 'corm_stands_over') + said(r.lines, 'corm_after_smoke'), 1);
+  assert.equal(say(r.world, 'corm', 'ale_no').lines[0], 'narration.corm_talk.ale_no_smoked');
+  const back = go(walk(r.world, 'south'), 'north');
+  assert.equal(said(back.lines, 'corm_after_smoke'), 0);
+});
+
+// Breaks: Quill's promise kept only for a player who walks up to the empty gate, not for one who sat there.
+test('a player who watches the gate empty can tell Quill', () => {
+  const sat = wait(gate(hearth()), DAY + 3 * HOUR).world;
+  say(walk(sat, 'south'), 'quill', 'way');
+  // Dagna comes in to the hearth with the player already there: nothing seen of the gate.
+  const warm = wait(hearth(), DAY + 3 * HOUR).world;
+  withheld(walk(warm, 'west', 'north'), 'quill', 'way');
+});
+
+// Breaks: Corm asleep between two looks with nothing said; a card, a room line and a rule that differ on it.
+test('the gate says when Corm nods off and when he wakes', () => {
+  const r = wait(gate(hearth()), 21 * HOUR);
+  const nods = r.lines.filter((l) => l === 'narration.corm_nods_off').length;
+  assert.ok(nods > 0);
+  assert.equal(r.lines.filter((l) => l === 'narration.corm_comes_to').length, nods);
+});
+
+// Breaks: wet under the water, or dry out of it, by either end or when the chain is pulled.
+test('the drain wets whoever comes up out of it', () => {
+  let w = times(times(ibb(hearth()), 2, 'pick_wound_leaf'), 2, 'brew_restoring_draught');
+  w = done(say(w, 'ibb', 'changing').world);
+  w = perform(walk(w, 'east', 'north'), 'pick_ford_reed').world;
+  w = perform(walk(w, 'south', 'west'), 'brew_divers_draught').world;
+  w = walk(w, 'east', 'north', 'east');
+  const held = [1, 2, 3].map((i) => id(w, 'item', `divers_draught_0${i}`));
+  const bottle = held.find((i) => where(w, i) === w.body);
+  w = walk(play(w, { type: 'consume', item_id: bottle }).world, 'down');
+  assert.ok(!has(w, 'wet'));
+  assert.ok(has(walk(w, 'up'), 'wet'));
+  assert.ok(has(walk(w, 'north'), 'wet'));
+  assert.ok(has(perform(w, 'pull_chain').world, 'wet'));
+});
+
+// Breaks: a basin that never tells the time left from a whole skin, or helps twice in the hour.
+test('the basin helps once an hour', () => {
+  const up = walk(hearth(), 'west', 'north', 'east');
+  let w = perform(wait(up, 8 * HOUR).world, 'climb_rock').world; // a fall: 4 health
+  w = walk(w, 'west', 'south', 'east', 'up');
+  w = perform(w, 'tend_self').world;
+  refused(w, act('tend_self'));
+  assert.equal(card(w, 'tend_self')?.reason?.message?.key, 'reason.tend_self');
+  perform(wait(w, w.state.clock + HOUR).world, 'tend_self');
+});
+
+// Breaks: a stolen key he never misses, or blames on nobody; a wary Corm who talks, or naps, as before; one
+// who stays wary with his key in his hand.
+test('Corm misses his key, is wary of the stranger, and is easy again when he has it', () => {
+  let w = wait(gate(hearth()), 15 * HOUR).world;
+  w = play(w, key(w)).world;
+  const r = wait(w, 16 * HOUR);
+  assert.equal(r.lines.filter((l) => l === 'narration.corm_misses_key').length, 1);
+  w = walk(r.world, 'south');
+  w = play(w, { type: 'drop', item_id: id(w, 'item', 'wicket_key') }).world;
+  w = go(w, 'north').world;
+  assert.equal(talk(w, 'corm').opened, 'corm_wary');
+  const evening = wait(w, 21 * HOUR);
+  assert.ok(!evening.lines.includes('narration.corm_nods_off'));
+  w = take(walk(w, 'south'), 'wicket_key');
+  w = say(walk(w, 'north'), 'corm', 'give').world;
+  assert.equal(talk(w, 'corm').opened, 'corm_talk');
+});
+
+// Breaks: Merrin silent about her key taken unasked, or sharp about the one she gave.
+test('Merrin speaks once of a key taken unasked, and never of one she gave', () => {
+  const w = walk(hearth(), 'up');
+  const press = { type: 'take', item_id: id(w, 'item', 'press_key') };
+  const r = play(w, press);
+  assert.ok(r.lines.includes('narration.merrin_key_taken'));
+  const asked = say(r.world, 'merrin', 'fetch');
+  assert.equal(asked.lines[0], 'narration.merrin_ask.fetch_key');
+  const given = say(w, 'merrin', 'fetch');
+  const after = play(given.world, press);
+  assert.ok(!after.lines.includes('narration.merrin_key_taken'));
+});
+
+// Breaks: cliff-thyme only in the ruin it helps you into; two pickings on one stamp.
+test('thyme grows on the road as in the ward, each picked on its own', () => {
+  const w = walk(ibb(hearth()), 'east', 'south');
+  const r = perform(w, 'pick_road_thyme').world;
+  refused(r, act('pick_road_thyme'));
+  assert.equal(card(r, 'pick_road_thyme')?.available, false);
 });

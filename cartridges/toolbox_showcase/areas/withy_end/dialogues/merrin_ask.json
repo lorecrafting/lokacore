@@ -38,6 +38,13 @@
             "item": "sisters_book"
           },
           "description": "narration.merrin_ask.fetch_have"
+        },
+        {
+          "when": {
+            "op": "has_item",
+            "item": "press_key"
+          },
+          "description": "narration.merrin_ask.fetch_key"
         }
       ]
     },

@@ -876,6 +876,83 @@
       ],
       "meaning": "The watch has been put to sleep once, and takes nothing more from anybody."
     },
+    "watch_smoked": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "The watch was put to sleep by smoke, not by ale."
+    },
+    "self_tended": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "When the player last saw to themselves at the basin. A basin helps once in an hour."
+    },
+    "in_deep": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "The player is under the water in the drain, and wet when they come out of it."
+    },
+    "corm_missed_key": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Corm has felt for his key, found it gone, and looked at the player. He is wary until he has it back."
+    },
+    "smoke_told": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Corm has said his piece to the player about the smoke at his gate."
+    },
+    "merrin_key_told": {
+      "version": 1,
+      "value_type": {
+        "type": "bool",
+        "default": false
+      },
+      "scopes": [
+        "player"
+      ],
+      "meaning": "Merrin has said her piece to the player about the brass key, taken unasked."
+    },
+    "road_thyme_picked": {
+      "version": 1,
+      "value_type": {
+        "type": "int",
+        "default": 0
+      },
+      "scopes": [
+        "instance"
+      ],
+      "meaning": "When cliff-thyme was last picked from the milestone on the Withy Road."
+    },
     "pot_over": {
       "version": 1,
       "value_type": {

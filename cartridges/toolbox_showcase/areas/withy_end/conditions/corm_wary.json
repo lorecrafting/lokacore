@@ -1,0 +1,15 @@
+{
+  "op": "all",
+  "items": [
+    {
+      "op": "fact_compare",
+      "fact": "wicket_key_gone",
+      "equals": true
+    },
+    {
+      "op": "fact_compare",
+      "fact": "corm_missed_key",
+      "equals": true
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "on": {
+    "event": "item_acquired",
+    "item": "press_key"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "has_item",
+        "item": "press_key"
+      },
+      {
+        "op": "npc_present",
+        "npc": "merrin"
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "any",
+          "items": [
+            {
+              "op": "quest_state",
+              "quest": "sisters_book",
+              "state": "active"
+            },
+            {
+              "op": "quest_state",
+              "quest": "sisters_book",
+              "state": "resolved"
+            }
+          ]
+        }
+      },
+      {
+        "op": "not",
+        "item": {
+          "op": "fact_compare",
+          "fact": "merrin_key_told",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.merrin_key_taken"
+    },
+    {
+      "op": "fact.assign",
+      "fact": "merrin_key_told",
+      "value": true
+    }
+  ]
+}

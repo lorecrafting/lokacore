@@ -1,0 +1,26 @@
+{
+  "on": {
+    "event": "fact_changed",
+    "fact": "corm_napping"
+  },
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "op": "fact_compare",
+        "fact": "corm_napping",
+        "equals": true
+      },
+      {
+        "op": "npc_present",
+        "npc": "corm"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "narrate",
+      "text": "narration.corm_nods_off"
+    }
+  ]
+}
