@@ -1068,7 +1068,7 @@ empty:
 - **The [Combat hotbar](#combat-hotbar)**, always there, with the other slots' list behind its opener.
 
 The opener's list lies over the log, from the dock up, in its own scroll: the slots, then the bandage, then each foe's
-**Cast a spell on**. A round does not close it; a press does, unless a save is pending. When the fight closes the dock's
+**Cast a spell on**, which comes to the top of that scroll as it opens. A round does not close it; a press does, unless a save is pending. When the fight closes the dock's
 places go blank at the same height and its one control (Back to World, or Let go) stands where the warning did, so a press
 made as the fight ends meets nothing; the status line a death hides leaves its height too. A world without moves has no
 dock: its page is as above.

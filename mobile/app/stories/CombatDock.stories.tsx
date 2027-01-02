@@ -159,6 +159,29 @@ export const Largest: StoryObj = {
   },
 };
 
+// Breaks: a foe's spells open below the edge of the list, with nothing seen to change.
+const spells = ['flamma', 'gelu', 'umbra'].map((key) => ({
+  ...flamma,
+  action_key: key,
+  label: key,
+}));
+const many = pack.view.entities.map((e) => ({
+  ...e,
+  actions: [...e.actions, ...spells.map((a) => ({ ...a, target_ids: [e.id] }))],
+}));
+export const Spells: StoryObj = {
+  ...story([combat({ entities: many })]),
+  name: "A foe's spells, small phone",
+  globals: Largest.globals,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: LABEL.hotbarOpener }));
+    const list = canvas.getAllByLabelText(LABEL.hotbar)[0]!.getBoundingClientRect();
+    const foe = canvas.getAllByRole('button', { name: /^Cast a spell on/ })[0]!;
+    await userEvent.click(foe);
+    await waitFor(() => expect(foe.getBoundingClientRect().top - list.top).toBeLessThan(20));
+  },
+};
+
 // Breaks: a Flee that cannot be pressed grows with its reason, or says nothing.
 const noWay = pack.view.actions.map((a) =>
   a.action_key === 'flee' ? { ...a, available: false, reason: { code: 'invalid_state' } } : a,

@@ -118,12 +118,13 @@ export function Dock(p: Props & { refused: (line: DetailLine) => void; foot: Rea
  * - Use: Combat's Page `over`, while the opener is open.
  * - Rules: every slot filler, the discs' own too, then the bandage, then each foe's Cast a spell on it…; opening focuses
  *   the first row; a press sends and closes it, unless an action is pending; Escape closes; closing puts focus back on
- *   the opener. A round does not close it.
+ *   the opener. A round does not close it. An opened foe comes to the top of the scroll, its spells in sight.
  * - Story: CombatDock.stories.tsx
  */
 export function DockList(p: Props & { bandage: Button[] }) {
   const { view, text, buttons, pending } = p.screen;
   const own: Shown = useState(); // the one foe's list open in it
+  const scroll = useRef<ScrollView>(null);
   const list = slotList(p.screen);
   const { first } = useFocus(hotbarPage, view, [list]);
   useEffect(() => () => p.opener.current?.focus(), []);
@@ -135,6 +136,7 @@ export function DockList(p: Props & { bandage: Button[] }) {
   const rows = [...list.rows, ...p.bandage.map((b) => ({ b, label: b.label, name: b.label }))];
   return (
     <ScrollView
+      ref={scroll}
       aria-label={LABEL.hotbar}
       style={{ ...over, backgroundColor: usePalette().bg }}
       contentContainerStyle={low}
@@ -142,18 +144,19 @@ export function DockList(p: Props & { bandage: Button[] }) {
     >
       <Cards>
         {rowCards({ ...list, rows }, first, press)}
-        {foesOf(view.combat!).map((o) => (
-          <PickLists
-            key={o.id}
-            page={o.id}
-            view={view}
-            lists={foeLists(view, buttons, o, text)}
-            text={text}
-            press={press}
-            pending={pending}
-            state={own}
-          />
-        ))}
+        {foesOf(view.combat!).map((o) => {
+          const lists = foeLists(view, buttons, o, text);
+          const seen = (y: number) => own[0]?.page === o.id && scroll.current?.scrollTo({ y });
+          return (
+            lists.length > 0 && (
+              <View key={o.id} onLayout={(e) => seen(e.nativeEvent.layout.y)}>
+                <Cards>
+                  <PickLists {...{ page: o.id, view, lists, text, press, pending, state: own }} />
+                </Cards>
+              </View>
+            )
+          );
+        })}
       </Cards>
     </ScrollView>
   );
