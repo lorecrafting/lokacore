@@ -53,3 +53,18 @@ No "on your mind" line, and no change to the Lore, asking or deductions, without
   `content_refusals_test`. No comings: `recap`, `recap_notes`, `showcase_recap`. The head's quest named: `recap_notes` (4). Notes not handed on: nothing (S2).
 
 Not checked: a phone, VoiceOver, Storybook, the full suites.
+
+## Dispositions (the developer)
+
+- **S1** fixed in `53c91632e`: the absence keeps every foe it met and leaves them out of the comings and goings.
+  `rounds.test.ts` "a foe killed in an absence has not left", with two foes and a third who does leave.
+- **S2** fixed in `53c91632e`: the Room page's story holds a note and expects it; it fails without `notes={line.notes}`.
+- **S3** fixed in `3567a8993`: the source schema refuses a `used_when` with no condition, so Build holds the change until the
+  first one is in, and the compiler refuses an empty list in a file. Seen in the browser: "Not in the game yet", no write, then the file with its first condition. Taking the last condition out removes the field.
+  A condition whose name is not known is told twice: as unresolved, and as an empty list.
+- **N1** fixed in `53c91632e` and `72c122215`, in the design reviewer's words: "The sisters' book is still open.", "and" before
+  the last name, a capital first. A title's own stop ("The bounty.") is not taken off.
+- **N2** fixed in `53c91632e`: only the newest recap says what is open; an older one keeps what happened. A note
+  folded into a closed fight's entry stays there.
+- **N3** fixed in `3567a8993`: refused as `topic_used_by_itself`. Only the plain case is: the same fact inside a longer
+  condition still compiles.
