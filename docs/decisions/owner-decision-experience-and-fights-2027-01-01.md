@@ -14,6 +14,9 @@ the [experience audit](../rnd/experience-audit-2027-01-01.md#7-questions-that-ar
    keeps its own button, for the author. There is no exception for a player who uses a screen reader (owner, asked
    separately the same day).
 
+   **Six round buttons** in a fight instead of the four of 2026-11-05, and able to grow later for a richer, deeper fight
+   (owner, later the same day). The design: [the fight page](../design/fight-page-2027-01-01.md).
+
 **The experience**
 
 4. A consequence is told once, when the player meets it, in the person's own voice and never as a number.

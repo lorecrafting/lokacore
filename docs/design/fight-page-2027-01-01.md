@@ -1,17 +1,17 @@
 # The fight page
 
 Design for slices 2 and 3 of the [combat design](combat-round-2026-12-31.md#6-the-page-at-390-wide) (loka-yv6fu.9). It
-replaces the sketch in that section where the two differ. Proposed; nothing here is built.
+replaces the sketch in that section where the two differ. Approved by the PM on 2027-01-01; nothing here is built.
 
 **Settled by the owner, not reopened:** a round every six seconds that waits for nobody
 ([record](../decisions/owner-decision-experience-and-fights-2027-01-01.md)); named buttons come from rows and lists;
 round buttons have no captions; the owner writes every word the player reads.
 
-**Two questions for the owner** (slice 3 waits for the first):
-1. May the round buttons be **six places in a row instead of four**? Four was the owner's pick of 2026-11-05.
-   Recommended: yes ([why](#2-the-buttons-never-change-under-a-thumb)). If no: four, the same rules, and a later answer
-   that is not among the first three takes two presses in the list.
-2. The words in [the list](#words-for-the-owner).
+**Answered by the owner, 2027-01-01** ([record](../decisions/owner-decision-experience-and-fights-2027-01-01.md)):
+**six round buttons in a row instead of four** ([why](#2-the-buttons-never-change-under-a-thumb)), able to grow later. So
+the number of places is one named value that nothing else repeats, and the opener's list holds any number of moves.
+
+**Still the owner's:** the words in [the list](#words-for-the-owner).
 
 ## Template and patterns
 
