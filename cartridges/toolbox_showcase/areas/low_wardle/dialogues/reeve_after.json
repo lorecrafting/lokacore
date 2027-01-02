@@ -48,7 +48,15 @@
     "wat": {
       "label": "dialogue.reeve_talk.wat",
       "narration": "narration.reeve_talk.wat",
-      "asked": true
+      "asked": true,
+      "policy": {
+        "op": "not",
+        "item": {
+          "op": "quest_state",
+          "quest": "carry_letter",
+          "state": "resolved"
+        }
+      }
     }
   },
   "policy": {
