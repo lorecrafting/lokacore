@@ -26,3 +26,5 @@ Approved, its first slice built: [a save survives an app update](save-across-upd
 Approved: [one spare copy of the save a day](spare-copy-2026-12-31.md) (loka-zdq12.10, loka-oehox), built as [save](../system/save.md#the-spare-copy) says.
 
 Combat and skills: [the combat round](combat-round-2026-12-31.md), its [fight page](fight-page-2027-01-01.md), [the skill trees](skill-trees-2026-12-31.md) and [combinations and actions](combinations-2027-01-01.md), which adds the actions open to everyone (loka-3vv5d). Its first step, as content in the showcase: [a village and a ruin without a fight](trees-step-1-2027-01-01.md) (loka-3vv5d.1).
+
+Proposed: [coming back, after death, the hour, and a plan](coming-back-2027-01-01.md) (loka-x6t.46, loka-dsq9y.3, .4, .6).
