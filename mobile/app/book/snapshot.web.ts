@@ -51,7 +51,15 @@ export async function snapshot(view: View) {
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await image.decode();
-  return Skia.Image.MakeImageFromNativeBuffer(image);
+  const picture = Skia.Image.MakeImageFromNativeBuffer(image);
+  // Skia 2.6.2's web canvas never frees its paints, and they keep the <img>, whose SVG is a whole
+  // document (loka-1ygub). So a freed picture empties it.
+  const free = picture.dispose.bind(picture);
+  picture.dispose = () => {
+    free();
+    image.src = '';
+  };
+  return picture;
 }
 
 // One throwaway picture ahead of the first turn: fetches and inlines the fonts and wakes the image

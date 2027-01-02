@@ -27,6 +27,11 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   the workaround only after browser action/reopen and
   corrupt-save recovery proofs on an updated SDK. The local page needs COOP/COEP headers
   for SharedArrayBuffer.
+- A web page that grows as it is played (loka-1ygub): collect garbage twice over CDP, read `Performance.getMetrics`, then
+  ask a heap snapshot what holds the oldest one. Two traps. Reanimated 4.5.1 calls the ref a view has when it unmounts,
+  so a ref left off a later render is never told null. Skia 2.6.2's web canvas never frees its paints or its WebGL
+  context (Shopify/react-native-skia#3924; the context is freed from 2.7.0, the paints from 2.8.0): what a picture was
+  made from is let go by us (`snapshot.web.ts`), and about nine small nodes a curl stay until Skia is upgraded.
 - expo-sqlite 57.0.3 on web: closing the database does not free Safari's OPFS save files; only ending
   the worker does (#789, #803).
 - expo-sqlite 57.0.3 on web: the pool of save files is made once, six of them, and every save name keeps one for good; a
