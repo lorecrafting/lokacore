@@ -138,8 +138,8 @@ for (const fight of [true, false])
   });
 
 // Breaks: one's own body has no card, or one under Look inside, or named as the shrine's; the reply
-// leaves the page, or says a line a thing or none; a card that can take nothing gives no reason; an
-// emptied body keeps the card or Look inside.
+// leaves the page or says nothing; a card that can take nothing gives no reason; an emptied body
+// keeps the card or Look inside.
 test('one card on the body takes everything back, as far as it can be carried', () => {
   const AT = 'recap_sampler@0.0.1';
   const change = (c: any) => {
