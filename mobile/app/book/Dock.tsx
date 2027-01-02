@@ -39,6 +39,17 @@ function Place({ children }: { children?: ReactNode }) {
   );
 }
 
+// A foe's rows in the opener's list; when it falls their space stays, so the next foe's do not slide under the thumb.
+function FoeRows({ children }: { children: ReactNode }) {
+  const held = useRef(0);
+  if (!children) return held.current > 0 && <View style={{ height: held.current }} />;
+  return (
+    <View onLayout={(e) => (held.current = e.nativeEvent.layout.height)}>
+      <Cards>{children}</Cards>
+    </View>
+  );
+}
+
 // A warning's two lines: never pressable, its words to come. The closed fight's one control stands here.
 function Warning({ children }: { children: ReactNode }) {
   return (
@@ -118,8 +129,8 @@ export function Dock(p: Props & { refused: (line: DetailLine) => void; foot: Rea
  * - Use: Combat's Page `over`, while the opener is open.
  * - Rules: every slot filler, the discs' own too, then the bandage, then each foe's Cast a spell on it…; opening focuses
  *   the first row; a press sends and closes it, unless an action is pending; Escape closes; closing puts focus back on
- *   the opener. A round does not close it. Its rows start at the top and its height never shrinks, so none moves as a
- *   foe's spells open or a foe falls.
+ *   the opener. A round does not close it. Its rows start at the top and stay put: a foe's spells open downward, one
+ *   that falls leaves its space, and the height never shrinks.
  * - Story: CombatDock.stories.tsx
  */
 export function DockList(p: Props & { bandage: Button[] }) {
@@ -128,6 +139,9 @@ export function DockList(p: Props & { bandage: Button[] }) {
   const list = slotList(p.screen);
   const { first } = useFocus(hotbarPage, view, [list]);
   useEffect(() => () => p.opener.current?.focus(), []);
+  const foes = foesOf(view.combat!);
+  const met = useRef<string[]>([]); // every foe since the list opened, in its first order
+  met.current.push(...foes.map((o) => o.id).filter((id) => !met.current.includes(id)));
   const close = () => p.shown[1](undefined);
   const press = (b: Button) => {
     p.press(b);
@@ -144,19 +158,12 @@ export function DockList(p: Props & { bandage: Button[] }) {
       <Place>
         <Cards>
           {rowCards({ ...list, rows }, first, press)}
-          {foesOf(view.combat!).map((o) => (
-            <PickLists
-              key={o.id}
-              page={o.id}
-              view={view}
-              lists={foeLists(view, buttons, o, text)}
-              text={text}
-              press={press}
-              pending={pending}
-              state={own}
-              still
-            />
-          ))}
+          {met.current.map((id) => {
+            const o = foes.find((f) => f.id === id);
+            const lists = o ? foeLists(view, buttons, o, text) : [];
+            const rows = { page: id, view, lists, text, press, pending, state: own, still: true };
+            return <FoeRows key={id}>{lists.length > 0 && <PickLists {...rows} />}</FoeRows>;
+          })}
         </Cards>
       </Place>
     </ScrollView>

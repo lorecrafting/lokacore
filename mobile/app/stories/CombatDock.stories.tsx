@@ -173,7 +173,7 @@ async function listed(canvas: Canvas, press: (e: HTMLElement) => Promise<void>) 
 }
 const small = Largest.globals;
 
-// Breaks: a foe's row moves as its spells open, so the second tap of two lands on a spell and casts it.
+// Breaks: a foe's row moves as its spells open or close, so the second tap of two lands on a spell and casts it.
 const twice = (globals: StoryObj['globals']): StoryObj => ({
   ...story([casting]),
   globals,
@@ -185,6 +185,12 @@ const twice = (globals: StoryObj['globals']): StoryObj => ({
     await canvas.findByRole('button', { name: /^Flamma/i });
     const under = document.elementFromPoint(x + w / 2, y + h / 2)!.closest('[role="button"]');
     await expect(under).toBe(foe);
+    const list = canvas.getAllByLabelText(LABEL.hotbar)[0]!;
+    list.scrollTop = list.scrollHeight;
+    const was = box(foe);
+    await userEvent.click(foe);
+    await waitFor(() => expect(canvas.queryByRole('button', { name: /^Flamma/i })).toBeNull());
+    await expect(box(foe)).toEqual(was);
   },
 });
 export const Twice: StoryObj = { ...twice(at390), name: 'Two taps on a foe' };
@@ -212,6 +218,35 @@ export const Falls: StoryObj = {
     );
     await settled(canvas, /^Cast a spell on/);
     await expect(rows.map(box)).toEqual(were);
+  },
+};
+
+// Breaks: the first foe falls while the second's spells are open, and another spell slides under the thumb.
+export const FirstFalls: StoryObj = {
+  ...story(
+    [casting],
+    [
+      combat({
+        entities,
+        combat: {
+          ...fight,
+          opponent_id: fight.active_opponents![1]!.id,
+          active_opponents: fight.active_opponents!.slice(1),
+        },
+      }),
+    ],
+  ),
+  name: 'The first foe falls, the list open',
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: LABEL.hotbarOpener }));
+    await userEvent.click(canvas.getAllByRole('button', { name: /^Cast a spell on/ })[1]!);
+    const spell = await canvas.findByRole('button', { name: /^Flamma/i });
+    const was = box(spell);
+    turn();
+    await waitFor(() =>
+      expect(canvas.getAllByRole('button', { name: /^Cast a spell on/ })).toHaveLength(1),
+    );
+    await expect(box(canvas.getByRole('button', { name: /^Flamma/i }))).toEqual(was);
   },
 };
 
