@@ -18,6 +18,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-3vv5d.14: a lock says why, independent review (engine, protocol, compiler, Book, Build)](2027-01-01-lock-says-why-review.md): **CHANGES REQUIRED**
 - [loka-yv6fu.2: fight moves and a queue of them, independent review (kernel, protocol, save)](2027-01-01-fight-moves-review.md): **APPROVE WITH NOTES**
 - [loka-yv6fu.9: the fight's dock, independent review (Book)](2027-01-01-fight-dock-review.md): **CHANGES REQUIRED**
+- [loka-x6t.46, loka-cndg6: coming back, what is open and on your mind, independent review](2027-01-01-coming-back-review.md): **CHANGES REQUIRED**
 - [loka-tf2yw.22 slice 1: a save opens when only words changed, independent review (save)](2026-12-31-save-survives-review.md): **APPROVE WITH NOTES**
 - [loka-6tddw: what falls due at one instant runs in a fixed order, independent review (engine, protocol)](2026-12-31-one-instant-review.md): **APPROVE WITH NOTES**
 - [loka-t8yic: a save opens wherever the rules took a creature, independent review (save loading)](2026-12-31-hunter-save-review.md): **APPROVE WITH NOTES**
