@@ -1,4 +1,9 @@
 {
   "name": "topic.surety",
-  "fact": "topic_surety_known"
+  "fact": "topic_surety_known",
+  "used_when": {
+    "op": "fact_compare",
+    "fact": "topic_letter_known",
+    "equals": true
+  }
 }

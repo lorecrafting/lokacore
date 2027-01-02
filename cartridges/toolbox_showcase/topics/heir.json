@@ -1,4 +1,9 @@
 {
   "name": "topic.heir",
-  "fact": "topic_heir_known"
+  "fact": "topic_heir_known",
+  "used_when": {
+    "op": "fact_compare",
+    "fact": "hob_talk_tell_done",
+    "equals": true
+  }
 }
