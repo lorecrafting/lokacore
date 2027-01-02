@@ -1,4 +1,4 @@
-// size: allow 610, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
+// size: allow 615, the settings parts share one mocked world and page (loka-czoln, loka-325f8)
 // The world's settings in parts (settings.tsx).
 // mutate-covers: author/build/settings.tsx
 import assert from 'node:assert/strict';
@@ -529,7 +529,8 @@ test('Add gives an ending one more line, one Undo takes it back', async () => {
 });
 
 // Breaks: the number of moves not offered by Add to it in a world of fights that says none, offered in one without fights
-// or with moves, its list left open or its box shut once it is added, or drawn again under Everything else.
+// or with moves, its list left open or its box shut once it is added, an empty box
+// where that is refused or undone, or its number drawn again under Everything else.
 test('Add to it lets a world of fights have moves, and its sentence then opens how many', async () => {
   const at = ['world', 'combat', 'queue'];
   const combat = { flee_multiplier: 2, player_attack: { chance: 40, damage_min: 1, damage_max: 1 } }; // prettier-ignore
@@ -549,6 +550,8 @@ test('Add to it lets a world of fights have moves, and its sentence then opens h
   assert.ok(!opened.has('cartridge.json adds'), 'the list shuts');
   const open = [...opened].filter((k) => k.startsWith('tray '));
   assert.deepEqual(open, ['tray cartridge.json:["Fights","","world","combat","queue"] talk']);
+  const empty = without.s.drawn().some((n) => n?.key === 'picker' && !n.props.children);
+  assert.ok(!empty, 'refused or undone, no empty box');
   const { s, add } = await draw({ combat: { ...combat, queue: 3 } });
   assert.deepEqual([!!add, s.has(at)], [false, false]);
   await s.press('Edit fights');

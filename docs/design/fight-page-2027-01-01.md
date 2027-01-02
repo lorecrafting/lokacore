@@ -182,8 +182,8 @@ world's other fight settings.
 | The list's length | "Moves that may wait at once" (built). Empty: the world has no moves |
 | A move's own fields | "It strikes", "Swings", "Added to the chance to hit (%)", "Not again for (game seconds)" and the rest (built) |
 | **Kind**, the choice | "A move in a fight" (built with slice 1) |
-| What a move says in reading view | "The player lines it up in a fight, and a round uses it." (today it says that the player does it at a place in a room, which is wrong) |
-| What the world says under fights | "The player can line up 3 moves.", the number being what opens the field |
+| What a move says in reading view | "The player lines it up in a fight, and a round uses it." (built) |
+| What the world says under fights | "The player can line up 3 moves.", the number being what opens the field (built; in a world of fights without moves, `＋ Add to it` offers it) |
 
 ## 8. Sizes
 
