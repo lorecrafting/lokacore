@@ -152,8 +152,9 @@ drawing, as the status glyphs do, so the player learns one mark per idea. What i
   fed's bowl and two steam curls, redrawn with a `q` curve because the frame check widens an arc's end by its
   radius and fed's r7 rim fails it (the only drawing that differs from a status glyph by construction, not by
   idea). gather_*: a mound on a ground line with a dot above.
-- **Moves** (loka-yv6fu.2), borrowed by reference until the designer draws them: guard: warded's shield.
-  strong_blow: mighty's chevrons. break: notched's blade.
+- **Moves** (loka-yv6fu.2). guard: a wall of two courses, not the shield, which is the spell ward's and can stand in
+  the same row. Borrowed by reference until the designer draws them: strong_blow: mighty's chevrons. break: notched's
+  blade.
 - **Left neutral on purpose** (the ring, on hotbar.test.ts's fallback list): carve_spoon, chop, saw, fish_croft,
   disarm_cellar, disarm_plate, raise_timbered_hut, shove_drover. None is offered in a room a hostile NPC stands in,
   so none reaches a slot today; the first of them a fight can reach gets drawn, and the missing-drawing check

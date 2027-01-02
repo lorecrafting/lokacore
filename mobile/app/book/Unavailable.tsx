@@ -23,6 +23,7 @@ type Refusal = {
   send?: () => void;
   wait?: Wait;
   focus?: (on: boolean) => void; // the waiting card's focus, kept across its turn to Rise
+  settled?: () => boolean; // whether it takes a press yet (press.ts useSettled)
   told?: (sentence: string) => void; // takes a press's sentence in place of the card, which keeps its height
 };
 
@@ -77,8 +78,7 @@ const waiting = (props: ReturnType<typeof refusedProps>, wait?: Wait) =>
  * - Story: ActionCard.stories.tsx
  */
 export function Unavailable(p: Refusal) {
-  const c = usePalette();
-  const sentence = p.wait ? '' : reasonSentence(p.reason); // a wait reads no sentence
+  const [c, sentence] = [usePalette(), p.wait ? '' : reasonSentence(p.reason)]; // a wait reads no sentence
   const [pressed, setPressed] = useState<string>();
   const shown = `${p.label}\n${sentence}`;
   const [said, grayed] = [pressed === shown, pressed === shown && !p.told];
@@ -86,6 +86,7 @@ export function Unavailable(p: Refusal) {
   const a11y = (grayed && sentence ? shown : p.label) + (p.name ?? p.label).slice(p.label.length);
   const hint = grayed ? '' : sentence;
   const press = () => {
+    if (p.settled?.() === false) return;
     if (!p.wait) setPressed(shown);
     haptic('warning');
     if (p.send) return p.send();

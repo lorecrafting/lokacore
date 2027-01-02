@@ -161,8 +161,8 @@ test('wisp attempts compose to their literal answers', () => {
   });
 
   // Breaks (loka-x6t.135): a cooling action or spell word projecting an end without its length (or
-  // the reverse), a zero length, or an end on an available entry.
-  test('a cooldown end and length come together on unavailable actions and spell words only', () => {
+  // the reverse), a zero length, or an end on an available spell word.
+  test('a cooldown end and length come together, on a refused entry or an offered move', () => {
     const action = {
       available: false,
       action_key: 'pray',
@@ -186,8 +186,12 @@ test('wisp attempts compose to their literal answers', () => {
       assert.deepEqual(validate(contract, { ...v, ends_at: 30, duration: 0 }), [
         { path: '/duration', code: 'below_minimum' },
       ]);
+      // Offered with the pair: a move alone (loka-yv6fu.9), never a spell's word; and never half of it.
       const { reason: _, ...open } = { ...v, available: true };
-      assert.notDeepEqual(validate(contract, { ...open, ends_at: 30, duration: 30 }), [], contract);
+      const may = contract === 'AdvertisedAction';
+      assert.equal(!validate(contract, { ...open, ends_at: 30, duration: 30 }).length, may);
+      assert.notDeepEqual(validate(contract, { ...open, ends_at: 30 }), [], contract);
+      assert.notDeepEqual(validate(contract, { ...open, duration: 30 }), [], contract);
     }
   });
 

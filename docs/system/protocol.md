@@ -474,7 +474,9 @@ passes again) and `duration` (that `cooldown`), the ConditionView clock pair, fo
 [Combat hotbar](book-ui.md#combat-hotbar). The pair comes from `cooling` beside `admission`
 (`kernel/ts/src/commands/actions.ts`), the check admission itself runs, so the view and the rule cannot
 disagree; it is absent on any other refusal (a policy refusal wins and carries none), and absent while the
-cooldown still refuses when the end would pass 2^53 - 1. Reads: the cooldown row, the scripted action's
+cooldown still refuses when the end would pass 2^53 - 1. A [move](mechanics.md#moves-loka-yv6fu2) still cooling is
+offered, since it may be ready when its round comes, and carries the pair all the same (loka-yv6fu.9); no other
+offered entry does. Reads: the cooldown row, the scripted action's
 `cooldown`, the clock, the combat settings; writes, events, jobs and save rows: none; kernel_api 1.159
 (loka-x6t.135).
 Each visible living NPC with hp (its own `hp`, the test of `living`) carries in `entities` the `band` key of its `hp` pool by the

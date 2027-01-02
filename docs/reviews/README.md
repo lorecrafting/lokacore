@@ -16,6 +16,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-tf2yw.22 slice 2: an older save opens in a newer version, independent review (save)](2027-01-01-save-fit-review.md): **CHANGES REQUIRED**
 - [loka-kgd.201: practice by wins and the helpless foe, independent review (engine, save)](2027-01-01-practice-by-wins-review.md): **CHANGES REQUIRED**
 - [loka-3vv5d.14: a lock says why, independent review (engine, protocol, compiler, Book, Build)](2027-01-01-lock-says-why-review.md): **CHANGES REQUIRED**
+- [loka-yv6fu.9 slice 3b: six places, the queue row, cooling and the 400 ms rule, independent review (Book, GameView schema)](2027-01-01-fight-queue-review.md): **APPROVE WITH NOTES**
 - [loka-yv6fu.2: fight moves and a queue of them, independent review (kernel, protocol, save)](2027-01-01-fight-moves-review.md): **APPROVE WITH NOTES**
 - [loka-yv6fu.9: the fight's dock, independent review (Book)](2027-01-01-fight-dock-review.md): **CHANGES REQUIRED**
 - [loka-tf2yw.22 slice 1: a save opens when only words changed, independent review (save)](2026-12-31-save-survives-review.md): **APPROVE WITH NOTES**

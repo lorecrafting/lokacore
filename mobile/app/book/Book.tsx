@@ -8,15 +8,14 @@ import { StatusLine } from './Status.tsx';
 import type { RuleDrawn } from './ExperienceRule.tsx';
 import {
   group,
-  POSITION_ACTIONS,
   pagesAfter,
   restoredItemPages,
-  npcPage,
   detailPage,
   nextPosition,
   type Hint,
   type Page,
 } from './model.ts';
+import { inPlace } from './in-place.ts';
 import { usePaletteCurve, useReducedMotion } from './fade.ts';
 import {
   PaletteContext,
@@ -98,10 +97,7 @@ export function pressBook(p: BookProps, pr: Presenter, s: BookState, b: Button, 
   s.current.current = { stack: next, view: after.view };
   if (after.pending || after.fault) p.shell.recovered?.(false);
   else if (pr.recovered()) p.shell.recovered?.(true);
-  const inline =
-    npcPage(before.stack.at(-1), before.view) ||
-    ['shelf', 'sale'].includes(before.stack.at(-1)?.kind ?? '') ||
-    POSITION_ACTIONS.includes(b.command ?? b.action_key);
+  const inline = inPlace(before.stack.at(-1), b, before.view, after.view);
   s.setStack(next);
   const fresh = died && !before.stack.length; // the World page changes in place
   if (fresh || (next === before.stack && inline && !before.view.scene && !after.view.scene))
