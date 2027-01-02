@@ -24,6 +24,7 @@ const HotbarGlyph = lazy(() => import('./HotbarGlyph.tsx'));
 // The Combat page's own verbs, by command: their cards stay in the scroll, never a slot.
 const VERBS = ['stand', 'flee', 'bandage', 'cast', 'look', 'scan', 'move', 'clear_queue'];
 // The round places in a world with moves, the opener the last of them. Nothing else knows the number.
+// Six are the most one row holds on a narrow phone; more wrap.
 const PLACES = 6;
 export const hotbarPage = 'hotbar'; // the opener's list in Combat's one-open-list state
 
@@ -121,8 +122,11 @@ function useByHand(values: Record<string, string | undefined>) {
   return ref;
 }
 
+// A refused press sends nothing and reads its sentence once, as an unavailable card does; the sentence goes with the
+// refusal.
 function SlotButton(p: Filled & { settled: () => boolean }) {
   const [said, setSaid] = useState<string>();
+  if (said && !p.s.reason) setSaid(undefined);
   const press = usePress(p.s.reason ? undefined : 'selection', p.settled);
   const sent = p.pending && p.unsaved && p.s.b && cardKey(p.unsaved) === cardKey(p.s.b);
   const thin = useThin(press, !!sent);
@@ -132,7 +136,6 @@ function SlotButton(p: Filled & { settled: () => boolean }) {
     'aria-disabled': p.s.reason && 'true',
     'aria-description': rounds && LABEL.roundsLeft(rounds.now, rounds.max),
   });
-  // A refused press sends nothing and reads its sentence once, as an unavailable card does.
   const refuse = () => {
     const sentence = reasonSentence(p.s.reason);
     haptic('warning');
@@ -170,6 +173,7 @@ function Place({ s, ...p }: Omit<Filled, 's'> & { s?: Slot }) {
 
 const strip = {
   flexDirection: 'row',
+  flexWrap: PLACES > 6 ? 'wrap' : 'nowrap',
   justifyContent: 'center',
   paddingBottom: space.lg,
 } as const;

@@ -63,3 +63,11 @@ A phone, VoiceOver, Stand to Flee live, Guard and Ward side by side live (read f
 fight that starts on the same press that fled another.
 
 Verdict: APPROVE WITH NOTES (S1, S2, S3).
+
+## Dispositions
+
+- **S1** fixed: the page-turn test in `dock.test.ts` has a second case, a world without moves. Red with `!!after.combat`.
+- **S2** fixed: Guard is a wall of two courses. No drawing we had reads as blocking, so this one is new, in the same frame.
+- **S3** fixed: the row wraps when `PLACES` is above six, the opener last. At six nothing changes. Tried with 8.
+- **N1** filed as loka-yv6fu.22 (P3).
+- **N2** fixed: the hidden sentence goes with the refusal. Red without the line.

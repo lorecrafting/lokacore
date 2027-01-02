@@ -18,6 +18,7 @@ const toss = `M5.5 18.5Q7 7 16 8.5${dot(18.5, 6)}`;
 const note = 'M7 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M12 17V5l5 3';
 const heap = `M5 18.5h14M8 18.5q4-9 8 0${dot(13.5, 7)}`;
 const needle = 'M5.5 18.5L17.5 6.5M17.5 6.5q2 4.5-1 8.5t-6 3';
+const wall = 'M4.5 6.5h15v11h-15zM4.5 12h15M12 6.5v5.5M8.5 12v5.5'; // three courses would close up at 22 px
 // fed's bowl redrawn with a curve: hotbar.test.ts widens an arc's end by its radius, so fed's r7 arc fails there.
 const cook = 'M5 11.5h14q0 7-7 7t-7-7zM9 9c-1.5-1.8 1.5-2.7 0-4.5M15 9c-1.5-1.8 1.5-2.7 0-4.5';
 
@@ -25,8 +26,8 @@ export const actionGlyphs: Record<string, string> = {
   // Spell words
   ward: glyphs['condition.warded']!,
   mend: needle,
-  // The showcase's moves, borrowed from the conditions until theirs are drawn (loka-yv6fu, slice 3)
-  guard: glyphs['condition.warded']!,
+  // The showcase's moves; the last two are borrowed from the conditions until theirs are drawn (loka-yv6fu, slice 3)
+  guard: wall,
   strong_blow: glyphs['condition.mighty']!,
   break: glyphs['condition.notched']!,
   // Showcase scripted actions, by motif

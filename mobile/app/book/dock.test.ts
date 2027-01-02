@@ -65,7 +65,8 @@ test('a cooling move on offer draws its wedge and can be pressed', () => {
 });
 
 // Breaks: the queue row does not name what waits, its press clears nothing, or it takes a press while nothing waits; or a
-// full list's move says "You can't do that—" before its sentence; or a move that waits and is offered no more shows its key.
+// full list's move says "You can't do that—" before its sentence; or that sentence stays beside the disc when there is
+// room again; or a move that waits and is offered no more shows its key.
 test('the queue row names the moves that wait and clears them; empty, it takes no press', () => {
   const full = { available: false, reason: { code: 'invalid_state', cause: 'queue_full' } };
   const h = mounted(
@@ -86,6 +87,11 @@ test('the queue row names the moves that wait and clears them; empty, it takes n
     .find((n) => /^action.guard, /.test(n.props?.accessibilityLabel ?? ''))
     .props.onPress();
   assert.deepEqual(read, ['You have planned as far as you can.']);
+  const hidden = () => JSON.stringify(h.texts()).includes('planned as far');
+  assert.ok(hidden());
+  h.publish(moving(['guard', 'bash'], ['guard']));
+  h.texts(); // a draw that sets its own state draws again at once in React
+  assert.ok(!hidden(), 'the sentence goes with the refusal');
   h.publish(moving(['bash'], ['guard']));
   assert.equal(row().props.accessibilityLabel, 'action.guard Clear');
   h.publish(moving(['guard', 'bash']));
@@ -199,11 +205,15 @@ test('a refused button that has just replaced another says nothing for a moment'
 });
 
 // Breaks: a press in the fight turns the page, which mounts the dock afresh: a ring closes up, and a second quick tap
-// presses what has just come.
-test('a press in the fight turns no page', () => {
-  const h = mounted(moving(['guard', 'bash']));
-  const done = { kind: 'saved', decision: { kind: 'accepted', events: [], narration: [] } };
-  h.answer(done, moving(['bash'], ['guard']));
-  h.tap('action.guard');
-  assert.equal(h.node((n) => n.type?.name === 'PageTurn')!.props.turn, 0);
+// presses what has just come; or a world without moves, which has no dock, loses its page turn.
+test('a press in the fight turns no page where the world has moves', () => {
+  const turnAfter = (...views: ReturnType<typeof fight>[]) => {
+    const h = mounted(views[0]);
+    const done = { kind: 'saved', decision: { kind: 'accepted', events: [], narration: [] } };
+    h.answer(done, views[1]);
+    h.tap('action.guard');
+    return h.node((n) => n.type?.name === 'PageTurn')!.props.turn;
+  };
+  assert.equal(turnAfter(moving(['guard', 'bash']), moving(['bash'], ['guard'])), 0);
+  assert.equal(turnAfter(fight([act('guard'), act('bash')]), fight([act('bash')])), 1);
 });
